@@ -844,6 +844,11 @@
       "priceModes": {
         "list": "Lista",
         "forYou": "Para ti"
+      },
+      "group": "Agrupar por",
+      "groups": {
+        "none": "Ninguno",
+        "event": "Evento"
       }
     },
     "howToRead": {
@@ -992,6 +997,34 @@
           "large": "grande"
         }
       }
+    },
+    "events": {
+      "none": "Sin evento",
+      "kinds": {
+        "season": "Evento de temporada",
+        "advent": "Calendario",
+        "battlePass": "Pase de batalla",
+        "quest": "Evento de misión",
+        "hre": "Hero Release Event",
+        "legendaryEvent": "Evento legendario",
+        "hse": "Evento de pantalla de inicio",
+        "campaignEvent": "Evento de campaña"
+      },
+      "names": {
+        "season": "{{season}} {{edition}}",
+        "advent": "Calendario de Adviento {{year}}",
+        "battlePass": "Pase de batalla {{number}}",
+        "quest": "Evento de misión {{number}}",
+        "hre": "Hero Release Event {{number}}",
+        "legendaryEvent": "Pase de evento legendario {{number}}"
+      },
+      "offers_one": "{{count}} oferta",
+      "offers_other": "{{count}} ofertas",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "best": "hasta {{multiple}}×",
+      "shown_one": "{{offers}} ofertas en {{count}} grupo",
+      "shown_other": "{{offers}} ofertas en {{count}} grupos"
     },
     "shownOf_one": "{{shown}} de {{total}} oferta",
     "shownOf_other": "{{shown}} de {{total}} ofertas"

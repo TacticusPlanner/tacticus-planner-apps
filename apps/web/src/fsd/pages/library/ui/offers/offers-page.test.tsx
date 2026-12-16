@@ -162,6 +162,35 @@ describe("Library Offers", () => {
     expect(rowIds()).toEqual(["realMoneyProduct_gems_004"])
   })
 
+  it("groups offers by the event that sells them", async () => {
+    const user = userEvent.setup()
+    await renderPage("/library/offers?group=event")
+    const sections = await screen.findAllByTestId(
+      "library-offers-group-section"
+    )
+    expect(
+      sections.map(
+        (section) => within(section).getByRole("heading").textContent
+      )
+    ).toEqual([
+      expect.stringContaining("Battle pass 44"),
+      expect.stringContaining("Quest event 91"),
+      expect.stringContaining("Not tied to an event"),
+    ])
+    expect(sections[0]).toHaveTextContent("Battle pass · 1 offer · up to 6.6×")
+    expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
+      "3 offers in 3 groups"
+    )
+    expect(screen.queryByTestId("library-offer-row")).toBeNull()
+
+    await user.click(
+      within(sections[1] as HTMLElement).getByRole("button", {
+        name: /Quest event 91/,
+      })
+    )
+    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
+  })
+
   it("searches reward types", async () => {
     await renderPage("/library/offers?q=weirdboy")
     await screen.findByTestId("library-offers-list")

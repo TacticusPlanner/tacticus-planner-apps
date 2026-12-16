@@ -15,6 +15,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useNumberFormat, useUrlQuery } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import {
+  CollapsibleSection,
   EmptyState,
   HowToRead,
   LocalReadFailure,
@@ -30,10 +31,12 @@ import {
   BLACKSTONE_PER_USD,
   CLEARED_LIBRARY_OFFER_FILTERS,
   LIBRARY_OFFERS_PAGE_SIZE,
+  LIBRARY_OFFER_GROUPS,
   LIBRARY_OFFER_PRICES,
   LIBRARY_OFFER_SORTS,
   filterLibraryOffers,
   libraryOffersQueryNarrows,
+  offerMultiple,
   readLibraryOffersQuery,
   writeLibraryOffersQuery,
 } from "../../model/offers/library-offers"
@@ -41,6 +44,11 @@ import type {
   LibraryOffer,
   LibraryOffersQuery,
 } from "../../model/offers/library-offers"
+import { groupOffersByEvent } from "../../model/offers/offer-events"
+import type {
+  OfferEvent,
+  OfferEventGroup,
+} from "../../model/offers/offer-events"
 import { SURPLUS_SHARD_BS, forYouOffer } from "../../model/offers/offer-for-you"
 import type { ForYouOffer } from "../../model/offers/offer-for-you"
 import { useLibraryOffers } from "../../model/offers/use-library-offers"
@@ -66,8 +74,15 @@ export function OffersPage() {
   useTourPageSteps(useLibraryOffersTutorial())
   const isAuthenticated = useIsAuthenticated()
   const decimal = useNumberFormat({ maximumFractionDigits: 2 })
-  const { read, categories, categoryLabel, nameOf, searchText, format } =
-    useLibraryOffers()
+  const {
+    read,
+    categories,
+    categoryLabel,
+    nameOf,
+    searchText,
+    format,
+    eventName,
+  } = useLibraryOffers()
   const { query, update } = useUrlQuery(
     readLibraryOffersQuery,
     writeLibraryOffersQuery
@@ -87,6 +102,7 @@ export function OffersPage() {
   const results = {
     categoryLabel,
     clear,
+    eventName,
     format,
     nameOf,
     offers: read.status === "ready" ? read.data : [],
@@ -143,6 +159,16 @@ export function OffersPage() {
                 value={query.prices}
               />
             ) : null}
+            <SegmentedControl
+              label={t("offers.toolbar.group")}
+              onValueChange={(group) => update({ group })}
+              options={LIBRARY_OFFER_GROUPS.map((group) => ({
+                value: group,
+                label: t(`offers.toolbar.groups.${group}`),
+              }))}
+              testId="library-offers-group"
+              value={query.group}
+            />
             <SortSelect
               onChange={(sort) => update({ sort })}
               value={query.sort}
@@ -180,6 +206,7 @@ type ResultsProps = {
   searchText: (offer: LibraryOffer) => string
   nameOf: (offer: LibraryOffer) => string
   categoryLabel: (category: string) => string
+  eventName: (event: OfferEvent | null) => string
   format: EventRewardFormat
   /** The player's own values by offer id (For you prices); list prices without. */
   forYou?: ReadonlyMap<string, ForYouOffer>
@@ -213,6 +240,7 @@ function OfferResults({
   searchText,
   nameOf,
   categoryLabel,
+  eventName,
   format,
   forYou,
 }: ResultsProps) {
@@ -235,6 +263,17 @@ function OfferResults({
   const selected = query.offer
     ? offers.find((offer) => offer.id === query.offer)
     : undefined
+  const listKey = `${query.q}\u0000${query.category}\u0000${query.sort}`
+  const rows: OfferRowsProps = {
+    categoryLabel,
+    forYou,
+    format,
+    nameOf,
+    onOpen: (button, id) => {
+      opener.current = { button, id }
+      update({ offer: id })
+    },
+  }
   return (
     <>
       {offers.length === 0 ? (
@@ -257,19 +296,20 @@ function OfferResults({
           title={t("offers.noMatch.title")}
           variant="no-match"
         />
+      ) : query.group === "event" ? (
+        <GroupedOfferList
+          {...rows}
+          eventName={eventName}
+          // A new search, category or sort closes the groups again.
+          key={listKey}
+          offers={listed}
+        />
       ) : (
         <OfferList
-          categoryLabel={categoryLabel}
-          forYou={forYou}
-          format={format}
-          nameOf={nameOf}
+          {...rows}
           // A new search, category or sort starts again from the first page.
-          key={`${query.q}\u0000${query.category}\u0000${query.sort}`}
+          key={listKey}
           offers={listed}
-          onOpen={(button, id) => {
-            opener.current = { button, id }
-            update({ offer: id })
-          }}
         />
       )}
       <OfferDetailsDialog
@@ -296,30 +336,22 @@ function OfferResults({
   )
 }
 
-/** The listed offers, a page at a time with "Show more". */
-function OfferList({
-  offers,
-  format,
-  nameOf,
-  categoryLabel,
-  forYou,
-  onOpen,
-}: {
-  offers: LibraryOffer[]
+type OfferRowsProps = {
   format: EventRewardFormat
   nameOf: (offer: LibraryOffer) => string
   categoryLabel: (category: string) => string
   forYou: ReadonlyMap<string, ForYouOffer> | undefined
   onOpen: (button: HTMLElement, id: string) => void
-}) {
+}
+
+/** The listed offers with their count, a page at a time. */
+function OfferList({
+  offers,
+  ...rows
+}: OfferRowsProps & { offers: LibraryOffer[] }) {
   const { t } = useTranslation("library")
   const count = useNumberFormat()
   const [shown, setShown] = useState(LIBRARY_OFFERS_PAGE_SIZE)
-  const visible = offers.slice(0, shown)
-  const more = Math.min(
-    LIBRARY_OFFERS_PAGE_SIZE,
-    offers.length - visible.length
-  )
   return (
     <div className="flex flex-col gap-3">
       <p
@@ -328,10 +360,55 @@ function OfferList({
       >
         {t("offers.shownOf", {
           count: offers.length,
-          shown: count.format(visible.length),
+          shown: count.format(Math.min(shown, offers.length)),
           total: count.format(offers.length),
         })}
       </p>
+      <OfferRows
+        {...rows}
+        offers={offers}
+        onShowMore={() => setShown((value) => value + LIBRARY_OFFERS_PAGE_SIZE)}
+        shown={shown}
+      />
+    </div>
+  )
+}
+
+/** One event group's offers, a page at a time. */
+function GroupOfferRows(props: OfferRowsProps & { offers: LibraryOffer[] }) {
+  const [shown, setShown] = useState(LIBRARY_OFFERS_PAGE_SIZE)
+  return (
+    <OfferRows
+      {...props}
+      onShowMore={() => setShown((value) => value + LIBRARY_OFFERS_PAGE_SIZE)}
+      shown={shown}
+    />
+  )
+}
+
+/** The first `shown` offer rows, and "Show more" while there are more. */
+function OfferRows({
+  offers,
+  shown,
+  onShowMore,
+  format,
+  nameOf,
+  categoryLabel,
+  forYou,
+  onOpen,
+}: OfferRowsProps & {
+  offers: LibraryOffer[]
+  shown: number
+  onShowMore: () => void
+}) {
+  const { t } = useTranslation("library")
+  const visible = offers.slice(0, shown)
+  const more = Math.min(
+    LIBRARY_OFFERS_PAGE_SIZE,
+    offers.length - visible.length
+  )
+  return (
+    <>
       <ul className="flex flex-col gap-2" data-testid="library-offers-list">
         {visible.map((offer) => (
           <li key={offer.id}>
@@ -347,16 +424,99 @@ function OfferList({
         ))}
       </ul>
       {more > 0 ? (
-        <Button
-          className="self-center"
-          onClick={() => setShown((value) => value + LIBRARY_OFFERS_PAGE_SIZE)}
-          variant="outline"
-        >
+        <Button className="self-center" onClick={onShowMore} variant="outline">
           {t("offers.showMore", { count: more })}
         </Button>
       ) : null}
+    </>
+  )
+}
+
+/**
+ * The listed offers grouped by the event that sells them, each group a closed section until opened
+ * (the only group starts open): the event's name, then its kind, offer count, calendar days and best
+ * value for money. Groups follow the sort (the best offer's group first); offers no event sells last.
+ */
+function GroupedOfferList({
+  offers,
+  eventName,
+  ...rows
+}: OfferRowsProps & {
+  offers: LibraryOffer[]
+  eventName: (event: OfferEvent | null) => string
+}) {
+  const { t } = useTranslation("library")
+  const count = useNumberFormat()
+  const groups = useMemo(() => groupOffersByEvent(offers), [offers])
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(groups.length === 1 ? [groups[0]?.key ?? ""] : [])
+  )
+  const toggle = (key: string, next: boolean) =>
+    setOpen((current) => {
+      const updated = new Set(current)
+      if (next) updated.add(key)
+      else updated.delete(key)
+      return updated
+    })
+  return (
+    <div className="flex flex-col gap-3">
+      <p
+        className="text-xs text-muted-foreground"
+        data-testid="library-offers-count"
+      >
+        {t("offers.events.shown", {
+          count: groups.length,
+          offers: count.format(offers.length),
+        })}
+      </p>
+      <div className="flex flex-col gap-2" data-testid="library-offers-groups">
+        {groups.map((group) => (
+          <CollapsibleSection
+            headingLevel="h3"
+            key={group.key}
+            onOpenChange={(next) => toggle(group.key, next)}
+            open={open.has(group.key)}
+            summary={<EventGroupSummary forYou={rows.forYou} group={group} />}
+            testId="library-offers-group-section"
+            title={eventName(group.event)}
+          >
+            <GroupOfferRows {...rows} offers={group.offers} />
+          </CollapsibleSection>
+        ))}
+      </div>
     </div>
   )
+}
+
+/** A group's kind, offer count, calendar days and best value for money. */
+function EventGroupSummary({
+  group,
+  forYou,
+}: {
+  group: OfferEventGroup
+  forYou: ReadonlyMap<string, ForYouOffer> | undefined
+}) {
+  const { t } = useTranslation("library")
+  const decimal = useNumberFormat({ maximumFractionDigits: 1 })
+  const best = Math.max(
+    ...group.offers.map(
+      (offer) =>
+        offerMultiple({
+          valueBs: forYou?.get(offer.id)?.valueBs ?? offer.valueBs,
+          priceUsdCents: offer.priceUsdCents,
+        }) ?? 0
+    )
+  )
+  return [
+    group.event === null ? null : t(`offers.events.kinds.${group.event.kind}`),
+    t("offers.events.offers", { count: group.offers.length }),
+    group.days > 0 ? t("offers.events.days", { count: group.days }) : null,
+    best > 0
+      ? t("offers.events.best", { multiple: decimal.format(best) })
+      : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" · ")
 }
 
 function CategorySelect({

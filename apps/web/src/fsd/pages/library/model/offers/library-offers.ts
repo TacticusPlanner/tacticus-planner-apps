@@ -18,6 +18,10 @@ export const LIBRARY_OFFERS_PAGE_SIZE = 50
 export const LIBRARY_OFFER_SORTS = ["multiple", "value", "price"] as const
 type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
+/** One list, or offers grouped by the event that sells them. */
+export const LIBRARY_OFFER_GROUPS = ["none", "event"] as const
+type LibraryOfferGroup = (typeof LIBRARY_OFFER_GROUPS)[number]
+
 /** List prices for everyone, or For you prices for a signed-in player. */
 export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
 type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
@@ -29,6 +33,7 @@ export type LibraryOffersQuery = {
   category: string
   sort: LibraryOfferSort
   prices: LibraryOfferPrices
+  group: LibraryOfferGroup
   /** The offer whose details are open; "" when none. */
   offer: string
 }
@@ -38,6 +43,7 @@ export const DEFAULT_LIBRARY_OFFERS_QUERY: LibraryOffersQuery = {
   category: "",
   sort: "multiple",
   prices: "list",
+  group: "none",
   offer: "",
 }
 
@@ -54,6 +60,7 @@ export function readLibraryOffersQuery(
     category: params.get("category") ?? "",
     sort: readOneOf(params.get("sort"), LIBRARY_OFFER_SORTS, "multiple"),
     prices: readOneOf(params.get("prices"), LIBRARY_OFFER_PRICES, "list"),
+    group: readOneOf(params.get("group"), LIBRARY_OFFER_GROUPS, "none"),
     offer: params.get("offer") ?? "",
   }
 }
