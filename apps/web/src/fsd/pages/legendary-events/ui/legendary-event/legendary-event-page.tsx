@@ -33,6 +33,7 @@ import {
   useTokenPlan,
 } from "@/features/legendary-event-tokens"
 import type {
+  BonusMissHandler,
   MarkTokenHandler,
   StopTeamHandler,
   TokenShownHandler,
@@ -76,6 +77,11 @@ import {
   tokenResultEvent,
 } from "../../model/legendary-event/token-result-analytics"
 import { useShownTokens } from "../../model/legendary-event/use-shown-tokens"
+import {
+  bonusMissBattles,
+  forgetBonusMiss,
+  rememberBonusMiss,
+} from "../../model/legendary-event/bonus-miss-memory"
 import {
   rememberMarkDepth,
   stoppedTeamBattles,
@@ -313,6 +319,20 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       }),
     [eventId, runs.run, deferredTeams]
   )
+  // The bonus attempts a team didn't clear this run (local memory), read again after each Didn't
+  // clear or Undo, and when the event or run changes.
+  const bonusMissKey = `${eventId}:${runs.run}`
+  const [bonusMissState, setBonusMissState] = useState(() => ({
+    key: bonusMissKey,
+    misses: bonusMissBattles(eventId, runs.run),
+  }))
+  if (bonusMissState.key !== bonusMissKey) {
+    setBonusMissState({
+      key: bonusMissKey,
+      misses: bonusMissBattles(eventId, runs.run),
+    })
+  }
+  const bonusMisses = bonusMissState.misses
   const tokenPlanArgs = {
     event: eventData,
     lifecycle: event.lifecycle,
@@ -330,6 +350,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     estimates: clearEstimates,
     missions: missionsSource,
     stoppedTeams,
+    bonusMisses,
   }
   const tokenPlan = useTokenPlan(tokenPlanArgs)
   // The forecast once the event units' goals are done, for Run status's second figure (LE audit 3,
@@ -765,6 +786,82 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       tokenPlan,
     ]
   )
+  // Didn't clear on a bonus attempt: the team won't try that battle (or a later one) again this
+  // run, with Undo; logged as a failed token so estimates past the depth can be refitted.
+  const bonusMissVoid = useCallback<BonusMissHandler>(
+    (attempt) => {
+      const miss = {
+        run: runs.run,
+        laneId: attempt.laneId,
+        battleIndex: attempt.battleIndex,
+        teamId: attempt.teamId,
+      }
+      const refresh = () =>
+        setBonusMissState({
+          key: `${eventId}:${runs.run}`,
+          misses: bonusMissBattles(eventId, runs.run),
+        })
+      const team = planTeams?.find((entry) => entry.id === attempt.teamId)
+      const depthBefore =
+        tokenPlan.kind === "ready"
+          ? tokenPlan.depthByTeam.get(attempt.teamId)
+          : undefined
+      const shown = tokenActionEstimateContext(
+        clearEstimates,
+        attempt.laneId,
+        team,
+        depthBefore?.estimated ?? false
+      )
+      rememberBonusMiss(eventId, miss)
+      refresh()
+      shownTokens.forget(attempt)
+      toast.success(
+        t("tokenPlan.nextToken.bonus.missToast", {
+          team: attempt.teamName,
+          lane: t(`lanes.${attempt.laneId}`),
+          battle: attempt.battleIndex + 1,
+        }),
+        {
+          action: {
+            label: t("tokenPlan.nextToken.toasts.undo"),
+            onClick: () => {
+              forgetBonusMiss(eventId, miss)
+              refresh()
+            },
+          },
+        }
+      )
+      captureEvent(
+        tokenResultEvent({
+          eventId,
+          run: runs.run,
+          laneId: attempt.laneId,
+          battleIndex: attempt.battleIndex,
+          action: "stopHere",
+          shown,
+          battle: tokenBattleSnapshot(
+            clearEstimates,
+            attempt.laneId,
+            attempt.battleIndex,
+            shown
+          ),
+          depthBefore,
+          depthAfter: depthBefore?.depth ?? null,
+          otherTeamReaches: false,
+        })
+      )
+    },
+    [
+      captureEvent,
+      clearEstimates,
+      eventId,
+      planTeams,
+      runs.run,
+      shownTokens,
+      t,
+      tokenPlan,
+    ]
+  )
   // Remembers the shown Next token so a later sync that clears it is logged as a success.
   const rememberShownToken = useCallback<TokenShownHandler>(
     (token) => {
@@ -883,6 +980,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         goalsView: goalsEstimates ? goalsTokenPlan : undefined,
         onMarkToken: marksEditable ? markTokenVoid : undefined,
         onStopTeam: marksEditable ? stopTeamVoid : undefined,
+        onBonusMiss: marksEditable ? bonusMissVoid : undefined,
         onTokenShown: marksEditable ? rememberShownToken : undefined,
         run: runs.run,
         onOpenTeams: openTeams,
@@ -958,6 +1056,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     goalsTokenPlan,
     markTokenVoid,
     stopTeamVoid,
+    bonusMissVoid,
     rememberShownToken,
     openTeams,
     unitPower,

@@ -30,6 +30,8 @@ import type {
 import { fewestTokensForFullClear } from "./minimum-tokens"
 import type { FullClearFigure } from "./minimum-tokens"
 import { forecastRuns } from "./run-forecast"
+import { bonusAttempts, MAX_BONUS_ATTEMPTS } from "./bonus-attempts"
+import type { BonusAttempt } from "./bonus-attempts"
 import { milestoneGap } from "./milestone-push"
 import type { MilestoneGap } from "./milestone-push"
 import { nextToken, planTokens, playableNext } from "./token-plan"
@@ -72,6 +74,12 @@ type LaneTeamEstimator = {
     | (Pick<ClearEstimate, "depth"> &
         Partial<Pick<ClearEstimate, "sureDepth" | "stretchDepth">>)
     | null
+  /** A team's rough chance (0–1) to clear one battle (0-based), for bonus attempts past its
+   *  estimate; absent or null without one. */
+  chance?: (
+    memberUnitIds: readonly string[],
+    battleIndex: number
+  ) => number | null
   /** One unit's estimate, to try the strongest units first in the Missions order's swaps. */
   unit?: (unitId: string) => Pick<ClearEstimate, "power"> | null
   /** The synced roster the estimates read (owned units); without it nothing is swapped. */
@@ -151,6 +159,9 @@ export interface TokenPlanViewInput {
   /** Per team id, the battle (0-based) a Stop here ended it before this run, while its depth is
    *  still the one that Stop here set: Close the gap never offers that battle to it again. */
   stoppedTeams?: ReadonlyMap<string, number>
+  /** Per team id, the battle (0-based) a bonus attempt of the team failed this run (the card's
+   *  Didn't clear): neither bonus attempts nor Close the gap offer it that battle or a later one. */
+  bonusMisses?: ReadonlyMap<string, number>
 }
 
 /** Why there is no next token (spec: Next token card), checked in this order. */
@@ -217,6 +228,10 @@ export interface TokenPlanReady {
   /** The plan index the run the tokens are spent in next ends at (its tokens are `0..runEnd − 1`):
    *  Up next lists none past it. Null without a token supply. */
   runEnd: number | null
+  /** Bonus attempts (spec: bonus attempts when the plan runs out): when the teams have nothing left
+   *  to clear but the run in progress still has tokens, the best battles past their estimates (at
+   *  most `MAX_BONUS_ATTEMPTS`) and the run's spare tokens; null otherwise. */
+  bonus: { attempts: BonusAttempt[]; spareTokens: number } | null
 }
 
 /** The Overview's token sections by data state (design D8). Signed out there is no plan to read, so
@@ -377,6 +392,17 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
       : null
   const tokenPlan = safest?.plan ?? mostPoints
   const forecast = safest?.forecast ?? mostPointsForecast
+  // A team's rough chance to clear a battle past its estimate (bonus attempts).
+  const chanceOf = (teamId: string, battleIndex: number) => {
+    const team = teamById.get(teamId)
+    if (!team || estimates.kind !== "ready") return null
+    return (
+      estimates.byLane[team.laneId].chance?.(team.memberUnitIds, battleIndex) ??
+      null
+    )
+  }
+  const bonusMissedFrom = (teamId: string) =>
+    input.bonusMisses?.get(teamId) ?? null
   const gap =
     forecastInput && !input.perRunDepths
       ? milestoneGap({
@@ -385,6 +411,8 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           estimateDepthOf: (teamId) =>
             estimateByTeam.get(teamId)?.depth ?? null,
           stoppedAt: (teamId) => input.stoppedTeams?.get(teamId) ?? null,
+          chanceOf,
+          missedFrom: bonusMissedFrom,
         })
       : null
 
@@ -503,12 +531,15 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
         }).markers
       : []
 
+  const empty =
+    tokenPlan.tokens.length > 0 ? null : emptyReason(tokenPlan, lanes)
+
   return {
     kind: "ready",
     plan: tokenPlan,
     next,
     missions,
-    empty: tokenPlan.tokens.length > 0 ? null : emptyReason(tokenPlan, lanes),
+    empty,
     membersByTeam,
     depthByTeam,
     fullClear: lanes.flatMap((lane) => {
@@ -546,7 +577,40 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
       tokensLeftOver > 0
         ? { tokens: tokensLeftOver, laneId: firstLaneWithPoints }
         : null,
+    bonus:
+      empty?.kind === "nothingLeft" &&
+      lifecycle.state !== "upcoming" &&
+      !input.perRunDepths
+        ? bonusView({
+            lanes,
+            chanceOf,
+            missedFrom: (teamId) =>
+              earliest(
+                bonusMissedFrom(teamId),
+                input.stoppedTeams?.get(teamId) ?? null
+              ),
+            spareTokens: forecast
+              ? (forecast.runs.find((entry) => entry.state === "now")
+                  ?.tokensLeftOver ?? 0)
+              : (supply?.find((entry) => entry.state === "now")?.total ?? 0),
+          })
+        : null,
   }
+}
+
+const earliest = (a: number | null, b: number | null) =>
+  a === null ? b : b === null ? a : Math.min(a, b)
+
+/** The card's bonus attempts: none without spare tokens this run or a battle to try. */
+function bonusView({
+  spareTokens,
+  ...input
+}: Parameters<typeof bonusAttempts>[0] & {
+  spareTokens: number
+}): TokenPlanReady["bonus"] {
+  if (spareTokens <= 0) return null
+  const attempts = bonusAttempts(input).slice(0, MAX_BONUS_ATTEMPTS)
+  return attempts.length > 0 ? { attempts, spareTokens } : null
 }
 
 interface SafeFirstOrder {

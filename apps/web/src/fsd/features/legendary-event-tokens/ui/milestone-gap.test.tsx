@@ -61,7 +61,28 @@ describe("MilestoneGapSection", () => {
       "A failed try costs 1 more token and drops Beta battle 5 (−120)"
     )
     expect(screen.getByTestId("milestone-gap-scope")).toHaveTextContent(
-      "Checks:Maybe clearTry another teamLowered depth"
+      "Checks:Maybe clearTry another teamLowered depthPast the estimate"
+    )
+  })
+
+  it("names a try past the estimate with its rough chance", () => {
+    renderGap(
+      gap({
+        pushes: [
+          push({
+            kind: "pastEstimate",
+            token: token(14, 511),
+            displaced: null,
+            retry: { displaces: null },
+            chance: 0.33,
+          }),
+        ],
+      })
+    )
+
+    expect(screen.getByRole("img", { name: "Past the estimate" })).toBeVisible()
+    expect(screen.getByTestId("milestone-gap-chance")).toHaveTextContent(
+      "about 35% to clear"
     )
   })
 

@@ -1044,7 +1044,19 @@
       "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda",
       "position": "{{lane}} · ficha {{index}} de {{count}}",
       "battleOnly": "Batalla {{battle}}",
-      "teamLabel": "Equipo ·"
+      "teamLabel": "Equipo ·",
+      "bonus": {
+        "chance": "Cerca de {{chance}} de superarla",
+        "chanceUnknown": "Más allá de la profundidad de este equipo",
+        "reason_one": "Intento extra más allá de la estimación · {{count}} ficha sobrante en esta ronda",
+        "reason_other": "Intento extra más allá de la estimación · {{count}} fichas sobrantes en esta ronda",
+        "miss": "No la superé",
+        "missHint": "Ver el siguiente intento",
+        "missLabel": "No la superé: {{team}} en {{lane}} batalla {{battle}}. Ver el siguiente intento",
+        "more": "Otros intentos",
+        "rowDetails": "{{team}} · cerca de {{chance}}",
+        "missToast": "{{team}} no volverá a intentar {{lane}} batalla {{battle}} en esta ronda"
+      }
     },
     "plan": {
       "title": "Plan de fichas",
@@ -1179,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Quizá superable",
         "stopHere": "Probar otro equipo",
-        "belowEstimate": "Profundidad reducida"
+        "belowEstimate": "Profundidad reducida",
+        "pastEstimate": "Más allá de la estimación"
       },
       "closes": "Cierra la brecha",
       "gain": "+{{points}}",
@@ -1191,7 +1204,8 @@
       "retrySpare": "Un intento fallido usa una ficha sobrante",
       "combined": "Las {{count}} mejores juntas la cierran (+{{points}})",
       "short": "Ni juntas alcanzan",
-      "scope": "Revisa:"
+      "scope": "Revisa:",
+      "chance": "cerca de {{chance}} de superarla"
     },
     "swaps": {
       "title": "Cambios para esta batalla:",

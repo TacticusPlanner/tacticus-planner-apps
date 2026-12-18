@@ -1044,7 +1044,19 @@
       "viewRunPlan_other": "Voir les {{count}} jetons prévus de ce passage",
       "position": "{{lane}} · jeton {{index}} sur {{count}}",
       "battleOnly": "Combat {{battle}}",
-      "teamLabel": "Équipe ·"
+      "teamLabel": "Équipe ·",
+      "bonus": {
+        "chance": "Environ {{chance}} de chances de réussir",
+        "chanceUnknown": "Au-delà de la profondeur de cette équipe",
+        "reason_one": "Essai bonus au-delà de l'estimation · {{count}} jeton restant dans cette manche",
+        "reason_other": "Essai bonus au-delà de l'estimation · {{count}} jetons restants dans cette manche",
+        "miss": "Pas réussi",
+        "missHint": "Voir l'essai suivant",
+        "missLabel": "Pas réussi : {{team}} sur {{lane}} combat {{battle}}. Voir l'essai suivant",
+        "more": "Autres essais",
+        "rowDetails": "{{team}} · environ {{chance}}",
+        "missToast": "{{team}} ne retentera pas {{lane}} combat {{battle}} dans cette manche"
+      }
     },
     "plan": {
       "title": "Plan de jetons",
@@ -1179,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Peut-être faisable",
         "stopHere": "Essayer une autre équipe",
-        "belowEstimate": "Profondeur réduite"
+        "belowEstimate": "Profondeur réduite",
+        "pastEstimate": "Au-delà de l'estimation"
       },
       "closes": "Comble l'écart",
       "gain": "+{{points}}",
@@ -1191,7 +1204,8 @@
       "retrySpare": "Un essai raté utilise un jeton restant",
       "combined": "Les {{count}} meilleurs ensemble le comblent (+{{points}})",
       "short": "Même ensemble, cela ne suffit pas",
-      "scope": "Vérifie :"
+      "scope": "Vérifie :",
+      "chance": "environ {{chance}} de chances"
     },
     "swaps": {
       "title": "Échanges pour ce combat :",

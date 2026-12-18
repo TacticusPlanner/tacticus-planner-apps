@@ -9,7 +9,7 @@ import {
   upNextTokens,
   tokenRisk,
 } from "./token-plan-view"
-import type { TokenPlanReady } from "./token-plan-view"
+import type { TokenPlanReady, TokenPlanViewInput } from "./token-plan-view"
 import type {
   LegendaryEventLaneRecord,
   LegendaryEventProgress,
@@ -431,6 +431,90 @@ describe("buildTokenPlanView", () => {
       ...view.plan.lanes.map((lane) => lane.pointsLeftAfterPlan)
     )
     expect(view.empty).toMatchObject({ points: most })
+  })
+
+  describe("bonus attempts", () => {
+    // No objectives and depth 1: battles 2 and 3 (open in sync) are past both teams.
+    const shallowTeams = workedTeams.map((team) => ({
+      ...team,
+      objectiveIndexes: [],
+      runDepths: [
+        {
+          run: 2 as const,
+          expectedBattleClears: 1,
+          expectedBattleClearsSource: "manual" as const,
+          recordedAt: "2026-10-15T00:00:00Z",
+        },
+      ],
+    }))
+    const shallowInput = (overrides: Partial<TokenPlanViewInput> = {}) =>
+      workedViewInput({
+        plan: {
+          enabled: true,
+          status: "success",
+          data: workedPlan(shallowTeams),
+        },
+        ...overrides,
+      })
+
+    it("lists the battles past the teams' depths once the plan runs out", () => {
+      const view = ready(buildTokenPlanView(shallowInput()))
+
+      expect(view.empty?.kind).toBe("nothingLeft")
+      expect(view.bonus?.spareTokens).toBeGreaterThan(0)
+      // Alpha battle 3 is open (battle 2 won in sync); one attempt per battle.
+      const battles = view.bonus?.attempts.map((attempt) => [
+        attempt.laneId,
+        attempt.battleIndex,
+      ])
+      expect(battles).toContainEqual(["alpha", 2])
+      expect(new Set(battles?.map(String)).size).toBe(battles?.length)
+    })
+
+    it("reads each attempt's chance from the lane's estimator", () => {
+      const view = ready(
+        buildTokenPlanView(
+          shallowInput({
+            estimates: {
+              kind: "ready",
+              byLane: {
+                alpha: {
+                  team: () => ({ depth: 1, sureDepth: 1, stretchDepth: 2 }),
+                  chance: (members, battleIndex) =>
+                    members.length === 3 && battleIndex === 2 ? 0.4 : 0.1,
+                },
+                beta: { team: () => null },
+                gamma: { team: () => null },
+              },
+            },
+          })
+        )
+      )
+
+      expect(
+        view.bonus?.attempts.find((attempt) => attempt.battleIndex === 2)
+      ).toMatchObject({ teamId: "melee", chance: 0.4 })
+    })
+
+    it("skips a team's missed battle and offers the next team", () => {
+      const view = ready(
+        buildTokenPlanView(
+          shallowInput({
+            bonusMisses: new Map([
+              ["five", 1],
+              ["melee", 1],
+            ]),
+          })
+        )
+      )
+
+      expect(view.empty?.kind).toBe("nothingLeft")
+      expect(view.bonus).toBeNull()
+    })
+
+    it("offers none while the plan still has tokens", () => {
+      expect(ready(buildTokenPlanView(workedViewInput())).bonus).toBeNull()
+    })
   })
 
   it("has no forecast without the event's reward ladder", () => {
