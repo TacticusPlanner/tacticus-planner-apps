@@ -472,6 +472,7 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_state: event.eventState,
             mission: event.mission,
+            layout: event.layout,
           })
           break
         case "survival_tab_viewed":
@@ -506,6 +507,18 @@ export function useAnalyticsActions() {
           break
         case "hre_mission_completed":
           client.capture(event.type, { mission: event.mission })
+          break
+        case "hre_payoff_preset_chosen":
+          client.capture(event.type, { preset: event.preset })
+          break
+        case "hre_payoff_rank_chosen":
+          client.capture(event.type, { rank: event.rank })
+          break
+        case "hre_chain_progress_changed":
+          client.capture(event.type, {
+            chain: event.chain,
+            premium: event.premium,
+          })
           break
         case "app_install_guide_opened":
           client.capture(event.type, {

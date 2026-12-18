@@ -405,6 +405,8 @@ type HreTabViewedEvent = {
   eventState: HreEventState
   /** The current mission of a running event; null for a preview or a past event. */
   mission: number | null
+  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one. */
+  layout: "payoff" | "tracker"
 }
 
 /** A Survival tab of Plan > Survival. */
@@ -460,6 +462,25 @@ type HreLocationOpenedEvent = {
 type HreMissionCompletedEvent = {
   type: "hre_mission_completed"
   mission: number
+}
+
+/** The HRE payoff's spend preset was picked. */
+type HrePayoffPresetChosenEvent = {
+  type: "hre_payoff_preset_chosen"
+  preset: "free" | "light" | "heavy"
+}
+
+/** The HRE payoff's leaderboard rank was picked; null is outside every listed rank. */
+type HrePayoffRankChosenEvent = {
+  type: "hre_payoff_rank_chosen"
+  rank: number | null
+}
+
+/** A 1.45 HRE chain's "missions done" was stepped in My progress. */
+type HreChainProgressChangedEvent = {
+  type: "hre_chain_progress_changed"
+  chain: string
+  premium: boolean
 }
 
 /** Where the install offer was opened from. */
@@ -825,6 +846,9 @@ export type AnalyticsEvent =
   | HreObjectiveInfoOpenedEvent
   | HreLocationOpenedEvent
   | HreMissionCompletedEvent
+  | HrePayoffPresetChosenEvent
+  | HrePayoffRankChosenEvent
+  | HreChainProgressChangedEvent
   | AppInstallGuideOpenedEvent
   | AppInstallPromptAnsweredEvent
   | AppInstallCardDismissedEvent

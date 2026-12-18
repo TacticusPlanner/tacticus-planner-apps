@@ -402,6 +402,7 @@ describe("useAnalyticsActions", () => {
       type: "hre_tab_viewed",
       eventState: "running",
       mission: 5,
+      layout: "tracker",
     })
     result.current.captureEvent({
       type: "hre_fold_opened",
@@ -417,11 +418,33 @@ describe("useAnalyticsActions", () => {
       method: "markDone",
     })
     result.current.captureEvent({ type: "hre_location_opened" })
+    result.current.captureEvent({
+      type: "hre_payoff_preset_chosen",
+      preset: "light",
+    })
+    result.current.captureEvent({ type: "hre_payoff_rank_chosen", rank: null })
+    result.current.captureEvent({
+      type: "hre_chain_progress_changed",
+      chain: "free_chain_1",
+      premium: false,
+    })
 
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "running",
       mission: 5,
+      layout: "tracker",
     })
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_payoff_preset_chosen",
+      { preset: "light" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_payoff_rank_chosen", {
+      rank: null,
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_chain_progress_changed",
+      { chain: "free_chain_1", premium: false }
+    )
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_fold_opened", {
       mission: 2,
       objective_kind: "killWithAlliance",
@@ -442,6 +465,7 @@ describe("useAnalyticsActions", () => {
       type: "hre_tab_viewed",
       eventState: "upcoming",
       mission: null,
+      layout: "payoff",
     })
     result.current.captureEvent({
       type: "hre_event_switched",
@@ -463,6 +487,7 @@ describe("useAnalyticsActions", () => {
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "upcoming",
       mission: null,
+      layout: "payoff",
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_event_switched", {
       event_state: "past",

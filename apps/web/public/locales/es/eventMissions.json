@@ -2,8 +2,10 @@
   "tasks": {
     "ApplyUpgrades": "[i2p_Plural]Aplica {[TARGET_AMOUNT]} Mejoras a tus <style=\"Character\">personajes</style>[i2p_One]Aplica {[TARGET_AMOUNT]} Mejora a tus <style=\"Character\">personajes</style>",
     "AttackUnitsInGameModes": "Ataca unidades {[TARGET_AMOUNT]} veces en {[GAME_MODES]}.",
+    "CollectPiecesOfLoot": "Consigue {[TARGET_AMOUNT]} elementos de botín.",
     "DealAbilityDamage": "Haz {[TARGET_AMOUNT]} de Daño con habilidades.",
     "DealDamage": "Haz {[TARGET_AMOUNT]} de Daño a enemigos en batalla.",
+    "DealDamageWithHero": "Haz {[TARGET_AMOUNT]} de Daño con {[HERO_NAME]}.",
     "DefeatWaves": "Derrota {[TARGET_AMOUNT]} oleadas de enemigos en cualquier modo de juego basado en oleadas.",
     "HealHealth": "Restaura <style=\"Stat_Health\">{[TARGET_AMOUNT]} de Salud</style> en batalla.",
     "Overkill": "<style=\"Overkill\">Arrasa a </style> {[TARGET_AMOUNT]} enemigos en la batalla.",
@@ -13,13 +15,17 @@
     "SlayEnemiesFromHigherElevation": "Derrota a {[TARGET_AMOUNT]} enemigos desde una elevación superior",
     "SlayEnemiesOfFactionTrait": "Derrota a {[TARGET_AMOUNT]} enemigos {[FACTION_TRAIT]}.",
     "SlayEnemiesWithFactionTrait": "Derrota a {[TARGET_AMOUNT]} enemigos con unidades {[FACTION_TRAIT]}.",
+    "SlayEnemiesWithHero": "Derrota a {[TARGET_AMOUNT]} enemigos con {[HERO_NAME]}.",
     "SlayEnemiesWithMeleeAttacks": "Derrota a {[TARGET_AMOUNT]} enemigos con ataques <style=\"Stat_Melee\">cuerpo a cuerpo</style>.",
     "SlayEnemiesWithRangedAttacks": "Derrota a {[TARGET_AMOUNT]} enemigos con ataques <style=\"Stat_Range\">a distancia</style>.",
+    "SpendStamina": "Utiliza {[TARGET_AMOUNT]} <style=\"Resource_Stamina\">de Energía</style>",
     "Summon": "Invoca a {[TARGET_AMOUNT]} <style=\"Summon\">unidades</style> en la batalla.",
     "TraverseHexes": "Recorre {[TARGET_AMOUNT]} hexágonos con tus personajes",
+    "UnlockUnit": "Desbloquea a {[HERO_NAME]}",
     "UpgradeAbility": "[i2p_Plural]Mejora {[TARGET_AMOUNT]} habilidades de tus <style=\"Character\">personajes</style> o <style=\"MoW\">máquinas de guerra</style>.[i2p_One]Mejora {[TARGET_AMOUNT]} habilidad de tus <style=\"Character\">personajes</style> o <style=\"MoW\">máquinas de guerra</style>.",
     "UseAbility": "Usa habilidades {[TARGET_AMOUNT]} veces con personajes.",
-    "UseAbilityWithFactionTrait": "Usa habilidades {[TARGET_AMOUNT]} veces con personajes del rasgo {[FACTION_TRAIT]}."
+    "UseAbilityWithFactionTrait": "Usa habilidades {[TARGET_AMOUNT]} veces con personajes del rasgo {[FACTION_TRAIT]}.",
+    "UseAbilityWithHero": "Usa habilidades {[TARGET_AMOUNT]} veces con {[HERO_NAME]}."
   },
   "chains": {
     "August2026Week1FreeMissionChain": "La guerra nunca terminará – {[CHAIN_POSITION]}/{[CHAIN_LENGTH]}",

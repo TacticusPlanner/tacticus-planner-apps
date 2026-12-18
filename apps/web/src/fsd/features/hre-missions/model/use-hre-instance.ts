@@ -17,9 +17,14 @@ import {
   resolveHreSelection,
   selectHreInstance,
   hreMissionsPending,
+  toHrePayoffRules,
   toHreRules,
 } from "@/entities/hre-mission"
-import type { HreInstance, HreRules } from "@/entities/hre-mission"
+import type {
+  HreInstance,
+  HrePayoffRules,
+  HreRules,
+} from "@/entities/hre-mission"
 
 /** How far back the calendar is read: past events stay reachable from the HRE switcher. */
 const LOOKBACK_DAYS = 400
@@ -54,8 +59,10 @@ export type HreInstanceState =
       /** The event's served missions and reward rules; null when the served data lacks a part the
        *  tracker needs (an unknown mission task, say). */
       rules: HreRules | null
-      /** True when `rules` is null because the event's missions aren't served yet (the 1.45 mission
-       *  chains), not because data is missing. */
+      /** The 1.45 payoff rules of an event served with mission chains; null for an older event. */
+      payoff: HrePayoffRules | null
+      /** True when `rules` and `payoff` are null because the event's missions aren't served yet,
+       *  not because data is missing. */
       missionsPending?: boolean
       /** The instant the selection was made at, for countdowns (render stays pure). */
       nowMs: number
@@ -152,6 +159,12 @@ export function useHreInstance(
         progressionRules,
         instance?.featuredCharacterId ?? null
       ) ?? null
+    const payoff =
+      toHrePayoffRules(
+        hreRecords,
+        progressionRules,
+        instance?.featuredCharacterId ?? null
+      ) ?? null
     return {
       status: "ready",
       instance,
@@ -161,8 +174,10 @@ export function useHreInstance(
       heroes,
       hero,
       rules,
+      payoff,
       missionsPending:
         rules === null &&
+        payoff === null &&
         hreMissionsPending(hreRecords, instance?.featuredCharacterId ?? null),
       nowMs,
     }

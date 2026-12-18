@@ -11,8 +11,10 @@
     "endsIn": "Termina en {{when}}",
     "startsIn": "Empieza en {{when}}",
     "previewNote": "Este evento aún no ha empezado. El progreso de misiones, las incursiones y el ritmo se activan cuando esté en curso.",
+    "payoffPreviewNote": "Este evento aún no ha empezado. Planifica con los puntos que buscas; Hoy y Mi progreso se abren cuando empiece.",
     "past": "Terminado",
-    "pastNote": "Este evento ha terminado. Sus misiones se muestran como referencia."
+    "pastNote": "Este evento ha terminado. Sus misiones se muestran como referencia.",
+    "payoffPastNote": "Este evento ha terminado. Sus recompensas se muestran como referencia."
   },
   "switcher": {
     "label": "Elige un evento de lanzamiento de héroe",
@@ -299,6 +301,91 @@
       "arenaSummoners": "Elige rivales con invocadores: sus invocaciones también cuentan como bajas.",
       "wholeTrack": "Despliega todas las unidades, de la más débil a la más fuerte: usa la habilidad de cada una, déjala caer y entra la siguiente.",
       "noEventPoints": "Estas batallas cuentan para la misión, pero no dan puntos de evento."
+    }
+  },
+  "payoff": {
+    "title": "Dónde termina el evento",
+    "description": "El nivel del héroe según tus puntos, rango y gasto. Las cajas dan fragmentos fijos; solo los extras de pago son estimaciones.",
+    "preset": "Gasto",
+    "presets": {
+      "free": "Gratis",
+      "light": "Ligero",
+      "heavy": "Alto"
+    },
+    "presetHints": {
+      "free": "Sin compras.",
+      "light": "El pase del evento de la semana 1 y la Entrega extra (unos 26 $).",
+      "heavy": "Los pases y Entregas extra de ambas semanas, el Battle Pass premium y el mayor paquete de moneda cada semana (100 $+)."
+    },
+    "rank": "Puesto en la clasificación",
+    "ranks": {
+      "top": "Top {{rank}}",
+      "outside": "Fuera del top {{rank}}"
+    },
+    "pointsNow": "Puntos de evento ahora",
+    "pointsEnd": "Puntos de evento al final",
+    "pointsDecrease": "1000 puntos menos",
+    "pointsIncrease": "1000 puntos más",
+    "pointsClear": "Borrar",
+    "planned": "Se usan los {{points}} puntos planeados hasta que introduzcas tus puntos.",
+    "projected": "{{points}} puntos al final a tu ritmo actual.",
+    "currency": "Moneda",
+    "total": "Total",
+    "sources": {
+      "milestones": "Hitos",
+      "chains": "Cadenas de misiones gratis",
+      "battlePass": "Diarias del Battle Pass",
+      "dailyPayouts": "Pagos diarios de la clasificación",
+      "leaderboardChests": "Cofres de la clasificación",
+      "premiumPass": "Pase del evento y su cadena",
+      "bonusDelivery": "Entrega extra (estimación)",
+      "premiumBattlePass": "Semanales del Battle Pass premium",
+      "bundles": "Paquetes de moneda"
+    },
+    "crates": "Cajas",
+    "cratesValue": "{{crates}} de {{total}} abiertas ({{spent}} gastados)",
+    "shards": "Fragmentos",
+    "shardsValue": "{{crates}} de cajas + {{chests}} de cofres de la clasificación = {{total}}",
+    "reaches": "Alcanza",
+    "notUnlocked": "Sin desbloquear",
+    "next": "Faltan {{shards}} fragmentos para {{step}}",
+    "assumes": "Cuenta cada misión de las cadenas gratis y cada diaria del Battle Pass del evento.",
+    "assumesPaid": "Los extras de pago usan la moneda habitual de las ofertas; revisa las ofertas del evento en el juego.",
+    "needed": {
+      "title": "Puntos necesarios por nivel",
+      "description": "Puntos al final del evento para cada nivel con este rango y gasto.",
+      "none": "Sin puntos",
+      "unreachable": "Inalcanzable",
+      "points": "{{points}} puntos"
+    },
+    "today": {
+      "title": "Hoy",
+      "description": "La próxima caja y la próxima misión de cada cadena.",
+      "crate": "Próxima caja",
+      "crateValue": "Caja {{number}}: {{cost}} de moneda por {{shards}} fragmentos.",
+      "crateReady": "Puedes abrirla ahora.",
+      "crateMissing": "Faltan {{currency}} de moneda.",
+      "allCrates": "Todas las cajas están abiertas.",
+      "chainDone": "{{done}} de {{total}} hechas",
+      "missionPays": "Da {{currency}} de moneda.",
+      "needsPass": "Necesita el pase del evento.",
+      "chainComplete": "Cadena completada."
+    },
+    "progress": {
+      "title": "Mi progreso",
+      "description": "Misiones hechas por cadena, cajas abiertas y moneda en posesión, guardadas en este navegador.",
+      "crates": "Cajas abiertas",
+      "currency": "Moneda en posesión",
+      "optional": "Opcional",
+      "decrease": "Uno menos",
+      "increase": "Uno más"
+    },
+    "chains": {
+      "free_chain_1": "Cadena gratis 1",
+      "free_chain_2": "Cadena gratis 2",
+      "bonus_chain": "Cadena extra",
+      "premium_chain_week1": "Cadena premium, semana 1",
+      "premium_chain_week2": "Cadena premium, semana 2"
     }
   }
 }

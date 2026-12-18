@@ -45,12 +45,36 @@ const hreLeaderboardSchema = z.looseObject({
   ),
 })
 
-// One chest of the event's chest shop, in shop order: its event currency cost and shard range.
+// One chest of the event's chest shop, in shop order: its event currency cost, shard range and
+// every reward as the game's "type[:amount]" strings (served from game update 1.45 on).
 const hreChestSchema = z.looseObject({
   chestId: z.string(),
   cost: z.number().int().positive(),
   minShards: countSchema,
   maxShards: countSchema,
+  rewards: z.array(z.string()).default([]),
+})
+
+// A mission of a 1.45 chain: the mission shape with any number of tasks and no bonus mission.
+const hreChainMissionSchema = hreMissionSchema.extend({
+  tasks: z.array(hreMissionTaskSchema).min(1),
+})
+
+// One mission chain of a 1.45 event (`free_chain_1`, `bonus_chain`, `premium_chain_week1`, ...): its
+// quest group and category, whether the event pass unlocks it, and its missions in order.
+const hreChainSchema = z.looseObject({
+  id: z.string(),
+  group: z.string(),
+  category: z.string(),
+  premium: z.boolean(),
+  missions: z.array(hreChainMissionSchema),
+})
+
+// The event currency the Battle Pass pays during a 1.45 event: per daily difficulty and per weekly
+// premium mission.
+const hreBattlePassSchema = z.looseObject({
+  dailyCurrency: z.array(countSchema),
+  weeklyPremiumCurrency: countSchema,
 })
 
 // One Hero Release Event as the game defines it (`hre` dataset): its unlockable hero and featured
@@ -74,4 +98,12 @@ export const hreSchema = z.looseObject({
   leaderboard: hreLeaderboardSchema,
   chestShop: z.array(hreChestSchema),
   ohSoCloseOffer: z.looseObject({}),
+  // From game update 1.45 on (tacticus-planner-api#357): the number the event's paid offers carry,
+  // its mission chains (an event with chains serves no `missions`) and Battle Pass currency.
+  trackingEventNumber: z.number().int().nullish(),
+  chains: z.array(hreChainSchema).default([]),
+  battlePass: hreBattlePassSchema.default({
+    dailyCurrency: [],
+    weeklyPremiumCurrency: 0,
+  }),
 })

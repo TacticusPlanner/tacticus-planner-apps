@@ -97,7 +97,18 @@ const SEASONAL_QUEST_GROUPS = [
 const seasonalQuests = SEASONAL_QUEST_GROUPS.flatMap(
   (group) => config("quests/groups.json")[group]?.quests ?? []
 )
-const seasonalTasks = seasonalQuests.flatMap((quest) => quest.tasks ?? [])
+/** The Hero Release Event chains (game update 1.45 on): only their task texts are read. */
+const HRE_QUEST_GROUPS = [
+  "hre_free_chain",
+  "hre_premium_week1",
+  "hre_premium_week2",
+]
+const hreQuests = HRE_QUEST_GROUPS.flatMap(
+  (group) => config("quests/groups.json")[group]?.quests ?? []
+)
+const seasonalTasks = [...seasonalQuests, ...hreQuests].flatMap(
+  (quest) => quest.tasks ?? []
+)
 /** Task name -> its loca key (`TraverseHexes` -> `TraverseHexes_description`). */
 const seasonalTaskKeys = new Map(
   seasonalTasks.map((task) => [task.name, task.locaKey])

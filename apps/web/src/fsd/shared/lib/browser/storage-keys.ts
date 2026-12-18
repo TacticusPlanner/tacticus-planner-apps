@@ -110,6 +110,7 @@ export const storageKeys = {
   userHseProgress: "tp.user.dailies.hse.progress",
   userHseTokens: "tp.user.dailies.hse.tokens",
   userHreProgress: "tp.user.dailies.hre.progress",
+  userHrePayoff: "tp.user.dailies.hre.payoff",
   userQuestProgress: "tp.user.dailies.quest.progress",
   userSelectedProject: "tp.user.project.selected",
   userGoalsCollapsedGroups: "tp.user.goals.collapsedGroups",

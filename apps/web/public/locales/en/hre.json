@@ -11,8 +11,10 @@
     "endsIn": "Ends in {{when}}",
     "startsIn": "Starts in {{when}}",
     "previewNote": "This event has not started yet. Mission progress, raids and pace open once it runs.",
+    "payoffPreviewNote": "This event has not started yet. Plan with the points you aim for; Today and My progress open once it runs.",
     "past": "Ended",
-    "pastNote": "This event has ended. Its missions are shown for reference."
+    "pastNote": "This event has ended. Its missions are shown for reference.",
+    "payoffPastNote": "This event has ended. Its payoff is shown for reference."
   },
   "switcher": {
     "label": "Choose a Hero Release Event",
@@ -299,6 +301,91 @@
       "arenaSummoners": "Pick opponents with summoners: their summons count as kills too.",
       "wholeTrack": "Deploy every unit, weakest first: use each one's ability, let it fall, and the next one deploys.",
       "noEventPoints": "These battles count for the mission but earn no event points."
+    }
+  },
+  "payoff": {
+    "title": "Where the event ends",
+    "description": "The hero's tier for your points, rank and spend. Crates give fixed shards, so only the paid extras are estimates.",
+    "preset": "Spend",
+    "presets": {
+      "free": "Free",
+      "light": "Light",
+      "heavy": "Heavy"
+    },
+    "presetHints": {
+      "free": "No purchases.",
+      "light": "The week 1 event pass and Bonus Delivery (about $26).",
+      "heavy": "Both weeks' passes and Bonus Deliveries, the Premium Battle Pass and the largest currency bundle each week ($100+)."
+    },
+    "rank": "Leaderboard rank",
+    "ranks": {
+      "top": "Top {{rank}}",
+      "outside": "Outside the top {{rank}}"
+    },
+    "pointsNow": "Event points now",
+    "pointsEnd": "Event points at the end",
+    "pointsDecrease": "1,000 fewer points",
+    "pointsIncrease": "1,000 more points",
+    "pointsClear": "Clear",
+    "planned": "Using the {{points}} points you planned until you enter your points.",
+    "projected": "{{points}} points at the end at your current pace.",
+    "currency": "Currency",
+    "total": "Total",
+    "sources": {
+      "milestones": "Milestones",
+      "chains": "Free mission chains",
+      "battlePass": "Battle Pass dailies",
+      "dailyPayouts": "Daily leaderboard payouts",
+      "leaderboardChests": "Leaderboard chests",
+      "premiumPass": "Event pass and its chain",
+      "bonusDelivery": "Bonus Delivery (estimate)",
+      "premiumBattlePass": "Premium Battle Pass weeklies",
+      "bundles": "Currency bundles"
+    },
+    "crates": "Crates",
+    "cratesValue": "{{crates}} of {{total}} opened ({{spent}} spent)",
+    "shards": "Shards",
+    "shardsValue": "{{crates}} from crates + {{chests}} from leaderboard chests = {{total}}",
+    "reaches": "Reaches",
+    "notUnlocked": "Not unlocked",
+    "next": "{{shards}} shards short of {{step}}",
+    "assumes": "Counts every free chain mission and Battle Pass daily of the event.",
+    "assumesPaid": "Paid extras use the offers' usual currency; check the event's offers in game.",
+    "needed": {
+      "title": "Points needed per tier",
+      "description": "End-of-event points for each tier at this rank and spend.",
+      "none": "Without points",
+      "unreachable": "Not reachable",
+      "points": "{{points}} points"
+    },
+    "today": {
+      "title": "Today",
+      "description": "The next crate and each chain's next mission.",
+      "crate": "Next crate",
+      "crateValue": "Crate {{number}}: {{cost}} currency for {{shards}} shards.",
+      "crateReady": "You can open it now.",
+      "crateMissing": "{{currency}} currency to go.",
+      "allCrates": "Every crate is open.",
+      "chainDone": "{{done}} of {{total}} done",
+      "missionPays": "Pays {{currency}} currency.",
+      "needsPass": "Needs the event pass.",
+      "chainComplete": "Chain complete."
+    },
+    "progress": {
+      "title": "My progress",
+      "description": "Missions done per chain, crates opened and currency held, saved in this browser.",
+      "crates": "Crates opened",
+      "currency": "Currency held",
+      "optional": "Optional",
+      "decrease": "One fewer",
+      "increase": "One more"
+    },
+    "chains": {
+      "free_chain_1": "Free chain 1",
+      "free_chain_2": "Free chain 2",
+      "bonus_chain": "Bonus chain",
+      "premium_chain_week1": "Premium chain, week 1",
+      "premium_chain_week2": "Premium chain, week 2"
     }
   }
 }
