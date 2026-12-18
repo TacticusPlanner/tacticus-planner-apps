@@ -9,24 +9,46 @@ Where a 1.45 Hero Release Event (mission chains, crates with fixed shards) ends 
 ### Requirement: A 1.45 event shows the payoff layout
 
 The HRE tab SHALL show an event served with at least one chain in the payoff layout: header, payoff card, points
-needed per tier, today card (running only) and My progress (running only, collapsed). An event with no chains SHALL
-keep the mission tracker layout.
+needed per tier, today card (running only) and My progress (running only, collapsed). An event served with the
+supported older missions SHALL keep the mission tracker layout.
 
 #### Scenario: Reszan's event
 
 - **GIVEN** the running event is served with chains
 - **THEN** the tab shows the payoff card and no mission tracker
 
+### Requirement: An event without chains or missions waits for them
+
+An event served with neither missions nor chains (a 1.45 event before the API serves its chains) SHALL show the
+missions-pending notice. A catalog row cached before chains were served SHALL count as having no chains.
+
+#### Scenario: A 1.45 event before its chains are served
+
+- **GIVEN** the event is served with neither missions nor chains
+- **THEN** the tab shows the missions-pending notice and no payoff card
+
 ### Requirement: The payoff counts every currency source
 
-The payoff SHALL add milestone currency for the end-of-event points (a running event's points so far stretched to the
-whole event at the current pace), every free chain mission's currency, the Battle Pass daily currency per event day, the bracket's daily payouts, both leaderboard chests'
-currency and the preset's paid currency, and show each source.
+The payoff SHALL add milestone currency for the end-of-event points, every free chain mission's currency, the Battle Pass daily currency per event day, the bracket's daily payouts, both leaderboard chests'
+currency and the preset's paid currency, and show each source. Bonus Delivery SHALL count only the payouts of
+missions the preset unlocks.
 
 #### Scenario: Planning an upcoming event
 
 - **GIVEN** an upcoming event and the Free preset
 - **THEN** the card counts every free chain mission and no paid currency
+
+### Requirement: Planned points stay apart from points earned
+
+Before the event starts the points field SHALL hold the points the player plans to end with. While it runs the field
+SHALL hold the points earned so far, stretched to the whole event at the current pace; until those are entered the
+payoff SHALL use the planned points unprojected. A past event SHALL end at the last points entered, else the plan.
+
+#### Scenario: A plan saved before the start
+
+- **GIVEN** the player planned 9,000 points before the event started
+- **WHEN** the event runs on day 1 and no points are entered
+- **THEN** the payoff uses 9,000 points and shows no projection
 
 ### Requirement: The payoff turns currency into a tier
 

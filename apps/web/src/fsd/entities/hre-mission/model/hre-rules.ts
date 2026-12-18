@@ -231,6 +231,12 @@ function chainWeek(id: string): number {
   return match ? Number(match[1]) : 1
 }
 
+/** The record's mission chains, empty for a row cached before the field existed: the catalog keeps
+ *  rows from an unchanged dataset as stored, without the schema's defaults. */
+function servedChains(record: Partial<Pick<HreStorageModel, "chains">>) {
+  return record.chains ?? []
+}
+
 /**
  * The 1.45 payoff rules of the event featuring `heroId`, or undefined when it has no chains or the
  * served data lacks a part (a phase, a step). An event slot the game isn't running serves no chest
@@ -246,7 +252,8 @@ export function toHrePayoffRules(
 ): HrePayoffRules | undefined {
   const record = recordFor(records, heroId)
   const heroSteps = progression[0]?.heroProgressionSteps
-  if (!record || !heroSteps || record.chains.length === 0) return undefined
+  const chains = record ? servedChains(record) : []
+  if (!record || !heroSteps || chains.length === 0) return undefined
   const brackets = toBrackets(record.leaderboard)
   const steps = toSteps(heroSteps)
   const chestShop =
@@ -265,7 +272,7 @@ export function toHrePayoffRules(
       cost: chest.cost,
       shards: chest.minShards,
     })),
-    chains: record.chains.map((chain) => ({
+    chains: chains.map((chain) => ({
       id: chain.id,
       premium: chain.premium,
       week: chain.premium ? chainWeek(chain.id) : null,

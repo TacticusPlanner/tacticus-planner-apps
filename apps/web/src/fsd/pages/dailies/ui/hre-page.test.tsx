@@ -1408,6 +1408,9 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
   it("moves a chain to its next mission when a mission is marked done, and keeps it", async () => {
     mocks.instance = withPayoff(running())
     const { unmount } = renderHre()
+    // The payoff projects the event's end, so marking missions done leaves it as it was.
+    const payoffText = () => screen.getByTestId("hre-payoff").textContent
+    const before = payoffText()
     const today = within(screen.getByTestId("hre-payoff-chain-free_chain_1"))
     expect(today.getByText("UnlockUnit")).toBeInTheDocument()
     await userEvent.click(screen.getByTestId("hre-payoff-progress-toggle"))
@@ -1427,6 +1430,7 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
         window.localStorage.getItem("tp.user.dailies.hre.payoff") ?? "{}"
       ).events["occ-zapspitta"].chains
     ).toEqual({ free_chain_1: 1 })
+    expect(payoffText()).toBe(before)
     unmount()
     renderHre()
     expect(
@@ -1434,5 +1438,21 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
         "DealDamageWithHero"
       )
     ).toBeInTheDocument()
+    expect(payoffText()).toBe(before)
+  })
+
+  it("keeps points planned before the start as a plan once the event runs", async () => {
+    mocks.instance = withPayoff(preview())
+    const { unmount } = renderHre()
+    await userEvent.type(screen.getByTestId("hre-payoff-points"), "9000")
+    const saved = JSON.parse(
+      window.localStorage.getItem("tp.user.dailies.hre.payoff") ?? "{}"
+    ).events["occ-zapspitta"]
+    expect(saved).toMatchObject({ target: 9000, points: null })
+    unmount()
+    mocks.instance = withPayoff(running())
+    renderHre()
+    expect(screen.getByTestId("hre-payoff-points")).toHaveValue(9000)
+    expect(screen.queryByTestId("hre-payoff-projected")).toBeNull()
   })
 })

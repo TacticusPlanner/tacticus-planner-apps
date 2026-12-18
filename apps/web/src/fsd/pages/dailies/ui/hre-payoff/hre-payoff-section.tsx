@@ -55,19 +55,16 @@ import {
   NumberStepper,
 } from "@/shared/ui"
 import {
+  chainName,
   chainNextMission,
   nextCrate,
+  parseWhole,
   payoffEndPoints,
 } from "../../model/hre-payoff-view"
 
 /** The last listed rank, which "Outside" names. */
 const LAST_RANK = HRE_RANK_PICKS.findLast((rank) => rank !== null) ?? 0
 const rankValue = (rank: HreRankPick) => (rank === null ? "outside" : `${rank}`)
-/** A typed whole number, or null when the field is empty or not a whole number from 0. */
-const parseWhole = (value: string): number | null => {
-  const parsed = Number.parseInt(value, 10)
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null
-}
 
 /**
  * Dailies > HRE for a 1.45 event (mission chains): where the event ends for the featured hero at
@@ -108,7 +105,8 @@ export function HrePayoffSection({
   const deferred = useDeferredValue(progress)
   const end = payoffEndPoints({
     points: deferred.event.points,
-    running,
+    target: deferred.event.target,
+    status,
     startUtc,
     endUtc,
     nowMs,
@@ -148,11 +146,16 @@ export function HrePayoffSection({
       actions={trackedActions}
       factionId={factionId}
       payoff={payoff}
-      points={progress.event.points}
+      points={
+        status === "upcoming"
+          ? progress.event.target
+          : (progress.event.points ?? progress.event.target)
+      }
       preset={progress.preset}
       projected={end.projected ? end.points : null}
       rank={progress.rank}
       running={running}
+      upcoming={status === "upcoming"}
       totalCrates={rules.chests.length}
     />
   )
@@ -240,6 +243,7 @@ function PayoffCard({
   points,
   projected,
   running,
+  upcoming,
   totalCrates,
   factionId,
   actions,
@@ -251,6 +255,8 @@ function PayoffCard({
   /** The end-of-event points at the current pace, or null when not projected. */
   projected: number | null
   running: boolean
+  /** Before the event starts the field holds the planned points, kept apart from points earned. */
+  upcoming: boolean
   totalCrates: number
   factionId: string | null
   actions: HrePayoffActions
@@ -352,9 +358,11 @@ function PayoffCard({
               id="hre-payoff-points"
               inputMode="numeric"
               min={0}
-              onChange={(event) =>
-                actions.setPoints(parseWhole(event.target.value))
-              }
+              onChange={(event) => {
+                const value = parseWhole(event.target.value)
+                if (upcoming) actions.setTarget(value)
+                else actions.setPoints(value)
+              }}
               placeholder="0"
               type="number"
               value={points ?? ""}
@@ -687,13 +695,6 @@ function ChainProgress({
       </div>
     </div>
   )
-}
-
-type T = ReturnType<typeof useTranslation<"hre">>["t"]
-
-/** A chain's name; an id the locale doesn't know shows as is. */
-function chainName(t: T, id: string): string {
-  return t(`payoff.chains.${id}` as never, { defaultValue: id })
 }
 
 function StepLabel({ step }: { step: HreStep }) {

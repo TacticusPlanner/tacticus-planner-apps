@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { chainNextMission, nextCrate, payoffEndPoints } from "./hre-payoff-view"
+import {
+  chainNextMission,
+  nextCrate,
+  parseWhole,
+  payoffEndPoints,
+} from "./hre-payoff-view"
 
 const event = {
   startUtc: "2026-12-27T00:00:00Z",
@@ -9,21 +14,76 @@ const event = {
 const DAY = 86_400_000
 
 describe("payoffEndPoints", () => {
+  const running = Date.parse(event.startUtc) + 3.5 * DAY
+  const entered = { points: 4000, target: 50_000 }
+
   it("stretches a running event's points to its 14 days", () => {
-    const nowMs = Date.parse(event.startUtc) + 3.5 * DAY
     expect(
-      payoffEndPoints({ ...event, points: 4000, running: true, nowMs })
+      payoffEndPoints({
+        ...event,
+        ...entered,
+        status: "running",
+        nowMs: running,
+      })
     ).toEqual({ points: 14_000, projected: true })
   })
 
-  it("takes planned points as they are, and 0 when none are entered", () => {
+  it("never projects the planned points as points earned", () => {
+    expect(
+      payoffEndPoints({
+        ...event,
+        points: null,
+        target: 9000,
+        status: "running",
+        nowMs: Date.parse(event.startUtc) + 0.5 * DAY,
+      })
+    ).toEqual({ points: 9000, projected: false })
+  })
+
+  it("plans an upcoming event with the planned points, 0 when none are entered", () => {
     const nowMs = Date.parse(event.startUtc) - DAY
     expect(
-      payoffEndPoints({ ...event, points: 50_000, running: false, nowMs })
+      payoffEndPoints({ ...event, ...entered, status: "upcoming", nowMs })
     ).toEqual({ points: 50_000, projected: false })
     expect(
-      payoffEndPoints({ ...event, points: null, running: true, nowMs })
+      payoffEndPoints({
+        ...event,
+        points: null,
+        target: null,
+        status: "upcoming",
+        nowMs,
+      })
     ).toEqual({ points: 0, projected: false })
+  })
+
+  it("ends a past event at the last points entered, else the plan", () => {
+    const nowMs = Date.parse(event.endUtc) + DAY
+    expect(
+      payoffEndPoints({ ...event, ...entered, status: "past", nowMs })
+    ).toEqual({ points: 4000, projected: false })
+    expect(
+      payoffEndPoints({
+        ...event,
+        points: null,
+        target: 50_000,
+        status: "past",
+        nowMs,
+      })
+    ).toEqual({ points: 50_000, projected: false })
+  })
+})
+
+describe("parseWhole", () => {
+  it("reads the whole typed value", () => {
+    expect(parseWhole("10000")).toBe(10_000)
+    expect(parseWhole("1e4")).toBe(10_000)
+    expect(parseWhole("0")).toBe(0)
+  })
+
+  it("rejects an empty field, fractions and negatives", () => {
+    expect(parseWhole("")).toBeNull()
+    expect(parseWhole("10.5")).toBeNull()
+    expect(parseWhole("-3")).toBeNull()
   })
 })
 

@@ -1,26 +1,46 @@
+import type { TFunction } from "i18next"
+
 import { projectedPoints } from "@/entities/hre-mission"
 import type { HreChain, HrePayoffRules } from "@/entities/hre-mission"
 import { DAY_MS } from "@/shared/lib"
 
-/** The end-of-event points the payoff uses: a running event's points so far stretched to the whole
- *  event at the current pace, else the points the player plans to end with (0 when not entered). */
+/** The end-of-event points the payoff uses. A running event stretches the points so far to the
+ *  whole event at the current pace; before any are entered it uses the planned points unprojected.
+ *  An upcoming event uses the planned points, a past one the last points entered (else the plan);
+ *  0 when nothing is entered. The plan is kept apart so it never reads as points already earned. */
 export function payoffEndPoints(input: {
   points: number | null
-  running: boolean
+  target: number | null
+  status: "running" | "upcoming" | "past"
   startUtc: string
   endUtc: string
   nowMs: number
 }): { points: number; projected: boolean } {
-  const points = input.points ?? 0
-  if (!input.running || input.points === null)
-    return { points, projected: false }
+  const planned = input.target ?? 0
+  if (input.status === "upcoming") return { points: planned, projected: false }
+  if (input.points === null) return { points: planned, projected: false }
+  if (input.status === "past") return { points: input.points, projected: false }
   const startMs = Date.parse(input.startUtc)
   const totalDays = Math.max(1, (Date.parse(input.endUtc) - startMs) / DAY_MS)
   const elapsedDays = Math.ceil((input.nowMs - startMs) / DAY_MS)
   return {
-    points: projectedPoints(points, elapsedDays, Math.round(totalDays)),
+    points: projectedPoints(input.points, elapsedDays, Math.round(totalDays)),
     projected: true,
   }
+}
+
+/** The whole typed value as a whole number from 0 ("1e4" is 10,000), or null when the field is
+ *  empty or holds anything else ("10.5", "-3"). */
+export function parseWhole(value: string): number | null {
+  const trimmed = value.trim()
+  if (trimmed === "") return null
+  const parsed = Number(trimmed)
+  return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null
+}
+
+/** A chain's name; an id the locale doesn't know shows as is. */
+export function chainName(t: TFunction<"hre">, id: string): string {
+  return t(`payoff.chains.${id}` as never, { defaultValue: id })
 }
 
 /** A chain's next mission after `done` missions (its 1-based number), or null once every mission

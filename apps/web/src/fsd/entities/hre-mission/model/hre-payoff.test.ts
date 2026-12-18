@@ -121,8 +121,9 @@ describe("hrePayoff", () => {
     // 180 + 30 × 7 + the week 1 premium chain.
     expect(currencyOf(light, "premiumPass")).toBe(450)
     expect(currencyOf(heavy, "premiumPass")).toBe(900)
-    // 4 chain missions + 2 × 14 dailies + 14 payouts + 2 chests = 48 payouts × 10, half for one week.
-    expect(currencyOf(light, "bonusDelivery")).toBe(240)
+    // Payouts × 10, half for one week: light 3 missions (the week 2 chain stays locked) + 2 × 14
+    // dailies + 14 payouts + 2 chests = 47; heavy all 4 missions, 48.
+    expect(currencyOf(light, "bonusDelivery")).toBe(235)
     expect(currencyOf(heavy, "bonusDelivery")).toBe(480)
     expect(currencyOf(light, "premiumBattlePass")).toBe(0)
     expect(currencyOf(heavy, "premiumBattlePass")).toBe(200)

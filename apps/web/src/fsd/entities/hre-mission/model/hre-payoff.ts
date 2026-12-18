@@ -149,11 +149,12 @@ export function hrePayoff(
     sum(passChains.map(chainCurrency))
   const premiumBattlePass =
     preset === "heavy" ? rules.battlePassWeeklyPremium * HRE_EVENT_WEEKS : 0
-  // Every currency payout of the event (milestones, missions, Battle Pass dailies, daily payouts,
-  // chests), shared evenly between the weeks; each week's delivery adds to that week's payouts.
+  // Every currency payout of the event (milestones, missions of the free and unlocked pass chains,
+  // Battle Pass dailies, daily payouts, chests), shared evenly between the weeks; each week's
+  // delivery adds to that week's payouts. A locked pass chain's missions pay nothing.
   const payouts =
     milestonesReached +
-    sum(rules.chains.map((chain) => chain.missions.length)) +
+    sum([...freeChains, ...passChains].map((chain) => chain.missions.length)) +
     rules.battlePassDaily.length * days +
     days +
     HRE_EVENT_WEEKS

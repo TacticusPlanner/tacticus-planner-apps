@@ -4,9 +4,12 @@ import { HRE_PRESETS, HRE_RANK_PICKS } from "@/entities/hre-mission"
 import type { HrePreset, HreRankPick } from "@/entities/hre-mission"
 import { safeStorage, storageKeys } from "@/shared/lib"
 
-/** What the player tracks for one 1.45 event: points, missions done per chain, crates opened and
- *  the currency held. */
+/** What the player tracks for one 1.45 event: the points planned before it starts, the points
+ *  earned so far, missions done per chain, crates opened and the currency held. */
 export type HrePayoffEventProgress = {
+  /** The end-of-event points planned before the event starts. */
+  target: number | null
+  /** The event points earned so far (entered while it runs). */
   points: number | null
   /** Missions done by chain id. */
   chains: Readonly<Record<string, number>>
@@ -22,6 +25,7 @@ export type HrePayoffProgress = {
 }
 
 const DEFAULT_HRE_PAYOFF_EVENT: HrePayoffEventProgress = {
+  target: null,
   points: null,
   chains: {},
   crates: 0,
@@ -50,6 +54,7 @@ function parseEvent(value: unknown): HrePayoffEventProgress | null {
     }
   }
   return {
+    target: wholeOrNull(entry.target),
     points: wholeOrNull(entry.points),
     chains,
     crates: wholeOrNull(entry.crates) ?? 0,
@@ -74,18 +79,22 @@ export function parseHrePayoffProgress(value: unknown): HrePayoffProgress {
   return { preset, rank, events }
 }
 
-function read(): HrePayoffProgress {
+/** The saved payoff inputs, or null when nothing readable is saved (or storage is blocked). */
+function readStored(): HrePayoffProgress | null {
   try {
     const raw = safeStorage.get(storageKeys.userHrePayoff)
-    return parseHrePayoffProgress(raw ? JSON.parse(raw) : null)
+    return raw ? parseHrePayoffProgress(JSON.parse(raw)) : null
   } catch {
-    return DEFAULT_PROGRESS
+    return null
   }
 }
+
+const read = (): HrePayoffProgress => readStored() ?? DEFAULT_PROGRESS
 
 export type HrePayoffActions = {
   setPreset: (preset: HrePreset) => void
   setRank: (rank: HreRankPick) => void
+  setTarget: (target: number | null) => void
   setPoints: (points: number | null) => void
   setChainDone: (chainId: string, done: number) => void
   setCrates: (crates: number) => void
@@ -106,7 +115,9 @@ export function useHrePayoffProgress(
   const update = useCallback(
     (change: (current: HrePayoffProgress) => HrePayoffProgress) => {
       setAll((previous) => {
-        const next = change(previous)
+        // Each edit applies to what is saved now, so an edit in another tab (another event, the
+        // rank) isn't overwritten by this tab's older copy; in memory only when nothing is saved.
+        const next = change(readStored() ?? previous)
         // Best-effort: the in-memory value still updates.
         safeStorage.set(storageKeys.userHrePayoff, JSON.stringify(next))
         return next
@@ -131,6 +142,7 @@ export function useHrePayoffProgress(
   const actions: HrePayoffActions = {
     setPreset: (preset) => update((current) => ({ ...current, preset })),
     setRank: (rank) => update((current) => ({ ...current, rank })),
+    setTarget: (target) => updateEvent((current) => ({ ...current, target })),
     setPoints: (points) => updateEvent((current) => ({ ...current, points })),
     setChainDone: (chainId, done) =>
       updateEvent((current) => ({
