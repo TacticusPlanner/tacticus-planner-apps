@@ -327,6 +327,7 @@
     "pointsDecrease": "1000 puntos menos",
     "pointsIncrease": "1000 puntos más",
     "pointsClear": "Borrar",
+    "planned": "Se usan los {{points}} puntos planeados hasta que introduzcas tus puntos.",
     "projected": "{{points}} puntos al final a tu ritmo actual.",
     "currency": "Moneda",
     "total": "Total",

@@ -1452,7 +1452,14 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     unmount()
     mocks.instance = withPayoff(running())
     renderHre()
-    expect(screen.getByTestId("hre-payoff-points")).toHaveValue(9000)
+    // The field holds points earned (none yet); the plan shows apart and isn't projected.
+    expect(screen.getByTestId("hre-payoff-points")).toHaveValue(null)
+    expect(screen.getByTestId("hre-payoff-planned")).toHaveTextContent(
+      "payoff.planned|points=9,000"
+    )
     expect(screen.queryByTestId("hre-payoff-projected")).toBeNull()
+    await userEvent.type(screen.getByTestId("hre-payoff-points"), "500")
+    expect(screen.queryByTestId("hre-payoff-planned")).toBeNull()
+    expect(screen.getByTestId("hre-payoff-projected")).toBeInTheDocument()
   })
 })

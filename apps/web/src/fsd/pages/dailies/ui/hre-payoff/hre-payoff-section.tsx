@@ -146,10 +146,13 @@ export function HrePayoffSection({
       actions={trackedActions}
       factionId={factionId}
       payoff={payoff}
-      points={
-        status === "upcoming"
+      planned={
+        status !== "upcoming" && progress.event.points === null
           ? progress.event.target
-          : (progress.event.points ?? progress.event.target)
+          : null
+      }
+      points={
+        status === "upcoming" ? progress.event.target : progress.event.points
       }
       preset={progress.preset}
       projected={end.projected ? end.points : null}
@@ -241,6 +244,7 @@ function PayoffCard({
   preset,
   rank,
   points,
+  planned,
   projected,
   running,
   upcoming,
@@ -252,6 +256,8 @@ function PayoffCard({
   preset: HrePreset
   rank: HreRankPick
   points: number | null
+  /** The points planned before the start, shown while no points earned are entered; else null. */
+  planned: number | null
   /** The end-of-event points at the current pace, or null when not projected. */
   projected: number | null
   running: boolean
@@ -375,6 +381,14 @@ function PayoffCard({
         >
           {t(`payoff.presetHints.${preset}`)}
         </p>
+        {planned === null ? null : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="hre-payoff-planned"
+          >
+            {t("payoff.planned", { points: n(planned) })}
+          </p>
+        )}
         {projected === null ? null : (
           <p
             className="text-sm text-muted-foreground"
