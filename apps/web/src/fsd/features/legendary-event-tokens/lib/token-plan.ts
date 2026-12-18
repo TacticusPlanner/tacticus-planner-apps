@@ -627,6 +627,64 @@ export function playableNowChoices(
   })
 }
 
+/** One team's token on a battle open in sync past the battles it reaches (spec: bonus attempts). */
+export interface TokenPastDepth {
+  laneId: LegendaryEventLaneId
+  /** The lane's place in the input (Alpha, Beta, Gamma order). */
+  laneOrder: number
+  /** 0-based battle index, at or past the team's depth. */
+  battleIndex: number
+  teamId: string
+  teamName: string
+  /** Cell ids it would clear (0 defeat-all, `index + 1` an objective); ascending. */
+  clearedIds: number[]
+  points: number
+  /** A cell it clears is marked Maybe clear. */
+  maybe: boolean
+}
+
+/**
+ * Every token a team could try on a battle open in sync (its lane's first battle, or the previous
+ * battle's defeat-all cleared) that it does not reach this run: the battle is at or past its depth,
+ * it has a depth, its Stop here marks don't end it before the battle, and it would earn points
+ * (valued from synced progress as if it won). `planTokens` never plays these.
+ */
+export function tokensPastDepth(
+  lanes: readonly TokenPlanLane[]
+): TokenPastDepth[] {
+  return lanes.flatMap((lane, laneOrder) => {
+    const state = initialLaneState(lane)
+    return state.cleared.flatMap((cells, battleIndex) => {
+      if (isComplete(cells) || !isAvailable(state, battleIndex)) return []
+      if (!cells[0] && marked(state.stopHere, battleIndex, 0)) return []
+      return lane.teams.flatMap((team): TokenPastDepth[] => {
+        if (team.depth === null || battleIndex < team.depth) return []
+        const token = tokenOn(
+          state,
+          battleIndex,
+          { ...team, depth: battleIndex + 1, depthByRun: undefined },
+          null
+        )
+        if (!token) return []
+        return [
+          {
+            laneId: lane.laneId,
+            laneOrder,
+            battleIndex,
+            teamId: team.id,
+            teamName: team.name,
+            clearedIds: token.clearedIds,
+            points: token.points,
+            maybe: token.clearedIds.some((id) =>
+              marked(state.maybeClear, battleIndex, id)
+            ),
+          },
+        ]
+      })
+    })
+  })
+}
+
 type NextTokenReason =
   | "mostPoints"
   | "mostPointsPlayableNow"

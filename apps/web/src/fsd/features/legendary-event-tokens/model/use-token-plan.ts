@@ -27,6 +27,7 @@ export function useTokenPlan({
   estimates,
   missions,
   stoppedTeams,
+  bonusMisses,
 }: Omit<TokenPlanViewInput, "event" | "lifecycle" | "teamName"> & {
   event: TokenPlanViewInput["event"] | undefined
   lifecycle: LegendaryEventLifecycle | undefined
@@ -69,6 +70,7 @@ export function useTokenPlan({
             teamName,
             missions,
             stoppedTeams,
+            bonusMisses,
           })
         : { kind: "loading" },
     [
@@ -87,6 +89,7 @@ export function useTokenPlan({
       teamName,
       missions,
       stoppedTeams,
+      bonusMisses,
     ]
   )
 }

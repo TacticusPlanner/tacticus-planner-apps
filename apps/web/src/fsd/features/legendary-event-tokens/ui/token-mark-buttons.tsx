@@ -101,7 +101,7 @@ export function TokenMarkButtons({
 }
 
 /** An outline action: its name (after an optional icon) over a short muted line. */
-function ActionButton({
+export function ActionButton({
   ariaLabel,
   hint,
   icon,

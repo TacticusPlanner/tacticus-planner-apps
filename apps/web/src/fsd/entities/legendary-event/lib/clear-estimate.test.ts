@@ -4,6 +4,7 @@ import {
   CLEAR_ESTIMATE_CALIBRATED,
   CLEAR_ESTIMATE_CURVE,
   battlePowerRatio,
+  clearChance,
   clearEstimateConfig,
   estimateClearDepth,
   laneBattlePowers,
@@ -276,6 +277,43 @@ describe("clear estimate (spec worked examples)", () => {
     expect(battlePowerRatio(100_000, 400_000)).toBeCloseTo(
       100_000 / requiredClearPower(400_000, 1, CLEAR_ESTIMATE_CURVE)
     )
+  })
+
+  it("reads a rough clear chance from the curve's ratios", () => {
+    const config = clearEstimateConfig(null, null)
+    const curve = CLEAR_ESTIMATE_CURVE
+    const reference = curve.referencePower
+    // At the reference power the requirement at ratio 1 is the battle's power.
+    const at = (ratio: number) =>
+      clearChance(
+        { power: ratio * reference, balanceFactor: 1 },
+        reference,
+        config
+      )
+    expect(at(curve.likelyRatio)).toBeCloseTo(0.5)
+    expect(at(curve.sureRatio)).toBeCloseTo(0.9)
+    expect(at(curve.stretchRatio)).toBeCloseTo(0.1)
+    expect(at(1)).toBeGreaterThan(0.1)
+    expect(at(1)).toBeLessThan(0.5)
+    // The balance factor scales the power the curve reads.
+    expect(
+      clearChance(
+        { power: reference, balanceFactor: curve.likelyRatio },
+        reference,
+        config
+      )
+    ).toBeCloseTo(0.5)
+    expect(clearChance({ power: reference, balanceFactor: 1 }, 0, config)).toBe(
+      1
+    )
+    expect(clearChance({ power: 0, balanceFactor: 1 }, reference, config)).toBe(
+      0
+    )
+    expect(
+      clearChance({ power: reference, balanceFactor: 1 }, reference, {
+        powerRatio: 1,
+      })
+    ).toBeNull()
   })
 
   it("is depth 0 with no margin above when battle 1 already fails", () => {

@@ -1044,7 +1044,19 @@
       "viewRunPlan_other": "Die {{count}} geplanten Tokens dieses Durchlaufs ansehen",
       "position": "{{lane}} · Token {{index}} von {{count}}",
       "battleOnly": "Kampf {{battle}}",
-      "teamLabel": "Team ·"
+      "teamLabel": "Team ·",
+      "bonus": {
+        "chance": "Etwa {{chance}} Chance auf Abschluss",
+        "chanceUnknown": "Über die Abschlusstiefe dieses Teams hinaus",
+        "reason_one": "Bonusversuch über die Schätzung hinaus · {{count}} übriger Token in diesem Durchlauf",
+        "reason_other": "Bonusversuch über die Schätzung hinaus · {{count}} übrige Token in diesem Durchlauf",
+        "miss": "Nicht geschafft",
+        "missHint": "Nächsten Versuch zeigen",
+        "missLabel": "Nicht geschafft: {{team}} auf {{lane}} Kampf {{battle}}. Nächsten Versuch zeigen",
+        "more": "Weitere Versuche",
+        "rowDetails": "{{team}} · etwa {{chance}}",
+        "missToast": "{{team}} versucht {{lane}} Kampf {{battle}} in diesem Durchlauf nicht mehr"
+      }
     },
     "plan": {
       "title": "Token-Plan",
@@ -1079,7 +1091,7 @@
         "missions": "Missionen"
       },
       "missions": {
-        "title": "Missionen in diesem Lauf",
+        "title": "Missionen in diesem Durchlauf",
         "doneAt": "erledigt bei Token {{token}}",
         "reached": "{{reached}}/{{needed}} bis Laufende",
         "reachedWaves": "{{reached}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen bis Laufende",
@@ -1089,7 +1101,7 @@
         "step": "{{mission}} {{total}}/{{needed}}",
         "stepWaves": "{{mission}} {{total}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen",
         "completes": "Mission erledigt · {{mission}}",
-        "none": "Keine offenen Missionen in diesem Lauf",
+        "none": "Keine offenen Missionen in diesem Durchlauf",
         "tracks": {
           "regular": "Reguläre Missionen",
           "premium": "Premium-Missionen"
@@ -1179,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Vielleicht schaffbar",
         "stopHere": "Anderes Team versuchen",
-        "belowEstimate": "Gesenkte Tiefe"
+        "belowEstimate": "Gesenkte Tiefe",
+        "pastEstimate": "Über die Schätzung"
       },
       "closes": "Schließt die Lücke",
       "gain": "+{{points}}",
@@ -1191,7 +1204,8 @@
       "retrySpare": "Ein Fehlversuch nutzt einen übrigen Token",
       "combined": "Die besten {{count}} zusammen schließen sie (+{{points}})",
       "short": "Selbst zusammen reicht es nicht",
-      "scope": "Geprüft:"
+      "scope": "Geprüft:",
+      "chance": "etwa {{chance}} Chance"
     },
     "swaps": {
       "title": "Tausch für diesen Kampf:",

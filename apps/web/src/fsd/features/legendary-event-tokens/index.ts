@@ -6,6 +6,7 @@ export {
   NextTokenCard,
   type MarkTokenHandler,
   type StopTeamHandler,
+  type BonusMissHandler,
   type TokenShownHandler,
   type OpenTeamsHandler,
 } from "./ui/next-token-card"

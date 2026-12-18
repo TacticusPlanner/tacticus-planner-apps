@@ -363,6 +363,7 @@ function LegendaryEventPageBody({
             isMobile={isMobile}
             onMarkToken={tokens.onMarkToken}
             onStopTeam={tokens.onStopTeam}
+            onBonusMiss={tokens.onBonusMiss}
             onTokenShown={tokens.onTokenShown}
             run={tokens.run}
             onOpenTeams={tokens.onOpenTeams}

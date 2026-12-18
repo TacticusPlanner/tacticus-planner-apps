@@ -1044,7 +1044,19 @@
       "viewRunPlan_other": "View this run's {{count}} planned tokens",
       "position": "{{lane}} · token {{index}} of {{count}}",
       "battleOnly": "Battle {{battle}}",
-      "teamLabel": "Team ·"
+      "teamLabel": "Team ·",
+      "bonus": {
+        "chance": "About {{chance}} to clear",
+        "chanceUnknown": "Past this team's clear depth",
+        "reason_one": "Bonus try past the estimate · {{count}} spare token this run",
+        "reason_other": "Bonus try past the estimate · {{count}} spare tokens this run",
+        "miss": "Didn't clear",
+        "missHint": "Show the next try",
+        "missLabel": "Didn't clear: {{team}} on {{lane}} battle {{battle}}. Show the next try",
+        "more": "Other tries",
+        "rowDetails": "{{team}} · about {{chance}}",
+        "missToast": "{{team}} won't try {{lane}} battle {{battle}} again this run"
+      }
     },
     "plan": {
       "title": "Token plan",
@@ -1179,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Maybe clear",
         "stopHere": "Try another team",
-        "belowEstimate": "Lowered depth"
+        "belowEstimate": "Lowered depth",
+        "pastEstimate": "Past the estimate"
       },
       "closes": "Closes the gap",
       "gain": "+{{points}}",
@@ -1191,7 +1204,8 @@
       "retrySpare": "A failed try uses a spare token",
       "combined": "Together the top {{count}} close it (+{{points}})",
       "short": "Even together these fall short",
-      "scope": "Checks:"
+      "scope": "Checks:",
+      "chance": "about {{chance}} to clear"
     },
     "swaps": {
       "title": "Swaps for this battle:",

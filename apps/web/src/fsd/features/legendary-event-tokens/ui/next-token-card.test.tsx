@@ -35,6 +35,7 @@ vi.mock("@/shared/unit-name", () => ({
 let i18n: I18n
 const onMarkToken = vi.fn()
 const onStopTeam = vi.fn()
+const onBonusMiss = vi.fn()
 const onTokenShown = vi.fn()
 const onOpenTeams = vi.fn()
 
@@ -59,6 +60,7 @@ function renderCard(
       isMobile={isMobile}
       onMarkToken={canMark ? onMarkToken : undefined}
       onStopTeam={canMark ? onStopTeam : undefined}
+      onBonusMiss={canMark ? onBonusMiss : undefined}
       onTokenShown={canMark ? onTokenShown : undefined}
       onOpenTeams={onOpenTeams}
       missionsInput={missionsInput}
@@ -106,6 +108,35 @@ const follows = (first?: HTMLElement, second?: HTMLElement) =>
   first && second
     ? first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
     : 0
+
+/** A bonus attempt on Alpha for the card's bonus tests. */
+const attempt = (
+  teamId: string,
+  battleIndex: number,
+  chance: number | null
+) => ({
+  laneId: "alpha" as const,
+  battleIndex,
+  teamId,
+  teamName: teamId === "five" ? "Five" : "Melee",
+  clearedIds: [0, 1],
+  points: 400,
+  maybe: false,
+  chance,
+})
+
+const bonusView = (): TokenPlanView => ({
+  ...(buildTokenPlanView(workedViewInput()) as Extract<
+    TokenPlanView,
+    { kind: "ready" }
+  >),
+  next: null,
+  empty: { kind: "nothingLeft", laneId: "gamma", points: 3910 },
+  bonus: {
+    attempts: [attempt("melee", 5, 0.32), attempt("five", 6, 0.12)],
+    spareTokens: 19,
+  },
+})
 
 const withMarks = (annotations: ReturnType<typeof mark>[]) =>
   buildTokenPlanView(
@@ -613,6 +644,56 @@ describe("NextTokenCard", () => {
     expect(screen.getByTestId("next-token-nothingLeft")).toHaveTextContent(
       "Go to Teams"
     )
+  })
+
+  describe("bonus attempts", () => {
+    it("shows the best try past the estimate with its chance instead of the empty state", () => {
+      renderCard(bonusView())
+
+      expect(screen.queryByTestId("next-token-empty")).not.toBeInTheDocument()
+      const token = screen.getByTestId("next-token-view")
+      expect(token).toHaveAttribute("data-team", "melee")
+      expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
+        "Battle 6"
+      )
+      expect(screen.getByTestId("next-token-chance")).toHaveTextContent(
+        "About 30% to clear"
+      )
+      expect(screen.getByTestId("next-token-reason")).toHaveTextContent(
+        "Bonus try past the estimate · 19 spare tokens this run"
+      )
+      expect(
+        screen.queryByTestId("next-token-clear-band")
+      ).not.toBeInTheDocument()
+      // Maybe clear and Stop here don't apply to a battle past the team's depth.
+      expect(screen.queryByTestId("next-token-partly")).not.toBeInTheDocument()
+      const rows = screen.getAllByTestId("next-token-bonus-row")
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toHaveTextContent("Alpha battle 7")
+      expect(rows[0]).toHaveTextContent("Five · about 10%")
+    })
+
+    it("reports Didn't clear for the shown attempt", () => {
+      renderCard(bonusView())
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Didn't clear: Melee on Alpha battle 6. Show the next try",
+        })
+      )
+      expect(onBonusMiss).toHaveBeenCalledWith(
+        expect.objectContaining({ teamId: "melee", battleIndex: 5 })
+      )
+    })
+
+    it("offers no Didn't clear while marks can't be written", () => {
+      renderCard(bonusView(), { canMark: false })
+
+      expect(screen.getByTestId("next-token-bonus")).toBeInTheDocument()
+      expect(
+        screen.queryByTestId("next-token-bonus-miss")
+      ).not.toBeInTheDocument()
+    })
   })
 
   it.each([

@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ChevronsUp,
   CircleCheck,
+  Dices,
   Layers,
   Target,
   Users,
@@ -14,6 +15,7 @@ import { AnnotationMarkIcon } from "@/entities/legendary-event"
 import { EntityIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
+import { formatChance } from "../lib/bonus-attempts"
 import type {
   MilestoneGap,
   MilestonePush,
@@ -29,6 +31,7 @@ const KIND_ORDER: readonly PushKind[] = [
   "maybeClear",
   "stopHere",
   "belowEstimate",
+  "pastEstimate",
 ]
 
 const tokenKey = (token: PushToken | null) =>
@@ -44,7 +47,8 @@ function useWhere() {
     })
 }
 
-/** Why a push is listed, as an icon: the Maybe clear mark, another team, or one more battle. */
+/** Why a push is listed, as an icon: the Maybe clear mark, another team, one more battle, or a try
+ *  past the estimate (dice). */
 function KindIcon({ kind, label }: { kind: PushKind; label?: string }) {
   const a11y = label
     ? { "aria-label": label, role: "img" as const }
@@ -56,7 +60,8 @@ function KindIcon({ kind, label }: { kind: PushKind; label?: string }) {
       </span>
     )
   }
-  const Icon = kind === "stopHere" ? Users : ChevronsUp
+  const Icon =
+    kind === "stopHere" ? Users : kind === "pastEstimate" ? Dices : ChevronsUp
   return <Icon className="size-icon shrink-0 text-muted-foreground" {...a11y} />
 }
 
@@ -224,6 +229,13 @@ function PushRow({
         data-testid="milestone-gap-details"
       >
         <span className="min-w-0">{push.token.teamName}</span>
+        {push.chance !== undefined && push.chance !== null ? (
+          <span data-testid="milestone-gap-chance">
+            {t("tokenPlan.closeGap.chance", {
+              chance: formatChance(i18n.language, push.chance),
+            })}
+          </span>
+        ) : null}
         {push.displaced ? (
           <IconText
             icon={

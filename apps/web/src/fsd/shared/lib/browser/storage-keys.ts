@@ -115,6 +115,7 @@ export const storageKeys = {
   userGoalsCollapsedGroups: "tp.user.goals.collapsedGroups",
   userLegendaryEventShownTokens: "tp.user.legendaryEvents.shownTokens",
   userLegendaryEventMarkDepths: "tp.user.legendaryEvents.markDepths",
+  userLegendaryEventBonusMisses: "tp.user.legendaryEvents.bonusMisses",
   userLegendaryEventTeamOrigins: "tp.user.legendaryEvents.teamOrigins",
   userV1ImportPendingMaterialSteps: "tp.user.v1Import.pendingMaterialSteps",
   userNavRecentPages: "tp.user.nav.recentPages",

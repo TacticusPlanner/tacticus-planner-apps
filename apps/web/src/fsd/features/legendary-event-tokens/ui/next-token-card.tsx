@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import type { ReactNode } from "react"
 import type { TFunction } from "i18next"
 import { useTranslation } from "react-i18next"
-import { ShieldCheck } from "lucide-react"
+import { Dices, ShieldCheck } from "lucide-react"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Card, CardContent } from "@workspace/ui/components/card"
@@ -17,6 +17,8 @@ import type {
   LegendaryEventLaneId,
 } from "@/entities/legendary-event"
 
+import { bonusAttemptToken, formatChance } from "../lib/bonus-attempts"
+import type { BonusAttempt } from "../lib/bonus-attempts"
 import { lineupMemberIds } from "../lib/lineup-variants"
 import { gainsFromProgress } from "../lib/mission-gains"
 import type { MissionGain } from "../lib/mission-gains"
@@ -37,8 +39,9 @@ import { useNextTokenShown } from "../model/use-next-token-shown"
 import { useTokenShown } from "../model/use-token-shown"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
+import { OtherTries } from "./bonus-other-tries"
 import { LineupSwapsLine } from "./lineup-swaps-line"
-import { TokenMarkButtons } from "./token-mark-buttons"
+import { ActionButton, TokenMarkButtons } from "./token-mark-buttons"
 import { TokenObjectives } from "./token-objectives"
 import { TokenMissionsPopover } from "./token-popovers"
 import { UpNextTable } from "./up-next-table"
@@ -68,6 +71,10 @@ export type StopTeamHandler = (
   teamName: string
 ) => void
 
+/** Didn't clear on a bonus attempt: the team doesn't try that battle (or a later one) again this
+ *  run, so the card shows the next attempt. */
+export type BonusMissHandler = (attempt: BonusAttempt) => void
+
 /** The card showed a playable Next token (analytics remember it to see whether sync clears it). */
 export type TokenShownHandler = (token: PlannedToken) => void
 
@@ -95,6 +102,7 @@ export function NextTokenCard({
   isMobile,
   onMarkToken,
   onStopTeam,
+  onBonusMiss,
   onTokenShown,
   run = null,
   onOpenTeams,
@@ -111,6 +119,8 @@ export function NextTokenCard({
   onMarkToken: MarkTokenHandler | undefined
   /** Try another team on a likely-clear token; absent while depths cannot be written. */
   onStopTeam?: StopTeamHandler
+  /** Didn't clear on a bonus attempt; absent while marks cannot be written. */
+  onBonusMiss?: BonusMissHandler
   /** The shown token, once per battle and team while it can be marked. */
   onTokenShown?: TokenShownHandler
   /** The current run, so a token still shown after a run change reports again. */
@@ -195,7 +205,19 @@ export function NextTokenCard({
           {view.kind === "planError" ? (
             <Note testId="next-token-plan-error">{t("teams.loadError")}</Note>
           ) : null}
-          {view.kind === "ready" && view.empty ? (
+          {view.kind === "ready" && view.empty && view.bonus ? (
+            <BonusAttempts
+              bonus={view.bonus}
+              chipOf={chipOf}
+              event={event}
+              isMobile={isMobile}
+              onBonusMiss={onMarkToken ? onBonusMiss : undefined}
+              onTokenShown={onTokenShown}
+              run={run}
+              view={view}
+            />
+          ) : null}
+          {view.kind === "ready" && view.empty && !view.bonus ? (
             <NextTokenEmptyNote empty={view.empty} onOpenTeams={onOpenTeams} />
           ) : null}
           {view.kind === "ready" && view.next && ordered ? (
@@ -337,10 +359,14 @@ function TokenView({
   gains,
   chipOf,
   position,
+  bonus,
 }: {
   event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
   view: ReadyView
   token: PlannedToken
+  /** A bonus attempt past the team's estimate: its chance replaces the clear band, and Didn't
+   *  clear replaces the mark actions. */
+  bonus?: { chance: number | null; onMiss: (() => void) | undefined }
   /** The token's place in the run's plan (1-based) and the run's planned tokens. */
   position: { index: number; count: number }
   /** Why this token is next. */
@@ -376,7 +402,7 @@ function TokenView({
     onMarkToken !== undefined && view.upcoming === null && token.playableNow
   useTokenShown(token, run, canMark ? onTokenShown : undefined)
   const teamDepth = view.depthByTeam.get(token.teamId)
-  const band = tokenClearBand(teamDepth, token.battleIndex)
+  const band = bonus ? null : tokenClearBand(teamDepth, token.battleIndex)
 
   return (
     <div
@@ -481,16 +507,35 @@ function TokenView({
           />
         </div>
         <div className="flex min-w-0 items-start gap-1.5 text-sm">
-          <ShieldCheck
-            aria-hidden="true"
-            className={cn(
-              "mt-0.5 size-icon shrink-0",
-              band === "sure"
-                ? "text-success-foreground"
-                : "text-muted-foreground"
-            )}
-          />
+          {bonus ? (
+            <Dices
+              aria-hidden="true"
+              className="mt-0.5 size-icon shrink-0 text-muted-foreground"
+            />
+          ) : (
+            <ShieldCheck
+              aria-hidden="true"
+              className={cn(
+                "mt-0.5 size-icon shrink-0",
+                band === "sure"
+                  ? "text-success-foreground"
+                  : "text-muted-foreground"
+              )}
+            />
+          )}
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+            {bonus ? (
+              <span
+                className="font-medium text-(--season-fit-caution)"
+                data-testid="next-token-chance"
+              >
+                {bonus.chance === null
+                  ? t("tokenPlan.nextToken.bonus.chanceUnknown")
+                  : t("tokenPlan.nextToken.bonus.chance", {
+                      chance: formatChance(i18n.language, bonus.chance),
+                    })}
+              </span>
+            ) : null}
             {band ? (
               <span
                 className={cn(
@@ -528,7 +573,22 @@ function TokenView({
           </div>
         </div>
       </div>
-      {canMark ? (
+      {canMark && bonus?.onMiss ? (
+        <ActionButton
+          ariaLabel={t("tokenPlan.nextToken.bonus.missLabel", {
+            team: token.teamName,
+            lane,
+            battle,
+          })}
+          hint={t("tokenPlan.nextToken.bonus.missHint")}
+          isMobile={isMobile}
+          onClick={bonus.onMiss}
+          testId="next-token-bonus-miss"
+        >
+          {t("tokenPlan.nextToken.bonus.miss")}
+        </ActionButton>
+      ) : null}
+      {canMark && !bonus ? (
         <TokenMarkButtons
           isMobile={isMobile}
           onMarkToken={onMarkToken}
@@ -636,6 +696,63 @@ function nextTokenReason(
         milestone: next.goal.milestone,
       })
 }
+
+/**
+ * Bonus attempts (spec: bonus attempts when the plan runs out): the teams have nothing left to
+ * clear but the run still has tokens, so the best battle past a team's estimate shows as the token,
+ * with its rough chance and Didn't clear; up to two more tries are listed under it.
+ */
+function BonusAttempts({
+  bonus,
+  event,
+  view,
+  isMobile,
+  onBonusMiss,
+  onTokenShown,
+  run,
+  chipOf,
+}: {
+  bonus: NonNullable<ReadyView["bonus"]>
+  event: Pick<LegendaryEvent, "alpha" | "beta" | "gamma">
+  view: ReadyView
+  isMobile: boolean
+  onBonusMiss: BonusMissHandler | undefined
+  onTokenShown: TokenShownHandler | undefined
+  run: number | null
+  chipOf: (unitId: string) => EventUnitChipData
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const [first, ...others] = bonus.attempts
+  if (!first) return null
+  return (
+    <div className="flex flex-col gap-3" data-testid="next-token-bonus">
+      <TokenView
+        bonus={{
+          chance: first.chance,
+          onMiss: onBonusMiss ? () => onBonusMiss(first) : undefined,
+        }}
+        chipOf={chipOf}
+        event={event}
+        gains={[]}
+        isMobile={isMobile}
+        onMarkToken={onBonusMiss ? noMark : undefined}
+        onStopTeam={undefined}
+        onTokenShown={onTokenShown}
+        position={{ index: 0, count: 0 }}
+        reason={t("tokenPlan.nextToken.bonus.reason", {
+          count: bonus.spareTokens,
+        })}
+        run={run}
+        token={bonusAttemptToken(first)}
+        view={view}
+      />
+      <OtherTries attempts={others} />
+    </div>
+  )
+}
+
+/** The bonus token view only reads whether marks can be written; it never marks a cell. */
+const noMark: MarkTokenHandler = () => undefined
 
 function NextTokenEmptyNote({
   empty,
