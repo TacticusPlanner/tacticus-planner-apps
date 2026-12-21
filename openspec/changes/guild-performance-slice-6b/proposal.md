@@ -5,7 +5,7 @@ Guild leaders can't see who used their raid tokens and bombs each season, or who
 ## What Changes
 
 - **Tokens** at `/guild/raid/tokens`:
-  - **Settings:** Colour by (Thresholds · Gradient), Full spend at and Warn below in the page's Settings dialog, with the legend on the page.
+  - **Settings:** Color by (Thresholds · Gradient), Full spend at and Warn below in the page's Settings dialog, with the legend on the page.
   - **Tokens heat table:** a sticky player column, one column per season (oldest left, the live season last and tagged "Live"), and Avg.
   - **Bombs table:** the same grid, uncoloured.
   - **Cells:** coloured by band, and hatched where no hit is recorded.
@@ -14,10 +14,10 @@ Guild leaders can't see who used their raid tokens and bombs each season, or who
   - **Mobile:** one card per player with spark-bars and a sort select.
   - **Shell:** Tokens ignores the shell's season and filters, and says so.
 - **By level:** Whole guild sees every row. Below that, the caller sees their own row and a "Guild average" row; an unconfirmed member sees the guild average with the banner.
-- **Personal view:** Colour by and the caller's own bands are saved to their user settings. The bands apply only while the guild allows personal bands; otherwise the steppers show the guild's bands, read-only.
+- **Personal view:** Color by and the caller's own bands are saved to their user settings. The bands apply only while the guild allows personal bands; otherwise the steppers show the guild's bands, read-only.
 - **Guild Settings › Tokens:** a new category for confirmed Leaders and Co-Leaders.
   - Tokens per season: Fixed (default 28) or From season length (tokens per day × 14 days of tokens, since tokens keep regenerating on the break day between seasons).
-  - Colour bands: default 26 / 23.
+  - Color bands: default 26 / 23.
   - "Let people change bands for themselves".
   - Each field saves as it changes, like the Raid cards.
 - **Page access:** Tokens joins the built pages after Performance. It gets a row in "Who sees each page" (shown by default), and a hidden Tokens leaves the nav and redirects like any hidden page.

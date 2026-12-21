@@ -1439,14 +1439,14 @@
         "hint": "Tokens keep regenerating on the day between seasons, and are spent in the next one."
       },
       "bands": {
-        "title": "Colour bands",
+        "title": "Color bands",
         "fullSpendAt": "Full spend at",
         "warnBelow": "Warn below",
         "hint": "Players under Warn below show red, and those from Warn below up to Full spend at show amber."
       },
       "personal": {
         "title": "Let members set their own bands",
-        "hint": "Each member can colour the Tokens page by their own bands. Off, everyone uses these."
+        "hint": "Each member can color the Tokens page by their own bands. Off, everyone uses these."
       },
       "decrease": "Lower",
       "increase": "Raise"
@@ -3038,7 +3038,7 @@
         },
         "ownedRoster": {
           "title": "An owned unit",
-          "content": "Each row shows the portrait ringed in its rarity colour, then its rank, stars, XP level, ability levels and equipment. Select a row to open its details in the Library."
+          "content": "Each row shows the portrait ringed in its rarity color, then its rank, stars, XP level, ability levels and equipment. Select a row to open its details in the Library."
         },
         "ownedRosterMobile": {
           "title": "An owned unit",
@@ -3185,7 +3185,7 @@
           "content": "A fixed count, or tokens per day times the season's days of tokens."
         },
         "tokensBands": {
-          "title": "Colour bands",
+          "title": "Color bands",
           "content": "Where the Tokens page turns green, amber and red. They never go past the season's tokens."
         },
         "tokensPersonal": {

@@ -124,7 +124,7 @@
     "power": "Power {{power}}",
     "sustain": "Healer included",
     "sustainHint": "Damage carries over between battles, so a Healer (or a Mechanic with a Mechanical ally) is swapped in for the weakest member when the strongest heroes have none.",
-    "hint": "From your synced roster: the strongest heroes of the allowed factions, with a Healer swapped in. Each tier caps heroes to its rarity, so its estimate uses the capped team. Enemy power is coloured for that team: green is comfortable, amber is winnable at full HP, red is out of reach.",
+    "hint": "From your synced roster: the strongest heroes of the allowed factions, with a Healer swapped in. Each tier caps heroes to its rarity, so its estimate uses the capped team. Enemy power is colored for that team: green is comfortable, amber is winnable at full HP, red is out of reach.",
     "tooFew_one": "You need at least {{count}} hero from the allowed factions.",
     "tooFew_other": "You need at least {{count}} heroes from the allowed factions.",
     "unsynced": "Sync your roster to see a suggested team and which tiers it can clear.",

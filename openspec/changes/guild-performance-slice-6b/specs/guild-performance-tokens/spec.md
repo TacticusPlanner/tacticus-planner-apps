@@ -18,7 +18,7 @@ Cell values:
 - An empty cell (`tokens` null: no hit recorded) has a hatched grey fill, and the legend reads "No hits recorded: not in the guild, or no attacks".
 - The Avg column shows `averageTokens` and `averageBombs` with one decimal, or "—" when null. Its header and cells carry the tooltip "Average over finished seasons; the live season is left out".
 - The Tokens card's note reads "Out of N per season", where N is the newest season's `tokensPerSeason`. When the served seasons differ in `tokensPerSeason`, each header shows its own "of N" instead.
-- The Bombs card's note reads "Uncoloured: bombs are optional", and its cells carry no band colour.
+- The Bombs card's note reads "Uncolored: bombs are optional", and its cells carry no band colour.
 
 Sorting:
 
@@ -49,7 +49,7 @@ Below `WholeGuild`, the caller's row (when the read returns one) SHALL be follow
 
 ### Requirement: Tokens cells are coloured by band
 
-With Colour by set to **Thresholds**, a final season's Tokens cell, and an Avg cell, SHALL be:
+With Color by set to **Thresholds**, a final season's Tokens cell, and an Avg cell, SHALL be:
 
 - green ("full spend") at `fullSpendAt` or more
 - amber at `warnBelow` up to `fullSpendAt − 1`
@@ -57,7 +57,7 @@ With Colour by set to **Thresholds**, a final season's Tokens cell, and an Avg c
 
 The legend SHALL read "26+ · 23–25 · under 23" for the bands in use. When `fullSpendAt` equals `warnBelow`, no cell SHALL be amber, and the amber entry SHALL leave the legend ("26+ · under 26"). When `warnBelow` is 0, the red entry SHALL leave it, as no cell can be red. The bands SHALL be clamped to each season's `tokensPerSeason`.
 
-With Colour by set to **Gradient**, each Tokens column SHALL be coloured on a red-to-green ramp from that column's lowest to its highest value, over the non-empty cells, and all green when they are equal. The legend reads "Season low → high", and the Avg column follows the same ramp over itself.
+With Color by set to **Gradient**, each Tokens column SHALL be coloured on a red-to-green ramp from that column's lowest to its highest value, over the non-empty cells, and all green when they are equal. The legend reads "Season low → high", and the Avg column follows the same ramp over itself.
 
 The band text is printed in every cell, so colour is never the only signal. A cell's `aria-label` SHALL name the player, the season, the value and the band.
 
@@ -113,12 +113,12 @@ When the dates are null, or now is past `endsAt`, the live column SHALL use the 
 
 The page's Settings dialog SHALL hold, after the shell's own preferences:
 
-- **Colour by**, a segmented Thresholds · Gradient control
+- **Color by**, a segmented Thresholds · Gradient control
 - **Full spend at** and **Warn below**, steppers from 0 to the newest season's `tokensPerSeason`, where Warn below never goes past Full spend at: moving Full spend at below it pulls it down
 
 The legend SHALL stay on the page, above the tables or cards.
 
-Colour by SHALL always save to the caller's user settings (`guildRaidTokens.colourBy`).
+Color by SHALL always save to the caller's user settings (`guildRaidTokens.colourBy`).
 
 While the guild's `tokens.allowPersonalBands` is on:
 

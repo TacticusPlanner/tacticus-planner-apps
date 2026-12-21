@@ -70,7 +70,7 @@ The Tokens category SHALL hold a Tokens card, saved as each field changes throug
 - **Tokens per season:** a segmented "Fixed · From season length" control.
   - Fixed shows a number field from 1 to 100 (`tokens.perSeason`).
   - From season length shows "Tokens per day" from 1 to 10 (`tokens.perDay`) and the result, "= 28 per season (14 days of tokens)", from the newest stored season's `tokenDays`, or 14 while no season is stored. When the newest season's `tokenDays` is null, the count falls back to `tokens.perSeason`, as the API does, and the result reads "= 28 per season (season length unknown)". A hint says tokens keep regenerating on the day between seasons.
-- **Colour bands:** "Full spend at" and "Warn below" steppers from 0 to the tokens per season. Warn below never goes past Full spend at, and lowering the tokens per season pulls both down to fit. The card says "Players under Warn below show red, and those from Warn below up to Full spend at show amber".
+- **Color bands:** "Full spend at" and "Warn below" steppers from 0 to the tokens per season. Warn below never goes past Full spend at, and lowering the tokens per season pulls both down to fit. The card says "Players under Warn below show red, and those from Warn below up to Full spend at show amber".
 - **Let members set their own bands:** a switch (`tokens.allowPersonalBands`).
 
 The card SHALL say these apply to the Tokens page for everyone in the guild. The save SHALL send `tokens` with the other settings, and the client SHALL never send values the API refuses. Every card that edits the Raid settings SHALL share one save queue, so a change made while another card's save is on its way goes out on the revision that save returns.

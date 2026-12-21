@@ -1701,7 +1701,7 @@
     }
   },
   "rankShading": {
-    "title": "Rank colours",
+    "title": "Rank colors",
     "description": "Owned units are shaded by rank:",
     "metals": {
       "stone": "Stone",

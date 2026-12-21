@@ -324,7 +324,7 @@ describe("Tokens table", () => {
 
     const bombs = screen.getByTestId("tokens-bombs")
     expect(
-      within(bombs).getByText("Uncoloured: bombs are optional")
+      within(bombs).getByText("Uncolored: bombs are optional")
     ).toBeInTheDocument()
     expect(cellTexts(within(bombs).getAllByTestId("tokens-row")[0]!)).toEqual([
       "2.5",

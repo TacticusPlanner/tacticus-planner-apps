@@ -15,7 +15,7 @@
 ## 4. Tokens page
 
 - [x] 4.1 Add `model/tokens-view.ts` (columns, cells, bands, pro-rating, gradient, Avg, guild row, legend, sort) and `effectiveTokenBands`. Verify with unit tests for the spec's worked example, "Sort by a season", "Thresholds", "Equal thresholds", "Day 9 of 13", "Last play day", "Live season without dates" and the gradient ramp.
-- [x] 4.2 Add `useTokensView()` for Colour by and personal bands, with optimistic state and a revert toast. Verify with hook tests for "Member tightens their own bands", "Personal bands not allowed" and a failed save.
+- [x] 4.2 Add `useTokensView()` for Color by and personal bands, with optimistic state and a revert toast. Verify with hook tests for "Member tightens their own bands", "Personal bands not allowed" and a failed save.
 - [x] 4.3 Build the desktop page: the settings bar, the Tokens and Bombs tables with a sticky label column, hatching, the live column's dashed outline and tooltip, header sorting, the guild row, per-cell `aria-label`s and capture buttons. Verify with component tests for the worked example's rendered values and the tooltip text.
 - [x] 4.4 Build the mobile page: the sort select, cards with six spark-bars, latest, avg and bombs, and "Show all N players" / "Show the first 8". Verify with component tests under `useIsMobile()` true.
 - [x] 4.5 Handle the levels and states: Whole guild, own row with the guild row, unconfirmed, no row of their own, loading skeleton, failure with Retry, empty seasons, and 403 `guildRaidPageHidden` refetching settings. Verify with component tests per state.
@@ -52,16 +52,21 @@ Data states needed:
 Create these as reversible local fixtures per `tp-manual-ui-verification` if the local DB lacks them.
 
 - [ ] 9.1 As a Leader, check Tokens: every row, hatched cells, no former players, the live column's left edge and tooltip with the right day, the row and column hover, header sorting in both tables, the Avg and the guild row, and Gradient mode.
-- [ ] 9.2 Check the Settings dialog: a personal band change saves and survives a reload, "Use the guild's bands" clears it, equal bands drop amber from cells and legend, and with personal bands disallowed the steppers are disabled.
+  - Checked 2026-12-21, except that the local guild has no former player with older hits (covered by `tokens-view.test.ts`).
+- [x] 9.2 Check the Settings dialog: a personal band change saves and survives a reload, "Use the guild's bands" clears it, equal bands drop amber from cells and legend, and with personal bands disallowed the steppers are disabled.
 - [ ] 9.3 Check the levels: a Member sees their row and the guild row, an unconfirmed Member sees the banner and the guild row, and Own hits only matches the Member.
+  - Checked 2026-12-21 for a Member and an Officer at Own hits only. Open: the unconfirmed Member (covered by `tokens-tab.test.tsx`).
 - [ ] 9.4 Hide Tokens from Members in Guild Settings › Raid. A Member loses the nav item, `/guild/raid/tokens` redirects, and a direct API read answers 403.
-- [ ] 9.5 In Guild Settings › Tokens as a Leader: switch modes, change the bands and the personal switch, and see Tokens follow. As a Member, the category is absent.
-- [ ] 9.6 Play the tours: Guild Raid on Tokens, and Guild Settings on Tokens.
-- [ ] 9.7 Check Your overview's season line on the live and a final season. Check the light theme contrast on Tokens' bands and hatch.
+  - Checked 2026-12-21: the nav item is gone and the URL redirects. Open: the direct API read (covered by the API's `NoAccessAndAHiddenPageAnswer403`).
+- [x] 9.5 In Guild Settings › Tokens as a Leader: switch modes, change the bands and the personal switch, and see Tokens follow. As a Member, the category is absent.
+- [x] 9.6 Play the tours: Guild Raid on Tokens, and Guild Settings on Tokens.
+- [x] 9.7 Check Your overview's season line on the live and a final season. Check the light theme contrast on Tokens' bands and hatch.
 
 ## 10. Mobile verification (< 768px via a same-origin 390px iframe)
 
 - [ ] 10.1 As a Leader, check Tokens' cards, the sort select, spark-bars (the live bar dashed, hatched seasons), and "Show all N players" / "Show the first 8", with no horizontal scrolling.
-- [ ] 10.2 Check the Settings sheet and a personal band change.
-- [ ] 10.3 Check that the Guild Settings › Tokens card reflows, and that the tabs scroll sideways.
-- [ ] 10.4 Play the tours: Guild Raid on Tokens (settings, cards), and Guild Settings on Tokens.
+  - Checked 2026-12-21, except changing the sort select (covered by `tokens-tab.test.tsx`).
+- [x] 10.2 Check the Settings sheet and a personal band change.
+- [x] 10.3 Check that the Guild Settings › Tokens card reflows, and that the tabs scroll sideways.
+  - All four tabs fit at 390px, so there was nothing to scroll.
+- [x] 10.4 Play the tours: Guild Raid on Tokens (settings, cards), and Guild Settings on Tokens.

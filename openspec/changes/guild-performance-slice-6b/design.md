@@ -88,7 +88,7 @@ The clamping rules (Warn below ≤ Full spend at ≤ the season's tokens) live i
 
 |              | Desktop                                                                                 | Mobile                                                                  |
 | ------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Settings     | the page's Settings dialog: Colour by, two steppers; the legend stays above the tables  | the same dialog as a sheet; the legend sits above the cards             |
+| Settings     | the page's Settings dialog: Color by, two steppers; the legend stays above the tables   | the same dialog as a sheet; the legend sits above the cards             |
 | Tokens       | a table with sticky label and Avg columns, scrolling sideways when the seasons overflow | one card per player: newest 6 seasons as spark-bars, latest, avg, bombs |
 | Bombs        | a second table                                                                          | folded into each card ("avg 2.5 bombs")                                 |
 | Sort         | season and Avg headers                                                                  | a select (Lowest average first, Highest average first, Name)            |
