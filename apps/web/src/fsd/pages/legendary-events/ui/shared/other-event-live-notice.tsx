@@ -22,12 +22,13 @@ export function OtherEventLiveNotice({ eventId }: { eventId: string }) {
   const unitName = useUnitName()
   if (events.status !== "ready") return null
   if (progress.status !== "ready" || !progress.data) return null
-  const other = otherLiveEvent(
-    events.data,
-    eventId,
-    events.nowMs,
-    syncTimes.status === "ready" ? syncTimes.data.syncedAtMs : null
-  )
+  // The later of the last complete sync and the last progress download: a sync that failed on
+  // another chunk still stores new progress without moving the sync time.
+  const syncedAtMs =
+    syncTimes.status === "ready"
+      ? latest(syncTimes.data.syncedAtMs, syncTimes.data.progressObservedAtMs)
+      : null
+  const other = otherLiveEvent(events.data, eventId, events.nowMs, syncedAtMs)
   if (!other) return null
   return (
     // A standing note, not an interruption: `role="alert"` would announce it on every visit.
@@ -45,4 +46,9 @@ export function OtherEventLiveNotice({ eventId }: { eventId: string }) {
       </AlertDescription>
     </Alert>
   )
+}
+
+function latest(a: number | null, b: number | null): number | null {
+  if (a === null) return b
+  return b === null ? a : Math.max(a, b)
 }

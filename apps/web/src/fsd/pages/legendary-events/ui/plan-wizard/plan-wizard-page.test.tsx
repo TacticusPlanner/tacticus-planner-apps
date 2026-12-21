@@ -57,7 +57,7 @@ describe("PlanWizardPage", () => {
     expect(
       screen.getByRole("link", { name: "Back to the event" })
     ).toHaveAttribute("href", `/legendary-events/${utharEvent.id}`)
-    expect(screen.queryByTestId("plan-wizard-stepper")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("plan-wizard")).not.toBeInTheDocument()
   })
 
   it("puts the other-event-live note above the wizard", () => {

@@ -653,7 +653,8 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       "legendary-event-other-live-notice"
     )
     expect(notice).toHaveTextContent(/Lysander's event is live.*Ûthar's/)
-    fireEvent.click(screen.getByRole("tab", { name: "Plan" }))
+    act(() => selectTab("plan"))
+    expect(selectedTab()).toHaveTextContent("Plan")
     expect(
       screen.getByTestId("legendary-event-other-live-notice")
     ).toBeInTheDocument()
@@ -679,8 +680,29 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
   })
 
+  it("keeps the warning when progress synced during the live event but the sync did not finish", async () => {
+    await seedSyncedAt("2026-08-01T00:00:00Z")
+    await replacePlayerDataChunk(
+      "lre-progress",
+      [{ ...lysanderProgress, id: "votanUthar" }],
+      {
+        key: "lre-progress",
+        hash: "lre-progress-test",
+        schemaVersion: 1,
+        updatedAt: "2026-09-02T12:00:00Z",
+      }
+    )
+    vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
+    renderPage("/legendary-events/votanUthar")
+    expect(
+      await screen.findByTestId("legendary-event-other-live-notice")
+    ).toHaveTextContent(/synced while Lysander's event was live/)
+  })
+
   it("shows no such warning on the live event or without synced progress", async () => {
     await seedProgress(lysanderProgress)
+    // Synced today, during Lysander's own run (the seeded chunk dates from January).
+    await seedSyncedAt("2026-09-02T11:00:00Z")
     const live = renderPage("/legendary-events/astarLysander")
     await runReady()
     expect(
