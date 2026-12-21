@@ -8,6 +8,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils"
 
 import { EntityIcon } from "./entity-icon"
+import { TruncatedText } from "./truncated-text"
 
 import {
   chartScale,
@@ -142,12 +143,16 @@ export function LevelChart({
           // One line each, whatever the language: a cell too narrow for them cuts them short.
           <span className="flex min-w-0 items-center justify-between gap-x-3 whitespace-nowrap text-muted-foreground">
             <span className="min-w-0 truncate">{title}</span>
-            <span
-              className="min-w-0 truncate"
-              data-testid={testId && `${testId}-note`}
-            >
-              {note}
-            </span>
+            {note ? (
+              <span
+                className="min-w-0"
+                data-testid={testId && `${testId}-note`}
+              >
+                <TruncatedText>{note}</TruncatedText>
+              </span>
+            ) : (
+              <span data-testid={testId && `${testId}-note`} />
+            )}
           </span>
         ) : (
           <span className="text-muted-foreground">{title}</span>
@@ -162,10 +167,10 @@ export function LevelChart({
             <EntityIcon size="icon" alt="" src={readoutIcon} />
           ) : null}
           <span
-            className={cn("font-semibold tabular-nums", hasNotes && "truncate")}
+            className={cn("font-semibold tabular-nums", hasNotes && "min-w-0")}
             data-testid={testId && `${testId}-readout`}
           >
-            {readout}
+            {hasNotes ? <TruncatedText>{readout}</TruncatedText> : readout}
           </span>
         </span>
       </div>

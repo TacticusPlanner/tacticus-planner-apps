@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 import { Pressable } from "@workspace/ui/components/pressable"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { radarAxisIcon } from "../../model/stat-radar"
 import type { RadarAxisResult } from "../../model/stat-radar"
@@ -211,18 +212,29 @@ export function StatRadarCard({
                 </span>
               ) : (
                 <>
+                  {/* Two halves with a gap at 50%, so the median mark reads on the filled bar on
+                      any surface (a card on desktop, the open section on a phone). */}
                   <span
-                    className="relative h-2 rounded-full bg-muted"
+                    className="relative flex h-2 gap-1.5"
                     aria-hidden="true"
                   >
-                    <span
-                      className="absolute inset-y-0 left-0 rounded-full bg-(--chart-1)"
-                      style={{ width: `${rounded[index]}%` }}
-                    />
-                    {/* A card-coloured gap, so the median mark reads on the filled bar too. */}
-                    <span className="absolute -inset-y-0.75 left-1/2 flex w-1.5 -translate-x-1/2 justify-center bg-card">
-                      <span className="border-l-2 border-dashed border-muted-foreground" />
-                    </span>
+                    {[0, 50].map((from) => (
+                      <span
+                        key={from}
+                        className={cn(
+                          "relative flex-1 overflow-hidden bg-muted",
+                          from === 0 ? "rounded-l-full" : "rounded-r-full"
+                        )}
+                      >
+                        <span
+                          className="absolute inset-y-0 left-0 rounded-r-full bg-(--chart-1)"
+                          style={{
+                            width: `${Math.min(Math.max(((rounded[index] ?? 0) - from) * 2, 0), 100)}%`,
+                          }}
+                        />
+                      </span>
+                    ))}
+                    <span className="absolute -inset-y-0.75 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-muted-foreground" />
                   </span>
                   <span className="font-bold tabular-nums">
                     {valueText(rounded[index])}

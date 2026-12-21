@@ -1,6 +1,8 @@
 // Generator for the game's own descriptions of the terms its rules text highlights:
 //   public/locales/{en,de,es,fr}/gameKeywords.json   term -> { name?, description, variables }
-//   public/locales/en/gameKeywordGaps.json           sorted highlighted styles with no description
+// It reads, and never writes, public/locales/en/gameKeywordGaps.json: the highlighted styles the game
+// describes nowhere (an ability's own effect names, summons, KEY, which only its link explains).
+// Edit that list by hand when a refresh changes one; the apps test checks the committed files against it.
 //
 // A term is the style name the rules text wraps it in (`<style="Debuff_Pinned">Suppresses</style>`), or
 // the target of the game's own `<link="tooltip:Keywords/X">` around it. Source: the pinned data-mines
@@ -9,8 +11,8 @@
 //
 // The styles in use are read from the committed rules text, so run this after
 // generate-ability-text-i18n.mjs, generate-raid-boss-i18n.mjs and generate-game-names-i18n.mjs, and
-// commit the output. It exits non-zero when a highlighted style has no description and is not in
-// KNOWN_GAPS, or when a known gap is described or no longer used, so a refresh notices both.
+// commit the output. It exits non-zero when a highlighted style has no description and is not on that
+// list, or when a listed style is described or no longer used, so a refresh notices both.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -24,17 +26,6 @@ const datamine = ensureDatamine()
 const localesDir = resolve(here, "../public/locales")
 
 const LOCALES = ["en", "de", "es", "fr"]
-
-// Highlighted styles the game describes nowhere. Update it deliberately when a refresh changes one.
-const KNOWN_GAPS = new Set([
-  "BUFF_no_underscore", // names of other abilities' effects
-  "KEY", // only explained through its link
-  "Object2",
-  "Rarity_Mythic",
-  "Resource_Gold",
-  "Resource_MachinesOfWarAmmo",
-  "Summon2", // names of summoned units
-])
 
 // Styles whose description sits under a key the matching below can't derive.
 const ALIASES = {
@@ -242,15 +233,19 @@ const writeJson = async (path, value) =>
 
 for (const locale of LOCALES)
   await writeJson(`${localesDir}/${locale}/gameKeywords.json`, keywords[locale])
-await writeJson(`${localesDir}/en/gameKeywordGaps.json`, gaps)
 
 // ---- report ------------------------------------------------------------------------------------------
 
 console.log(`gameKeywords: ${Object.keys(keywords.en).length} terms per locale`)
+const KNOWN_GAPS = new Set(readJson(`${localesDir}/en/gameKeywordGaps.json`))
 const newGaps = gaps.filter((style) => !KNOWN_GAPS.has(style))
 const closedGaps = [...KNOWN_GAPS].filter((style) => !gaps.includes(style))
 for (const style of newGaps)
-  console.log(`  NEW GAP   ${style}: highlighted, but the game has no text`)
+  console.log(
+    `  NEW GAP   ${style}: highlighted, but the game has no text (match it, or add it to en/gameKeywordGaps.json)`
+  )
 for (const style of closedGaps)
-  console.log(`  CLOSED    ${style}: described or unused, drop from KNOWN_GAPS`)
+  console.log(
+    `  CLOSED    ${style}: described or unused, drop it from en/gameKeywordGaps.json`
+  )
 if (newGaps.length > 0 || closedGaps.length > 0) process.exitCode = 1

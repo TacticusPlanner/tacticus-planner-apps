@@ -104,7 +104,10 @@ function ExplainedTerm({
         className="flex-col items-start gap-1"
       >
         <span className="text-sm font-medium first-letter:uppercase">
-          {entry.name ?? children}
+          {/* Without the game's own name, the heading repeats the term's words: still no term in it. */}
+          <InsideTermContext.Provider value={true}>
+            {entry.name ?? children}
+          </InsideTermContext.Provider>
         </span>
         <AbilityText
           text={entry.description}

@@ -114,6 +114,12 @@ describe("AbilityText terms", () => {
       '<style="Healing">heals <style="Mechanical">Mechanical</style> units</style>'
     )
     expect(screen.getAllByRole("button")).toHaveLength(1)
+    // Opened, its heading repeats those words (Healing has no name of its own): still one term.
+    focus(screen.getByRole("button"))
+    const tooltip = screen.getByRole("tooltip")
+    expect(tooltip).toHaveTextContent("heals Mechanical units")
+    expect(within(tooltip).queryByRole("button")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button")).toHaveLength(1)
   })
 
   it("explains a term inside a run the game does not describe", async () => {
