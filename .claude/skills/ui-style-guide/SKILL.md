@@ -39,9 +39,13 @@ Run it after changing a page's controls (instructions at the top of the spec).
 
 ## 1. Page header
 
-- Order: title (`text-2xl`), help action ("Tour this page"), one-line
-  description (`text-sm text-muted-foreground`), then the divider. Every page
-  has the divider.
+- Desktop: one slim row (`h-12`, 48px): title (`text-xl`), the one-line
+  description right after it (`text-sm text-muted-foreground`, truncated),
+  then at the right end the help action ("Tour this page", an icon button named
+  by its tooltip) and Settings; then the divider. Every page has the divider.
+  With the section menu hidden, the row starts with the reopen button and the
+  "{Section} ⌄ /" path. Phones keep their own header (title, description
+  beneath).
 - Page settings: one labelled "Settings" button at the right end of the header
   row. Never a bare gear beside the title, never inside section tabs, never in
   the middle of the toolbar. The one icon-only exception is the phone header,
@@ -96,10 +100,7 @@ One row directly under the header, three fixed slots, left to right:
   each tab owns its toolbar (Tier list: Heroes / Enemies, each with its own
   Find row). A control that scopes every tab (the event picker, the shop
   search that jumps to a day, the day on Daily Shops, the LE countdown and
-  "Plan this event") sits above the tabs instead. One exception on phones: a
-  page whose tab strip sticks may put "Plan this event" (as an `IconButton`)
-  and its "…" menu at the strip's end, so the first screen isn't spent on a
-  row of its own (the LE event page).
+  "Plan this event") sits above the tabs instead.
 
 ## 3. Which control for which option
 
@@ -148,10 +149,7 @@ One row directly under the header, three fixed slots, left to right:
   what is missing and offers the action that fills it ("Create goal") unless
   the toolbar already has it; `variant="no-match"` offers "Clear filters", or
   "Clear search" when only the search is set. No bare grey line, no card with a
-  title and no action. One exception to "unless the toolbar already has it":
-  a tab whose whole content comes from a page action above the tabs (the LE
-  Plan tab and "Plan this event") repeats that action in its empty state, since
-  the tab is where the player looks for it.
+  title and no action.
 - Filters go through the shared `FiltersControl` (`@/shared/ui`): the
   "Filters" button with the active count as a badge, and its panel.
   `size="compact"` is a `w-80` popover on desktop, for a short list that fits
@@ -234,12 +232,7 @@ by the page. The same on mouse and touch.
 - A badge is about a third of its portrait, at least 16px: `icon-sm` on
   `portrait-xs` and `portrait-sm`, `icon` on `portrait-md`, `icon-lg` on `portrait-lg`, `icon-xl`
   on `portrait-xl`. `portraitBadgeSize(size)` (`@/shared/ui`) gives it, so a
-  call site never picks a badge size by hand. One exception: where the rank is
-  what the player scans for, the rank and rarity badges are `icon-md` (24px),
-  since a rank's tiers (D1, D2, D3) differ only by small marks that don't read
-  apart at 16px. The portrait grows to `portrait-md` where the cell has room;
-  on phones it stays `portrait-sm` and the two badges sit side by side in a
-  row under it instead of on it (Legendary Event team cards, REQ-303).
+  call site never picks a badge size by hand.
 - No game icon below 16px.
 - Migrating an off-scale size: snap to the nearest step on its ramp (28 → 32,
   36 → 32, 44 → 40, 56/62 → 64). The `icon-md` emblem is chosen by where it
@@ -340,15 +333,9 @@ Pick the overlay by the job, then use its shared component. Mobile means below
   for details of one tapped item, through `DetailsSheet` (`@/shared/ui`): as
   tall as its content, up to 90% of the screen, swipe down to close, the page
   still visible above. Every other bottom sheet is full screen on a phone and
-  comes from `ResponsiveDialog` or `Sheet side="bottom"`, with one exception:
-  a small editor of one value opened from a card (the Legendary Event clear
-  depth editor) may be a `DetailsSheet` on a phone, as tall as its content, as
-  a full-screen sheet would be mostly empty. Its desktop form stays a narrow
-  `ResponsiveDialog` with a Done footer.
+  comes from `ResponsiveDialog` or `Sheet side="bottom"`.
 - No overlay opens another overlay, except a confirm on top of the dialog it
-  guards (unsaved changes, delete), and that small one-value editor opening
-  over the task it belongs to (the clear depth editor over the create team
-  sheet on a phone).
+  guards (unsaved changes, delete).
 
 **Tooltips.** Never a native `title`: it shows late, can't be styled, and never
 shows on touch or to keyboard users. Pick the wrapper by what carries the name:
@@ -382,6 +369,11 @@ shows on touch or to keyboard users. Pick the wrapper by what carries the name:
   only, since a tap picks it); give touch users one `HintTrigger` beside the group.
 - The app's `TooltipProvider` waits 300 ms before the first tooltip, then
   opens the next ones instantly while the pointer moves between triggers.
+- A game term in rules text (Suppressed, Overkill): `AbilityText`
+  (`@/shared/ability-text`) marks each term the game describes with a dotted
+  underline and opens the description on hover, focus and tap. Don't wrap terms
+  by hand. It uses `TooltipContent variant="card"`, the look for a tooltip whose
+  content carries its own colours.
 - Anything else (a portrait, a chip, a bar segment): wrap it in `Tooltip`. The
   `no-restricted-syntax` lint rule rejects `title` on DOM elements and on
   `Button`, `Badge`, `ToggleGroupItem`, `Link`, `DropdownMenuItem` and
@@ -451,9 +443,8 @@ stay full screen.
 | Wide (1024px)  | `wide`   | Tables, side-by-side panels, browsing (the default) |
 
 Right sheets are `sm:max-w-md`. Popovers are `w-72` (the `PopoverContent`
-default), `w-80` for a unit or enemy card, or `w-120` for a battle map or
-chart that needs room to read (`DetailsOverlay size="chart"`), and never wider
-than `calc(100vw-2rem)`. Keep the default radius and padding; a popover heading is
+default), or `w-80` for a unit or enemy card, and never wider than
+`calc(100vw-2rem)`. Keep the default radius and padding; a popover heading is
 `PopoverTitle` (`text-sm font-medium`).
 
 **Touch and focus.** Footer buttons and the close button follow rule 5 (48px hit

@@ -638,7 +638,7 @@
         },
         "ability": {
           "title": "Capacités",
-          "content": "Changez le niveau pour lire le texte de règles à ce niveau ; le graphique montre comment chaque valeur évolue."
+          "content": "Changez le niveau pour lire le texte de règles à ce niveau ; le graphique montre comment chaque valeur évolue. Ouvrez un terme souligné pour lire sa signification."
         },
         "compare": {
           "title": "Comparé aux autres personnages",
@@ -732,7 +732,7 @@
         },
         "ability": {
           "title": "Capacités",
-          "content": "Le texte de règles de chaque capacité et sa progression par niveau, dès que le texte du jeu est dans le planificateur."
+          "content": "Le texte de règles de chaque capacité et sa progression par niveau, dès que le texte du jeu est dans le planificateur. Ouvrez un terme souligné pour lire sa signification."
         },
         "upgrades": {
           "title": "Améliorations des capacités",

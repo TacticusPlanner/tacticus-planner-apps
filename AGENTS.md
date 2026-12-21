@@ -119,7 +119,9 @@ datamine:sync` does the same by hand).
   `node scripts/generate-raid-boss-i18n.mjs` (`raidBoss*`) and
   `node scripts/generate-game-names-i18n.mjs` (`upgrades`, `abilities`,
   `equipmentItems`, `characters`, `mows`, `traits`, `factions`,
-  `mythicQuestTasks`; overrides in `apps/web/datamine/curated-names.json`).
+  `mythicQuestTasks`; overrides in `apps/web/datamine/curated-names.json`), then
+  last, since it reads what those three wrote,
+  `node scripts/generate-game-keywords-i18n.mjs` (`gameKeywords`).
 
 ## Coding Style & Naming Conventions
 

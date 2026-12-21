@@ -1,6 +1,12 @@
 import { useMemo } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import type { Rarity } from "@workspace/game-domain"
+import { Pressable } from "@workspace/ui/components/pressable"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
 
 import {
   ABILITY_COLORS,
@@ -20,11 +26,15 @@ import type {
 import { EntityIcon } from "../ui"
 import { useRarityFactor } from "./rarity-factor"
 import { styleIcon } from "./style-icon"
+import { useGameKeywords } from "./use-ability-text"
 
 // Ported from V1 `ability-text-renderer.tsx`. Styled tokens keep their color / underline / italic, and
 // a token whose style names a game thing (a damage type, trait, faction, alliance, stat, status effect
 // or hex) gets that thing's inline icon in front, as in the game. The icon is decorative: the word
 // after it names the same thing.
+//
+// A token the game describes (`useGameKeywords`) is also a term: a dotted underline, and the
+// description in a tooltip.
 
 // Level-dependent values, highlighted on request (unit pages): emphasis only, the number is the
 // content.
@@ -49,23 +59,89 @@ function renderVariable(
   return <span style={{ color: ABILITY_COLORS.stat }}>{value}</span>
 }
 
+/** Whether a styled run is only a unit's or faction's name (`<style="MoW"><style="Faction_…">`). */
+const isOnlyName = (node: StyledNode): boolean =>
+  node.styleName.startsWith("Faction_") ||
+  node.children.every(
+    (child) =>
+      (child.type === "text" && child.value.trim() === "") ||
+      (child.type === "var" && child.isUnitName === true) ||
+      (child.type === "styled" && isOnlyName(child))
+  )
+
+/** A styled run's words: with a dotted underline and the game's description on hover, focus or tap
+ *  when it has one, else as `plain`. */
+function ExplainedTerm({
+  id,
+  plain,
+  children,
+}: {
+  id: string
+  plain: ReactNode
+  children: ReactNode
+}) {
+  const entry = useGameKeywords().text(id)
+  if (!entry) return plain
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Pressable
+          data-slot="ability-term"
+          className="rounded-sm underline decoration-dotted underline-offset-4"
+        >
+          {children}
+        </Pressable>
+      </TooltipTrigger>
+      <TooltipContent
+        variant="card"
+        collisionPadding={8}
+        className="flex-col items-start gap-1"
+      >
+        <span className="text-sm font-medium first-letter:uppercase">
+          {entry.name ?? children}
+        </span>
+        <AbilityText
+          text={entry.description}
+          level={1}
+          variables={entry.variables}
+          rarity={undefined}
+          explainTerms={false}
+          className="text-xs/relaxed whitespace-pre-line text-muted-foreground"
+        />
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 function renderStyled(
   node: StyledNode,
   context: AbilityContext,
   keyPrefix: string,
-  highlight: boolean
+  highlight: boolean,
+  explain: boolean
 ): ReactNode {
   const styleName = node.isDynamic
     ? resolveDynamicStyle(node.styleName, context.constants)
     : node.styleName
   const spec = getStyleSpec(styleName)
+  const isTerm = explain && !isOnlyName(node)
+  // A term inside a term would nest one button in another.
   const children = renderNodes(
     node.children,
     context,
     keyPrefix,
     true,
-    highlight
+    highlight,
+    explain && !isTerm
   )
+  const withTerm = (plain: ReactNode, words: ReactNode) =>
+    isTerm ? (
+      <ExplainedTerm id={node.link ?? styleName} plain={plain}>
+        {words}
+      </ExplainedTerm>
+    ) : (
+      plain
+    )
 
   const icon = styleIcon(styleName)
   const iconNode = icon ? (
@@ -81,7 +157,7 @@ function renderStyled(
     return (
       <span key={keyPrefix}>
         {iconNode}
-        {children}
+        {withTerm(children, children)}
       </span>
     )
   }
@@ -99,21 +175,23 @@ function renderStyled(
 
   const content = spec.overrideText ?? children
 
+  const plain = spec.underline ? (
+    <span
+      style={{
+        borderBottom: "1px solid currentColor",
+        paddingBottom: "1px",
+      }}
+    >
+      {content}
+    </span>
+  ) : (
+    content
+  )
+
   return (
     <span key={keyPrefix} style={outerStyle}>
       {iconNode}
-      {spec.underline ? (
-        <span
-          style={{
-            borderBottom: "1px solid currentColor",
-            paddingBottom: "1px",
-          }}
-        >
-          {content}
-        </span>
-      ) : (
-        content
-      )}
+      {withTerm(plain, content)}
     </span>
   )
 }
@@ -123,7 +201,8 @@ function renderNodes(
   context: AbilityContext,
   keyPrefix: string,
   inheritStyle = false,
-  highlight = false
+  highlight = false,
+  explain = false
 ): ReactNode[] {
   return nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`
@@ -134,7 +213,7 @@ function renderNodes(
           {renderVariable(node, context, inheritStyle, highlight)}
         </span>
       )
-    return renderStyled(node, context, key, highlight)
+    return renderStyled(node, context, key, highlight, explain)
   })
 }
 
@@ -150,6 +229,8 @@ export interface AbilityTextProps {
   factionId?: string
   /** Highlight values that depend on the ability level. */
   highlightValues?: boolean
+  /** Let the reader open the game's description of each term it describes. */
+  explainTerms?: boolean
   className?: string
 }
 
@@ -164,6 +245,7 @@ export function AbilityText({
   unitName = "",
   factionId = "",
   highlightValues = false,
+  explainTerms = true,
   className = "text-xs leading-relaxed text-muted-foreground",
 }: AbilityTextProps) {
   const rarityFactor = useRarityFactor(rarity)
@@ -186,7 +268,7 @@ export function AbilityText({
   }
   return (
     <p className={className}>
-      {renderNodes(ast, context, "root", false, highlightValues)}
+      {renderNodes(ast, context, "root", false, highlightValues, explainTerms)}
     </p>
   )
 }

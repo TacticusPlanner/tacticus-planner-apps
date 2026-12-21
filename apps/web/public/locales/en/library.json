@@ -637,7 +637,7 @@
         },
         "ability": {
           "title": "Abilities",
-          "content": "Change the level to read the rules text at that level; the chart shows how each value grows."
+          "content": "Change the level to read the rules text at that level; the chart shows how each value grows. Open an underlined term to read what it means."
         },
         "compare": {
           "title": "Compared with other characters",
@@ -730,7 +730,7 @@
         },
         "ability": {
           "title": "Abilities",
-          "content": "Each ability's rules text and how it grows with level, once the game text is in the planner."
+          "content": "Each ability's rules text and how it grows with level, once the game text is in the planner. Open an underlined term to read what it means."
         },
         "upgrades": {
           "title": "Ability upgrades",
