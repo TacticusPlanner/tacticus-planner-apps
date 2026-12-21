@@ -19,6 +19,7 @@ import {
   workedViewInput,
 } from "../lib/token-plan-view.fixtures"
 import { useTokenPlan } from "../model/use-token-plan"
+import { BattleInfoContext } from "./battle-info-context"
 import { NextTokenCard } from "./next-token-card"
 import { TokenPlanList } from "./token-plan-list"
 import { readPreference, storedPreference } from "@/shared/lib"
@@ -183,6 +184,25 @@ describe("NextTokenCard", () => {
     expect(follows(battleTitle, cells)).toBeTruthy()
     expect(follows(cells, team)).toBeTruthy()
     expect(follows(team, reason)).toBeTruthy()
+  })
+
+  it("never truncates the battle number in the title (REQ-338)", () => {
+    render(
+      <BattleInfoContext value={vi.fn()}>
+        <NextTokenCard
+          event={utharEvent}
+          eventId="votanUthar"
+          isMobile
+          onMarkToken={onMarkToken}
+          onOpenTeams={onOpenTeams}
+          view={buildTokenPlanView(workedViewInput())}
+        />
+      </BattleInfoContext>,
+      { wrapper: i18nWrapper(i18n) }
+    )
+
+    const title = within(screen.getByTestId("next-token-battle"))
+    expect(title.getByText("Battle 3")).not.toHaveClass("truncate")
   })
 
   it("shows the worked example's next token", () => {
