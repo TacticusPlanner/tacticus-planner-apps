@@ -150,6 +150,30 @@ describe("tokensView", () => {
     ])
   })
 
+  it("leaves red out of the legend when Warn below is 0", () => {
+    const none = { fullSpendAt: 26, warnBelow: 0 }
+    expect(tokensView(worked, none, "Thresholds", DAY_9).legend).toEqual([
+      { kind: "band", band: "above", from: 26, to: null },
+      { kind: "band", band: "around", from: 0, to: 25 },
+      { kind: "hatch" },
+    ])
+  })
+
+  it("never calls an older season live, even when it isn't final", () => {
+    const failedRead = {
+      ...worked,
+      seasons: worked.seasons.map((entry, index) => ({
+        ...entry,
+        final: index !== 0,
+      })),
+    }
+    expect(
+      tokensView(failedRead, BANDS, "Thresholds", DAY_9).columns.map(
+        (column) => column.live
+      )
+    ).toEqual([false, false, false])
+  })
+
   it("pro-rates the live column on day 9 of 13, counting the break day", () => {
     const view = tokensView(worked, BANDS, "Thresholds", DAY_9)
     const live = view.columns[2]

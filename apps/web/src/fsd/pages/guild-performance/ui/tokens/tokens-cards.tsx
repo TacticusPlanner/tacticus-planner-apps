@@ -94,8 +94,7 @@ export function TokensCards({
         <Button
           className="self-start"
           onClick={() => setShowAll((all) => !all)}
-          size="sm"
-          variant="outline"
+          variant="link"
         >
           {showAll
             ? t("tokens.showFirst", { count: FIRST_CARDS })

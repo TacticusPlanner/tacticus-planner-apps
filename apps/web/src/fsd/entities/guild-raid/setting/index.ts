@@ -4,6 +4,7 @@ export type {
   GuildRaidSettings,
   GuildRaidTokens,
 } from "./api/guild-raid-settings.api"
+export { DEFAULT_GUILD_TOKENS } from "./api/guild-raid-settings.api"
 export {
   guildRaidSettingsKeys,
   guildRaidSettingsQueries,
@@ -20,7 +21,6 @@ export {
   pagePath,
 } from "./model/first-page"
 export {
-  DEFAULT_GUILD_TOKENS,
   DEFAULT_TOKEN_DAYS,
   fitTokenBands,
   tokensPerSeason,

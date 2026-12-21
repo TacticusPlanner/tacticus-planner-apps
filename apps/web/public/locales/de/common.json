@@ -1417,6 +1417,7 @@
         "count": "Marken pro Saison",
         "perDay": "Marken pro Tag",
         "result": "= {{tokens}} pro Saison ({{days}} Tage Marken)",
+        "resultNoDays": "= {{tokens}} pro Saison (Saisonlänge unbekannt)",
         "hint": "Marken laden sich auch am Tag zwischen zwei Saisons auf und werden in der nächsten verbraucht."
       },
       "bands": {

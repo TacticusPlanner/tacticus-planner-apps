@@ -12,6 +12,7 @@
   "settings": {
     "title": "Affichage",
     "description": "Enregistré sur cet appareil.",
+    "tokensDescription": "La mise en évidence est enregistrée sur cet appareil, votre affichage des jetons dans votre compte.",
     "highlightMe": "Me mettre en évidence",
     "highlightMeHint": "Signale vos attaques et votre ligne dans Dégâts et Classement. Désactivez-le avant de partager une capture d'écran."
   },
@@ -441,7 +442,7 @@
     },
     "tokensSettings": {
       "title": "Votre affichage",
-      "content": "Colorez selon les seuils ou du plus bas au plus haut de chaque saison. Si votre guilde l'autorise, fixez vos propres seuils ; ils sont enregistrés dans votre compte."
+      "content": "Ouvrez les réglages pour colorer selon les seuils ou du plus bas au plus haut de chaque saison. Si votre guilde l'autorise, fixez vos propres seuils ; ils sont enregistrés dans votre compte."
     },
     "tokensTable": {
       "title": "Jetons par saison",
@@ -627,7 +628,8 @@
     }
   },
   "seasonless": {
-    "caption": "Jetons couvre les 12 dernières saisons et ignore les filtres"
+    "season": "12 dernières saisons",
+    "reason": "Jetons couvre les 12 dernières saisons et ignore les filtres"
   },
   "tokens": {
     "settingsLabel": "Affichage des jetons",
@@ -659,7 +661,7 @@
     "season": "Saison {{season}}",
     "guildAverage": "Moyenne de la guilde",
     "soFar": "{{value}} pour l'instant",
-    "soFarDay": "{{value}} pour l'instant · au jour {{n}} sur {{m}}, tout dépenser donnerait {{full}}",
+    "soFarDay": "{{value}} pour l'instant · jour {{n}} sur {{m}} · dépense complète à ce stade : {{full}}",
     "noRow": "Vous n'avez aucun coup de raid enregistré sur ces saisons",
     "cell": "{{player}}, {{column}} : {{value}}, {{band}}",
     "bandNames": {
@@ -677,9 +679,9 @@
     },
     "showAll": "Afficher les {{count}} joueurs",
     "showFirst": "Afficher les {{count}} premiers",
-    "latest": "dernière {{value}}",
-    "average": "moy. {{value}}",
-    "averageBombs": "moy. {{value}} bombes",
+    "latest": "Dernière {{value}}",
+    "average": "Moy. {{value}}",
+    "averageBombs": "Moy. {{value}} bombes",
     "sparkLabel_one": "Dernière saison : {{values}}",
     "sparkLabel_other": "{{count}} dernières saisons : {{values}}",
     "empty": "aucun",

@@ -105,7 +105,7 @@ describe("useGuildPerformanceTutorial", () => {
     ])
   })
 
-  it("tours Tokens' settings bar, then its tables on desktop and its cards on mobile", () => {
+  it("tours Tokens' settings button, then its tables on desktop and its cards on mobile", () => {
     renderHook(() =>
       useGuildPerformanceTutorial("tokens", raidAccessFlags("WholeGuild"), true)
     )
@@ -116,13 +116,13 @@ describe("useGuildPerformanceTutorial", () => {
     const shell = ["gp-season", "gp-filters", "gp-access", "gp-refresh"]
     expect(targets(steps.desktop)).toEqual([
       ...shell,
-      "tokens-settings",
+      "gp-settings",
       "tokens-table",
       "tokens-bombs",
     ])
     expect(targets(steps.mobile)).toEqual([
       ...shell,
-      "tokens-settings",
+      "gp-settings",
       "tokens-cards",
     ])
     // Tokens' own targets are missing while it loads, or without a season: every one of their steps is optional.

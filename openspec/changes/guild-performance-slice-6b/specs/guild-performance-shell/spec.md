@@ -35,10 +35,10 @@ The app SHALL serve the Guild Raid pages at `/guild/raid/:page` under one shared
 
 ### Requirement: A page that ignores the season and filters says so
 
-A page that covers every season and ignores the filters (Tokens in this change) SHALL keep the toolbar in place with the Season select and the Filters control disabled and greyed. A one-line caption SHALL take the filter summary's place: "Tokens covers the last 12 seasons and ignores filters". The page SHALL leave `season`, `bosses`, `enc`, `dmg`, `kills` and the other view keys in the URL untouched, so the next page opened from the nav keeps the view the previous one had. Refresh SHALL stay available to the roles that have it.
+A page that covers every season and ignores the filters (Tokens in this change) SHALL keep the toolbar in place with the Season select and the Filters control disabled and greyed. The Season select SHALL read "Last 12 seasons". Both SHALL stay focusable and say why on hover, focus and tap: "Tokens covers the last 12 seasons and ignores filters". The filter summary SHALL be left out. The page SHALL leave `season`, `bosses`, `enc`, `dmg`, `kills` and the other view keys in the URL untouched, so the next page opened from the nav keeps the view the previous one had. Refresh SHALL stay available to the roles that have it.
 
 #### Scenario: From Damage to Tokens and back
 
 - **GIVEN** a member on Damage with `season=113&enc=all`
 - **WHEN** they open Tokens and then Damage from the nav
-- **THEN** Tokens shows its caption with the Season select disabled, and Damage reopens on season 113 with `enc=all`
+- **THEN** Tokens shows the Season select disabled with its reason, and Damage reopens on season 113 with `enc=all`

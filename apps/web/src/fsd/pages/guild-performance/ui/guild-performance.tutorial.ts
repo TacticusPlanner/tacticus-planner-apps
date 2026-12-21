@@ -114,12 +114,12 @@ export function useGuildPerformanceTutorial(
       yourOverview: { desktop: yourOverview, mobile: yourOverview },
       tokens: {
         desktop: [
-          step("tokens-settings", "tokensSettings", true),
+          step("gp-settings", "tokensSettings", true),
           step("tokens-table", "tokensTable", true),
           step("tokens-bombs", "tokensBombs", true),
         ],
         mobile: [
-          step("tokens-settings", "tokensSettings", true),
+          step("gp-settings", "tokensSettings", true),
           step("tokens-cards", "tokensCards", true),
         ],
       },

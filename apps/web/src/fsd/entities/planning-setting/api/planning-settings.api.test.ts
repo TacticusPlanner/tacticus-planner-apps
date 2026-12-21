@@ -9,6 +9,7 @@ vi.mock("@/shared/config", () => ({
 
 import { lastRequest } from "@/test/last-request"
 
+import { defaultPlanningSettings } from "../model/types"
 import {
   getPlanningSettings,
   updatePlanningSettings,
@@ -47,6 +48,17 @@ describe("planning settings API", () => {
       colourBy: "Thresholds",
       fullSpendAt: null,
       warnBelow: null,
+    })
+  })
+
+  it("keeps the default Tokens view after a save to an API that predates it", async () => {
+    respond({ dailyEnergy: 378, xpBookRarity: "Legendary", revision: 2 })
+
+    const saved = await updatePlanningSettings(defaultPlanningSettings)
+
+    expect(saved).toMatchObject({
+      revision: 2,
+      guildRaidTokens: defaultPlanningSettings.guildRaidTokens,
     })
   })
 

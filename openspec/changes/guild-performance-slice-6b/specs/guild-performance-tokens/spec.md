@@ -6,7 +6,7 @@ The Guild Raid Tokens page answers "who spent their tokens and bombs each season
 
 ### Requirement: Tokens shows a heat table per season
 
-Tokens at `/guild/raid/tokens` SHALL read `GET guild/raid/tokens` and ignore the shell's season and filters. On desktop it SHALL show a settings bar, then a **Tokens** card and a **Bombs** card, one above the other. Each card is a table:
+Tokens at `/guild/raid/tokens` SHALL read `GET guild/raid/tokens` and ignore the shell's season and filters. It SHALL NOT wait for the summary, so a season in the URL that isn't stored doesn't stop it. On desktop it SHALL show the legend, then a **Tokens** card and a **Bombs** card, one above the other. Each card is a table:
 
 - a sticky first column with the player's label, a "You" chip and blue tint on the caller's row (former players are left out; see "Tokens leaves former players out")
 - an "Avg" column straight after the label, sticky with it, so the average stays in view while the seasons scroll
@@ -55,7 +55,7 @@ With Colour by set to **Thresholds**, a final season's Tokens cell, and an Avg c
 - amber at `warnBelow` up to `fullSpendAt − 1`
 - red under `warnBelow`
 
-The legend SHALL read "26+ · 23–25 · under 23" for the bands in use. When `fullSpendAt` equals `warnBelow`, no cell SHALL be amber, and the amber entry SHALL leave the legend ("26+ · under 26"). The bands SHALL be clamped to each season's `tokensPerSeason`.
+The legend SHALL read "26+ · 23–25 · under 23" for the bands in use. When `fullSpendAt` equals `warnBelow`, no cell SHALL be amber, and the amber entry SHALL leave the legend ("26+ · under 26"). When `warnBelow` is 0, the red entry SHALL leave it, as no cell can be red. The bands SHALL be clamped to each season's `tokensPerSeason`.
 
 With Colour by set to **Gradient**, each Tokens column SHALL be coloured on a red-to-green ramp from that column's lowest to its highest value, over the non-empty cells, and all green when they are equal. The legend reads "Season low → high", and the Avg column follows the same ramp over itself.
 
@@ -75,7 +75,7 @@ The band text is printed in every cell, so colour is never the only signal. A ce
 
 ### Requirement: The live season is coloured against the days played
 
-For the live season (the newest entry of `seasons` that is not final), when its `startsAt` and `endsAt` are known and now is before `endsAt`, the page SHALL work out:
+For the live season (the newest entry of `seasons`, when it is not final; an older entry that is not final is never live), when its `startsAt` and `endsAt` are known and now is before `endsAt`, the page SHALL work out:
 
 - M: the season's play days, the whole days from `startsAt` to `endsAt` (13)
 - N: the play day, floor((now − `startsAt`) ÷ 24 h) + 1, clamped to 1…M
@@ -85,7 +85,7 @@ For the live season (the newest entry of `seasons` that is not final), when its 
 
 `tokenDays` must also be known for this.
 
-The live column is coloured against those thresholds. Its column SHALL carry the live edge (see "Tokens marks the live column with an edge and follows the pointer"), and its cells' tooltip SHALL read "X so far · on day N of M full spend would be T", where T is the pro-rated `fullSpendAt`.
+The live column is coloured against those thresholds. Its column SHALL carry the live edge (see "Tokens marks the live column with an edge and follows the pointer"), and its cells' tooltip SHALL read "X so far · day N of M · full spend by now: T", where T is the pro-rated `fullSpendAt`.
 
 When the dates are null, or now is past `endsAt`, the live column SHALL use the full thresholds, and the tooltip SHALL read "X so far". Gradient mode ignores pro-rating. The pro-rated thresholds use the bands in effect (see "Players can keep their own colour bands").
 
@@ -95,7 +95,7 @@ When the dates are null, or now is past `endsAt`, the live column SHALL use the 
 - **WHEN** the live column renders
 - **THEN** M = 13, N = floor(8 d 8 h ÷ 24 h) + 1 = 9, T = 14 and D = 9 + (14 − 13) = 10
 - **AND** full spend is round(26 × 10 ÷ 14) = round(18.57) = 19 and warn is round(23 × 10 ÷ 14) = round(16.43) = 16
-- **AND** A's 12 is red, a cell of 17 is amber, a cell of 19 is green, and A's tooltip reads "12 so far · on day 9 of 13 full spend would be 19"
+- **AND** A's 12 is red, a cell of 17 is amber, a cell of 19 is green, and A's tooltip reads "12 so far · day 9 of 13 · full spend by now: 19"
 
 #### Scenario: Last play day
 
@@ -111,11 +111,12 @@ When the dates are null, or now is past `endsAt`, the live column SHALL use the 
 
 ### Requirement: Players can keep their own colour bands
 
-The settings bar SHALL hold:
+The page's Settings dialog SHALL hold, after the shell's own preferences:
 
 - **Colour by**, a segmented Thresholds · Gradient control
 - **Full spend at** and **Warn below**, steppers from 0 to the newest season's `tokensPerSeason`, where Warn below never goes past Full spend at: moving Full spend at below it pulls it down
-- the legend
+
+The legend SHALL stay on the page, above the tables or cards.
 
 Colour by SHALL always save to the caller's user settings (`guildRaidTokens.colourBy`).
 
@@ -127,7 +128,7 @@ While the guild's `tokens.allowPersonalBands` is on:
 
 While it is off, the steppers SHALL show the guild's bands, disabled, with "Set by your guild's leaders". Any stored own bands SHALL be ignored but kept.
 
-Effective bands are therefore the caller's own when allowed and set, else the guild's `tokens.fullSpendAt` and `tokens.warnBelow`. Saves go out as each change happens, on the user settings' revision. A failed save SHALL put the stored values back with a toast.
+Effective bands are therefore the caller's own when allowed and set, else the guild's `tokens.fullSpendAt` and `tokens.warnBelow`. Saves go out as each change happens, on the user settings' revision. A failed save SHALL put the stored values back with a toast. After a 409 the settings SHALL be read again, and any save queued behind it goes out on the revision read. Until the user settings are read, or when that read failed, the fields SHALL be disabled and nothing saved.
 
 #### Scenario: Member tightens their own bands
 
@@ -153,7 +154,7 @@ The page SHALL show what the read returns:
 | Guild totals (unconfirmed) | the shell's waiting-for-confirmation alert and the "Guild average" row only |
 | No access                  | the shell's No access notice, with no read                                  |
 
-A caller with no row (no hit and not on the roster) SHALL see the "Guild average" row and "You have no recorded raid hits in these seasons".
+A caller with no row (no hit and not on the roster) SHALL see the shared empty state "You have no recorded raid hits in these seasons" and the "Guild average" row.
 
 The page SHALL also handle these states:
 
@@ -170,7 +171,7 @@ The page SHALL also handle these states:
 
 ### Requirement: Tokens on mobile is a card per player
 
-On mobile, below the settings bar (wrapping onto two lines), the page SHALL show:
+On mobile, below the legend, the page SHALL show:
 
 - a sort select: "Lowest average first" (the default), "Highest average first" or "Name"
 - one card per row, the "Guild average" card last
@@ -194,13 +195,13 @@ The first 8 cards SHALL show, then "Show all N players", which becomes "Show the
 
 The Guild Raid tour SHALL add Tokens steps after the shell's:
 
-- desktop: the settings bar (`tokens-settings`), the Tokens table (`tokens-table`) and the Bombs table (`tokens-bombs`)
-- mobile: the settings bar and the cards (`tokens-cards`)
+- desktop: the Settings button (`gp-settings`), the Tokens table (`tokens-table`) and the Bombs table (`tokens-bombs`)
+- mobile: the Settings button and the cards (`tokens-cards`)
 
 #### Scenario: Tour
 
 - **WHEN** a Leader plays the tour on Tokens on desktop
-- **THEN** it visits the shell steps, then the settings bar, the Tokens table and the Bombs table
+- **THEN** it visits the shell steps, then the Settings button, the Tokens table and the Bombs table
 
 ### Requirement: Tokens leaves former players out
 
@@ -216,7 +217,7 @@ The Tokens table and cards SHALL show a row only for players who are current gui
 
 In the Tokens and Bombs tables, the live season's column SHALL be marked by one solid edge down its left side, from its header through the Guild average row, in the Live chip's text colour, instead of a dashed outline on each cell.
 
-On hover, the row under the pointer SHALL be highlighted, its sticky player and Avg cells included, and so SHALL the column under the pointer, its header and Guild average cell included. The highlight SHALL lie over each cell's band colour without replacing it, and SHALL clear when the pointer leaves the table.
+On hover, the row under the pointer SHALL be highlighted, its sticky player and Avg cells included, and so SHALL the column under the pointer, its header and Guild average cell included. The row has the shared table row hover, and the column a veil. Neither SHALL replace a cell's band colour, and SHALL clear when the pointer leaves the table.
 
 #### Scenario: Hovering a cell
 

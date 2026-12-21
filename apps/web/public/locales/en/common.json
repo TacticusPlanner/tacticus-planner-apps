@@ -1417,6 +1417,7 @@
         "count": "Tokens per season",
         "perDay": "Tokens per day",
         "result": "= {{tokens}} per season ({{days}} days of tokens)",
+        "resultNoDays": "= {{tokens}} per season (season length unknown)",
         "hint": "Tokens keep regenerating on the day between seasons, and are spent in the next one."
       },
       "bands": {
@@ -1426,8 +1427,8 @@
         "hint": "Players under Warn below show red, and those from Warn below up to Full spend at show amber."
       },
       "personal": {
-        "title": "Let people change bands for themselves",
-        "hint": "Each player can colour the Tokens page by their own bands. Off, everyone uses these."
+        "title": "Let members set their own bands",
+        "hint": "Each member can colour the Tokens page by their own bands. Off, everyone uses these."
       },
       "decrease": "Lower",
       "increase": "Raise"

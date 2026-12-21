@@ -206,7 +206,8 @@ export function tokensView(
 ): TokensView {
   const newest = response.seasons.at(-1)
   const maxTokens = newest?.tokensPerSeason ?? 0
-  const liveIndex = response.seasons.findLastIndex((season) => !season.final)
+  // Only the newest season can be live: an older one that isn't final is one whose last read failed.
+  const liveIndex = newest && !newest.final ? response.seasons.length - 1 : -1
   const columns = response.seasons.map((season, index): TokensColumn => {
     const live = index === liveIndex
     const day = live ? liveDayOf(season, now) : null
@@ -283,12 +284,17 @@ export function tokensView(
                 },
               ]
             : []),
-          {
-            kind: "band",
-            band: "below",
-            from: 0,
-            to: newestBands.warnBelow,
-          },
+          // No count is under 0, so there is no red to explain.
+          ...(newestBands.warnBelow > 0
+            ? [
+                {
+                  kind: "band" as const,
+                  band: "below" as const,
+                  from: 0,
+                  to: newestBands.warnBelow,
+                },
+              ]
+            : []),
         ]
 
   return {

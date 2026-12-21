@@ -12,6 +12,7 @@
   "settings": {
     "title": "Anzeige",
     "description": "Auf diesem Gerät gespeichert.",
+    "tokensDescription": "„Mich hervorheben“ wird auf diesem Gerät gespeichert, deine Tokens-Ansicht in deinem Konto.",
     "highlightMe": "Mich hervorheben",
     "highlightMeHint": "Markiert deine Treffer und deine Zeile bei Schaden und Rangliste. Schalte es aus, bevor du einen Screenshot teilst."
   },
@@ -441,7 +442,7 @@
     },
     "tokensSettings": {
       "title": "Deine Ansicht",
-      "content": "Färbe nach Schwellen oder vom Tief zum Hoch jeder Saison. Erlaubt es deine Gilde, legst du eigene Bereiche fest; sie werden in deinem Konto gespeichert."
+      "content": "Öffne die Einstellungen, um nach Schwellen oder vom Tief zum Hoch jeder Saison zu färben. Erlaubt es deine Gilde, legst du eigene Bereiche fest; sie werden in deinem Konto gespeichert."
     },
     "tokensTable": {
       "title": "Marken pro Saison",
@@ -627,7 +628,8 @@
     }
   },
   "seasonless": {
-    "caption": "Tokens umfasst die letzten 12 Saisons und ignoriert Filter"
+    "season": "Letzte 12 Saisons",
+    "reason": "Tokens umfasst die letzten 12 Saisons und ignoriert Filter"
   },
   "tokens": {
     "settingsLabel": "Tokens-Ansicht",
@@ -659,7 +661,7 @@
     "season": "Saison {{season}}",
     "guildAverage": "Gildendurchschnitt",
     "soFar": "{{value}} bisher",
-    "soFarDay": "{{value}} bisher · an Tag {{n}} von {{m}} wäre voll genutzt {{full}}",
+    "soFarDay": "{{value}} bisher · Tag {{n}} von {{m}} · voll genutzt bis jetzt: {{full}}",
     "noRow": "Für dich sind in diesen Saisons keine Raidtreffer erfasst",
     "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
     "bandNames": {
@@ -677,7 +679,7 @@
     },
     "showAll": "Alle {{count}} Spieler anzeigen",
     "showFirst": "Die ersten {{count}} anzeigen",
-    "latest": "zuletzt {{value}}",
+    "latest": "Zuletzt {{value}}",
     "average": "Ø {{value}}",
     "averageBombs": "Ø {{value}} Bomben",
     "sparkLabel_one": "Letzte Saison: {{values}}",

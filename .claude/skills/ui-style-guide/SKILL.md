@@ -467,6 +467,7 @@ over the surface, never a fill that replaces it.
 | Text link                                                                              | `hover:underline` or `hover:text-foreground`                  |
 | A non-clickable row highlighted to help scanning a dense list                          | `hover:bg-muted/50` (the `TableRow` hover)                    |
 | A target that is all art (a portrait chip with nothing around it)                      | `hover:brightness-110`: no fill would show                    |
+| The pointer's column in a wide heat table, with the row (Guild Raid Tokens)            | `COLUMN_HOVER_CLASS` (`tokens-tone.ts`): an 8% inset veil     |
 
 - `interactive-surface` (`packages/ui` `globals.css`) lays the tint over
   whatever the surface already is (`bg-card`, the page, an event colour, a

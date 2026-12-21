@@ -36,7 +36,7 @@ This change is stacked on `guild-performance-slice-6a`, so Your overview, Perfor
 
 `guild-raid/setting` gains `SEASONLESS_PAGES = ["tokens"]`, alongside `BUILT_PAGES`. For those pages the layout:
 
-- disables the Season select and the Filters control and shows the caption in the filter summary's slot
+- disables the Season select and the Filters control and keeps both focusable, with the reason as a tooltip
 - skips `NoHitsInSeason`. A season with no hits says nothing about Tokens. `NoSeasonYet` still applies, because the shared summary's 404 means the guild stored nothing.
 - keeps reading the summary for the season list, the freshness line and refresh, so switching tabs is instant and the toolbar reads the same everywhere
 
@@ -88,12 +88,12 @@ The clamping rules (Warn below ≤ Full spend at ≤ the season's tokens) live i
 
 |              | Desktop                                                                                 | Mobile                                                                  |
 | ------------ | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Settings bar | one row: Colour by, two steppers, legend                                                | wraps to two lines; the legend sits under the steppers                  |
+| Settings     | the page's Settings dialog: Colour by, two steppers; the legend stays above the tables  | the same dialog as a sheet; the legend sits above the cards             |
 | Tokens       | a table with sticky label and Avg columns, scrolling sideways when the seasons overflow | one card per player: newest 6 seasons as spark-bars, latest, avg, bombs |
 | Bombs        | a second table                                                                          | folded into each card ("avg 2.5 bombs")                                 |
 | Sort         | season and Avg headers                                                                  | a select (Lowest average first, Highest average first, Name)            |
 | Long lists   | every row                                                                               | first 8, then "Show all N players"                                      |
-| Tour targets | `tokens-settings`, `tokens-table`, `tokens-bombs`                                       | `tokens-settings`, `tokens-cards`                                       |
+| Tour targets | `gp-settings`, `tokens-table`, `tokens-bombs`                                           | `gp-settings`, `tokens-cards`                                           |
 
 The split follows the handout's decided mobile form: a 13-column heat table is unreadable at 390px. The Tokens settings card has no separate mobile layout; it only reflows.
 

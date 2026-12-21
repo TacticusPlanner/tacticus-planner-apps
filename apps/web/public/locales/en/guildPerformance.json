@@ -12,6 +12,7 @@
   "settings": {
     "title": "Display",
     "description": "Saved on this device.",
+    "tokensDescription": "Highlight me saves on this device. Your Tokens view saves to your account.",
     "highlightMe": "Highlight me",
     "highlightMeHint": "Marks your hits and your row on Damage and Leaderboard. Turn it off before sharing a screenshot."
   },
@@ -441,7 +442,7 @@
     },
     "tokensSettings": {
       "title": "Your view",
-      "content": "Colour by thresholds or by each season's low to high. When your guild allows it, set your own bands; they're saved to your account."
+      "content": "Open Settings to colour by thresholds or by each season's low to high. When your guild allows it, set your own bands; they're saved to your account."
     },
     "tokensTable": {
       "title": "Tokens per season",
@@ -627,7 +628,8 @@
     }
   },
   "seasonless": {
-    "caption": "Tokens covers the last 12 seasons and ignores filters"
+    "season": "Last 12 seasons",
+    "reason": "Tokens covers the last 12 seasons and ignores filters"
   },
   "tokens": {
     "settingsLabel": "Tokens view",
@@ -659,7 +661,7 @@
     "season": "Season {{season}}",
     "guildAverage": "Guild average",
     "soFar": "{{value}} so far",
-    "soFarDay": "{{value}} so far · on day {{n}} of {{m}} full spend would be {{full}}",
+    "soFarDay": "{{value}} so far · day {{n}} of {{m}} · full spend by now: {{full}}",
     "noRow": "You have no recorded raid hits in these seasons",
     "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
     "bandNames": {
@@ -677,9 +679,9 @@
     },
     "showAll": "Show all {{count}} players",
     "showFirst": "Show the first {{count}}",
-    "latest": "latest {{value}}",
-    "average": "avg {{value}}",
-    "averageBombs": "avg {{value}} bombs",
+    "latest": "Latest {{value}}",
+    "average": "Avg {{value}}",
+    "averageBombs": "Avg {{value}} bombs",
     "sparkLabel_one": "Last season: {{values}}",
     "sparkLabel_other": "Last {{count}} seasons: {{values}}",
     "empty": "none",

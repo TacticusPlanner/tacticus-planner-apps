@@ -1417,6 +1417,7 @@
         "count": "Fichas por temporada",
         "perDay": "Fichas por día",
         "result": "= {{tokens}} por temporada ({{days}} días de fichas)",
+        "resultNoDays": "= {{tokens}} por temporada (duración de la temporada desconocida)",
         "hint": "Las fichas se siguen regenerando el día entre temporadas y se gastan en la siguiente."
       },
       "bands": {

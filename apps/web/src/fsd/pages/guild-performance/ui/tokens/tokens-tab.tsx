@@ -12,9 +12,11 @@ import {
   guildRaidSettingsQueries,
 } from "@/entities/guild-raid/setting"
 import { apiIssue } from "@/shared/api"
-import { useNow } from "@/shared/lib"
+import { useNow, useStoredFlag } from "@/shared/lib"
+import { EmptyState } from "@/shared/ui"
 
-import { usePerformanceContext } from "../../model/performance-context"
+import { HIGHLIGHT_ME } from "../../model/highlight-me"
+import { useSeasonlessContext } from "../../model/performance-context"
 import {
   nextTokensSort,
   sortTokensRows,
@@ -22,9 +24,11 @@ import {
 } from "../../model/tokens-view"
 import type { TokensSort } from "../../model/tokens-view"
 import { useTokensView } from "../../model/use-tokens-view"
+import { PerformanceSettings } from "../performance-settings"
 import { LoadFailure, NoSeasonYet } from "../performance-states"
 import { TokensCards } from "./tokens-cards"
-import { TokensSettingsBar } from "./tokens-settings-bar"
+import { TokensLegend } from "./tokens-legend"
+import { TokensSettingsFields } from "./tokens-settings-fields"
 import { TokensTable } from "./tokens-table"
 
 /** The page reacts to the guild hiding Tokens since the settings were read. */
@@ -36,9 +40,10 @@ const PAGE_HIDDEN = "guildRaidPageHidden"
  */
 export function TokensTab() {
   const { t } = useTranslation("guildPerformance")
-  const { flags, locale } = usePerformanceContext()
+  const { flags, locale } = useSeasonlessContext()
   const queryClient = useQueryClient()
   const isMobile = useIsMobile()
+  const [highlightMe, setHighlightMe] = useStoredFlag(HIGHLIGHT_ME, true)
   const now = useNow(60_000)
   const guild = useQuery(guildQueries.current()).data
   const settingsQuery = useQuery(guildRaidSettingsQueries.settings())
@@ -92,24 +97,26 @@ export function TokensTab() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="tokens-tab">
-      <TokensSettingsBar
-        bands={view.bands}
-        canSetBands={personal.canSetBands}
-        colourBy={personal.colourBy}
-        legend={view.legend}
-        maxTokens={view.maxTokens}
-        onBandsChange={personal.setBands}
-        onClearOwnBands={personal.clearOwnBands}
-        onColourByChange={personal.setColourBy}
-        ownBands={personal.bands.own}
-      />
+      <PerformanceSettings
+        description={t("settings.tokensDescription")}
+        highlightMe={highlightMe}
+        onHighlightMeChange={setHighlightMe}
+      >
+        <TokensSettingsFields
+          bands={view.bands}
+          canSetBands={personal.canSetBands}
+          colourBy={personal.colourBy}
+          disabled={!personal.ready}
+          maxTokens={view.maxTokens}
+          onBandsChange={personal.setBands}
+          onClearOwnBands={personal.clearOwnBands}
+          onColourByChange={personal.setColourBy}
+          ownBands={personal.bands.own}
+        />
+      </PerformanceSettings>
+      <TokensLegend entries={view.legend} />
       {noRow ? (
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="tokens-no-row"
-        >
-          {t("tokens.noRow")}
-        </p>
+        <EmptyState testId="tokens-no-row" title={t("tokens.noRow")} />
       ) : null}
       {isMobile ? (
         <TokensCards locale={locale} view={view} />
@@ -142,7 +149,7 @@ function TokensSkeleton({ mobile }: { mobile: boolean }) {
       data-testid="tokens-skeleton"
       role="status"
     >
-      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-4 w-64" />
       {mobile ? (
         Array.from({ length: 4 }, (_, index) => (
           <Skeleton className="h-24 w-full" key={index} />

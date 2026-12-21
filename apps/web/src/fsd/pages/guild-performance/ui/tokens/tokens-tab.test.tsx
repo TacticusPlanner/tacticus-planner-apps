@@ -250,6 +250,12 @@ const veiled = (element: Element | undefined) =>
     .split(" ")
     .some((name) => name.startsWith("shadow-[inset")) ?? false
 
+/** The viewer's own Tokens view sits in the page's Settings dialog. */
+async function openSettings(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByTestId("gp-settings"))
+  return screen.findByTestId("gp-settings-dialog")
+}
+
 const cellTexts = (row: HTMLElement) =>
   within(row)
     .getAllByTestId("tokens-cell")
@@ -373,7 +379,7 @@ describe("Tokens table", () => {
     expect(
       (
         await screen.findAllByText(
-          "12 so far · on day 9 of 13 full spend would be 19"
+          "12 so far · day 9 of 13 · full spend by now: 19"
         )
       ).length
     ).toBeGreaterThan(0)
@@ -429,8 +435,9 @@ describe("Tokens table", () => {
       "aria-sort",
       "descending"
     )
-    expect(within(table).getByTestId("tokens-sort-avg")).not.toHaveAttribute(
-      "aria-sort"
+    expect(within(table).getByTestId("tokens-sort-avg")).toHaveAttribute(
+      "aria-sort",
+      "none"
     )
 
     await user.click(
@@ -474,7 +481,7 @@ describe("Tokens table", () => {
     expect(
       (
         await screen.findAllByText(
-          "12 so far · on day 9 of 13 full spend would be 19"
+          "12 so far · day 9 of 13 · full spend by now: 19"
         )
       ).length
     ).toBeGreaterThan(0)
@@ -482,18 +489,40 @@ describe("Tokens table", () => {
 })
 
 describe("Tokens shell", () => {
-  it("greys out Season and Filters and shows the caption, even for a season with no hits", async () => {
+  it("greys out Season and Filters and says why, even for a season with no hits", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    const reason = "Tokens covers the last 12 seasons and ignores filters"
     renderAt("/guild/raid/tokens")
 
-    expect(
-      await screen.findByTestId("gp-seasonless-caption")
-    ).toHaveTextContent("Tokens covers the last 12 seasons and ignores filters")
-    expect(
-      within(screen.getByTestId("gp-season")).getByRole("combobox")
-    ).toBeDisabled()
-    expect(screen.getByTestId("gp-filters")).toBeDisabled()
-    expect(screen.queryByTestId("gp-no-hits")).not.toBeInTheDocument()
     expect(await screen.findByTestId("tokens-table")).toBeInTheDocument()
+    expect(screen.queryByTestId("gp-no-hits")).not.toBeInTheDocument()
+    const season = within(screen.getByTestId("gp-season")).getByRole("combobox")
+    const filters = screen.getByTestId("gp-filters")
+    for (const control of [season, filters]) {
+      expect(control).toHaveAttribute("aria-disabled", "true")
+      expect(control).toHaveAccessibleDescription(reason)
+      // Still a tab stop, so keyboard users reach the reason.
+      expect(control).toBeEnabled()
+    }
+
+    await user.click(filters)
+    expect(screen.queryByTestId("gp-filters-panel")).not.toBeInTheDocument()
+    act(() => season.focus())
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(reason)
+    await user.keyboard("{Enter}")
+    expect(screen.queryByRole("option")).not.toBeInTheDocument()
+  })
+
+  it("shows Tokens although the URL's season isn't stored", async () => {
+    api.summary.mockRejectedValue(
+      new ApiError(404, "unknown", { issueCode: "guildRaidSeasonNotFound" })
+    )
+    renderAt("/guild/raid/tokens?season=90")
+
+    expect(await screen.findByTestId("tokens-table")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Retry" })
+    ).not.toBeInTheDocument()
   })
 
   it("leaves the view in the URL, so Damage reopens on it", async () => {
@@ -640,6 +669,7 @@ describe("Tokens personal view", () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     api.tokens.mockResolvedValue({ ...worked(), players: [rowA] })
     renderAt("/guild/raid/tokens")
+    await openSettings(user)
 
     const full = await screen.findByTestId("tokens-fullSpendAt")
     await user.click(within(full).getByRole("button", { name: "Raise" }))
@@ -660,6 +690,7 @@ describe("Tokens personal view", () => {
   })
 
   it("shows the guild's bands, disabled, when personal bands are off", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     api.settings.mockResolvedValue(
       settings({ tokens: { ...tokenSettings, allowPersonalBands: false } })
@@ -668,6 +699,7 @@ describe("Tokens personal view", () => {
       userSettings({ colourBy: "Thresholds", fullSpendAt: 27, warnBelow: 23 })
     )
     renderAt("/guild/raid/tokens")
+    await openSettings(user)
 
     const full = await screen.findByTestId("tokens-fullSpendAt")
     const input = within(full).getByTestId("number-stepper-input")
@@ -680,7 +712,7 @@ describe("Tokens personal view", () => {
     const user = userEvent.setup({ advanceTimers: () => undefined })
     renderAt("/guild/raid/tokens")
 
-    await screen.findByTestId("tokens-table")
+    await openSettings(user)
     await user.click(screen.getByRole("radio", { name: "Gradient" }))
 
     await waitFor(() =>
@@ -716,7 +748,7 @@ describe("Tokens on mobile", () => {
     expect(shown[0]).toHaveTextContent("P00")
     expect(within(cards).getByTestId("tokens-guild-card")).toBeInTheDocument()
     // The live season's latest reads "so far".
-    expect(shown[0]).toHaveTextContent("latest 12 so far")
+    expect(shown[0]).toHaveTextContent("Latest 12 so far")
     expect(shown[1]).toHaveTextContent("P03")
 
     await user.click(

@@ -58,10 +58,12 @@ export function GuildRaidTokensCard() {
       }
     },
   })
-  // The newest stored season's days of tokens; 14 until one is stored, or when the catalog can't place it.
-  const tokenDays =
-    useQuery(guildRaidPerformanceQueries.tokens()).data?.seasons.at(-1)
-      ?.tokenDays ?? DEFAULT_TOKEN_DAYS
+  // The newest stored season's days of tokens, 14 until one is stored. Null when the catalog can't place it: the
+  // API then counts `perSeason`, and so must the bands' maximum.
+  const newest = useQuery(
+    guildRaidPerformanceQueries.tokens()
+  ).data?.seasons.at(-1)
+  const tokenDays = newest ? newest.tokenDays : DEFAULT_TOKEN_DAYS
   const settings = settingsQuery.data
 
   return (
@@ -120,7 +122,7 @@ function TokensFields({
   state,
 }: {
   settings: GuildRaidSettings
-  tokenDays: number
+  tokenDays: number | null
   change: (update: (tokens: GuildRaidTokens) => GuildRaidTokens) => void
   state: ReturnType<typeof useSaveGuildRaidSettings>["state"]
 }) {
@@ -205,10 +207,14 @@ function TokensFields({
         {tokens.mode === "PerDay" ? (
           <div className="flex flex-col gap-1 text-sm">
             <p data-testid="guild-raid-tokens-result">
-              {t("guild.tokensSettings.perSeason.result", {
-                tokens: max,
-                days: tokenDays,
-              })}
+              {tokenDays === null
+                ? t("guild.tokensSettings.perSeason.resultNoDays", {
+                    tokens: max,
+                  })
+                : t("guild.tokensSettings.perSeason.result", {
+                    tokens: max,
+                    days: tokenDays,
+                  })}
             </p>
             <p className="text-muted-foreground">
               {t("guild.tokensSettings.perSeason.hint")}

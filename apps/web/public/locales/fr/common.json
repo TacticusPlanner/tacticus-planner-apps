@@ -1417,6 +1417,7 @@
         "count": "Jetons par saison",
         "perDay": "Jetons par jour",
         "result": "= {{tokens}} par saison ({{days}} jours de jetons)",
+        "resultNoDays": "= {{tokens}} par saison (durée de la saison inconnue)",
         "hint": "Les jetons se rechargent aussi le jour entre deux saisons et se dépensent dans la suivante."
       },
       "bands": {

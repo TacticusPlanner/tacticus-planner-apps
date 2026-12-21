@@ -5,7 +5,7 @@ Guild leaders can't see who used their raid tokens and bombs each season, or who
 ## What Changes
 
 - **Tokens** at `/guild/raid/tokens`:
-  - **Settings bar:** Colour by (Thresholds · Gradient), Full spend at, Warn below, and a legend.
+  - **Settings:** Colour by (Thresholds · Gradient), Full spend at and Warn below in the page's Settings dialog, with the legend on the page.
   - **Tokens heat table:** a sticky player column, one column per season (oldest left, the live season last and tagged "Live"), and Avg.
   - **Bombs table:** the same grid, uncoloured.
   - **Cells:** coloured by band, and hatched where no hit is recorded.
@@ -32,7 +32,7 @@ Guild leaders can't see who used their raid tokens and bombs each season, or who
 
 ### Modified Capabilities
 
-- `guild-performance-shell`: the route serves `tokens`; a page that ignores the season and filters disables those controls with a caption.
+- `guild-performance-shell`: the route serves `tokens`; a page that ignores the season and filters disables those controls and says why.
 - `guild-raid-settings`: Guild Settings gains the Tokens category. The landing and "Who sees each page" include Tokens.
 - `guild-performance-your-overview`: Your season shows the season's day or dates. This capability arrives with `guild-performance-slice-6a`, which archives first.
 

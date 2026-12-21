@@ -23,6 +23,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
 
 import { ApiError } from "@/shared/api"
 
+import { GuildRaidDefaultsCard } from "./guild-raid-defaults-card"
 import { GuildRaidTokensCard } from "./guild-raid-tokens-card"
 
 const defaults = {
@@ -160,23 +161,79 @@ describe("GuildRaidTokensCard", () => {
     await waitFor(() => expect(api.tokens).toHaveBeenCalledTimes(2))
   })
 
-  it("counts 14 days of tokens when the catalog can't place the season", async () => {
+  it("counts the fixed tokens when the catalog can't place the season, as the API does", async () => {
     const user = userEvent.setup()
     api.tokens.mockResolvedValue(tokensRead(null))
-    api.settings.mockResolvedValue(stored({ mode: "PerDay" }))
+    api.settings.mockResolvedValue(stored({ mode: "PerDay", perDay: 3 }))
     render(<GuildRaidTokensCard />)
 
     expect(
-      await screen.findByText("= 28 per season (14 days of tokens)")
+      await screen.findByText("= 28 per season (season length unknown)")
     ).toBeInTheDocument()
+    // Not 3 x 14 = 42, which the API would refuse.
+    expect(
+      screen.getByRole("spinbutton", { name: "Full spend at" })
+    ).toHaveAttribute("max", "28")
     await user.click(
       screen.getByRole("switch", {
-        name: "Let people change bands for themselves",
+        name: "Let members set their own bands",
       })
     )
     await waitFor(() =>
       expect(lastSaved()).toMatchObject({ allowPersonalBands: false })
     )
+  })
+
+  it("shows the defaults from an API that predates the tokens settings", async () => {
+    const user = userEvent.setup()
+    api.settings.mockResolvedValue({ ...stored(), tokens: undefined })
+    api.save.mockImplementation(async (body) => ({
+      ...echo(body),
+      tokens: undefined,
+    }))
+    render(<GuildRaidTokensCard />)
+
+    const toggle = await screen.findByRole("switch", {
+      name: "Let members set their own bands",
+    })
+    await user.click(toggle)
+
+    await waitFor(() => expect(api.save).toHaveBeenCalled())
+    await waitFor(() => expect(toggle).toBeChecked())
+  })
+
+  it("saves on the revision another card's save, still on its way, returns", async () => {
+    const user = userEvent.setup()
+    let finishFirst: () => void = () => {}
+    api.save.mockImplementationOnce(
+      (body) =>
+        new Promise((resolve) => {
+          finishFirst = () => resolve(echo(body))
+        })
+    )
+    const { rerender } = render(<GuildRaidDefaultsCard />)
+    await user.click((await screen.findAllByRole("switch"))[0]!)
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(1))
+
+    // The leader moves to the Tokens category before the first save returns.
+    rerender(<GuildRaidTokensCard />)
+    await user.click(
+      await screen.findByRole("switch", {
+        name: "Let members set their own bands",
+      })
+    )
+    finishFirst()
+
+    await waitFor(() => expect(api.save).toHaveBeenCalledTimes(2))
+    const [first, second] = api.save.mock.calls.map((call) => call[0])
+    expect([first.revision, second.revision]).toEqual([3, 4])
+    // The first card's change is still in the second save.
+    expect({ ...second, tokens: null, revision: 0 }).toEqual({
+      ...first,
+      tokens: null,
+      revision: 0,
+    })
+    expect(second.tokens.allowPersonalBands).toBe(false)
   })
 
   it("offers a retry when the settings don't load", async () => {
@@ -202,7 +259,7 @@ describe("GuildRaidTokensCard", () => {
 
     await user.click(
       await screen.findByRole("switch", {
-        name: "Let people change bands for themselves",
+        name: "Let members set their own bands",
       })
     )
 
@@ -212,7 +269,7 @@ describe("GuildRaidTokensCard", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("switch", {
-          name: "Let people change bands for themselves",
+          name: "Let members set their own bands",
         })
       ).toBeChecked()
     )

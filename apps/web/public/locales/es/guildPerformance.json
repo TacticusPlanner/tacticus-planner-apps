@@ -12,6 +12,7 @@
   "settings": {
     "title": "Visualización",
     "description": "Se guarda en este dispositivo.",
+    "tokensDescription": "El resaltado se guarda en este dispositivo; tu vista de fichas, en tu cuenta.",
     "highlightMe": "Resaltarme",
     "highlightMeHint": "Marca tus golpes y tu fila en Daño y Clasificación. Desactívalo antes de compartir una captura."
   },
@@ -441,7 +442,7 @@
     },
     "tokensSettings": {
       "title": "Tu vista",
-      "content": "Colorea por umbrales o de menor a mayor en cada temporada. Si tu gremio lo permite, define tus propios rangos; se guardan en tu cuenta."
+      "content": "Abre los ajustes para colorear por umbrales o de menor a mayor en cada temporada. Si tu gremio lo permite, define tus propios rangos; se guardan en tu cuenta."
     },
     "tokensTable": {
       "title": "Fichas por temporada",
@@ -627,7 +628,8 @@
     }
   },
   "seasonless": {
-    "caption": "Fichas abarca las últimas 12 temporadas e ignora los filtros"
+    "season": "Últimas 12 temporadas",
+    "reason": "Fichas abarca las últimas 12 temporadas e ignora los filtros"
   },
   "tokens": {
     "settingsLabel": "Vista de fichas",
@@ -659,7 +661,7 @@
     "season": "Temporada {{season}}",
     "guildAverage": "Media del gremio",
     "soFar": "{{value}} hasta ahora",
-    "soFarDay": "{{value}} hasta ahora · el día {{n}} de {{m}} el gasto completo sería {{full}}",
+    "soFarDay": "{{value}} hasta ahora · día {{n}} de {{m}} · gasto completo a estas alturas: {{full}}",
     "noRow": "No tienes golpes de incursión registrados en estas temporadas",
     "cell": "{{player}}, {{column}}: {{value}}, {{band}}",
     "bandNames": {
@@ -677,9 +679,9 @@
     },
     "showAll": "Mostrar los {{count}} jugadores",
     "showFirst": "Mostrar los primeros {{count}}",
-    "latest": "última {{value}}",
-    "average": "media {{value}}",
-    "averageBombs": "media {{value}} bombas",
+    "latest": "Última {{value}}",
+    "average": "Media {{value}}",
+    "averageBombs": "Media {{value}} bombas",
     "sparkLabel_one": "Última temporada: {{values}}",
     "sparkLabel_other": "Últimas {{count}} temporadas: {{values}}",
     "empty": "ninguno",
