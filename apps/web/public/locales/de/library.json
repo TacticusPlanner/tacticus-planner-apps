@@ -609,7 +609,8 @@
     "statsByRank": {
       "title": "Werte nach Rang",
       "footnote": "Gestrichelte Linie = angezeigter Rang ({{rank}}). Fahre über ein Diagramm, um jeden Rang abzulesen.",
-      "yours": " (deine)",
+      "yours": "deine",
+      "aboveCapNote": "über der Obergrenze",
       "aboveCap": " (über der Obergrenze für diese Sterne)",
       "capFootnote": "Blasse Ränge liegen über {{rank}}, der Obergrenze für diese Sterne.",
       "caption": "{{stat}} steigt von {{from}} bei {{firstRank}} auf {{to}} bei {{lastRank}}.",

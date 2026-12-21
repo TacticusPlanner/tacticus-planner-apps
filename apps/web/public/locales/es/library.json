@@ -609,7 +609,8 @@
     "statsByRank": {
       "title": "Estadísticas por rango",
       "footnote": "Línea discontinua = rango mostrado ({{rank}}). Pasa el cursor por un gráfico para leer cualquier rango.",
-      "yours": " (el tuyo)",
+      "yours": "el tuyo",
+      "aboveCapNote": "por encima del límite",
       "aboveCap": " (por encima del límite para estas estrellas)",
       "capFootnote": "Los rangos atenuados están por encima de {{rank}}, el límite para estas estrellas.",
       "caption": "{{stat}} pasa de {{from}} en {{firstRank}} a {{to}} en {{lastRank}}.",

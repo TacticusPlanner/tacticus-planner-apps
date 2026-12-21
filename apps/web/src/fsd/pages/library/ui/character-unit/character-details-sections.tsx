@@ -416,11 +416,11 @@ export function StatsByRank({
               return rank ? rankIcon(rank) : undefined
             }}
             markerIndex={markerIndex}
-            readoutSuffix={
+            markerNote={
               owned ? t("characterUnit.statsByRank.yours") : undefined
             }
             dimFrom={dimFrom}
-            dimmedSuffix={t("characterUnit.statsByRank.aboveCap")}
+            dimmedNote={t("characterUnit.statsByRank.aboveCapNote")}
             caption={t("characterUnit.statsByRank.caption", {
               stat,
               from,

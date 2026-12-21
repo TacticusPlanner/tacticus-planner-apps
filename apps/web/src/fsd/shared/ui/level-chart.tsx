@@ -26,7 +26,9 @@ const PLOT_WIDTH = 1000
  *
  * The header shows `<x label>: <value>` for the marker, or for the hovered column while hovering.
  * With `onSelect`, clicking a column reports its index (an ability chart sets its level that way).
- * With `dimFrom`, the columns from that index on are faded and their readout gets `dimmedSuffix`.
+ * With `dimFrom`, the columns from that index on are faded and their readout gets `dimmedNote`.
+ * With `markerNote` or `dimmedNote`, the header is always two lines (title and note, then readout),
+ * so hovering never moves the plot.
  * With `xIcon`, an axis tick is the column's game icon (a rank badge) and the readout leads with it.
  */
 export function LevelChart({
@@ -39,9 +41,9 @@ export function LevelChart({
   markerIndex,
   caption,
   onSelect,
-  readoutSuffix,
+  markerNote,
   dimFrom,
-  dimmedSuffix,
+  dimmedNote,
   fromZero = true,
   height = 150,
   locale,
@@ -62,12 +64,12 @@ export function LevelChart({
   markerIndex?: number
   caption: string
   onSelect?: (index: number) => void
-  /** Appended to the marker's readout, e.g. " (yours)". */
-  readoutSuffix?: string
+  /** A short note shown while the marker is read out, e.g. "yours". */
+  markerNote?: string
   /** The first column to fade, e.g. the first rank a unit's stars can't reach. */
   dimFrom?: number
-  /** Appended to the readout of a faded column. */
-  dimmedSuffix?: string
+  /** A short note shown while a faded column is read out, e.g. "above the cap". */
+  dimmedNote?: string
   fromZero?: boolean
   height?: number
   locale?: string
@@ -108,16 +110,18 @@ export function LevelChart({
   const dimmed = dimFrom !== undefined && dimFrom < count ? dimFrom : undefined
   const readout =
     readoutIndex !== undefined && points[readoutIndex]
-      ? `${xLabels[readoutIndex]}: ${formatPoint(points[readoutIndex], locale)}${
-          hoverIndex === undefined || hoverIndex === markerIndex
-            ? (readoutSuffix ?? "")
-            : ""
-        }${
-          dimmed !== undefined && readoutIndex >= dimmed
-            ? (dimmedSuffix ?? "")
-            : ""
-        }`
+      ? `${xLabels[readoutIndex]}: ${formatPoint(points[readoutIndex], locale)}`
       : ""
+  const hasNotes = Boolean(markerNote ?? dimmedNote)
+  const note = [
+    readoutIndex !== undefined && readoutIndex === markerIndex && markerNote,
+    dimmed !== undefined &&
+      readoutIndex !== undefined &&
+      readoutIndex >= dimmed &&
+      dimmedNote,
+  ]
+    .filter(Boolean)
+    .join(" · ")
 
   return (
     <figure
@@ -125,9 +129,29 @@ export function LevelChart({
       aria-labelledby={captionId}
       data-testid={testId}
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
-        <span className="text-muted-foreground">{title}</span>
-        <span className="inline-flex items-center gap-1">
+      <div
+        className={cn(
+          "flex text-xs",
+          hasNotes
+            ? "flex-col gap-y-0.5"
+            : "flex-wrap items-baseline justify-between gap-x-3"
+        )}
+        data-testid={testId && `${testId}-header`}
+      >
+        {hasNotes ? (
+          <span className="flex items-center justify-between gap-x-3 whitespace-nowrap text-muted-foreground">
+            <span>{title}</span>
+            <span data-testid={testId && `${testId}-note`}>{note}</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">{title}</span>
+        )}
+        <span
+          className={cn(
+            "inline-flex items-center gap-1",
+            hasNotes && "whitespace-nowrap"
+          )}
+        >
           {readoutIcon ? (
             <EntityIcon size="icon" alt="" src={readoutIcon} />
           ) : null}

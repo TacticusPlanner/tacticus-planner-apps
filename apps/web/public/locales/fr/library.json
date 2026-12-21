@@ -610,7 +610,8 @@
     "statsByRank": {
       "title": "Statistiques par rang",
       "footnote": "Ligne pointillée = rang affiché ({{rank}}). Survolez un graphique pour lire n'importe quel rang.",
-      "yours": " (le vôtre)",
+      "yours": "le vôtre",
+      "aboveCapNote": "au-delà du plafond",
       "aboveCap": " (au-delà du plafond pour ces étoiles)",
       "capFootnote": "Les rangs estompés dépassent {{rank}}, le plafond pour ces étoiles.",
       "caption": "{{stat}} passe de {{from}} à {{firstRank}} à {{to}} à {{lastRank}}.",
