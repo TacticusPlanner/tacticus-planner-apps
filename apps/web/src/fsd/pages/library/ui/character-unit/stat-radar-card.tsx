@@ -12,7 +12,8 @@ import { radarAxisIcon } from "../../model/stat-radar"
 import type { RadarAxisResult } from "../../model/stat-radar"
 import { EntityIcon, HowToRead, WikiLink } from "@/shared/ui"
 
-const RINGS = [0.25, 0.5, 0.75, 1]
+/** The 50% ring is the dashed median outline, drawn on its own. */
+const RINGS = [0.25, 0.75, 1]
 
 /** The wiki's damage explanation: the "vs infinite armour" axes are its pierce-ratio minimum. */
 const DAMAGE_WIKI_URL = "https://tacticus.wiki.gg/wiki/HDTW_Damage"
@@ -218,7 +219,10 @@ export function StatRadarCard({
                       className="absolute inset-y-0 left-0 rounded-full bg-(--chart-1)"
                       style={{ width: `${rounded[index]}%` }}
                     />
-                    <span className="absolute -inset-y-0.75 left-1/2 border-l border-dashed border-muted-foreground" />
+                    {/* A card-coloured gap, so the median mark reads on the filled bar too. */}
+                    <span className="absolute -inset-y-0.75 left-1/2 flex w-1.5 -translate-x-1/2 justify-center bg-card">
+                      <span className="border-l-2 border-dashed border-muted-foreground" />
+                    </span>
                   </span>
                   <span className="font-bold tabular-nums">
                     {valueText(rounded[index])}
