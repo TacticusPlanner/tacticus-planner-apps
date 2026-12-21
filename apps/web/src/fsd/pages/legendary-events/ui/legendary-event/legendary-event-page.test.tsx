@@ -649,15 +649,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
   it("warns on every tab that synced figures may belong to the live event", async () => {
     await seedProgress({ ...lysanderProgress, id: "votanUthar" })
     renderPage("/legendary-events/votanUthar")
-    const notice = await screen.findByTestId(
-      "legendary-event-other-live-notice"
-    )
+    const notice = await screen.findByRole("note")
     expect(notice).toHaveTextContent(/Lysander's event is live.*Ûthar's/)
     act(() => selectTab("plan"))
     expect(selectedTab()).toHaveTextContent("Plan")
-    expect(
-      screen.getByTestId("legendary-event-other-live-notice")
-    ).toBeInTheDocument()
+    expect(screen.getByRole("note")).toBeInTheDocument()
   })
 
   it("keeps the warning after the live event ends until the next sync", async () => {
@@ -665,18 +661,16 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await seedSyncedAt("2026-09-02T12:00:00Z")
     vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
     const before = renderPage("/legendary-events/votanUthar")
-    expect(
-      await screen.findByTestId("legendary-event-other-live-notice")
-    ).toHaveTextContent(/synced while Lysander's event was live.*Ûthar's/)
+    expect(await screen.findByRole("note")).toHaveTextContent(
+      /synced while Lysander's event was live.*Ûthar's/
+    )
     before.unmount()
 
     await seedSyncedAt("2026-09-08T11:00:00Z")
     renderPage("/legendary-events/votanUthar")
     await screen.findByTestId("run-status-current")
     await waitFor(() =>
-      expect(
-        screen.queryByTestId("legendary-event-other-live-notice")
-      ).not.toBeInTheDocument()
+      expect(screen.queryByRole("note")).not.toBeInTheDocument()
     )
   })
 
@@ -694,9 +688,9 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
     vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
     renderPage("/legendary-events/votanUthar")
-    expect(
-      await screen.findByTestId("legendary-event-other-live-notice")
-    ).toHaveTextContent(/synced while Lysander's event was live/)
+    expect(await screen.findByRole("note")).toHaveTextContent(
+      /synced while Lysander's event was live/
+    )
   })
 
   it("shows no such warning on the live event or without synced progress", async () => {
@@ -705,15 +699,11 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     await seedSyncedAt("2026-09-02T11:00:00Z")
     const live = renderPage("/legendary-events/astarLysander")
     await runReady()
-    expect(
-      screen.queryByTestId("legendary-event-other-live-notice")
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
     live.unmount()
     renderPage("/legendary-events/votanUthar")
     await screen.findByTestId("run-status-no-entry")
-    expect(
-      screen.queryByTestId("legendary-event-other-live-notice")
-    ).not.toBeInTheDocument()
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
   })
 
   describe("tab path segment", () => {

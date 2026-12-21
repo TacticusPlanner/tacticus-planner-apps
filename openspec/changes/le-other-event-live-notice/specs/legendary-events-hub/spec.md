@@ -2,7 +2,7 @@
 
 ### Requirement: Synced figures are flagged while another event is live
 
-While another Legendary Event is live, the event page (on every tab) and the plan wizard SHALL show an info note for an event that is upcoming and has a synced `lre-progress` entry. The note SHALL name the live event and say that the points, chests and targets may be wrong until it ends and the player syncs again. After that event ends the note SHALL stay, saying the figures were synced while it was live, until the player syncs again. It SHALL NOT be dismissable. It SHALL NOT show on the live event, on a finished event, without a synced entry, or when no event is live and none was live at the last sync.
+While another Legendary Event is live, or was live at the last sync, the event page (on every tab) and the plan wizard SHALL show an info note for an unfinished event that has a synced `lre-progress` entry. The last sync SHALL be the later of the last complete sync and the last download of the `lre-progress` chunk. While the other event is live, the note SHALL name it and say that the points, chests and targets may be wrong until it ends and the player syncs again. After it ends, the note SHALL say the figures were synced while it was live and may be wrong until the player syncs again. The note SHALL NOT be dismissable. It SHALL NOT show on an event during its own run when the last sync was made during that run, on a finished event, without a synced entry, or when no other event is live now or was live at the last sync.
 
 Assumptions:
 
@@ -20,8 +20,14 @@ Assumptions:
 - **WHEN** the user opens Uthar's page
 - **THEN** a note says the figures were synced while Lysander's event was live, and it is gone after the next sync
 
+#### Scenario: The event's own run started after a sync during another event
+
+- **GIVEN** the player last synced while Lysander's event was live, and Farsight's run has since started
+- **WHEN** the user opens Farsight's page
+- **THEN** a note says the figures were synced while Lysander's event was live
+
 #### Scenario: The live event itself
 
-- **GIVEN** Lysander's event is live
+- **GIVEN** Lysander's event is live and the player last synced during it
 - **WHEN** the user opens Lysander's page
 - **THEN** the note does not show

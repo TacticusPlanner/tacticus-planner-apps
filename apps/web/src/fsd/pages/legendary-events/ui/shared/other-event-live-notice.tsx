@@ -32,11 +32,7 @@ export function OtherEventLiveNotice({ eventId }: { eventId: string }) {
   if (!other) return null
   return (
     // A standing note, not an interruption: `role="alert"` would announce it on every visit.
-    <Alert
-      data-testid="legendary-event-other-live-notice"
-      role="note"
-      variant="info"
-    >
+    <Alert role="note" variant="info">
       <Info aria-hidden="true" />
       <AlertDescription>
         {t(other.ended ? "otherEventLive.ended" : "otherEventLive.live", {

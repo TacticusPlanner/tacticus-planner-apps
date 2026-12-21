@@ -18,7 +18,7 @@ vi.mock("./plan-wizard", () => ({
 }))
 vi.mock("../shared/other-event-live-notice", () => ({
   OtherEventLiveNotice: ({ eventId }: { eventId: string }) => (
-    <p data-testid="other-live-notice">{eventId}</p>
+    <p role="note">{eventId}</p>
   ),
 }))
 vi.mock("@/shared/unit-name", () => ({
@@ -63,9 +63,7 @@ describe("PlanWizardPage", () => {
   it("puts the other-event-live note above the wizard", () => {
     source = { status: "ready", event: utharEvent } as PlanSource
     renderPage()
-    expect(screen.getByTestId("other-live-notice")).toHaveTextContent(
-      utharEvent.id
-    )
+    expect(screen.getByRole("note")).toHaveTextContent(utharEvent.id)
     expect(screen.getByTestId("plan-wizard")).toBeInTheDocument()
   })
 
