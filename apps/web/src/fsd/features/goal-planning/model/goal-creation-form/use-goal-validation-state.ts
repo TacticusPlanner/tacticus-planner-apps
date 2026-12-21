@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 
 import {
-  maxAbilityLevel,
+  maxAbilityLevelFor,
   progressionIndex,
   rankIndex,
 } from "@workspace/game-domain"
@@ -91,13 +91,15 @@ export function useGoalValidationState({
   // reuses atMaxRank for a Character (its own rank-range picker would have no valid range either).
   const atMaxRank = isAtMaxRank(playerCharacter?.rank)
   const atMaxProgression = isAtMaxProgression(playerEntity?.progressionIndex)
+  const maxLevel = maxAbilityLevelFor(entityType)
   const atMaxAbility = isAtMaxAbility(
     currentActiveAbility,
-    currentPassiveAbility
+    currentPassiveAbility,
+    maxLevel
   )
 
   const inRange = (level: number, start: number) =>
-    Number.isInteger(level) && level >= start && level <= maxAbilityLevel
+    Number.isInteger(level) && level >= start && level <= maxLevel
   const abilityOutOfRange =
     enabledTypes.has("Ability") &&
     !!abilityTargets &&

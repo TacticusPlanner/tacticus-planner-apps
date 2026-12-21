@@ -55,6 +55,7 @@ const summary: WhatIfSummary = {
   goal: {
     kind: "later",
     step: "fourStars",
+    stepShards: 120,
     shardsShort: 20,
     tokensShort: { tokens: 2, coveredBy: "none" },
     at: null,
@@ -146,7 +147,7 @@ describe("ProgressSection what-if (REQ-252)", () => {
       "Chests1516"
     )
     expect(screen.getByTestId("what-if-goal")).toHaveTextContent(
-      "Next: 4 · 2 tokens short this run"
+      "Next: 4 (costs 120 ) · 2 tokens short this run"
     )
     expect(
       within(screen.getByTestId("what-if-goal")).getByTestId(

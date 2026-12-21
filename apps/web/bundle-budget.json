@@ -3,19 +3,19 @@
   "headroomPercent": 5,
   "maxPreloads": 20,
   "shared": {
-    "baselineKb": 1486
+    "baselineKb": 1561
   },
   "routes": {
     "/": {
-      "baselineKb": 1486,
+      "baselineKb": 1561,
       "modules": []
     },
     "/home": {
-      "baselineKb": 1835,
+      "baselineKb": 1929,
       "modules": ["src/fsd/pages/home/index.ts"]
     },
     "/library/characters": {
-      "baselineKb": 1538,
+      "baselineKb": 1614,
       "modules": [
         "src/fsd/pages/library/ui/library-page.tsx",
         "src/fsd/pages/library/ui/characters/characters-list-page.tsx"

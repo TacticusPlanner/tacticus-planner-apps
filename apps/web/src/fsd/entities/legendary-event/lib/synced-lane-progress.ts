@@ -159,3 +159,27 @@ export function teamClearedThrough(
     depth += 1
   return depth
 }
+
+/**
+ * Every battle (1-based, ascending) in which each objective in `objectiveIndexes` (catalog
+ * `index`) is cleared, wherever it sits: unlike `teamClearedThrough`, a battle past a skipped one
+ * still counts (REQ-300: battles 1–3 and 5–11 cleared leave only 4 to play). Empty with no covered
+ * objectives, an objective the lane lacks, or no progress.
+ */
+export function teamClearedBattles(
+  model: Pick<LanePointsModel, "objectives">,
+  progress: Pick<LaneProgressView, "battles"> | undefined,
+  objectiveIndexes: readonly number[]
+): number[] {
+  if (!progress || objectiveIndexes.length === 0) return []
+  const columns = objectiveIndexes.map(
+    (index) =>
+      model.objectives.findIndex((objective) => objective.index === index) + 1
+  )
+  if (columns.includes(0)) return []
+  return progress.battles.flatMap((battle, position) =>
+    columns.every((column) => battle.cleared[column] === true)
+      ? [position + 1]
+      : []
+  )
+}

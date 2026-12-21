@@ -53,7 +53,8 @@
       "Chaos": "Chaos",
       "Imperial": "Imperial",
       "Xenos": "Xenos"
-    }
+    },
+    "upgradePool": "Random {{rarity}} upgrade"
   },
   "state": {
     "loading": "Loading shop recommendations…",

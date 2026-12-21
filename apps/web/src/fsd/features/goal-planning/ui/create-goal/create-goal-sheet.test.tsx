@@ -1373,7 +1373,7 @@ describe("CreateGoalSheet", () => {
         name: "None",
       })
     )
-    pickStep("create-goal-rank-end", "Adamantine II")
+    pickStep("create-goal-rank-end", "Adamantine III")
 
     fireEvent.click(screen.getByTestId("create-goal-rank-additional-target"))
     listbox = await screen.findByRole("listbox")
@@ -3208,7 +3208,7 @@ describe("CreateGoalSheet", () => {
         screen
           .getByRole("checkbox", { name: "Ascension" })
           .closest("[data-slot=field]")
-      ).toHaveClass("min-h-11")
+      ).toHaveClass("pointer-coarse:min-h-12")
     })
 
     it("gives each project chip's remove control a hit area of at least 24px", async () => {

@@ -9,6 +9,9 @@ export interface MissionGain {
   ref: LegendaryEventMissionRef
   /** What the play adds (0 when it can't be counted). */
   amount: number
+  /** A damage mission's waves the play defeats (Missions order only), shown when it adds no
+   *  damage. */
+  waves?: number
   estimate: boolean
   /** The play finishes the mission (known in the Missions order only). */
   completes: boolean
@@ -31,6 +34,7 @@ export function gainsFromSteps(
     .map((step) => ({
       ref: step.ref,
       amount: step.gained,
+      ...(step.waves ? { waves: step.waves.gained } : {}),
       estimate: step.estimate,
       completes: step.completes,
     }))

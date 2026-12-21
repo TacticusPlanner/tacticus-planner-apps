@@ -1,0 +1,12 @@
+{
+  "TempleRelics": {
+    "description": "Confère trois capacités actives supplémentaires au <style=\"Faction_BlackTemplars\">Chapelain Grimaldus</style>. Chacune d’elles cible une unité alliée dans un rayon de 2 hexagones. Ces capacités sont <link=\"tooltip:Keywords/BannerOfTheEmperorVictorious\"><style=\"KEY\">Bannière de l’Empereur Victorieux</style></link>, <link=\"tooltip:Keywords/WaterFromTheStoupOfElucidation\"><style=\"KEY\">Eau du Bénitier d’Élucidation</style></link> et <link=\"tooltip:Keywords/ColumnFromTheMajorAltar\"><style=\"KEY\">Colonne du Maître-autel</style></link>.\nLa cible de <i>Colonne du Maître-autel</i> subit <style=\"Stat_Damage\">-{[dmgReduction]} Dégâts</style>.",
+    "variables": {
+      "dmgReduction": [
+        980, 1033, 1086, 1139, 1192, 1244, 1297, 1350, 1403, 1456
+      ]
+    },
+    "constants": {},
+    "scaled": []
+  }
+}

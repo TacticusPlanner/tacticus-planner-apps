@@ -28,6 +28,8 @@
 //   public/locales/{en,de,es,fr}/gameUi.json            the game's own names for the screens and tabs a page
 //                                                        mirrors (Inventory > Upgrades / Ascension; Inventory > Items, item
 //                                                        slots, Reclaim)
+//   public/locales/{en,de,es,fr}/offerTitles.json       paid offer (real-money product) id -> the title the game's
+//                                                        shop shows for it, where it has one
 //
 // Source: the pinned data-mines commit (datamine/REF, see scripts/datamine.mjs): the game config names
 // the ids, the game's language files name them. A term missing in one locale falls back to English.
@@ -95,7 +97,18 @@ const SEASONAL_QUEST_GROUPS = [
 const seasonalQuests = SEASONAL_QUEST_GROUPS.flatMap(
   (group) => config("quests/groups.json")[group]?.quests ?? []
 )
-const seasonalTasks = seasonalQuests.flatMap((quest) => quest.tasks ?? [])
+/** The Hero Release Event chains (game update 1.45 on): only their task texts are read. */
+const HRE_QUEST_GROUPS = [
+  "hre_free_chain",
+  "hre_premium_week1",
+  "hre_premium_week2",
+]
+const hreQuests = HRE_QUEST_GROUPS.flatMap(
+  (group) => config("quests/groups.json")[group]?.quests ?? []
+)
+const seasonalTasks = [...seasonalQuests, ...hreQuests].flatMap(
+  (quest) => quest.tasks ?? []
+)
 /** Task name -> its loca key (`TraverseHexes` -> `TraverseHexes_description`). */
 const seasonalTaskKeys = new Map(
   seasonalTasks.map((task) => [task.name, task.locaKey])
@@ -402,7 +415,8 @@ tables.unitSearchNames = unitSearchNames
 // → "Stone I", "Steinrang I" → "Stein I") because the badges and chips are sized for the short form;
 // rarities are the game's raw rarity names. Stars are never spelled out: the app shows a star icon and
 // the count, and the hand-written English `short` templates ("Legendary 5★") name a progression where
-// only text fits (accessible names, sentences); other locales fall back to them.
+// only text fits (accessible names, sentences); other locales fall back to them. Each locale's
+// hand-written `unconfirmed` texts (predicted ranks and levels the game doesn't have yet) are kept.
 const SHORT_RANK = {
   en: (term) => term.replace(/ Rank /, " "),
   de: (term) => term.replace(/rang /, " "),
@@ -424,6 +438,8 @@ const RANKS = RANK_METALS.flatMap((metal) =>
 const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
 const ROMAN = ["I", "II", "III"]
 const enProgression = readJson(`${localesDir}/en/progression.json`)
+const handWrittenUnconfirmed = (locale) =>
+  readJson(`${localesDir}/${locale}/progression.json`).unconfirmed
 
 const progressionTerm = (locale, key) => {
   const term = (languages[locale][key] ?? languages.en[key])?.trim()
@@ -461,6 +477,9 @@ const progression = Object.fromEntries(
           progressionTerm(locale, `Upgrades/RarityName_Raw_${rarity}`),
         ])
       ),
+      ...(handWrittenUnconfirmed(locale)
+        ? { unconfirmed: handWrittenUnconfirmed(locale) }
+        : {}),
     },
   ])
 )
@@ -573,6 +592,136 @@ const gameUiTerms = (locale, node) =>
   )
 tables.gameUi = Object.fromEntries(
   LOCALES.map((locale) => [locale, gameUiTerms(locale, GAME_UI)])
+)
+
+// ---- offer titles -------------------------------------------------------------------------------------
+
+// The game names an offer only through its shop view: the product's offers (`shop/offers.json`,
+// `realMoneyProductId` or `productId`) each have views (`shop/productViewConfigs.json`, by offer id) whose layout
+// (`shop/productViewLayoutConfigs.json`) gives a `HeaderTerm` — a `[term:<language key>]`, or a
+// `{parameter}` the view's `Parameters` ("name=value") set to one. A few products name their term
+// directly (`locaKey`). The title's own `{parameter}` and `{[PARAMETER]}` slots are filled from the
+// same parameters (a hero's name: `hero_name=[term:Units/{unit_id}_ExtraShortName]`), in each locale.
+// Its `<style>`, `<i>` and `<b>` markup is dropped. A title with a slot only the running game fills (the live event's name) is left out, as is a
+// product with no title, so Library › Offers names those from the id. Only the shop's own placements
+// count, not the home screen's carousels and popups: those word a few titles differently, and the
+// battle pass carousel shows the premium pass as the "Ultimate Pass".
+const realMoneyProducts = config("shop/realMoneyProducts.json")
+const shopOffers = config("shop/offers.json")
+const productViews = config("shop/productViewConfigs.json")
+const productLayouts = config("shop/productViewLayoutConfigs.json")
+
+// A shop offer sells a real-money product (`realMoneyProductId`) or a `shop/products.json` product
+// (`productId`: Blackstone Week, loyalty currency, calendar free days), which Library › Offers lists too.
+const offersByProduct = new Map()
+for (const offer of shopOffers) {
+  const productId = offer.realMoneyProductId || offer.productId
+  if (!productId) continue
+  const list = offersByProduct.get(productId) ?? []
+  list.push(offer)
+  offersByProduct.set(productId, list)
+}
+
+/** A view's `Parameters` ("name=value", "[NAME]=value") as a map, brackets dropped from the names. */
+const viewParameters = (view) =>
+  new Map(
+    (view.Parameters ?? [])
+      .map((entry) => /^\s*\[?([^\]=]+?)\]?\s*=(.*)$/s.exec(entry))
+      .filter(Boolean)
+      .map(([, name, value]) => [name, value])
+  )
+
+/** Fills `{name}` slots from the parameters (repeatedly, as values name other parameters). */
+const fillBraces = (text, parameters) => {
+  let filled = text
+  for (let pass = 0; pass < 4; pass++) {
+    const next = filled.replaceAll(/\{([A-Za-z0-9_]+)\}/g, (slot, name) =>
+      parameters.has(name) ? parameters.get(name) : slot
+    )
+    if (next === filled) break
+    filled = next
+  }
+  return filled
+}
+
+/** The language key a `[term:<key>&...]` expression names, or the text itself when it is a key. */
+const termKey = (expression) =>
+  /\[term:([^\]&]+)/.exec(expression)?.[1] ??
+  (expression.trim() in languages.en ? expression.trim() : undefined)
+
+/** A parameter value as text in a locale: a `[term:...]` resolved, anything else as it is. */
+const parameterText = (locale, value) => {
+  const key = /^\s*\[term:([^\]&]+)\]\s*$/.exec(value)?.[1]
+  return key === undefined
+    ? value
+    : (languages[locale][key] ?? languages.en[key])?.trim()
+}
+
+/** The product's title term and its parameters, from its direct key or its first titled view. */
+function offerTitleSource(productId) {
+  const product = realMoneyProducts[productId]
+  if (product?.locaKey && product.locaKey in languages.en) {
+    return { key: product.locaKey, parameters: new Map() }
+  }
+  const views = (offersByProduct.get(productId) ?? []).flatMap((offer) =>
+    [productViews[offer.offerId] ?? []].flat().map((view) => ({ offer, view }))
+  )
+  const inShop = ({ view }) => !/^Home/.test(view.DisplayLocationId ?? "")
+  for (const { offer, view } of views.filter(inShop)) {
+    const header = productLayouts[view.ProductViewLayoutConfigId]?.HeaderTerm
+    if (!header) continue
+    const parameters = viewParameters(view)
+    parameters.set("product_id", productId)
+    parameters.set("offer_id", offer.offerId)
+    const key = termKey(fillBraces(header, parameters))
+    if (key && key in languages.en) return { key, parameters }
+  }
+  return undefined
+}
+
+const offerTitleSources = [
+  ...new Set([...Object.keys(realMoneyProducts), ...offersByProduct.keys()]),
+]
+  .sort()
+  .map((id) => [id, offerTitleSource(id)])
+  .filter(([, source]) => source)
+
+/** The title in a locale: style tags dropped, slots filled; undefined while a slot stays open. */
+function offerTitle(locale, { key, parameters }) {
+  const template = (languages[locale][key] || languages.en[key])
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replaceAll(/<\/?(?:style|i|b|color)\b[^>]*>/g, "")
+  const resolved = new Map(
+    [...parameters].map(([name, value]) => [
+      name,
+      parameterText(locale, fillBraces(value, parameters)),
+    ])
+  )
+  const title = fillBraces(template, resolved)
+    .replaceAll(
+      /\{\[([A-Za-z0-9_]+)\]\}/g,
+      (slot, name) => resolved.get(name) ?? slot
+    )
+    .replaceAll(/\s+/g, " ")
+    .trim()
+  return /[{}[\]]/.test(title) || title === "" ? undefined : title
+}
+
+// Every locale names the same products: those with an English title; another locale's open slot or
+// missing term falls back to the English title.
+const englishOfferTitles = offerTitleSources
+  .map(([id, source]) => [id, source, offerTitle("en", source)])
+  .filter(([, , title]) => title)
+tables.offerTitles = Object.fromEntries(
+  LOCALES.map((locale) => [
+    locale,
+    Object.fromEntries(
+      englishOfferTitles.map(([id, source, english]) => [
+        id,
+        offerTitle(locale, source) ?? english,
+      ])
+    ),
+  ])
 )
 
 // ---- write -------------------------------------------------------------------------------------------

@@ -402,6 +402,7 @@ describe("useAnalyticsActions", () => {
       type: "hre_tab_viewed",
       eventState: "running",
       mission: 5,
+      layout: "tracker",
     })
     result.current.captureEvent({
       type: "hre_fold_opened",
@@ -417,11 +418,33 @@ describe("useAnalyticsActions", () => {
       method: "markDone",
     })
     result.current.captureEvent({ type: "hre_location_opened" })
+    result.current.captureEvent({
+      type: "hre_payoff_preset_chosen",
+      preset: "light",
+    })
+    result.current.captureEvent({ type: "hre_payoff_rank_chosen", rank: null })
+    result.current.captureEvent({
+      type: "hre_chain_progress_changed",
+      chain: "free_chain_1",
+      premium: false,
+    })
 
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "running",
       mission: 5,
+      layout: "tracker",
     })
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_payoff_preset_chosen",
+      { preset: "light" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_payoff_rank_chosen", {
+      rank: null,
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_chain_progress_changed",
+      { chain: "free_chain_1", premium: false }
+    )
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_fold_opened", {
       mission: 2,
       objective_kind: "killWithAlliance",
@@ -442,6 +465,7 @@ describe("useAnalyticsActions", () => {
       type: "hre_tab_viewed",
       eventState: "upcoming",
       mission: null,
+      layout: "payoff",
     })
     result.current.captureEvent({
       type: "hre_event_switched",
@@ -463,6 +487,7 @@ describe("useAnalyticsActions", () => {
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "upcoming",
       mission: null,
+      layout: "payoff",
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_event_switched", {
       event_state: "past",
@@ -932,6 +957,48 @@ describe("useAnalyticsActions", () => {
     })
   })
 
+  it("captures the friction events with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "rage_tap",
+      control: "sync-button",
+      controlKind: "button",
+      isDisabled: true,
+      xBand: 4,
+      yBand: 9,
+      routePattern: "/home",
+      routeGroup: "home",
+    })
+    result.current.captureEvent({
+      type: "api_error_shown",
+      apiRoute: "/goals/{goalId}",
+      status: 409,
+      issueCode: "goalRevisionStale",
+      kind: "mutation",
+      routePattern: "/plan/goals",
+      routeGroup: "plan",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith("rage_tap", {
+      control: "sync-button",
+      control_kind: "button",
+      is_disabled: true,
+      x_band: 4,
+      y_band: 9,
+      route_pattern: "/home",
+      route_group: "home",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("api_error_shown", {
+      api_route: "/goals/{goalId}",
+      status: 409,
+      issue_code: "goalRevisionStale",
+      kind: "mutation",
+      route_pattern: "/plan/goals",
+      route_group: "plan",
+    })
+  })
+
   it("captures the phone Home's taps and carousel swipes with only the declared properties", async () => {
     const { result } = await renderReady()
 
@@ -1021,14 +1088,16 @@ describe("AnalyticsProvider SDK loading", () => {
         // its own /flags and remote-config requests. These two keep the browser silent.
         advanced_disable_flags: true,
         disable_external_dependency_loading: true,
-        capture_pageleave: true,
+        // $pageleave only fires on tab close; $prev_pageview_duration covers time on page.
+        capture_pageleave: false,
         // Web vitals are enabled client-side (remote config is off), with attribution, and their
         // extension is bundled.
         capture_performance: {
           web_vitals: true,
           web_vitals_attribution: ["CLS", "INP", "LCP"],
         },
-        before_send: expect.any(Function),
+        // Per-user sampling of high-volume streams, then URL redaction.
+        before_send: [expect.any(Function), expect.any(Function)],
       })
     )
     expect(sdk.client.identify).toHaveBeenCalledWith("analytics-id")

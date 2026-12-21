@@ -119,6 +119,26 @@ export function useAnnotations(eventId: string) {
     status: LegendaryEventAnnotationStatus | null
   ) => write(laneId, battleIndex, [...objectiveIds], status, "token")
 
+  /** The Undo of a write to these cells: puts each back to the mark it has now (or none). */
+  const undoOf = (
+    laneId: LegendaryEventLaneId,
+    battleIndex: number,
+    objectiveIds: readonly number[],
+    scope: "battle" | "token"
+  ) => {
+    const before = storedMarkGroups(
+      queryClient.getQueryData<LegendaryEventPlan>(queryKey)?.annotations,
+      laneId,
+      battleIndex,
+      objectiveIds
+    )
+    return () => {
+      for (const group of before) {
+        void write(laneId, battleIndex, group.objectiveIds, group.status, scope)
+      }
+    }
+  }
+
   /** Marks the cells of a planned token like `markToken` and returns its Undo, which puts each
    *  cell back to the mark it had before (or none), instead of unmarking them all. */
   const markTokenWithUndo = (
@@ -127,24 +147,26 @@ export function useAnnotations(eventId: string) {
     objectiveIds: readonly number[],
     status: LegendaryEventAnnotationStatus
   ) => {
-    const before = storedMarkGroups(
-      queryClient.getQueryData<LegendaryEventPlan>(queryKey)?.annotations,
-      laneId,
-      battleIndex,
-      objectiveIds
-    )
+    const undo = undoOf(laneId, battleIndex, objectiveIds, "token")
     void markToken(laneId, battleIndex, objectiveIds, status)
-    return () => {
-      for (const group of before) {
-        void write(
-          laneId,
-          battleIndex,
-          group.objectiveIds,
-          group.status,
-          "token"
-        )
-      }
-    }
+    return undo
+  }
+
+  /** Marks a battle like `markBattle` and returns its Undo (a grid Stop here that also ended a
+   *  team, apps#1102). */
+  const markBattleWithUndo = (
+    laneId: LegendaryEventLaneId,
+    battle: { index: number; cleared: readonly boolean[] },
+    status: LegendaryEventAnnotationStatus
+  ) => {
+    const undo = undoOf(
+      laneId,
+      battle.index,
+      notClearedObjectiveIds(battle.cleared),
+      "battle"
+    )
+    void markBattle(laneId, battle, status)
+    return undo
   }
 
   return {
@@ -154,5 +176,6 @@ export function useAnnotations(eventId: string) {
     markBattle,
     markToken,
     markTokenWithUndo,
+    markBattleWithUndo,
   }
 }

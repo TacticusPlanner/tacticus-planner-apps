@@ -78,6 +78,9 @@ export interface PlanUpgradeNeed extends ItemNeed {
 /** Every item's have / need over the scoped goals, keyed for a page that lists items one by one. */
 export interface PlanItemNeeds extends PlanResourceNeeds {
   upgrades: ReadonlyMap<UpgradeId, PlanUpgradeNeed>
+  /** Regular shards the scoped goals still need, by unit (character or MoW) id; a unit no goal
+   *  promotes or ascends has no entry. */
+  shards: ReadonlyMap<string, number>
 }
 
 /** A resource the plan still farms, ranked by the energy to clear it. */
@@ -364,6 +367,7 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
     components: {},
     xp: { need: 0, short: 0 },
     upgrades: new Map(),
+    shards: new Map(),
   },
   energyTotal: 0,
   onslaughtTokens: 0,

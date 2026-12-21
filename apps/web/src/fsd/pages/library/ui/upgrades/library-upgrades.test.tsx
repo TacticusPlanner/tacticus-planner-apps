@@ -118,6 +118,10 @@ describe("Library Upgrades", () => {
     expect(
       within(details).getByTestId("library-upgrade-recipe")
     ).not.toHaveTextContent("have")
+    // 2 Bolts at 12 energy a drop.
+    expect(
+      await within(details).findByTestId("upgrade-material-craft-energy")
+    ).toHaveTextContent("24 energy to farm its parts")
     expect(
       await within(details).findByTestId("upgrade-used-by-character")
     ).toHaveAttribute("href", "/library/characters/ultraTitus")

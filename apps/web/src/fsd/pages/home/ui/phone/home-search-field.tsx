@@ -6,7 +6,8 @@ import { requestNavigationSearch } from "@/shared/lib"
 
 import { useHomeItemTap } from "../../model/use-home-analytics"
 
-/** Looks like a search field; a tap opens the Menu's search with the keyboard up. */
+/** Looks like a search field; a tap opens the Menu's search with the keyboard up. It shows the
+ *  Menu field's own placeholder, so the field reads the same before and after the tap. */
 export function HomeSearchField() {
   const { t } = useTranslation()
   const tap = useHomeItemTap()
@@ -20,7 +21,7 @@ export function HomeSearchField() {
       }}
     >
       <Search aria-hidden="true" className="size-icon shrink-0" />
-      <span className="truncate">{t("home.phone.search")}</span>
+      <span className="truncate">{t("nav.search")}</span>
     </Pressable>
   )
 }

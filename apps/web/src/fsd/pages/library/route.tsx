@@ -66,6 +66,11 @@ const loadCampaignsPage = () =>
     default: m.CampaignsPage,
   }))
 const CampaignsPage = lazy(loadCampaignsPage)
+const loadOffersPage = () =>
+  import("./ui/offers/offers-page").then((m) => ({
+    default: m.OffersPage,
+  }))
+const OffersPage = lazy(loadOffersPage)
 
 // Nested under "/library" вЂ” see app/routes.tsx, which owns the top-level path and the (unprotected)
 // layout element, and just splices this array in as `children`.
@@ -139,5 +144,11 @@ export const routes: RouteObject[] = [
     path: "shops",
     element: <ShopsBrowsePage />,
     loader: preloadOnMatch(loadShopsBrowsePage),
+  },
+  // Offers is a standalone reference route like Shops: the open offer is a `?offer=` dialog.
+  {
+    path: "offers",
+    element: <OffersPage />,
+    loader: preloadOnMatch(loadOffersPage),
   },
 ]

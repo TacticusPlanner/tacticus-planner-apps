@@ -7,7 +7,10 @@ import type {
   LegendaryEventBattle,
   LegendaryEventUnit,
 } from "../model/types"
-import { unitDealtDamageTypes } from "./damage-profile-exclusions"
+import {
+  unitDamageShare,
+  unitDealtDamageTypes,
+} from "./damage-profile-exclusions"
 import { runInputValues } from "./run-inputs"
 
 /** One served event mission: a typed requirement parsed server side from its raw `text`. */
@@ -136,6 +139,35 @@ export function completedMissions(
   )
 }
 
+/** A damage mission's damage target ("…, Deal 25k Psychic damage" is 25,000); null for other kinds
+ *  and for a text without one. */
+export function missionDamageTarget(
+  mission: Pick<LegendaryEventMission, "kind" | "text">
+): number | null {
+  if (mission.kind !== "damageType") return null
+  const match = /\bDeal (\d+(?:\.\d+)?)(k?) [^,]*damage\b/i.exec(mission.text)
+  if (!match) return null
+  const target = Math.round(Number(match[1]) * (match[2] ? 1000 : 1))
+  return target > 0 ? target : null
+}
+
+/** What a mission needs to finish (spec: a token's mission amount). */
+export interface MissionNeeds {
+  /** Its count, or a damage mission's damage. */
+  needed: number
+  /** A damage mission also needs its waves defeated ("Defeat 15 waves…, Deal 25k Psychic
+   *  damage"): the game counts both, and the mission is done once both are. */
+  waves?: number
+}
+
+export function missionNeeds(
+  mission: Pick<LegendaryEventMission, "kind" | "text" | "count">
+): MissionNeeds {
+  const count = Math.max(1, mission.count)
+  const damage = missionDamageTarget(mission)
+  return damage === null ? { needed: count } : { needed: damage, waves: count }
+}
+
 /** The factions and traits of a battle's enemies, resolved through the `npcs` dataset. */
 export interface BattleEnemies {
   factions: ReadonlySet<string>
@@ -149,6 +181,9 @@ interface BattleEnemyCounts {
   waves: number
   /** Every enemy across the waves, resolved through the dataset or not. */
   enemies: number
+  /** The health of every enemy at its ladder row, summed: the damage a won battle deals at most
+   *  (an enemy the dataset cannot resolve adds none). */
+  health: number
   byFaction: ReadonlyMap<string, number>
   byTrait: ReadonlyMap<string, number>
 }
@@ -159,7 +194,11 @@ export function battleEnemies(
   battle: Pick<LegendaryEventBattle, "waves">,
   npcsById: ReadonlyMap<
     string,
-    { factionId: string; traits: readonly string[] }
+    {
+      factionId: string
+      traits: readonly string[]
+      stats?: readonly { health: number }[]
+    }
   >
 ): BattleEnemies {
   const factions = new Set<string>()
@@ -167,12 +206,16 @@ export function battleEnemies(
   const byFaction = new Map<string, number>()
   const byTrait = new Map<string, number>()
   let enemies = 0
+  let health = 0
   for (const wave of battle.waves) {
     for (const enemy of wave.enemies) {
       const count = enemy.count
       enemies += count
       const npc = npcsById.get(enemy.id)
       if (!npc) continue
+      // `ladderIndex` is 1-based; past the ladder's end the enemy adds no health.
+      health +=
+        (npc.stats?.[Math.max(0, enemy.ladderIndex - 1)]?.health ?? 0) * count
       factions.add(npc.factionId)
       byFaction.set(npc.factionId, (byFaction.get(npc.factionId) ?? 0) + count)
       for (const trait of new Set(npc.traits)) {
@@ -184,7 +227,13 @@ export function battleEnemies(
   return {
     factions,
     traits,
-    counts: { waves: battle.waves.length, enemies, byFaction, byTrait },
+    counts: {
+      waves: battle.waves.length,
+      enemies,
+      health,
+      byFaction,
+      byTrait,
+    },
   }
 }
 
@@ -239,6 +288,41 @@ export function tokenProgressesMission(
 export interface MissionAmount {
   amount: number
   estimate: boolean
+  /** A damage mission's waves the token defeats (any team counts them), next to `amount`'s damage
+   *  (`MissionNeeds.waves`). */
+  waves?: number
+}
+
+/** A damage mission's amount: the enemies' health dealt in the members' share of the type (none
+ *  when no member deals it), and every wave (any team defeats them). A text without a damage
+ *  target counts the waves the matching units deal that damage over. */
+function damageMissionAmount(
+  mission: LegendaryEventMission,
+  members: readonly LegendaryEventUnit[],
+  counts: BattleEnemyCounts | undefined,
+  progresses: boolean
+): MissionAmount {
+  const waves = counts?.waves ?? 0
+  if (missionDamageTarget(mission) === null || mission.damageType === null)
+    return { amount: progresses ? waves : 0, estimate: true }
+  const damage = progresses
+    ? battleDamage(mission.damageType, members, counts?.health ?? 0)
+    : 0
+  return { amount: damage, estimate: true, waves }
+}
+
+/** The damage of `damageType` a won battle deals: the enemies' health, times the members' average
+ *  share of that damage type (`unitDamageShare`). */
+function battleDamage(
+  damageType: string,
+  members: readonly LegendaryEventUnit[],
+  health: number
+): number {
+  if (members.length === 0) return 0
+  const share =
+    members.reduce((sum, unit) => sum + unitDamageShare(unit, damageType), 0) /
+    members.length
+  return Math.round(health * share)
 }
 
 /**
@@ -268,8 +352,7 @@ export function tokenMissionAmount(
       return { amount: progresses ? (counts?.enemies ?? 0) : 0, estimate: true }
     }
     case "damageType": {
-      // The waves the matching units deal that damage over.
-      return { amount: progresses ? (counts?.waves ?? 0) : 0, estimate: true }
+      return damageMissionAmount(mission, members, counts, progresses)
     }
     case "useAbilitiesWithAlliance": {
       // One ability per matching member per battle.

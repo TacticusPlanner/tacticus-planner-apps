@@ -151,6 +151,13 @@ const listRoutes = [
     description: `What each daily shop in ${GAME_NAME} offers, any day of the week.`,
     priority: "0.7",
   },
+  {
+    path: "/library/offers",
+    heading: "Offers",
+    title: `Tacticus offers: what each paid pack is worth in Blackstone | ${APP_NAME}`,
+    description: `Every paid offer in ${GAME_NAME} valued in Blackstone and dollars, so you can see which packs are worth their price.`,
+    priority: "0.7",
+  },
 ]
 
 /**
@@ -170,7 +177,7 @@ export function buildRoutes(catalog, names) {
   const routes = [
     {
       path: "/",
-      title: `${APP_NAME}: free roster, raid and event planner for ${GAME_NAME}`,
+      title: `Roster goals and daily plans for ${GAME_NAME} | ${APP_NAME}`,
       description:
         "Free fan-made planner for Tacticus: set goals for your roster and get a daily plan for raids, events and upgrades, synced from your game account.",
       heading: APP_NAME,
@@ -187,9 +194,9 @@ export function buildRoutes(catalog, names) {
     },
     {
       path: "/terms",
-      title: `Terms | ${APP_NAME}`,
+      title: `Terms of use | ${APP_NAME}`,
       description: `Terms of use for ${APP_NAME}, a free fan-made planner for ${GAME_NAME}.`,
-      heading: "Terms",
+      heading: "Terms of use",
       priority: "0.2",
     },
   ]

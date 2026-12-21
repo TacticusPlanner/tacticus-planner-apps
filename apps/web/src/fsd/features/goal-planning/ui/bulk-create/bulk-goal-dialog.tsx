@@ -7,7 +7,7 @@ import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Label } from "@workspace/ui/components/label"
 import { cn } from "@workspace/ui/lib/utils"
 import { characterIcon, mowIcon } from "@workspace/game-catalog"
-import { maxAbilityLevel, progressionRarity } from "@workspace/game-domain"
+import { progressionRarity } from "@workspace/game-domain"
 
 import { MAX_GOALS_PER_TYPE } from "@/entities/goal"
 import { UnitPortrait } from "@/entities/unit"
@@ -314,7 +314,7 @@ function TargetFields({
             decrease: t("goals.bulkCreate.targets.abilityDecrease"),
             increase: t("goals.bulkCreate.targets.abilityIncrease"),
           }}
-          max={maxAbilityLevel}
+          max={form.abilityMax}
           min={form.abilityMin}
           onChange={(value) =>
             form.setAbility({ on: true, value: value ?? form.ability.value })
@@ -353,7 +353,7 @@ function TargetToggle({
   const hintId = `${id}-hint`
   return (
     <div className="grid gap-2 sm:grid-cols-[12rem_1fr] sm:items-end">
-      <div className="flex min-h-11 items-center gap-2 md:min-h-9">
+      <div className="flex min-h-9 items-center gap-2 pointer-coarse:min-h-12">
         <Checkbox
           aria-describedby={disabledHint ? hintId : undefined}
           checked={checked}

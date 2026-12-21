@@ -257,6 +257,12 @@
     "campaignLocations": "Lieux de campagne",
     "eventLocations": "Lieux d'événements de campagne",
     "byRank": "Améliorations par rang",
+    "craftedUpgrades": "Améliorations fabriquées nécessaires",
+    "energyEach": "Énergie l'unité",
+    "energyTotal": "Énergie totale",
+    "craftEnergyHint": "Énergie pour farmer les composants d'une amélioration fabriquée, chaque composant à la bataille la moins chère qui le donne, atteinte ou non. Le total compte celles qui manquent encore. « + » signifie qu'un composant qu'aucune bataille ne donne n'est pas compté.",
+    "craftEnergyPartial": "{{energy}}+",
+    "craftEnergyNone": "Aucune bataille ne donne ses composants",
     "alreadyApplied": "Déjà appliqué",
     "noUpgrades": "Sélectionnez un personnage et une plage de rangs valide pour voir les améliorations nécessaires.",
     "movement": "Mouvement",
@@ -308,7 +314,7 @@
       "close": "pour fermer",
       "anywhere": "partout"
     },
-    "search": "Rechercher des pages et des actions",
+    "search": "Rechercher unités, objets et pages",
     "sync": "Synchroniser",
     "syncCooldown": "{{minutes}} min",
     "barLegendaryEvents": "LE",
@@ -503,7 +509,7 @@
         "kindAll": "Tous les types",
         "character": "Personnages",
         "mow": "Machines de guerre",
-        "needsRoster": "Les filtres de rang et d'étoiles nécessitent un effectif synchronisé.",
+        "needsRoster": "Les filtres de rang, d'étoiles et de niveau de capacité nécessitent un effectif synchronisé.",
         "quickFilters": "Filtres rapides",
         "quick": {
           "readyToRankUp": "Prête à monter en rang",
@@ -545,6 +551,19 @@
         "clearStarsTo": "Effacer les étoiles maximum",
         "searchStars": "Rechercher des étoiles",
         "noStars": "Aucune étape ne correspond",
+        "ability1Level": "Niveau actif / primaire",
+        "ability1Level_character": "Niveau de la capacité active",
+        "ability1Level_mow": "Niveau de la capacité primaire",
+        "ability2Level": "Niveau passif / secondaire",
+        "ability2Level_character": "Niveau de la capacité passive",
+        "ability2Level_mow": "Niveau de la capacité secondaire",
+        "abilityLevelFrom": "{{ability}} (minimum)",
+        "abilityLevelTo": "{{ability}} (maximum)",
+        "clearAbilityLevelFrom": "Effacer {{ability}} (minimum)",
+        "clearAbilityLevelTo": "Effacer {{ability}} (maximum)",
+        "anyLevel": "Tout niveau",
+        "searchLevels": "Rechercher un niveau",
+        "noLevels": "Aucun niveau ne correspond",
         "attackType": "Type d'attaque",
         "attackAny": "Corps à corps et distance",
         "attackTypes": {
@@ -1025,7 +1044,6 @@
       "dismiss": "Masquer le code promo"
     },
     "phone": {
-      "search": "Rechercher unités, objets et pages",
       "quickLinks": "Accès rapides",
       "links": {
         "warHistory": "Historique des guerres"

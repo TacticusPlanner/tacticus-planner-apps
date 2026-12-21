@@ -7,6 +7,7 @@ import { useIsAuthenticated } from "@azure/msal-react"
 import { useSignInAccountKeptNotice } from "@/features/account"
 import { V1_IMPORT_PARTS } from "@/features/v1-import"
 import { useSignInRedirect } from "@/shared/auth"
+import { usePageHead } from "@/shared/lib"
 import { HowToRead } from "@/shared/ui"
 
 import {
@@ -51,6 +52,7 @@ function LandingHero({
   signInRequired: SignInRequired | undefined
 }) {
   const { t } = useTranslation(["landing", "common"])
+  usePageHead({ title: t("documentTitle") })
   const isAuthenticated = useIsAuthenticated()
   const { checkingSignIn, disabled, signIn, signUp } = useSignInRedirect()
   const trustPoints = [

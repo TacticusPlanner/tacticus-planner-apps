@@ -8,12 +8,16 @@ import {
 } from "@/test/fixtures/lysander-battles"
 
 import type { LegendaryEventRunInputs } from "../model/plan.types"
+import { unitDamageShare } from "./damage-profile-exclusions"
+import { required } from "@/shared/lib"
 import {
   battleEnemies,
   currentMissions,
   doneMissionCount,
   doneMissionIndexes,
   eventMissions,
+  missionDamageTarget,
+  missionNeeds,
   openMissions,
   tokenMissionAmount,
   tokenProgressesMission,
@@ -240,6 +244,7 @@ describe("battleEnemies", () => {
     expect(battle.counts).toEqual({
       waves: 4,
       enemies: 21,
+      health: 0,
       byFaction: new Map([
         ["Tzeentch", 11],
         ["Khorne", 10],
@@ -291,5 +296,97 @@ describe("tokenMissionAmount", () => {
     })
     expect(tokenMissionAmount(regular(0), imperial, undefined)).toBeNull()
     expect(tokenMissionAmount(premium(0), imperial, undefined)).toBeNull()
+  })
+})
+
+const DAMAGE_TEXT =
+  "Defeat 15 waves of enemies in any wave-based game mode, Deal 25k Psychic damage"
+const psychicDamage = mission({
+  kind: "damageType",
+  count: 15,
+  damageType: "Psychic",
+  text: DAMAGE_TEXT,
+})
+
+describe("damage missions", () => {
+  it("reads the damage target from the mission text", () => {
+    expect(missionDamageTarget(psychicDamage)).toBe(25_000)
+    expect(
+      missionDamageTarget({
+        ...psychicDamage,
+        text: "Deal 1500 Psychic damage",
+      })
+    ).toBe(1500)
+    expect(
+      missionDamageTarget({ ...psychicDamage, text: "Deal Psychic damage" })
+    ).toBeNull()
+    expect(missionDamageTarget(regular(1))).toBeNull()
+  })
+
+  it("needs the damage and the waves", () => {
+    expect(missionNeeds(psychicDamage)).toEqual({ needed: 25_000, waves: 15 })
+    expect(missionNeeds(regular(1))).toEqual({ needed: regular(1).count })
+  })
+
+  it("sums the enemies' health at their ladder rows", () => {
+    const battle = required(
+      lysanderBattles.find((entry) => entry.id === "astarLysander-alpha-4"),
+      "Alpha 4"
+    )
+    let health = 0
+    for (const wave of battle.waves)
+      for (const enemy of wave.enemies)
+        health +=
+          (npcsById.get(enemy.id)?.stats[enemy.ladderIndex - 1]?.health ?? 0) *
+          enemy.count
+    expect(health).toBeGreaterThan(0)
+    expect(enemiesOf("astarLysander-alpha-4").counts?.health).toBe(health)
+  })
+
+  it("weighs each damage source of a unit the same", () => {
+    const unit = {
+      ...fixtureCharacter("astarCyrus"),
+      meleeDamage: "Psychic",
+      rangedDamage: "Bolter",
+      activeAbilityDamage: ["Psychic"],
+      passiveAbilityDamage: ["Fire"],
+    }
+    expect(unitDamageShare(unit, "Psychic")).toBe(0.5)
+    expect(unitDamageShare(unit, "Physical")).toBe(0)
+    // Kîmm-style exclusions: a Psychic source the unit only reacts to counts for nothing.
+    expect(unitDamageShare({ ...unit, id: "thousSekhetar" }, "Psychic")).toBe(0)
+  })
+
+  it("estimates a token's damage as the members' share of the enemies' health, with every wave", () => {
+    const battle = enemiesOf("astarLysander-alpha-4")
+    const counts = required(battle.counts, "Alpha 4 counts")
+    const farseer = fixtureCharacter("eldarFarseer")
+    const cyrus = fixtureCharacter("astarCyrus")
+    const share =
+      (unitDamageShare(farseer, "Psychic") +
+        unitDamageShare(cyrus, "Psychic")) /
+      2
+    expect(share).toBeGreaterThan(0)
+    expect(tokenMissionAmount(psychicDamage, [farseer, cyrus], battle)).toEqual(
+      {
+        amount: Math.round(counts.health * share),
+        estimate: true,
+        waves: counts.waves,
+      }
+    )
+    // No member deals it: no damage, the waves still count.
+    expect(tokenMissionAmount(psychicDamage, [cyrus], battle)).toEqual({
+      amount: 0,
+      estimate: true,
+      waves: counts.waves,
+    })
+    // A text without a damage target keeps counting waves.
+    expect(
+      tokenMissionAmount(
+        { ...psychicDamage, text: "Deal Psychic damage" },
+        [farseer, cyrus],
+        battle
+      )
+    ).toEqual({ amount: counts.waves, estimate: true })
   })
 })

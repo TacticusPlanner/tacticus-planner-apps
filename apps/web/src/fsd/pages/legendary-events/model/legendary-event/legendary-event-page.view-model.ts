@@ -9,6 +9,7 @@ import {
   projectRewards,
   syncedChestsClaimed,
   unitNextAscensionStep,
+  clearChance,
   teamClearEstimate,
   unitClearEstimate,
 } from "@/entities/legendary-event"
@@ -42,6 +43,7 @@ import type { UpgradeImpactState } from "@/features/legendary-event-goals"
 import type {
   MarkTokenHandler,
   StopTeamHandler,
+  BonusMissHandler,
   TokenShownHandler,
   OpenTeamsHandler,
   TokenPlanView,
@@ -189,6 +191,8 @@ interface TokensViewModel {
   onMarkToken: MarkTokenHandler | undefined
   /** Try another team on a likely-clear token; absent while depths cannot be written. */
   onStopTeam: StopTeamHandler | undefined
+  /** Didn't clear on a bonus attempt; absent while marks cannot be written. */
+  onBonusMiss: BonusMissHandler | undefined
   /** Remembers a shown token for the cleared-in-sync analytics; absent while marks are not editable. */
   onTokenShown: TokenShownHandler | undefined
   /** The current run, keying when a shown token is remembered again. */
@@ -464,6 +468,12 @@ export function eventUnitRecord(
 interface LaneClearEstimator {
   team: (memberUnitIds: readonly string[]) => ClearEstimate | null
   unit: (unitId: string) => ClearEstimate | null
+  /** A team's rough chance (0–1) to clear one battle (0-based), for battles past its estimate
+   *  (spec: bonus attempts); null without an estimate. */
+  chance?: (
+    memberUnitIds: readonly string[],
+    battleIndex: number
+  ) => number | null
   inputs?: LaneEstimateInputs
 }
 
@@ -526,6 +536,18 @@ export function buildClearEstimates({
         {
           team: (memberUnitIds) =>
             teamClearEstimate(memberUnitIds, powers, rosterById, config.config),
+          chance: (memberUnitIds, battleIndex) => {
+            const estimate = teamClearEstimate(
+              memberUnitIds,
+              powers,
+              rosterById,
+              config.config
+            )
+            const battlePower = powers[battleIndex]
+            return estimate && battlePower !== undefined
+              ? clearChance(estimate, battlePower, config.config)
+              : null
+          },
           unit: (unitId) =>
             unitClearEstimate(unitId, powers, rosterById, config.config),
           inputs: {

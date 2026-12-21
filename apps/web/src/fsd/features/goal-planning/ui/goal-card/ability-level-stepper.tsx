@@ -1,13 +1,20 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
 import { Minus, Plus } from "lucide-react"
-import { maxAbilityLevel } from "@workspace/game-domain"
+import {
+  isPredictedAbilityLevel,
+  maxAbilityLevelFor,
+} from "@workspace/game-domain"
+import type { AbilityUnitType } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 
+import { UnconfirmedChip } from "@/shared/ui"
+
 /**
  * One ability track's target level (goal-target-editing: Ability levels use a stepper): decrease, the
- * level, increase, from `start` (no change on this track) to the highest level of any rarity, and the
+ * level, increase, from `start` (no change on this track) to the highest level the unit type can plan
+ * (60, or 65 for a Machine of War, whose levels above 60 carry the "Unconfirmed" chip), and the
  * quick picks "Next", "+5" and "Rarity cap" (hidden once the level is at or above that cap). In the Edit
  * goal dialog `current` is the track's live level: when the unit has levelled past the goal's start
  * it is shown, and "Next" and "Rarity cap" count from it. "+5" adds
@@ -16,6 +23,7 @@ import { Input } from "@workspace/ui/components/input"
  * range message there.
  */
 export function AbilityLevelStepper({
+  unitType,
   label,
   start,
   current,
@@ -25,6 +33,7 @@ export function AbilityLevelStepper({
   testId,
   fieldProps,
 }: {
+  unitType: AbilityUnitType
   label: string
   start: number
   /** The track's live level from the synced roster (Edit goal), when known. */
@@ -44,6 +53,7 @@ export function AbilityLevelStepper({
   const generatedId = useId()
   const inputId = fieldProps?.id ?? generatedId
   const valid = Number.isInteger(value)
+  const maxAbilityLevel = maxAbilityLevelFor(unitType)
   const target = valid ? Math.max(value, start) : start
   // Where the unit is now: the start, or the live level once it has moved past it.
   const progressed = current !== undefined && current > start
@@ -89,7 +99,8 @@ export function AbilityLevelStepper({
           </span>
         ) : null}
       </div>
-      <div className="flex items-center gap-1.5">
+      {/* Repeated +/- taps are how a stepper is used (rage_tap skips them). */}
+      <div className="flex items-center gap-1.5" data-rapid-taps="">
         <Button
           aria-label={t("goals.card.ability.decrease", { track: label })}
           className="max-md:size-11"
@@ -129,6 +140,9 @@ export function AbilityLevelStepper({
           <span className="text-xs text-muted-foreground">
             {t("goals.card.ability.noChange")}
           </span>
+        ) : null}
+        {valid && isPredictedAbilityLevel(unitType, value) ? (
+          <UnconfirmedChip reason="abilityLevel" />
         ) : null}
       </div>
       {picks.length > 0 ? (

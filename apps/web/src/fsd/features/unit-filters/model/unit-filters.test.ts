@@ -23,7 +23,8 @@ describe("unit filter validators", () => {
     expect(isUnitFilterRarity("Mythic")).toBe(true)
     expect(isUnitFilterRarity("mythic")).toBe(false)
     expect(isUnitFilterRank("Adamantine2")).toBe(true)
-    expect(isUnitFilterRank("Adamantine3")).toBe(false)
+    expect(isUnitFilterRank("Adamantine3")).toBe(true)
+    expect(isUnitFilterRank("Adamantine4")).toBe(false)
     expect(isUnitFilterAttackType("ranged")).toBe(true)
     expect(isUnitFilterAttackType("range")).toBe(false)
     expect(isUnitFilterProgression("Legendary:RedThreeStars")).toBe(true)
@@ -39,6 +40,7 @@ describe("sectionFilterCounts", () => {
       kind: "mow" as const,
       rankMin: "Gold1" as const,
       rankMax: "Diamond3" as const,
+      ability2Min: 40,
       hitsMin: 2,
       rangeMax: 3,
       damageTypes: ["Bolter"],
@@ -47,12 +49,12 @@ describe("sectionFilterCounts", () => {
     }
     expect(sectionFilterCounts(filters)).toEqual({
       unit: 2,
-      progression: 1,
+      progression: 2,
       attack: 3,
       abilities: 1,
       more: 1,
     })
-    expect(activeUnitFilterCount(filters)).toBe(8)
+    expect(activeUnitFilterCount(filters)).toBe(9)
   })
 
   it("is zero everywhere by default", () => {
@@ -74,6 +76,7 @@ const offered = (
       "rarities",
       "rank",
       "stars",
+      "ability1Level",
       "attack",
       "traits",
       "summons",
@@ -83,7 +86,14 @@ const offered = (
 
 describe("offersUnitFilterField", () => {
   it("offers every field to Collection", () => {
-    expect(offered("roster", null)).toHaveLength(10)
+    expect(offered("roster", null)).toHaveLength(11)
+  })
+
+  it("offers the ability level ranges for owned Machines of War too", () => {
+    expect(offered("roster", "mow")).toContain("ability1Level")
+    expect(
+      offersUnitFilterField("ability2Level", { scope: "roster", kind: "mow" })
+    ).toBe(true)
   })
 
   it("leaves the roster fields and Unit type out of the Library characters list", () => {

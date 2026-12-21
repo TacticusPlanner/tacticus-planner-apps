@@ -2,6 +2,7 @@ import { useState, useMemo } from "react"
 import {
   startingProgression,
   firstRank,
+  maxAbilityLevelFor,
   rankIndex,
 } from "@workspace/game-domain"
 import type {
@@ -145,7 +146,10 @@ export function useCreateGoalForm({
   )
   const { progressionStart, progressionEnd } = ascensionFields.state
 
-  const abilityFields = useAbilityFields(takenTargets.takenFor("Ability"))
+  const abilityFields = useAbilityFields(
+    takenTargets.takenFor("Ability"),
+    maxAbilityLevelFor(entityType)
+  )
   const milestoneFields = useGoalMilestones()
   const { milestones } = milestoneFields
   const {
@@ -180,6 +184,7 @@ export function useCreateGoalForm({
 
   const { resetPrefillGuard } = useEntityPrefill({
     entityId,
+    maxAbilityLevel: maxAbilityLevelFor(entityType),
     playerEntity,
     rank: playerCharacter?.rank,
     rankFields,
@@ -548,7 +553,8 @@ export function useCreateGoalForm({
  * targets in `taken`).
  */
 export function useAbilityFields(
-  taken: ReadonlySet<string> = NO_TAKEN_TARGETS
+  taken: ReadonlySet<string> = NO_TAKEN_TARGETS,
+  maxLevel?: number
 ) {
   const [abilityActiveStart, setAbilityActiveStart] = useState(0)
   const [abilityPassiveStart, setAbilityPassiveStart] = useState(0)
@@ -558,7 +564,8 @@ export function useAbilityFields(
   const defaults = firstFreeTarget(
     "Ability",
     { active: abilityActiveStart, passive: abilityPassiveStart },
-    taken
+    taken,
+    maxLevel
   )
   const abilityActiveTarget = activePicked ?? defaults.active
   const abilityPassiveTarget = passivePicked ?? defaults.passive

@@ -81,9 +81,17 @@ describe("bulkTargetOptions", () => {
     expect(bulkTargetOptions([high]).rankOptions[0]).toBe("Adamantine1")
   })
 
+  it("offers only the unconfirmed Adamantine3 to a unit at Adamantine2", () => {
+    expect(
+      bulkTargetOptions([
+        character("Adamantine2", "Mythic:MythicWings", [1, 1]),
+      ]).rankOptions
+    ).toEqual(["Adamantine3"])
+  })
+
   it("offers nothing when every unit is already at the top", () => {
     const options = bulkTargetOptions([
-      character("Adamantine2", "Mythic:MythicWings", [
+      character("Adamantine3", "Mythic:MythicWings", [
         maxAbilityLevel,
         maxAbilityLevel,
       ]),
@@ -91,6 +99,19 @@ describe("bulkTargetOptions", () => {
     expect(options.rankOptions).toEqual([])
     expect(options.progressionOptions).toEqual([])
     expect(options.abilityMin).toBeNull()
+  })
+
+  it("lets a Machine of War at 60 go on to the predicted 65", () => {
+    const maxedMow: BulkGoalUnit = { ...mow, abilityLevels: [60, 60] }
+    expect(bulkTargetOptions([maxedMow])).toMatchObject({
+      abilityMin: 61,
+      abilityMax: 65,
+    })
+    expect(
+      bulkTargetOptions([
+        character("Diamond1", "Legendary:RedFiveStars", [60, 60]),
+      ]).abilityMax
+    ).toBe(maxAbilityLevel)
   })
 
   it("offers no ranks without a character", () => {

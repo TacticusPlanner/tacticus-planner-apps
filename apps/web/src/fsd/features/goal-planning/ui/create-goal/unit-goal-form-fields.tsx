@@ -147,7 +147,7 @@ export function UnitGoalFormFields({
   const prerequisites = (
     <>
       {form.prerequisites.needsUnlock ? (
-        <Field className="min-h-11 md:min-h-0" orientation="horizontal">
+        <Field className="pointer-coarse:min-h-12" orientation="horizontal">
           <Checkbox
             checked={form.includeSuggestedUnlock}
             data-testid="create-goal-include-unlock"
@@ -165,7 +165,7 @@ export function UnitGoalFormFields({
         </Field>
       ) : null}
       {form.prerequisites.needsAscension ? (
-        <Field className="min-h-11 md:min-h-0" orientation="horizontal">
+        <Field className="pointer-coarse:min-h-12" orientation="horizontal">
           <Checkbox
             checked={form.includeSuggestedAscension}
             data-testid="create-goal-include-ascension"

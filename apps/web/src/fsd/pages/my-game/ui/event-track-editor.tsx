@@ -134,7 +134,7 @@ export function EventTrackEditor({
               testId={`${testIdPrefix}-${type}-battle-source`}
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" data-rapid-taps="">
             <Button
               size="icon-sm"
               variant="outline"

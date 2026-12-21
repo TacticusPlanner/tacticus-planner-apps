@@ -257,6 +257,12 @@
     "campaignLocations": "Kampagnen-Orte",
     "eventLocations": "Kampagnen-Event-Orte",
     "byRank": "Verbesserungen nach Rang",
+    "craftedUpgrades": "Benötigte hergestellte Upgrades",
+    "energyEach": "Energie pro Stück",
+    "energyTotal": "Energie gesamt",
+    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt die noch fehlenden. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
+    "craftEnergyPartial": "{{energy}}+",
+    "craftEnergyNone": "Keine Schlacht lässt seine Teile fallen",
     "alreadyApplied": "Bereits angewendet",
     "noUpgrades": "Wähle einen Charakter und einen gültigen Rangbereich, um die nötigen Verbesserungen zu sehen.",
     "movement": "Bewegung",
@@ -308,7 +314,7 @@
       "close": "zum Schließen",
       "anywhere": "überall"
     },
-    "search": "Seiten und Aktionen durchsuchen",
+    "search": "Einheiten, Gegenstände und Seiten suchen",
     "sync": "Sync",
     "syncCooldown": "{{minutes}} Min.",
     "barLegendaryEvents": "LE",
@@ -503,7 +509,7 @@
         "kindAll": "Alle Einheitentypen",
         "character": "Charaktere",
         "mow": "Kriegsmaschinen",
-        "needsRoster": "Rang- und Sternefilter brauchen einen synchronisierten Kader.",
+        "needsRoster": "Rang-, Sterne- und Fähigkeitsstufenfilter brauchen einen synchronisierten Kader.",
         "quickFilters": "Schnellfilter",
         "quick": {
           "readyToRankUp": "Bereit zum Rangaufstieg",
@@ -545,6 +551,19 @@
         "clearStarsTo": "Meiste Sterne entfernen",
         "searchStars": "Sterne suchen",
         "noStars": "Keine passende Stufe",
+        "ability1Level": "Stufe aktiv / primär",
+        "ability1Level_character": "Stufe aktive Fähigkeit",
+        "ability1Level_mow": "Stufe primäre Fähigkeit",
+        "ability2Level": "Stufe passiv / sekundär",
+        "ability2Level_character": "Stufe passive Fähigkeit",
+        "ability2Level_mow": "Stufe sekundäre Fähigkeit",
+        "abilityLevelFrom": "{{ability}} (niedrigste)",
+        "abilityLevelTo": "{{ability}} (höchste)",
+        "clearAbilityLevelFrom": "{{ability}} (niedrigste) löschen",
+        "clearAbilityLevelTo": "{{ability}} (höchste) löschen",
+        "anyLevel": "Beliebige Stufe",
+        "searchLevels": "Stufen suchen",
+        "noLevels": "Keine Stufe passt",
         "attackType": "Angriffsart",
         "attackAny": "Nah- und Fernkampf",
         "attackTypes": {
@@ -1025,7 +1044,6 @@
       "dismiss": "Promo-Code ausblenden"
     },
     "phone": {
-      "search": "Einheiten, Gegenstände und Seiten suchen",
       "quickLinks": "Schnellzugriff",
       "links": {
         "warHistory": "Kriegsverlauf"

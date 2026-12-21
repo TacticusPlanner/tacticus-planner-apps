@@ -67,8 +67,8 @@
       "endNext": "Ende nächster Durchlauf",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> bei Token {{token}} in diesem Durchlauf",
-      "then": "danach <step/>, {{shards}} <shards/> fehlen",
-      "later": "Nächstes: <step/> · am Ende des Durchlaufs fehlen {{shards}} <shards/>",
+      "then": "danach <step/> (kostet {{cost}} <shards/>), {{shards}} <shards/> fehlen",
+      "later": "Nächstes: <step/> (kostet {{cost}} <shards/>) · am Ende des Durchlaufs fehlen {{shards}} <shards/>",
       "laterAt": "erreicht bei Token {{token}} (Durchlauf {{run}})",
       "rows": {
         "points": "Punkte",
@@ -83,9 +83,9 @@
         "bonusDelivery": "die Bonuslieferung deckt das",
         "both": "Werbung und Bonuslieferung decken das"
       },
-      "laterTokens": "Nächstes: <step/> · {{short}}",
+      "laterTokens": "Nächstes: <step/> (kostet {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "am Ende des Durchlaufs fehlen {{shards}} <shards/>",
-      "thenTokens": "danach <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "danach <step/> (kostet {{cost}} <shards/>), {{short}}, {{shards}} <shards/> fehlen",
       "countsOn": {
         "ads_one": "braucht {{count}} Werbe-Token",
         "ads_other": "braucht {{count}} Werbe-Token",
@@ -229,7 +229,17 @@
   },
   "unitChip": {
     "abilities": "Aktiv {{active}} · Passiv {{passive}}",
-    "notOwned": "Nicht im Besitz"
+    "notOwned": "Nicht im Besitz",
+    "openInLibrary": "In der Bibliothek öffnen",
+    "damage": {
+      "title": "Schadensarten",
+      "melee": "Nahkampf",
+      "ranged": "Fernkampf",
+      "active": "Aktive Fähigkeit",
+      "passive": "Passive Fähigkeit",
+      "hits_one": "{{count}} Treffer",
+      "hits_other": "{{count}} Treffer"
+    }
   },
   "eventBoard": {
     "title": "Teams",
@@ -628,16 +638,24 @@
       "doneShort": "Geschafft",
       "rangeLabel": "Kämpfe {{from}}–{{to}} zu spielen",
       "doneLabel": "Kämpfe 1–{{cleared}} schon geschafft",
+      "rangeMore": "{{first}} +{{count}}",
+      "rangeListLabel": "Kämpfe {{battles}} zu spielen",
       "summary": {
         "clearedOne": "1 geschafft",
         "cleared": "1–{{to}} geschafft",
+        "clearedList_one": "{{battles}} geschafft",
+        "clearedList_other": "{{battles}} geschafft",
         "unset": "keine Tiefe gesetzt",
         "cannotClear": "schafft Kampf 1 noch nicht",
         "manual": "bis {{depth}}, von dir gesetzt",
         "clears": "schafft bis {{depth}}",
         "sure": "sicher bis {{sure}}",
+        "sureList_one": "{{battles}} sicher",
+        "sureList_other": "{{battles}} sicher",
         "likely": "{{battle}} wahrscheinlich",
         "likelyRange": "{{from}}–{{to}} wahrscheinlich",
+        "likelyList_one": "{{battles}} wahrscheinlich",
+        "likelyList_other": "{{battles}} wahrscheinlich",
         "stretch": "bestenfalls bis {{stretch}}",
         "close": "knapp vor {{battle}}",
         "pointsLeft": "noch {{points}} Pkt."
@@ -945,7 +963,8 @@
         "mostPointsPlayableNow": "Die meisten Punkte unter den Kämpfen, die du jetzt spielen kannst",
         "safestToMilestone": "Sicherster Kampf, der in diesem Durchlauf noch Meilenstein {{milestone}} erreicht",
         "safestToStep": "Sicherster Kampf, der in diesem Durchlauf noch {{step}} (Meilenstein {{milestone}}) erreicht",
-        "missionsOrder": "Schließt die offenen Missionen dieses Durchlaufs am frühesten ab, bei gleichen Durchlaufpunkten"
+        "missionsOrder": "Schließt die aktuelle Mission in den wenigsten Kämpfen ab, bei gleichen Durchlaufpunkten",
+        "safeFirst": "Erst sichere Kämpfe: riskantere kommen später in diesem Durchlauf, bei gleichen Durchlaufpunkten"
       },
       "upcoming": "{{reason}}, sobald Durchlauf {{run}} beginnt",
       "upcomingUnknown": "{{reason}}, sobald der nächste Durchlauf beginnt",
@@ -959,14 +978,16 @@
       "objectives": "Erfüllt",
       "actions": {
         "maybe": "Vielleicht schaffbar",
-        "maybeHint": "Mit erneutem Versuch vielleicht schaffbar",
-        "maybeLabel": "Vielleicht schaffbar: {{team}} schafft {{lane}} Kampf {{battle}} vielleicht mit erneutem Versuch",
+        "maybeHint": "Später erneut · alle Teams warten",
+        "maybeLabel": "Vielleicht schaffbar: {{team}} gewinnt {{lane}} Kampf {{battle}} vielleicht im nächsten Versuch. Markiert den Kampf, damit jedes Team erst andere Kämpfe spielt",
         "stopHere": "Hier aufhören",
-        "stopHereHint": "Keine Chance mit diesem Team",
-        "stopHereLabel": "Hier aufhören: {{team}} hat keine Chance auf {{lane}} Kampf {{battle}}",
+        "stopHereHint": "Verloren: Team hier beenden",
+        "stopHereFirstHint": "Verloren: diese Ziele streichen",
+        "stopHereLabel": "Hier aufhören: {{team}} kann {{lane}} Kampf {{battle}} nicht gewinnen. Beendet es nach Kampf {{previous}} und markiert den Kampf nur dann als „Hier aufhören“, wenn kein anderes Team ihn erreicht",
+        "stopHereFirstLabel": "Hier aufhören: {{team}} schafft diese Ziele auf {{lane}} Kampf 1 nicht. Streicht sie für das Team",
         "stop": "Anderes Team versuchen",
-        "stopHint": "Dieses Team nach Kampf {{previous}} beenden",
-        "stopLabel": "Anderes Team versuchen: {{team}} auf {{lane}} nach Kampf {{previous}} beenden und andere Teams planen"
+        "stopHint": "Nicht versucht: Team hier beenden",
+        "stopLabel": "Anderes Team versuchen: {{lane}} Kampf {{battle}} mit {{team}} ohne Versuch auslassen. Beendet es nach Kampf {{previous}} und markiert den Kampf nie"
       },
       "loading": "Token-Plan wird geladen…",
       "unavailable": "Synchronisierter Fortschritt ist nicht verfügbar, daher gibt es keinen Token-Plan",
@@ -980,6 +1001,7 @@
         "button_one": "Bringt {{count}} Mission voran",
         "button_other": "Bringt {{count}} Missionen voran",
         "uncounted": "zählt",
+        "gainWaves": "+{{waves}} Wellen",
         "finishes": "erledigt"
       },
       "upNext": "Danach",
@@ -1010,8 +1032,9 @@
         "depth": "{{team}} spielt in diesem Durchlauf jetzt bis Kampf {{depth}}",
         "objectives_one": "{{team}} spielt dieses Ziel nicht mehr",
         "objectives_other": "{{team}} spielt diese {{count}} Ziele nicht mehr",
-        "maybe": "{{lane}} Kampf {{battle}} als „Vielleicht schaffbar“ markiert: sicherere Kämpfe zuerst",
-        "stopHere": "{{lane}} Kampf {{battle}} als „Hier aufhören“ markiert",
+        "maybe": "{{lane}} Kampf {{battle}} als „Vielleicht schaffbar“ markiert: jedes Team spielt erst andere Kämpfe",
+        "depthStopHere": "{{team}} spielt jetzt bis Kampf {{depth}}. Kein anderes Team erreicht {{lane}} Kampf {{battle}}, daher ist er als „Hier aufhören“ markiert",
+        "stopHere": "{{lane}} Kampf {{battle}} als „Hier aufhören“ markiert: kein Team spielt ihn",
         "undo": "Rückgängig"
       },
       "battles": "{{lane}} · Kämpfe {{from}}–{{to}}",
@@ -1021,7 +1044,19 @@
       "viewRunPlan_other": "Die {{count}} geplanten Tokens dieses Durchlaufs ansehen",
       "position": "{{lane}} · Token {{index}} von {{count}}",
       "battleOnly": "Kampf {{battle}}",
-      "teamLabel": "Team ·"
+      "teamLabel": "Team ·",
+      "bonus": {
+        "chance": "Etwa {{chance}} Chance auf Abschluss",
+        "chanceUnknown": "Über die Abschlusstiefe dieses Teams hinaus",
+        "reason_one": "Bonusversuch über die Schätzung hinaus · {{count}} übriger Token in diesem Durchlauf",
+        "reason_other": "Bonusversuch über die Schätzung hinaus · {{count}} übrige Token in diesem Durchlauf",
+        "miss": "Nicht geschafft",
+        "missHint": "Nächsten Versuch zeigen",
+        "missLabel": "Nicht geschafft: {{team}} auf {{lane}} Kampf {{battle}}. Nächsten Versuch zeigen",
+        "more": "Weitere Versuche",
+        "rowDetails": "{{team}} · etwa {{chance}}",
+        "missToast": "{{team}} versucht {{lane}} Kampf {{battle}} in diesem Durchlauf nicht mehr"
+      }
     },
     "plan": {
       "title": "Token-Plan",
@@ -1052,18 +1087,21 @@
       "order": {
         "label": "Reihenfolge",
         "points": "Punkte",
+        "safeFirst": "Sicher zuerst",
         "missions": "Missionen"
       },
       "missions": {
-        "title": "Missionen in diesem Lauf",
+        "title": "Missionen in diesem Durchlauf",
         "doneAt": "erledigt bei Token {{token}}",
         "reached": "{{reached}}/{{needed}} bis Laufende",
+        "reachedWaves": "{{reached}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen bis Laufende",
         "notReached": "mit diesem Plan nicht erreicht",
         "estimate": "ca.",
         "untracked": "Jeder Token zählt: {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} Schaden, {{waves}}/{{wavesNeeded}} Wellen",
         "completes": "Mission erledigt · {{mission}}",
-        "none": "Keine offenen Missionen in diesem Lauf",
+        "none": "Keine offenen Missionen in diesem Durchlauf",
         "tracks": {
           "regular": "Reguläre Missionen",
           "premium": "Premium-Missionen"
@@ -1153,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Vielleicht schaffbar",
         "stopHere": "Anderes Team versuchen",
-        "belowEstimate": "Gesenkte Tiefe"
+        "belowEstimate": "Gesenkte Tiefe",
+        "pastEstimate": "Über die Schätzung"
       },
       "closes": "Schließt die Lücke",
       "gain": "+{{points}}",
@@ -1165,7 +1204,14 @@
       "retrySpare": "Ein Fehlversuch nutzt einen übrigen Token",
       "combined": "Die besten {{count}} zusammen schließen sie (+{{points}})",
       "short": "Selbst zusammen reicht es nicht",
-      "scope": "Geprüft:"
+      "scope": "Geprüft:",
+      "chance": "etwa {{chance}} Chance"
+    },
+    "swaps": {
+      "title": "Tausch für diesen Kampf:",
+      "pair": "{{out}} → {{in}}",
+      "note": "Weiterhin ein sicherer Sieg, mit mehr Fortschritt bei der aktuellen Mission",
+      "short": "Tausch {{pairs}}"
     }
   },
   "masterTable": {
@@ -1356,6 +1402,7 @@
       "defeatTrait": "Besiege {{count}} Gegner mit {{trait}}",
       "useAbilitiesWithAlliance": "Setze {{count}}-mal Fähigkeiten mit {{alliance}}-Einheiten ein",
       "damageType": "Verursache {{damageType}}-Schaden über {{count}} Wellen",
+      "damageTypeAmount": "Verursache {{damage}} {{damageType}}-Schaden und besiege {{count}} Wellen",
       "defeatWithAlliance": "Besiege {{count}} Gegner mit {{alliance}}-Einheiten",
       "winWithoutTrait_one": "Gewinne {{count}} Kampf, ohne {{trait}}-Charaktere einzusetzen",
       "winWithoutTrait_other": "Gewinne {{count}} Kämpfe, ohne {{trait}}-Charaktere einzusetzen",

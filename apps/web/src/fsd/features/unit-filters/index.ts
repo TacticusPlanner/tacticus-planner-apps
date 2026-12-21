@@ -5,6 +5,7 @@ export { LazyUnitFilterFields } from "./ui/lazy-unit-filter-fields"
 export { activeUnitFilterCount, defaultUnitFilters } from "./model/unit-filters"
 export type { UnitFilters } from "./model/unit-filters"
 export {
+  abilityLevelMatcher,
   combatProfile,
   filterableCharacter,
   filterableMow,

@@ -33,7 +33,12 @@ describe("buildCurrentRunStatusModel", () => {
       step: "unlock",
       token: 1,
       countsOn: null,
-      then: { step: "fourStars", shardsShort: 120, tokensShort: null },
+      then: {
+        step: "fourStars",
+        stepShards: 120,
+        shardsShort: 120,
+        tokensShort: null,
+      },
       past: null,
     })
   })
@@ -43,7 +48,12 @@ describe("buildCurrentRunStatusModel", () => {
       run: {
         endingShards: 375,
         stepsReached: [],
-        next: { step: "unlock", threshold: 400 },
+        next: {
+          step: "unlock",
+          threshold: 400,
+          shardsTowardStep: 375,
+          stepSize: 400,
+        },
         shardsMissing: 25,
       },
       stepAt: 3,
@@ -53,6 +63,7 @@ describe("buildCurrentRunStatusModel", () => {
     expect(buildCurrentRunStatusModel(syncedRunStatus, view).goal).toEqual({
       kind: "later",
       step: "unlock",
+      stepShards: 400,
       shardsShort: 25,
       tokensShort: null,
       at: { token: 4, run: 2 },
@@ -64,7 +75,12 @@ describe("buildCurrentRunStatusModel", () => {
       run: {
         endingShards: 375,
         stepsReached: [],
-        next: { step: "unlock", threshold: 400 },
+        next: {
+          step: "unlock",
+          threshold: 400,
+          shardsTowardStep: 375,
+          stepSize: 400,
+        },
         shardsMissing: 25,
       },
       stepAt: 3,

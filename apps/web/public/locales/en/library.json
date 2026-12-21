@@ -34,6 +34,10 @@
     },
     "upgrades": {
       "description": "Every upgrade material: recipe, where to farm it and which characters use it."
+    },
+    "offers": {
+      "label": "Offers",
+      "description": "Every offer, paid, bought with Blackstone or event currency, or free, valued in Blackstone and dollars."
     }
   },
   "loading": "Loading Library records…",
@@ -810,6 +814,275 @@
       "upgrade": {
         "title": "Open an upgrade",
         "content": "Its recipe, where it drops and which characters' rank-ups use it."
+      }
+    }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}): stats, abilities and rank-up materials",
+    "mowTitle": "{{name}} ({{faction}} Machine of War): abilities and upgrades",
+    "itemTitle": "{{name}} ({{rarity}} {{slot}})",
+    "npcTitle": "{{name}} ({{faction}} enemy): stats and traits",
+    "campaignTitle": "{{name}}: battles, enemies and rewards",
+    "raidBossTitle": "{{name}} (Guild Raid boss): stats and abilities",
+    "raidPrimeTitle": "{{name}} (Guild Raid prime): stats and abilities",
+    "related": "More {{faction}} characters"
+  },
+  "offers": {
+    "toolbar": {
+      "label": "Find offers",
+      "search": "Search offers",
+      "category": "Category",
+      "allCategories": "All categories",
+      "event": "Event",
+      "allEvents": "All events",
+      "unit": "Unit",
+      "unitEmpty": "No unit found.",
+      "clearUnit": "Clear unit",
+      "reward": "Reward",
+      "allRewards": "All rewards",
+      "rewardKinds": {
+        "orbs": "Orbs",
+        "upgrades": "Upgrades",
+        "items": "Items",
+        "abilityBadges": "Ability badges",
+        "mowComponents": "MoW components"
+      },
+      "sort": "Sort",
+      "sorts": {
+        "multiple": "Value for money",
+        "value": "Blackstone value",
+        "price": "Price"
+      },
+      "clearFilters": "Clear filters",
+      "prices": "Prices",
+      "priceModes": {
+        "list": "List",
+        "forYou": "For you"
+      }
+    },
+    "howToRead": {
+      "summary": "How offers are valued",
+      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or an event currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
+      "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
+      "forYou": "Switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the list price), shards no goal needs at what the Rogue Trader pays ({{surplus}} Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
+    },
+    "row": {
+      "multiple": "{{multiple}}×",
+      "free": "Free",
+      "worth": "worth {{worth}}",
+      "unpriced_one": "{{count}} reward unpriced",
+      "unpriced_other": "{{count}} rewards unpriced",
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "value for money",
+      "hiddenRewards": "Also: {{rewards}}",
+      "days_one": "{{days}} day of energy",
+      "days_other": "{{days}} days of energy",
+      "costBs": "worth"
+    },
+    "showMore": "Show {{count}} more",
+    "details": {
+      "price": "Price",
+      "value": "Blackstone value",
+      "worth": "Worth",
+      "multiple": "Value for money",
+      "rewards": "Rewards",
+      "each": "{{amount}} × {{price}}",
+      "unpriced": "Unpriced",
+      "close": "Close",
+      "basis": {
+        "market": "Blackstone shop price",
+        "projected": "Estimated from a similar item",
+        "currency": "Shop currency rate",
+        "chest": "Average chest contents",
+        "dropTable": "Average roll",
+        "unpriced": "Left out: no fair price",
+        "unknown": "Not priced yet"
+      },
+      "via": {
+        "lhe_bundle_bonus": "Bundle bonus, with 3 medals on every battle",
+        "battlePassPremium": "Premium track",
+        "battlePassExtraPremium": "Extra premium track",
+        "battlePassFree": "Free track",
+        "subscription_one": "{{perDay}} a day for {{count}} day",
+        "subscription_other": "{{perDay}} a day for {{count}} days"
+      },
+      "valueForYou": "Blackstone value for you",
+      "days_one": "Worth {{days}} day of your daily energy.",
+      "days_other": "Worth {{days}} days of your daily energy.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Your goals need {{needed}} · your cheapest price",
+        "surplus": "No goal needs these · Rogue Trader rate",
+        "goalAndSurplus": "Your goals need {{needed}} · the rest at the Rogue Trader rate",
+        "energy": "Energy at your refill price"
+      }
+    },
+    "empty": {
+      "title": "No offers yet",
+      "description": "Offers appear once the game data has synced."
+    },
+    "noMatch": {
+      "title": "No matching offers",
+      "description": "Try another search or filter.",
+      "clearSearch": "Clear search"
+    },
+    "tour": {
+      "find": {
+        "title": "Find an offer",
+        "content": "Search by name, event or reward, pick a kind of event, a category, a kind of reward or a unit whose shards you want, and sort by value for money, Blackstone value or price."
+      },
+      "event": {
+        "title": "Open an event",
+        "content": "Offers are grouped by the event that sells them. Open one to see its offers, then open an offer to see what each reward is worth."
+      }
+    },
+    "reward": {
+      "heroUnlock": "Unlock {{unit}}",
+      "factionUpgrade": "{{faction}} upgrade for {{rank}}",
+      "factionUpgradeCrafted": "{{faction}} crafted upgrade for {{rank}}"
+    },
+    "categories": {
+      "seasonalOffers": "Seasonal offers",
+      "campaignBundles": "Campaign bundles",
+      "dailyOffers": "Daily offers",
+      "hseOffers": "HSE offers",
+      "characterBoosterPacks": "Character booster packs",
+      "crusadeOffers": "Crusade offers",
+      "hreOffers": "HRE offers",
+      "powerLevelOffers": "Power level offers",
+      "projectsOffers": "Project offers",
+      "campaignBossProgressPack": "Campaign boss progress packs",
+      "elderShopOffers": "Elder shop offers",
+      "friendlyBoosters": "Friendly boosters",
+      "expeditionOffers": "Expedition offers",
+      "legOffers": "Legendary event offers",
+      "moweOffers": "Machine of War event offers",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Starter packs and chasers",
+      "battlePass": "Battle pass",
+      "guildOffers": "Guild offers",
+      "lheOffers": "Quest offers",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Welcome back",
+      "blackstoneSubscription": "Blackstone subscription",
+      "balanceTriggeredOffers": "Balance-triggered offers",
+      "factionBoosters": "Faction boosters",
+      "blackstoneWeek": "Blackstone Week",
+      "freeGifts": "Free gifts",
+      "blackstoneShop": "Blackstone shop",
+      "blackstoneChests": "Blackstone chests",
+      "hreCrates": "HRE crates",
+      "leChests": "Legendary Event chests",
+      "loyaltyShop": "Loyalty shop",
+      "seasonalEventChests": "Seasonal event chests",
+      "currencyShop": "Currency shop"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Battle pass {{number}}",
+        "extraPremium": "Battle pass {{number}} extra premium",
+        "extraPremiumUpgrade": "Battle pass {{number}} extra premium upgrade",
+        "free": "Battle pass {{number}} free track"
+      },
+      "questBundle": "Quest bundle {{number}}",
+      "eventNumber": "event {{number}}",
+      "hre": {
+        "bundle": "HRE bundle",
+        "ecBonus": "HRE event currency bonus",
+        "weeklyPass": "HRE weekly pass"
+      },
+      "event": "{{name}}, event {{number}}",
+      "week": "{{name}}, week {{week}}",
+      "hreDaily": {
+        "ecFocus": "HRE daily offer: event currency",
+        "ecMixHigh": "HRE daily offer: event currency and energy, high",
+        "ecMixLow": "HRE daily offer: event currency and energy, low",
+        "staminaFocus": "HRE daily offer: energy"
+      },
+      "calendar": {
+        "advent": "Advent calendar, day {{day}}",
+        "seasonal": "{{season}} calendar, day {{day}}",
+        "blackstoneWeek": "Blackstone Week, day {{day}}"
+      },
+      "season": {
+        "holidays": "Holidays"
+      },
+      "powerLevel": "Power level {{level}}",
+      "variant": "{{name}} ({{variant}})",
+      "campaign": {
+        "heroUnlock": "{{campaign}} hero unlock: {{heroes}}",
+        "pass": "{{campaign}} event pass",
+        "armaments": "{{campaign}} armaments",
+        "shards": "{{campaign}} hero shards",
+        "upgrades": "{{campaign}} upgrades",
+        "rareToEpic": "Rare and Epic",
+        "size": {
+          "small": "small",
+          "large": "large"
+        }
+      },
+      "progressChest": "Chest {{number}}",
+      "progressCrate": "Crate {{number}}",
+      "shopChest": {
+        "wood": "Regular Crate",
+        "bronze": "Fine Crate",
+        "silver": "Blessed Crate",
+        "gold": "Ancient Crate",
+        "diamond": "Artificer Crate",
+        "mythic": "Mythic Crate"
+      },
+      "refill": {
+        "gold": "Gold pack {{pack}}, refill {{step}}",
+        "energy": "Energy refill {{step}}"
+      }
+    },
+    "events": {
+      "none": "Not tied to an event",
+      "kinds": {
+        "season": "Seasonal event",
+        "advent": "Advent calendar",
+        "blackstoneWeek": "Blackstone Week",
+        "battlePass": "Battle pass",
+        "quest": "Quest event",
+        "hre": "Hero Release Event",
+        "legendaryEvent": "Legendary Event",
+        "hse": "Home screen event",
+        "campaignEvent": "Campaign event"
+      },
+      "names": {
+        "season": "{{season}} {{edition}}",
+        "advent": "Advent calendar {{year}}",
+        "blackstoneWeek": "Blackstone Week",
+        "battlePass": "Battle pass {{number}}",
+        "quest": "Quest event {{number}}",
+        "hre": "Hero Release Event {{number}}",
+        "legendaryEvent": "Legendary Event {{number}}",
+        "withHero": "{{name}} ({{hero}})"
+      },
+      "offers_one": "{{count}} offer",
+      "offers_other": "{{count}} offers",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "best": "up to {{multiple}}×",
+      "shown_one": "{{shown}} of {{total}} offers in {{count}} group",
+      "shown_other": "{{shown}} of {{total}} offers in {{count}} groups",
+      "headings": {
+        "season": "Seasonal events",
+        "advent": "Advent calendars",
+        "blackstoneWeek": "Blackstone Week",
+        "battlePass": "Battle passes",
+        "hre": "Hero Release Events",
+        "quest": "Quest events",
+        "legendaryEvent": "Legendary Events",
+        "campaignEvent": "Campaign events",
+        "hse": "Home screen events",
+        "none": "Not tied to an event"
+      },
+      "status": {
+        "running": "Ends {{date}}",
+        "upcoming": "Starts {{date}}",
+        "ended": "Ended {{date}}",
+        "endedUndated": "Ended"
       }
     }
   }

@@ -1,6 +1,9 @@
 import { useCallback } from "react"
 import { useTranslation } from "react-i18next"
 
+import { numberFormat } from "@/shared/lib"
+
+import { missionDamageTarget } from "../lib/missions"
 import type { LegendaryEventMission } from "../lib/missions"
 
 const NAMESPACES = [
@@ -36,12 +39,17 @@ export function useMissionLabel(): (mission: LegendaryEventMission) => string {
       const entry = (key: string, fallback: string | null) =>
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- needed: t() has no overload for a plain string key
         i18n.exists(key) ? String(i18n.t(key as never)) : (fallback ?? "")
+      const damage = missionDamageTarget(mission)
       const kind =
         mission.kind === "defeatFaction" && mission.trait
           ? "defeatTrait"
-          : mission.kind
+          : damage === null
+            ? mission.kind
+            : "damageTypeAmount"
       return t(`legendaryEvents:missions.kinds.${kind}` as never, {
         count: mission.count,
+        damage:
+          damage === null ? "" : numberFormat(i18n.language).format(damage),
         faction: entry(`factions:${mission.faction}`, mission.faction),
         alliance: entry(
           `common:alliances.${mission.alliance}`,

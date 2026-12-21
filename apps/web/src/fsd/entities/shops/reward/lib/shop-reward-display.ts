@@ -25,6 +25,8 @@ import { unitIdSchema } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 import { required } from "@/shared/lib"
 
+import { shopCurrencyIcon } from "./shop-currency-icon"
+
 // The V2 equivalent of V1's `3-features/shops/rewards` `rewardInfo` / `summarizeSlotItems`: resolves a
 // shop reward-type string to a display label + best-effort icon, keyed entirely by id. Shared by the
 // Dailies recommendations page and the public Library browsing page. Icons come from
@@ -98,6 +100,14 @@ const NAMED_RESOURCES: Partial<
   gems: { icon: gemIcon, key: "gems" },
   raidTicket: { icon: raidTicketIcon, key: "raidTickets" },
 }
+
+/** Shop currencies an offer can pay, named by `shops:currency.*`. */
+const SHOP_CURRENCIES = new Set([
+  "guildCredits",
+  "guildWarCurrency",
+  "elderShopCurrency",
+  "crusadeCurrency",
+])
 
 /** Humanizes a raw reward type for the reward vocabularies with no dedicated label. */
 function prettifyRewardType(rewardType: string): string {
@@ -196,6 +206,33 @@ export function shopRewardDisplay(
       kind: "xpBook",
       iconUrl: xpBookIcon(xpRarity),
       label: t("shops:reward.xpBook", { rarity: xpRarity }),
+    }
+  }
+
+  // A random upgrade of one rarity (upgradesMythic): the game's drop-table icon for it.
+  const upgradePool =
+    /^upgrades(Common|Uncommon|Rare|Epic|Legendary|Mythic)$/.exec(
+      rewardType
+    )?.[1] as RaritySuffix | undefined
+  if (upgradePool) {
+    return {
+      kind: "upgrade",
+      iconUrl: datamineAssetUrl(
+        `droptables/ui_icon_droptable_upgrade_${upgradePool.toLowerCase()}.webp`
+      ),
+      label: t("shops:reward.upgradePool", { rarity: upgradePool }),
+    }
+  }
+
+  // A shop currency paid as a reward (Rogue Trader currency, Guild Credits): the shop's currency art.
+  const currencyIcon = SHOP_CURRENCIES.has(rewardType)
+    ? shopCurrencyIcon(rewardType)
+    : undefined
+  if (currencyIcon) {
+    return {
+      kind: "other",
+      iconUrl: currencyIcon,
+      label: t(`shops:currency.${rewardType}` as never),
     }
   }
 

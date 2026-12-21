@@ -1,0 +1,14 @@
+{
+  "BladeOfTheLaer": {
+    "description": "Nachdem <style=\"Faction_EmperorsChildren\">Lucius</style> einen <style=\"NormalAttack\">Normalen Angriff</style> gegen einen gegnerischen <style=\"Character\">Charakter</style> oder gegen einen <style=\"Debuff_Taunted\">Provozierten</style> Gegner ausgeführt hat, führt er einen zusätzlichen Angriff aus und fügt einer benachbarten gegnerischen Einheit <style=\"Stat_Hits\">{[nrOfHits]}x</style> <style={[DamageProfileTypeStyle]}>{[minDmg]}-{[maxDmg]} {[DamageProfileType]}</style> zu. Wenn Lucius wiederbelebt wird, kann er seine aktive Fähigkeit erneut einsetzen.",
+    "variables": {
+      "minDmg": [1075, 1133, 1191, 1249, 1307, 1365, 1423, 1481, 1539, 1597],
+      "maxDmg": [1470, 1549, 1629, 1708, 1787, 1867, 1946, 2025, 2105, 2184]
+    },
+    "constants": {
+      "nrOfHits": "6",
+      "damageProfile": "Power"
+    },
+    "scaled": []
+  }
+}

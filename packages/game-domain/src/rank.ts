@@ -19,7 +19,9 @@ export const Rank = {
   Diamond3: "Diamond3",
   Adamantine1: "Adamantine1",
   Adamantine2: "Adamantine2",
-  // Adamantine3 is planned but removed from the ladder for now — nothing in-game can reach it yet
+  // The game has not revealed the Adamantine2 -> Adamantine3 upgrades yet: the catalog serves a
+  // prediction for that row, marked `predicted` (see entities/rank-lookup `isPredictedRankUp`).
+  Adamantine3: "Adamantine3",
 } as const
 
 export type Rank = (typeof Rank)[keyof typeof Rank]
@@ -28,7 +30,18 @@ export const rankOrder: readonly Rank[] = Object.values(Rank)
 export const firstRank: Rank = rankOrder[0] ?? Rank.Stone1
 export const lastRank: Rank = rankOrder.at(-1) ?? firstRank
 
+/** The highest rank a unit can hold in the game today. The game has not revealed the upgrades to
+ *  Adamantine3 (the catalog serves a prediction), so no roster unit is above Adamantine2 yet: views of
+ *  real roster state (caps, tiers, enemies, "can rank up") stop here, while planning goes up to
+ *  `lastRank`. Raise it to `lastRank` once a datamine ships the real upgrades. */
+export const highestReleasedRank: Rank = Rank.Adamantine2
+
 export const rankIndex = (id: Rank): number => rankOrder.indexOf(id)
+
+/** True for a rank above `highestReleasedRank`: its rank-up row is predicted, so the UI marks it as
+ *  unconfirmed. */
+export const isPredictedRank = (rank: Rank): boolean =>
+  rankIndex(rank) > rankIndex(highestReleasedRank)
 
 export const isRank = (value: string): value is Rank =>
   (rankOrder as readonly string[]).includes(value)

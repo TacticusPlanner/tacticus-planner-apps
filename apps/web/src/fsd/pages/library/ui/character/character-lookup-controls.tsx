@@ -6,15 +6,25 @@ import { Label } from "@workspace/ui/components/label"
 import { Slider } from "@workspace/ui/components/slider"
 import { Switch } from "@workspace/ui/components/switch"
 
-import { lastRank, rankAt, rankIndex, rankOrder } from "@workspace/game-domain"
+import {
+  isPredictedRank,
+  lastRank,
+  rankAt,
+  rankIndex,
+  rankOrder,
+} from "@workspace/game-domain"
 import type { Progression, Rank } from "@workspace/game-domain"
 
-import { ProgressionSelect, RankBadge, RankSelect } from "@/shared/ui"
+import {
+  ProgressionSelect,
+  RankBadge,
+  RankSelect,
+  UnconfirmedChip,
+} from "@/shared/ui"
 
 import { shareCurrentLookupUrl } from "../../model/character/character-lookup-share"
 
-// lastRank is currently Adamantine2 — Adamantine3 is planned but not yet in the ladder at all (see
-// lastRank's own comment in @workspace/game-catalog).
+// Adamantine3's upgrades are the catalog's prediction: a range ending there carries the unconfirmed note.
 const maxIndex = rankIndex(lastRank)
 
 export function CharacterLookupControls({
@@ -50,7 +60,7 @@ export function CharacterLookupControls({
   applyDisabled: boolean
   isMobile: boolean
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(["common", "progression"])
 
   const handleShare = () => {
     void shareCurrentLookupUrl(isMobile).then((result) => {
@@ -106,7 +116,12 @@ export function CharacterLookupControls({
               <span aria-hidden className="text-muted-foreground">
                 →
               </span>
-              <RankBadge rank={rankEnd} size="icon-lg" />
+              {/* The note under the range carries the Unconfirmed chip, which doesn't fit this row. */}
+              <RankBadge
+                rank={rankEnd}
+                showUnconfirmed={false}
+                size="icon-lg"
+              />
             </div>
             <Slider
               value={[rankIndex(rankStart), rankIndex(rankEnd)]}
@@ -122,6 +137,15 @@ export function CharacterLookupControls({
             />
           </div>
         )}
+        {isPredictedRank(rankEnd) ? (
+          <p
+            className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+            data-testid="lookup-unconfirmed-note"
+          >
+            <UnconfirmedChip reason="rank" />
+            {t("progression:unconfirmed.rank")}
+          </p>
+        ) : null}
       </div>
 
       <div className="grid gap-2">

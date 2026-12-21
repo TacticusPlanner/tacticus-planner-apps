@@ -43,7 +43,7 @@ import { useGoalEditEstimate } from "../../model/goal-edit/use-goal-edit-estimat
 import { usePlayerChunk } from "@/shared/local-data"
 import { readyData } from "@/shared/lib"
 import { chunkOrUndefined } from "../../model/shared/read-data"
-import { abilityCapForProgression, isProgression } from "@workspace/game-domain"
+import { abilityCapForUnit, isProgression } from "@workspace/game-domain"
 
 /**
  * The Edit goal form (body + footer): one `GoalEditDraft` for every editable field and one Save that
@@ -317,7 +317,8 @@ export function GoalEditForm({
                   ownedQuantities={ownedQuantities}
                   portalContainer={portalContainer}
                   previews={previews}
-                  rarityCap={abilityCapForProgression(
+                  rarityCap={abilityCapForUnit(
+                    detail.entityType,
                     unitProgression.progression
                   )}
                   sources={sourcesField}

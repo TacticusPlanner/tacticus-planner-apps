@@ -82,3 +82,48 @@ export function tokenMarkOutcome(input: {
   )
   return { depth: null, dropObjectives, markCells: !covered }
 }
+
+/**
+ * The team a Stop here on a whole battle from the progress grid ends before that battle (apps#1102),
+ * as the Next token card's Stop here does: the team the token plan plays first on the battle, else
+ * the lane's team reaching it furthest (the earlier on a tie) that has something left to clear there
+ * (the battle's defeat-all, or an objective it covers). Null on battle 1, where no depth fits, or
+ * when no team reaches the battle.
+ */
+export function gridStopTeam(input: {
+  laneId: string
+  battleIndex: number
+  /** The battle's cells cleared in sync (0 defeat-all, k objective index k − 1). */
+  cleared: readonly boolean[]
+  /** The token plan, in plan order. */
+  tokens: readonly { laneId: string; battleIndex: number; teamId: string }[]
+  /** The lane's teams in lane order. */
+  teams: readonly {
+    id: string
+    laneId: string
+    objectiveIndexes: readonly number[]
+  }[]
+  /** A team's depth this run (manual, else the estimate); null when it has none. */
+  depthOf: (teamId: string) => number | null
+}): string | null {
+  if (input.battleIndex < 1) return null
+  const reaches = (teamId: string) =>
+    (input.depthOf(teamId) ?? 0) > input.battleIndex
+  const planned = input.tokens.find(
+    (token) =>
+      token.laneId === input.laneId &&
+      token.battleIndex === input.battleIndex &&
+      reaches(token.teamId)
+  )
+  if (planned) return planned.teamId
+  let best: { id: string; depth: number } | null = null
+  for (const team of input.teams) {
+    if (team.laneId !== input.laneId || !reaches(team.id)) continue
+    const open =
+      input.cleared[0] !== true ||
+      team.objectiveIndexes.some((index) => input.cleared[index + 1] !== true)
+    const depth = input.depthOf(team.id) ?? 0
+    if (open && (!best || depth > best.depth)) best = { id: team.id, depth }
+  }
+  return best?.id ?? null
+}

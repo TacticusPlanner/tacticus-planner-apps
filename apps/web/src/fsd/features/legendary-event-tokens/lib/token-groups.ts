@@ -1,4 +1,5 @@
 import type { PlannedToken } from "./token-plan"
+import { sameSwaps } from "./lineup-variants"
 
 export interface TokenGroup {
   teamId: string
@@ -48,7 +49,8 @@ const sameRow = (a: IndexedToken, b: IndexedToken) =>
   a.token.laneId === b.token.laneId &&
   a.token.battleIndex + 1 === b.token.battleIndex &&
   a.token.maybe === b.token.maybe &&
-  a.token.clearedIds.join() === b.token.clearedIds.join()
+  a.token.clearedIds.join() === b.token.clearedIds.join() &&
+  sameSwaps(a.token, b.token)
 
 /**
  * Up next's rows (LE audit 4, R9): consecutive tokens of one team on the lane's next battles,
@@ -59,13 +61,22 @@ const sameRow = (a: IndexedToken, b: IndexedToken) =>
 export function groupUpNext(
   entries: readonly IndexedToken[],
   rows: number,
-  perToken: boolean
+  perToken: boolean,
+  /** A token's safe-first tier: a row never mixes safe and likely clears, so its Likely clear
+   *  tag holds for every battle in it. */
+  tierOf?: (token: PlannedToken) => number
 ): UpNextGroup[] {
   const groups: UpNextGroup[] = []
   for (const entry of entries) {
     const last = groups.at(-1)
     const previous = last?.entries.at(-1)
-    if (last && previous && !perToken && sameRow(previous, entry)) {
+    if (
+      last &&
+      previous &&
+      !perToken &&
+      sameRow(previous, entry) &&
+      tierOf?.(previous.token) === tierOf?.(entry.token)
+    ) {
       last.entries.push(entry)
       last.points += entry.token.points
       continue

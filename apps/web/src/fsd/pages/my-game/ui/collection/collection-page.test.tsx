@@ -972,7 +972,7 @@ describe("CollectionPage toolbar on desktop", () => {
     expect(
       within(fields).getByRole("group", { name: "Rank range" })
     ).toHaveAccessibleDescription(
-      "Rank and stars filters need a synced roster."
+      "Rank, stars and ability level filters need a synced roster."
     )
     expect(
       within(fields).getByRole("combobox", { name: "Lowest rank" })

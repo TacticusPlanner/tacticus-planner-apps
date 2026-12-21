@@ -27,7 +27,10 @@ import { eventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import type { EventUnitChipLayout } from "../lib/event-unit-chip-layout"
 import { useUnitTileSettings } from "../model/unit-tile-view"
 import { useEventUnitChipNames } from "../model/use-event-unit-chip-names"
-import { EventUnitChipDetails } from "./event-unit-chip-details"
+import {
+  EventUnitChipDetails,
+  EventUnitChipLibraryLink,
+} from "./event-unit-chip-details"
 import { RarityBadge } from "./rarity-badge"
 
 /** One layout's classes for the chip's parts. */
@@ -38,6 +41,11 @@ interface LayoutLooks {
   portraitBox: string
   portrait: string
   badge: string
+  /** The rarity badge's size on the portrait, when not the default `icon-sm`. */
+  badgeSize?: "icon-md"
+  /** Set when the rarity and rank badges can leave the portrait for a row of their own under it:
+   *  that row's classes. Without it they sit on the portrait's corners (`absolute`). */
+  badgeRow?: string
   rank: string
   rankSize: "icon-sm" | "icon" | "icon-md"
   /** Set when the rank icon sits on the portrait's corner (opposite the rarity badge) instead of
@@ -93,22 +101,28 @@ const PICK: LayoutLooks = {
   portrait: portraitClassName("portrait-sm"),
 }
 // Card (team card members, five to a row, feedback Dec 9): the portrait with the rarity badge and
-// the rank icon on its bottom corners, the same `icon-sm` size (feedback Dec 10: a rank icon in its
-// own column shrank with a narrow card), then the name and the levels under it, centred; the traits
-// under those.
+// the rank icon on its bottom corners (feedback Dec 10: a rank icon in its own column shrank with a
+// narrow card), then the name and the levels under it, centred; the traits under those. Both
+// badges are `icon-md` (24px), as the rank is on the board's tiles and the team editor's rows: a
+// rank's tiers (I, II, III) differ only by small marks that don't read apart at 16px (REQ-303). A
+// card at least 6rem wide (desktop) shows a `portrait-md` (64px) portrait with the badges on its
+// corners, about a third of it; a narrower one (phones) keeps `portrait-sm` (40px) and puts the two
+// badges side by side in a row under it, so they don't cover the face.
 // The portrait's column takes the width the rank column leaves (none while the rank sits on the
 // portrait): with two auto columns a long name spread its extra width over both, pushing the
 // portrait left of the name's centre (feedback Dec 10).
 const CARD: LayoutLooks = {
   root: "[grid-template-areas:'portrait_rank''name_name''abilities_abilities''traits_traits'] grid-cols-[minmax(0,1fr)_auto] justify-items-center rounded-md border-0 px-0.5 pt-1 pb-0.5 text-center",
-  name: "w-full text-xs/4",
+  name: "mt-1 w-full text-xs/4",
   abilities: "flex-row justify-center gap-1",
-  portraitBox: "",
-  portrait: portraitClassName("portrait-sm"),
-  badge: "-bottom-1 -left-1",
+  portraitBox: "flex flex-col items-center",
+  portrait: `${portraitClassName("portrait-sm")} @[6rem]:size-portrait-md`,
+  badgeRow: "mt-0.5 flex justify-center gap-0.5 @[6rem]:contents",
+  badge: "@[6rem]:absolute @[6rem]:-bottom-1 @[6rem]:-left-1.5",
+  badgeSize: "icon-md",
   rank: "-ml-3 self-end",
-  rankSize: "icon-sm",
-  rankOnPortrait: "-right-1 -bottom-1",
+  rankSize: "icon-md",
+  rankOnPortrait: "@[6rem]:absolute @[6rem]:-right-1.5 @[6rem]:-bottom-1",
   traits: "mt-0.5 flex justify-center",
 }
 
@@ -304,23 +318,27 @@ export function EventUnitChip({
                 src={characterIcon(unit.unitId as UnitId)}
               />
             </span>
-            {rarity && view.rarity ? (
-              <RarityBadge
-                className={cn("absolute", looks.badge)}
-                rarity={rarity}
-              />
-            ) : null}
-            {rankOnPortrait ? (
-              <EntityIcon
-                alt=""
-                size={looks.rankSize}
-                className={cn(
-                  "absolute max-w-none drop-shadow-[0_0_1px_rgb(0_0_0/0.6)]",
-                  looks.rankOnPortrait
-                )}
-                src={rankIcon(rankOnPortrait)}
-              />
-            ) : null}
+            <span className={looks.badgeRow ?? "contents"}>
+              {rarity && view.rarity ? (
+                <RarityBadge
+                  className={cn(!looks.badgeRow && "absolute", looks.badge)}
+                  rarity={rarity}
+                  size={looks.badgeSize}
+                />
+              ) : null}
+              {rankOnPortrait ? (
+                <EntityIcon
+                  alt=""
+                  size={looks.rankSize}
+                  className={cn(
+                    "max-w-none drop-shadow-[0_0_1px_rgb(0_0_0/0.6)]",
+                    !looks.badgeRow && "absolute",
+                    looks.rankOnPortrait
+                  )}
+                  src={rankIcon(rankOnPortrait)}
+                />
+              ) : null}
+            </span>
           </span>
         ) : rarity && view.rarity ? (
           // Without the portrait the badge takes its place, at the size it has beside text.
@@ -391,10 +409,12 @@ export function EventUnitChip({
       </span>
     </span>
   )
-  // Only a chip filling a column is a container query's subject: a chip sizing to its content has
-  // no width of its own to query, so it picks its layout by the name alone.
+  // Only a chip filling a column or a card's cell is a container query's subject: a chip sizing to
+  // its content has no width of its own to query, so it picks its layout by the name alone.
   const sized =
-    layout.kind === "tile" || layout.kind === "pick" ? (
+    layout.kind === "tile" ||
+    layout.kind === "pick" ||
+    layout.kind === "card" ? (
       <span className="@container block w-full min-w-0">{chip}</span>
     ) : (
       chip
@@ -473,7 +493,11 @@ export function EventUnitChip({
               refocusOnClose.current = true
             }}
           >
-            {details}
+            <EventUnitChipDetails
+              footer={<EventUnitChipLibraryLink unitId={unit.unitId} />}
+              longName={names.longName}
+              unit={unit}
+            />
           </PopoverContent>
         </Popover>
       ) : null}

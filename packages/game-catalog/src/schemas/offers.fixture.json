@@ -1,0 +1,366 @@
+[
+  {
+    "id": "product_bp_44",
+    "category": "Battle Pass",
+    "priceUsdCents": 999,
+    "eventKind": "battlePass",
+    "eventNumber": 44,
+    "eventWeek": null,
+    "rewards": [
+      {
+        "type": "summoningToken",
+        "min": 7,
+        "max": 7,
+        "bs": 150,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "gems",
+        "min": 450,
+        "max": 450,
+        "bs": 1,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_abilityTokensCommon",
+        "min": 8,
+        "max": 8,
+        "bs": 13,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "gold",
+        "min": 8000,
+        "max": 8000,
+        "bs": 0.01,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "shards_spaceWolfPriest",
+        "min": 70,
+        "max": 70,
+        "bs": 35,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "dust",
+        "min": 150,
+        "max": 150,
+        "bs": 0.4,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "stamina",
+        "min": 50,
+        "max": 50,
+        "bs": 0.5,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "xpLegendary",
+        "min": 11,
+        "max": 11,
+        "bs": 99,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "chest_bp_upgrades_rare_faction",
+        "min": 1,
+        "max": 1,
+        "bs": 75,
+        "basis": "chest",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_abilityTokensUncommon",
+        "min": 3,
+        "max": 3,
+        "bs": 24.75,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemAscensionResource_Uncommon",
+        "min": 2,
+        "max": 2,
+        "bs": 9.8,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_ascensionOrbsUncommon",
+        "min": 2,
+        "max": 2,
+        "bs": 29.8,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_ascensionOrbsRare",
+        "min": 2,
+        "max": 2,
+        "bs": 69.75,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemAscensionResource_Epic",
+        "min": 2,
+        "max": 2,
+        "bs": 58.33,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_abilityTokensRare",
+        "min": 4,
+        "max": 4,
+        "bs": 49.75,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemAscensionResource_Rare",
+        "min": 1,
+        "max": 1,
+        "bs": 31.8,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "chest_bp_upgrades_marines_arm",
+        "min": 1,
+        "max": 1,
+        "bs": 150,
+        "basis": "chest",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "chest_bp_upgrades_xenos_arm",
+        "min": 1,
+        "max": 1,
+        "bs": 150,
+        "basis": "chest",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "chest_bp_upgrades_chaos_arm",
+        "min": 1,
+        "max": 1,
+        "bs": 150,
+        "basis": "chest",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemsEpic",
+        "min": 1,
+        "max": 1,
+        "bs": 149,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "chest_bp_upgrades_imperial_arm",
+        "min": 1,
+        "max": 1,
+        "bs": 150,
+        "basis": "chest",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_abilityTokensEpic",
+        "min": 2,
+        "max": 2,
+        "bs": 99.67,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_ascensionOrbsEpic",
+        "min": 1,
+        "max": 1,
+        "bs": 165,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_abilityTokensLegendary",
+        "min": 1,
+        "max": 1,
+        "bs": 199.5,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "upgHpL111",
+        "min": 1,
+        "max": 1,
+        "bs": 150,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemAscensionResource_Legendary",
+        "min": 1,
+        "max": 1,
+        "bs": 117.5,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "draft_ascensionOrbsLegendary",
+        "min": 1,
+        "max": 1,
+        "bs": 399.5,
+        "basis": "dropTable",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "itemsLegendary",
+        "min": 1,
+        "max": 1,
+        "bs": 499,
+        "basis": "market",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "avatar_space_wolfpriest_01_premium",
+        "min": 1,
+        "max": 1,
+        "bs": null,
+        "basis": "unpriced",
+        "via": "battlePassPremium"
+      },
+      {
+        "type": "xpEpic",
+        "min": 1,
+        "max": 1,
+        "bs": 23,
+        "basis": "market",
+        "via": "battlePassPremium"
+      }
+    ],
+    "valueBs": 8525.25
+  },
+  {
+    "id": "realMoneyProduct_gems_004",
+    "category": "Blackstone",
+    "priceUsdCents": 1999,
+    "eventKind": null,
+    "eventNumber": null,
+    "eventWeek": null,
+    "rewards": [
+      {
+        "type": "gems",
+        "min": 2600,
+        "max": 2600,
+        "bs": 1,
+        "basis": "market",
+        "via": null
+      }
+    ],
+    "valueBs": 2600
+  },
+  {
+    "id": "realMoneyProduct_hreBundle_w2_47_SHD",
+    "category": "HRE Offers",
+    "priceUsdCents": 4999,
+    "eventKind": "heroReleaseEvent",
+    "eventNumber": 47,
+    "eventWeek": 2,
+    "rewards": [
+      {
+        "type": "hreCurrency",
+        "min": 750,
+        "max": 750,
+        "bs": 1.54,
+        "basis": "currency",
+        "via": null
+      },
+      {
+        "type": "gems",
+        "min": 6800,
+        "max": 6800,
+        "bs": 1,
+        "basis": "market",
+        "via": null
+      }
+    ],
+    "valueBs": 7955
+  },
+  {
+    "id": "realMoneyProduct_lhe_adventure_bundle_91",
+    "category": "LHE Offers",
+    "priceUsdCents": 1999,
+    "eventKind": "questEvent",
+    "eventNumber": 91,
+    "eventWeek": null,
+    "rewards": [
+      {
+        "type": "heroAscensionOrbRare_Xenos",
+        "min": 3,
+        "max": 3,
+        "bs": 69.75,
+        "basis": "market",
+        "via": null
+      },
+      {
+        "type": "heroAscensionOrbEpic_Xenos",
+        "min": 2,
+        "max": 2,
+        "bs": 165,
+        "basis": "market",
+        "via": null
+      },
+      {
+        "type": "heroAscensionOrbLegendary_Xenos",
+        "min": 1,
+        "max": 1,
+        "bs": 399.5,
+        "basis": "market",
+        "via": null
+      },
+      {
+        "type": "summoningToken",
+        "min": 5,
+        "max": 5,
+        "bs": 150,
+        "basis": "market",
+        "via": null
+      },
+      {
+        "type": "stamina_lhe",
+        "min": 6,
+        "max": 6,
+        "bs": null,
+        "basis": "unpriced",
+        "via": null
+      },
+      {
+        "type": "raidTicket",
+        "min": 20,
+        "max": 20,
+        "bs": 3,
+        "basis": "market",
+        "via": null
+      },
+      {
+        "type": "shards_orksWeirdboy",
+        "min": 102,
+        "max": 102,
+        "bs": 35,
+        "basis": "market",
+        "via": "lhe_bundle_bonus"
+      }
+    ],
+    "valueBs": 5318.75
+  }
+]

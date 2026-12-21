@@ -18,6 +18,29 @@ export type BaseUpgradeViewModel = {
   eventLocations: LocationViewModel[]
 }
 
+/** A crafted upgrade the range's slots take, with the energy to farm its parts. */
+export type CraftedUpgradeViewModel = {
+  id: UpgradeId
+  /** Slots in the range it fills. */
+  count: number
+  /** Copies already applied to those slots plus crafted copies in the inventory; 0 unless "include
+   *  my upgrades" is on. Uncapped. */
+  owned: number
+  /** `max(0, count - owned)`. */
+  missing: number
+  label: string
+  rarity: Rarity
+  /** Its Library › Upgrades details (recipe, Used by). */
+  href: string
+  /** Energy to farm the parts of one, each part at its cheapest battle; null when no part is
+   *  farmable. */
+  energyEach: number | null
+  /** `energyEach × missing`; null with `energyEach`. */
+  energyTotal: number | null
+  /** True when some part no battle drops is left out of the energy. */
+  energyPartial: boolean
+}
+
 export type RecipeViewModel = {
   id: UpgradeId
   label: string

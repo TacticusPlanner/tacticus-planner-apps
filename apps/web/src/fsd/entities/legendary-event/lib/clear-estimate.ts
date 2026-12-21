@@ -264,6 +264,40 @@ export function battlePowerRatio(
   )
 }
 
+/** The chance the curve's ratios stand for: the headline ratio is the fit's 50% point, the sure
+ *  ratio about one battle step above it reads as nearly sure, the stretch ratio one step below as
+ *  out of reach. */
+const CHANCE_AT_SURE = 0.9
+const CHANCE_AT_STRETCH = 0.1
+
+/**
+ * A rough chance (0–1) that a team with this estimate clears a battle of NPC-adjusted power
+ * `battlePower` (spec: bonus attempts): 50% at the headline ratio, 90% at the sure ratio, 10% at the
+ * stretch ratio, a logistic in the log of the ratio the balance-adjusted power reaches, steeper on
+ * the side whose band is narrower. A guide for ranking battles past the estimate, not a fitted
+ * probability. Null without a curve.
+ */
+export function clearChance(
+  estimate: Pick<ClearEstimate, "power" | "balanceFactor">,
+  battlePower: number,
+  config: Pick<ClearEstimateConfig, "powerRatio" | "curve">
+): number | null {
+  const { curve } = config
+  if (!curve) return null
+  if (battlePower <= 0) return 1
+  const required = requiredClearPower(battlePower, 1, curve)
+  const adjusted = estimate.power * estimate.balanceFactor
+  if (adjusted <= 0) return 0
+  const x = Math.log(adjusted / required / config.powerRatio)
+  const odds = (chance: number) => Math.log(chance / (1 - chance))
+  const slope =
+    x >= 0
+      ? odds(CHANCE_AT_SURE) / Math.log(curve.sureRatio / config.powerRatio)
+      : -odds(CHANCE_AT_STRETCH) /
+        Math.log(config.powerRatio / curve.stretchRatio)
+  return 1 / (1 + Math.exp(-slope * x))
+}
+
 /** Power × the unit's horde-mode multiplier; 0 when the roster does not hold it, null when its
  *  power is unavailable. */
 export function unitEffectivePower(

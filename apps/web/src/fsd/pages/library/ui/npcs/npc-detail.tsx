@@ -7,6 +7,7 @@ import {
   useRarityFromStars,
 } from "@/entities/npc"
 
+import { usePageHead } from "@/shared/lib"
 import { EmptyState } from "@/shared/ui"
 
 import { NpcAbilities } from "./npc-abilities"
@@ -64,6 +65,18 @@ export function NpcDetail({
   const { t } = useTranslation("library")
   const { factionName } = useNpcLabels()
   const rarity = useRarityFromStars(selectedLevel?.row.stars ?? 0)
+  usePageHead(
+    selectedGroup
+      ? {
+          title: selectedVariation
+            ? t("seo.npcTitle", {
+                name: selectedName,
+                faction: factionName(selectedVariation.factionId),
+              })
+            : selectedName,
+        }
+      : undefined
+  )
 
   if (!selectedGroup) return null
 

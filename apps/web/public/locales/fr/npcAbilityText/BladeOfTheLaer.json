@@ -1,0 +1,14 @@
+{
+  "BladeOfTheLaer": {
+    "description": "Après que <style=\"Faction_EmperorsChildren\">Lucius</style> a effectué une <style=\"NormalAttack\">attaque normale</style> contre un <style=\"Character\">personnage</style> ennemi ou contre un ennemi <style=\"Debuff_Taunted\">Provoqué</style>, il effectue une attaque supplémentaire, infligeant <style=\"Stat_Hits\">{[nrOfHits]}x</style> <style={[DamageProfileTypeStyle]}>{[minDmg]}-{[maxDmg]} {[DamageProfileType]}</style> à une unité ennemie adjacente. Lorsque Lucius est ressuscité, sa capacité active se recharge.",
+    "variables": {
+      "minDmg": [1075, 1133, 1191, 1249, 1307, 1365, 1423, 1481, 1539, 1597],
+      "maxDmg": [1470, 1549, 1629, 1708, 1787, 1867, 1946, 2025, 2105, 2184]
+    },
+    "constants": {
+      "nrOfHits": "6",
+      "damageProfile": "Power"
+    },
+    "scaled": []
+  }
+}

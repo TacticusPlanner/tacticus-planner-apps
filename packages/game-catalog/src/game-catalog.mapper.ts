@@ -135,6 +135,7 @@ export const datasetToStorageModels: Record<
   "guild-war": asArray,
   "survival-events": asArray,
   "battle-boards": asArray,
+  offers: asArray,
 }
 
 export function mapDatasetRowToStorageModel<T extends Record<string, unknown>>(

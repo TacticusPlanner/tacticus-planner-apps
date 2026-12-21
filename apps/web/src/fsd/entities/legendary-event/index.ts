@@ -33,8 +33,11 @@ export {
   defeatAllIcon,
   type ObjectiveIcon as ObjectiveIconModel,
 } from "./lib/objective-label"
-export { unitDealtDamageTypes } from "./lib/damage-profile-exclusions"
-export { objectivesSatisfied } from "./lib/objective-match"
+export {
+  unitDamageShare,
+  unitDealtDamageTypes,
+} from "./lib/damage-profile-exclusions"
+export { isUnitAllowedOnLane, objectivesSatisfied } from "./lib/objective-match"
 export { LANE_TONE } from "./lib/lane-label"
 export { rememberTeamOrigin, takeTeamOrigin } from "./lib/team-origins"
 export {
@@ -62,10 +65,19 @@ export {
   buildSyncedLaneProgress,
   objectiveClearedCounts,
   objectiveClearedThrough,
+  teamClearedBattles,
   teamClearedThrough,
   type BattleProgressView,
   type LaneProgressView,
 } from "./lib/synced-lane-progress"
+export {
+  battleRuns,
+  compactBattleRuns,
+  battlesLeft,
+  formatBattleRuns,
+  splitClearedBattles,
+  type BattleRun,
+} from "./lib/battle-runs"
 export { type ReadState } from "./model/use-read-state"
 export { useLegendaryEvents } from "./model/use-legendary-events"
 export { useMinuteNow } from "./model/use-minute-now"
@@ -149,6 +161,7 @@ export {
   doneMissionCount,
   doneMissionIndexes,
   eventMissions,
+  missionNeeds,
   openMissions,
   tokenMissionAmount,
   tokenProgressesMission,
@@ -196,6 +209,7 @@ export { useTeamDisplayName } from "./model/use-team-display-name"
 export {
   CLEAR_ESTIMATE_CURVE_VERSION,
   battlePowerRatio,
+  clearChance,
   laneBattlePowers,
   laneThresholdPowers,
   memberPowers,

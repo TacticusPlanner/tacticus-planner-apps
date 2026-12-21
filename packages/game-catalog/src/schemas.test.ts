@@ -6,6 +6,7 @@ import progressionRules from "./schemas/progression-rules.fixture.json"
 import hre from "./schemas/hre.fixture.json"
 import guildWar from "./schemas/guild-war.fixture.json"
 import survivalEvents from "./schemas/survival-events.fixture.json"
+import offers from "./schemas/offers.fixture.json"
 import incursions from "./schemas/incursions.fixture.json"
 import npcEncounters from "./schemas/npc-encounters.fixture.json"
 import questCrates from "./schemas/quest-crates.fixture.json"
@@ -1322,6 +1323,60 @@ describe("survival-events schema", () => {
       datasetPayloadSchemas["survival-events"].safeParse([
         { ...event, waves: [] },
       ]).success
+    ).toBe(false)
+  })
+})
+
+describe("offers schema", () => {
+  it("parses the served offers with their priced rewards and events", () => {
+    const parsed = datasetPayloadSchemas.offers.parse(offers)
+    const pack = parsed.find(
+      (offer) => offer.id === "realMoneyProduct_gems_004"
+    )
+    expect(pack).toMatchObject({ priceUsdCents: 1999, valueBs: 2600 })
+    expect(pack?.rewards).toEqual([
+      { type: "gems", min: 2600, max: 2600, bs: 1, basis: "market", via: null },
+    ])
+
+    const hre = parsed.find(
+      (offer) => offer.id === "realMoneyProduct_hreBundle_w2_47_SHD"
+    )
+    expect(hre).toMatchObject({
+      eventKind: "heroReleaseEvent",
+      eventNumber: 47,
+      eventWeek: 2,
+    })
+
+    const bundle = parsed.find(
+      (offer) => offer.id === "realMoneyProduct_lhe_adventure_bundle_91"
+    )
+    expect(bundle?.rewards).toContainEqual(
+      expect.objectContaining({
+        type: "shards_orksWeirdboy",
+        min: 102,
+        via: "lhe_bundle_bonus",
+      })
+    )
+  })
+
+  it("reads a basis or event kind it does not know as unknown or none", () => {
+    const [offer] = offers
+    const [parsed] = datasetPayloadSchemas.offers.parse([
+      {
+        ...offer,
+        eventKind: "newEvent",
+        rewards: [{ ...offer?.rewards[0], basis: "auction" }],
+      },
+    ])
+    expect(parsed?.eventKind).toBeNull()
+    expect(parsed?.rewards[0]?.basis).toBe("unknown")
+  })
+
+  it("rejects a negative price", () => {
+    const [offer] = offers
+    expect(
+      datasetPayloadSchemas.offers.safeParse([{ ...offer, valueBs: -1 }])
+        .success
     ).toBe(false)
   })
 })

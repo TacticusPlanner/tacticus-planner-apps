@@ -17,6 +17,7 @@ import {
   useMinuteNow,
   teamDepthForRun,
   teamUnitIdsByLane,
+  useTeamDisplayName,
   LEGENDARY_EVENT_LANE_IDS,
 } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
@@ -26,11 +27,13 @@ import {
   useShowPaidOptions,
 } from "@/features/legendary-event-plan"
 import {
+  gridStopTeam,
   tokenMarkOutcome,
   useTokenMissionsSource,
   useTokenPlan,
 } from "@/features/legendary-event-tokens"
 import type {
+  BonusMissHandler,
   MarkTokenHandler,
   StopTeamHandler,
   TokenShownHandler,
@@ -75,7 +78,13 @@ import {
 } from "../../model/legendary-event/token-result-analytics"
 import { useShownTokens } from "../../model/legendary-event/use-shown-tokens"
 import {
+  bonusMissBattles,
+  forgetBonusMiss,
+  rememberBonusMiss,
+} from "../../model/legendary-event/bonus-miss-memory"
+import {
   rememberMarkDepth,
+  stoppedTeamBattles,
   takeMarkDepth,
 } from "../../model/legendary-event/token-action-memory"
 import { useEventGoals } from "../../model/legendary-event/use-event-goals"
@@ -297,6 +306,33 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     Array.isArray(battles) ? battles : undefined
   )
   const { settings: accountSettings } = usePlanningSettings()
+  // The teams a Stop here ended this run (local memory): Close the gap never re-offers the battle.
+  // Read again whenever the plan's teams change, which every Stop here, Undo and Clear marks does.
+  const deferredTeams = tokenPlanQuery.data?.teams
+  const stoppedTeams = useMemo(
+    () =>
+      stoppedTeamBattles(eventId, runs.run, (teamId) => {
+        const team = deferredTeams?.find((entry) => entry.id === teamId)
+        return team
+          ? (teamDepthForRun(team, runs.run)?.expectedBattleClears ?? null)
+          : null
+      }),
+    [eventId, runs.run, deferredTeams]
+  )
+  // The bonus attempts a team didn't clear this run (local memory), read again after each Didn't
+  // clear or Undo, and when the event or run changes.
+  const bonusMissKey = `${eventId}:${runs.run}`
+  const [bonusMissState, setBonusMissState] = useState(() => ({
+    key: bonusMissKey,
+    misses: bonusMissBattles(eventId, runs.run),
+  }))
+  if (bonusMissState.key !== bonusMissKey) {
+    setBonusMissState({
+      key: bonusMissKey,
+      misses: bonusMissBattles(eventId, runs.run),
+    })
+  }
+  const bonusMisses = bonusMissState.misses
   const tokenPlanArgs = {
     event: eventData,
     lifecycle: event.lifecycle,
@@ -313,6 +349,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     eventUnit: runs.ownedEventUnit,
     estimates: clearEstimates,
     missions: missionsSource,
+    stoppedTeams,
+    bonusMisses,
   }
   const tokenPlan = useTokenPlan(tokenPlanArgs)
   // The forecast once the event units' goals are done, for Run status's second figure (LE audit 3,
@@ -423,7 +461,8 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     (enabled: boolean) => changeGoalsPreview(enabled, "leaderboard"),
     [changeGoalsPreview]
   )
-  const { markCell, markBattle, markTokenWithUndo } = annotations
+  const { markCell, markBattle, markTokenWithUndo, markBattleWithUndo } =
+    annotations
   const markCellVoid = useCallback<ProgressMarksViewModel["onMarkCell"]>(
     (laneId, battleIndex, objectiveId, status) =>
       void markCell(laneId, battleIndex, objectiveId, status),
@@ -431,17 +470,98 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
   )
   const planTeams = plan.query.data?.teams
   const { setDepth, revertDepth, setObjectives } = plan
-  // Clear marks on a battle a token's Stop here marked also puts back the depth it set (LE audit 4,
-  // R4): the action no longer changes a team for good behind the player's back.
-  const markBattleVoid = useCallback<ProgressMarksViewModel["onMarkBattle"]>(
-    (laneId, battle, status) => {
-      void markBattle(laneId, battle, status)
-      if (status !== null) return
-      const remembered = takeMarkDepth(eventId, {
+  const teamDisplayName = useTeamDisplayName()
+  // Stop here on a whole battle of the grid ends the team the plan sends there before it, as the
+  // Next token card's Stop here does (apps#1102); Clear marks or Undo puts its depth back.
+  const stopBattleTeam = useCallback(
+    (
+      laneId: LegendaryEventLaneId,
+      battle: Parameters<ProgressMarksViewModel["onMarkBattle"]>[1]
+    ) => {
+      if (tokenPlan.kind !== "ready" || !eventData) return false
+      const depthOf = (id: string) =>
+        tokenPlan.depthByTeam.get(id)?.depth ?? null
+      const teamId = gridStopTeam({
+        laneId,
+        battleIndex: battle.index,
+        cleared: battle.cleared,
+        tokens: tokenPlan.plan.tokens,
+        teams: (planTeams ?? []).toSorted((a, b) => a.sortOrder - b.sortOrder),
+        depthOf,
+      })
+      const team = planTeams?.find((entry) => entry.id === teamId)
+      if (!team) return false
+      const depthBefore = tokenPlan.depthByTeam.get(team.id)
+      const shown = {
+        ...tokenActionEstimateContext(
+          clearEstimates,
+          laneId,
+          team,
+          depthBefore?.estimated ?? false
+        ),
+        source: "grid" as const,
+      }
+      const previousDepth =
+        teamDepthForRun(team, runs.run)?.expectedBattleClears ?? null
+      // The depth first, as the card's Stop here: the plan re-plans while the marks are in flight.
+      void setDepth(team, battle.index, shown)
+      const undoMarks = markBattleWithUndo(laneId, battle, "stopHere")
+      rememberMarkDepth(eventId, {
         run: runs.run,
         laneId,
         battleIndex: battle.index,
+        teamId: team.id,
+        depth: battle.index,
+        previous: previousDepth,
       })
+      toast.success(
+        t("tokenPlan.nextToken.toasts.depth", {
+          team: teamDisplayName(team, eventData[laneId], planTeams ?? []),
+          depth: battle.index,
+        }),
+        {
+          action: {
+            label: t("tokenPlan.nextToken.toasts.undo"),
+            onClick: () => {
+              takeMarkDepth(eventId, {
+                run: runs.run,
+                laneId,
+                battleIndex: battle.index,
+              })
+              void revertDepth(team, previousDepth)
+              undoMarks()
+            },
+          },
+        }
+      )
+      return true
+    },
+    [
+      clearEstimates,
+      eventData,
+      eventId,
+      markBattleWithUndo,
+      planTeams,
+      revertDepth,
+      runs.run,
+      setDepth,
+      t,
+      teamDisplayName,
+      tokenPlan,
+    ]
+  )
+  // Clear marks on a battle a Stop here marked also puts back the depth it set (LE audit 4, R4): the
+  // action no longer changes a team for good behind the player's back.
+  const markBattleVoid = useCallback<ProgressMarksViewModel["onMarkBattle"]>(
+    (laneId, battle, status) => {
+      if (status === "stopHere" && stopBattleTeam(laneId, battle)) return
+      void markBattle(laneId, battle, status)
+      if (status === "stopHere") return
+      const remembered = takeMarkDepth(
+        eventId,
+        { run: runs.run, laneId, battleIndex: battle.index },
+        { markedOnly: true }
+      )
       const team = planTeams?.find((entry) => entry.id === remembered?.teamId)
       if (
         remembered &&
@@ -452,7 +572,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         void revertDepth(team, remembered.previous)
       }
     },
-    [eventId, markBattle, planTeams, revertDepth, runs.run]
+    [eventId, markBattle, planTeams, revertDepth, runs.run, stopBattleTeam]
   )
   const shownTokens = useShownTokens(eventId, runs.run, progressValue)
   const markTokenVoid = useCallback<MarkTokenHandler>(
@@ -503,26 +623,30 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       const undoMarks = outcome.markCells
         ? markTokenWithUndo(laneId, battleIndex, markIds, status)
         : null
-      if (outcome.markCells) {
-        if (dropped) {
-          rememberMarkDepth(eventId, {
-            run: runs.run,
-            laneId,
-            battleIndex,
-            teamId,
-            depth: outcome.depth ?? 0,
-            previous: previousDepth,
-          })
-        }
+      // A Stop here's depth is remembered so Close the gap never offers the battle to the team again
+      // (apps#1102), and, when it marked the cells, so Clear marks puts the depth back.
+      if (dropped && (outcome.markCells || status === "stopHere")) {
+        rememberMarkDepth(eventId, {
+          run: runs.run,
+          laneId,
+          battleIndex,
+          teamId,
+          depth: outcome.depth ?? 0,
+          previous: previousDepth,
+          ...(outcome.markCells ? {} : { cellsMarked: false }),
+        })
       }
       // Say what the action did, with Undo (LE audit 4, R4 and R5).
       const lane = t(`lanes.${laneId}`)
       const battle = battleIndex + 1
+      // A Stop here that also marked the battle says so: no other team reaches it (REQ-305).
       const message = dropped
-        ? t("tokenPlan.nextToken.toasts.depth", {
-            team: teamName,
-            depth: outcome.depth,
-          })
+        ? t(
+            outcome.markCells
+              ? "tokenPlan.nextToken.toasts.depthStopHere"
+              : "tokenPlan.nextToken.toasts.depth",
+            { team: teamName, depth: outcome.depth, lane, battle }
+          )
         : dropsObjectives
           ? t("tokenPlan.nextToken.toasts.objectives", {
               team: teamName,
@@ -604,6 +728,16 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         teamDepthForRun(team, runs.run)?.expectedBattleClears ?? null
       shownTokens.forget({ laneId, battleIndex })
       void setDepth(team, battleIndex, shown)
+      // Close the gap never offers the battle back to the team it ended (apps#1102).
+      rememberMarkDepth(eventId, {
+        run: runs.run,
+        laneId,
+        battleIndex,
+        teamId,
+        depth: battleIndex,
+        previous: previousDepth,
+        cellsMarked: false,
+      })
       toast.success(
         t("tokenPlan.nextToken.toasts.depth", {
           team: teamName,
@@ -612,7 +746,10 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         {
           action: {
             label: t("tokenPlan.nextToken.toasts.undo"),
-            onClick: () => void revertDepth(team, previousDepth),
+            onClick: () => {
+              takeMarkDepth(eventId, { run: runs.run, laneId, battleIndex })
+              void revertDepth(team, previousDepth)
+            },
           },
         }
       )
@@ -644,6 +781,82 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
       revertDepth,
       runs.run,
       setDepth,
+      shownTokens,
+      t,
+      tokenPlan,
+    ]
+  )
+  // Didn't clear on a bonus attempt: the team won't try that battle (or a later one) again this
+  // run, with Undo; logged as a failed token so estimates past the depth can be refitted.
+  const bonusMissVoid = useCallback<BonusMissHandler>(
+    (attempt) => {
+      const miss = {
+        run: runs.run,
+        laneId: attempt.laneId,
+        battleIndex: attempt.battleIndex,
+        teamId: attempt.teamId,
+      }
+      const refresh = () =>
+        setBonusMissState({
+          key: `${eventId}:${runs.run}`,
+          misses: bonusMissBattles(eventId, runs.run),
+        })
+      const team = planTeams?.find((entry) => entry.id === attempt.teamId)
+      const depthBefore =
+        tokenPlan.kind === "ready"
+          ? tokenPlan.depthByTeam.get(attempt.teamId)
+          : undefined
+      const shown = tokenActionEstimateContext(
+        clearEstimates,
+        attempt.laneId,
+        team,
+        depthBefore?.estimated ?? false
+      )
+      rememberBonusMiss(eventId, miss)
+      refresh()
+      shownTokens.forget(attempt)
+      toast.success(
+        t("tokenPlan.nextToken.bonus.missToast", {
+          team: attempt.teamName,
+          lane: t(`lanes.${attempt.laneId}`),
+          battle: attempt.battleIndex + 1,
+        }),
+        {
+          action: {
+            label: t("tokenPlan.nextToken.toasts.undo"),
+            onClick: () => {
+              forgetBonusMiss(eventId, miss)
+              refresh()
+            },
+          },
+        }
+      )
+      captureEvent(
+        tokenResultEvent({
+          eventId,
+          run: runs.run,
+          laneId: attempt.laneId,
+          battleIndex: attempt.battleIndex,
+          action: "stopHere",
+          shown,
+          battle: tokenBattleSnapshot(
+            clearEstimates,
+            attempt.laneId,
+            attempt.battleIndex,
+            shown
+          ),
+          depthBefore,
+          depthAfter: depthBefore?.depth ?? null,
+          otherTeamReaches: false,
+        })
+      )
+    },
+    [
+      captureEvent,
+      clearEstimates,
+      eventId,
+      planTeams,
+      runs.run,
       shownTokens,
       t,
       tokenPlan,
@@ -767,6 +980,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
         goalsView: goalsEstimates ? goalsTokenPlan : undefined,
         onMarkToken: marksEditable ? markTokenVoid : undefined,
         onStopTeam: marksEditable ? stopTeamVoid : undefined,
+        onBonusMiss: marksEditable ? bonusMissVoid : undefined,
         onTokenShown: marksEditable ? rememberShownToken : undefined,
         run: runs.run,
         onOpenTeams: openTeams,
@@ -842,6 +1056,7 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
     goalsTokenPlan,
     markTokenVoid,
     stopTeamVoid,
+    bonusMissVoid,
     rememberShownToken,
     openTeams,
     unitPower,

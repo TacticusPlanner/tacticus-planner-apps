@@ -50,7 +50,7 @@ export function useBulkGoalForm(units: readonly BulkGoalUnit[]) {
   const hasCharacter = units.some((unit) => unit.kind === "character")
   // Each picker starts above the lowest current value of the listed units; a chosen (or default)
   // value below that snaps up to the first option, and a type with no option left can't be on.
-  const { rankOptions, progressionOptions, abilityMin } = useMemo(
+  const { rankOptions, progressionOptions, abilityMin, abilityMax } = useMemo(
     () => bulkTargetOptions(units),
     [units]
   )
@@ -113,6 +113,7 @@ export function useBulkGoalForm(units: readonly BulkGoalUnit[]) {
     },
     abilityAvailable: abilityValue !== null,
     abilityMin: abilityMin ?? 1,
+    abilityMax,
     setAbility,
     progressionOptions,
     rankOptions,

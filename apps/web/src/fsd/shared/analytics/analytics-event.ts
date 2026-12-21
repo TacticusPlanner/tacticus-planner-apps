@@ -102,9 +102,9 @@ type LegendaryEventDepthSetEvent = {
   estimate: number | null
   fromEstimate: boolean
 } & LegendaryEventEstimateSnapshot & {
-    /** Where the depth was set: the team card's stepper, the team editor, or a Next token card
-     *  action (Maybe clear / Stop here). */
-    source: "card" | "editor" | "tokenAction"
+    /** Where the depth was set: the team card's stepper, the team editor, a Next token card
+     *  action (Maybe clear / Stop here), or a Stop here on a whole battle of the progress grid. */
+    source: "card" | "editor" | "tokenAction" | "grid"
   }
 
 /** The clear estimate the player saw for a team, for tuning the curve: its safe and best depths
@@ -405,6 +405,8 @@ type HreTabViewedEvent = {
   eventState: HreEventState
   /** The current mission of a running event; null for a preview or a past event. */
   mission: number | null
+  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one. */
+  layout: "payoff" | "tracker"
 }
 
 /** A Survival tab of Plan > Survival. */
@@ -460,6 +462,25 @@ type HreLocationOpenedEvent = {
 type HreMissionCompletedEvent = {
   type: "hre_mission_completed"
   mission: number
+}
+
+/** The HRE payoff's spend preset was picked. */
+type HrePayoffPresetChosenEvent = {
+  type: "hre_payoff_preset_chosen"
+  preset: "free" | "light" | "heavy"
+}
+
+/** The HRE payoff's leaderboard rank was picked; null is outside every listed rank. */
+type HrePayoffRankChosenEvent = {
+  type: "hre_payoff_rank_chosen"
+  rank: number | null
+}
+
+/** A 1.45 HRE chain's "missions done" was stepped in My progress. */
+type HreChainProgressChangedEvent = {
+  type: "hre_chain_progress_changed"
+  chain: string
+  premium: boolean
 }
 
 /** Where the install offer was opened from. */
@@ -688,6 +709,31 @@ type LocalReadFailedEvent = {
   routeGroup: string
 }
 
+/** A control was tapped 3 or more times within a second (see `rage-tap.ts`): the sign that it did
+ *  nothing the player could see. Named by its test id with ids replaced, never by page text. */
+type RageTapEvent = {
+  type: "rage_tap"
+  control: string | null
+  controlKind: string
+  isDisabled: boolean
+  xBand: number
+  yBand: number
+  routePattern: string | null
+  routeGroup: string
+}
+
+/** An API call failed and left a query with nothing to show, or a mutation in its error state (see
+ *  `shared/api/api-error-watch.ts`). The API route template, never the URL. */
+type ApiErrorShownEvent = {
+  type: "api_error_shown"
+  apiRoute: string
+  status: number
+  issueCode: string | null
+  kind: "query" | "mutation"
+  routePattern: string | null
+  routeGroup: string
+}
+
 /** The user reset the planner's data on this device (Reset local data): how the delete went
  *  (`deleted`, `blocked` by another tab, or `stuck`) and how many local reads were failing then. */
 type LocalDataResetEvent = {
@@ -800,6 +846,9 @@ export type AnalyticsEvent =
   | HreObjectiveInfoOpenedEvent
   | HreLocationOpenedEvent
   | HreMissionCompletedEvent
+  | HrePayoffPresetChosenEvent
+  | HrePayoffRankChosenEvent
+  | HreChainProgressChangedEvent
   | AppInstallGuideOpenedEvent
   | AppInstallPromptAnsweredEvent
   | AppInstallCardDismissedEvent
@@ -826,3 +875,5 @@ export type AnalyticsEvent =
   | ClientErrorEvent
   | LocalReadFailedEvent
   | LocalDataResetEvent
+  | RageTapEvent
+  | ApiErrorShownEvent

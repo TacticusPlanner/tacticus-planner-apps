@@ -57,6 +57,8 @@ export const equipmentSlotSchema = z.looseObject({
 export const characterRankUpSchema = z.looseObject({
   rank: z.enum(Rank),
   upgradeIds: z.array(upgradeIdSchema),
+  // True on a row the game has not revealed yet (its upgrades are the catalog's prediction).
+  predicted: z.boolean().optional(),
 })
 
 export const amountByRaritySchema = z.looseObject({

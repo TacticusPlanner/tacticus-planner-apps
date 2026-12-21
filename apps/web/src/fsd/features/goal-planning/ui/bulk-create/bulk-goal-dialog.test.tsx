@@ -202,7 +202,7 @@ describe("BulkGoalDialog", () => {
     const maxed: BulkGoalUnit = {
       ...ragnar,
       progression: "Mythic:MythicWings",
-      rank: "Adamantine2",
+      rank: "Adamantine3",
       abilityLevels: [60, 60],
     }
     renderDialog([maxed])

@@ -1,0 +1,31 @@
+{
+  "Shrouding": {
+    "description": "Zu Beginn von <style=\"Faction_AdeptusAstartes\">Reszans</style> Zug erhalten alle benachbarten verbündeten Einheiten für {[nrOfRounds]} Runde <style=\"Buff_Infiltrate\">Infiltrieren</style>. Reszan und alle betroffenen Einheiten verursachen beim Angriff auf <style=\"Buff_Overwatching\">Aufklärende</style> Gegner oder bei Angriffen aus <link=\"tooltip:Keywords/HighGround\"><style=\"KEY\">Erhöhter Position</style></link> <style=\"Stat_Damage\">+{[extraDmg]} Schaden</style>. Wenn sie sich in <style=\"Tile_Grass\">Hohem Gras</style> befinden oder an ein verbündetes <style=\"Big_Target\">Großes Ziel</style> angrenzen, haben betroffene Angriffe außerdem <style=\"Stat\">+{[extraCritChance]}%  Kritische Trefferchance</style> und verursachen <style=\"Stat_CritDamage\">+{[extraCritDmg]} Kritischen Schaden</style>.",
+    "variables": {
+      "extraCritChance": [
+        15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 17,
+        17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 17, 20,
+        20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20,
+        20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20
+      ],
+      "extraDmg": [
+        10, 12, 14, 16, 18, 20, 23, 25, 27, 30, 32, 34, 36, 39, 41, 43, 46, 48,
+        50, 53, 56, 60, 69, 78, 87, 96, 105, 115, 124, 133, 142, 151, 160, 169,
+        178, 187, 196, 206, 215, 227, 245, 264, 285, 307, 348, 390, 431, 472,
+        513, 554, 560, 568, 575, 585, 595, 605, 615, 628, 640, 653, 668, 683,
+        698, 713, 728
+      ],
+      "extraCritDmg": [
+        10, 12, 14, 16, 18, 20, 23, 25, 27, 30, 32, 34, 36, 39, 41, 43, 46, 48,
+        50, 53, 56, 60, 69, 78, 87, 96, 105, 115, 124, 133, 142, 151, 160, 169,
+        178, 187, 196, 206, 215, 227, 245, 264, 285, 307, 348, 390, 431, 472,
+        513, 554, 560, 568, 575, 585, 595, 605, 615, 628, 640, 653, 668, 683,
+        698, 713, 728
+      ]
+    },
+    "constants": {
+      "nrOfRounds": "1"
+    },
+    "scaled": ["extraDmg", "extraCritDmg"]
+  }
+}

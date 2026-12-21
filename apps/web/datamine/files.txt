@@ -9,6 +9,10 @@ raw/gameconfig/items.json
 raw/gameconfig/liveEvents/linearHeroEvent.json
 raw/gameconfig/liveEvents/mowEvent.json
 raw/gameconfig/quests/groups.json
+raw/gameconfig/shop/offers.json
+raw/gameconfig/shop/productViewConfigs.json
+raw/gameconfig/shop/productViewLayoutConfigs.json
+raw/gameconfig/shop/realMoneyProducts.json
 raw/gameconfig/units/abilities.json
 raw/gameconfig/units/factions.json
 raw/gameconfig/units/lineup.json

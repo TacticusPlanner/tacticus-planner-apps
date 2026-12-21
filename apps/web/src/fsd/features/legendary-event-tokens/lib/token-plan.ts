@@ -9,6 +9,8 @@ import type {
 } from "@/entities/legendary-event"
 import { required } from "@/shared/lib"
 
+import type { LineupSwap } from "./lineup-swaps"
+
 // Ported from V1 `TokenEstimationService` (`computeNextToken`, `computeAllTokenUsage`,
 // `computeNextBestTokenInTrack`, incremental restrictions and points) onto V2's lane cells (design
 // D2). Deliberate deviations from V1 are listed in design D3 and pinned by tests.
@@ -84,6 +86,9 @@ export interface PlannedToken {
   playableNow: boolean
   /** The supply slot it is spent in, with `runSlots` only (slots a run left unused are skipped). */
   slot?: number
+  /** Members the Missions order swaps for this play (spec: Missions order swaps); the team's own
+   *  lineup when absent. */
+  lineupSwaps?: readonly LineupSwap[]
 }
 
 interface TokenPlanLaneResult {
@@ -111,6 +116,9 @@ interface LaneState {
   stopHere: boolean[][]
   /** Per battle, per objective id: the cell carries a Maybe clear mark. */
   maybeClear: boolean[][]
+  /** Per team id, the battle (0-based) its Stop here marks end it at: it plays no later battle
+   *  (`stoppedTeams`). Read from synced progress and marks only, so shared by every copy. */
+  stopAt: ReadonlyMap<string, number>
 }
 
 interface Candidate {
@@ -141,13 +149,15 @@ function laneStart(lane: TokenPlanLane): Readonly<LaneState> {
     const row = (grid[annotation.battleIndex] ??= [])
     row[annotation.objectiveId] = true
   }
+  const cleared = progress.battles.map((battle) => [...battle.cleared])
   const start: LaneState = {
     lane,
-    cleared: progress.battles.map((battle) => [...battle.cleared]),
+    cleared,
     killScore: progress.battles.map((battle) => battle.killScore),
     highScore: progress.battles.map((battle) => battle.highScore),
     stopHere,
     maybeClear,
+    stopAt: stoppedTeams(lane, cleared, stopHere),
   }
   startByLane.set(lane, start)
   return start
@@ -181,6 +191,97 @@ function coveredIds(team: TokenPlanTeam): ReadonlySet<number> {
   return covered
 }
 
+/**
+ * The battle each team's Stop here marks end it at (apps#1102): Stop here means "no chance with this
+ * team", so a team that can't clear its objectives on a battle won't clear a later one either, even
+ * when the battle itself is won (its defeat-all cleared, so the next battle is open). On a battle
+ * with Stop here marks, the teams whose still-uncleared covered objectives there are all marked (at
+ * least one) are the ones the marks stop. When one of them already ends right before the battle
+ * (depth = the battle), it is the team that fell short and nobody else is stopped. Otherwise the one
+ * that reaches the battle and loses the most marked points there (the earlier team on a tie) is
+ * stopped: a whole-battle mark covers every team's objectives, and only the team the plan sent there
+ * tried it.
+ */
+function stoppedTeams(
+  lane: TokenPlanLane,
+  cleared: readonly (readonly boolean[])[],
+  stopHere: readonly boolean[][]
+): Map<string, number> {
+  const stopAt = new Map<string, number>()
+  for (let battleIndex = 0; battleIndex < stopHere.length; battleIndex++) {
+    const team = teamStoppedOn(lane, battleIndex, cleared, stopHere)
+    if (team && !stopAt.has(team.id)) stopAt.set(team.id, battleIndex)
+  }
+  return stopAt
+}
+
+/** The team the Stop here marks on one battle stop (`stoppedTeams`), or null. */
+function teamStoppedOn(
+  lane: TokenPlanLane,
+  battleIndex: number,
+  cleared: readonly (readonly boolean[])[],
+  stopHere: readonly boolean[][]
+): TokenPlanTeam | null {
+  const marks = stopHere[battleIndex]
+  const cells = cleared[battleIndex]
+  const battle = lane.model.battles[battleIndex]
+  if (!marks || !cells || !battle) return null
+  let stopped: { team: TokenPlanTeam; lost: number } | null = null
+  for (const team of lane.teams) {
+    const lost = markedLoss(team, cells, marks, battle.objectiveScores)
+    if (lost === null) continue
+    // It already ends right before the battle: it is the team that fell short there.
+    if (team.depth === battleIndex) return null
+    if ((team.depth ?? 0) > battleIndex && (!stopped || lost > stopped.lost))
+      stopped = { team, lost }
+  }
+  return stopped?.team ?? null
+}
+
+/** The objective points a team loses to Stop here marks on a battle, when every objective it still
+ *  has to clear there (at least one) is marked; null otherwise. */
+function markedLoss(
+  team: TokenPlanTeam,
+  cells: readonly boolean[],
+  marks: readonly boolean[],
+  objectiveScores: readonly number[]
+): number | null {
+  let lost: number | null = null
+  for (const id of coveredIds(team)) {
+    if (cells[id] === true) continue
+    if (marks[id] !== true) return null
+    lost = (lost ?? 0) + (objectiveScores[id - 1] ?? 0)
+  }
+  return lost
+}
+
+/** The battles a team reaches in `run`: that run's depth when listed, else its depth (0 for none). */
+function teamDepth(team: TokenPlanTeam, run: LegendaryEventRun | null): number {
+  const depth =
+    run !== null && team.depthByRun && run in team.depthByRun
+      ? team.depthByRun[run]
+      : team.depth
+  return depth ?? 0
+}
+
+/**
+ * Between two teams whose tokens on the same battle are worth the same, whether `team` is the
+ * stronger pick than `current` (apps#1115, REQ-304): the one that reaches further past the battle,
+ * then the one covering fewer objectives (fewer restrictions in its lineup). A team covering more
+ * objectives only ties when those extra objectives are already cleared there, so it still wins
+ * every battle where they add points.
+ */
+function isStrongerPick(
+  team: TokenPlanTeam,
+  current: TokenPlanTeam,
+  run: LegendaryEventRun | null
+): boolean {
+  const depth = teamDepth(team, run)
+  const currentDepth = teamDepth(current, run)
+  if (depth !== currentDepth) return depth > currentDepth
+  return coveredIds(team).size < coveredIds(current).size
+}
+
 /** The value of one team's token on one battle (spec: token value), or null when it earns nothing. */
 function tokenOn(
   state: LaneState,
@@ -188,11 +289,10 @@ function tokenOn(
   team: TokenPlanTeam,
   run: LegendaryEventRun | null
 ): Pick<Candidate, "clearedIds" | "points"> | null {
-  const depth =
-    run !== null && team.depthByRun && run in team.depthByRun
-      ? team.depthByRun[run]
-      : team.depth
-  if ((depth ?? 0) <= battleIndex) return null
+  if (teamDepth(team, run) <= battleIndex) return null
+  // Its Stop here marks on an earlier battle end it there.
+  const stop = state.stopAt.get(team.id)
+  if (stop !== undefined && battleIndex > stop) return null
   const cells = state.cleared[battleIndex]
   const battle = state.lane.model.battles[battleIndex]
   if (!cells || !battle) return null
@@ -220,8 +320,9 @@ function tokenOn(
   return points > 0 ? { clearedIds, points } : null
 }
 
-/** The lane's best token: highest value over its available battles, earlier battle then earlier
- *  team on a tie (V1 `computeNextBestTokenInTrack`). */
+/** The lane's best token: highest value over its available battles (V1
+ *  `computeNextBestTokenInTrack`); on a tie the earlier battle, then the stronger team
+ *  (`isStrongerPick`), then the earlier team. */
 function bestInLane(
   state: LaneState,
   laneOrder: number,
@@ -233,7 +334,14 @@ function bestInLane(
     if (!cells[0] && marked(state.stopHere, battleIndex, 0)) continue
     for (const team of state.lane.teams) {
       const token = tokenOn(state, battleIndex, team, run)
-      if (token && (!best || token.points > best.points)) {
+      if (
+        token &&
+        (!best ||
+          token.points > best.points ||
+          (token.points === best.points &&
+            best.battleIndex === battleIndex &&
+            isStrongerPick(team, best.team, run)))
+      ) {
         best = {
           laneId: state.lane.laneId,
           laneOrder,
@@ -410,6 +518,61 @@ export function planTokens({
   }
 }
 
+/**
+ * The same tokens played in a new order (the Missions order), each re-valued from synced progress
+ * and the tokens before it: the first token on a battle earns its defeat-all and scores, and a cell
+ * an earlier token cleared earns nothing again. A token whose lane or team the lanes no longer hold
+ * keeps its values.
+ */
+export function revalueTokens(
+  lanes: readonly TokenPlanLane[],
+  tokens: readonly PlannedToken[]
+): PlannedToken[] {
+  const states = new Map(
+    lanes.map((lane) => [lane.laneId, initialLaneState(lane)])
+  )
+  return tokens.map((token) => {
+    const state = states.get(token.laneId)
+    const team = state?.lane.teams.find((entry) => entry.id === token.teamId)
+    const cells = state?.cleared[token.battleIndex]
+    const battle = state?.lane.model.battles[token.battleIndex]
+    if (!state || !team || !cells || !battle) return token
+    const covered = coveredIds(team)
+    const stopped = state.stopHere[token.battleIndex]
+    const clearedIds: number[] = []
+    let points =
+      Math.max(
+        0,
+        battle.battlePoints - (state.killScore[token.battleIndex] ?? 0)
+      ) +
+      Math.max(
+        0,
+        battle.battlePoints - (state.highScore[token.battleIndex] ?? 0)
+      )
+    for (let id = 0; id < cells.length; id++) {
+      if (cells[id] || stopped?.[id] === true) continue
+      if (id === 0) {
+        clearedIds.push(0)
+        points += battle.defeatAllPoints
+      } else if (covered.has(id)) {
+        clearedIds.push(id)
+        points += battle.objectiveScores[id - 1] ?? 0
+      }
+    }
+    for (const id of clearedIds) cells[id] = true
+    state.killScore[token.battleIndex] = battle.battlePoints
+    state.highScore[token.battleIndex] = battle.battlePoints
+    return {
+      ...token,
+      clearedIds,
+      points,
+      maybe: clearedIds.some((id) =>
+        marked(state.maybeClear, token.battleIndex, id)
+      ),
+    }
+  })
+}
+
 /** The forced first token of `planTokens`, when it is a battle playable now that earns points. */
 function forcedCandidate(
   states: readonly LaneState[],
@@ -464,11 +627,71 @@ export function playableNowChoices(
   })
 }
 
+/** One team's token on a battle open in sync past the battles it reaches (spec: bonus attempts). */
+export interface TokenPastDepth {
+  laneId: LegendaryEventLaneId
+  /** The lane's place in the input (Alpha, Beta, Gamma order). */
+  laneOrder: number
+  /** 0-based battle index, at or past the team's depth. */
+  battleIndex: number
+  teamId: string
+  teamName: string
+  /** Cell ids it would clear (0 defeat-all, `index + 1` an objective); ascending. */
+  clearedIds: number[]
+  points: number
+  /** A cell it clears is marked Maybe clear. */
+  maybe: boolean
+}
+
+/**
+ * Every token a team could try on a battle open in sync (its lane's first battle, or the previous
+ * battle's defeat-all cleared) that it does not reach this run: the battle is at or past its depth,
+ * it has a depth, its Stop here marks don't end it before the battle, and it would earn points
+ * (valued from synced progress as if it won). `planTokens` never plays these.
+ */
+export function tokensPastDepth(
+  lanes: readonly TokenPlanLane[]
+): TokenPastDepth[] {
+  return lanes.flatMap((lane, laneOrder) => {
+    const state = initialLaneState(lane)
+    return state.cleared.flatMap((cells, battleIndex) => {
+      if (isComplete(cells) || !isAvailable(state, battleIndex)) return []
+      if (!cells[0] && marked(state.stopHere, battleIndex, 0)) return []
+      return lane.teams.flatMap((team): TokenPastDepth[] => {
+        if (team.depth === null || battleIndex < team.depth) return []
+        const token = tokenOn(
+          state,
+          battleIndex,
+          { ...team, depth: battleIndex + 1, depthByRun: undefined },
+          null
+        )
+        if (!token) return []
+        return [
+          {
+            laneId: lane.laneId,
+            laneOrder,
+            battleIndex,
+            teamId: team.id,
+            teamName: team.name,
+            clearedIds: token.clearedIds,
+            points: token.points,
+            maybe: token.clearedIds.some((id) =>
+              marked(state.maybeClear, battleIndex, id)
+            ),
+          },
+        ]
+      })
+    })
+  })
+}
+
 type NextTokenReason =
   | "mostPoints"
   | "mostPointsPlayableNow"
   /** The safest battle (or path) that still reaches the run's milestone (`safestNextToken`). */
   | "safestToMilestone"
+  /** A safe clear played before riskier, higher-points battles of the run (`safeFirstOrder`). */
+  | "safeFirst"
 
 export interface NextTokenChoice {
   token: PlannedToken

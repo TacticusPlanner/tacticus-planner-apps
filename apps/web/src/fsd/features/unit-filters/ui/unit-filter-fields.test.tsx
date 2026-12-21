@@ -141,6 +141,20 @@ describe("UnitFilterFields", () => {
     for (const [range, ends] of [
       ["Rank range", ["Lowest rank", "Highest rank"]],
       ["Stars range", ["Lowest stars", "Highest stars"]],
+      [
+        "Active / primary ability level",
+        [
+          "Active / primary ability level (lowest)",
+          "Active / primary ability level (highest)",
+        ],
+      ],
+      [
+        "Passive / secondary ability level",
+        [
+          "Passive / secondary ability level (lowest)",
+          "Passive / secondary ability level (highest)",
+        ],
+      ],
       ["Hits", ["Fewest hits", "Most hits"]],
       ["Attack range", ["Shortest range", "Longest range"]],
     ] as const) {
@@ -150,6 +164,48 @@ describe("UnitFilterFields", () => {
           within(group).getByRole("combobox", { name: end })
         ).toBeInTheDocument()
       }
+    }
+  })
+
+  it("changes the query from the ability level pickers", () => {
+    const update = renderFields()
+
+    fireEvent.click(
+      screen.getByRole("combobox", {
+        name: "Active / primary ability level (lowest)",
+      })
+    )
+    fireEvent.click(screen.getByRole("option", { name: "1" }))
+    expect(update).toHaveBeenLastCalledWith({ ability1Min: 1 })
+
+    fireEvent.click(
+      screen.getByRole("combobox", {
+        name: "Passive / secondary ability level (highest)",
+      })
+    )
+    fireEvent.click(screen.getByRole("option", { name: "60" }))
+    expect(update).toHaveBeenLastCalledWith({ ability2Max: 60 })
+  })
+
+  it("names the ability level ranges after the picked unit type", () => {
+    for (const [kind, first, second] of [
+      ["character", "Active ability level", "Passive ability level"],
+      ["mow", "Primary ability level", "Secondary ability level"],
+    ] as const) {
+      const { unmount } = render(
+        <I18nextProvider i18n={i18n}>
+          <UnitFilterFields
+            filters={{ ...defaultUnitFilters, kind }}
+            update={vi.fn()}
+            options={options}
+            rosterAvailable
+            layout="panel"
+          />
+        </I18nextProvider>
+      )
+      expect(screen.getByRole("group", { name: first })).toBeInTheDocument()
+      expect(screen.getByRole("group", { name: second })).toBeInTheDocument()
+      unmount()
     }
   })
 
@@ -230,10 +286,10 @@ describe("UnitFilterFields", () => {
     expect(screen.getByRole("heading", { name: "Unit" })).toBeInTheDocument()
   })
 
-  it("disables rank range and stars range without a roster and explains why", () => {
+  it("disables the rank, stars and ability level ranges without a roster and explains why", () => {
     renderFields(false)
 
-    const note = "Rank and stars filters need a synced roster."
+    const note = "Rank, stars and ability level filters need a synced roster."
     expect(screen.getByText(note)).toBeInTheDocument()
     // Hide unowned lives in the toolbar; the panel has no Ownership filter.
     expect(screen.queryByLabelText("Ownership")).not.toBeInTheDocument()
@@ -242,10 +298,16 @@ describe("UnitFilterFields", () => {
     for (const picker of within(rankRange).getAllByRole("combobox")) {
       expect(picker).toBeDisabled()
     }
-    const starsRange = screen.getByRole("group", { name: "Stars range" })
-    expect(starsRange).toHaveAccessibleDescription(note)
-    for (const picker of within(starsRange).getAllByRole("combobox")) {
-      expect(picker).toBeDisabled()
+    for (const name of [
+      "Stars range",
+      "Active / primary ability level",
+      "Passive / secondary ability level",
+    ]) {
+      const range = screen.getByRole("group", { name })
+      expect(range).toHaveAccessibleDescription(note)
+      for (const picker of within(range).getAllByRole("combobox")) {
+        expect(picker).toBeDisabled()
+      }
     }
     expect(screen.getByLabelText("Alliance")).toBeEnabled()
     expect(screen.getByRole("combobox", { name: "Rarity" })).toBeEnabled()

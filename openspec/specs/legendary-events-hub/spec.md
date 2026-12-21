@@ -215,7 +215,7 @@ The selected tab SHALL be the last path segment of the event page (`/legendary-e
 
 ### Requirement: Run status is read from the synced progress chunk
 
-The Run status section SHALL show, from the synced `lre-progress` entry whose `id` equals the event id: "Event N of 3" from `currentEventRun` (omitted when null); tokens `current/max` with "next token in …", counted down from the instant the chunk was observed plus `nextTokenInSeconds` and read as "next token ready" once that instant has passed (omitted when the bucket is null or full); `currentPoints`; `currentShards`; and the next points milestone: the first entry of the event's own `rewards.pointsMilestones` (from its `lres` record) whose `cumulativePoints` exceeds `currentPoints`, as "Milestone M · N points to go · +E currency", or "No milestones left" when no such entry exists or the event's record is unavailable. It SHALL show the run timing from the lifecycle. It SHALL NOT show when the player data was last synced, and SHALL NOT offer its own sync control. Rows and figures SHALL be labelled by icons rather than words, each icon carrying its word as alt text: points, chests, shards, blackstone and the event's currency, whose icon is the featured faction's Hero Release currency from the datamine (Adeptus Astartes uses its requisition icon; a generic coin when the faction has none). A star target ("4 stars") SHALL show as the shared compact progression icon. Points and shards SHALL show as two tiles side by side, each with its synced number large and, with a forecast, "→ <end of run> +gain" under it, under one caption "Now → End of run R"; the card SHALL NOT show the currency in hand or the chests claimed as figures of their own (`currentCurrency` and `currentClaimedChestIndex`, read as a count of chests opened and -1 when the API omits the field, which reads as 0, capped at the chests the shards account for while the event unit is not in the synced roster, still feed the forecast and the Reward outlook). The currency the run earns and what is left after opening chests, and the note on goals counted from a linked project, SHALL sit in an "i" info popover by the caption. It SHALL carry the Inputs button (see `legendary-event-run-inputs`) and, on Overview, the Reward outlook (see `legendary-event-reward-projection`). With a synced entry the synced values and the current run's forecast share the tiles (see `legendary-event-run-forecast`), and Overview's outlook is the compact one. When the chunk has no entry for the event it SHALL show a "no synced progress for this event yet" body, the run timing, the Inputs button and the outlook computed from zero.
+The Run status section SHALL show, from the synced `lre-progress` entry whose `id` equals the event id: "Event N of 3" from `currentEventRun` (omitted when null); tokens `current/max` with "next token in …", counted down from the instant the chunk was observed plus `nextTokenInSeconds` and read as "next token ready" once that instant has passed (omitted when the bucket is null or full); `currentPoints`; `currentShards`; and the next points milestone: the first entry of the event's own `rewards.pointsMilestones` (from its `lres` record) whose `cumulativePoints` exceeds `currentPoints`, as "Milestone M · N points to go · +E currency", or "No milestones left" when no such entry exists or the event's record is unavailable. It SHALL show the run timing from the lifecycle. It SHALL NOT show when the player data was last synced, and SHALL NOT offer its own sync control. Rows and figures SHALL be labelled by icons rather than words, each icon carrying its word as alt text: points, chests, shards, blackstone and the event's currency, whose icon is the featured faction's Hero Release currency from the datamine (Adeptus Astartes, whose Oath has no Hero Release glyph, uses the Oath seal from the May 2026 seasonal event; a generic coin when the faction has none). A star target ("4 stars") SHALL show as the shared compact progression icon. Points and shards SHALL show as two tiles side by side, each with its synced number large and, with a forecast, "→ <end of run> +gain" under it, under one caption "Now → End of run R"; the card SHALL NOT show the currency in hand or the chests claimed as figures of their own (`currentCurrency` and `currentClaimedChestIndex`, read as a count of chests opened and -1 when the API omits the field, which reads as 0, capped at the chests the shards account for while the event unit is not in the synced roster, still feed the forecast and the Reward outlook). The currency the run earns and what is left after opening chests, and the note on goals counted from a linked project, SHALL sit in an "i" info popover by the caption. It SHALL carry the Inputs button (see `legendary-event-run-inputs`) and, on Overview, the Reward outlook (see `legendary-event-reward-projection`). With a synced entry the synced values and the current run's forecast share the tiles (see `legendary-event-run-forecast`), and Overview's outlook is the compact one. When the chunk has no entry for the event it SHALL show a "no synced progress for this event yet" body, the run timing, the Inputs button and the outlook computed from zero.
 
 Assumptions:
 
@@ -252,6 +252,12 @@ Assumptions:
 - **GIVEN** a synced Lysander entry and a project with goals targeting the event
 - **WHEN** the user opens the "i" by the "Now → End of run" caption
 - **THEN** the popover names the currency the run earns and what is left after the chests, and the goals counted with an Open project link, and the card itself shows only the points and shards tiles
+
+#### Scenario: Adeptus Astartes currency is the Oath seal
+
+- **GIVEN** Lysander's event, featuring the Adeptus Astartes
+- **WHEN** the milestone line renders "+340" with the event's currency icon
+- **THEN** the icon is the red Oath seal, not the Astartes Requisition scroll
 
 #### Scenario: Ladder is per event
 
@@ -545,8 +551,11 @@ A unit chip SHALL offer a details panel. It SHALL replace the native title toolt
 - **Its rarity:** letter badge, rarity name and its stars (or mythic wings).
 - **Its rank name.**
 - **Its ability levels**, in words ("Active 8 · Passive 8").
+- **Its damage types by source**, for a character the catalog knows, owned or locked: one line each for Melee, Ranged, Active ability and Passive ability with the damage type icons and names, and the hits for the melee and ranged attacks ("Melee · Power · 3 hits"). A source with no damage SHALL be left out, and ability damage the unit only reacts to (its damage-profile exclusions) SHALL NOT be listed.
 
-A locked unit's details SHALL show the long name and "Not owned". With no roster they SHALL show the long name only.
+A locked unit's details SHALL show the long name, "Not owned" and its damage types. With no roster they SHALL show the long name and damage types only.
+
+The details panel (opened by a click, Enter or a long-press) SHALL end with an **Open in Library** link to the unit's Library character page (`/library/characters/:id`), which shows its abilities at the player's levels, for owned and locked units alike. The hover/focus tooltip SHALL NOT hold the link, so it stays non-interactive. A tap on a chip SHALL NOT navigate by itself.
 
 Opening the details:
 
@@ -602,6 +611,31 @@ Opening the details:
 - **GIVEN** the user doesn't own `templAncient`
 - **WHEN** his chip's details open
 - **THEN** they show "Ancient Thoread" and "Not owned", and no rarity, rank or ability levels
+
+#### Scenario: Details panel links to the Library
+
+- **GIVEN** the Next token card on LRE › Current run shows `templHelbrecht` in its team
+- **WHEN** the user taps his chip
+- **THEN** the details panel opens with an "Open in Library" link to `/library/characters/templHelbrecht`
+- **AND** following it opens his Library page, and Back returns to the event page
+
+#### Scenario: Hover tooltip has no link
+
+- **WHEN** the user hovers a unit chip with a mouse
+- **THEN** the tooltip shows the details without the "Open in Library" link
+
+#### Scenario: Details list damage types by source
+
+- **GIVEN** the catalog lists `templHelbrecht` with Power melee (3 hits), Bolter ranged (2 hits) and Bolter active ability damage, and no passive ability damage
+- **WHEN** his chip's details open
+- **THEN** they show "Melee" with Power and "3 hits", "Ranged" with Bolter and "2 hits", and "Active ability" with Bolter
+- **AND** no "Passive ability" line
+
+#### Scenario: Damage the unit only reacts to is left out
+
+- **GIVEN** `thousSekhetar`'s catalog passive ability damage is Psychic, which his damage-profile exclusions name
+- **WHEN** his chip's details open
+- **THEN** no "Passive ability" line lists Psychic
 
 ### Requirement: Players choose what Legendary Event unit tiles show
 

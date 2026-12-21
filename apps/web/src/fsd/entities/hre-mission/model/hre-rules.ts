@@ -4,6 +4,7 @@ import type {
 } from "@workspace/game-catalog"
 
 import type { HreMission, HreObjective, HreObjectiveKind } from "./hre-missions"
+import type { HrePayoffRules } from "./hre-payoff"
 import { HRE_RARITY_STEP_IDS } from "./hre-reward-tables"
 import type { HreRarityStepId } from "./hre-reward-tables"
 
@@ -175,6 +176,16 @@ function recordFor(
   return records.find((record) => record.heroId === heroId) ?? records.at(-1)
 }
 
+/** True when the event featuring `heroId` is served without missions: since game update 1.45 an
+ *  event runs parallel mission chains the catalog doesn't model yet, so its tracker waits for them. */
+export function hreMissionsPending(
+  records: readonly HreStorageModel[],
+  heroId: string | null
+): boolean {
+  const record = recordFor(records, heroId)
+  return record !== undefined && record.missions.length === 0
+}
+
 /** The served rules of the event featuring `heroId`, or undefined when the served data lacks a
  *  part the tracker needs (an unknown task, a missing phase, a missing step). */
 export function toHreRules(
@@ -211,5 +222,71 @@ export function toHreRules(
       paidMissions: paid.length,
       steps,
     },
+  }
+}
+
+/** The pass week a premium chain's id names (`premium_chain_week2` → 2); 1 when it names none. */
+function chainWeek(id: string): number {
+  const match = /week(\d+)$/.exec(id)
+  return match ? Number(match[1]) : 1
+}
+
+/** The record's mission chains, empty for a row cached before the field existed: the catalog keeps
+ *  rows from an unchanged dataset as stored, without the schema's defaults. */
+function servedChains(record: Partial<Pick<HreStorageModel, "chains">>) {
+  return record.chains ?? []
+}
+
+/**
+ * The 1.45 payoff rules of the event featuring `heroId`, or undefined when it has no chains or the
+ * served data lacks a part (a phase, a step). An event slot the game isn't running serves no chest
+ * shop; it takes the crates of the latest event that has them (every event shares one ladder).
+ */
+export function toHrePayoffRules(
+  records: readonly HreStorageModel[],
+  progression: readonly Pick<
+    ProgressionRulesStorageModel,
+    "heroProgressionSteps"
+  >[],
+  heroId: string | null
+): HrePayoffRules | undefined {
+  const record = recordFor(records, heroId)
+  const heroSteps = progression[0]?.heroProgressionSteps
+  const chains = record ? servedChains(record) : []
+  if (!record || !heroSteps || chains.length === 0) return undefined
+  const brackets = toBrackets(record.leaderboard)
+  const steps = toSteps(heroSteps)
+  const chestShop =
+    record.chestShop.length > 0
+      ? record.chestShop
+      : records.findLast((item) => item.chestShop.length > 0)?.chestShop
+  if (!brackets || !steps || !chestShop) return undefined
+  let cumulative = 0
+  return {
+    milestones: record.milestones.map((milestone) => {
+      cumulative += milestone.currency
+      return { points: milestone.scorePoints, cumulative }
+    }),
+    brackets,
+    chests: chestShop.map((chest) => ({
+      cost: chest.cost,
+      shards: chest.minShards,
+    })),
+    chains: chains.map((chain) => ({
+      id: chain.id,
+      premium: chain.premium,
+      week: chain.premium ? chainWeek(chain.id) : null,
+      missions: chain.missions.map((mission) => ({
+        currency: mission.currency,
+        tasks: mission.tasks.map((task) => ({
+          name: task.name,
+          target: task.target,
+          parameters: task.parameters,
+        })),
+      })),
+    })),
+    battlePassDaily: record.battlePass.dailyCurrency,
+    battlePassWeeklyPremium: record.battlePass.weeklyPremiumCurrency,
+    steps,
   }
 }

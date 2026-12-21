@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsAuthenticated } from "@azure/msal-react"
 import type { CharacterStorageModel } from "@workspace/game-catalog"
-import { maxRankForProgression } from "@workspace/game-domain"
+import { maxReleasedRankForProgression } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import {
@@ -383,7 +383,7 @@ function readyToRankUp(
     const character = catalogById.get(record.unitId)
     if (
       character &&
-      record.rank !== maxRankForProgression(record.progressionIndex) &&
+      record.rank !== maxReleasedRankForProgression(record.progressionIndex) &&
       rankUpReadiness(
         mapCharacterStorageToDomain(character),
         record.rank,

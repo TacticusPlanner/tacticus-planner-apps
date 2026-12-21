@@ -28,10 +28,10 @@ export function useGoalMilestones() {
       ...current,
       ascension: [...current.ascension, nextProgressionMilestone(last)],
     }))
-  const addAbility = (last: AbilityMilestone) =>
+  const addAbility = (last: AbilityMilestone, maxLevel?: number) =>
     setMilestones((current) => ({
       ...current,
-      ability: [...current.ability, nextAbilityMilestone(last)],
+      ability: [...current.ability, nextAbilityMilestone(last, maxLevel)],
     }))
 
   const update = <K extends keyof GoalMilestones>(

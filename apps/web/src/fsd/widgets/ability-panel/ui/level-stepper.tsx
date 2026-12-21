@@ -31,6 +31,7 @@ export function LevelStepper({
       aria-label={label}
       className="flex items-center gap-1"
       data-testid={testId}
+      data-rapid-taps=""
     >
       <Button
         type="button"

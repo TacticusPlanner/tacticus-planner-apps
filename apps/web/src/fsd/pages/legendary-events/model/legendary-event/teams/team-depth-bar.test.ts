@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { depthRange, depthSummaryClauses, teamDepthBar } from "./team-depth-bar"
+import {
+  depthRange,
+  depthSegmentBand,
+  depthSummaryClauses,
+  teamDepthBar,
+} from "./team-depth-bar"
 
 const estimate = (
   depth: number,
@@ -28,6 +33,7 @@ describe("teamDepthBar", () => {
       )
     ).toEqual({
       cleared: 0,
+      clearedAfterGap: [],
       filled: 0,
       sure: 0,
       stretch: 0,
@@ -48,6 +54,7 @@ describe("teamDepthBar", () => {
       )
     ).toEqual({
       cleared: 0,
+      clearedAfterGap: [],
       filled: 9,
       sure: 9,
       stretch: 9,
@@ -83,6 +90,7 @@ describe("teamDepthBar", () => {
       )
     ).toEqual({
       cleared: 0,
+      clearedAfterGap: [],
       filled: 7,
       sure: 6,
       stretch: 8,
@@ -133,8 +141,9 @@ const bar = (
   sure: number,
   filled: number,
   stretch: number,
-  tone: "room" | "close" | "manual" | "none" = "room"
-) => ({ cleared, filled, sure, stretch, total: 18, tone })
+  tone: "room" | "close" | "manual" | "none" = "room",
+  clearedAfterGap: number[] = []
+) => ({ cleared, clearedAfterGap, filled, sure, stretch, total: 18, tone })
 
 describe("depthRange", () => {
   it("starts after the cleared battles", () => {
@@ -199,6 +208,89 @@ describe("depthSummaryClauses", () => {
       { key: "unset", values: {} },
     ])
     expect(depthSummaryClauses(bar(0, 0, 0, 0))).toEqual([
+      { key: "cannotClear", values: {} },
+    ])
+  })
+})
+
+describe("battles cleared after a gap (REQ-300)", () => {
+  // Lysander Beta, Psyker team: battles 1–3 and 5–11 cleared, battle 4 missed; the estimate
+  // clears safely to 10 and likely to 12.
+  const gap = bar(3, 10, 12, 12, "room", [5, 6, 7, 8, 9, 10, 11])
+
+  it("reads the cleared battles past the gap, within the lane", () => {
+    expect(
+      teamDepthBar(
+        {
+          displayedDepth: 12,
+          expectedBattleClears: null,
+          estimate: estimate(12, 40, 10, 12),
+          clearedBattles: 3,
+          clearedAfterGap: [5, 6, 20],
+        },
+        18
+      ).clearedAfterGap
+    ).toEqual([5, 6])
+  })
+
+  it("lists only the battles left in the range pill", () => {
+    expect(depthRange(gap)).toEqual({
+      kind: "list",
+      runs: [
+        { from: 4, to: 4 },
+        { from: 12, to: 12 },
+      ],
+    })
+    expect(
+      depthRange(bar(3, 10, 11, 11, "room", [5, 6, 7, 8, 9, 10, 11]))
+    ).toEqual({ kind: "range", from: 4, to: 4 })
+    expect(depthRange(bar(3, 3, 3, 3, "room", [5, 6]))).toEqual({
+      kind: "done",
+      cleared: 3,
+    })
+  })
+
+  it("greys every cleared battle in the bar", () => {
+    const bands = Array.from({ length: 13 }, (_, index) =>
+      depthSegmentBand(gap, index)
+    )
+    expect(bands).toEqual([
+      "cleared",
+      "cleared",
+      "cleared",
+      "sure",
+      "cleared",
+      "cleared",
+      "cleared",
+      "cleared",
+      "cleared",
+      "cleared",
+      "cleared",
+      "likely",
+      "open",
+    ])
+  })
+
+  it("names only the battles left in each band of the summary", () => {
+    expect(depthSummaryClauses(gap)).toEqual([
+      { key: "clearedList", values: { battles: "1–3, 5–11", count: 10 } },
+      { key: "sureList", values: { battles: "4", count: 1 } },
+      { key: "likelyList", values: { battles: "12", count: 1 } },
+    ])
+  })
+
+  it("leaves out bands with nothing left and a close battle already cleared", () => {
+    expect(
+      depthSummaryClauses(bar(3, 10, 10, 10, "close", [5, 6, 7, 8, 9, 10, 11]))
+    ).toEqual([
+      { key: "clearedList", values: { battles: "1–3, 5–11", count: 10 } },
+      { key: "clears", values: { depth: 10 } },
+    ])
+    expect(depthSummaryClauses(bar(3, 3, 3, 3, "manual", [5]))).toEqual([
+      { key: "clearedList", values: { battles: "1–3, 5", count: 4 } },
+    ])
+    expect(depthSummaryClauses(bar(0, 0, 0, 0, "room", [2]))).toEqual([
+      { key: "clearedList", values: { battles: "2", count: 1 } },
       { key: "cannotClear", values: {} },
     ])
   })

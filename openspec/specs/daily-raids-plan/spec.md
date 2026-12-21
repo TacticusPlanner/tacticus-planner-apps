@@ -192,28 +192,6 @@ The Raided split SHALL change only where cells are displayed. Cells in both sect
 - **THEN** the day card and its original summary remain visible with only the "Raided" section
 - **AND** this is not presented as goal completion or an empty plan
 
-### Requirement: Day cards have a fixed height with a scrolling grid
-
-Each day card SHALL be one fixed height across every card, with its header always visible and its material grid scrolling vertically inside the card when the grid is taller than the remaining space. Day cards SHALL always show their material grid; there SHALL be no control to collapse it.
-
-#### Scenario: Long day scrolls inside its card
-
-- **GIVEN** Day N has more material cells than fit below its header
-- **WHEN** Raids Plan renders
-- **THEN** Day N's card is the same height as its neighbours, its header stays in view, and its grid scrolls within the card
-
-#### Scenario: Short day keeps the common height
-
-- **GIVEN** Day N has only three cells
-- **WHEN** Raids Plan renders
-- **THEN** Day N's card has the same height as the other day cards
-
-#### Scenario: Grids mount as cards approach the viewport
-
-- **GIVEN** all days are revealed and most are off-screen in the strip
-- **WHEN** Raids Plan renders
-- **THEN** every day card's header renders immediately, and a card's grid renders no later than when the card scrolls within about one card width of the visible area, after which it stays rendered
-
 ### Requirement: Material cells show progress and related units
 
 Each material cell SHALL show the material's art, an `owned/target` badge (the merged progress at the start of that day, in item count units, anchored to each goal's current progression), and the portraits of up to two distinct units whose goals the material serves that day, followed by a `+N` count when more units share it. The badge SHALL use a success style when owned is at least target. Each cell SHALL be keyboard-focusable and have an accessible name containing the material name. Activating a cell SHALL NOT open any dialog.
@@ -539,3 +517,31 @@ Schedule SHALL provide a project selector using the shared project-selector comp
 - **GIVEN** no projects are available but global goals load
 - **WHEN** Schedule loads
 - **THEN** it derives its empty or populated state from Active goals, not project count
+
+### Requirement: Day cards grow to show their whole grid
+
+Each day card SHALL be at least as tall as the viewport below the strip's top edge (with a readable floor) and SHALL grow to show its whole material grid, with no vertical scroll inside the card; the page SHALL scroll instead. Each card SHALL keep its own height; a long day SHALL NOT stretch the other cards. Day cards SHALL always show their material grid; there SHALL be no control to collapse it.
+
+#### Scenario: Long day grows instead of scrolling inside its card
+
+- **GIVEN** Day N has more material cells than fit in the viewport below the strip
+- **WHEN** Raids Plan renders
+- **THEN** Day N's card shows every cell without a scroll inside the card, and the page scrolls to reach the bottom of it
+
+#### Scenario: Short plan still fills the screen
+
+- **GIVEN** every revealed day has only a few cells
+- **WHEN** Raids Plan renders
+- **THEN** every day card reaches down to the bottom of the viewport, as before
+
+#### Scenario: A long day doesn't stretch its neighbours
+
+- **GIVEN** Day 2 has more cells than fit in the viewport and Day 1 and Day 3 have only a few
+- **WHEN** Raids Plan renders
+- **THEN** Day 2's card is taller than the viewport, and Day 1 and Day 3 keep the viewport-fill height
+
+#### Scenario: Grids mount as cards approach the viewport
+
+- **GIVEN** all days are revealed and most are off-screen in the strip
+- **WHEN** Raids Plan renders
+- **THEN** every day card's header renders immediately, and a card's grid renders no later than when the card scrolls within about one card width of the visible area, after which it stays rendered

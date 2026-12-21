@@ -9,7 +9,7 @@ import {
   abilityCapByRarity,
   allianceRank,
   firstRank,
-  maxRankForProgression,
+  maxReleasedRankForProgression,
   minProgressionForAbilityLevel,
   minProgressionForRank,
   progressionIndex,
@@ -34,6 +34,7 @@ import {
 import {
   combatProfile,
   range,
+  abilityLevelMatcher,
   unitFilterMatcher,
 } from "@/features/unit-filters"
 import type { CombatProfile } from "@/features/unit-filters"
@@ -504,6 +505,10 @@ function appliedQuery(
           rankMax: null,
           starsMin: null,
           starsMax: null,
+          ability1Min: null,
+          ability1Max: null,
+          ability2Min: null,
+          ability2Max: null,
           hideUnowned: false,
           quick: null,
         }
@@ -529,6 +534,7 @@ function rowMatcher(
     query.starsMin === null ? null : progressionIndex(query.starsMin),
     query.starsMax === null ? null : progressionIndex(query.starsMax)
   )
+  const abilityLevels = abilityLevelMatcher(query)
   const matchesUnit = unitFilterMatcher(query)
   const teamUnits =
     query.teams.length > 0 ? teamUnitIds(query.teams, extras.teams) : null
@@ -563,6 +569,13 @@ function rowMatcher(
       return false
     }
     if (stars && (!isOwned || !stars(row.progression))) return false
+    if (
+      abilityLevels &&
+      (row.unit.data.state !== "owned" ||
+        !abilityLevels(row.unit.data.abilityLevels))
+    ) {
+      return false
+    }
     if (query.quick !== null && !matchesQuick(row, query.quick, extras))
       return false
     return true
@@ -677,7 +690,7 @@ function tierRarity(row: CollectionRow, sort: CollectionTierSort): Rarity {
 }
 
 const rankCap = (rarity: Rarity): Rank =>
-  maxRankForProgression(startingProgression(rarity))
+  maxReleasedRankForProgression(startingProgression(rarity))
 
 function tierFor(sort: CollectionTierSort, rarity: Rarity): CollectionTier {
   const previous = rarityOrder[rarityOrder.indexOf(rarity) - 1]

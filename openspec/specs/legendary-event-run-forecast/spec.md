@@ -128,25 +128,25 @@ Assumptions:
 
 The Plan tab SHALL open with a **Run forecast** section above the Upgrade impact and the Token plan, headed like the other sections (a level-2 heading with an info button holding what the forecast counts) and always shown, its description line the last forecast run's outcome ("By the end of run 3: 6,136 points · Unlock 75 shards short", or "By the end of run 3: 6,136 points · every reward step reached · 2 chests past Two blue stars (+50 shards)" once every step is reached, the part past the last step only when it has chests or shards). Its card SHALL show one block per run 1–3 with its state (Done, Now, Next, Planned) as a badge; every block opens with **figure tiles**, each with its game icon, the number large and a short name under it: a full-width tokens tile ("6" over "of 32 tokens planned", with a bar of the tokens used of the supply, then the supply split ("28 free + 4 ad", with "+ B bonus delivery" when non-zero; omitted when every token is free) with "N left over" when non-zero and the unwatched-ad note when today's ad counts; a Done block has no tokens tile), then Points, Shards and Chests at the end of the run, Points and Chests with what the run adds beside the number ("+1,136"). A Done block shows its title, state and tiles only. Other blocks then show only what the tiles do not: the reward steps reached as gold chips (the step's rarity and stars) followed by the next step ("Next: <step> · S shards short", or "Every reward step reached", followed by " · N chests past Two blue stars (+S shards)" when the forecast has chests or shards past the last step); the currency line ("+175 currency earned, 35 left after chests"); and the Oh So Close hint when present; and, signed in, that run's inputs (`legendary-event-run-inputs`: missions, packs) edited in place. When any run has tokens left over and the plan is shorter than the supply, a warning callout under the runs SHALL say "N tokens with nothing to play: add a team or raise a depth to use them" with a **Go to Teams** button that opens the first lane with points left. The forecast SHALL recompute when a run's inputs save. With an empty plan the forecast SHALL still render (inputs alone can open chests). While supply inputs load the section SHALL show a skeleton; when the event's catalog record failed to load it SHALL be hidden with the Run status card's failure note.
 
-On the run tab the Run status card SHALL show every fact once (with synced values; otherwise its usual loading, unavailable and no-entry states): "Event N of 3"; the token line ("0/12 tokens, next in 7 min") with, under it, the Now run's supply (else the Next run's) as "T left this run", plus "A from ads", "B bonus delivery" and "U with nothing to play" when non-zero (U only when the plan plays some of the run's tokens), and the unwatched-ad note; two tiles, Points and Shards, under a caption "Now → End of run R" ("End of next run" for an unknown run), each with its synced value large and under it the forecast's ending value and what the run adds ("→ 12,508 +95"), the run's currency ("+300 earned", what is left after chests) in the caption's "i" and no currency or chests tile; the next points milestone; one character step line: "<step> at token N this run · then <next step>, S shards short" when a planned token of this run reaches a step, with " · counts on A ad tokens" (or "counts on bonus delivery", or "counts on A ad tokens and bonus delivery") right after "this run" when that token comes after the run's free tokens, and "then <next step>, T tokens short this run (S shards)" when the next step has a token shortfall (see "Tokens short of the next step"); else "Next: <step> · S shards short at the end of the run", with "· reached at token N (run R)" when a later run's token reaches it, or, when the step has a token shortfall, "Next: <step> · T tokens short this run" with the shards and the later token on a second, muted line ("S shards short at the end of the run · reached at token N (run R)"); the token shortfall adds " · watching the daily ads covers it", " · bonus delivery covers it" or " · the daily ads and bonus delivery cover it" when the tokens the supply leaves out cover it; or "Every reward step reached"; once every step is reached by the end of the run, the line SHALL add " · N chests past Two blue stars (+S shards)" from the run's forecast when it has chests or shards past the last step; the Oh So Close hint when present, as an amber callout; and the run's Close the gap section. Without a forecast the tiles SHALL show only the synced value and there is no step line. On Overview the Run status card SHALL show the same token lines, tiles and step line, followed by a compact Reward outlook headed "To reach <step>" without its own shards line (hidden once every step is reached); the run tab shows no Reward outlook.
+On the run tab the Run status card SHALL show every fact once (with synced values; otherwise its usual loading, unavailable and no-entry states): "Event N of 3"; the token line ("0/12 tokens, next in 7 min") with, under it, the Now run's supply (else the Next run's) as "T left this run", plus "A from ads", "B bonus delivery" and "U with nothing to play" when non-zero (U only when the plan plays some of the run's tokens), and the unwatched-ad note; two tiles, Points and Shards, under a caption "Now → End of run R" ("End of next run" for an unknown run), each with its synced value large and under it the forecast's ending value and what the run adds ("→ 12,508 +95"), the run's currency ("+300 earned", what is left after chests) in the caption's "i" and no currency or chests tile; the next points milestone; one character step line, where C is the shards the step takes on its own so its star count is not read as a shard count (REQ-307): "<step> at token N this run · then <next step> (costs C shards), S shards short" when a planned token of this run reaches a step, with " · counts on A ad tokens" (or "counts on bonus delivery", or "counts on A ad tokens and bonus delivery") right after "this run" when that token comes after the run's free tokens, and "then <next step> (costs C shards), T tokens short this run, S shards short" when the next step has a token shortfall (see "Tokens short of the next step"); else "Next: <step> (costs C shards) · S shards short at the end of the run", with "· reached at token N (run R)" when a later run's token reaches it, or, when the step has a token shortfall, "Next: <step> (costs C shards) · T tokens short this run" with the shards and the later token on a second, muted line ("S shards short at the end of the run · reached at token N (run R)"); the token shortfall adds " · watching the daily ads covers it", " · bonus delivery covers it" or " · the daily ads and bonus delivery cover it" when the tokens the supply leaves out cover it; or "Every reward step reached"; once every step is reached by the end of the run, the line SHALL add " · N chests past Two blue stars (+S shards)" from the run's forecast when it has chests or shards past the last step; the Oh So Close hint when present, as an amber callout; and the run's Close the gap section. Without a forecast the tiles SHALL show only the synced value and there is no step line. On Overview the Run status card SHALL show the same token lines, tiles and step line, followed by a compact Reward outlook headed "To reach <step>" without its own shards line (hidden once every step is reached); the run tab shows no Reward outlook.
 
 #### Scenario: Run status on the run tab
 
 - **GIVEN** one token left in run 1, 12,413 points, 160 currency, 15 chests and 375 shards, and a plan whose token reaches milestone 27 and Unlock
 - **WHEN** the run tab renders
-- **THEN** Run status shows "1 left this run", the tiles Points 12,413 → 12,508 +95 and Shards 375 → 400 +25 under "Now → End of run 1", no currency or chests tile (the caption's "i" names 300 currency earned and 110 left after chests), "Next milestone: 87 points to milestone 27 (+300 currency)" and "Unlock at token 1 this run · then 4 stars, 120 shards short", with no Reward outlook
+- **THEN** Run status shows "1 left this run", the tiles Points 12,413 → 12,508 +95 and Shards 375 → 400 +25 under "Now → End of run 1", no currency or chests tile (the caption's "i" names 300 currency earned and 110 left after chests), "Next milestone: 87 points to milestone 27 (+300 currency)" and "Unlock at token 1 this run · then 4 stars (costs 120 shards), 120 shards short", with no Reward outlook
 
 #### Scenario: Run status names the token shortfall
 
 - **GIVEN** the Now run ends short of Unlock by 25 shards, a later run's token 4 reaches it, the plan has tokens left to play, and 3 more tokens this run would reach it while Show paid options is on and bonus delivery is neither planned nor bought
 - **WHEN** the run tab renders
-- **THEN** the step line reads "Next: Unlock · 3 tokens short this run · bonus delivery covers it" over "25 shards short at the end of the run · reached at token 4 (run 2)"
+- **THEN** the step line reads "Next: Unlock (costs 400 shards) · 3 tokens short this run · bonus delivery covers it" over "25 shards short at the end of the run · reached at token 4 (run 2)"
 
 #### Scenario: A step this run that counts on ad and bonus delivery tokens
 
 - **GIVEN** the Now run supplies 2 free, 2 ad and 6 bonus delivery tokens, and its 6th planned token reaches Unlock
 - **WHEN** the run tab renders
-- **THEN** the step line reads "Unlock at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4 stars, 120 shards short"
+- **THEN** the step line reads "Unlock at token 6 this run · counts on 2 ad tokens and bonus delivery · then 4 stars (costs 120 shards), 120 shards short"
 
 #### Scenario: Stale ad flag
 
@@ -179,6 +179,12 @@ On the run tab the Run status card SHALL show every fact once (with synced value
 - **WHEN** the forecast renders below 768px
 - **THEN** a run switch (Run 1, Run 2, Run 3) above the card shows one run at a time, starting on the Now (else the Next) run, with no horizontal scroll
 
+#### Scenario: Run status names the next step's shard cost
+
+- **GIVEN** the event unit is Legendary 4 stars with 5 shards and the plan reaches no step by the end of the Now run
+- **WHEN** the run tab renders
+- **THEN** the step line reads "Next: Legendary 5 stars (costs 180 shards) · 175 shards short at the end of the run", the step drawn as its rarity and stars
+
 ### Requirement: Close the gap
 
 When the Now run's forecast ends short of its next reward step by at most two chests of shards, and a points milestone within the event's ladder would reach that step, the Now run's block (on Plan and in the Current run tab's Run status) SHALL show "Close the gap: +N points for {step}", where N is the fewest extra points this run that reach that milestone. Below it, the system SHALL list up to five pushes: battles the plan leaves out, each planned as one extra token by replanning with that battle put back:
@@ -186,10 +192,11 @@ When the Now run's forecast ends short of its next reward step by at most two ch
 - a team stopped right before a battle marked Maybe clear gets that battle back ("{team} · Maybe clear retry")
 - a team whose manual depth is below its clear estimate, with no mark on its next battle, gets one more battle ("{team} · one more battle")
 - a Stop here cell is lifted only when another team of the lane reaches the battle ("Try another team: {team}")
+- a team whose depth is at or past its clear estimate, with no mark on its next battle and no bonus attempt there it missed this run (Didn't clear), gets that battle as a bonus attempt ("{team} · about N% to clear")
 
 A team is never pushed onto a battle marked Stop here, since Stop here means no chance with that team.
 
-Pushes SHALL be ranked by the points they add to the run net of the token the fixed supply pushes out, one token each (a retry is never counted in the ranking). Each push SHALL read as two lines: an icon for why it is listed (the Maybe clear mark, a people icon for Try another team, a double chevron for a lowered depth), its battle ("{lane} battle {n}") and a check when it alone reaches the step, with its net gain by the points icon on the right; then, smaller, the team and, by a swap icon, the run token it replaces when the run has no spare token. The cost of a failed attempt ("A failed try costs 1 more token and drops {lane} battle {n} (−points)", or "uses a spare token") SHALL be one footer line when every push shares it, else a short "retry drops {lane} battle {n}" on each push. When no push reaches the step alone, the footer SHALL name the fewest top pushes that do together, or say that even together they fall short. A last footer line SHALL be a legend of the three reason icons ("Checks: Maybe clear · Try another team · Lowered depth"), so a short list reads as complete. The block is hidden in the 1-click plan draft and when no push adds points.
+Pushes SHALL be ranked by the points they add to the run net of the token the fixed supply pushes out, one token each (a retry is never counted in the ranking); bonus attempts past the estimate SHALL come after the other pushes, ranked by that gain times their rough chance (`legendary-event-token-plan`, bonus attempts), an even chance without one. Each push SHALL read as two lines: an icon for why it is listed (the Maybe clear mark, a people icon for Try another team, a double chevron for a lowered depth, dice for a try past the estimate), its battle ("{lane} battle {n}") and a check when it alone reaches the step, with its net gain by the points icon on the right; then, smaller, the team (with "about N% to clear" for a try past the estimate) and, by a swap icon, the run token it replaces when the run has no spare token. The cost of a failed attempt ("A failed try costs 1 more token and drops {lane} battle {n} (−points)", or "uses a spare token") SHALL be one footer line when every push shares it, else a short "retry drops {lane} battle {n}" on each push. When no push reaches the step alone, the footer SHALL name the fewest top pushes that do together, or say that even together they fall short. A last footer line SHALL be a legend of the four reason icons ("Checks: Maybe clear · Try another team · Lowered depth · Past the estimate"), so a short list reads as complete. The block is hidden in the 1-click plan draft and when no push adds points.
 
 #### Scenario: One Stop here push closes a one-chest gap
 
@@ -202,6 +209,12 @@ Pushes SHALL be ranked by the points they add to the run net of the token the fi
 - **GIVEN** the same run with 300 shards (100 short, four chests)
 - **WHEN** the forecast is built
 - **THEN** no Close the gap block shows
+
+#### Scenario: A try past the estimate
+
+- **GIVEN** the run is one chest short and Melee's depth on Alpha equals its estimate (2), with no mark on battle 3 and spare tokens in the run
+- **WHEN** the forecast is built
+- **THEN** Close the gap lists Alpha battle 3 for Melee as "Past the estimate" with its rough chance, after any push a mark or a lowered depth left out, and never once Melee missed that bonus attempt this run
 
 ### Requirement: Tokens short of the next step
 
@@ -240,3 +253,19 @@ When the last run of a known run forecast uses no token and is not Done, the Run
 - **GIVEN** an active event in run 2 with synced progress and no teams planned
 - **WHEN** the Overview renders
 - **THEN** the Run status card shows the Now values and, in place of an End of run 2 column with no gain, the line "No plan yet, so nothing is forecast for run 2." with a Plan this event link
+
+### Requirement: Close the gap never retries a team a Stop here ended
+
+Close the gap SHALL NOT offer a team the battle right after its depth when a Stop here ended it before that battle this run (the Next token card's Stop here or Try another team, or a grid whole-battle Stop here) and its stored depth is still the one that action set, whether or not any cell was marked. The device remembers these depths per event, run, lane and battle. A depth lowered by hand still gets its push.
+
+#### Scenario: Card Stop here with another team reaching the battle
+
+- **GIVEN** Melee stopped on Alpha battle 3 from the Next token card while another Alpha team reaches battle 3, so no cell was marked and Melee's depth is 2 below its estimate of 5
+- **WHEN** the run is short of its next step and Close the gap lists its pushes
+- **THEN** no push offers Melee "one more battle" on Alpha battle 3
+
+#### Scenario: Depth lowered by hand
+
+- **GIVEN** Melee's depth lowered to 2 with the team card's stepper, below its estimate of 5
+- **WHEN** Close the gap lists its pushes
+- **THEN** it still offers "Melee · one more battle" on Alpha battle 3

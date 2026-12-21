@@ -50,3 +50,48 @@ describe("clearDepthBreakdown", () => {
     ])
   })
 })
+
+describe("clearDepthBreakdown with battles cleared after a gap (REQ-300)", () => {
+  it("lists every cleared battle and only the battles left in each band", () => {
+    expect(
+      clearDepthBreakdown(3, estimate(12, 10, 13), 18, [5, 6, 7, 8, 9, 10, 11])
+    ).toEqual([
+      {
+        key: "cleared",
+        from: 1,
+        to: 11,
+        runs: [
+          { from: 1, to: 3 },
+          { from: 5, to: 11 },
+        ],
+      },
+      { key: "safe", from: 4, to: 4, runs: [{ from: 4, to: 4 }] },
+      {
+        key: "likely",
+        from: 12,
+        to: 12,
+        runs: [{ from: 12, to: 12 }],
+        marginPct: 6,
+      },
+      { key: "atBest", from: 13, to: 13, runs: [{ from: 13, to: 13 }] },
+    ])
+  })
+
+  it("leaves out a band whose battles are all cleared", () => {
+    expect(
+      clearDepthBreakdown(3, estimate(11, 10, 11), 18, [5, 6, 7, 8, 9, 10, 11])
+    ).toEqual([
+      {
+        key: "cleared",
+        from: 1,
+        to: 11,
+        runs: [
+          { from: 1, to: 3 },
+          { from: 5, to: 11 },
+        ],
+      },
+      { key: "safe", from: 4, to: 4, runs: [{ from: 4, to: 4 }] },
+      { key: "short", battle: 12, pct: 42 },
+    ])
+  })
+})

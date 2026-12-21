@@ -53,7 +53,8 @@
       "Chaos": "Caos",
       "Imperial": "Imperio",
       "Xenos": "Xenos"
-    }
+    },
+    "upgradePool": "Mejora {{rarity}} aleatoria"
   },
   "state": {
     "loading": "Cargando recomendaciones de tienda…",

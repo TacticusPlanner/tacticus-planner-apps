@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useCallback, useState } from "react"
 import { matchPath, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
@@ -16,7 +16,6 @@ import type { CreateGoalPrefill } from "@/features/goal-planning"
 import { GameCatalogInitGate } from "../boot/game-catalog-init-gate"
 import { HseLiveProvider } from "./hse-live-provider"
 import { DesktopShell } from "./desktop-layout"
-import { documentTitle } from "./document-title"
 import { PageTourButton } from "@/shared/tour"
 import { PageHeaderSlotProvider } from "@/shared/ui"
 import { MobileShell } from "./mobile-layout"
@@ -33,6 +32,7 @@ import { useDesktopMenuState } from "./use-desktop-menu-state"
 import { useNavItems } from "./use-nav-items"
 import { useQuickActions } from "./use-quick-actions"
 import { useSectionEntryPath } from "./use-section-entry-path"
+import { useDocumentHead } from "./use-document-head"
 
 // Idle until the user opens it (via onCreateGoal), so it's lazy-loaded rather than pulled into the
 // shell's own chunk — mirrors the route-level lazy-load idiom in routes.tsx.
@@ -95,9 +95,7 @@ export function AppShell() {
   const visibleActiveSection =
     visibleItems.find((item) => item.path === activeItem?.path) ?? activeItem
 
-  useEffect(() => {
-    document.title = documentTitle(pageTitle, t("app.name"))
-  }, [pageTitle, t])
+  useDocumentHead(pageTitle, t("app.name"))
 
   return (
     <GameCatalogProvider baseUrl={apiBaseUrl}>

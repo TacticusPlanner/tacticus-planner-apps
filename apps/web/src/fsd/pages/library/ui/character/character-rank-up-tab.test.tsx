@@ -53,7 +53,7 @@ const records: Record<string, unknown[]> = {
           rank: "Stone1",
           upgradeIds: ["h1", "h2", "d1", "d2", "a1", "a2", "l1"],
         },
-        { rank: "Stone2", upgradeIds: ["h3"] },
+        { rank: "Stone2", upgradeIds: ["h3", "c1"] },
       ],
     },
     {
@@ -169,6 +169,19 @@ const records: Record<string, unknown[]> = {
       stat: "Health",
       craftable: false,
       recipe: [],
+      farmLocations: [],
+    },
+    {
+      // Crafted: 2 Legendary Base (6 energy a drop) + 1 Armour Base (5 energy a drop) = 17 energy.
+      id: "c1",
+      label: "Crafted Plate",
+      rarity: "Epic",
+      stat: "Health",
+      craftable: true,
+      recipe: [
+        { material: "l1", count: 2 },
+        { material: "a1", count: 1 },
+      ],
       farmLocations: [],
     },
     {
@@ -614,6 +627,37 @@ describe("CharacterRankUpTab", () => {
     expect(armourRow?.textContent).not.toContain("Indomitus")
   })
 
+  it("lists the range's crafted upgrades with the energy to farm their parts", async () => {
+    await renderPage([
+      "/library/characters/hero1?rankStart=Stone2&rankEnd=Stone3",
+    ])
+
+    const section = screen.getByTestId("lookup-crafted-upgrades")
+    expect(
+      within(section).getByRole("heading", { name: /Crafted upgrades needed/ })
+    ).toBeInTheDocument()
+    // Only the crafted slot upgrade is listed, not the basic one beside it or its parts.
+    expect(within(section).queryByText("Point Five Upgrade")).toBeNull()
+    const link = within(section).getByRole("link", { name: "Crafted Plate" })
+    expect(link).toHaveAttribute("href", "/library/upgrades?material=c1")
+    const cells = within(link.closest("tr") as HTMLElement).getAllByRole("cell")
+    // Count, energy each, energy total (signed out: no Owned/Missing columns).
+    expect(cells.map((cell) => cell.textContent)).toEqual([
+      "",
+      "Crafted Plate",
+      "1",
+      "",
+      "17",
+      "17",
+    ])
+  })
+
+  it("leaves the crafted section out when the range has no crafted upgrade", async () => {
+    await renderPage()
+
+    expect(screen.queryByTestId("lookup-crafted-upgrades")).toBeNull()
+  })
+
   describe("include my upgrades toggle", () => {
     it("is visible but disabled, and hides the Owned/Missing columns entirely, for unauthenticated users", async () => {
       await renderPage()
@@ -675,6 +719,51 @@ describe("CharacterRankUpTab", () => {
       ).getAllByRole("cell")
       expect(damageCells[3]?.textContent).toBe("0")
       expect(damageCells[4]?.textContent).toBe("1")
+    })
+
+    it("nets crafted copies in the inventory out of the crafted list's missing count and energy", async () => {
+      await renderPage(
+        ["/library/characters/hero1?rankStart=Stone2&rankEnd=Stone3"],
+        {
+          authenticated: true,
+          playerCharacters: [
+            {
+              unitId: "hero1",
+              rank: "Stone2",
+              progressionIndex: "Common:None",
+              appliedUpgradeSlots: [],
+            },
+          ],
+          inventoryUpgrades: [{ upgradeId: "c1", amount: 1 }],
+        }
+      )
+
+      fireEvent.click(
+        screen.getByRole("switch", { name: "Include my upgrades" })
+      )
+
+      const section = screen.getByTestId("lookup-crafted-upgrades")
+      const cells = () =>
+        within(
+          within(section)
+            .getByRole("link", { name: "Crafted Plate" })
+            .closest("tr") as HTMLElement
+        )
+          .getAllByRole("cell")
+          .map((cell) => cell.textContent)
+      // Count, owned, missing, rarity, energy each, energy total.
+      await waitFor(() =>
+        expect(cells()).toEqual([
+          "",
+          "Crafted Plate",
+          "1",
+          "1",
+          "0",
+          "",
+          "17",
+          "0",
+        ])
+      )
     })
 
     it("feeds owned-deducted counts into campaign insight contributions once enabled", async () => {

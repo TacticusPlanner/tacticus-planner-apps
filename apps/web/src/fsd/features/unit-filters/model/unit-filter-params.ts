@@ -12,6 +12,7 @@ import {
   isUnitFilterRank,
   isUnitFilterRarity,
   isUnitFilterSummons,
+  unitFilterAbilityLevels,
 } from "./unit-filters"
 import type {
   UnitFilterScope,
@@ -30,6 +31,10 @@ export const UNIT_FILTER_PARAMS = {
   rankMax: "rankMax",
   starsMin: "starsMin",
   starsMax: "starsMax",
+  ability1Min: "ability1Min",
+  ability1Max: "ability1Max",
+  ability2Min: "ability2Min",
+  ability2Max: "ability2Max",
   kind: "kind",
   summons: "summons",
   abilityRole: "abilityRole",
@@ -145,6 +150,22 @@ export function readUnitFilters(
         progressionIndex
       )
     : [null, null]
+  const abilityRange = (
+    minParam: string,
+    maxParam: string
+  ): [number | null, number | null] =>
+    roster
+      ? ordered(
+          [minParam, maxParam],
+          [
+            amount(minParam, unitFilterAbilityLevels),
+            amount(maxParam, unitFilterAbilityLevels),
+          ],
+          identity
+        )
+      : [null, null]
+  const [ability1Min, ability1Max] = abilityRange(P.ability1Min, P.ability1Max)
+  const [ability2Min, ability2Max] = abilityRange(P.ability2Min, P.ability2Max)
   const [hitsMin, hitsMax] = ordered(
     [P.hitsMin, P.hitsMax],
     [amount(P.hitsMin, options?.hits), amount(P.hitsMax, options?.hits)],
@@ -164,6 +185,10 @@ export function readUnitFilters(
     rankMax,
     starsMin,
     starsMax,
+    ability1Min,
+    ability1Max,
+    ability2Min,
+    ability2Max,
     kind: one(P.kind, isUnitFilterKind),
     summons: one(P.summons, isUnitFilterSummons),
     abilityRole: one(P.abilityRole, isUnitFilterAbilityRole),

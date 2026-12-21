@@ -107,6 +107,25 @@ export function range(
   return (value) => value >= min && value <= max
 }
 
+/**
+ * The Ability level ranges as one test of an owned unit's two ability levels (first, then second:
+ * a character's active and passive, a Machine of War's primary and secondary); `undefined` when
+ * neither range is set. Each range is inclusive with either end optional. A roster filter: the
+ * caller lets only owned units through while it is set.
+ */
+export function abilityLevelMatcher(
+  filters: Pick<
+    UnitFilters,
+    "ability1Min" | "ability1Max" | "ability2Min" | "ability2Max"
+  >
+): ((levels: readonly [number, number]) => boolean) | undefined {
+  const first = range(filters.ability1Min, filters.ability1Max)
+  const second = range(filters.ability2Min, filters.ability2Max)
+  if (!first && !second) return undefined
+  return ([level1, level2]) =>
+    (!first || first(level1)) && (!second || second(level2))
+}
+
 /** One ability carrying every Ability filter tag set; `undefined` when none is set. */
 function abilityMatcher(
   filters: UnitFilters
@@ -189,7 +208,8 @@ function combatMatcher(
 /**
  * The catalog-level filters as one test: alliance, faction, rarity, unit type, summons, the Ability
  * filters and the combat filters (a unit without a combat profile, a Machine of War, never matches
- * while one is set). The roster filters (rank and stars ranges) are left to the caller.
+ * while one is set). The roster filters (rank, stars and ability level ranges) are left to the
+ * caller.
  */
 export function unitFilterMatcher(
   filters: UnitFilters

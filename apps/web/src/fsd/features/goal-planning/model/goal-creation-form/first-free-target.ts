@@ -69,7 +69,8 @@ function firstFree<T>(
 /**
  * The default target when a goal type is enabled: the first step above `start` that no in-flight goal of
  * the same unit and type holds, else the first step above `start` (the slot conflict then shows). Ability
- * raises both tracks by the same number of levels (each clamped to the maximum). With nothing above the
+ * raises both tracks by the same number of levels (each clamped to `maxLevel`, the unit type's highest
+ * level). With nothing above the
  * start, the start itself stands in (the type's toggle is disabled then anyway).
  */
 export function firstFreeTarget(
@@ -85,12 +86,14 @@ export function firstFreeTarget(
 export function firstFreeTarget(
   kind: "Ability",
   start: AbilityTargetPair,
-  taken: ReadonlySet<string>
+  taken: ReadonlySet<string>,
+  maxLevel?: number
 ): AbilityTargetPair
 export function firstFreeTarget(
   kind: "Rank" | "Ascension" | "Ability",
   start: Rank | Progression | AbilityTargetPair,
-  taken: ReadonlySet<string>
+  taken: ReadonlySet<string>,
+  maxLevel: number = maxAbilityLevel
 ): Rank | Progression | AbilityTargetPair {
   switch (kind) {
     case "Rank": {
@@ -107,10 +110,10 @@ export function firstFreeTarget(
     }
     case "Ability": {
       const pair = start as AbilityTargetPair
-      const steps = maxAbilityLevel - Math.min(pair.active, pair.passive)
+      const steps = maxLevel - Math.min(pair.active, pair.passive)
       const above = Array.from({ length: Math.max(0, steps) }, (_, i) => ({
-        active: Math.min(pair.active + i + 1, maxAbilityLevel),
-        passive: Math.min(pair.passive + i + 1, maxAbilityLevel),
+        active: Math.min(pair.active + i + 1, maxLevel),
+        passive: Math.min(pair.passive + i + 1, maxLevel),
       }))
       return firstFree(above, (end) => abilityPairKey(pair, end), taken) ?? pair
     }

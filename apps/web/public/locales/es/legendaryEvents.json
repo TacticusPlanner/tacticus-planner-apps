@@ -67,8 +67,8 @@
       "endNext": "Fin de la próxima ronda",
       "gain": "+{{value}}",
       "stepThisRun": "<step/> en la ficha {{token}} de esta ronda",
-      "then": "después <step/>, faltan {{shards}} <shards/>",
-      "later": "Siguiente: <step/> · faltan {{shards}} <shards/> al final de la ronda",
+      "then": "después <step/> (cuesta {{cost}} <shards/>), faltan {{shards}} <shards/>",
+      "later": "Siguiente: <step/> (cuesta {{cost}} <shards/>) · faltan {{shards}} <shards/> al final de la ronda",
       "laterAt": "se alcanza en la ficha {{token}} (ronda {{run}})",
       "rows": {
         "points": "Puntos",
@@ -83,9 +83,9 @@
         "bonusDelivery": "la entrega extra lo cubre",
         "both": "los anuncios y la entrega extra lo cubren"
       },
-      "laterTokens": "Siguiente: <step/> · {{short}}",
+      "laterTokens": "Siguiente: <step/> (cuesta {{cost}} <shards/>) · {{short}}",
       "shardsShortAtEnd": "faltan {{shards}} <shards/> al final de la ronda",
-      "thenTokens": "después <step/>, {{short}} ({{shards}} <shards/>)",
+      "thenTokens": "después <step/> (cuesta {{cost}} <shards/>), {{short}}, faltan {{shards}} <shards/>",
       "countsOn": {
         "ads_one": "cuenta con {{count}} ficha de anuncio",
         "ads_other": "cuenta con {{count}} fichas de anuncio",
@@ -229,7 +229,17 @@
   },
   "unitChip": {
     "abilities": "Activa {{active}} · Pasiva {{passive}}",
-    "notOwned": "No obtenida"
+    "notOwned": "No obtenida",
+    "openInLibrary": "Abrir en la Biblioteca",
+    "damage": {
+      "title": "Tipos de daño",
+      "melee": "Cuerpo a cuerpo",
+      "ranged": "A distancia",
+      "active": "Habilidad activa",
+      "passive": "Habilidad pasiva",
+      "hits_one": "{{count}} golpe",
+      "hits_other": "{{count}} golpes"
+    }
   },
   "eventBoard": {
     "title": "Equipos",
@@ -628,16 +638,24 @@
       "doneShort": "Superadas",
       "rangeLabel": "Batallas {{from}}–{{to}} por jugar",
       "doneLabel": "Batallas 1–{{cleared}} ya superadas",
+      "rangeMore": "{{first}} +{{count}}",
+      "rangeListLabel": "Batallas {{battles}} por jugar",
       "summary": {
         "clearedOne": "1 superada",
         "cleared": "1–{{to}} superadas",
+        "clearedList_one": "{{battles}} superada",
+        "clearedList_other": "{{battles}} superadas",
         "unset": "sin profundidad",
         "cannotClear": "aún no supera la batalla 1",
         "manual": "hasta {{depth}}, fijada por ti",
         "clears": "supera hasta {{depth}}",
         "sure": "segura hasta {{sure}}",
+        "sureList_one": "{{battles}} segura",
+        "sureList_other": "{{battles}} seguras",
         "likely": "{{battle}} probable",
         "likelyRange": "{{from}}–{{to}} probables",
+        "likelyList_one": "{{battles}} probable",
+        "likelyList_other": "{{battles}} probables",
         "stretch": "hasta {{stretch}} en el mejor caso",
         "close": "cerca de {{battle}}",
         "pointsLeft": "quedan {{points}} pts"
@@ -945,7 +963,8 @@
         "mostPointsPlayableNow": "La mayor cantidad de puntos entre las batallas que puedes jugar ahora",
         "safestToMilestone": "La batalla más segura que aún alcanza el hito {{milestone}} en esta ronda",
         "safestToStep": "La batalla más segura que aún alcanza {{step}} (hito {{milestone}}) en esta ronda",
-        "missionsOrder": "Completa antes las misiones abiertas de esta ronda, con los mismos puntos de ronda"
+        "missionsOrder": "Completa la misión actual en el menor número de batallas, con los mismos puntos de ronda",
+        "safeFirst": "Primero las batallas seguras: las más arriesgadas van más tarde en esta ronda, con los mismos puntos de ronda"
       },
       "upcoming": "{{reason}} para cuando empiece la ronda {{run}}",
       "upcomingUnknown": "{{reason}} para cuando empiece la próxima ronda",
@@ -959,14 +978,16 @@
       "objectives": "Supera",
       "actions": {
         "maybe": "Quizá superable",
-        "maybeHint": "Podría superarse con otro intento",
-        "maybeLabel": "Quizá superable: {{team}} podría superar {{lane}} batalla {{battle}} con otro intento",
+        "maybeHint": "Reintentar luego · todos esperan",
+        "maybeLabel": "Quizá superable: {{team}} podría ganar {{lane}} batalla {{battle}} al reintentar. Marca la batalla, así todos los equipos juegan antes otras batallas",
         "stopHere": "Parar aquí",
-        "stopHereHint": "Sin opciones con este equipo",
-        "stopHereLabel": "Parar aquí: {{team}} no tiene opciones en {{lane}} batalla {{battle}}",
+        "stopHereHint": "Perdida: terminar el equipo aquí",
+        "stopHereFirstHint": "Perdida: quitar estos objetivos",
+        "stopHereLabel": "Parar aquí: {{team}} no puede ganar {{lane}} batalla {{battle}}. Lo termina tras la batalla {{previous}} y marca la batalla «Parar aquí» solo si ningún otro equipo la alcanza",
+        "stopHereFirstLabel": "Parar aquí: {{team}} no puede superar estos objetivos en {{lane}} batalla 1. Se los quita al equipo",
         "stop": "Probar otro equipo",
-        "stopHint": "Terminar este equipo tras la batalla {{previous}}",
-        "stopLabel": "Probar otro equipo: terminar {{team}} en {{lane}} tras la batalla {{previous}} y planificar otros equipos"
+        "stopHint": "Sin intentar: terminar el equipo aquí",
+        "stopLabel": "Probar otro equipo: saltar {{lane}} batalla {{battle}} con {{team}} sin intentarlo. Lo termina tras la batalla {{previous}} y nunca marca la batalla"
       },
       "loading": "Cargando el plan de fichas…",
       "unavailable": "El progreso sincronizado no está disponible, así que no hay plan de fichas",
@@ -980,6 +1001,7 @@
         "button_one": "Hace avanzar {{count}} misión",
         "button_other": "Hace avanzar {{count}} misiones",
         "uncounted": "cuenta",
+        "gainWaves": "+{{waves}} oleadas",
         "finishes": "completada"
       },
       "upNext": "A continuación",
@@ -1010,8 +1032,9 @@
         "depth": "{{team}} ahora juega hasta la batalla {{depth}} en esta ronda",
         "objectives_one": "{{team}} ya no juega este objetivo",
         "objectives_other": "{{team}} ya no juega estos {{count}} objetivos",
-        "maybe": "{{lane}} batalla {{battle}} marcada como «Quizá superable»: primero las batallas más seguras",
-        "stopHere": "{{lane}} batalla {{battle}} marcada como «Parar aquí»",
+        "maybe": "{{lane}} batalla {{battle}} marcada como «Quizá superable»: todos los equipos juegan antes otras batallas",
+        "depthStopHere": "{{team}} ahora juega hasta la batalla {{depth}}. Ningún otro equipo alcanza {{lane}} batalla {{battle}}, así que está marcada «Parar aquí»",
+        "stopHere": "{{lane}} batalla {{battle}} marcada como «Parar aquí»: ningún equipo la juega",
         "undo": "Deshacer"
       },
       "battles": "{{lane}} · Batallas {{from}}–{{to}}",
@@ -1021,7 +1044,19 @@
       "viewRunPlan_other": "Ver las {{count}} fichas planificadas de esta ronda",
       "position": "{{lane}} · ficha {{index}} de {{count}}",
       "battleOnly": "Batalla {{battle}}",
-      "teamLabel": "Equipo ·"
+      "teamLabel": "Equipo ·",
+      "bonus": {
+        "chance": "Cerca de {{chance}} de superarla",
+        "chanceUnknown": "Más allá de la profundidad de este equipo",
+        "reason_one": "Intento extra más allá de la estimación · {{count}} ficha sobrante en esta ronda",
+        "reason_other": "Intento extra más allá de la estimación · {{count}} fichas sobrantes en esta ronda",
+        "miss": "No la superé",
+        "missHint": "Ver el siguiente intento",
+        "missLabel": "No la superé: {{team}} en {{lane}} batalla {{battle}}. Ver el siguiente intento",
+        "more": "Otros intentos",
+        "rowDetails": "{{team}} · cerca de {{chance}}",
+        "missToast": "{{team}} no volverá a intentar {{lane}} batalla {{battle}} en esta ronda"
+      }
     },
     "plan": {
       "title": "Plan de fichas",
@@ -1052,16 +1087,19 @@
       "order": {
         "label": "Orden",
         "points": "Puntos",
+        "safeFirst": "Seguras primero",
         "missions": "Misiones"
       },
       "missions": {
         "title": "Misiones de esta ronda",
         "doneAt": "completada en el token {{token}}",
         "reached": "{{reached}}/{{needed}} al final de la ronda",
+        "reachedWaves": "{{reached}}/{{needed}} de daño, {{waves}}/{{wavesNeeded}} oleadas al final de la ronda",
         "notReached": "no se alcanza con este plan",
         "estimate": "aprox.",
         "untracked": "Cada token cuenta: {{missions}}",
         "step": "{{mission}} {{total}}/{{needed}}",
+        "stepWaves": "{{mission}} {{total}}/{{needed}} de daño, {{waves}}/{{wavesNeeded}} oleadas",
         "completes": "Misión completada · {{mission}}",
         "none": "No hay misiones abiertas en esta ronda",
         "tracks": {
@@ -1153,7 +1191,8 @@
       "kinds": {
         "maybeClear": "Quizá superable",
         "stopHere": "Probar otro equipo",
-        "belowEstimate": "Profundidad reducida"
+        "belowEstimate": "Profundidad reducida",
+        "pastEstimate": "Más allá de la estimación"
       },
       "closes": "Cierra la brecha",
       "gain": "+{{points}}",
@@ -1165,7 +1204,14 @@
       "retrySpare": "Un intento fallido usa una ficha sobrante",
       "combined": "Las {{count}} mejores juntas la cierran (+{{points}})",
       "short": "Ni juntas alcanzan",
-      "scope": "Revisa:"
+      "scope": "Revisa:",
+      "chance": "cerca de {{chance}} de superarla"
+    },
+    "swaps": {
+      "title": "Cambios para esta batalla:",
+      "pair": "{{out}} → {{in}}",
+      "note": "Sigue siendo una victoria segura, con más progreso en la misión actual",
+      "short": "Cambio {{pairs}}"
     }
   },
   "masterTable": {
@@ -1356,6 +1402,7 @@
       "defeatTrait": "Derrota a {{count}} enemigos {{trait}}",
       "useAbilitiesWithAlliance": "Usa habilidades {{count}} veces con unidades {{alliance}}",
       "damageType": "Inflige daño {{damageType}} durante {{count}} oleadas",
+      "damageTypeAmount": "Inflige {{damage}} de daño {{damageType}} y derrota {{count}} oleadas",
       "defeatWithAlliance": "Derrota a {{count}} enemigos con unidades {{alliance}}",
       "winWithoutTrait_one": "Gana {{count}} batalla sin desplegar personajes {{trait}}",
       "winWithoutTrait_other": "Gana {{count}} batallas sin desplegar personajes {{trait}}",

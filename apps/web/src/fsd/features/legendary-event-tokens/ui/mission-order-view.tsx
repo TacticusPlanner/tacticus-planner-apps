@@ -12,16 +12,19 @@ import type { LegendaryEventMissionRef } from "@/entities/legendary-event"
 import { hasNode, numberFormat } from "@/shared/lib"
 
 import type { RunMissionSummary, TokenMissionStep } from "../lib/mission-order"
+import type { TokenPlanOrder } from "../model/token-plan-order"
 
-export type TokenPlanOrder = "points" | "missions"
-
-/** The Token plan's Points / Missions switch (spec: Missions order). */
+/** The Token plan's Points / Safe first / Missions switch (spec: Missions order, Safe-first
+ *  order); Missions only where a Missions order exists. */
 export function TokenPlanOrderSwitch({
   order,
   onChange,
+  missions,
 }: {
   order: TokenPlanOrder
   onChange: (order: TokenPlanOrder) => void
+  /** A Missions order exists (a missions source and a token supply). */
+  missions: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const labelId = useId()
@@ -31,7 +34,12 @@ export function TokenPlanOrderSwitch({
       <ToggleGroup
         aria-labelledby={labelId}
         onValueChange={(value) => {
-          if (value === "points" || value === "missions") onChange(value)
+          if (
+            value === "points" ||
+            value === "safeFirst" ||
+            value === "missions"
+          )
+            onChange(value)
         }}
         size="sm"
         type="single"
@@ -41,9 +49,14 @@ export function TokenPlanOrderSwitch({
         <ToggleGroupItem className="min-h-9 px-3" value="points">
           {t("tokenPlan.plan.order.points")}
         </ToggleGroupItem>
-        <ToggleGroupItem className="min-h-9 px-3" value="missions">
-          {t("tokenPlan.plan.order.missions")}
+        <ToggleGroupItem className="min-h-9 px-3" value="safeFirst">
+          {t("tokenPlan.plan.order.safeFirst")}
         </ToggleGroupItem>
+        {missions ? (
+          <ToggleGroupItem className="min-h-9 px-3" value="missions">
+            {t("tokenPlan.plan.order.missions")}
+          </ToggleGroupItem>
+        ) : null}
       </ToggleGroup>
     </div>
   )
@@ -151,10 +164,17 @@ function TrackMissions({
             entry.doneAt === null
               ? entry.reached === 0
                 ? t("tokenPlan.plan.missions.notReached")
-                : t("tokenPlan.plan.missions.reached", {
-                    reached: number.format(entry.reached),
-                    needed: number.format(entry.needed),
-                  })
+                : entry.waves
+                  ? t("tokenPlan.plan.missions.reachedWaves", {
+                      reached: number.format(entry.reached),
+                      needed: number.format(entry.needed),
+                      waves: number.format(entry.waves.total),
+                      wavesNeeded: number.format(entry.waves.needed),
+                    })
+                  : t("tokenPlan.plan.missions.reached", {
+                      reached: number.format(entry.reached),
+                      needed: number.format(entry.needed),
+                    })
               : t("tokenPlan.plan.missions.doneAt", {
                   token: entry.doneAt + 1,
                 })
@@ -221,11 +241,19 @@ export function TokenMissionSteps({
         <p className="text-muted-foreground tabular-nums">
           {progressing
             .map((step) =>
-              t("tokenPlan.plan.missions.step", {
-                mission: label(step.ref),
-                total: number.format(step.total),
-                needed: number.format(step.needed),
-              })
+              step.waves
+                ? t("tokenPlan.plan.missions.stepWaves", {
+                    mission: label(step.ref),
+                    total: number.format(step.total),
+                    needed: number.format(step.needed),
+                    waves: number.format(step.waves.total),
+                    wavesNeeded: number.format(step.waves.needed),
+                  })
+                : t("tokenPlan.plan.missions.step", {
+                    mission: label(step.ref),
+                    total: number.format(step.total),
+                    needed: number.format(step.needed),
+                  })
             )
             .join(" · ")}
         </p>

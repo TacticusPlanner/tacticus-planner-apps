@@ -14,7 +14,7 @@ The planner SHALL compute one ordered token plan per event, client side and neve
 - **Team reach.** A team reaches battle `b` (0-based) when its **depth** for the current run is greater than `b`. The depth is the team's stored depth for the current run (`currentLegendaryEventRun`) when one exists, else its Stage 5 clear estimate, else none; a team with no depth or depth 0 plans nothing. Only a team's non-reserve members and its stored covered objectives count; the reserve never does.
 - **Availability.** Battle `b` of a lane is available when it is the lane's first battle or battle `b − 1` has defeat-all cleared, counting cells cleared earlier in the plan.
 - **Token value.** A token of team `T` on an available, reachable battle `b` clears every cell of `b` that is not cleared, not marked Stop here, and is either defeat-all or an objective `T` covers. It is worth: (`battlesPoints[b]` − the battle's kill score, not below 0) + (`battlesPoints[b]` − the battle's high score, not below 0), only when the token clears defeat-all or defeat-all is already cleared; plus `defeatAll[b]` when it clears defeat-all; plus the catalog score of each objective it clears. A token that does not clear defeat-all and whose battle's defeat-all is not already cleared is worth 0 (objectives only count on a won battle). A battle whose defeat-all is marked Stop here is never played, so later battles of that lane stay unavailable unless sync already shows defeat-all cleared there.
-- **Choice per lane.** The lane's best token is the highest-value token over its available, not-complete battles from the first battle not complete upwards and its teams in their lane order; on equal value the earlier battle wins, then the earlier team.
+- **Choice per lane.** The lane's best token is the highest-value token over its available, not-complete battles from the first battle not complete upwards and its teams in their lane order; on equal value the earlier battle wins, then the **stronger team**: the team whose depth for the run reaches further past the battle, then the team covering fewer objectives (a team covering more objectives only ties where its extra objectives are already cleared or marked Stop here, so it still wins every battle where they score), then the earlier team.
 - **Choice across lanes.** The next token is the lanes' best token with the most points; on equal points, the one that continues the previous token's team on the next battle of the same lane; then the earlier lane (Alpha, Beta, Gamma).
 - **Plan.** Apply the chosen token (its cells become cleared, the battle's kill score and high score become `battlesPoints[b]` when it clears defeat-all) and repeat until no token is worth more than 0. Each planned token records its lane, battle, team, cleared cell ids, points, running points (synced `currentPoints` + the plan's points so far), and is **flagged Maybe** when any cell it clears is marked Maybe clear.
 - Only marks in effect count (`legendary-event-synced-progress`).
@@ -86,6 +86,19 @@ Assumptions:
 - **WHEN** the plan is computed
 - **THEN** it has 55 tokens worth 8,615 points, equal to V1's plan for the same teams and depths; the first-pass tokens are Alpha battles 1 to 6 at 249, 253, 257, 261, 265 and 269, Gamma battles 1 to 6 at 242, 258, 260, 268, 268 and 270, Beta battles 1 to 6 at 238, 242, 246, 250, 254 and 258, then Gamma 7 at 204 and Alpha 7 at 203, followed by 35 second-pass tokens (140 five times, 125 nine times, 100 nine times, 95 seven times, 90 once and 30 four times)
 
+#### Scenario: Stronger team wins a tie where the extra objectives are cleared
+
+- **GIVEN** `votanUthar` Alpha with battles 1 to 3 won at full kill and high scores and Resilient and Max 2 Hits cleared on each, nothing cleared on later battles, no marks
+- **AND** two Alpha teams in this order, both with depth 6: **Three** covering Ultramarines, Resilient and Max 2 Hits, and **One** covering Ultramarines
+- **WHEN** the plan is computed
+- **THEN** One plays battles 1 to 3 (both teams are worth the same there and One covers fewer objectives) and Three plays battles 4 to 6 (its extra objectives score there)
+
+#### Scenario: The team that reaches further wins a tie
+
+- **GIVEN** the same Alpha progress with **One** (depth 4) before **Three** (depth 6)
+- **WHEN** the plan is computed
+- **THEN** Three plays battles 1 to 6 and One plays nothing
+
 ### Requirement: Fewest tokens to fully clear a battle per lane
 
 For each lane the planner SHALL compute, from the lane's teams that have a depth of at least 1, the fewest teams whose covered objectives together include all of the lane's objectives (V1 `computeMinimumTokensToClearBattle`): that count is the tokens a full clear of a battle takes, for the battles every one of those teams reaches. When the teams' covered objectives together miss any lane objective, it SHALL report the objectives no team covers instead.
@@ -110,7 +123,7 @@ For each lane the planner SHALL compute, from the lane's teams that have a depth
 
 ### Requirement: Next token card heads the run tab
 
-The run tab (Current, Next or Last run) SHALL open with a **Next token** card. With a non-empty plan it SHALL show the next token: the first planned token that is not flagged Maybe, whose battle is playable now (its lane's first battle, or synced progress shows the previous battle's defeat-all cleared) and that has no earlier planned token on the same battle, or the first planned token when none qualifies. It SHALL show the token's place in the plan ("<Lane> · token I of N", N the tokens of the run it is spent in), "Battle N", "+P points" with the points icon, the icon and name of each objective it clears (defeat-all included), the team name and its members as the Event board's unit tiles (`data-testid="next-token-team-details"`, five across), and one reason line: "Most points available now" when it is the plan's first token, otherwise "Most points among battles you can play now", or the safest-path reason below. When the event is upcoming it SHALL add the next-run suffix of `legendary-event-run-resolution`. It SHALL carry two actions, each named after the mark it sets, with that mark's icon and a short line under the name: **Maybe clear** ("Might clear with a retry") and **Stop here** ("No chance with this team"). Either one means the token's team fell short, not that no team can clear the battle: it SHALL set that team's manual depth for the current run to the battles before this one (battle number − 1) through the team depth contract, so the plan can give the battle to another team. Only when no other team of the lane reaches the battle (its depth, manual or estimated, is not past it), or on battle 1 where no depth fits (a depth is at least 1), SHALL it also mark the cells as before: Maybe clear marks the token's objective cells Maybe clear (its defeat-all cell too when it clears no objective), and Stop here marks every cell it clears Stop here, as one annotation write for the token's battle. The writes go out in order and the card and plan recompute at once. When the token's team depth is estimated and the battle is past its safe depth (the card reads Likely clear) and the battle is not battle 1, the card SHALL add a third action, **Try another team** ("End this team after battle N − 1", `data-testid="next-token-stop"`): the player chooses to end the team before trying the battle, so it SHALL set that team's manual depth for the current run to battle number − 1 through the team depth contract and mark no cell; the card and plan recompute at once and move on to other teams.
+The run tab (Current, Next or Last run) SHALL open with a **Next token** card. With a non-empty plan it SHALL show the next token: the first planned token that is not flagged Maybe, whose battle is playable now (its lane's first battle, or synced progress shows the previous battle's defeat-all cleared) and that has no earlier planned token on the same battle, or the first planned token when none qualifies. It SHALL show the token's place in the plan ("<Lane> · token I of N", N the tokens of the run it is spent in), "Battle N", "+P points" with the points icon, the icon and name of each objective it clears (defeat-all included), the team name and its members as the Event board's unit tiles (`data-testid="next-token-team-details"`, five across), and one reason line: "Most points available now" when it is the plan's first token, otherwise "Most points among battles you can play now", or the safest-path reason below. When the event is upcoming it SHALL add the next-run suffix of `legendary-event-run-resolution`. It SHALL carry two actions, each named after the mark it sets, with that mark's icon and a short line under the name saying what it does (REQ-305): **Maybe clear** ("Retry later · all teams wait") and **Stop here** ("Lost: end this team here", or on battle 1 "Lost: drop these objectives"). Maybe clear SHALL mark the token's objective cells Maybe clear (its defeat-all cell when it clears no objective) as one annotation write and leave the team's depth alone; the marks flag every team's token on those cells, so other battles come first. Stop here means the token's team lost and has no chance: past battle 1 it SHALL set that team's manual depth for the current run to the battles before this one (battle number − 1) through the team depth contract, so the plan can give the battle to another team, and only when no other team of the lane reaches the battle (its depth, manual or estimated, is not past it) SHALL it also mark every cell it clears Stop here, saying so in its message ("<team> now plays up to battle N − 1. No other team reaches <lane> battle N, so it is marked Stop here"); on battle 1, where no depth fits (a depth is at least 1), it SHALL drop the objectives the token was for from the team, marking them only when no other team covers them, and a defeat-all-only token there is marked. The writes go out in order and the card and plan recompute at once. When the token's team depth is estimated and the battle is past its safe depth (the card reads Likely clear) and the battle is not battle 1, the card SHALL add a third action, **Try another team** ("Not tried: end this team here", `data-testid="next-token-stop"`): the player chooses to end the team before trying the battle, so it SHALL set that team's manual depth for the current run to battle number − 1 through the team depth contract and mark no cell; the card and plan recompute at once and move on to other teams.
 
 **Safest path to the run's milestone.** Outside the 1-click plan, when the run the tokens are spent in next (its section of the plan) crosses a points milestone, the plan SHALL open with the least risky path that still reaches it: the milestone where the run reaches its last character step (Unlock, 4 stars, 5 stars…), else the run's last milestone. A token's risk reads its team's clear depth for the run: a battle past the estimate's safe depth (Likely clear) is riskier than any safe one, then fewer battles of headroom (to the safe depth, else to the depth) is riskier; a path is as risky as its riskiest token in the run. Each battle playable now (not clearing a Maybe clear cell) SHALL be tried first with the rest planned for points after it; a path reaching the milestone that is strictly safer than the most-points plan's run SHALL replace it (more run points break a tie, then the safer first token), and the forecast and Token plan SHALL follow. Its token's reason SHALL read "Safest battle that still reaches <step> (milestone M) this run", or "Safest battle that still reaches milestone M this run" when the run reaches no step.
 
@@ -282,13 +295,19 @@ When the Next token card shows a token, it SHALL add a **missions** icon button 
 
 ### Requirement: Next token card Points / Missions switch
 
-Whenever a Missions order exists and the card shows a token, the Next token card SHALL offer the same Points / Missions switch as the Token plan, sharing its remembered choice. In Missions order the card SHALL show the first token of the Missions order that meets the Next token's eligibility (else its first), with its reason "Finishes this run's open missions soonest, for the same run points" and its missions button listing what it adds to each mission it moves ("done" on the one it finishes); then the quick mission inputs for the current run (the next run before run 1 or between runs): its Regular missions, and its Premium missions with Show paid options on, each with the Done and Plan to complete counts, saved like the run inputs drawer (`legendary-event-run-inputs`); then the tokens up next in Missions order, each with its own missions button.
+Whenever a Missions order or a Safe first order exists and the card shows a token, the Next token card SHALL offer the same Order switch as the Token plan (Points, Safe first, and Missions while a Missions order exists), sharing its remembered choice. In Missions order the card SHALL show the first token of the Missions order that meets the Next token's eligibility (else its first), with its reason "Finishes the current mission in the fewest battles, for the same run points" and its missions button listing what it adds to each mission it moves ("done" on the one it finishes); with swaps (see Missions order swaps), the team's tiles show the swapped lineup with the swapped-in units ringed, followed by "Swaps for this battle: A → B" and "Still a safe clear, with more progress on the current mission"; then the quick mission inputs for the current run (the next run before run 1 or between runs): its Regular missions, and its Premium missions with Show paid options on, each with the Done and Plan to complete counts, saved like the run inputs drawer (`legendary-event-run-inputs`); then the tokens up next in Missions order, each with its own missions button.
 
 #### Scenario: Missions on the card
 
 - **GIVEN** a Missions order that puts Alpha battle 2 first and the Next token is Alpha battle 3
 - **WHEN** the user picks Missions on the Next token card
 - **THEN** the card shows Alpha battle 2 with a missions button whose popover marks "Defeat 75 AdMechs" done, the run's mission inputs and five tokens up next, and the Token plan opens in Missions order too
+
+#### Scenario: Swapped lineup on the card
+
+- **GIVEN** the card in Missions order and its token swaps Titus for an Intercessor
+- **WHEN** the card renders
+- **THEN** the team tiles show the Intercessor in Titus's place, ringed, with "Swaps for this battle: Titus → Intercessor"
 
 #### Scenario: Setting a mission done from the card
 
@@ -298,15 +317,21 @@ Whenever a Missions order exists and the card shows a token, the Next token card
 
 ### Requirement: Missions order
 
-With a missions source and a token supply, the token plan SHALL also offer a **Missions order**: the same planned tokens, reordered inside each run section so that run's tracked open missions finish as early as possible, while each lane's tokens keep their relative order and tokens no run covers keep their place. Running points, supply slots and forecast markers SHALL follow the new order; each run's points SHALL be unchanged. With no tracked open mission telling tokens apart, the order SHALL equal the points order.
+With a missions source and a token supply, the token plan SHALL also offer a **Missions order**: the same planned tokens, reordered inside each run section so that run's current mission (each track's first open tracked mission, then the next in turn) finishes in the fewest tokens, and tokens no run covers keep their place. Any team's token on a battle MAY go first once the battle is open: the lane's first battle, a battle open in sync, or one whose previous battle a token before it wins (in an earlier run or earlier in the order). Each step SHALL weigh every token together with the tokens that open its battle first (the token on each closed earlier battle that moves the missions most), and play the first token of the chain that moves the current missions most per token, a finished mission counting double; ties keep plan order. Tokens SHALL be re-valued in the new order: the first token on a battle earns its defeat-all, kill score and high score, and a cell an earlier token cleared earns nothing again. Running points, supply slots and forecast markers SHALL follow the new order; each run's points SHALL be unchanged. With no tracked open mission telling tokens apart, the order SHALL equal the points order.
 
-The Token plan list, on the event page and on the plan wizard's Runs and tokens step, SHALL offer a Points / Missions switch whenever a Missions order exists, remembered per device. In Missions order each run section SHALL list its missions grouped by track (Regular missions, then Premium missions only while premium missions are open under Show paid options), each group headed with how many are done, listing its open missions with the token number that finishes each (or the count reached by the end of the run, or "not reached by this plan"), estimates marked, the untracked missions in one line, and the done missions marked Done; each token row SHALL show the missions it moves with their running counts and a line for each mission it finishes. On the event page's Plan tab, each run section's missions SHALL end with that run's quick mission inputs (the same ones as the Next token card, their lists closed), so missions can be ticked Done there; the plan wizard's Token plan SHALL NOT show them. The quick mission inputs, on the Plan tab and on the Next token card, SHALL start with a line saying missions are not synced from the game and are ticked there by hand.
+The Token plan list, on the event page and on the plan wizard's Runs and tokens step, SHALL offer the Order switch whenever a Missions order or a Safe first order exists: Points, Safe first (see Safe-first order), and Missions while a Missions order exists, remembered per device and shared with the Next token card. In Missions order each run section SHALL list its missions grouped by track (Regular missions, then Premium missions only while premium missions are open under Show paid options), each group headed with how many are done, listing its open missions with the token number that finishes each (or the count reached by the end of the run, or "not reached by this plan"), estimates marked, the untracked missions in one line, and the done missions marked Done; each token row SHALL show the missions it moves with their running counts and a line for each mission it finishes. On the event page's Plan tab, each run section's missions SHALL end with that run's quick mission inputs (the same ones as the Next token card, their lists closed), so missions can be ticked Done there; the plan wizard's Token plan SHALL NOT show them. The quick mission inputs, on the Plan tab and on the Next token card, SHALL start with a line saying missions are not synced from the game and are ticked there by hand.
 
 #### Scenario: Mission battles first
 
 - **GIVEN** a run planning Alpha 1, Alpha 2, Beta 1, Beta 2 in points order, Beta battles holding 40 AdMechs each, and the open mission "Defeat 75 AdMechs"
 - **WHEN** the user switches the Token plan to Missions
 - **THEN** the run reads Beta 1, Beta 2, Alpha 1, Alpha 2, Beta 2 shows "Mission done", the run summary says "done at token 2", and the run's points are unchanged
+
+#### Scenario: Another team on the same lane first
+
+- **GIVEN** a run planning Beta · Psychic (2 Xenos) then Beta · Physical (4 Xenos) on Beta battles 1 and 2 in points order, and the current mission "Use 20 abilities with Xenos"
+- **WHEN** the user switches the Token plan to Missions
+- **THEN** the run reads Physical 1, Physical 2, Psychic 1, Psychic 2, Physical 1 earns battle 1's defeat-all, and the run's points are unchanged
 
 #### Scenario: Switch remembered
 
@@ -366,3 +391,129 @@ The Next token card SHALL show the tokens up next as a table (`data-testid="up-n
 - **GIVEN** a 360px wide phone
 - **WHEN** the run tab renders a plan with tokens up next
 - **THEN** the table shows the columns #, Battle and Points, each battle with its team's portraits and cells under it, and nothing scrolls horizontally
+
+### Requirement: Missions order swaps
+
+On a battle its team clears for sure by the clear estimate (the battle within the team's estimated sure depth), a Missions order token (see Missions order) MAY be played with a swapped lineup when that moves a current mission further than the team's own lineup. A swap SHALL replace a member that does not count for the mission with an owned unit that does, allowed on the lane and meeting every objective the team plays (so the token clears the same cells), picking at each step the pair that keeps the estimate's sure depth highest (for a damage mission, then the unit dealing the larger share of the damage type), and the swapped lineup's estimated sure depth SHALL still reach the battle (it stays a Safe clear). Only missions whose progress depends on the members are swapped for (abilities with an alliance, defeats with an alliance or damage type, damage type, wins without a trait); ability and damage missions keep swapping while a member does not count, the others stop at the first counting member (or, for a win without a trait, once no member has it). There SHALL be no swap on a Likely clear, a team with no estimate, or a battle-only mission. The plan's teams SHALL NOT change: a swap is a suggestion for that battle. A token's swaps SHALL show as "Swap A → B" on its Token plan and Up next rows, and consecutive tokens with different swaps SHALL NOT share a row.
+
+#### Scenario: Swap on a safe clear
+
+- **GIVEN** a team of five Imperial units that clears battles 1-5 for sure (6 at the headline), the current mission "Use 20 abilities with Chaos", and two owned Chaos units that keep battles 1-4 safe together and battle 5 safe alone
+- **WHEN** the Missions order is built
+- **THEN** battles 3 and 4 swap both Chaos units in, battle 5 swaps one, and battle 6 (a Likely clear) swaps none
+
+#### Scenario: Damage mission swaps
+
+- **GIVEN** a team of two Physical units on a Safe clear, the current mission "Deal 25k Psychic damage", and two owned Psychic units, one dealing only Psychic damage and one half Psychic, that keep the same sure depth
+- **WHEN** the team's swaps are built
+- **THEN** the first swap plays the all-Psychic unit and the second the half-Psychic one
+
+### Requirement: Grid Stop here on a whole battle ends the planned team
+
+A whole-battle Stop here on battle `b` (`b ≥ 1`) from the progress grid SHALL, besides marking its not-cleared cells, set the current-run manual depth of the team of the first planned token on the battle (else the lane's team reaching it furthest with something left to clear there) to `b`, logged with source `grid`, and show the card's depth toast with Undo. Undo or Clear marks on the battle SHALL put the depth back.
+
+#### Scenario: Grid Stop here on a won battle ends the planned team
+
+- **GIVEN** Lysander Beta battle 11 won in sync with its objectives not cleared, and the plan's first token on it is Psykers (estimated depth 12)
+- **WHEN** the player opens battle 11's row action and chooses Stop here
+- **THEN** battle 11's five objective cells are marked Stop here, Psykers' depth for the run becomes 10 (manual), a toast reads "Psykers now plays up to battle 10 this run" with Undo, and no token sends Psykers to battle 11 or 12
+
+#### Scenario: Undo puts the depth back
+
+- **GIVEN** the grid Stop here above
+- **WHEN** the player presses Undo on the toast, or Clear marks on battle 11
+- **THEN** Psykers' depth for the run is back to its estimate (12) and battle 11's cells have their earlier marks
+
+#### Scenario: Battle 1 or no team reaching it
+
+- **GIVEN** a whole-battle Stop here on battle 1, or on a battle no team of the lane reaches
+- **WHEN** the player chooses it
+- **THEN** only the cells are marked and no depth changes
+
+### Requirement: Stop here marks end the team that fell short
+
+On a battle with Stop here marks, a team whose still-uncleared covered objectives there are all marked (at least one) SHALL plan no later battle of the lane, even when the battle is won. When several teams qualify, only the one reaching the battle that loses the most marked objective points (the earlier on a tie) is stopped, and none when a qualifying team already ends right before the battle (depth equal to its index).
+
+#### Scenario: Objective marks stop only that team
+
+- **GIVEN** the worked Uthar Alpha example with battle 3 won in sync, a team covering Melee and a team covering Piercing, both depth 6, and a Stop here mark on battle 3's Melee cell
+- **WHEN** the plan is computed
+- **THEN** the Melee team plays no battle after battle 3 and the Piercing team still plays battles 3 to 6
+
+#### Scenario: Whole-battle mark stops the team losing the most
+
+- **GIVEN** the worked example with battle 3 won in sync and every not-cleared cell of battle 3 marked Stop here
+- **WHEN** the plan is computed
+- **THEN** Melee (Ultramarines and Melee) plays no battle after battle 3, and Five (Ultramarines only) still plays battles 4 to 6
+
+#### Scenario: The team already ends before the battle
+
+- **GIVEN** the same marks and Melee's depth already 2
+- **WHEN** the plan is computed
+- **THEN** Five still plays battles 4 to 6
+
+### Requirement: Safe-first order
+
+Outside the 1-click plan, the token plan SHALL also offer a **Safe first** order: the same planned tokens (after the safest path to the run's milestone), re-sorted inside each run section (the whole plan without a token supply) into three tiers: (0) safe clears: tokens not flagged Maybe within the team's safe depth, or of a team with a manual depth or an estimate without bands; (1) likely clears, past the team's estimated safe depth; (2) tokens flagged Maybe. Plan order SHALL stay within a tier. A token SHALL never move ahead of the planned token that wins the battle before it nor of an earlier planned token on its own battle, so every token keeps its cells and points and each run its tokens and points. Running points and forecast markers SHALL follow the new order. The Points order, the Run forecast, the Missions order and the 1-click plan SHALL stay as they are.
+
+#### Scenario: Likely clear moves to the end of the run
+
+- **WHEN** the worked Uthar example (Five estimated depth 6, safe depth 5) is read in Safe first order
+- **THEN** the tokens are Melee → battles 3, 4, 5, 2 and 1, then Five → battle 6 (+191, running 6,136), 1,136 points in all, while the Points order still plays Five's battle 6 fourth
+
+#### Scenario: A safe token waits for the likely clear that opens its battle
+
+- **GIVEN** Strong plays Alpha battle 4 past its safe depth and a second team then adds its objectives on battle 4
+- **WHEN** the plan is read in Safe first order
+- **THEN** the second team's battle 4 token still follows Strong's, and the run's other safe tokens come before both
+
+#### Scenario: Maybe clear tokens last
+
+- **GIVEN** a token flagged Maybe, a likely clear and a safe clear in the same run
+- **WHEN** the plan is read in Safe first order
+- **THEN** the order is the safe clear, the likely clear, then the Maybe token
+
+#### Scenario: Each run re-sorts on its own
+
+- **GIVEN** a likely clear in run 2's section and a safe clear in run 3's
+- **WHEN** the plan is read in Safe first order
+- **THEN** no token moves from one run's section to another
+
+### Requirement: Safe first on the Next token and Up next
+
+In Safe first order the Next token card SHALL show the Safe first order's next token (the same eligibility as the Next token), with the reason "Safe clears first: riskier battles come later this run, for the same run points" when the Points order would show another token, else the Points order's reason, and list the tokens up next in that order. In every order, an Up next row whose battles are past the team's safe depth SHALL carry a "Likely clear" tag, and a row SHALL never fold safe and likely battles together.
+
+#### Scenario: Safe clear before a likely clear worth more
+
+- **GIVEN** Alpha battles 1 to 5 won with Ultramarines, Five (safe depth 5) on battle 6 worth +191 and Melee (manual depth 5) worth +65 on each of battles 1 to 5
+- **WHEN** the Next token card is in Safe first order
+- **THEN** it shows Melee → Alpha battle 1 with "Safe clears first: riskier battles come later this run, for the same run points", and Five's battle 6 is the order's last token; in Points order it shows Five's battle 6
+
+#### Scenario: Likely clear tag up next
+
+- **WHEN** the worked Uthar example's run tab renders
+- **THEN** Five's battle 6 row up next reads "Likely clear" and Melee's rows carry no tag; after picking Safe first it is the last row
+
+### Requirement: Bonus attempts when the plan runs out
+
+Outside the 1-click plan, while the event is active, when the Next token card would read "Your teams have nothing left to clear" and the Now run's forecast still has tokens left over (its supply when there is no forecast), the card SHALL show bonus attempts instead of that empty state: tokens a team could try on a battle open in sync (its lane's first battle, or the previous battle's defeat-all cleared in sync) at or past the battles it reaches this run (its depth, manual or estimated), that earn points as if won, never past a Stop here that ends the team, never on a battle whose defeat-all is marked Stop here, and never on a battle (or a later one) the team missed this run (Didn't clear, or a Stop here remembered for the run). Each attempt SHALL carry a rough chance to clear from the team's clear estimate: 50% at the curve's headline ratio, 90% at its sure ratio, 10% at its stretch ratio, a logistic in the log of the ratio between and beyond them, shown to the nearest 5% and never as 0% or 100%. Attempts SHALL be ranked by points × chance (the higher chance, then lane, then battle on a tie), attempts without a chance after them by points, one attempt per battle.
+
+The best attempt SHALL show as the card's token (lane, "Battle N", points, objectives, team and its tiles) with "About N% to clear" (or "Past this team's clear depth" without a chance) in place of the clear band, the reason "Bonus try past the estimate · S spare tokens this run", and one action, **Didn't clear** ("Show the next try"), in place of Maybe clear and Stop here. Didn't clear SHALL remember on the device, for the event and run, that the team missed the battle, so neither the card nor Close the gap offers the team that battle or a later one again this run, and SHALL say so in a toast with Undo; it SHALL be logged as a failed token result. Up to two more attempts SHALL be listed under "Other tries" as the battle, the team with its chance, and the points. A shown attempt that sync later clears is logged as a cleared token, as a Next token is.
+
+#### Scenario: Plan done with spare tokens
+
+- **GIVEN** both Alpha teams of the worked example at depth 1 with nothing left to clear in battle 1, Alpha battles 1 and 2 won in sync and the Now run with tokens left
+- **WHEN** the run tab renders
+- **THEN** the Next token card shows a bonus attempt on Alpha battle 3 with its chance, "Bonus try past the estimate · S spare tokens this run" and Didn't clear, not "Your teams have nothing left to clear"
+
+#### Scenario: Didn't clear moves on
+
+- **GIVEN** the card shows Melee → Alpha battle 6 at about 30% and Five → Alpha battle 7 at about 10% under Other tries
+- **WHEN** the user presses Didn't clear
+- **THEN** Melee is not offered Alpha battle 6 or a later battle again this run, a toast says so with Undo, and the card shows the next attempt
+
+#### Scenario: No spare tokens
+
+- **GIVEN** the teams have nothing left to clear and the Now run has no tokens left over
+- **WHEN** the run tab renders
+- **THEN** the card shows "Your teams have nothing left to clear · N points left in <lane>" with Go to Teams, as before

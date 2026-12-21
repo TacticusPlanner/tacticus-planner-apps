@@ -35,6 +35,7 @@ vi.mock("@/shared/unit-name", () => ({
 let i18n: I18n
 const onMarkToken = vi.fn()
 const onStopTeam = vi.fn()
+const onBonusMiss = vi.fn()
 const onTokenShown = vi.fn()
 const onOpenTeams = vi.fn()
 
@@ -59,6 +60,7 @@ function renderCard(
       isMobile={isMobile}
       onMarkToken={canMark ? onMarkToken : undefined}
       onStopTeam={canMark ? onStopTeam : undefined}
+      onBonusMiss={canMark ? onBonusMiss : undefined}
       onTokenShown={canMark ? onTokenShown : undefined}
       onOpenTeams={onOpenTeams}
       missionsInput={missionsInput}
@@ -106,6 +108,35 @@ const follows = (first?: HTMLElement, second?: HTMLElement) =>
   first && second
     ? first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
     : 0
+
+/** A bonus attempt on Alpha for the card's bonus tests. */
+const attempt = (
+  teamId: string,
+  battleIndex: number,
+  chance: number | null
+) => ({
+  laneId: "alpha" as const,
+  battleIndex,
+  teamId,
+  teamName: teamId === "five" ? "Five" : "Melee",
+  clearedIds: [0, 1],
+  points: 400,
+  maybe: false,
+  chance,
+})
+
+const bonusView = (): TokenPlanView => ({
+  ...(buildTokenPlanView(workedViewInput()) as Extract<
+    TokenPlanView,
+    { kind: "ready" }
+  >),
+  next: null,
+  empty: { kind: "nothingLeft", laneId: "gamma", points: 3910 },
+  bonus: {
+    attempts: [attempt("melee", 5, 0.32), attempt("five", 6, 0.12)],
+    spareTokens: 19,
+  },
+})
 
 const withMarks = (annotations: ReturnType<typeof mark>[]) =>
   buildTokenPlanView(
@@ -229,7 +260,7 @@ describe("NextTokenCard", () => {
       next: { ...view.next, index: fiveIndex, token: five },
     })
     expect(screen.getByTestId("next-token-stop")).toHaveTextContent(
-      "Try another teamEnd this team after battle 5"
+      "Try another teamNot tried: end this team here"
     )
     fireEvent.click(screen.getByTestId("next-token-stop"))
 
@@ -301,6 +332,34 @@ describe("NextTokenCard", () => {
       `+${tokens.reduce((sum, token) => sum + token.points, 0)}`
     )
     expect(group).toHaveTextContent("2–3")
+  })
+
+  it("tags likely clears up next, and lists them last in Safe first order", () => {
+    renderCard(buildTokenPlanView(workedViewInput()))
+    const fiveRow = () => {
+      const row = screen
+        .getAllByTestId("up-next-row")
+        .find((entry) => entry.dataset.team === "five")
+      if (!row) throw new Error("no Five row")
+      return row
+    }
+
+    // Five's battle 6 is past its safe depth of 5; Melee's rows are safe (manual depth).
+    expect(within(fiveRow()).getByTestId("up-next-likely")).toHaveTextContent(
+      "Likely clear"
+    )
+    expect(screen.getAllByTestId("up-next-likely")).toHaveLength(1)
+    expect(screen.getAllByTestId("up-next-row").at(-1)).not.toBe(fiveRow())
+
+    fireEvent.click(screen.getByRole("radio", { name: "Safe first" }))
+
+    expect(screen.getAllByTestId("up-next-row").at(-1)).toBe(fiveRow())
+    expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
+      "Battle 3"
+    )
+    expect(
+      readPreference(storedPreference("legendaryEvents", "safeFirstOrder"))
+    ).toBe(true)
   })
 
   it("keeps three columns on a phone, the team and cells under the battle", () => {
@@ -376,16 +435,16 @@ describe("NextTokenCard", () => {
     expect(onTokenShown).not.toHaveBeenCalled()
   })
 
-  it("marks every cleared cell Stop here, explaining there is no chance with this team", () => {
+  it("marks every cleared cell Stop here, explaining it ends the lost team (REQ-305)", () => {
     renderCard(buildTokenPlanView(workedViewInput()))
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Stop here: Melee has no chance on Alpha battle 3",
+        name: "Stop here: Melee can't win Alpha battle 3. Ends it after battle 2, and marks the battle Stop here only when no other team reaches it",
       })
     )
     const button = screen.getByTestId("next-token-could-not")
-    expect(button).toHaveTextContent("Stop hereNo chance with this team")
+    expect(button).toHaveTextContent("Stop hereLost: end this team here")
     expect(within(button).getByTestId("annotation-mark-icon")).toHaveAttribute(
       "data-mark",
       "stopHere"
@@ -401,16 +460,30 @@ describe("NextTokenCard", () => {
     )
   })
 
-  it("marks the objective cells Maybe clear, explaining it might clear with a retry", () => {
+  it("names Stop here on battle 1 after the objectives it drops", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    if (view.kind !== "ready" || !view.next) throw new Error("no next token")
+    renderCard({
+      ...view,
+      next: { ...view.next, token: { ...view.next.token, battleIndex: 0 } },
+    })
+
+    const button = screen.getByRole("button", {
+      name: "Stop here: Melee can't clear these objectives on Alpha battle 1. Drops them from the team",
+    })
+    expect(button).toHaveTextContent("Stop hereLost: drop these objectives")
+  })
+
+  it("marks the objective cells Maybe clear, explaining every team plays other battles first (REQ-305)", () => {
     renderCard(buildTokenPlanView(workedViewInput()))
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "Maybe clear: Melee might clear Alpha battle 3 with a retry",
+        name: "Maybe clear: Melee might win Alpha battle 3 on a retry. Marks the battle, so every team plays other battles first",
       })
     )
     const button = screen.getByTestId("next-token-partly")
-    expect(button).toHaveTextContent("Maybe clearMight clear with a retry")
+    expect(button).toHaveTextContent("Maybe clearRetry later · all teams wait")
     expect(within(button).getByTestId("annotation-mark-icon")).toHaveAttribute(
       "data-mark",
       "maybeClear"
@@ -573,6 +646,56 @@ describe("NextTokenCard", () => {
     )
   })
 
+  describe("bonus attempts", () => {
+    it("shows the best try past the estimate with its chance instead of the empty state", () => {
+      renderCard(bonusView())
+
+      expect(screen.queryByTestId("next-token-empty")).not.toBeInTheDocument()
+      const token = screen.getByTestId("next-token-view")
+      expect(token).toHaveAttribute("data-team", "melee")
+      expect(screen.getByTestId("next-token-battle")).toHaveTextContent(
+        "Battle 6"
+      )
+      expect(screen.getByTestId("next-token-chance")).toHaveTextContent(
+        "About 30% to clear"
+      )
+      expect(screen.getByTestId("next-token-reason")).toHaveTextContent(
+        "Bonus try past the estimate · 19 spare tokens this run"
+      )
+      expect(
+        screen.queryByTestId("next-token-clear-band")
+      ).not.toBeInTheDocument()
+      // Maybe clear and Stop here don't apply to a battle past the team's depth.
+      expect(screen.queryByTestId("next-token-partly")).not.toBeInTheDocument()
+      const rows = screen.getAllByTestId("next-token-bonus-row")
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toHaveTextContent("Alpha battle 7")
+      expect(rows[0]).toHaveTextContent("Five · about 10%")
+    })
+
+    it("reports Didn't clear for the shown attempt", () => {
+      renderCard(bonusView())
+
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Didn't clear: Melee on Alpha battle 6. Show the next try",
+        })
+      )
+      expect(onBonusMiss).toHaveBeenCalledWith(
+        expect.objectContaining({ teamId: "melee", battleIndex: 5 })
+      )
+    })
+
+    it("offers no Didn't clear while marks can't be written", () => {
+      renderCard(bonusView(), { canMark: false })
+
+      expect(screen.getByTestId("next-token-bonus")).toBeInTheDocument()
+      expect(
+        screen.queryByTestId("next-token-bonus-miss")
+      ).not.toBeInTheDocument()
+    })
+  })
+
   it.each([
     ["unavailable", "next-token-unavailable"],
     ["planError", "next-token-plan-error"],
@@ -648,7 +771,7 @@ describe("NextTokenCard", () => {
         screen.getByTestId("next-token-progresses-mission")
       ).toHaveTextContent(/Defeat 75 .*\+75 · done/)
       expect(screen.getByTestId("next-token-reason")).toHaveTextContent(
-        "Finishes this run's open missions soonest"
+        "Finishes the current mission in the fewest battles"
       )
       expect(screen.getByTestId("ticks")).toBeInTheDocument()
       const upNext = within(screen.getByTestId("next-token-up-next"))
@@ -656,6 +779,32 @@ describe("NextTokenCard", () => {
       expect(
         readPreference(storedPreference("legendaryEvents", "missionsOrder"))
       ).toBe(true)
+    })
+
+    it("shows the lineup a Missions order token swaps in", () => {
+      const view = withMissionOrder()
+      if (view.kind !== "ready" || !view.missionOrder)
+        throw new Error("no order")
+      const [first, ...rest] = view.missionOrder.tokens
+      if (!first) throw new Error("empty order")
+      const swapped = {
+        ...first,
+        lineupSwaps: [{ out: "ultraTitus", in: "bloodIntercessor" }],
+      }
+      renderCard({
+        ...view,
+        missionOrder: { ...view.missionOrder, tokens: [swapped, ...rest] },
+      })
+
+      fireEvent.click(screen.getByRole("radio", { name: "Missions" }))
+
+      expect(screen.getByTestId("next-token-swaps")).toHaveTextContent(
+        "Swaps for this battle: ultraTitus → bloodIntercessor"
+      )
+      const tiles = within(screen.getByTestId("next-token-team-details"))
+        .getAllByRole("listitem")
+        .filter((tile) => tile.dataset.swapped === "true")
+      expect(tiles).toHaveLength(1)
     })
 
     it("has no switch without a Missions order", () => {

@@ -1,5 +1,10 @@
 import type { ProgressionRulesStorageModel } from "@workspace/game-catalog"
-import { isRank, rankOrder, rarityOrder } from "@workspace/game-domain"
+import {
+  isRank,
+  lastRank,
+  rankOrder,
+  rarityOrder,
+} from "@workspace/game-domain"
 import type { Rank, Rarity } from "@workspace/game-domain"
 
 type XpBookRule = {
@@ -19,7 +24,8 @@ export type LevelRules = {
    *  six upgrade slots needs. */
   rankToLevel: Readonly<Record<Rank, number>>
   /** The XP level each of a rank's six upgrade slots needs, in the game's slot order: column-major
-   *  over the 2x3 grid, so indices 0/2/4 are the top row and 1/3/5 the bottom row. */
+   *  over the 2x3 grid, so indices 0/2/4 are the top row and 1/3/5 the bottom row. Empty for the
+   *  last rank, which has no upgrades to apply. */
   slotLevels: Readonly<Record<Rank, readonly number[]>>
 }
 
@@ -44,6 +50,13 @@ export function toLevelRules(
     if (!isRank(row.rank)) continue
     rankToLevel[row.rank] = Math.min(...row.xpLevelRequirements)
     slotLevels[row.rank] = row.xpLevelRequirements
+  }
+  // The last rank has no upgrades to apply, so the game has no slot row for it: ranking up to it
+  // needs the level of the previous rank's last slot (Adamantine2's 65 for Adamantine3).
+  const previousSlots = slotLevels[rankOrder.at(-2) ?? lastRank]
+  if (rankToLevel[lastRank] === undefined && previousSlots) {
+    rankToLevel[lastRank] = Math.max(...previousSlots)
+    slotLevels[lastRank] = []
   }
   if (
     rarityOrder.some((rarity) => !xpBooks[rarity]) ||

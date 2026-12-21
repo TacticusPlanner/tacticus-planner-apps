@@ -9,14 +9,14 @@ import {
   salvageIcon,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
-import { rarityOrder } from "@workspace/game-domain"
+import { isPredictedAbilityLevel, rarityOrder } from "@workspace/game-domain"
 import type { Rarity, UpgradeId } from "@workspace/game-domain"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
-import { EntityIcon, UpgradeIcon } from "@/shared/ui"
+import { EntityIcon, UnconfirmedChip, UpgradeIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import { LevelSelect, RecipeIcons } from "./mow-upgrades-controls"
@@ -152,6 +152,12 @@ export function MowUpgradesTab({
                 data-testid={`mow-range-${ability}-to`}
               />
             </div>
+            {isPredictedAbilityLevel("Mow", ranges[ability].to) ? (
+              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <UnconfirmedChip reason="abilityLevel" />
+                {t("progression:unconfirmed.abilityLevel")}
+              </p>
+            ) : null}
           </fieldset>
         ))}
       </div>

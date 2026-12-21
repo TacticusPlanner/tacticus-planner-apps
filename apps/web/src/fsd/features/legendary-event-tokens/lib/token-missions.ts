@@ -34,6 +34,8 @@ export interface MissionProgress {
    *  count is guessed). */
   amount: number
   estimate: boolean
+  /** A damage mission's waves the play defeats (`MissionAmount.waves`). */
+  waves?: number
 }
 
 export interface NextTokenMissions {
@@ -71,6 +73,7 @@ export function tokenMissionProgress(
           ref,
           amount: amount?.amount ?? 0,
           estimate: amount?.estimate ?? true,
+          ...(amount?.waves === undefined ? {} : { waves: amount.waves }),
         },
       ]
     })

@@ -45,6 +45,8 @@ export type RunStatusGoal =
       /** The step after it at the run's end; null once every step is reached. */
       then: {
         step: AscensionStep
+        /** The shards the step takes on its own, so the line names its cost (REQ-307). */
+        stepShards: number
         shardsShort: number
         tokensShort: RunStatusTokensShort | null
       } | null
@@ -54,6 +56,8 @@ export type RunStatusGoal =
   | {
       kind: "later"
       step: AscensionStep
+      /** The shards the step takes on its own, so the line names its cost (REQ-307). */
+      stepShards: number
       shardsShort: number
       /** The extra tokens this run that reach it; null when the plan runs out first. */
       tokensShort: RunStatusTokensShort | null
@@ -155,6 +159,7 @@ function goalOf(
       ? null
       : {
           step: run.next.step,
+          stepShards: run.next.stepSize,
           shardsShort: run.shardsMissing,
           tokensShort,
         }
@@ -172,6 +177,7 @@ function goalOf(
   return {
     kind: "later",
     step: then.step,
+    stepShards: then.stepShards,
     shardsShort: then.shardsShort,
     tokensShort,
     at:

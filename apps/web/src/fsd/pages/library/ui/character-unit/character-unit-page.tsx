@@ -2,7 +2,7 @@ import { useCallback, useId, useMemo, useState } from "react"
 import { Link, useLocation, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsAuthenticated } from "@azure/msal-react"
-import { abilityIcon } from "@workspace/game-catalog"
+import { abilityIcon, characterIcon } from "@workspace/game-catalog"
 import type { CharacterStorageModel } from "@workspace/game-catalog"
 import {
   maxAbilityLevel,
@@ -20,6 +20,7 @@ import {
 } from "@/entities/unit"
 import { useAbilityText } from "@/shared/ability-text"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
+import { usePageHead } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import { ProgressionSummary } from "@/shared/ui"
 
@@ -33,6 +34,8 @@ import { UnitCreateGoalButton } from "../unit/unit-create-goal-button"
 import { UnitNavBar } from "../unit/unit-nav-bar"
 import { UnitPowerValue } from "../unit/unit-power-value"
 import { UnitTabs } from "../unit/unit-tabs"
+import { RelatedUnitsLinks } from "../unit/related-units-links"
+import { relatedUnits } from "../../model/unit/related-units"
 import { useUnitTab } from "../../model/unit/use-unit-tab"
 import { useCharacterUnitTutorial } from "./character-unit.tutorial"
 import { CharacterUnitDetails } from "./character-unit-details"
@@ -59,7 +62,14 @@ const TABS = ["details", "rankup"] as const
 export function CharacterUnitPage() {
   const { entityId } = useParams()
   const catalog = useCharactersCatalog()
-  const { t } = useTranslation("library")
+  const { t } = useTranslation(["library", "common"])
+  const character = entityId ? catalog.byId.get(entityId) : undefined
+  // A missing unit is titled as such and kept out of search indexes.
+  usePageHead(
+    catalog.status === "ready" && !character
+      ? { title: t("common:notFound.title"), noindex: true }
+      : undefined
+  )
 
   if (catalog.status === "loading") {
     return (
@@ -78,7 +88,6 @@ export function CharacterUnitPage() {
       </div>
     )
   }
-  const character = entityId ? catalog.byId.get(entityId) : undefined
   if (!character) {
     return (
       <div
@@ -110,6 +119,7 @@ function CharacterUnit({
     "characters",
     "abilities",
     "equipmentItems",
+    "factions",
     "progression",
   ])
   const isMobile = useIsMobile()
@@ -118,6 +128,15 @@ function CharacterUnit({
   const panelId = useId()
   const unitId = character.id
   const name = t(`characters:${unitId}`, { defaultValue: character.name })
+  const factionName = t(`factions:${character.faction}`, {
+    defaultValue: character.faction,
+  })
+  usePageHead({
+    title: t("library:seo.characterTitle", { name, faction: factionName }),
+  })
+  const related = relatedUnits(catalog.characters, character, (unit) =>
+    t(`characters:${unit.id}`, { defaultValue: unit.name })
+  )
   const [tab, setTab] = useUnitTab(TABS)
 
   // --- Player data -----------------------------------------------------------------------------
@@ -440,6 +459,14 @@ function CharacterUnit({
           )}
         </div>
       </div>
+      <RelatedUnitsLinks
+        heading={t("library:seo.related", { faction: factionName })}
+        links={related.map(({ unit, name: unitName }) => ({
+          to: `${CHARACTERS_PATH}/${unit.id}`,
+          name: unitName,
+          iconSrc: characterIcon(unit.id),
+        }))}
+      />
     </div>
   )
 }

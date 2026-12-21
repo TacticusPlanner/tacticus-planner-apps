@@ -59,3 +59,18 @@ export function hreStepProgression(id: HreRarityStepId): string | undefined {
 export const HRE_DAILY_PAYOUTS = 14
 /** The "Oh So Close" offer covers a gap of this many shards or fewer. */
 export const HRE_OH_SO_CLOSE_SHARDS = 25
+
+// Game update 1.45 paid offers, per event week, as the offers ship them (realMoneyProducts "HRE
+// Offers", `hreEventWeeklyPass_w<N>`, `hreEcBonus_w<N>`, `hreBundle_w<N>_SHD`). The pass's daily
+// payout and the Bonus Delivery's per-payout bonus are not in the game data: they come from the
+// 1.45 rework breakdown (cpunerd, December 2026).
+export const HRE_EVENT_WEEKS = 2
+/** The premium pass's currency on purchase. */
+export const HRE_PASS_INSTANT = 180
+/** The premium pass's daily currency, for each day of its week. */
+export const HRE_PASS_DAILY = 30
+export const HRE_PASS_DAYS = 7
+/** The Bonus Delivery's extra currency on each payout of its week. */
+export const HRE_BONUS_PER_PAYOUT = 10
+/** The largest currency bundle of a week. */
+export const HRE_LARGEST_BUNDLE = 750

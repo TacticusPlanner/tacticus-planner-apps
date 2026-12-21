@@ -12,6 +12,7 @@ import type { PostHog, PostHogConfig } from "posthog-js"
 
 import type { AnalyticsEvent } from "./analytics-event"
 import { sanitizeCapture, setReportedRoutePattern } from "./capture-sanitizer"
+import { sampleCapture } from "./event-sampling"
 import { startInteractionTracking } from "./web-vitals-routes"
 import {
   battleSnapshotProperties,
@@ -30,7 +31,10 @@ function projectToken(): string | undefined {
 
 // Identified users only, no autocapture, no replay, no default pageview - every capture path in
 // this module opts in explicitly. See specs/product-analytics/spec.md. Page views are sent as
-// PostHog's own $pageview (with $pageleave on) so the built-in Web analytics dashboard works.
+// PostHog's own $pageview so the built-in Web analytics dashboard works. $pageleave is off: it
+// fires only when a tab closes, and the next $pageview's $prev_pageview_duration already says how
+// long the page was open. High-volume streams are sampled per user (event-sampling.ts) to keep
+// the project inside PostHog's free 1M events a month.
 //
 // opt_out_capturing_by_default only suppresses event capture - the SDK's init() still makes its
 // own /flags and remote-config requests regardless of opt-out state, which is real anonymous
@@ -49,7 +53,7 @@ const initOptions: Partial<PostHogConfig> = {
   opt_out_capturing_by_default: true,
   autocapture: false,
   capture_pageview: false,
-  capture_pageleave: true,
+  capture_pageleave: false,
   disable_session_recording: true,
   person_profiles: "identified_only",
   // localStorage only: the default also writes a cookie on the parent domain, which every
@@ -66,7 +70,8 @@ const initOptions: Partial<PostHogConfig> = {
     web_vitals: true,
     web_vitals_attribution: ["CLS", "INP", "LCP"],
   },
-  before_send: sanitizeCapture,
+  // Sampling runs first, so dropped events are never sanitised.
+  before_send: [sampleCapture, sanitizeCapture],
 }
 
 // The web-vitals extension registers itself on window when imported, so it must load before init().
@@ -467,6 +472,7 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_state: event.eventState,
             mission: event.mission,
+            layout: event.layout,
           })
           break
         case "survival_tab_viewed":
@@ -501,6 +507,18 @@ export function useAnalyticsActions() {
           break
         case "hre_mission_completed":
           client.capture(event.type, { mission: event.mission })
+          break
+        case "hre_payoff_preset_chosen":
+          client.capture(event.type, { preset: event.preset })
+          break
+        case "hre_payoff_rank_chosen":
+          client.capture(event.type, { rank: event.rank })
+          break
+        case "hre_chain_progress_changed":
+          client.capture(event.type, {
+            chain: event.chain,
+            premium: event.premium,
+          })
           break
         case "app_install_guide_opened":
           client.capture(event.type, {
@@ -657,6 +675,27 @@ export function useAnalyticsActions() {
             },
             { send_instantly: true }
           )
+          break
+        case "rage_tap":
+          client.capture(event.type, {
+            control: event.control,
+            control_kind: event.controlKind,
+            is_disabled: event.isDisabled,
+            x_band: event.xBand,
+            y_band: event.yBand,
+            route_pattern: event.routePattern,
+            route_group: event.routeGroup,
+          })
+          break
+        case "api_error_shown":
+          client.capture(event.type, {
+            api_route: event.apiRoute,
+            status: event.status,
+            issue_code: event.issueCode,
+            kind: event.kind,
+            route_pattern: event.routePattern,
+            route_group: event.routeGroup,
+          })
           break
         case "client_error": {
           // Rebuilt from the already-sanitised text, so Error Tracking parses the stack into frames

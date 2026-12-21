@@ -3,6 +3,7 @@
   "status": {
     "none": "Es läuft kein Helden-Release-Event und keins ist geplant.",
     "error": "Die Eventdaten konnten nicht geladen werden. Der Rest der Dailies ist nicht betroffen.",
+    "missionsPending": "Die neuen Missionsketten dieses Events (Spielupdate 1.45) sind noch nicht im Planer. Verfolge sie vorerst im Spiel; der Tracker kommt mit einem späteren Update zurück.",
     "retry": "Erneut versuchen",
     "unknownHero": "Unbekannter Held",
     "preview": "Vorschau",
@@ -10,8 +11,10 @@
     "endsIn": "Endet in {{when}}",
     "startsIn": "Beginnt in {{when}}",
     "previewNote": "Dieses Event hat noch nicht begonnen. Missionsfortschritt, Raids und Tempo werden freigeschaltet, sobald es läuft.",
+    "payoffPreviewNote": "Dieses Event hat noch nicht begonnen. Plane mit den Punkten, die du anstrebst; Heute und Mein Fortschritt öffnen, sobald es läuft.",
     "past": "Beendet",
-    "pastNote": "Dieses Event ist beendet. Seine Missionen werden zur Übersicht angezeigt."
+    "pastNote": "Dieses Event ist beendet. Seine Missionen werden zur Übersicht angezeigt.",
+    "payoffPastNote": "Dieses Event ist beendet. Seine Ausbeute wird zur Information gezeigt."
   },
   "switcher": {
     "label": "Helden-Release-Event auswählen",
@@ -298,6 +301,91 @@
       "arenaSummoners": "Wähle Gegner mit Beschwörern: Auch ihre Beschwörungen zählen als Kills.",
       "wholeTrack": "Setze jede Einheit ein, die schwächsten zuerst: Nutze ihre Fähigkeit, lass sie fallen, und die nächste rückt nach.",
       "noEventPoints": "Diese Schlachten zählen für die Mission, bringen aber keine Event-Punkte."
+    }
+  },
+  "payoff": {
+    "title": "Wo das Event endet",
+    "description": "Die Stufe des Helden für deine Punkte, deinen Rang und deine Ausgaben. Kisten geben feste Splitter, nur die bezahlten Extras sind Schätzungen.",
+    "preset": "Ausgaben",
+    "presets": {
+      "free": "Kostenlos",
+      "light": "Leicht",
+      "heavy": "Viel"
+    },
+    "presetHints": {
+      "free": "Keine Käufe.",
+      "light": "Der Eventpass der Woche 1 und die Bonuslieferung (etwa 26 $).",
+      "heavy": "Pässe und Bonuslieferungen beider Wochen, der Premium-Battle-Pass und das größte Währungspaket jede Woche (100 $+)."
+    },
+    "rank": "Ranglistenplatz",
+    "ranks": {
+      "top": "Top {{rank}}",
+      "outside": "Außerhalb der Top {{rank}}"
+    },
+    "pointsNow": "Eventpunkte jetzt",
+    "pointsEnd": "Eventpunkte am Ende",
+    "pointsDecrease": "1.000 Punkte weniger",
+    "pointsIncrease": "1.000 Punkte mehr",
+    "pointsClear": "Leeren",
+    "planned": "Bis du deine Punkte einträgst, gelten die geplanten {{points}} Punkte.",
+    "projected": "{{points}} Punkte am Ende bei deinem jetzigen Tempo.",
+    "currency": "Währung",
+    "total": "Gesamt",
+    "sources": {
+      "milestones": "Meilensteine",
+      "chains": "Kostenlose Missionsketten",
+      "battlePass": "Battle-Pass-Tagesmissionen",
+      "dailyPayouts": "Tägliche Ranglistenauszahlungen",
+      "leaderboardChests": "Ranglistentruhen",
+      "premiumPass": "Eventpass und seine Kette",
+      "bonusDelivery": "Bonuslieferung (Schätzung)",
+      "premiumBattlePass": "Premium-Battle-Pass-Wochenmissionen",
+      "bundles": "Währungspakete"
+    },
+    "crates": "Kisten",
+    "cratesValue": "{{crates}} von {{total}} geöffnet ({{spent}} ausgegeben)",
+    "shards": "Splitter",
+    "shardsValue": "{{crates}} aus Kisten + {{chests}} aus Ranglistentruhen = {{total}}",
+    "reaches": "Erreicht",
+    "notUnlocked": "Nicht freigeschaltet",
+    "next": "{{shards}} Splitter fehlen bis {{step}}",
+    "assumes": "Zählt jede Mission der kostenlosen Ketten und jede Battle-Pass-Tagesmission des Events.",
+    "assumesPaid": "Bezahlte Extras nutzen die übliche Währung der Angebote; prüfe die Angebote des Events im Spiel.",
+    "needed": {
+      "title": "Benötigte Punkte pro Stufe",
+      "description": "Eventpunkte am Ende für jede Stufe bei diesem Rang und diesen Ausgaben.",
+      "none": "Ohne Punkte",
+      "unreachable": "Nicht erreichbar",
+      "points": "{{points}} Punkte"
+    },
+    "today": {
+      "title": "Heute",
+      "description": "Die nächste Kiste und die nächste Mission jeder Kette.",
+      "crate": "Nächste Kiste",
+      "crateValue": "Kiste {{number}}: {{cost}} Währung für {{shards}} Splitter.",
+      "crateReady": "Du kannst sie jetzt öffnen.",
+      "crateMissing": "Noch {{currency}} Währung.",
+      "allCrates": "Alle Kisten sind offen.",
+      "chainDone": "{{done}} von {{total}} erledigt",
+      "missionPays": "Bringt {{currency}} Währung.",
+      "needsPass": "Braucht den Eventpass.",
+      "chainComplete": "Kette abgeschlossen."
+    },
+    "progress": {
+      "title": "Mein Fortschritt",
+      "description": "Erledigte Missionen pro Kette, geöffnete Kisten und gehaltene Währung, in diesem Browser gespeichert.",
+      "crates": "Geöffnete Kisten",
+      "currency": "Gehaltene Währung",
+      "optional": "Optional",
+      "decrease": "Eins weniger",
+      "increase": "Eins mehr"
+    },
+    "chains": {
+      "free_chain_1": "Kostenlose Kette 1",
+      "free_chain_2": "Kostenlose Kette 2",
+      "bonus_chain": "Bonuskette",
+      "premium_chain_week1": "Premiumkette, Woche 1",
+      "premium_chain_week2": "Premiumkette, Woche 2"
     }
   }
 }

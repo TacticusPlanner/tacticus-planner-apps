@@ -3,6 +3,8 @@
 interface ImportMetaEnv {
   readonly VITE_APP_VERSION?: string
   readonly VITE_API_BASE_URL: string
+  /** The deployment's public origin, used for canonical links and the crawl files (scripts/seo-files.mjs). */
+  readonly VITE_SITE_URL?: string
   readonly VITE_API_SCOPE: string
   readonly VITE_MSAL_AUTHORITY: string
   readonly VITE_MSAL_CLIENT_ID: string

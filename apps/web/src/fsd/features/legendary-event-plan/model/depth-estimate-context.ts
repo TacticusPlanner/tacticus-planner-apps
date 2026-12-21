@@ -1,9 +1,9 @@
 import { CLEAR_ESTIMATE_CURVE_VERSION } from "@/entities/legendary-event"
 import type { ClearEstimate } from "@/entities/legendary-event"
 
-/** Where a depth was set from (analytics): the team card's stepper, the team editor, or a Next
- *  token card action. */
-export type DepthSetSource = "card" | "editor" | "tokenAction"
+/** Where a depth was set from (analytics): the team card's stepper, the team editor, a Next token
+ *  card action, or a whole-battle Stop here on the progress grid. */
+export type DepthSetSource = "card" | "editor" | "tokenAction" | "grid"
 
 /** The estimate shown when a depth was edited (null when none was shown), and the rest of what the
  *  player saw for tuning the curve; the optional fields read as null when absent. */

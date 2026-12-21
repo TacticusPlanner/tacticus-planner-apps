@@ -24,7 +24,9 @@ describe("firstFreeTarget", () => {
   })
 
   it("falls back to the next step (the slot conflict then shows) when every step is taken", () => {
-    const taken = new Set([Rank.Adamantine1, Rank.Adamantine2].map(rankEndKey))
+    const taken = new Set(
+      [Rank.Adamantine1, Rank.Adamantine2, Rank.Adamantine3].map(rankEndKey)
+    )
     expect(firstFreeTarget("Rank", Rank.Diamond3, taken)).toBe(Rank.Adamantine1)
   })
 
@@ -36,6 +38,15 @@ describe("firstFreeTarget", () => {
         new Set(["21:19"])
       )
     ).toEqual({ active: 22, passive: 20 })
+  })
+
+  it("clamps Ability to the given maximum level", () => {
+    const top = { active: 60, passive: 60 }
+    expect(firstFreeTarget("Ability", top, NONE)).toEqual(top)
+    expect(firstFreeTarget("Ability", top, NONE, 65)).toEqual({
+      active: 61,
+      passive: 61,
+    })
   })
 })
 

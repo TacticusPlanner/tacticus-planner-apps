@@ -1100,6 +1100,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  "/api/v1/game-catalog/offers": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets every real-money offer priced in Blackstone. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint1"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/game-catalog/offers/{envelopeHash}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Gets every real-money offer priced in Blackstone. */
+    get: operations["TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint2"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   "/api/v1/game-catalog/onslaught-rewards": {
     parameters: {
       query?: never
@@ -3157,6 +3191,7 @@ export interface components {
     GameCatalogCharacterRankUp: {
       rank: string
       upgradeIds: components["schemas"]["IReadOnlyListOfString"]
+      predicted?: null | boolean
     }
     GameCatalogCharacterView: {
       id: string
@@ -3448,6 +3483,15 @@ export interface components {
       datasetKey: string
       datasetHash: string
       data: null | components["schemas"]["GameCatalogNpcTiers"][]
+    }
+    GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer: {
+      version: string
+      schemaHash: string
+      gameVersion: string
+      sourceHash: string
+      datasetKey: string
+      datasetHash: string
+      data: null | components["schemas"]["GameCatalogOffer"][]
     }
     GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOnslaughtReward: {
       version: string
@@ -3900,6 +3944,22 @@ export interface components {
       leaderboard: components["schemas"]["GameCatalogHreLeaderboard"]
       chestShop: components["schemas"]["IReadOnlyListOfGameCatalogHreChest"]
       ohSoCloseOffer: components["schemas"]["GameCatalogOhSoCloseOffer"]
+      /** Format: int32 */
+      trackingEventNumber: null | number
+      chains: components["schemas"]["IReadOnlyListOfGameCatalogHreChain"]
+      battlePass: components["schemas"]["GameCatalogHreBattlePass"]
+    }
+    GameCatalogHreBattlePass: {
+      dailyCurrency: components["schemas"]["IReadOnlyListOfInt32"]
+      /** Format: int32 */
+      weeklyPremiumCurrency: number
+    }
+    GameCatalogHreChain: {
+      id: string
+      group: string
+      category: string
+      premium: boolean
+      missions: components["schemas"]["IReadOnlyListOfGameCatalogHreMission"]
     }
     GameCatalogHreChest: {
       chestId: string
@@ -3909,6 +3969,7 @@ export interface components {
       minShards: number
       /** Format: int32 */
       maxShards: number
+      rewards: components["schemas"]["IReadOnlyListOfString"]
     }
     GameCatalogHreDailyReward: {
       /** Format: int32 */
@@ -4260,6 +4321,7 @@ export interface components {
       forgeBadges: null | components["schemas"]["GameCatalogAmountByRarity"]
       /** Format: int32 */
       components: number
+      predicted?: null | boolean
     }
     GameCatalogMythicQuestRewardView: {
       type: string
@@ -4362,6 +4424,42 @@ export interface components {
       id: string
       tiers: components["schemas"]["IReadOnlyListOfGameCatalogHordeModeTier"]
       npcs: components["schemas"]["IReadOnlyListOfGameCatalogNpcTier"]
+    }
+    GameCatalogOffer: {
+      id: string
+      category: string
+      /** Format: int32 */
+      priceUsdCents: number
+      eventKind: null | string
+      /** Format: int32 */
+      eventNumber: null | number
+      /** Format: int32 */
+      eventWeek: null | number
+      rewards: components["schemas"]["IReadOnlyListOfGameCatalogOfferReward"]
+      /** Format: double */
+      valueBs: number
+      cost?: null | components["schemas"]["GameCatalogOfferCost"]
+    }
+    GameCatalogOfferCost: {
+      type: string
+      /** Format: int32 */
+      amount: number
+      /** Format: double */
+      bs: null | number
+    }
+    GameCatalogOfferReward: {
+      type: string
+      /** Format: int32 */
+      min: number
+      /** Format: int32 */
+      max: number
+      /** Format: double */
+      bs: null | number
+      basis: string
+      via: null | string
+      icon: null | string
+      /** Format: int32 */
+      days?: null | number
     }
     GameCatalogOhSoCloseOffer: {
       unlock: components["schemas"]["GameCatalogOhSoCloseOfferPrice"]
@@ -5707,6 +5805,7 @@ export interface components {
     IReadOnlyListOfGameCatalogHeroProgressionRule: components["schemas"]["GameCatalogHeroProgressionRule"][]
     IReadOnlyListOfGameCatalogHordeModeCharacter: components["schemas"]["GameCatalogHordeModeCharacter"][]
     IReadOnlyListOfGameCatalogHordeModeTier: components["schemas"]["GameCatalogHordeModeTier"][]
+    IReadOnlyListOfGameCatalogHreChain: components["schemas"]["GameCatalogHreChain"][]
     IReadOnlyListOfGameCatalogHreChest: components["schemas"]["GameCatalogHreChest"][]
     IReadOnlyListOfGameCatalogHreDailyReward: components["schemas"]["GameCatalogHreDailyReward"][]
     IReadOnlyListOfGameCatalogHreMilestone: components["schemas"]["GameCatalogHreMilestone"][]
@@ -5735,6 +5834,7 @@ export interface components {
     IReadOnlyListOfGameCatalogNpcEncounterLevel: components["schemas"]["GameCatalogNpcEncounterLevel"][]
     IReadOnlyListOfGameCatalogNpcStat: components["schemas"]["GameCatalogNpcStat"][]
     IReadOnlyListOfGameCatalogNpcTier: components["schemas"]["GameCatalogNpcTier"][]
+    IReadOnlyListOfGameCatalogOfferReward: components["schemas"]["GameCatalogOfferReward"][]
     IReadOnlyListOfGameCatalogQuestBattleView: components["schemas"]["GameCatalogQuestBattleView"][]
     IReadOnlyListOfGameCatalogQuestCrateReward: components["schemas"]["GameCatalogQuestCrateReward"][]
     IReadOnlyListOfGameCatalogQuestEnemyView: components["schemas"]["GameCatalogQuestEnemyView"][]
@@ -9881,6 +9981,98 @@ export interface operations {
         }
         content: {
           "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogNpc"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per real-money product of the game data, ordered by category then id, unreleased ones included: the game category, the US price in cents, the event it belongs to (Hero Release Event with its week, Quest Event or battle pass, by tracking number), and the rewards in game order, each with its amount range, its Blackstone price per unit and the basis of that price (market, projected, currency, chest, dropTable, unpriced or unknown). A Quest Bundle's bonus and a battle pass's premium tracks are expanded into the rewards they pay, marked with via. valueBs sums the priced rewards at the midpoint of their amount. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer"]
+        }
+      }
+      /** @description The dataset has not changed. */
+      304: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The envelope hash is not the current release's. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesGameCatalogGetGameCatalogOffersEndpoint2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        envelopeHash: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description One record per real-money product of the game data, ordered by category then id, unreleased ones included: the game category, the US price in cents, the event it belongs to (Hero Release Event with its week, Quest Event or battle pass, by tracking number), and the rewards in game order, each with its amount range, its Blackstone price per unit and the basis of that price (market, projected, currency, chest, dropTable, unpriced or unknown). A Quest Bundle's bonus and a battle pass's premium tracks are expanded into the rewards they pay, marked with via. valueBs sums the priced rewards at the midpoint of their amount. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["GameCatalogDatasetEnvelopeOfIReadOnlyListOfGameCatalogOffer"]
         }
       }
       /** @description The dataset has not changed. */

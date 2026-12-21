@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { fireEvent, render, screen, waitFor, within } from "@/test/render"
+import {
+  fireEvent,
+  render as renderWithProviders,
+  screen,
+  waitFor,
+  within,
+} from "@/test/render"
+import { seedGameCatalog } from "@/test/seed"
 
 import type { EventUnitChipData as UnitChipData } from "../lib/event-unit-chip-data"
 import {
@@ -9,6 +16,11 @@ import {
 } from "../model/unit-tile-view"
 import type { UnitTileSettings, UnitTileView } from "../model/unit-tile-view"
 import { EventUnitChip } from "./event-unit-chip"
+
+/** Rendered under a router: the details panel links to the unit's Library page. */
+function render(ui: Parameters<typeof renderWithProviders>[0]) {
+  return renderWithProviders(ui, { route: "/" })
+}
 
 const RELIC = { id: "R_Ring_Relic", rarity: "Legendary" as const }
 
@@ -214,6 +226,15 @@ describe("EventUnitChip details", () => {
     expect(details).toHaveTextContent("Active 8 · Passive 8")
   })
 
+  it("keeps the hover tooltip free of the Library link", async () => {
+    render(<UnitChip unit={helbrecht} />)
+    fireEvent.pointerMove(await chipOf(HELBRECHT_LABEL), {
+      pointerType: "mouse",
+    })
+    await waitFor(() => expect(visibleDetails()).not.toBeNull())
+    expect(visibleDetails()?.querySelector("a")).toBeNull()
+  })
+
   it("shows the details on keyboard focus of a table chip, and Enter still runs its action", async () => {
     const onActivate = vi.fn()
     render(
@@ -238,15 +259,21 @@ describe("EventUnitChip details", () => {
     expect(chip.querySelector(".size-icon-md")).not.toBeNull()
   })
 
-  it("puts a team card's rank icon on the portrait, the rarity badge's size", async () => {
+  it("puts a team card's rank icon and rarity badge on the portrait at 24px", async () => {
     render(<UnitChip card unit={helbrecht} />)
     const chip = await chipOf(HELBRECHT_LABEL)
     expect(chip).toHaveAttribute("data-layout", "card")
     const rank = chip.querySelector<HTMLElement>('img[src*="Rank_"]')
     const badge = screen.getByTestId("unit-chip-rarity")
-    expect(rank).toHaveClass("size-icon-sm", "absolute")
-    expect(badge).toHaveClass("size-icon-sm")
+    // In a row under the portrait on a narrow cell, on its corners from 6rem.
+    expect(rank).toHaveClass("size-icon-md", "@[6rem]:absolute")
+    expect(rank).not.toHaveClass("absolute")
+    expect(badge).toHaveClass("size-icon-md")
     expect(rank?.parentElement).toBe(badge.parentElement)
+    // 40px on a phone's narrow cell, 64px once the cell is 6rem wide.
+    expect(chip.querySelector(".size-portrait-sm")).toHaveClass(
+      "@[6rem]:size-portrait-md"
+    )
   })
 
   it("lets a focusable chip (a team card's) open its details from the keyboard", async () => {
@@ -258,6 +285,27 @@ describe("EventUnitChip details", () => {
     expect(await screen.findByRole("dialog")).toHaveTextContent(
       "High Marshal Helbrecht"
     )
+  })
+
+  it("links the details panel to the unit's Library page", async () => {
+    render(<UnitChip focusable unit={helbrecht} />)
+    fireEvent.click(
+      await screen.findByRole("button", { name: HELBRECHT_LABEL })
+    )
+    const link = within(await screen.findByRole("dialog")).getByRole("link", {
+      name: "Open in Library",
+    })
+    expect(link).toHaveAttribute("href", "/library/characters/templHelbrecht")
+  })
+
+  it("links a locked unit's details panel to its Library page too", async () => {
+    render(<UnitChip focusable unit={thoread} />)
+    fireEvent.click(await screen.findByRole("button", { name: /Thoread/ }))
+    expect(
+      within(await screen.findByRole("dialog")).getByRole("link", {
+        name: "Open in Library",
+      })
+    ).toHaveAttribute("href", "/library/characters/templAncient")
   })
 
   it("returns focus to a focusable chip when its details close with Escape", async () => {
@@ -339,6 +387,36 @@ describe("EventUnitChip details", () => {
       vi.useRealTimers()
     }
     expect(onRowClick).not.toHaveBeenCalled()
+  })
+
+  it("lists the unit's damage types by where they come from", async () => {
+    await seedGameCatalog({
+      characters: [
+        {
+          id: "templHelbrecht",
+          name: "Helbrecht",
+          meleeDamage: "Power",
+          meleeHits: 3,
+          rangedDamage: "Bolter",
+          rangedHits: 2,
+          activeAbilityDamage: ["Bolter"],
+          passiveAbilityDamage: [],
+        },
+      ],
+    })
+    render(<UnitChip focusable unit={helbrecht} />)
+    fireEvent.click(
+      await screen.findByRole("button", { name: HELBRECHT_LABEL })
+    )
+    const damage = await within(await screen.findByRole("dialog")).findByTestId(
+      "unit-chip-damage"
+    )
+    const row = (origin: string) =>
+      damage.querySelector(`[data-origin="${origin}"]`)
+    expect(row("melee")).toHaveTextContent("Melee Power 3 hits")
+    expect(row("ranged")).toHaveTextContent("Ranged Bolter 2 hits")
+    expect(row("active")).toHaveTextContent("Active ability Bolter")
+    expect(row("passive")).toBeNull()
   })
 
   it("shows a locked unit's name and Not owned", async () => {

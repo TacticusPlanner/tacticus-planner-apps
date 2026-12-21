@@ -69,6 +69,7 @@ export function AbilityGoalCard({
       <div className="grid gap-1.5" data-testid="goal-card-target">
         <div className="grid gap-3 sm:grid-cols-2">
           <AbilityLevelStepper
+            unitType={entityType}
             fieldProps={targetProps}
             current={current?.active}
             label={t(labels.active)}
@@ -79,6 +80,7 @@ export function AbilityGoalCard({
             value={value.active}
           />
           <AbilityLevelStepper
+            unitType={entityType}
             fieldProps={{
               "aria-invalid": targetProps["aria-invalid"],
               "aria-describedby": targetProps["aria-describedby"],

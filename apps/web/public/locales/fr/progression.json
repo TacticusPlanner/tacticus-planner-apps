@@ -29,5 +29,10 @@
     "Epic": "Épique",
     "Legendary": "Légendaire",
     "Mythic": "Mythique"
+  },
+  "unconfirmed": {
+    "label": "Non confirmé",
+    "rank": "Adamantine III n'est pas encore dans le jeu. Ses améliorations sont estimées d'après Adamantine I → II et peuvent changer.",
+    "abilityLevel": "Les niveaux de Machine de guerre au-delà de 60 ne sont pas encore dans le jeu. Leurs coûts sont estimés et peuvent changer."
   }
 }

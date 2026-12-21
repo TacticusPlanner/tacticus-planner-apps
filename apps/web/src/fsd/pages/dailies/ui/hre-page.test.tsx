@@ -406,6 +406,16 @@ describe("HRE tab", () => {
     expect(screen.queryByTestId("hre-sections")).toBeNull()
   })
 
+  it("says the mission chains are coming when the event is served without missions", () => {
+    mocks.instance = { ...running(), rules: null, missionsPending: true }
+    renderHre()
+    expect(screen.getByTestId("hre-missions-pending")).toHaveTextContent(
+      "status.missionsPending"
+    )
+    expect(screen.queryByTestId("hre-rules-missing")).toBeNull()
+    expect(screen.queryByTestId("hre-sections")).toBeNull()
+  })
+
   it("shows the retryable error, not the empty state, when the calendar fails", async () => {
     const retry = vi.fn()
     mocks.instance = { status: "error", retry }
@@ -1306,5 +1316,150 @@ describe("HRE event switcher", () => {
     renderHre(undefined, "/dailies/hre?event=gone")
     expect(screen.getByTestId("location")).toHaveTextContent(/^\/dailies\/hre$/)
     expect(screen.getByTestId("hre-header")).toBeInTheDocument()
+  })
+})
+
+describe("HRE tab, 1.45 event (mission chains)", () => {
+  const chain = (id: string, currencies: number[], week: number | null) => ({
+    id,
+    premium: week !== null,
+    week,
+    missions: currencies.map((currency, index) => ({
+      currency,
+      tasks: [
+        {
+          name: index === 0 ? "UnlockUnit" : "DealDamageWithHero",
+          target: (index + 1) * 1000,
+          parameters: {},
+        },
+      ],
+    })),
+  })
+  const payoff = {
+    milestones: [
+      { points: 100, cumulative: 100 },
+      { points: 1000, cumulative: 300 },
+    ],
+    brackets: [
+      {
+        upTo: Infinity,
+        daily: 1,
+        week1: { currency: 10, shards: 1 },
+        week2: { currency: 20, shards: 2 },
+      },
+    ],
+    chests: [
+      { cost: 100, shards: 20 },
+      { cost: 200, shards: 30 },
+    ],
+    chains: [
+      chain("free_chain_1", [50, 50], null),
+      chain("premium_chain_week1", [60], 1),
+    ],
+    battlePassDaily: [1, 2],
+    battlePassWeeklyPremium: 100,
+    steps: [
+      { id: "common-0", shards: 25, unlockFor: "Common" },
+      { id: "uncommon-2", shards: 50, unlockFor: "Uncommon" },
+    ],
+  }
+  const withPayoff = (state: Record<string, unknown>) => ({
+    ...state,
+    rules: null,
+    payoff,
+  })
+
+  beforeEach(() => {
+    window.localStorage.removeItem("tp.user.dailies.hre.payoff")
+  })
+
+  it("shows the payoff, points per tier and today instead of the tracker", () => {
+    mocks.instance = withPayoff(running())
+    renderHre()
+    expect(screen.getByTestId("hre-payoff")).toBeInTheDocument()
+    expect(screen.getByTestId("hre-payoff-needed")).toBeInTheDocument()
+    expect(screen.getByTestId("hre-payoff-today")).toBeInTheDocument()
+    expect(screen.getByTestId("hre-payoff-progress")).toBeInTheDocument()
+    expect(screen.queryByTestId("hre-tracker")).toBeNull()
+    expect(screen.queryByTestId("hre-sections")).toBeNull()
+    expect(screen.queryByTestId("hre-missions-pending")).toBeNull()
+    expect(screen.queryByTestId("hre-rules-missing")).toBeNull()
+    // Free at 0 points: 100 chain + 42 Battle Pass + 14 daily + 30 chests = 186, one crate.
+    expect(screen.getByTestId("hre-payoff-crates")).toHaveTextContent(
+      "payoff.cratesValue|crates=1,total=2,spent=100"
+    )
+    expect(screen.queryByTestId("hre-payoff-source-premiumPass")).toBeNull()
+    expect(
+      screen.getByTestId("hre-payoff-needed-uncommon-2")
+    ).toHaveTextContent("payoff.needed.points|points=1,000")
+  })
+
+  it("plans an upcoming event without the today card or My progress", () => {
+    mocks.instance = withPayoff(preview())
+    renderHre()
+    expect(screen.getByTestId("hre-preview-note")).toHaveTextContent(
+      "status.payoffPreviewNote"
+    )
+    expect(screen.getByTestId("hre-payoff")).toBeInTheDocument()
+    expect(screen.queryByTestId("hre-payoff-today")).toBeNull()
+    expect(screen.queryByTestId("hre-payoff-progress")).toBeNull()
+  })
+
+  it("moves a chain to its next mission when a mission is marked done, and keeps it", async () => {
+    mocks.instance = withPayoff(running())
+    const { unmount } = renderHre()
+    // The payoff projects the event's end, so marking missions done leaves it as it was.
+    const payoffText = () => screen.getByTestId("hre-payoff").textContent
+    const before = payoffText()
+    const today = within(screen.getByTestId("hre-payoff-chain-free_chain_1"))
+    expect(today.getByText("UnlockUnit")).toBeInTheDocument()
+    await userEvent.click(screen.getByTestId("hre-payoff-progress-toggle"))
+    const stepper = within(
+      screen.getByTestId("hre-payoff-progress-free_chain_1")
+    )
+    await userEvent.click(
+      stepper.getByRole("button", { name: "payoff.progress.increase" })
+    )
+    expect(
+      within(screen.getByTestId("hre-payoff-chain-free_chain_1")).getByText(
+        "DealDamageWithHero"
+      )
+    ).toBeInTheDocument()
+    expect(
+      JSON.parse(
+        window.localStorage.getItem("tp.user.dailies.hre.payoff") ?? "{}"
+      ).events["occ-zapspitta"].chains
+    ).toEqual({ free_chain_1: 1 })
+    expect(payoffText()).toBe(before)
+    unmount()
+    renderHre()
+    expect(
+      within(screen.getByTestId("hre-payoff-chain-free_chain_1")).getByText(
+        "DealDamageWithHero"
+      )
+    ).toBeInTheDocument()
+    expect(payoffText()).toBe(before)
+  })
+
+  it("keeps points planned before the start as a plan once the event runs", async () => {
+    mocks.instance = withPayoff(preview())
+    const { unmount } = renderHre()
+    await userEvent.type(screen.getByTestId("hre-payoff-points"), "9000")
+    const saved = JSON.parse(
+      window.localStorage.getItem("tp.user.dailies.hre.payoff") ?? "{}"
+    ).events["occ-zapspitta"]
+    expect(saved).toMatchObject({ target: 9000, points: null })
+    unmount()
+    mocks.instance = withPayoff(running())
+    renderHre()
+    // The field holds points earned (none yet); the plan shows apart and isn't projected.
+    expect(screen.getByTestId("hre-payoff-points")).toHaveValue(null)
+    expect(screen.getByTestId("hre-payoff-planned")).toHaveTextContent(
+      "payoff.planned|points=9,000"
+    )
+    expect(screen.queryByTestId("hre-payoff-projected")).toBeNull()
+    await userEvent.type(screen.getByTestId("hre-payoff-points"), "500")
+    expect(screen.queryByTestId("hre-payoff-planned")).toBeNull()
+    expect(screen.getByTestId("hre-payoff-projected")).toBeInTheDocument()
   })
 })

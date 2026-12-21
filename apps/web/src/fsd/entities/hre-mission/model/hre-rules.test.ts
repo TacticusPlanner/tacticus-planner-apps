@@ -4,7 +4,7 @@ import {
   progressionRulesFixture,
 } from "@workspace/game-catalog/testing"
 
-import { toHreRules } from "./hre-rules"
+import { hreMissionsPending, toHrePayoffRules, toHreRules } from "./hre-rules"
 
 const progression = [progressionRulesFixture]
 const weirdboy = hreFixture[0]!
@@ -181,5 +181,45 @@ describe("toHreRules", () => {
     }
     expect(toHreRules([unknown], progression, "orksWeirdboy")).toBeUndefined()
     expect(toHreRules(hreFixture, [], "orksWeirdboy")).toBeUndefined()
+  })
+})
+
+describe("toHrePayoffRules", () => {
+  const chain = {
+    id: "free_chain_1",
+    group: "hre_free_chain",
+    category: "free",
+    premium: false,
+    missions: weirdboy.missions.slice(0, 2).map((mission) => ({
+      ...mission,
+      bonus: false,
+    })),
+  }
+
+  it("reads an event served with mission chains", () => {
+    const payoff = toHrePayoffRules(
+      [{ ...weirdboy, missions: [], chains: [chain] }],
+      progression,
+      "orksWeirdboy"
+    )
+    expect(payoff?.chains.map((item) => item.id)).toEqual(["free_chain_1"])
+  })
+
+  it("is unavailable for a row cached before chains were served", () => {
+    const cached: Partial<typeof weirdboy> = { ...weirdboy }
+    delete cached.chains
+    expect(
+      toHrePayoffRules([cached as typeof weirdboy], progression, "orksWeirdboy")
+    ).toBeUndefined()
+  })
+})
+
+describe("hreMissionsPending", () => {
+  it("is true only for an event served without missions (the 1.45 mission chains)", () => {
+    const chains = { ...weirdboy, missions: [] }
+    expect(toHreRules([chains], progression, "orksWeirdboy")).toBeUndefined()
+    expect(hreMissionsPending([chains], "orksWeirdboy")).toBe(true)
+    expect(hreMissionsPending(hreFixture, "orksWeirdboy")).toBe(false)
+    expect(hreMissionsPending([], "orksWeirdboy")).toBe(false)
   })
 })

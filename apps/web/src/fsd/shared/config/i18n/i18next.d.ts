@@ -94,6 +94,10 @@ declare module "i18next" {
       // HRE mission task hints (loca key -> the game's hint, objective sentence dropped), generated from
       // the datamine; read via `i18n.getResource` — see the HRE tab's objective guidance.
       hreTaskHints: Record<string, string>
+      // Paid offer (real-money product) id -> the title the game's shop shows for it, generated from the
+      // datamine; read via `i18n.getResource` — see Library › Offers' names. Offers the game gives no
+      // title are absent.
+      offerTitles: Record<string, string>
       // Seasonal event mission game text, generated from the datamine: task templates by task name,
       // chain name templates by chain key, game-mode names; read via `i18n.getResource` — see the
       // event shop's Missions. `events` names a seasonal event by its event key (`November2026`), for

@@ -34,6 +34,10 @@
     },
     "upgrades": {
       "description": "Jedes Verbesserungsmaterial: Rezept, wo man es farmt und welche Charaktere es verwenden."
+    },
+    "offers": {
+      "label": "Angebote",
+      "description": "Jedes Angebot, ob bezahlt, mit Blackstone oder Event-Währung gekauft oder gratis, bewertet in Blackstone und Dollar."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -810,6 +814,275 @@
       "upgrade": {
         "title": "Verbesserung öffnen",
         "content": "Ihr Rezept, wo sie droppt und welche Charaktere sie für Rangaufstiege brauchen."
+      }
+    }
+  },
+  "seo": {
+    "characterTitle": "{{name}} ({{faction}}): Werte, Fähigkeiten und Rangaufstiegsmaterialien",
+    "mowTitle": "{{name}} ({{faction}}-Kriegsmaschine): Fähigkeiten und Verbesserungen",
+    "itemTitle": "{{name}} ({{rarity}} {{slot}})",
+    "npcTitle": "{{name}} ({{faction}}-Gegner): Werte und Eigenschaften",
+    "campaignTitle": "{{name}}: Kämpfe, Gegner und Belohnungen",
+    "raidBossTitle": "{{name}} (Gildenraid-Boss): Werte und Fähigkeiten",
+    "raidPrimeTitle": "{{name}} (Gildenraid-Prime): Werte und Fähigkeiten",
+    "related": "Weitere Charaktere: {{faction}}"
+  },
+  "offers": {
+    "toolbar": {
+      "label": "Angebote finden",
+      "search": "Angebote suchen",
+      "category": "Kategorie",
+      "allCategories": "Alle Kategorien",
+      "event": "Event",
+      "allEvents": "Alle Events",
+      "unit": "Einheit",
+      "unitEmpty": "Keine Einheit gefunden.",
+      "clearUnit": "Einheit entfernen",
+      "reward": "Belohnung",
+      "allRewards": "Alle Belohnungen",
+      "rewardKinds": {
+        "orbs": "Kugeln",
+        "upgrades": "Upgrades",
+        "items": "Gegenstände",
+        "abilityBadges": "Fähigkeitsabzeichen",
+        "mowComponents": "Kriegsmaschinen-Komponenten"
+      },
+      "sort": "Sortieren",
+      "sorts": {
+        "multiple": "Preis-Leistung",
+        "value": "Blackstone-Wert",
+        "price": "Preis"
+      },
+      "clearFilters": "Filter zurücksetzen",
+      "prices": "Preise",
+      "priceModes": {
+        "list": "Liste",
+        "forYou": "Für dich"
+      }
+    },
+    "howToRead": {
+      "summary": "So werden Angebote bewertet",
+      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots. Ein Angebot, das mit Blackstone oder Event-Währung gekauft wird, wird mit seinen Kosten in Blackstone verglichen; ein Abo zählt die Lieferung jedes Tages.",
+      "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
+      "forYou": "Stell Preise auf „Für dich“, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt ({{surplus}} Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
+    },
+    "row": {
+      "multiple": "{{multiple}}×",
+      "free": "Kostenlos",
+      "worth": "Wert {{worth}}",
+      "unpriced_one": "{{count}} Belohnung ohne Preis",
+      "unpriced_other": "{{count}} Belohnungen ohne Preis",
+      "moreRewards": "+{{count}}",
+      "valueForMoney": "Preis-Leistung",
+      "hiddenRewards": "Außerdem: {{rewards}}",
+      "days_one": "{{days}} Tag Energie",
+      "days_other": "{{days}} Tage Energie",
+      "costBs": "Wert"
+    },
+    "showMore": "{{count}} weitere anzeigen",
+    "details": {
+      "price": "Preis",
+      "value": "Blackstone-Wert",
+      "worth": "Gegenwert",
+      "multiple": "Preis-Leistung",
+      "rewards": "Belohnungen",
+      "each": "{{amount}} × {{price}}",
+      "unpriced": "Ohne Preis",
+      "close": "Schließen",
+      "basis": {
+        "market": "Preis im Blackstone-Shop",
+        "projected": "Geschätzt nach einem ähnlichen Gegenstand",
+        "currency": "Kurs der Shop-Währung",
+        "chest": "Durchschnittlicher Truheninhalt",
+        "dropTable": "Durchschnittliche Ziehung",
+        "unpriced": "Nicht gezählt: kein fairer Preis",
+        "unknown": "Noch ohne Preis"
+      },
+      "via": {
+        "lhe_bundle_bonus": "Bundle-Bonus, mit 3 Medaillen in jedem Kampf",
+        "battlePassPremium": "Premium-Stufe",
+        "battlePassExtraPremium": "Extra-Premium-Stufe",
+        "battlePassFree": "Gratis-Pfad",
+        "subscription_one": "{{perDay}} pro Tag für {{count}} Tag",
+        "subscription_other": "{{perDay}} pro Tag für {{count}} Tage"
+      },
+      "valueForYou": "Blackstone-Wert für dich",
+      "days_one": "Wert von {{days}} Tag deiner täglichen Energie.",
+      "days_other": "Wert von {{days}} Tagen deiner täglichen Energie.",
+      "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
+      "forYou": {
+        "goal": "Deine Ziele brauchen {{needed}} · dein günstigster Preis",
+        "surplus": "Kein Ziel braucht sie · Kurs des Rogue Trader",
+        "goalAndSurplus": "Deine Ziele brauchen {{needed}} · der Rest zum Kurs des Rogue Trader",
+        "energy": "Energie zu deinem Auffüllpreis"
+      }
+    },
+    "empty": {
+      "title": "Noch keine Angebote",
+      "description": "Angebote erscheinen, sobald die Spieldaten synchronisiert sind."
+    },
+    "noMatch": {
+      "title": "Keine passenden Angebote",
+      "description": "Versuche eine andere Suche oder einen anderen Filter.",
+      "clearSearch": "Suche zurücksetzen"
+    },
+    "tour": {
+      "find": {
+        "title": "Angebot finden",
+        "content": "Suche nach Name, Event oder Belohnung, wähle eine Event-Art, eine Kategorie, eine Belohnungsart oder eine Einheit, deren Splitter du willst, und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
+      },
+      "event": {
+        "title": "Event öffnen",
+        "content": "Angebote sind nach dem Event gruppiert, das sie verkauft. Öffne eines, um seine Angebote zu sehen, und dann ein Angebot, um den Wert jeder Belohnung zu sehen."
+      }
+    },
+    "reward": {
+      "heroUnlock": "{{unit}} freischalten",
+      "factionUpgrade": "{{faction}}-Upgrade für {{rank}}",
+      "factionUpgradeCrafted": "Hergestelltes {{faction}}-Upgrade für {{rank}}"
+    },
+    "categories": {
+      "seasonalOffers": "Saisonangebote",
+      "campaignBundles": "Kampagnenpakete",
+      "dailyOffers": "Tagesangebote",
+      "hseOffers": "HSE-Angebote",
+      "characterBoosterPacks": "Charakter-Boosterpakete",
+      "crusadeOffers": "Kreuzzug-Angebote",
+      "hreOffers": "HRE-Angebote",
+      "powerLevelOffers": "Machtstufen-Angebote",
+      "projectsOffers": "Projektangebote",
+      "campaignBossProgressPack": "Kampagnenboss-Fortschrittspakete",
+      "elderShopOffers": "Ältestenshop-Angebote",
+      "friendlyBoosters": "Freundschafts-Booster",
+      "expeditionOffers": "Expeditionsangebote",
+      "legOffers": "Legendäre-Events-Angebote",
+      "moweOffers": "Kriegsmaschinen-Event-Angebote",
+      "vip": "VIP",
+      "starterPacksAndChasers": "Starterpakete und Folgeangebote",
+      "battlePass": "Battle Pass",
+      "guildOffers": "Gildenangebote",
+      "lheOffers": "Quest-Angebote",
+      "blackstone": "Blackstone",
+      "welcomeBack": "Willkommen zurück",
+      "blackstoneSubscription": "Blackstone-Abo",
+      "balanceTriggeredOffers": "Guthabenabhängige Angebote",
+      "factionBoosters": "Fraktions-Booster",
+      "blackstoneWeek": "Blackstone-Woche",
+      "freeGifts": "Gratisgeschenke",
+      "blackstoneShop": "Blackstone-Shop",
+      "blackstoneChests": "Blackstone-Truhen",
+      "hreCrates": "HRE-Kisten",
+      "leChests": "Legendäres-Event-Truhen",
+      "loyaltyShop": "Treue-Shop",
+      "seasonalEventChests": "Saison-Event-Truhen",
+      "currencyShop": "Währungs-Shop"
+    },
+    "names": {
+      "battlePass": {
+        "premium": "Battle Pass {{number}}",
+        "extraPremium": "Battle Pass {{number}} Extra-Premium",
+        "extraPremiumUpgrade": "Battle Pass {{number}} Extra-Premium-Upgrade",
+        "free": "Battle Pass {{number}} Gratis-Pfad"
+      },
+      "questBundle": "Quest-Paket {{number}}",
+      "eventNumber": "Event {{number}}",
+      "hre": {
+        "bundle": "HRE-Paket",
+        "ecBonus": "HRE-Eventwährungsbonus",
+        "weeklyPass": "HRE-Wochenpass"
+      },
+      "event": "{{name}}, Event {{number}}",
+      "week": "{{name}}, Woche {{week}}",
+      "hreDaily": {
+        "ecFocus": "HRE-Tagesangebot: Eventwährung",
+        "ecMixHigh": "HRE-Tagesangebot: Eventwährung und Energie, hoch",
+        "ecMixLow": "HRE-Tagesangebot: Eventwährung und Energie, niedrig",
+        "staminaFocus": "HRE-Tagesangebot: Energie"
+      },
+      "calendar": {
+        "advent": "Adventskalender, Tag {{day}}",
+        "seasonal": "Kalender {{season}}, Tag {{day}}",
+        "blackstoneWeek": "Blackstone-Woche, Tag {{day}}"
+      },
+      "season": {
+        "holidays": "Feiertage"
+      },
+      "powerLevel": "Machtstufe {{level}}",
+      "variant": "{{name}} ({{variant}})",
+      "campaign": {
+        "heroUnlock": "{{campaign}}: Helden freischalten: {{heroes}}",
+        "pass": "{{campaign}}-Eventpass",
+        "armaments": "{{campaign}}-Ausrüstung",
+        "shards": "{{campaign}}-Heldensplitter",
+        "upgrades": "{{campaign}}-Upgrades",
+        "rareToEpic": "Selten und Episch",
+        "size": {
+          "small": "klein",
+          "large": "groß"
+        }
+      },
+      "progressChest": "Truhe {{number}}",
+      "progressCrate": "Kiste {{number}}",
+      "shopChest": {
+        "wood": "Gewöhnliche Kiste",
+        "bronze": "Edle Kiste",
+        "silver": "Gesegnete Kiste",
+        "gold": "Uralte Kiste",
+        "diamond": "Artificer-Kiste",
+        "mythic": "Mythische Kiste"
+      },
+      "refill": {
+        "gold": "Goldpaket {{pack}}, Kauf {{step}}",
+        "energy": "Energie-Nachfüllung {{step}}"
+      }
+    },
+    "events": {
+      "none": "Keinem Event zugeordnet",
+      "kinds": {
+        "season": "Saison-Event",
+        "advent": "Adventskalender",
+        "blackstoneWeek": "Blackstone-Woche",
+        "battlePass": "Battle Pass",
+        "quest": "Quest-Event",
+        "hre": "Hero Release Event",
+        "legendaryEvent": "Legendäres Event",
+        "hse": "Startbildschirm-Event",
+        "campaignEvent": "Kampagnen-Event"
+      },
+      "names": {
+        "season": "{{season}} {{edition}}",
+        "advent": "Adventskalender {{year}}",
+        "blackstoneWeek": "Blackstone-Woche",
+        "battlePass": "Battle Pass {{number}}",
+        "quest": "Quest-Event {{number}}",
+        "hre": "Hero Release Event {{number}}",
+        "legendaryEvent": "Legendäres Event {{number}}",
+        "withHero": "{{name}} ({{hero}})"
+      },
+      "offers_one": "{{count}} Angebot",
+      "offers_other": "{{count}} Angebote",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "best": "bis {{multiple}}×",
+      "shown_one": "{{shown}} von {{total}} Angeboten in {{count}} Gruppe",
+      "shown_other": "{{shown}} von {{total}} Angeboten in {{count}} Gruppen",
+      "headings": {
+        "season": "Saison-Events",
+        "advent": "Adventskalender",
+        "blackstoneWeek": "Blackstone-Woche",
+        "battlePass": "Battle Passes",
+        "hre": "Hero Release Events",
+        "quest": "Quest-Events",
+        "legendaryEvent": "Legendäre Events",
+        "campaignEvent": "Kampagnen-Events",
+        "hse": "Startbildschirm-Events",
+        "none": "Keinem Event zugeordnet"
+      },
+      "status": {
+        "running": "Endet am {{date}}",
+        "upcoming": "Beginnt am {{date}}",
+        "ended": "Beendet am {{date}}",
+        "endedUndated": "Beendet"
       }
     }
   }
