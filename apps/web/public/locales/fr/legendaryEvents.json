@@ -38,6 +38,10 @@
   "run": "Événement {{run}} sur 3",
   "tokens": "{{current}}/{{max}} jetons",
   "points": "{{points}} points",
+  "otherEventLive": {
+    "live": "L'événement de {{live}} est en cours et l'API de Tacticus peut envoyer sa progression à la place de celle de {{name}}. Les points, coffres et objectifs affichés ici peuvent être faux jusqu'à ce qu'il se termine et que tu synchronises à nouveau.",
+    "ended": "Ces chiffres ont été synchronisés pendant l'événement de {{live}}, et l'API de Tacticus peut envoyer sa progression à la place de celle de {{name}}. Les points, coffres et objectifs affichés ici peuvent être faux jusqu'à ce que tu synchronises à nouveau."
+  },
   "runStatus": {
     "title": "État de la manche",
     "tokensNext": "{{tokens}}, prochain dans {{when}}",

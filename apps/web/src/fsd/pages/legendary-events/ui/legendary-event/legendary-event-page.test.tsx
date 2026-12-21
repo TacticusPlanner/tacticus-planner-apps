@@ -19,6 +19,8 @@ import {
 
 import { catalogManifestMetadataKey } from "@workspace/game-catalog"
 import { replaceGameCatalogDataset } from "@workspace/game-catalog/testing"
+import { playerDataManifestMetadataKey } from "@workspace/player-data"
+import { replacePlayerDataChunk } from "@workspace/player-data/testing"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
 import { required, storedPreference, writePreference } from "@/shared/lib"
@@ -93,6 +95,18 @@ async function seedCatalog({
 }
 const seedProgress = (progress: unknown) =>
   seedPlayerData({ "lre-progress": [progress] })
+// The instant of the last sync: the manifest row a real sync writes last.
+const seedSyncedAt = (syncedAt: string) =>
+  replacePlayerDataChunk(
+    "inventory",
+    {},
+    {
+      key: playerDataManifestMetadataKey,
+      hash: "manifest-test",
+      schemaVersion: 1,
+      updatedAt: syncedAt,
+    }
+  )
 // A synced Lysander entry with Alpha's first battle cleared, so the lane tabs render the grid.
 const lysanderProgress = {
   id: "astarLysander",
@@ -631,6 +645,54 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
     expect(selectedTab()).toHaveTextContent("Current run")
   }, 30_000)
+
+  it("warns on every tab that synced figures may belong to the live event", async () => {
+    await seedProgress({ ...lysanderProgress, id: "votanUthar" })
+    renderPage("/legendary-events/votanUthar")
+    const notice = await screen.findByTestId(
+      "legendary-event-other-live-notice"
+    )
+    expect(notice).toHaveTextContent(/Lysander's event is live.*Ûthar's/)
+    fireEvent.click(screen.getByRole("tab", { name: "Plan" }))
+    expect(
+      screen.getByTestId("legendary-event-other-live-notice")
+    ).toBeInTheDocument()
+  })
+
+  it("keeps the warning after the live event ends until the next sync", async () => {
+    await seedProgress({ ...lysanderProgress, id: "votanUthar" })
+    await seedSyncedAt("2026-09-02T12:00:00Z")
+    vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
+    const before = renderPage("/legendary-events/votanUthar")
+    expect(
+      await screen.findByTestId("legendary-event-other-live-notice")
+    ).toHaveTextContent(/synced while Lysander's event was live.*Ûthar's/)
+    before.unmount()
+
+    await seedSyncedAt("2026-09-08T11:00:00Z")
+    renderPage("/legendary-events/votanUthar")
+    await screen.findByTestId("run-status-current")
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("legendary-event-other-live-notice")
+      ).not.toBeInTheDocument()
+    )
+  })
+
+  it("shows no such warning on the live event or without synced progress", async () => {
+    await seedProgress(lysanderProgress)
+    const live = renderPage("/legendary-events/astarLysander")
+    await runReady()
+    expect(
+      screen.queryByTestId("legendary-event-other-live-notice")
+    ).not.toBeInTheDocument()
+    live.unmount()
+    renderPage("/legendary-events/votanUthar")
+    await screen.findByTestId("run-status-no-entry")
+    expect(
+      screen.queryByTestId("legendary-event-other-live-notice")
+    ).not.toBeInTheDocument()
+  })
 
   describe("tab path segment", () => {
     const currentPath = () => screen.getByTestId("current-path")

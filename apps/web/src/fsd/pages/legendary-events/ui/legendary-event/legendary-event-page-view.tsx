@@ -53,6 +53,7 @@ import { CurrentRunStatus } from "./current-run-status"
 import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
 import { useEventCurrencyIcon } from "../../model/legendary-event/use-event-currency-icon"
 import type { PlanWizardEntry } from "../plan-wizard/plan-wizard"
+import { OtherEventLiveNotice } from "../shared/other-event-live-notice"
 import { RewardOutlook } from "./reward-outlook"
 import { RunStatusCard } from "./run-status-card"
 import { RunSyncLine } from "./run-sync-line"
@@ -171,6 +172,7 @@ function LegendaryEventPageBody({
         onSelectTab={props.onSelectTab}
         selectedTab={selectedTab}
       />
+      <OtherEventLiveNotice eventId={props.event.id} />
       {selectedTab === "overview" ? (
         <TabPanel tab="overview">
           <RunResultsLead

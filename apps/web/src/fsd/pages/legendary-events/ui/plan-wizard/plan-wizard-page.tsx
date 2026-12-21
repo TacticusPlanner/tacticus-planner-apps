@@ -10,6 +10,7 @@ import { useUnitName } from "@/shared/unit-name"
 
 import { PlanWizard } from "./plan-wizard"
 import type { PlanWizardEntry } from "./plan-wizard"
+import { OtherEventLiveNotice } from "../shared/other-event-live-notice"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
 
 const ENTRIES: readonly string[] = ["overview", "plan", "suggestions", "home"]
@@ -120,11 +121,14 @@ function PlanWizardPageContent({ eventId }: { eventId: string }) {
       )
     case "ready":
       return (
-        <PlanWizard
-          initialTarget={isAscensionStep(target) ? target : null}
-          openedFrom={entryOf(params.get("from"))}
-          source={source}
-        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <OtherEventLiveNotice eventId={source.event.id} />
+          <PlanWizard
+            initialTarget={isAscensionStep(target) ? target : null}
+            openedFrom={entryOf(params.get("from"))}
+            source={source}
+          />
+        </div>
       )
   }
 }

@@ -38,6 +38,10 @@
   "run": "Event {{run}} of 3",
   "tokens": "{{current}}/{{max}} tokens",
   "points": "{{points}} points",
+  "otherEventLive": {
+    "live": "{{live}}'s event is live, and the Tacticus API can send its progress in place of {{name}}'s. Points, chests and targets here may be wrong until it ends and you sync again.",
+    "ended": "These figures were synced while {{live}}'s event was live, and the Tacticus API can send its progress in place of {{name}}'s. Points, chests and targets here may be wrong until you sync again."
+  },
   "runStatus": {
     "title": "Run status",
     "tokensNext": "{{tokens}}, next in {{when}}",
