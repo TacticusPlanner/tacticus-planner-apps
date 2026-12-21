@@ -139,9 +139,15 @@ export function LevelChart({
         data-testid={testId && `${testId}-header`}
       >
         {hasNotes ? (
-          <span className="flex items-center justify-between gap-x-3 whitespace-nowrap text-muted-foreground">
-            <span>{title}</span>
-            <span data-testid={testId && `${testId}-note`}>{note}</span>
+          // One line each, whatever the language: a cell too narrow for them cuts them short.
+          <span className="flex min-w-0 items-center justify-between gap-x-3 whitespace-nowrap text-muted-foreground">
+            <span className="min-w-0 truncate">{title}</span>
+            <span
+              className="min-w-0 truncate"
+              data-testid={testId && `${testId}-note`}
+            >
+              {note}
+            </span>
           </span>
         ) : (
           <span className="text-muted-foreground">{title}</span>
@@ -149,14 +155,14 @@ export function LevelChart({
         <span
           className={cn(
             "inline-flex items-center gap-1",
-            hasNotes && "whitespace-nowrap"
+            hasNotes && "max-w-full min-w-0 whitespace-nowrap"
           )}
         >
           {readoutIcon ? (
             <EntityIcon size="icon" alt="" src={readoutIcon} />
           ) : null}
           <span
-            className="font-semibold tabular-nums"
+            className={cn("font-semibold tabular-nums", hasNotes && "truncate")}
             data-testid={testId && `${testId}-readout`}
           >
             {readout}

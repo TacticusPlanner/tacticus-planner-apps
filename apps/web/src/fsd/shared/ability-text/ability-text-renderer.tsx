@@ -1,4 +1,4 @@
-import { useMemo } from "react"
+import { createContext, useContext, useMemo } from "react"
 import type { CSSProperties, ReactNode } from "react"
 import type { Rarity } from "@workspace/game-domain"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -69,6 +69,9 @@ const isOnlyName = (node: StyledNode): boolean =>
       (child.type === "styled" && isOnlyName(child))
   )
 
+/** Set inside an explained term: a term within it stays plain, as one button can't hold another. */
+const InsideTermContext = createContext(false)
+
 /** A styled run's words: with a dotted underline and the game's description on hover, focus or tap
  *  when it has one, else as `plain`. */
 function ExplainedTerm({
@@ -81,7 +84,8 @@ function ExplainedTerm({
   children: ReactNode
 }) {
   const entry = useGameKeywords().text(id)
-  if (!entry) return plain
+  const insideTerm = useContext(InsideTermContext)
+  if (!entry || insideTerm) return plain
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -89,7 +93,9 @@ function ExplainedTerm({
           data-slot="ability-term"
           className="rounded-sm underline decoration-dotted underline-offset-4"
         >
-          {children}
+          <InsideTermContext.Provider value={true}>
+            {children}
+          </InsideTermContext.Provider>
         </Pressable>
       </TooltipTrigger>
       <TooltipContent
@@ -125,14 +131,15 @@ function renderStyled(
     : node.styleName
   const spec = getStyleSpec(styleName)
   const isTerm = explain && !isOnlyName(node)
-  // A term inside a term would nest one button in another.
+  // A term inside a described term stays plain (InsideTermContext); inside an undescribed one it
+  // still opens its own description.
   const children = renderNodes(
     node.children,
     context,
     keyPrefix,
     true,
     highlight,
-    explain && !isTerm
+    explain
   )
   const withTerm = (plain: ReactNode, words: ReactNode) =>
     isTerm ? (

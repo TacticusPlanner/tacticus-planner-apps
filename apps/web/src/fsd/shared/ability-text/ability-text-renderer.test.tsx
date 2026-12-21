@@ -116,6 +116,14 @@ describe("AbilityText terms", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1)
   })
 
+  it("explains a term inside a run the game does not describe", async () => {
+    await renderText(
+      '<style="KEY">gets <style="Debuff_Pinned">Suppressed</style></style>'
+    )
+    expect(screen.getAllByRole("button")).toHaveLength(1)
+    expect(screen.getByRole("button")).toHaveTextContent("Suppressed")
+  })
+
   it("reads as plain text when the descriptions failed to load", async () => {
     const { container } = await renderText(SUPPRESSES, { keywords: null })
     expect(container).toHaveTextContent("It Suppresses the target.")
