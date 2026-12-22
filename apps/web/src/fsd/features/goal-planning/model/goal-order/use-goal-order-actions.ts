@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useQueryClient } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import {
   applyPositionMove,
@@ -16,6 +15,7 @@ import {
 import type { GoalListResponse, GoalOrderResponse } from "@/entities/goal"
 import { moveProjectGoal } from "@/entities/project"
 import { ApiError } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import { runCatching, runWithCleanup } from "@/shared/lib"
 
 /** One reorder gesture: `goalId` takes the global position `displacedGoalId` holds. With a

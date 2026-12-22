@@ -1,6 +1,5 @@
 import { useCallback, useId, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { X } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -12,6 +11,7 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { dateTimeFormat, useNumberFormat, useUrlQuery } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import {

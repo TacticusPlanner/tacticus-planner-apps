@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const acquireAccessToken = vi.hoisted(() => vi.fn())
+const authorizedFetch = vi.hoisted(() => vi.fn())
 
-vi.mock("@/shared/auth", () => ({ acquireAccessToken }))
+vi.mock("@/shared/auth", () => ({ authorizedFetch }))
 vi.mock("@/shared/config", () => ({
   getRequiredEnvironmentValue: () => "https://api.example/",
 }))
@@ -20,7 +20,9 @@ import {
 
 describe("API client problem bodies", () => {
   beforeEach(() => {
-    acquireAccessToken.mockReset().mockResolvedValue("access-token")
+    authorizedFetch
+      .mockReset()
+      .mockImplementation((request: Request) => fetch(request))
     vi.restoreAllMocks()
   })
 
@@ -139,7 +141,9 @@ describe("API client problem bodies", () => {
 
 describe("typed API client", () => {
   beforeEach(() => {
-    acquireAccessToken.mockReset().mockResolvedValue("access-token")
+    authorizedFetch
+      .mockReset()
+      .mockImplementation((request: Request) => fetch(request))
     vi.restoreAllMocks()
   })
 
@@ -149,7 +153,7 @@ describe("typed API client", () => {
       headers: { "Content-Type": "application/json" },
     })
 
-  it("sends the bearer token, the typed query and returns the body", async () => {
+  it("sends the typed query as the signed-in player and returns the body", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(json({ goals: [], orderRevision: 3 }))
@@ -165,11 +169,11 @@ describe("typed API client", () => {
     const request = await lastRequest(fetchMock)
     expect(request.method).toBe("GET")
     expect(request.url).toBe("https://api.example/api/v1/goals?archived=true")
-    expect(request.headers.get("Authorization")).toBe("Bearer access-token")
+    expect(authorizedFetch).toHaveBeenCalledOnce()
     expect(request.headers.get("Accept")).toBe("application/json")
   })
 
-  it("sends no bearer token from the public client", async () => {
+  it("sends no credentials from the public client", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(
@@ -185,7 +189,7 @@ describe("typed API client", () => {
     const request = await lastRequest(fetchMock)
     expect(request.url).toBe("https://api.example/api/v1/shared/roster/abc")
     expect(request.headers.get("Authorization")).toBeNull()
-    expect(acquireAccessToken).not.toHaveBeenCalled()
+    expect(authorizedFetch).not.toHaveBeenCalled()
   })
 
   it("throws an ApiError from the public client too", async () => {

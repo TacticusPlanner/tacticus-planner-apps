@@ -54,12 +54,11 @@ vi.mock("@azure/msal-react", () => ({
 }))
 
 vi.mock("@/shared/auth", async () => {
-  const { getAccountEmail, getPlannerAccountId, getSignInMethod } =
+  const { getPlannerAccountId, useSignedInAccount } =
     await vi.importActual<typeof import("@/shared/auth")>("@/shared/auth")
   return {
-    getAccountEmail,
     getPlannerAccountId,
-    getSignInMethod,
+    useSignedInAccount,
     signOut: (...args: unknown[]) => signOut(...args),
   }
 })

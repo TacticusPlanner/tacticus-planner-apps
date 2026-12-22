@@ -8,7 +8,6 @@ import {
 } from "react"
 import type { ReactNode } from "react"
 
-import { useIsAuthenticated } from "@azure/msal-react"
 import { useQueryClient } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
 
@@ -36,10 +35,11 @@ import {
   writtenKeys,
 } from "@/shared/local-data"
 import {
-  acquireAccessToken,
+  authorizedFetch,
   isInteractionRequired,
   requestInteraction,
   useActiveAccountId,
+  useIsAuthenticated,
 } from "@/shared/auth"
 import {
   autoSyncCheckIntervalMs,
@@ -71,7 +71,7 @@ async function runPlayerDataSync(
   progressStore.set(null)
   try {
     const result = await syncPlayerData(
-      new PlayerDataHttpClient(baseUrl, acquireAccessToken),
+      new PlayerDataHttpClient(baseUrl, authorizedFetch),
       { onProgress: progressStore.set }
     )
     refreshLocalDataAfterSync(queryClient, "player", writtenKeys(result))

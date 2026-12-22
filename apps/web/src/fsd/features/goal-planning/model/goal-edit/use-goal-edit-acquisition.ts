@@ -1,9 +1,9 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import type { AcquisitionSource, GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   toByUnitId,
   useCatalogDataset,

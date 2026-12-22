@@ -4,11 +4,11 @@ import { useTranslation } from "react-i18next"
 import { useBlocker } from "react-router"
 import type { Blocker } from "react-router"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { goalQueries } from "@/entities/goal"
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,

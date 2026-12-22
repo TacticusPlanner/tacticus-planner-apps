@@ -20,7 +20,7 @@ export interface paths {
     post?: never
     /**
      * Permanently deletes the authenticated user's planner account and all related data.
-     * @description Deletes the profile and every row it owns for the caller. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.
+     * @description Deletes the profile and every row it owns for the caller, and signs the account out on every device. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.
      */
     delete: operations["TacticusPlannerApiFeaturesAccountManagementPurgeAccountEndpoint"]
     options?: never
@@ -122,6 +122,66 @@ export interface paths {
      * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes.
      */
     post: operations["TacticusPlannerApiFeaturesV1ImportImportV1ProfileEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/auth/login": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Starts a sign-in that ends with a session cookie.
+     * @description Navigate the browser here; it is not for fetch. The browser goes to the identity provider and comes back to returnPath on the web app with signIn=success, cancelled, no_session or failed, and signInCode when the provider gave an error code.
+     */
+    get: operations["TacticusPlannerApiFeaturesAuthSessionsLoginEndpoint"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/auth/logout": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Ends this browser's session.
+     * @description Deletes the session and its cookie; sessions on other devices keep working. Needs credentials and the X-Planner-Session header. Succeeds without a session.
+     */
+    post: operations["TacticusPlannerApiFeaturesAuthSessionsLogoutEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/auth/session": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Reads who is signed in with a session cookie.
+     * @description Send credentials and the X-Planner-Session header; without them the answer is a null session.
+     */
+    get: operations["TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint"]
+    put?: never
+    post?: never
     delete?: never
     options?: never
     head?: never
@@ -6081,6 +6141,9 @@ export interface components {
     ListTeamsResponse: {
       teams: components["schemas"]["IReadOnlyListOfTeamResponse"]
     }
+    LogoutResponse: {
+      endSessionUrl: null | string
+    }
     MyGuildResponse: {
       state: components["schemas"]["MyGuildState"]
       guild: null | components["schemas"]["RegisteredGuildResponse"]
@@ -6333,6 +6396,18 @@ export interface components {
     }
     /** @enum {string} */
     RosterSnapshotSource: "manual" | "auto" | "v1Import"
+    SessionAccountResponse: {
+      accountId: string
+      objectId: string
+      username: string
+      email: null | string
+      signInMethod: components["schemas"]["SessionSignInMethod"]
+    }
+    SessionResponse: {
+      session: null | components["schemas"]["SessionAccountResponse"]
+    }
+    /** @enum {string} */
+    SessionSignInMethod: "Email" | "Google"
     SetCurrentGuildWarRequest: {
       seasonId: string
       /** Format: int32 */
@@ -7198,6 +7273,111 @@ export interface operations {
       }
       /** @description The per-profile upstream-call limit for this endpoint is exhausted; see Retry-After. */
       429: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesAuthSessionsLoginEndpoint: {
+    parameters: {
+      query?: {
+        returnPath?: null | string
+        prompt?: null | string
+        loginHint?: null | string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description To the identity provider. */
+      302: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Signing in through the API is turned off here. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesAuthSessionsLogoutEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The session has ended. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["LogoutResponse"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The signed-in account, or null. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["SessionResponse"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
         headers: {
           [name: string]: unknown
         }

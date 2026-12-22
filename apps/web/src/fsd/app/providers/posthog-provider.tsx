@@ -4,8 +4,6 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { useMatches } from "react-router"
 import type { Params } from "react-router"
 
-import { useIsAuthenticated } from "@azure/msal-react"
-
 import { useCurrentUser } from "@/entities/account"
 import { setApiErrorReporter } from "@/shared/api"
 import type { ShownApiError } from "@/shared/api"
@@ -16,7 +14,7 @@ import {
   watchRageTaps,
 } from "@/shared/analytics"
 import type { RageTap } from "@/shared/analytics"
-import { takeAuthJournal } from "@/shared/auth"
+import { takeAuthJournal, useIsAuthenticated } from "@/shared/auth"
 import { setErrorReporter } from "@/shared/lib"
 import { setLocalDataReporter } from "@/shared/local-data"
 

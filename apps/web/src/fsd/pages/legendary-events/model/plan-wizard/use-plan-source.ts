@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import {
   LEGENDARY_EVENT_LANE_IDS,
@@ -30,6 +29,7 @@ import { useLegendaryEventGoalTargets } from "@/features/legendary-event-goals"
 import { useShowPaidOptions } from "@/features/legendary-event-plan"
 import { useTokenMissionsSource } from "@/features/legendary-event-tokens"
 import type { TokenPlanMissionsSource } from "@/features/legendary-event-tokens"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useUnitName } from "@/shared/unit-name"
 import { useUnitPowerContext } from "@/shared/unit-power"
 

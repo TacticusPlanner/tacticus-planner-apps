@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { isAdamantineRank } from "@workspace/game-domain"
 import type { UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { mapCharacterStorageToDomain } from "@/entities/rank-lookup"
+import { useIsAuthenticated } from "@/shared/auth"
 import { usePlayerChunk } from "@/shared/local-data"
 import type { UnitPowerContext } from "@/shared/unit-power"
 

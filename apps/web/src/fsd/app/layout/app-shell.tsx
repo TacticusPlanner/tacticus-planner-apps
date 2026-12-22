@@ -2,8 +2,8 @@ import { lazy, Suspense, useCallback, useState } from "react"
 import { matchPath, useLocation } from "react-router"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { useIsAuthenticated } from "@azure/msal-react"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   GameCatalogProvider,
   PlayerDataProvider,

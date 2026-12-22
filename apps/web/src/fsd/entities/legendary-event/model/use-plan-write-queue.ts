@@ -3,10 +3,10 @@ import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import type { QueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { ApiError } from "@/shared/api"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { legendaryEventPlanQueries } from "../api/legendary-event-plan.queries"
 import { MAX_TEAMS_PER_LANE } from "../lib/team-size"
 import { legendaryEventPlanConflict } from "./plan.types"

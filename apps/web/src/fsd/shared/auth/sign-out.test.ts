@@ -18,6 +18,16 @@ vi.mock("./authentication", () => ({
   forgetAutoRedirects: () => undefined,
 }))
 
+const endSession = vi.hoisted(() => vi.fn())
+vi.mock("./session-api", () => ({ endSession }))
+const openPage = vi.hoisted(() => vi.fn())
+vi.mock("./redirect-lock", () => ({ openPage }))
+
+import {
+  forgetSessionAccount,
+  readSessionAccount,
+  rememberSessionAccount,
+} from "./session"
 import { signOut } from "./sign-out"
 
 const databaseNames = async () =>
@@ -93,5 +103,47 @@ describe("signOut", () => {
     expect(forgetAccountHint.mock.invocationCallOrder[0]).toBeLessThan(
       at(logoutRedirect.mock.invocationCallOrder, 0)
     )
+  })
+
+  describe("with a session", () => {
+    const logoutRedirect = vi.fn()
+    const instance = { getAllAccounts: () => [], logoutRedirect }
+
+    beforeEach(() => {
+      endSession.mockReset()
+      openPage.mockReset()
+      logoutRedirect.mockReset()
+      forgetSessionAccount()
+      rememberSessionAccount({
+        id: "oid.tid",
+        objectId: "oid",
+        username: "player@example.com",
+        email: "player@example.com",
+        method: "email",
+      })
+      localStorage.setItem("tp.user.dailies.hse.progress", "{}")
+    })
+
+    it("ends it at the API, forgets the account and leaves for the provider's sign-out", async () => {
+      endSession.mockResolvedValue("https://issuer.example/logout")
+
+      await signOut(instance as never, "oid.tid")
+
+      expect(readSessionAccount()).toBeNull()
+      expect(localStorage.getItem("tp.auth.session")).toBeNull()
+      expect(localStorage.getItem("tp.user.dailies.hse.progress")).toBeNull()
+      expect(openPage).toHaveBeenCalledWith("https://issuer.example/logout")
+      expect(logoutRedirect).not.toHaveBeenCalled()
+    })
+
+    it("stays signed in with its data when the API can't be reached", async () => {
+      endSession.mockRejectedValue(new TypeError("Failed to fetch"))
+
+      await expect(signOut(instance as never, "oid.tid")).rejects.toThrow()
+
+      expect(readSessionAccount()).not.toBeNull()
+      expect(localStorage.getItem("tp.user.dailies.hse.progress")).toBe("{}")
+      expect(openPage).not.toHaveBeenCalled()
+    })
   })
 })

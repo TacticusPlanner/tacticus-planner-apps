@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 
@@ -9,6 +8,7 @@ import { goalTargetKeyOf, useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { usePlanningSettings } from "@/entities/planning-setting"
 import { projectQueries } from "@/entities/project"
+import { useIsAuthenticated } from "@/shared/auth"
 import { ResponsiveDialogBody, ResponsiveDialogFooter } from "@/shared/ui"
 
 import {

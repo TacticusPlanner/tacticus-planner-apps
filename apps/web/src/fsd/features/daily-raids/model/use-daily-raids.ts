@@ -1,12 +1,12 @@
 import { useDeferredValue, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { unitIdSchema } from "@workspace/game-domain"
 import type { UnitId } from "@workspace/game-domain"
 
 import { activeProjectMembers } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
+import { useIsAuthenticated } from "@/shared/auth"
 import { dailyGoalTargetLabel } from "./goal-target-label"
 import {
   onslaughtProgressQueries,

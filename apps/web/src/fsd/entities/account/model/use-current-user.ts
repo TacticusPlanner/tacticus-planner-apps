@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { accountQueries } from "../api/account.queries"
 import type { CurrentUser } from "./current-user"
 

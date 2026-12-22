@@ -18,13 +18,19 @@ vi.mock("@workspace/ui/lib/toast", () => ({
 }))
 
 vi.mock("@azure/msal-react", () => ({
+  useIsAuthenticated: () => false,
   useMsal: () => ({ inProgress: inProgress(), instance: { loginRedirect } }),
 }))
 
 const loginRequest = vi.hoisted((): { scopes: string[]; prompt?: string } => ({
   scopes: ["api"],
 }))
+const leaveForSession = vi.hoisted(() => vi.fn())
+const sessionsEnabled = vi.hoisted(() => vi.fn(() => Promise.resolve(false)))
+vi.mock("./session-api", () => ({ sessionsEnabled }))
 vi.mock("./authentication", () => ({
+  currentPath: () => `${window.location.pathname}${window.location.search}`,
+  leaveForSession,
   forgetQuietRenewal: () => undefined,
   loginRequest,
   recordInteractiveRedirect: () => undefined,
@@ -34,6 +40,7 @@ vi.mock("./silent-sign-in", () => ({
   useSilentSignInStatus: () => silentSignInStatus(),
 }))
 
+import { setLeavingPage } from "./leaving-page"
 import { useSignInRedirect } from "./use-sign-in-redirect"
 
 describe("useSignInRedirect", () => {
@@ -42,26 +49,30 @@ describe("useSignInRedirect", () => {
     inProgress.mockReturnValue(InteractionStatus.None)
     silentSignInStatus.mockReturnValue("idle")
     toastError.mockReset()
+    leaveForSession.mockReset()
+    sessionsEnabled.mockResolvedValue(false)
+    setLeavingPage(false)
     delete loginRequest.prompt
     vi.spyOn(console, "error").mockImplementation(() => {})
   })
 
-  it("starts the login redirect with the app's login request", () => {
+  it("starts the login redirect with the app's login request", async () => {
     window.history.replaceState(null, "", "/privacy")
     const { result } = renderHook(() => useSignInRedirect())
 
-    act(() => result.current.signIn())
+    await act(async () => result.current.signIn())
 
     expect(loginRedirect).toHaveBeenCalledWith({ scopes: ["api"] })
-    expect(result.current.disabled).toBe(false)
+    // The page is leaving.
+    expect(result.current.disabled).toBe(true)
     expect(result.current.checkingSignIn).toBe(false)
   })
 
-  it("returns to Home when sign-in starts from the bare landing page", () => {
+  it("returns to Home when sign-in starts from the bare landing page", async () => {
     window.history.replaceState(null, "", "/")
     const { result } = renderHook(() => useSignInRedirect())
 
-    act(() => result.current.signIn())
+    await act(async () => result.current.signIn())
 
     expect(loginRedirect).toHaveBeenCalledWith({
       scopes: ["api"],
@@ -69,11 +80,11 @@ describe("useSignInRedirect", () => {
     })
   })
 
-  it("returns to the landing page when it carries a preserved destination", () => {
+  it("returns to the landing page when it carries a preserved destination", async () => {
     window.history.replaceState(null, "", "/?next=%2Fplan%2Fgoals")
     const { result } = renderHook(() => useSignInRedirect())
 
-    act(() => result.current.signIn())
+    await act(async () => result.current.signIn())
 
     expect(loginRedirect).toHaveBeenCalledWith({ scopes: ["api"] })
     window.history.replaceState(null, "", "/")
@@ -99,17 +110,17 @@ describe("useSignInRedirect", () => {
     loginRedirect.mockRejectedValue(new AuthError("popup_window_error", "x"))
 
     const { result } = renderHook(() => useSignInRedirect())
-    act(() => result.current.signIn())
+    await act(async () => result.current.signIn())
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("auth.error"))
   })
 
   describe("signUp", () => {
-    it("opens account creation and returns to Home from the bare landing page", () => {
+    it("opens account creation and returns to Home from the bare landing page", async () => {
       window.history.replaceState(null, "", "/")
       const { result } = renderHook(() => useSignInRedirect())
 
-      act(() => result.current.signUp())
+      await act(async () => result.current.signUp())
 
       expect(loginRedirect).toHaveBeenCalledWith({
         scopes: ["api"],
@@ -118,11 +129,11 @@ describe("useSignInRedirect", () => {
       })
     })
 
-    it("keeps a preserved destination", () => {
+    it("keeps a preserved destination", async () => {
       window.history.replaceState(null, "", "/?next=%2Fgoals")
       const { result } = renderHook(() => useSignInRedirect())
 
-      act(() => result.current.signUp())
+      await act(async () => result.current.signUp())
 
       expect(loginRedirect).toHaveBeenCalledWith({
         scopes: ["api"],
@@ -131,12 +142,12 @@ describe("useSignInRedirect", () => {
       window.history.replaceState(null, "", "/")
     })
 
-    it("asks for account creation even while a fresh login is armed", () => {
+    it("asks for account creation even while a fresh login is armed", async () => {
       loginRequest.prompt = "login"
       window.history.replaceState(null, "", "/privacy")
       const { result } = renderHook(() => useSignInRedirect())
 
-      act(() => result.current.signUp())
+      await act(async () => result.current.signUp())
 
       expect(loginRedirect).toHaveBeenCalledWith({
         scopes: ["api"],
@@ -148,9 +159,47 @@ describe("useSignInRedirect", () => {
       loginRedirect.mockRejectedValue(new Error("blocked"))
       const { result } = renderHook(() => useSignInRedirect())
 
-      act(() => result.current.signUp())
+      await act(async () => result.current.signUp())
 
       await waitFor(() => expect(toastError).toHaveBeenCalledWith("auth.error"))
+    })
+  })
+  it("can be tried again after the redirect fails", async () => {
+    loginRedirect.mockRejectedValue(new Error("blocked"))
+    const { result } = renderHook(() => useSignInRedirect())
+
+    await act(async () => result.current.signIn())
+
+    expect(result.current.disabled).toBe(false)
+  })
+
+  describe("while sign-ins go through the API", () => {
+    beforeEach(() => sessionsEnabled.mockResolvedValue(true))
+
+    it("leaves for the API's sign-in with the page to come back to", async () => {
+      window.history.replaceState(null, "", "/library?tab=units")
+      const { result } = renderHook(() => useSignInRedirect())
+
+      await act(async () => result.current.signIn())
+
+      expect(leaveForSession).toHaveBeenCalledWith({
+        returnPath: "/library?tab=units",
+        prompt: undefined,
+      })
+      expect(loginRedirect).not.toHaveBeenCalled()
+      expect(result.current.disabled).toBe(true)
+    })
+
+    it("opens account creation, and Home from the bare landing page", async () => {
+      window.history.replaceState(null, "", "/")
+      const { result } = renderHook(() => useSignInRedirect())
+
+      await act(async () => result.current.signUp())
+
+      expect(leaveForSession).toHaveBeenCalledWith({
+        returnPath: "/home",
+        prompt: "create",
+      })
     })
   })
 })

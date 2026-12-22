@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import {
   deleteGoal,
@@ -17,6 +16,7 @@ import type { GoalDetail, GoalListResponse, GoalStatus } from "@/entities/goal"
 import { changeProjectMembership, projectQueries } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
 import { ApiError } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useUnitName } from "@/shared/unit-name"
 
 import {

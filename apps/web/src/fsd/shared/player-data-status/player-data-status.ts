@@ -12,7 +12,7 @@ export type PlayerDataContextValue = {
   status: PlayerDataStatus
   lastSyncedAt: string | null
   error: string | null
-  // True when `error` is not a transient failure — acquireAccessToken could not renew the session
+  // True when `error` is not a transient failure — authorizedFetch could not renew the session
   // silently, so retrying the same sync will just fail the same way. The UI should offer to sign in
   // again (via requestApiAccess/loginRedirect) instead of a plain "try again".
   requiresReauth: boolean

@@ -103,6 +103,7 @@ export const storageKeys = {
   authFreshLogin: "tp.auth.freshLogin",
   authQuietRenewal: "tp.auth.quietRenewal",
   authAutoRedirects: "tp.auth.autoRedirects",
+  authSession: "tp.auth.session",
   accountSetupComplete: "tp.account.setupComplete",
   // The signed-in account's data (`tp.user.`).
   userOwner: "tp.user.owner",

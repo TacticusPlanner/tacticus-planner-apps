@@ -97,6 +97,11 @@ export function waitForRedirectLock(): Promise<void> {
   })
 }
 
+/** Leaves for another address; separate so tests can observe it. */
+export function openPage(url: string) {
+  window.location.assign(url)
+}
+
 /** Reloads the page; separate so tests can observe it. */
 export function reloadPage() {
   window.location.reload()

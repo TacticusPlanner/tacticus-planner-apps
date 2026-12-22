@@ -1,6 +1,5 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   Alert,
@@ -14,6 +13,7 @@ import { guildQueries } from "@/entities/guild"
 import type { RegisteredGuild } from "@/entities/guild"
 import { ApiError } from "@/shared/api"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { resolveGuildAccess } from "../model/guild-access"
 import { GuildRegistrationForm } from "./guild-registration-form"
 import { GuildSynchronizationCard } from "./guild-synchronization-card"

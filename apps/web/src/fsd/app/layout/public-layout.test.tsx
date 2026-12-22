@@ -13,11 +13,8 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-vi.mock("@azure/msal-react", () => ({
-  useIsAuthenticated: () => isAuthenticated(),
-}))
-
 vi.mock("@/shared/auth", () => ({
+  useIsAuthenticated: () => isAuthenticated(),
   useSignInRedirect: () => ({ ...signInState(), signIn, signUp }),
 }))
 

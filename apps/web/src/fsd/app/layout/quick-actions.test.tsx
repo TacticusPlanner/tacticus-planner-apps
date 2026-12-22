@@ -45,6 +45,8 @@ const signInRedirect = vi.hoisted(() => ({
 }))
 const signOut = vi.hoisted(() => vi.fn(() => Promise.resolve()))
 vi.mock("@/shared/auth", () => ({
+  useAuthInteractionInProgress: () => msal.inProgress !== "none",
+  useSignedInAccount: () => ({ id: "account-1" }),
   useSignInRedirect: () => signInRedirect,
   signOut,
 }))
