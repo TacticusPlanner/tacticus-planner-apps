@@ -1460,6 +1460,7 @@
       "heading": "What should {{name}} reach by the end of run {{run}}?",
       "horizon": "Reach it by the end of",
       "horizonRun": "Run {{run}}",
+      "horizonLive": "Live now · {{window}}",
       "horizonNote": "Plan one run at a time: priorities can change a lot before the later runs.",
       "runEnds": "Run {{run}}: last day {{date}}",
       "runEndsGuessed": "Run {{run}} ends maybe around {{date}} (guessed from past runs)",

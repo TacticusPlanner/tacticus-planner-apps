@@ -83,6 +83,16 @@ export function planRuns(
   return ([1, 2, 3] as const).filter((run) => run > resolution.endedRuns)
 }
 
+/** The run a plan aims for until the user picks one: the first run still to start. Upgrades only
+ *  count for a run they are ready before, so a run in progress gains nothing from them; it is the
+ *  default only when it is the last one. */
+export function defaultPlanRun(
+  resolution: LegendaryEventRunResolution
+): LegendaryEventRun | undefined {
+  const runs = planRuns(resolution)
+  return runs.find((run) => run !== resolution.currentRun) ?? runs[0]
+}
+
 const ID_SEPARATOR = "|"
 
 /** A stable key of the units whose state differs from the synced roster (cache keys). */

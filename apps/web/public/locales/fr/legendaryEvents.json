@@ -1460,6 +1460,7 @@
       "heading": "Que doit atteindre {{name}} d'ici la fin de la manche {{run}} ?",
       "horizon": "À atteindre d'ici la fin de",
       "horizonRun": "Manche {{run}}",
+      "horizonLive": "En cours · {{window}}",
       "horizonNote": "Planifiez une manche à la fois : les priorités peuvent beaucoup changer avant les manches suivantes.",
       "runEnds": "La manche {{run}} : dernier jour le {{date}}",
       "runEndsGuessed": "La manche {{run}} se termine peut-être vers le {{date}} (estimé d'après les manches passées)",

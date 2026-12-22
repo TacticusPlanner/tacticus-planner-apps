@@ -149,6 +149,16 @@ export function stepTargets(
   )
 }
 
+/** The most points any reachable step needs; null when no step has a points target. */
+export function highestTargetPoints(
+  targets: readonly StepTarget[]
+): number | null {
+  const points = targets.flatMap((target) =>
+    target.kind === "points" ? [target.points] : []
+  )
+  return points.length === 0 ? null : Math.max(...points)
+}
+
 export type StepVerdict =
   | { kind: "reachableNow"; spare: number }
   | { kind: "needsUpgrades"; short: number }

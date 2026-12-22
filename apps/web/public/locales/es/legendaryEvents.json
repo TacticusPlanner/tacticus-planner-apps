@@ -1460,6 +1460,7 @@
       "heading": "¿Qué debe alcanzar {{name}} al final de la ronda {{run}}?",
       "horizon": "Alcanzarlo al final de la",
       "horizonRun": "Ronda {{run}}",
+      "horizonLive": "En curso · {{window}}",
       "horizonNote": "Planifica una ronda cada vez: las prioridades pueden cambiar mucho antes de las rondas siguientes.",
       "runEnds": "La ronda {{run}}: último día el {{date}}",
       "runEndsGuessed": "La ronda {{run}} quizá termine hacia el {{date}} (estimado según rondas anteriores)",

@@ -59,7 +59,7 @@ Each verdict SHALL carry the points short ("3,864 points short with your roster"
 
 ### Requirement: Upgrade recommendations close the shortfall
 
-The planner SHALL recommend upgrade goals greedily, once per draft economy, until nothing adds ceiling or 12 recommendations are chosen:
+The planner SHALL recommend upgrade goals greedily, once per draft economy, until nothing adds ceiling in time for the horizon run, 40 recommendations are chosen, or at least 12 are chosen and the ceiling reaches the highest points target on offer:
 
 1. candidates are rank-ups of one to three ranks of a unit, applied on top of the unit's recommendations already chosen (at most six ranks per unit across them), for the lanes' current team members, the four strongest owned units per objective and the two locked units per objective with the most points per battle (a single rank rarely moves a team a battle). A rank-up above what the unit's rarity allows starts with one Ascension to the lowest progression that allows it; a locked unit's starts with Unlock, and Unlock alone is also a candidate. Star promotions are never a candidate on their own: a rank adds far more power than a star;
 2. a candidate's farming days are the goal farming estimate of the unit's chain from its synced state; its ready date is the previous recommendation's ready date plus those days (recommendations are farmed in order), and it counts only for runs starting after that date. A candidate that helps no run is dropped;
@@ -73,6 +73,18 @@ A step's recommendations SHALL be the list's prefix up to the first one whose ce
 - **GIVEN** run 3 starts on 15 April 2027 (estimated) and a candidate Rank goal is estimated to finish on 1 May 2027
 - **WHEN** recommendations are computed
 - **THEN** the candidate is not recommended
+
+#### Scenario: More than 12 upgrades fit before the run
+
+- **GIVEN** the highest step on offer needs 1,800 points more than the synced ceiling, every recommendation adds 100 points, and they are all ready before run 3 starts
+- **WHEN** recommendations are computed
+- **THEN** 18 are recommended
+
+#### Scenario: Every step within reach ends the list at 12
+
+- **GIVEN** the first five recommendations already bring the highest step on offer within reach
+- **WHEN** recommendations are computed
+- **THEN** the list ends at 12 recommendations
 
 #### Scenario: Existing goal reused
 

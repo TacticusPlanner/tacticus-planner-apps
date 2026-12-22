@@ -10,7 +10,11 @@ import type {
 } from "@/entities/legendary-event"
 import { stepInGoals } from "@/features/legendary-event-goals"
 
-import { draftTokenView, stepTargets } from "./plan-ceiling"
+import {
+  draftTokenView,
+  highestTargetPoints,
+  stepTargets,
+} from "./plan-ceiling"
 import type { StepTarget } from "./plan-ceiling"
 import {
   chainRequest,
@@ -27,7 +31,7 @@ import {
   storedTeamsCeiling,
 } from "./plan-evaluator"
 import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
-import { PLAN_LANE_IDS, planRuns } from "./plan-inputs"
+import { PLAN_LANE_IDS, defaultPlanRun, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import { readPlanDraft, writePlanDraft } from "./plan-draft-storage"
 import type { DraftTeam } from "./plan-teams"
@@ -91,11 +95,11 @@ const NO_ALLIANCES: readonly string[] = []
  *  edits settle before they are planned). */
 export const ECONOMY_SETTLE_MS = 400
 
-/** What one upgrade search looks for: every step's verdict (explores to the cap), or Plan anyway
- *  for one target (stops once it is reached). */
-type SearchMode = { anyway: false } | { anyway: true; targetPoints: number }
-
-const EXPLORE: SearchMode = { anyway: false }
+/** What one upgrade search looks for: every step's verdict (explores until the highest step is
+ *  within reach or the time runs out), or Plan anyway for one target (stops once it is reached). */
+type SearchMode =
+  | { anyway: false; enoughPoints: number }
+  | { anyway: true; targetPoints: number }
 
 /** Upgrade recommendations explored on the settled economy, in time slices so the page stays
  *  responsive (spec: the search runs in slices). Only rounds re-render; `lowerPriority` moves the
@@ -132,6 +136,7 @@ function useRecommendations(
           targetPoints: mode.anyway
             ? mode.targetPoints
             : Number.POSITIVE_INFINITY,
+          enoughPoints: mode.anyway ? undefined : mode.enoughPoints,
           farmingDays: (unitId, steps) =>
             farming.estimate(
               chainRequest(unitId, rosterById.get(unitId), steps)
@@ -357,13 +362,15 @@ export function usePlanDraft(
     setEconomy({ ...economy, showPaidOptions })
   }
   const runs = useMemo(() => planRuns(inputs.resolution), [inputs.resolution])
-  // The run the target is reached by (spec: targets are per run): the run in progress or the
-  // next one until the user picks a later run.
+  // The run the target is reached by (spec: targets are per run): the next run to start until the
+  // user picks another, since upgrades can no longer help a run in progress.
   const [chosenHorizon, setHorizon] = useState<LegendaryEventRun | null>(
     stored?.horizon ?? null
   )
   const horizon =
-    runs.find((run) => run === chosenHorizon) ?? runs[0] ?? (3 as const)
+    runs.find((run) => run === chosenHorizon) ??
+    defaultPlanRun(inputs.resolution) ??
+    (3 as const)
   const horizonRuns = useMemo(
     () => runs.filter((run) => run <= horizon),
     [runs, horizon]
@@ -426,16 +433,22 @@ export function usePlanDraft(
     () => evaluator.evaluate([]).ceiling,
     [evaluator]
   )
+  const targets = useMemo(
+    () => stepTargets(inputs, planEconomy, horizon),
+    [inputs, planEconomy, horizon]
+  )
+  // With no step to reach there is nothing to go on for past a full list.
+  const enoughPoints = highestTargetPoints(targets) ?? 0
+  const explore = useMemo(
+    (): SearchMode => ({ anyway: false, enoughPoints }),
+    [enoughPoints]
+  )
   const {
     state: recommendations,
     missingOnslaughtAlliances,
     lowerPriority,
     progress: searchProgress,
-  } = useRecommendations(source, evaluator, syncedCeiling, horizon, EXPLORE)
-  const targets = useMemo(
-    () => stepTargets(inputs, planEconomy, horizon),
-    [inputs, planEconomy, horizon]
-  )
+  } = useRecommendations(source, evaluator, syncedCeiling, horizon, explore)
   const upgradedCeiling =
     "upgradedCeiling" in recommendations
       ? recommendations.upgradedCeiling
