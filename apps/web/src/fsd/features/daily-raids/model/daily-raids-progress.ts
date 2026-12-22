@@ -6,6 +6,7 @@ import type { EstimateResourceId, GoalNeed } from "@/entities/goal-farming"
 
 import { dailyRaidResourceKey } from "./daily-raids.domain"
 import type {
+  CombinedResourceProgress,
   DailyRaidResourceProgress,
   DailyRaidsCalculationViewModel,
 } from "./daily-raids.domain"
@@ -96,8 +97,9 @@ function milestoneTarget(
  * One have/need figure per resource over every goal in the run (the HSE farm list's "X/Y"): Y is the
  * total target and X what the player holds. An upgrade material's target is the sum of its goals'
  * targets and X the inventory count (held once, however many goals want it, and uncapped). A shard
- * resource is a unit's absolute shard count, so goals on one unit do not add: the highest target wins
- * and X is the shard count it was measured against. Built from `resourceProgress`, not recomputed.
+ * resource's targets are absolute counts for one unit, each the shards held plus what that goal still
+ * lacks for its own steps (goals on one unit split the steps), so Y is the shards held plus what every
+ * goal lacks: the amount the plan farms. Built from `resourceProgress`, not recomputed.
  */
 export function totalResourceProgress(
   progress: ReadonlyMap<string, DailyRaidResourceProgress>,
@@ -114,9 +116,11 @@ export function totalResourceProgress(
     const resourceId = key.slice(key.indexOf(":") + 1)
     const current = totals.get(resourceId)
     if (shardResourceIds.has(resourceId)) {
-      if (!current || value.target > current.target) {
-        totals.set(resourceId, { ...value })
-      }
+      const owned = Math.max(current?.owned ?? 0, value.owned)
+      const missing =
+        (current ? current.target - current.owned : 0) +
+        (value.target - value.owned)
+      totals.set(resourceId, { owned, target: owned + missing })
     } else {
       totals.set(resourceId, {
         owned: held.get(resourceId) ?? 0,
@@ -161,6 +165,78 @@ export function projectResourceProgress(
     }
   }
 
+  return result
+}
+
+/** The goals each resource's total (`totalResourceProgress`) counts, highest priority first. */
+export function goalIdsByResource(
+  goals: readonly GoalNeed[],
+  progress: ReadonlyMap<string, DailyRaidResourceProgress>
+): Map<string, string[]> {
+  const result = new Map<string, string[]>()
+  for (const goal of goals.toSorted((a, b) => a.priority - b.priority)) {
+    for (const resourceId of new Set(neededResourceIds(goal))) {
+      const value = progress.get(dailyRaidResourceKey(goal.goalId, resourceId))
+      if (!value || value.target <= 0) continue
+      result.set(resourceId, [...(result.get(resourceId) ?? []), goal.goalId])
+    }
+  }
+  return result
+}
+
+function neededResourceIds(goal: GoalNeed): EstimateResourceId[] {
+  return [
+    ...goal.needs,
+    ...(goal.stages ?? []).flatMap((stage) => stage.needs),
+  ].map((need) => need.id)
+}
+
+/**
+ * Combine goals: each plan day's have/need per resource over every goal, at the start of the day.
+ * Day 1 is `totals`, the figure Raids shows; later days add what the earlier days farm. `goalIds` are
+ * the goals still short of the resource that day, highest priority first: stock and farmed drops go
+ * to goals in priority order, so a goal drops out once they cover it and every goal above it.
+ */
+export function projectCombinedProgress(
+  days: readonly DailyRaidsCalculationViewModel["today"][],
+  totals: ReadonlyMap<string, DailyRaidResourceProgress>,
+  goalIds: ReadonlyMap<string, readonly string[]>,
+  initial: ReadonlyMap<string, DailyRaidResourceProgress>
+): Map<number, ReadonlyMap<string, CombinedResourceProgress>> {
+  const gained = new Map<string, number>()
+  const result = new Map<
+    number,
+    ReadonlyMap<string, CombinedResourceProgress>
+  >()
+  for (const day of days) {
+    // Only the day's own resources are shown, so only they are projected.
+    const raided = new Set(day.entries.map((entry) => entry.resourceId))
+    const progress = new Map<string, CombinedResourceProgress>()
+    for (const resourceId of raided) {
+      const total = totals.get(resourceId)
+      if (!total) continue
+      const farmed = gained.get(resourceId) ?? 0
+      let missing = 0
+      const short = (goalIds.get(resourceId) ?? []).filter((goalId) => {
+        const value = initial.get(dailyRaidResourceKey(goalId, resourceId))
+        const lacks = value ? value.target - value.owned : 0
+        missing += lacks
+        return lacks > 0 && farmed < missing - 1e-9
+      })
+      progress.set(resourceId, {
+        owned: Math.min(total.target, Math.floor(total.owned + farmed + 1e-9)),
+        target: total.target,
+        goalIds: short,
+      })
+    }
+    result.set(day.day, progress)
+    for (const entry of day.entries) {
+      gained.set(
+        entry.resourceId,
+        (gained.get(entry.resourceId) ?? 0) + entry.itemsFarmed
+      )
+    }
+  }
   return result
 }
 

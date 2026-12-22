@@ -80,7 +80,21 @@ describe("todaysMaterialCell", () => {
     })
   })
 
-  it("takes the units from later days when today doesn't raid the material", () => {
+  it("names every goal's unit the figure counts, one whose need stock covers too", () => {
+    const base = ready()
+    // Combine goals credits a material's raids to one goal; the total still counts both.
+    const today = {
+      ...base.today,
+      entries: base.today.entries.filter((entry) => entry.goalId === "g2"),
+    }
+    expect(
+      todaysMaterialCell({ ...base, today }, "U1").units.map(
+        (unit) => unit.unitLabel
+      )
+    ).toEqual(["Bellator", "Aleph-Null"])
+  })
+
+  it("names the units when today doesn't raid the material", () => {
     expect(todaysMaterialCell(ready(), "U3")).toMatchObject({
       resourceId: "U3",
       units: [{ unitLabel: "Bellator" }],
