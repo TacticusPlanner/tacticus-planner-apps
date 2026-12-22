@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react"
 import { safeStorage, storageKeys } from "../lib"
 
 import type { SignedInAccount } from "./account-identity"
+import { reloadPage } from "./redirect-lock"
 
 /**
  * The account signed in with the API's session cookie (spec: sign-in-sessions). The cookie itself is
@@ -36,8 +37,18 @@ function parseAccount(raw: string | null): SignedInAccount | null {
 let account = parseAccount(safeStorage.get(SESSION_KEY))
 const listeners = new Set<() => void>()
 
+// Whose data this tab may still hold in memory. Kept across a sign-out in another tab, which leaves
+// this tab's caches filled.
+let shownAccountId = account?.id
+
+/** Records an account signed in with MSAL's tokens; a session's account is recorded here anyway. */
+export function noteShownAccount(id: string) {
+  shownAccountId = id
+}
+
 function setAccount(next: SignedInAccount | null) {
   account = next
+  if (next) shownAccountId = next.id
   listeners.forEach((listener) => listener())
 }
 
@@ -59,9 +70,9 @@ export function forgetSessionAccount() {
 function onStorage(event: StorageEvent) {
   if (event.key !== SESSION_KEY && event.key !== null) return
   const next = parseAccount(safeStorage.get(SESSION_KEY))
-  if (account && next && account.id !== next.id) {
+  if (next && shownAccountId && shownAccountId !== next.id) {
     // This tab's screens and caches belong to the previous account.
-    window.location.reload()
+    reloadPage()
     return
   }
   setAccount(next)

@@ -15,6 +15,7 @@ export {
 } from "./use-signed-in-account"
 export { useRequestApiAccessOnce } from "./use-request-api-access-once"
 export { signOut } from "./sign-out"
+export { watchEndedSession } from "./watch-ended-session"
 export { claimAccountLocalData } from "./account-local-data"
 export { startSilentSignInOnce, useSilentSignInStatus } from "./silent-sign-in"
 export { useSignInRedirect } from "./use-sign-in-redirect"

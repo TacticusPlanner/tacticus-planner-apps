@@ -34,6 +34,8 @@ With a remembered session account, the app SHALL open signed in without a token 
 
 On return, the app SHALL read the outcome, remove it from the address before the first render, and on success load the account from the API. A cancelled sign-in SHALL show the signed-out app with no error. A quiet renewal that found no session SHALL show no error and start the renewal cooldown. Any other failure, including failing to load the account, SHALL show the sign-in error once, and the next sign-in SHALL ask for a fresh login.
 
+An outcome in the address when no sign-in left this tab SHALL be removed without signing anyone out; the app MAY take up a session the API confirms.
+
 #### Scenario: Successful return
 
 - **WHEN** the browser returns to `/plan/goals?signIn=success`
@@ -44,6 +46,16 @@ On return, the app SHALL read the outcome, remove it from the address before the
 - **WHEN** the browser returns with `signIn=cancelled`
 - **THEN** the player is signed out and sees no error
 
+#### Scenario: Crafted link
+
+- **WHEN** a signed-in player opens a posted link to `/home?signIn=failed`
+- **THEN** Home opens and they stay signed in
+
+#### Scenario: Back to a page a sign-in had left
+
+- **WHEN** the Back button restores a page as it was when a sign-in left it
+- **THEN** the page loads afresh, with the session the browser has now
+
 ### Requirement: An ended session signs the player in again
 
 When a request made with the session answers 401, the app SHALL treat it as needing interaction, so the one automatic redirect starts. The remembered account SHALL stay until that redirect returns, so the player's data does not disappear while the page leaves; the return SHALL replace it, or forget it when it brings no session.
@@ -53,6 +65,11 @@ When a request made with the session answers 401, the app SHALL treat it as need
 - **WHEN** a player's session was ended and they open a signed-in page
 - **THEN** the app starts one sign-in redirect and returns to that page
 
+#### Scenario: Session ended while the app is open
+
+- **WHEN** a player saves a goal after their session was ended
+- **THEN** the app starts one sign-in redirect
+
 #### Scenario: The redirect brings no session
 
 - **WHEN** that redirect is cancelled or fails
@@ -60,7 +77,7 @@ When a request made with the session answers 401, the app SHALL treat it as need
 
 ### Requirement: Signing out ends the session
 
-Signing out SHALL delete the account's local data and sign-in bookkeeping as before, end the session at the API, and leave for the identity provider's sign-out address. If the API cannot be reached the player SHALL stay signed in and see the sign-in error, because the cookie would still be valid.
+Signing out SHALL delete the account's local data and sign-in bookkeeping as before, end the session at the API, and leave for the identity provider's sign-out address. If the API cannot be reached the player SHALL stay signed in and see the sign-in error, because the cookie would still be valid. Once the session has ended the app SHALL leave even when the local data cannot be deleted; the next account to sign in on the device SHALL NOT see it.
 
 #### Scenario: Sign out
 
@@ -76,3 +93,8 @@ Signing out SHALL delete the account's local data and sign-in bookkeeping as bef
 
 - **WHEN** a player signs in or out in one tab
 - **THEN** other open tabs show the same signed-in or signed-out state
+
+#### Scenario: Another tab changes accounts
+
+- **WHEN** one tab signs out and signs in as someone else
+- **THEN** other open tabs reload, so none of the first player's data stays on screen or in memory

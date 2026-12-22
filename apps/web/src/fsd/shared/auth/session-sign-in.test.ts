@@ -24,9 +24,11 @@ vi.mock("@azure/msal-browser", async (importOriginal) => ({
 }))
 
 const openPage = vi.hoisted(() => vi.fn())
+const reloadPage = vi.hoisted(() => vi.fn())
 vi.mock("./redirect-lock", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./redirect-lock")>()),
   openPage,
+  reloadPage,
 }))
 
 vi.mock("../config/environment", () => ({
@@ -82,14 +84,26 @@ let authorizedFetch: typeof import("./authorized-fetch").authorizedFetch
 let session: typeof import("./session")
 let journal: typeof import("./auth-journal")
 
-/** Loads the app at `path`, as a new page load would. */
-async function load(path: string) {
+let pageListeners = new AbortController()
+const listen = window.addEventListener.bind(window)
+
+/** Loads the app at `path`, as a new page load would; `returning` from a sign-in this tab left for. */
+async function load(path: string, returning?: "interactive" | "quiet") {
   window.history.replaceState(null, "", path)
   vi.resetModules()
   auth = await import("./authentication")
   authorizedFetch = (await import("./authorized-fetch")).authorizedFetch
   session = await import("./session")
   journal = await import("./auth-journal")
+  if (returning) journal.markRedirectPending(returning)
+  // Every load shares this window: without this, earlier pages would still be listening.
+  pageListeners.abort()
+  pageListeners = new AbortController()
+  const { signal } = pageListeners
+  vi.spyOn(window, "addEventListener").mockImplementation(
+    (type: string, listener: EventListenerOrEventListenerObject) =>
+      listen(type, listener, { signal })
+  )
   await auth.initializeAuthentication()
 }
 
@@ -133,7 +147,7 @@ describe("signing in through the API", () => {
   describe("the return", () => {
     it("signs in, cleans the address and drops the browser's own tokens", async () => {
       const requests = stubApi({ session: sessionDto })
-      await load("/plan/goals?tab=one&signIn=success#top")
+      await load("/plan/goals?tab=one&signIn=success#top", "interactive")
 
       expect(window.location.href).toContain("/plan/goals?tab=one#top")
       expect(session.readSessionAccount()).toEqual(account)
@@ -153,7 +167,7 @@ describe("signing in through the API", () => {
 
     it("is remembered by the next load, without a request", async () => {
       stubApi({ session: sessionDto })
-      await load("/home?signIn=success")
+      await load("/home?signIn=success", "interactive")
       const requests = stubApi({})
       await load("/home")
 
@@ -164,7 +178,10 @@ describe("signing in through the API", () => {
 
     it("lands signed out and quiet after a cancel, and asks for a fresh login next time", async () => {
       stubApi({})
-      await load("/home?signIn=cancelled&signInCode=access_denied:AADSTS65004")
+      await load(
+        "/home?signIn=cancelled&signInCode=access_denied:AADSTS65004",
+        "interactive"
+      )
 
       expect(window.location.search).toBe("")
       expect(session.readSessionAccount()).toBeNull()
@@ -181,11 +198,38 @@ describe("signing in through the API", () => {
       ["the browser kept no cookie", { session: null }, "success"],
     ])("fails once when %s", async (_, api, outcome) => {
       stubApi(api)
-      await load(`/home?signIn=${outcome}`)
+      await load(`/home?signIn=${outcome}`, "interactive")
 
       expect(session.readSessionAccount()).toBeNull()
       expect(auth.takeSignInRedirectFailure()).toBe("failed")
       expect(auth.takeSignInRedirectFailure()).toBeNull()
+    })
+
+    describe("when no sign-in left this tab", () => {
+      it.each(["failed", "cancelled", "no_session", "success"])(
+        "signs nobody out for %s",
+        async (outcome) => {
+          stubApi({ session: sessionDto })
+          await load("/home?signIn=success", "interactive")
+          msal.clearCache.mockClear()
+          stubApi({ session: null })
+          await load(`/plan/goals?signIn=${outcome}`)
+
+          expect(window.location.search).toBe("")
+          expect(session.readSessionAccount()).toEqual(account)
+          expect(auth.hasAccountHint()).toBe(true)
+          expect(msal.clearCache).not.toHaveBeenCalled()
+          expect(auth.loginRequest.prompt).toBeUndefined()
+          expect(auth.takeSignInRedirectFailure()).toBeNull()
+        }
+      )
+
+      it("takes up a session the API confirms", async () => {
+        stubApi({ session: sessionDto })
+        await load("/home?signIn=success")
+
+        expect(session.readSessionAccount()).toEqual(account)
+      })
     })
 
     it("ignores a value it does not know", async () => {
@@ -200,7 +244,7 @@ describe("signing in through the API", () => {
   describe("a request", () => {
     it("carries the cookie and header, and no token", async () => {
       stubApi({ session: sessionDto })
-      await load("/home?signIn=success")
+      await load("/home?signIn=success", "interactive")
       const requests = stubApi({})
 
       await authorizedFetch(
@@ -219,7 +263,7 @@ describe("signing in through the API", () => {
 
     it("answered 401 needs a new sign-in, which returns to the same page", async () => {
       stubApi({ session: sessionDto })
-      await load("/plan/goals?tab=one&signIn=success")
+      await load("/plan/goals?tab=one&signIn=success", "interactive")
       stubApi({ status: 401 })
 
       const failure = await authorizedFetch(
@@ -281,7 +325,7 @@ describe("signing in through the API", () => {
         loginHint: "player@example.com",
       })
 
-      await load("/home?signIn=no_session&signInCode=login_required")
+      await load("/home?signIn=no_session&signInCode=login_required", "quiet")
       expect(auth.takeSignInRedirectFailure()).toBeNull()
       expect(msal.clearCache).not.toHaveBeenCalled()
       // The cooldown is running: no second renewal.
@@ -291,18 +335,29 @@ describe("signing in through the API", () => {
     })
   })
 
-  it("lets a page restored by the Back button sign in again", async () => {
-    stubApi({})
-    await load("/home")
-    await auth.requestInteraction()
-    expect(journal.isRedirectLeavingPage()).toBe(true)
+  describe("a page restored by the Back button", () => {
+    const restore = () =>
+      window.dispatchEvent(
+        Object.assign(new Event("pageshow"), { persisted: true })
+      )
 
-    window.dispatchEvent(
-      Object.assign(new Event("pageshow"), { persisted: true })
-    )
+    it("starts over when a sign-in had left it", async () => {
+      stubApi({})
+      await load("/home")
+      await auth.requestInteraction()
+      restore()
 
-    expect(journal.isRedirectLeavingPage()).toBe(false)
-    await auth.requestInteraction()
-    expect(openPage).toHaveBeenCalledTimes(2)
+      expect(reloadPage).toHaveBeenCalled()
+      // The reloaded page must not take itself for the return of that sign-in.
+      expect(journal.takePendingRedirect()).toBeNull()
+    })
+
+    it("carries on when the player had only followed a link", async () => {
+      stubApi({})
+      await load("/home")
+      restore()
+
+      expect(reloadPage).not.toHaveBeenCalled()
+    })
   })
 })

@@ -22,9 +22,9 @@ import type {
 
 import { getRequiredEnvironmentValue } from "../config/environment"
 import { getSignInMethod, isGeneratedUsername } from "./account-identity"
-import type { SignInMethod } from "./account-identity"
+import type { SignedInAccount, SignInMethod } from "./account-identity"
 import { hiddenFrameCannotSeeSession } from "./hidden-frame-support"
-import { setLeavingPage } from "./leaving-page"
+import { isLeavingPage, setLeavingPage } from "./leaving-page"
 import {
   claimRedirectLock,
   openPage,
@@ -35,6 +35,7 @@ import {
 import {
   authErrorCode,
   currentNavigationType,
+  isRedirectLeavingPage,
   markRedirectPending,
   recordAuthStep,
   setAuthJournalMethod,
@@ -43,6 +44,7 @@ import {
 import type { NavigationType } from "./auth-journal"
 import {
   forgetSessionAccount,
+  noteShownAccount,
   readSessionAccount,
   rememberSessionAccount,
 } from "./session"
@@ -171,6 +173,7 @@ function activateAccount(
 ) {
   instance.setActiveAccount(account)
   if (account) {
+    noteShownAccount(account.homeAccountId)
     const hint: AccountHint = {
       homeAccountId: account.homeAccountId,
       username: account.username,
@@ -385,13 +388,53 @@ async function landSignedOut(
   safeStorage.set(FRESH_LOGIN_KEY, "1")
 }
 
+async function readNewSession() {
+  try {
+    return await fetchSessionAccount()
+  } catch (error) {
+    console.warn("[auth] could not read the new session", error)
+    return null
+  }
+}
+
+async function adoptSession(
+  instance: PublicClientApplication,
+  account: SignedInAccount
+) {
+  // One way of being signed in at a time: the browser's own tokens are done with.
+  await clearMsalAccounts(instance)
+  rememberSessionAccount(account)
+  const hint: AccountHint = {
+    homeAccountId: account.id,
+    username: account.username,
+    signInMethod: account.method,
+  }
+  safeStorage.set(ACCOUNT_HINT_KEY, JSON.stringify(hint))
+  forgetFreshLogin()
+  forgetQuietRenewal()
+  forgetAutoRedirects()
+}
+
+/** The address has a sign-in outcome, but no sign-in left this tab: anyone can post such a link, so it
+ *  must never sign anyone out. A session the API confirms is real whatever brought the player here. */
+async function openedWithoutSignIn(
+  instance: PublicClientApplication,
+  outcome: SessionReturn["outcome"]
+) {
+  if (outcome !== "success") return
+  const account = await readNewSession()
+  if (account) await adoptSession(instance, account)
+}
+
 /** The return from the API's sign-in (spec: sign-in-sessions), the counterpart of completeRedirect. */
 async function completeSessionSignIn(
   instance: PublicClientApplication,
   { outcome, errorCode }: SessionReturn
 ) {
   const pending = takePendingRedirect()
-  const quietRenewal = pending ? pending === "quiet" : outcome === "no_session"
+  if (!pending) return openedWithoutSignIn(instance, outcome)
+
+  const quietRenewal = pending === "quiet"
   const step = quietRenewal
     ? ("quiet_renewal_returned" as const)
     : ("interactive_redirect_returned" as const)
@@ -402,23 +445,9 @@ async function completeSessionSignIn(
     await instance.handleRedirectPromise().catch(() => null)
 
     if (outcome === "success") {
-      const account = await fetchSessionAccount().catch((error: unknown) => {
-        console.warn("[auth] could not read the new session", error)
-        return null
-      })
+      const account = await readNewSession()
       if (account) {
-        // One way of being signed in at a time: the browser's own tokens are done with.
-        await clearMsalAccounts(instance)
-        rememberSessionAccount(account)
-        const hint: AccountHint = {
-          homeAccountId: account.id,
-          username: account.username,
-          signInMethod: account.method,
-        }
-        safeStorage.set(ACCOUNT_HINT_KEY, JSON.stringify(hint))
-        forgetFreshLogin()
-        forgetQuietRenewal()
-        forgetAutoRedirects()
+        await adoptSession(instance, account)
         setAuthJournalMethod(account.method)
         recordAuthStep({ step, outcome: "success", ...details })
         // A quiet renewal returns to whatever page was open, the landing page included.
@@ -470,14 +499,16 @@ export function currentPath(): string {
   return `${window.location.pathname}${window.location.search}`
 }
 
-/** Going back from the sign-in page can bring this page back as it was left, mid-redirect. */
-function resumeWhenRestoredFromHistory() {
+/** Going back can bring this page back as it was when a sign-in or sign-out left it. By now the player
+ *  may be signed in or out, so it starts over. */
+function reloadWhenRestoredAfterLeaving() {
   window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return
+    if (!event.persisted || (!isRedirectLeavingPage() && !isLeavingPage())) {
+      return
+    }
     takePendingRedirect()
     releaseRedirectLock()
-    interaction = null
-    setLeavingPage(false)
+    reloadPage()
   })
 }
 
@@ -510,7 +541,7 @@ export async function initializeAuthentication() {
     ? { result: null, quietRenewal: false }
     : await completeRedirect(msalInstance)
   if (sessionReturn) await completeSessionSignIn(msalInstance, sessionReturn)
-  resumeWhenRestoredFromHistory()
+  reloadWhenRestoredAfterLeaving()
 
   if (redirectResult) {
     forgetFreshLogin()

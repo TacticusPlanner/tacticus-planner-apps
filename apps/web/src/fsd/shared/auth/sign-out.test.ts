@@ -23,6 +23,9 @@ vi.mock("./session-api", () => ({ endSession }))
 const openPage = vi.hoisted(() => vi.fn())
 vi.mock("./redirect-lock", () => ({ openPage }))
 
+import * as playerData from "@workspace/player-data"
+
+import { isLeavingPage, setLeavingPage } from "./leaving-page"
 import {
   forgetSessionAccount,
   readSessionAccount,
@@ -35,6 +38,7 @@ const databaseNames = async () =>
 
 describe("signOut", () => {
   beforeEach(() => {
+    setLeavingPage(false)
     forgetAccountHint.mockClear()
     forgetFreshLogin.mockClear()
   })
@@ -124,6 +128,33 @@ describe("signOut", () => {
       localStorage.setItem("tp.user.dailies.hse.progress", "{}")
     })
 
+    it("holds the page from the start, so it can't react to the account going away", async () => {
+      let leavingDuringRequest = false
+      endSession.mockImplementation(async () => {
+        leavingDuringRequest = isLeavingPage()
+        return null
+      })
+
+      await signOut(instance as never, "oid.tid")
+
+      expect(leavingDuringRequest).toBe(true)
+      expect(isLeavingPage()).toBe(true)
+    })
+
+    it("still leaves when the local copy can't be deleted", async () => {
+      vi.spyOn(playerData, "deletePlayerDataDb").mockRejectedValueOnce(
+        new Error("blocked")
+      )
+      vi.spyOn(console, "error").mockImplementationOnce(() => {})
+      endSession.mockResolvedValue("https://issuer.example/logout")
+
+      await signOut(instance as never, "oid.tid")
+
+      expect(readSessionAccount()).toBeNull()
+      expect(forgetAccountHint).toHaveBeenCalledOnce()
+      expect(openPage).toHaveBeenCalledWith("https://issuer.example/logout")
+    })
+
     it("ends it at the API, forgets the account and leaves for the provider's sign-out", async () => {
       endSession.mockResolvedValue("https://issuer.example/logout")
 
@@ -144,6 +175,7 @@ describe("signOut", () => {
       expect(readSessionAccount()).not.toBeNull()
       expect(localStorage.getItem("tp.user.dailies.hse.progress")).toBe("{}")
       expect(openPage).not.toHaveBeenCalled()
+      expect(isLeavingPage()).toBe(false)
     })
   })
 })

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { MemoryRouter, Route, Routes } from "react-router"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -24,6 +24,9 @@ vi.mock("@/shared/auth", () => ({
 vi.mock("@azure/msal-react", () => ({
   useMsal: () => ({ instance: { id: "msal-instance" } }),
 }))
+
+const toastError = vi.hoisted(() => vi.fn())
+vi.mock("@workspace/ui/lib/toast", () => ({ toast: { error: toastError } }))
 
 import { AccountSetupLayout } from "./account-setup-layout"
 
@@ -69,6 +72,17 @@ describe("AccountSetupLayout", () => {
       { id: "msal-instance" },
       "home-account-1"
     )
+  })
+
+  it("says so when signing out fails, and lets the user try again", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {})
+    signOut.mockRejectedValueOnce(new Error("offline"))
+    renderLayout()
+
+    fireEvent.click(screen.getByTestId("account-setup-sign-out"))
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith("auth.error"))
+    expect(screen.getByTestId("account-setup-sign-out")).toBeEnabled()
   })
 
   it("disables sign out without an active account", () => {
