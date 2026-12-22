@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest"
 import type {
   AscensionCostStorageModel,
   CharacterStorageModel,
+  GameCatalogShop,
   OnslaughtRewardStorageModel,
   UnlockShardCostStorageModel,
 } from "@workspace/game-catalog"
@@ -93,6 +94,27 @@ describe("upgradeChainGoalSpecs", () => {
     expect(specs[0]?.dependsOnIndex).toEqual([])
     expect(specs[1]?.config.rank?.start).toBe(rankIndex("Bronze1"))
     expect(specs[1]?.dependsOnIndex).toEqual([0])
+  })
+
+  it("saves the shard sources the estimate counted on the Unlock and Ascension goals", () => {
+    const shop = { kind: "Shop" as const, ids: ["guild:shards_hero1"] }
+    const onslaught = { kind: "Onslaught" as const, ids: [] }
+    const specs = upgradeChainGoalSpecs(
+      {
+        unitId: "hero1",
+        from: undefined,
+        progressionEnd: "Rare:FourStars",
+        rankEnd: "Iron1",
+      },
+      "Uncommon:TwoStars",
+      { unlock: [shop], ascension: [onslaught, shop] }
+    )
+
+    expect(specs.map((spec) => spec.config.acquisitionSources)).toEqual([
+      [shop],
+      [onslaught, shop],
+      undefined,
+    ])
   })
 
   it("skips targets that are not above the current state", () => {
@@ -343,6 +365,121 @@ describe("createFarmingDaysEstimator", () => {
       )
 
       expect(estimate(ascend)).toEqual({ days: 0, date: "2026-01-01" })
+    })
+  })
+
+  describe("regular shards beyond the campaign", () => {
+    const steps = new Map<string, AscensionCostStorageModel>([
+      [
+        "Common:TwoStars",
+        {
+          id: "Common:TwoStars",
+          shards: 12,
+          mythicShards: 0,
+          orbs: 0,
+        } as unknown as AscensionCostStorageModel,
+      ],
+    ])
+    const ascend = {
+      unitId: "hero1",
+      from: owned(),
+      progressionEnd: "Common:TwoStars",
+    } as const
+    const unlock = { unitId: "hero1", from: undefined } as const
+    const rewards = [
+      {
+        id: "Gold-3",
+        sector: "Gold",
+        tier: 3,
+        regular: [{ rarity: "Common", min: 2, max: 2 }],
+        mythic: null,
+      },
+    ] as unknown as OnslaughtRewardStorageModel[]
+    const onslaught = {
+      onslaughtProgress: {
+        xenos: { sector: "Gold", tier: 3, isSet: true },
+      } as unknown as OnslaughtProgress,
+      onslaughtRewards: rewards,
+      onslaughtRunsPerDay: 1.5,
+    }
+    const offer = (type: string) => ({
+      variants: [
+        {
+          unitId: "hero1",
+          days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+          reward: { type, qty: 2 },
+          cost: { currency: "guildCredits", amount: 100 },
+          maxPurchasesPerDay: 1,
+          weight: 1,
+        },
+      ],
+    })
+    const shops = [
+      {
+        id: "guild",
+        slots: [offer("shards_hero1"), offer("mythicShards_hero1")],
+      },
+    ] as unknown as GameCatalogShop[]
+    /** Only the material node: no eligible node drops the unit's shards. */
+    const noShardNode = new Map([[battleId("B1"), battle]])
+    const shop = { kind: "Shop", ids: ["guild:shards_hero1"] }
+    const campaign = { kind: "Campaign", ids: [] }
+
+    it("adds Onslaught to an ascension's campaign shards", () => {
+      const campaignOnly = createFarmingDaysEstimator(
+        inputs({ ascensionCostsById: steps })
+      )
+      const both = createFarmingDaysEstimator(
+        inputs({ ascensionCostsById: steps, ...onslaught })
+      )
+
+      // One guaranteed shard a day, then three more a day from Onslaught.
+      expect(campaignOnly(ascend)?.days).toBe(12)
+      expect(both(ascend)?.days).toBe(3)
+      expect(both.shardSources("hero1")).toEqual({
+        unlock: null,
+        ascension: [campaign, { kind: "Onslaught", ids: [] }],
+      })
+      expect(campaignOnly.missingOnslaughtAlliances.size).toBe(0)
+    })
+
+    it("counts shop offers when no reachable campaign node drops the shards", () => {
+      const estimate = createFarmingDaysEstimator(
+        inputs({ ascensionCostsById: steps, battlesById: noShardNode, shops })
+      )
+
+      expect(estimate(ascend)?.days).toBe(6)
+      expect(estimate(unlock)?.days).toBe(2)
+      // Regular offers only: a Mythic offer never feeds these goals.
+      expect(estimate.shardSources("hero1")).toEqual({
+        unlock: [campaign, shop],
+        ascension: [campaign, shop],
+      })
+      // The ascension would be faster with Onslaught, so the wizard asks for the sector.
+      expect([...estimate.missingOnslaughtAlliances]).toEqual(["Xenos"])
+    })
+
+    it("leaves shops out while a campaign node drops the shards", () => {
+      const estimate = createFarmingDaysEstimator(inputs({ shops }))
+
+      expect(estimate.shardSources("hero1")).toEqual({
+        unlock: null,
+        ascension: null,
+      })
+    })
+
+    it("still cannot estimate shards nothing supplies, and never farms an unlock in Onslaught", () => {
+      const estimate = createFarmingDaysEstimator(
+        inputs({
+          ascensionCostsById: steps,
+          battlesById: noShardNode,
+          ...onslaught,
+        })
+      )
+
+      expect(estimate(unlock)).toBeNull()
+      expect(estimate(ascend)?.days).toBe(4)
+      expect(estimate.shardSources("nobody")).toBeUndefined()
     })
   })
 })

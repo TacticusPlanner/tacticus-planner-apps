@@ -23,6 +23,7 @@ const FARMING = vi.hoisted(() => ({
   status: "ready",
   estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
     missingOnslaughtAlliances: new Set<string>(),
+    shardSources: () => undefined,
   }),
 }))
 vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({

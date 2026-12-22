@@ -52,6 +52,7 @@ import type { SearchProgressStore } from "./search-progress"
 import type { PlanSource } from "./use-plan-source"
 import { useDebouncedValue } from "./use-debounced-value"
 import { useUpgradeFarmingDays } from "@/features/upgrade-farming"
+import type { ChainShardSources } from "@/features/upgrade-farming"
 import { compareCodeUnits } from "@/shared/lib"
 
 type ReadySource = Extract<PlanSource, { status: "ready" }>
@@ -112,8 +113,10 @@ function useRecommendations(
   mode: SearchMode | null
 ): {
   state: RecommendationsState
-  /** Alliances whose Mythic ascensions the search left out for want of a saved Onslaught sector. */
+  /** Alliances with ascensions Onslaught would farm, but no saved Onslaught sector. */
   missingOnslaughtAlliances: readonly string[]
+  /** The shard sources a unit's farming estimate counted, for the goals Create makes. */
+  shardSources: ((unitId: string) => ChainShardSources | undefined) | undefined
   lowerPriority: () => void
   progress: SearchProgressStore
 } {
@@ -231,7 +234,14 @@ function useRecommendations(
   }, [job, progress, farmingStatus])
   const missingOnslaughtAlliances =
     progress?.job === job ? progress.missingOnslaughtAlliances : NO_ALLIANCES
-  return { state, missingOnslaughtAlliances, lowerPriority, progress: tracker }
+  return {
+    state,
+    missingOnslaughtAlliances,
+    shardSources:
+      farming.status === "ready" ? farming.estimate.shardSources : undefined,
+    lowerPriority,
+    progress: tracker,
+  }
 }
 
 /** Whether the chosen target's recommendations are final (spec: a step's recommendations are final
@@ -446,6 +456,7 @@ export function usePlanDraft(
   const {
     state: recommendations,
     missingOnslaughtAlliances,
+    shardSources,
     lowerPriority,
     progress: searchProgress,
   } = useRecommendations(source, evaluator, syncedCeiling, horizon, explore)
@@ -603,8 +614,11 @@ export function usePlanDraft(
     () =>
       goalChains(list, tickedSet, inputs.roster, (unitId, step) =>
         stepInGoals(step, source.goalTargets.get(unitId))
-      ),
-    [list, tickedSet, inputs.roster, source.goalTargets]
+      ).map((chain) => ({
+        ...chain,
+        shardSources: shardSources?.(chain.unitId),
+      })),
+    [list, tickedSet, inputs.roster, source.goalTargets, shardSources]
   )
 
   const markDirty = useCallback(() => setDirty(true), [])
@@ -679,7 +693,8 @@ export function usePlanDraft(
       setTicked(null)
       markDirty()
     },
-    /** Alliances to ask the player to set an Onslaught sector for (Mythic ascensions left out). */
+    /** Alliances to ask the player to set an Onslaught sector for (their star upgrades are left
+     *  out or look slower without it). */
     missingOnslaughtAlliances,
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,

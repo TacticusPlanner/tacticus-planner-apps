@@ -161,3 +161,30 @@ A step's recommendations (the prefix up to the first one whose ceiling reaches t
 - **WHEN** the third recommendation is found and the search continues looking for more
 - **THEN** Unlock's recommendations are final: those three, with gains 1,264, 1,700 and 1,350 points (7,400 − 6,136; 9,100 − 7,400; 10,450 − 9,100)
 - **AND** the steps above Unlock still wait for the search to end before their verdicts settle
+
+### Requirement: Farming estimates count every shard source a new goal starts with
+
+A chain's farming days SHALL count the unit's reachable campaign nodes and:
+
+- for an ascension, Onslaught at the player's saved sector for the unit's alliance, for regular and Mythic shards; an unlock never counts Onslaught;
+- for an unlock or an ascension of a unit whose regular shards no reachable campaign node drops, every daily-shop offer of those regular shards. Mythic-shard offers are not counted.
+
+Mythic shards SHALL come only from Onslaught. A chain with shards that no counted source supplies cannot be estimated and is not recommended.
+
+#### Scenario: Onslaught shortens an ascension
+
+- **GIVEN** an ascension needs 12 shards, a campaign node gives 1 a day and the saved Onslaught sector gives 3 a day
+- **WHEN** its farming days are estimated
+- **THEN** it takes 3 days instead of 12
+
+#### Scenario: Shop-only unit is estimated
+
+- **GIVEN** no reachable campaign node drops a unit's shards and a shop sells 2 of them a day
+- **WHEN** an ascension that needs 12 shards is estimated
+- **THEN** it takes 6 days instead of being left out
+
+#### Scenario: Unlock does not count Onslaught
+
+- **GIVEN** a unit that is not owned, with no reachable campaign node and no shop offer for its shards, and a saved Onslaught sector
+- **WHEN** its unlock is estimated
+- **THEN** it cannot be estimated
