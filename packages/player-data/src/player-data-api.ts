@@ -45,7 +45,8 @@ async function isKeyRejected(response: Response): Promise<boolean> {
 /**
  * Authenticated HTTP client for the per-profile player-data API. Unlike the anonymous game-catalog
  * client, every request is made as the signed-in player: the caller supplies the `authorizedFetch` that
- * adds the credentials, so this package stays decoupled from how the app signs in. Every response is zod-validated at this (untrusted) boundary; a malformed payload throws.
+ * adds the credentials, so this package stays decoupled from how the app signs in. Every response is
+ * zod-validated at this (untrusted) boundary; a malformed payload throws.
  */
 export class PlayerDataHttpClient implements PlayerDataClient {
   private readonly baseUrl: string
