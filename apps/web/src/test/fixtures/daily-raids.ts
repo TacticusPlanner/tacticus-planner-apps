@@ -147,7 +147,6 @@ export function ready(
         ] as [string, { owned: number; target: number }][]),
       ])
     ),
-    hasManualRaids: false,
     hasActiveEventBattles: false,
     locationsByBattleId: new Map([
       [

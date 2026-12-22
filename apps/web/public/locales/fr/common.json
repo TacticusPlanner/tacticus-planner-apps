@@ -1429,10 +1429,12 @@
     "createButton": "Créer un objectif",
     "planningSettings": {
       "title": "Paramètres de planification",
-      "description": "Choisissez le budget d'énergie quotidien utilisé pour la planification quotidienne des raids et pour les estimations d'objectifs plus larges.",
+      "description": "Choisissez le budget d'énergie quotidien et les combats utilisés pour la planification quotidienne des raids et pour les estimations d'objectifs plus larges.",
       "dailyEnergy": "Énergie par jour",
       "xpBookRarity": "Rareté du livre d'XP",
       "xpBookRarityHint": "Le guide de niveau requis affiche son nombre de livres supplémentaires dans cette rareté.",
+      "raidableOnly": "Raidables seulement",
+      "raidableOnlyHint": "Écarte de tous les plans et de toutes les dates les combats avec moins de 3 médailles. Un objectif sans lieu raidable apparaît comme bloqué.",
       "done": "Terminé",
       "error": "Les paramètres de planification n'ont pas pu être enregistrés."
     },
@@ -2237,6 +2239,7 @@
       "battlesToGoNotStarted_one": "non commencé, encore {{count}} combat",
       "battlesToGoNotStarted_other": "non commencé, encore {{count}} combats",
       "unlockDuringEvent": "pendant l'événement de campagne",
+      "unlockNeedsMedals": "nécessite 3 médailles",
       "unlockMore_one": "+{{count}} autre lieu",
       "unlockMore_other": "+{{count}} autres lieux",
       "unlockFewer": "Afficher moins",

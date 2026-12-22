@@ -30,9 +30,11 @@ import {
   computeGoalAcquisition,
   createCraftedInventoryPool,
   createUnitCoverage,
+  dropRate,
   estimatePlan,
 } from "@/entities/goal-farming"
 import type {
+  EstimateOutcome,
   EstimateResourceId,
   EstimateUpgrade,
   FarmingCharacter,
@@ -62,10 +64,14 @@ type FarmingDays = { days: number; date: string } | null
 
 /** The memoized estimate, plus the alliances whose chains it blocked because they needed Mythic
  *  shards and the account has no saved Onslaught sector for that alliance (so the wizard can ask
- *  the player to set one). The set grows as the search estimates chains. */
+ *  the player to set one), and the units it blocked only because "Raidable only" leaves out every
+ *  reached battle that drops a material they need. Both sets grow as the search estimates chains. */
 export type FarmingDaysEstimator = ((
   request: UpgradeChainRequest
-) => FarmingDays) & { missingOnslaughtAlliances: ReadonlySet<string> }
+) => FarmingDays) & {
+  missingOnslaughtAlliances: ReadonlySet<string>
+  manualOnlyUnitIds: ReadonlySet<string>
+}
 
 /** The catalog and account inputs the estimator costs a chain against. */
 export interface FarmingDaysInputs {
@@ -74,6 +80,8 @@ export interface FarmingDaysInputs {
   upgradesById: ReadonlyMap<UpgradeId, FarmingUpgrade>
   /** Only the account's eligible (farmable) campaign nodes. */
   battlesById: EstimateParams["battlesById"]
+  /** The reached battles "Raidable only" leaves out of `battlesById`; none while it is off. */
+  leftOutBattlesById?: EstimateParams["battlesById"]
   ascensionCostsById: ReadonlyMap<string, AscensionCostStorageModel>
   unlockShardCostsById: ReadonlyMap<string, UnlockShardCostStorageModel>
   /** Daily-shop dataset: a Rank goal's Mythic materials draw on every available offer (the
@@ -237,16 +245,21 @@ export function createFarmingDaysEstimator(
   const cache = new Map<string, FarmingDays>()
   const shared = sharedEstimateInputs(inputs)
   const missingOnslaughtAlliances = new Set<string>()
+  const manualOnlyUnitIds = new Set<string>()
   const estimate = (request: UpgradeChainRequest) => {
     const key = requestKey(request)
     if (cache.has(key)) return cache.get(key) ?? null
-    const result = estimateChain(inputs, shared, request, (alliance) =>
-      missingOnslaughtAlliances.add(alliance)
-    )
+    const result = estimateChain(inputs, shared, request, {
+      onMissingOnslaught: (alliance) => missingOnslaughtAlliances.add(alliance),
+      onManualOnly: () => manualOnlyUnitIds.add(request.unitId),
+    })
     cache.set(key, result)
     return result
   }
-  return Object.assign(estimate, { missingOnslaughtAlliances })
+  return Object.assign(estimate, {
+    missingOnslaughtAlliances,
+    manualOnlyUnitIds,
+  })
 }
 
 interface SharedEstimateInputs {
@@ -285,7 +298,13 @@ function estimateChain(
   inputs: FarmingDaysInputs,
   shared: SharedEstimateInputs,
   request: UpgradeChainRequest,
-  onMissingOnslaught: (alliance: string) => void
+  {
+    onMissingOnslaught,
+    onManualOnly,
+  }: {
+    onMissingOnslaught: (alliance: string) => void
+    onManualOnly: () => void
+  }
 ): FarmingDays {
   const characterView = inputs.charactersById.get(request.unitId)
   if (!characterView) return null
@@ -403,14 +422,24 @@ function estimateChain(
   if (blocked) return null
   if (goals.length === 0) return { days: 0, date: today }
 
+  const upgradesById = shared.upgradesWith(shardEntries)
   const outcomes = estimatePlan({
     goals,
-    upgradesById: shared.upgradesWith(shardEntries),
+    upgradesById,
     battlesById: inputs.battlesById,
     dailyEnergy: inputs.dailyEnergy,
     inventory: shared.inventory,
     referenceDate,
   })
+
+  if (
+    blockedByLeftOutBattles(
+      [...outcomes.values()],
+      upgradesById,
+      inputs.leftOutBattlesById
+    )
+  )
+    onManualOnly()
 
   let days = 0
   let date = today
@@ -421,6 +450,35 @@ function estimateChain(
     if (outcome.date > date) date = outcome.date
   }
   return { days, date }
+}
+
+/**
+ * Whether the chain has materials without a farm location, and a battle "Raidable only" left out
+ * drops every one of them: with the setting off, no farm location would be missing.
+ */
+function blockedByLeftOutBattles(
+  outcomes: readonly EstimateOutcome[],
+  upgradesById: ReadonlyMap<EstimateResourceId, EstimateUpgrade>,
+  leftOut: EstimateParams["battlesById"] | undefined
+): boolean {
+  if (!leftOut || leftOut.size === 0) return false
+  const missing = outcomes
+    .flatMap((outcome) =>
+      outcome.status === "Blocked" ? (outcome.blockers ?? []) : []
+    )
+    .filter((blocker) => blocker.reason === "NoFarmLocation")
+  return (
+    missing.length > 0 &&
+    missing.every((blocker) =>
+      upgradesById
+        .get(blocker.resourceId)
+        ?.farmLocations.some(
+          (location) =>
+            (leftOut.get(location.battleId)?.energyCost ?? 0) > 0 &&
+            dropRate(location) > 0
+        )
+    )
+  )
 }
 
 /** The acquisition sources a chain's Ascension takes when it still needs Mythic shards. */

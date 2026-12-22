@@ -1,30 +1,19 @@
-import {
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@/test/render"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const save = vi.fn()
-const onOpenChange = vi.fn()
-const settings = vi.hoisted(() => ({
-  dailyEnergy: 538,
-  xpBookRarity: "Epic",
-  revision: 7,
+const { save, settings } = vi.hoisted(() => ({
+  save: vi.fn(),
+  settings: {
+    dailyEnergy: 538,
+    xpBookRarity: "Epic",
+    preferences: [] as string[],
+    revision: 7,
+  },
 }))
+const onOpenChange = vi.fn()
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-}))
-
-// The real xpBookRarityOptions / normalizeXpBookRarity; only the settings query is stubbed.
-vi.mock("../model/use-planning-settings", () => ({
-  usePlanningSettings: () => ({
-    settings,
-    save,
-  }),
 }))
 
 vi.mock("@/shared/local-data", async () => {
@@ -38,10 +27,17 @@ vi.mock("@/shared/local-data", async () => {
   }
 })
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {},
-}))
+vi.mock("@/shared/api", async (importOriginal) => {
+  const { fakeApiClient } = await import("@/test/fake-api-client")
+  return {
+    ...(await importOriginal<typeof import("@/shared/api")>()),
+    apiClient: fakeApiClient((call) =>
+      call.method === "GET" ? settings : save(call.body)
+    ),
+  }
+})
 
+import { usePlanningSettings } from "../model/use-planning-settings"
 import { PlanningSettingsDialog } from "./planning-settings-dialog"
 
 async function pickRarity(rarity: string) {
@@ -51,6 +47,18 @@ async function pickRarity(rarity: string) {
       `progression:rarities.${rarity}`
     )
   )
+}
+
+/** The dialog opened once the account's settings are in, as pages open it. */
+async function openDialog() {
+  function Page() {
+    const { loading } = usePlanningSettings()
+    return loading ? null : (
+      <PlanningSettingsDialog open onOpenChange={onOpenChange} />
+    )
+  }
+  render(<Page />, { auth: { authenticated: true } })
+  await screen.findByTestId("planning-settings-energy-value")
 }
 
 describe("PlanningSettingsDialog", () => {
@@ -64,8 +72,8 @@ describe("PlanningSettingsDialog", () => {
     settings.dailyEnergy = 538
   })
 
-  it("shows the synchronized energy and rarity and saves nothing on open", () => {
-    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />)
+  it("shows the synchronized energy and rarity and saves nothing on open", async () => {
+    await openDialog()
 
     expect(
       screen.getByTestId("planning-settings-energy-value")
@@ -77,7 +85,7 @@ describe("PlanningSettingsDialog", () => {
   })
 
   it("saves a new XP-book rarity as soon as it is picked", async () => {
-    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />)
+    await openDialog()
 
     await pickRarity("Legendary")
 
@@ -85,13 +93,14 @@ describe("PlanningSettingsDialog", () => {
       expect(save).toHaveBeenCalledWith({
         dailyEnergy: 538,
         xpBookRarity: "Legendary",
+        preferences: [],
         revision: 7,
       })
     })
   })
 
   it("saves a released energy step with the rarity picked before it", async () => {
-    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />)
+    await openDialog()
 
     await pickRarity("Legendary")
     const thumb = screen.getByRole("slider")
@@ -105,8 +114,8 @@ describe("PlanningSettingsDialog", () => {
     expect(save.mock.lastCall?.[0].dailyEnergy).not.toBe(538)
   })
 
-  it("has one Done button that closes without saving", () => {
-    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />)
+  it("has one Done button that closes without saving", async () => {
+    await openDialog()
 
     expect(
       screen.queryByText("goals.planningSettings.cancel")
@@ -119,7 +128,7 @@ describe("PlanningSettingsDialog", () => {
 
   it("displays a failed save and clears it on the next change", async () => {
     save.mockRejectedValueOnce(new Error("network"))
-    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />)
+    await openDialog()
 
     await pickRarity("Legendary")
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -133,5 +142,39 @@ describe("PlanningSettingsDialog", () => {
         expect.objectContaining({ xpBookRarity: "Mythic", revision: 7 })
       )
     })
+  })
+
+  it("saves Raidable only at once, after an energy edit still being saved", async () => {
+    await openDialog()
+    const toggle = screen.getByRole("switch", {
+      name: "goals.planningSettings.raidableOnly",
+    })
+    expect(toggle).not.toBeChecked()
+
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowRight" })
+    fireEvent.click(toggle)
+    expect(toggle).toBeChecked()
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    const [energyWrite, switchWrite] = save.mock.calls.map(([body]) => body)
+    expect(energyWrite).toMatchObject({ preferences: [], revision: 7 })
+    expect(switchWrite).toEqual({
+      ...energyWrite,
+      preferences: ["PlanRaidableOnly"],
+      revision: 8,
+    })
+  })
+
+  it("turns Raidable only back and shows the error when it can't be saved", async () => {
+    save.mockRejectedValueOnce(new Error("network"))
+    await openDialog()
+    const toggle = screen.getByTestId("planning-settings-raidable-only")
+
+    fireEvent.click(toggle)
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "goals.planningSettings.error"
+    )
+    await waitFor(() => expect(toggle).not.toBeChecked())
   })
 })

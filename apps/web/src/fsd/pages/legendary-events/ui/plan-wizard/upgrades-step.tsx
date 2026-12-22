@@ -1,4 +1,4 @@
-import { useId } from "react"
+import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
@@ -14,6 +14,7 @@ import type { GoalLabels } from "@/features/legendary-event-goals"
 import { EntityIcon, HowToRead, RankBadge } from "@/shared/ui"
 
 import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
+import { PlanningSettingsDialog } from "@/entities/planning-setting"
 
 import {
   recommendationParts,
@@ -37,6 +38,29 @@ import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
  * below says whether the ticked ones reach the target.
  */
 export function UpgradesStep({ draft }: { draft: PlanDraft }) {
+  // Held above the list: turning "Raidable only" off reruns the search and removes the note, while
+  // the dialog stays open.
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  return (
+    <>
+      <UpgradesStepContent
+        draft={draft}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
+      {settingsOpen ? (
+        <PlanningSettingsDialog onOpenChange={setSettingsOpen} open />
+      ) : null}
+    </>
+  )
+}
+
+function UpgradesStepContent({
+  draft,
+  onOpenSettings,
+}: {
+  draft: PlanDraft
+  onOpenSettings: () => void
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const tickLabelId = useId()
   const dateLocale = useDateLocale()
@@ -139,6 +163,21 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
         />
       ) : null}
       {onslaughtNotice}
+      {draft.manualOnlyUnits > 0 ? (
+        <HowToRead
+          data-testid="plan-wizard-upgrades-raidable-only"
+          summary={t("planWizard.upgrades.raidableOnlySummary", {
+            count: draft.manualOnlyUnits,
+          })}
+        >
+          <div className="flex flex-col items-start gap-2">
+            {t("planWizard.upgrades.raidableOnlyLeftOut")}
+            <Button onClick={onOpenSettings} size="sm" variant="outline">
+              {t("planWizard.upgrades.raidableOnlySettings")}
+            </Button>
+          </div>
+        </HowToRead>
+      ) : null}
       {finishedEmpty ? null : (
         <>
           {/* A labelled row: "Tick" names what the three buttons do (LE audit 2, W7). */}

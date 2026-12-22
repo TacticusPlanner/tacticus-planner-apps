@@ -2,7 +2,7 @@ import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { render, screen } from "@/test/render"
+import { render, screen, waitFor } from "@/test/render"
 import { ready } from "@/test/fixtures/daily-raids"
 
 import { emptyRaidsFilters } from "@/features/daily-raids"
@@ -10,10 +10,27 @@ import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayPage } from "./today-page"
 import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
-const { dailyRaidsArgs, plan } = vi.hoisted(() => ({
+const { dailyRaidsArgs, plan, api, toastError } = vi.hoisted(() => ({
   dailyRaidsArgs: [] as unknown[][],
-  plan: { hasManualRaids: false, hasActiveEventBattles: false },
+  plan: { hasActiveEventBattles: false },
+  api: { getSettings: vi.fn(), putSettings: vi.fn() },
+  toastError: vi.fn(),
 }))
+
+vi.mock("@workspace/ui/lib/toast", () => ({ toast: { error: toastError } }))
+vi.mock("@/shared/api", async (importOriginal) => {
+  const { fakeApiClient } = await import("@/test/fake-api-client")
+  return {
+    ...(await importOriginal<typeof import("@/shared/api")>()),
+    apiClient: fakeApiClient((call) => {
+      if (call.path !== "/api/v1/settings")
+        throw new Error(`Unexpected call ${call.method} ${call.path}`)
+      return call.method === "GET"
+        ? api.getSettings()
+        : api.putSettings(call.body)
+    }),
+  }
+})
 
 vi.mock("@/features/daily-raids", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/daily-raids")>()
@@ -23,7 +40,6 @@ vi.mock("@/features/daily-raids", async (importOriginal) => {
       dailyRaidsArgs.push(args)
       return {
         ...ready(),
-        hasManualRaids: plan.hasManualRaids,
         hasActiveEventBattles: plan.hasActiveEventBattles,
       }
     },
@@ -72,8 +88,16 @@ function renderToday(entry = "/") {
           />
         </Route>
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter>,
+    { auth: { authenticated: true } }
   )
+}
+
+const stored = {
+  dailyEnergy: 288,
+  xpBookRarity: "Legendary",
+  preferences: [] as string[],
+  revision: 3,
 }
 
 const raidsFilters = () =>
@@ -85,8 +109,14 @@ const lastQuickFilters = () =>
 describe("Today quick filters", () => {
   beforeEach(() => {
     dailyRaidsArgs.length = 0
-    plan.hasManualRaids = false
     plan.hasActiveEventBattles = false
+    toastError.mockReset()
+    api.getSettings.mockReset().mockResolvedValue(stored)
+    api.putSettings
+      .mockReset()
+      .mockImplementation((body: typeof stored) =>
+        Promise.resolve({ ...body, revision: body.revision + 1 })
+      )
   })
 
   it("starts with both chips off and no note", () => {
@@ -97,7 +127,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
-      raidableOnly: false,
     })
     expect(
       screen.queryByTestId("today-quick-filter-note-fewerRaids")
@@ -113,7 +142,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: true,
-      raidableOnly: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-combineGoals")
@@ -127,7 +155,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: true,
       combineGoals: true,
-      raidableOnly: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-fewerRaids")
@@ -141,7 +168,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
-      raidableOnly: false,
     })
     expect(
       readPreference(storedPreference("dailies", "quickFilters"))
@@ -157,7 +183,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: true,
       combineGoals: false,
-      raidableOnly: false,
     })
     expect(screen.getByTestId("today-quick-filter-fewerRaids")).toHaveAttribute(
       "data-state",
@@ -183,36 +208,70 @@ describe("Today quick filters", () => {
     ).toBeInTheDocument()
   })
 
-  it("offers Raidable only only while today's plan raids a manual battle", async () => {
-    renderToday()
-    expect(
-      screen.queryByTestId("today-quick-filter-raidableOnly")
-    ).not.toBeInTheDocument()
-
-    plan.hasManualRaids = true
+  it("saves Raidable only to the account, not to this browser", async () => {
     const user = userEvent.setup()
     renderToday()
-    await user.click(
-      screen.getAllByTestId("today-quick-filter-raidableOnly")[0]!
+    const chip = screen.getByTestId("today-quick-filter-raidableOnly")
+    expect(chip).toHaveAttribute("data-state", "off")
+    await user.click(screen.getByTestId("today-quick-filter-fewerRaids"))
+
+    await user.click(chip)
+
+    await waitFor(() =>
+      expect(api.putSettings).toHaveBeenCalledWith({
+        ...stored,
+        preferences: ["PlanRaidableOnly"],
+      })
     )
+    expect(chip).toHaveAttribute("data-state", "on")
+    expect(readPreference(storedPreference("dailies", "quickFilters"))).toBe(
+      "fewerRaids"
+    )
+    // The plan reads the account setting itself.
     expect(lastQuickFilters()).toEqual({
-      fewerRaids: false,
+      fewerRaids: true,
       combineGoals: false,
-      raidableOnly: true,
     })
   })
 
-  it("keeps Raidable only visible while it is on, so it can be turned off", () => {
-    writePreference(storedPreference("dailies", "quickFilters"), "raidableOnly")
-    renderToday()
-    expect(lastQuickFilters()).toEqual({
-      fewerRaids: false,
-      combineGoals: false,
-      raidableOnly: true,
-    })
+  it("shows the account's Raidable only and ignores a value this browser stored", async () => {
+    writePreference(
+      storedPreference("dailies", "quickFilters"),
+      "raidableOnly,fewerRaids"
+    )
+    const { unmount } = renderToday()
+    await waitFor(() => expect(api.getSettings).toHaveBeenCalled())
     expect(
       screen.getByTestId("today-quick-filter-raidableOnly")
-    ).toHaveAttribute("data-state", "on")
+    ).toHaveAttribute("data-state", "off")
+    expect(screen.getByTestId("today-quick-filter-fewerRaids")).toHaveAttribute(
+      "data-state",
+      "on"
+    )
+    unmount()
+
+    api.getSettings.mockResolvedValue({
+      ...stored,
+      preferences: ["PlanRaidableOnly"],
+    })
+    renderToday()
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("today-quick-filter-raidableOnly")
+      ).toHaveAttribute("data-state", "on")
+    )
+  })
+
+  it("turns Raidable only back and says so when it can't be saved", async () => {
+    api.putSettings.mockRejectedValue(new Error("network"))
+    const user = userEvent.setup()
+    renderToday()
+    const chip = screen.getByTestId("today-quick-filter-raidableOnly")
+
+    await user.click(chip)
+
+    await waitFor(() => expect(toastError).toHaveBeenCalledOnce())
+    await waitFor(() => expect(chip).toHaveAttribute("data-state", "off"))
   })
 
   it("offers CE nodes only while a campaign event with reached nodes is running, as a shortcut to the locations filter", async () => {
@@ -244,7 +303,6 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
-      raidableOnly: false,
     })
     expect(chip).toHaveAttribute("data-state", "on")
 

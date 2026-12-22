@@ -215,9 +215,6 @@ export type DailyRaidsReadyViewModel = {
     ReadonlyMap<string, DailyRaidResourceProgress>
   >
   locationsByBattleId: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
-  /** Today's schedule raids at least one battle that must be played manually — Today shows the
-   *  "Raidable only" quick filter only then (or while it is on). */
-  hasManualRaids: boolean
   /** The player has reached nodes of a running campaign event — Today offers the "CE nodes only"
    *  quick filter only then (or while it is on). */
   hasActiveEventBattles: boolean
@@ -227,7 +224,8 @@ export type DailyRaidsReadyViewModel = {
   /** Every catalog source (campaign and event nodes, shops) per plan resource id, independent of the
    *  plan — the Schedule tooltip lists the ones a day doesn't use as alternatives. */
   sourcesByResource: ReadonlyMap<string, ResourceSources>
-  /** The nodes the plan may raid (unlocked and allowed); an alternative outside it reads as locked. */
+  /** The nodes the player has reached, the manual ones "Raidable only" leaves out of the plan
+   *  included; an alternative outside it reads as locked. */
   eligibleBattleIds: ReadonlySet<BattleId>
   /** Non-Elite nodes cheaper per item than any raidable Elite node for the same drop, keyed by
    *  `cheaperThanEliteKey`: their rows say why Raids picks them over the Elite node. */
@@ -257,7 +255,6 @@ export type DailyRaidsReadyViewModel = {
 export type DailyRaidsCalculationViewModel = Omit<
   DailyRaidsReadyViewModel,
   | "locationsByBattleId"
-  | "hasManualRaids"
   | "hasActiveEventBattles"
   | "resourceByBattleId"
   | "sourcesByResource"

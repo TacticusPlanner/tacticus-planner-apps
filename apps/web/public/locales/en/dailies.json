@@ -393,7 +393,7 @@
         },
         "quickFilters": {
           "title": "Plan options",
-          "content": "Switch today's plan for a day. Fewer raids uses the locations that need fewer raid tickets for the same materials. Combine goals combines all goals' materials and farms them as if they were one goal. Plan and Goals dates are not affected."
+          "content": "Switch today's plan for a day. Fewer raids uses the locations that need fewer raid tickets for the same materials. Combine goals combines all goals' materials and farms them as if they were one goal. Neither changes Plan and Goals dates. Raidable only is an account setting: it leaves out battles you can't raid yet in every plan and goal date."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -673,6 +673,7 @@
   "quickFilters": {
     "label": "Plan options",
     "helpLabel": "What the plan options do",
+    "saveFailed": "Raidable only could not be saved.",
     "chip": {
       "fewerRaids": "Fewer raids",
       "combineGoals": "Combine goals",
@@ -682,13 +683,13 @@
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
       "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
-      "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
+      "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) in every plan and goal date, not only here. A material with no raidable location shows as blocked.",
       "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types."
     },
     "note": {
       "fewerRaids": "Fewer raids: tied locations with more energy per battle are used, so the same materials take fewer raids.",
       "combineGoals": "Combine goals: today's raids treat all goals as one list, the materials that take longest to finish first. Plan and Goals dates still follow goal priority.",
-      "raidableOnly": "Raidable only: battles that need to be played manually are replaced with raidable locations.",
+      "raidableOnly": "Raidable only: every plan and goal date leaves out battles that need to be played manually.",
       "ceNodesOnly": "CE nodes only: Filters › Locations › Types is set to Standard and Extremis."
     }
   },

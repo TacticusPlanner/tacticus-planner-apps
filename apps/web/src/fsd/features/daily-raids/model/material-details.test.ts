@@ -54,6 +54,20 @@ describe("materialAlternatives", () => {
     ])
   })
 
+  it("keeps a reached battle Raidable only leaves out of the plan unlocked", () => {
+    // `eligibleBattleIds` is every reached node, so its manual badge shows instead of a lock.
+    const { campaigns } = materialAlternatives(
+      { resourceId: "U1", nodes: [] },
+      { ...raids, eligibleBattleIds: new Set([battle, near]) },
+      new Set(),
+      [{ battleId: near, distance: "needs 3 medals", notes: [] }]
+    )
+    expect(campaigns.slice(0, 2)).toEqual([
+      { battleId: battle, locked: false, notes: [] },
+      { battleId: near, locked: false, notes: [] },
+    ])
+  })
+
   it("leaves out the day's own nodes and lists today's raided-out nodes, muted, before locked ones", () => {
     const { campaigns } = materialAlternatives(
       { resourceId: "U1", nodes: [{ battleId: battle, raidsPerformed: 4 }] },

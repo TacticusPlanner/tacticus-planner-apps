@@ -9,6 +9,19 @@ import { seedPlayerData } from "@/test/seed"
 
 import { useEligibleCampaignBattles } from "./use-eligible-campaign-battles"
 
+const getSettings = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/api", async (importOriginal) => {
+  const { fakeApiClient } = await import("@/test/fake-api-client")
+  return {
+    ...(await importOriginal<typeof import("@/shared/api")>()),
+    apiClient: fakeApiClient((call) =>
+      call.path === "/api/v1/settings"
+        ? getSettings()
+        : { battles: [], progress: [], revision: 1 }
+    ),
+  }
+})
+
 const battle = (id: string, battleIndex: number) =>
   ({
     id,
@@ -50,6 +63,65 @@ describe("useEligibleCampaignBattles", () => {
       "FoCE2",
     ])
     expect([...result.current.manualBattleIds]).toEqual(["FoCE2"])
+  })
+})
+
+describe("useEligibleCampaignBattles farmable battles", () => {
+  const settings = (preferences: string[]) => ({
+    dailyEnergy: 288,
+    xpBookRarity: "Legendary",
+    preferences,
+    revision: 1,
+  })
+  const renderSignedIn = () =>
+    renderHook(() => useEligibleCampaignBattles(battles, []), {
+      auth: { authenticated: true },
+    })
+  const farmable = (
+    result: ReturnType<typeof renderSignedIn>["result"]
+  ): [string, boolean | undefined][] =>
+    result.current.farmableBattles.map(({ id, manual }) => [id, manual])
+
+  it("marks the manual battle while Raidable only is off", async () => {
+    getSettings.mockResolvedValue(settings([]))
+    const { result } = renderSignedIn()
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(farmable(result)).toEqual([
+      ["FoCE1", undefined],
+      ["FoCE2", true],
+    ])
+  })
+
+  it("leaves it out while Raidable only is on, but still lists it as reached", async () => {
+    getSettings.mockResolvedValue(settings(["PlanRaidableOnly"]))
+    const { result } = renderSignedIn()
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(farmable(result)).toEqual([["FoCE1", undefined]])
+    expect(result.current.availableBattles).toHaveLength(2)
+    expect([...result.current.manualBattleIds]).toEqual(["FoCE2"])
+  })
+
+  it("is not ready until the settings arrive", async () => {
+    let arrive: (value: unknown) => void = () => {}
+    getSettings.mockReturnValue(
+      new Promise((resolve) => {
+        arrive = resolve
+      })
+    )
+    const { result } = renderSignedIn()
+    await waitFor(() => expect(result.current.availableBattles).toHaveLength(2))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(result.current.ready).toBe(false)
+    arrive(settings(["PlanRaidableOnly"]))
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(farmable(result)).toEqual([["FoCE1", undefined]])
+  })
+
+  it("plans as if off when the settings can't be read", async () => {
+    getSettings.mockRejectedValue(new Error("boom"))
+    const { result } = renderSignedIn()
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(farmable(result)).toHaveLength(2)
   })
 })
 

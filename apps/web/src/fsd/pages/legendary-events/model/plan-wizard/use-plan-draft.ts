@@ -110,6 +110,8 @@ function useRecommendations(
   state: RecommendationsState
   /** Alliances whose Mythic ascensions the search left out for want of a saved Onslaught sector. */
   missingOnslaughtAlliances: readonly string[]
+  /** How many units' upgrades the search left out because of "Raidable only". */
+  manualOnlyUnits: number
   lowerPriority: () => void
   progress: SearchProgressStore
 } {
@@ -125,6 +127,7 @@ function useRecommendations(
     return {
       syncedCeiling,
       missingOnslaught: farming.estimate.missingOnslaughtAlliances,
+      manualOnly: farming.estimate.manualOnlyUnitIds,
       start: () =>
         recommendUpgrades({
           inputs,
@@ -159,6 +162,7 @@ function useRecommendations(
     job: object
     state: RecommendationsState
     missingOnslaughtAlliances: readonly string[]
+    manualOnlyUnits: number
   } | null>(null)
   const run = useRef<SlicedRun | null>(null)
   const [tracker] = useState(() => createSearchProgressTracker())
@@ -176,6 +180,7 @@ function useRecommendations(
           missingOnslaughtAlliances: [...job.missingOnslaught].toSorted(
             compareCodeUnits
           ),
+          manualOnlyUnits: job.manualOnly.size,
           state: {
             status: "running",
             recommendations: step.recommendations,
@@ -191,6 +196,7 @@ function useRecommendations(
           missingOnslaughtAlliances: [...job.missingOnslaught].toSorted(
             compareCodeUnits
           ),
+          manualOnlyUnits: job.manualOnly.size,
           state: {
             status: "done",
             recommendations: result.recommendations,
@@ -226,7 +232,14 @@ function useRecommendations(
   }, [job, progress, farmingStatus])
   const missingOnslaughtAlliances =
     progress?.job === job ? progress.missingOnslaughtAlliances : NO_ALLIANCES
-  return { state, missingOnslaughtAlliances, lowerPriority, progress: tracker }
+  const manualOnlyUnits = progress?.job === job ? progress.manualOnlyUnits : 0
+  return {
+    state,
+    missingOnslaughtAlliances,
+    manualOnlyUnits,
+    lowerPriority,
+    progress: tracker,
+  }
 }
 
 /** Whether the chosen target's recommendations are final (spec: a step's recommendations are final
@@ -429,6 +442,7 @@ export function usePlanDraft(
   const {
     state: recommendations,
     missingOnslaughtAlliances,
+    manualOnlyUnits,
     lowerPriority,
     progress: searchProgress,
   } = useRecommendations(source, evaluator, syncedCeiling, horizon, EXPLORE)
@@ -668,6 +682,8 @@ export function usePlanDraft(
     },
     /** Alliances to ask the player to set an Onslaught sector for (Mythic ascensions left out). */
     missingOnslaughtAlliances,
+    /** Units whose upgrades were left out by "Raidable only" (spec: the Upgrades step says so). */
+    manualOnlyUnits,
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,

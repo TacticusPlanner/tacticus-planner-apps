@@ -1,4 +1,5 @@
 export { usePlanningSettings } from "./model/use-planning-settings"
+export { usePlanRaidableOnly } from "./model/use-plan-raidable-only"
 export {
   hasPreference,
   normalizeXpBookRarity,

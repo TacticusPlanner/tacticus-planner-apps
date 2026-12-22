@@ -393,7 +393,7 @@
         },
         "quickFilters": {
           "title": "Opciones del plan",
-          "content": "Cambia el plan de hoy durante un día. Menos incursiones usa los lugares que necesitan menos tickets de incursión para los mismos materiales. Combinar objetivos combina los materiales de todos los objetivos y los farmea como si fueran un solo objetivo. Las fechas de Plan y Objetivos no cambian."
+          "content": "Cambia el plan de hoy durante un día. Menos incursiones usa los lugares que necesitan menos tickets de incursión para los mismos materiales. Combinar objetivos combina los materiales de todos los objetivos y los farmea como si fueran un solo objetivo. Ninguna de las dos cambia las fechas de Plan y Objetivos. Solo incursionables es un ajuste de la cuenta: omite en todos los planes y fechas de objetivos las batallas que aún no puedes incursionar."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -673,6 +673,7 @@
   "quickFilters": {
     "label": "Opciones del plan",
     "helpLabel": "Qué hacen las opciones del plan",
+    "saveFailed": "No se pudo guardar «Solo incursionables».",
     "chip": {
       "fewerRaids": "Menos incursiones",
       "combineGoals": "Combinar objetivos",
@@ -682,13 +683,13 @@
     "help": {
       "fewerRaids": "Cuando varios lugares cuestan la misma energía por objeto, incursiona solo en los de más energía por batalla. Mismos materiales con la misma energía, en menos incursiones. Útil cuando te quedan pocos tickets de incursión.",
       "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad.",
-      "raidableOnly": "Omite las batallas que aún no puedes incursionar (menos de 3 medallas) e incursiona otras ubicaciones para los mismos materiales. Un material sin ubicación incursionable aparece como bloqueado.",
+      "raidableOnly": "Omite en todos los planes y fechas de objetivos, no solo aquí, las batallas que aún no puedes incursionar (menos de 3 medallas). Un material sin ubicación incursionable aparece como bloqueado.",
       "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos."
     },
     "note": {
       "fewerRaids": "Menos incursiones: se usan los lugares empatados con más energía por batalla, así los mismos materiales requieren menos incursiones.",
       "combineGoals": "Combinar objetivos: las incursiones de hoy tratan todos los objetivos como una sola lista, primero los materiales que más tardan en completarse. Las fechas de Plan y Objetivos siguen la prioridad de los objetivos.",
-      "raidableOnly": "Solo incursionables: las batallas que hay que jugar manualmente se sustituyen por ubicaciones incursionables.",
+      "raidableOnly": "Solo incursionables: todos los planes y fechas de objetivos omiten las batallas que hay que jugar manualmente.",
       "ceNodesOnly": "Solo evento de campaña: Filtros › Ubicaciones › Tipos está en Estándar y Extremis."
     }
   },

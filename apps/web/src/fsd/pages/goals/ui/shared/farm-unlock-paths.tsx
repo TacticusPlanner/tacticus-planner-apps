@@ -3,10 +3,9 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
 import {
-  farmUnlockDistance,
+  farmUnlockDistanceText,
   useFarmUnlockPaths,
 } from "@/features/goal-planning"
-import type { FarmUnlockPathViewModel } from "@/features/goal-planning"
 import { CampaignLocationName, EntityIcon } from "@/shared/ui"
 
 import { CampaignLockReasons } from "./campaign-lock-reasons"
@@ -62,7 +61,7 @@ export function FarmUnlockPaths({
                 />
                 <span className="text-muted-foreground">
                   {" · "}
-                  {distanceText(t, path)}
+                  {farmUnlockDistanceText(t, path)}
                 </span>
               </span>
             </span>
@@ -90,16 +89,4 @@ export function FarmUnlockPaths({
       ) : null}
     </div>
   )
-}
-
-function distanceText(
-  t: ReturnType<typeof useTranslation>["t"],
-  path: FarmUnlockPathViewModel
-): string {
-  const distance = farmUnlockDistance(path)
-  if (distance.kind === "event") return t("goals.estimate.unlockDuringEvent")
-  const count = distance.battles
-  return distance.started
-    ? t("goals.estimate.battlesToGo", { count })
-    : t("goals.estimate.battlesToGoNotStarted", { count })
 }

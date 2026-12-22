@@ -1429,10 +1429,12 @@
     "createButton": "Crear objetivo",
     "planningSettings": {
       "title": "Ajustes de planificación",
-      "description": "Elige el presupuesto diario de energía que se usa para la planificación diaria de incursiones y para las estimaciones generales de objetivos.",
+      "description": "Elige el presupuesto diario de energía y las batallas que se usan para la planificación diaria de incursiones y para las estimaciones generales de objetivos.",
       "dailyEnergy": "Energía por día",
       "xpBookRarity": "Rareza de libro de XP",
       "xpBookRarityHint": "La guía de nivel requerido muestra su cantidad adicional de libros en esta rareza.",
+      "raidableOnly": "Solo incursionables",
+      "raidableOnlyHint": "Omite las batallas con menos de 3 medallas en todos los planes y fechas. Un objetivo sin ubicación incursionable aparece como bloqueado.",
       "done": "Listo",
       "error": "No se pudieron guardar los ajustes de planificación."
     },
@@ -2237,6 +2239,7 @@
       "battlesToGoNotStarted_one": "sin empezar, falta {{count}} batalla",
       "battlesToGoNotStarted_other": "sin empezar, faltan {{count}} batallas",
       "unlockDuringEvent": "durante el evento de campaña",
+      "unlockNeedsMedals": "necesita 3 medallas",
       "unlockMore_one": "+{{count}} ubicación más",
       "unlockMore_other": "+{{count}} ubicaciones más",
       "unlockFewer": "Mostrar menos",

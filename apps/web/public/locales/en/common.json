@@ -1429,10 +1429,12 @@
     "createButton": "Create goal",
     "planningSettings": {
       "title": "Planning settings",
-      "description": "Choose the daily energy budget used for daily raid planning and broader goal estimates.",
+      "description": "Choose the daily energy budget and the battles used for daily raid planning and broader goal estimates.",
       "dailyEnergy": "Energy per day",
       "xpBookRarity": "XP-book rarity",
       "xpBookRarityHint": "Required-level guidance shows its additional book count in this rarity.",
+      "raidableOnly": "Raidable only",
+      "raidableOnlyHint": "Leaves out battles with fewer than 3 medals from every plan and date. A goal with no raidable location shows as blocked.",
       "done": "Done",
       "error": "Planning settings could not be saved."
     },
@@ -2237,6 +2239,7 @@
       "battlesToGoNotStarted_one": "not started, {{count}} battle to go",
       "battlesToGoNotStarted_other": "not started, {{count}} battles to go",
       "unlockDuringEvent": "during the campaign event",
+      "unlockNeedsMedals": "needs 3 medals",
       "unlockMore_one": "+{{count}} more location",
       "unlockMore_other": "+{{count}} more locations",
       "unlockFewer": "Show fewer",

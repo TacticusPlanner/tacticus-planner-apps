@@ -25,7 +25,8 @@ vi.mock("@/entities/player-data-override", async (importOriginal) => ({
   },
   useEligibleCampaignBattles: () => eligible,
 }))
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/planning-setting")>()),
   usePlanningSettings: () => ({
     settings: { dailyEnergy: 288 },
     loading: false,
@@ -45,6 +46,8 @@ vi.mock("./raids-filters/use-raids-filters", () => ({
 }))
 const eligible = vi.hoisted(() => ({
   availableBattles: [],
+  farmableBattles: [],
+  manualBattleIds: new Set<string>(),
   liveProgress: { battleAttempts: [] },
   todaysBattleAttempts: [],
   ready: true,
