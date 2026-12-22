@@ -33,6 +33,7 @@ export function DailiesEventToolbar({
   context,
   testIdPrefix,
   picker,
+  link,
   raids,
   view,
 }: {
@@ -40,6 +41,8 @@ export function DailiesEventToolbar({
   /** `hse` or `hre`: the ids are `<prefix>-toolbar`, `-project-select`, `-raids-filters`. */
   testIdPrefix: string
   picker: ReactNode
+  /** A link to another page about the event, at the end of the row. */
+  link?: ReactNode
   raids: DailiesEventRaidControls | null
   view?: ReactNode
 }) {
@@ -74,6 +77,7 @@ export function DailiesEventToolbar({
               <RaidsFiltersTrigger testId={`${testIdPrefix}-raids-filters`} />
             </>
           ) : null}
+          {link}
         </>
       }
       testId={`${testIdPrefix}-toolbar`}

@@ -31,6 +31,7 @@ import { useCharacterListItems } from "../../model/characters/use-character-list
 import { useCharactersCatalog } from "../../model/characters/use-characters-catalog"
 import { AbilityPanel } from "@/widgets/ability-panel"
 import { UnitCreateGoalButton } from "../unit/unit-create-goal-button"
+import { UnitHeaderActions } from "../unit/unit-header-actions"
 import { UnitNavBar } from "../unit/unit-nav-bar"
 import { UnitPowerValue } from "../unit/unit-power-value"
 import { UnitTabs } from "../unit/unit-tabs"
@@ -377,15 +378,21 @@ function CharacterUnit({
               : undefined
           }
           action={
-            isAuthenticated ? (
-              <UnitCreateGoalButton
-                entityType="Character"
-                unitId={unitId}
-                name={name}
-                ownership={ownership}
-                isMobile={isMobile}
-              />
-            ) : undefined
+            <UnitHeaderActions
+              unitId={unitId}
+              isMobile={isMobile}
+              createGoal={
+                isAuthenticated ? (
+                  <UnitCreateGoalButton
+                    entityType="Character"
+                    unitId={unitId}
+                    name={name}
+                    ownership={ownership}
+                    isMobile={isMobile}
+                  />
+                ) : undefined
+              }
+            />
           }
           isMobile={isMobile}
         />

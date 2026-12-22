@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
-import { FolderOpen, MoreHorizontal, Share2, Sparkles } from "lucide-react"
+import { FolderOpen, MoreHorizontal, Share2, Sparkles, Tag } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
 import {
@@ -13,6 +13,8 @@ import {
 
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { useEventProjects } from "@/features/project-management"
+
+import { offersPath } from "@/shared/ui"
 
 import { hasEventPlan } from "../../model/legendary-event/legendary-event-plan-entry.model"
 import { ShareImageDialog } from "./share/share-image-dialog"
@@ -86,7 +88,6 @@ export function LegendaryEventPlanEntry({
             </DropdownMenuItem>
           ))
       : []
-  const hasMenu = share !== undefined || projectItems.length > 0
   return (
     <div
       className="flex items-center justify-end gap-2"
@@ -120,32 +121,36 @@ export function LegendaryEventPlanEntry({
           </Link>
         </Button>
       ) : null}
-      {hasMenu ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              aria-label={t("actions.more")}
-              ref={moreRef}
-              size="icon"
-              variant="outline"
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            aria-label={t("actions.more")}
+            ref={moreRef}
+            size="icon"
+            variant="outline"
+          >
+            <MoreHorizontal />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          {share ? (
+            <DropdownMenuItem
+              data-testid="legendary-event-share-image"
+              onSelect={() => setSharing(true)}
             >
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {share ? (
-              <DropdownMenuItem
-                data-testid="legendary-event-share-image"
-                onSelect={() => setSharing(true)}
-              >
-                <Share2 />
-                {t("share.button")}
-              </DropdownMenuItem>
-            ) : null}
-            {projectItems}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
+              <Share2 />
+              {t("share.button")}
+            </DropdownMenuItem>
+          ) : null}
+          {projectItems}
+          <DropdownMenuItem asChild>
+            <Link to={offersPath({ event: "legendaryEvent" })}>
+              <Tag />
+              {tCommon("offersLink")}
+            </Link>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {sharing && share ? (
         <ShareImageDialog
           {...share}

@@ -71,6 +71,7 @@ import {
 } from "@/widgets/battle-preview"
 import { WithEventRewardFormat } from "@/widgets/event-rewards"
 import { useAnalyticsActions } from "@/shared/analytics"
+import { OffersLink, offersPath } from "@/shared/ui"
 import { hreObjectiveSlots } from "../model/hre-objective-slots"
 import { hreTeamHints } from "../model/hre-team-hints"
 import { hseStatBoostFor, runningHseFor } from "../model/running-hse"
@@ -595,6 +596,7 @@ export function HrePage() {
     <section className="space-y-5" data-testid="hre-page">
       <DailiesEventToolbar
         context={context}
+        link={<OffersLink to={offersPath({ event: "hre" })} />}
         picker={
           ready ? (
             <HreEventSwitcher
