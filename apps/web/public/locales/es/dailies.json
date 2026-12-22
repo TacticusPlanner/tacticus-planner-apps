@@ -708,6 +708,7 @@
   "quickFilters": {
     "label": "Opciones del plan",
     "helpLabel": "Qué hacen las opciones del plan",
+    "saveFailed": "No se pudo guardar «Solo incursionables».",
     "chip": {
       "fewerRaids": "Menos incursiones",
       "combineGoals": "Combinar objetivos",

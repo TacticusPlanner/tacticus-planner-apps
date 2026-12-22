@@ -708,6 +708,7 @@
   "quickFilters": {
     "label": "Plan options",
     "helpLabel": "What the plan options do",
+    "saveFailed": "Raidable only could not be saved.",
     "chip": {
       "fewerRaids": "Fewer raids",
       "combineGoals": "Combine goals",

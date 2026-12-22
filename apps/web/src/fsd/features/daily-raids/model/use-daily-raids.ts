@@ -89,7 +89,6 @@ export function useDailyRaids(
   const missionRequest = options?.missionRaids
   const fewerRaids = options?.quickFilters?.fewerRaids ?? false
   const combineGoals = options?.quickFilters?.combineGoals ?? false
-  const raidableOnly = options?.quickFilters?.raidableOnly ?? false
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -131,6 +130,7 @@ export function useDailyRaids(
   const battles = readyData(battlesRead)
   const campaignDefinitions = readyData(campaignDefinitionsRead)
   const {
+    farmableBattles,
     availableBattles,
     manualBattleIds,
     liveProgress,
@@ -205,22 +205,17 @@ export function useDailyRaids(
     [battles]
   )
   // Eligibility-restricted — only this map feeds the scheduling/estimate engine (calculateDailyRaids).
-  // "Raidable only" drops the battles that must be played manually, so the plan swaps in raidable
-  // nodes for the same materials (or reports them blocked when none is left).
+  // With the account's "Raidable only" on, the battles that must be played manually are not in it, so
+  // the plan swaps in raidable nodes for the same materials (or reports them blocked when none is left).
   const battlesById = useMemo(
     () =>
       new Map(
-        availableBattles
-          .filter((battle) => !raidableOnly || !manualBattleIds.has(battle.id))
-          .map((battle) => [
-            battle.id,
-            // A manual battle stays farmable but loses a tie on energy per item to a raidable one.
-            manualBattleIds.has(battle.id)
-              ? { ...mapCampaignBattleStorageToDomain(battle), manual: true }
-              : mapCampaignBattleStorageToDomain(battle),
-          ])
+        farmableBattles.map((battle) => [
+          battle.id,
+          mapCampaignBattleStorageToDomain(battle),
+        ])
       ),
-    [availableBattles, manualBattleIds, raidableOnly]
+    [farmableBattles]
   )
   // The active campaign event's reached nodes: whether Today offers "CE nodes only".
   const activeEventBattleIds = useMemo(() => {
@@ -303,9 +298,14 @@ export function useDailyRaids(
       }),
     [upgradesById, charactersById, shops, allBattlesById]
   )
-  const eligibleBattleIds = useMemo(
+  const farmableBattleIds = useMemo(
     () => new Set(battlesById.keys()),
     [battlesById]
+  )
+  // Manual battles included even while "Raidable only" is on: they are reached, not locked.
+  const eligibleBattleIds = useMemo(
+    () => new Set(availableBattles.map((battle) => battle.id)),
+    [availableBattles]
   )
   const cheaperThanElite = useMemo(
     () =>
@@ -404,7 +404,7 @@ export function useDailyRaids(
             eventPointsByBattleId,
             enemyStatsByBattleId,
             combineGoals,
-            raidableOnly: raidableOnly ? manualBattleIds : undefined,
+            farmableBattleIds,
           })
         : undefined
     const details = activeProjectMembers(goalEntries).map(
@@ -481,9 +481,6 @@ export function useDailyRaids(
           ...result,
           missionRaids: planMission(result),
           locationsByBattleId,
-          hasManualRaids: result.today.entries.some((entry) =>
-            manualBattleIds.has(entry.battleId)
-          ),
           hasActiveEventBattles: activeEventBattleIds.size > 0,
           resourceByBattleId,
           sourcesByResource,
@@ -521,6 +518,7 @@ export function useDailyRaids(
     eventFarmOrder,
     eventPointsByBattleId,
     failed,
+    farmableBattleIds,
     sourcesByResource,
     fewerRaids,
     filterBattlesById,
@@ -530,7 +528,6 @@ export function useDailyRaids(
     inventoryUpgrades,
     labelResource,
     locationsByBattleId,
-    manualBattleIds,
     missionRequest,
     missionToday,
     mowsById,
@@ -544,7 +541,6 @@ export function useDailyRaids(
     playerCharacterById,
     playerMowById,
     raidsFilters,
-    raidableOnly,
     realEnergyUsedToday,
     resourceByBattleId,
     settingsLoading,

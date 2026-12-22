@@ -59,9 +59,9 @@ export function planHookMissionRaids(input: {
   enemyStatsByBattleId?: ReadonlyMap<BattleId, BattleEnemyStats>
   /** Today's "Combine goals": goal priority no longer breaks ties between nodes. */
   combineGoals?: boolean
-  /** Today's "Raidable only": the battles to play manually, left out of the raid suggestions (they
-   * stay available for the battles fought by hand). */
-  raidableOnly?: ReadonlySet<string>
+  /** The nodes plans may farm: with "Raidable only" on, the battles to play manually are not among
+   * them, so they get no raid suggestion (they stay available for the battles fought by hand). */
+  farmableBattleIds: ReadonlySet<BattleId>
 }): MissionRaidPlan {
   const eventCampaignIds = new Set(
     input.campaignDefinitions
@@ -120,7 +120,7 @@ export function planHookMissionRaids(input: {
     // objective cap it.
     unlimitedEnergy: true,
     passesFilter: (battleId) => {
-      if (input.raidableOnly?.has(battleId)) return false
+      if (!input.farmableBattleIds.has(battleId)) return false
       const battle = input.filterBattlesById.get(battleId)
       return !battle || passLocationFilter(battle, raidFilters)
     },

@@ -708,6 +708,7 @@
   "quickFilters": {
     "label": "Options du plan",
     "helpLabel": "Ce que font les options du plan",
+    "saveFailed": "« Raidables seulement » n'a pas pu être enregistré.",
     "chip": {
       "fewerRaids": "Moins de raids",
       "combineGoals": "Combiner les objectifs",

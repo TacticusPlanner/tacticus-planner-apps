@@ -237,7 +237,7 @@ export function progressReachedCampaignBattles<
  * The battles that must be played rather than raided, since raids need 3 medals: every frontier
  * (reached but never beaten: a standing track's frontier, or an event track's next unbeaten regular
  * node) and every battle the player's battle progress overrides record with fewer than 3 medals.
- * They stay farmable by default; Today's "Raidable only" filter drops them.
+ * They stay farmable by default; the account's "Raidable only" drops them (`planFarmableBattles`).
  */
 export function manualBattleIds<
   TBattle extends {
@@ -278,4 +278,20 @@ export function manualBattleIds<
       ids.add(battle.id)
   }
   return ids
+}
+
+/**
+ * The reached battles a plan may farm (spec: plan-raidable-only). With `raidableOnly` the manual ones
+ * are left out; without it they stay, marked `manual`, so a raidable battle wins a tie with them.
+ */
+export function planFarmableBattles<TBattle extends { id: string }>(
+  reachedBattles: readonly TBattle[],
+  manualIds: ReadonlySet<string>,
+  raidableOnly: boolean
+): (TBattle & { manual?: boolean })[] {
+  if (raidableOnly)
+    return reachedBattles.filter((battle) => !manualIds.has(battle.id))
+  return reachedBattles.map((battle) =>
+    manualIds.has(battle.id) ? { ...battle, manual: true } : battle
+  )
 }

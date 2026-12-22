@@ -6730,6 +6730,7 @@ export interface components {
       | "LegendaryEventShowPaidOptions"
       | "LegendaryEventSkipDailyAds"
       | "GuildRaidHideReadiness"
+      | "PlanRaidableOnly"
     UserPreferenceArray: components["schemas"]["UserPreference"][]
     UserSettingsResponse: {
       /** Format: int32 */

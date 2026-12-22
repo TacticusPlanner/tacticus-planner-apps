@@ -38,7 +38,7 @@ export type UpgradeFarmingDaysState =
  * inventory shards and upgrades, the planning settings' daily energy, and the Onslaught progress,
  * rewards and cadence that farm missing Mythic shards (a failed or signed-out Onslaught read leaves
  * those chains blocked rather than holding the estimator). `unavailable` when the catalog holds no
- * characters, upgrades or farmable nodes to estimate against.
+ * characters, upgrades or reached nodes to estimate against.
  */
 export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
   const charactersRead = useCatalogDataset("characters", toById)
@@ -84,7 +84,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     campaignDefinitionsRead.status === "ready"
       ? campaignDefinitionsRead.data
       : undefined
-  const { availableBattles } = useEligibleCampaignBattles(
+  const { farmableBattles, availableBattles } = useEligibleCampaignBattles(
     campaignBattles,
     campaignDefinitions
   )
@@ -148,6 +148,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
       }
       return characterCache.get(unitId)
     }
+    const farmable = new Set(farmableBattles.map((battle) => battle.id))
     const estimate = createFarmingDaysEstimator({
       charactersById,
       getCharacter,
@@ -158,10 +159,18 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
         ])
       ),
       battlesById: new Map(
-        availableBattles.map((battle) => [
+        farmableBattles.map((battle) => [
           battle.id,
           mapCampaignBattleStorageToDomain(battle),
         ])
+      ),
+      leftOutBattlesById: new Map(
+        availableBattles
+          .filter((battle) => !farmable.has(battle.id))
+          .map((battle) => [
+            battle.id,
+            mapCampaignBattleStorageToDomain(battle),
+          ])
       ),
       ascensionCostsById,
       unlockShardCostsById,
@@ -183,6 +192,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     loading,
     charactersById,
     upgrades,
+    farmableBattles,
     availableBattles,
     ascensionCostsById,
     unlockShardCostsById,

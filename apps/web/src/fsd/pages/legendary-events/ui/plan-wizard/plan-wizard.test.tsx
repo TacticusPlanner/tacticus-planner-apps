@@ -16,6 +16,7 @@ import {
   readPlanDraft,
 } from "../../model/plan-wizard/plan-draft-storage"
 import { utharEvent } from "@/test/fixtures/legendary-events"
+import { usePlanningSettings } from "@/entities/planning-setting"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen, waitFor, within } from "@/test/render"
 import { setViewportWidth } from "@/test/viewport"
@@ -40,12 +41,53 @@ const FARMING: { status: string; estimate: () => unknown } = {
         scarcest: null,
       })),
     missingOnslaughtAlliances: MISSING_ONSLAUGHT,
+    manualOnlyUnitIds: new Set<string>(),
+    shardSources: () => undefined,
+  }),
+}
+const FARMING_RAIDABLE_ONLY = {
+  status: "ready",
+  estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
+    together: (requests: readonly unknown[]) =>
+      requests.map((_, index) => ({
+        days: (index + 1) * 10,
+        date: "2026-10-16",
+        energy: 310,
+        scarcest: null,
+      })),
+    missingOnslaughtAlliances: new Set<string>(),
+    manualOnlyUnitIds: new Set(["ultraCalgar", "ultraTitus"]),
     shardSources: () => undefined,
   }),
 }
 vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
-  useUpgradeFarmingDays: () => FARMING,
+  useUpgradeFarmingDays: () => {
+    // As the real one: another estimator once "Raidable only" changes.
+    const { settings } = usePlanningSettings()
+    return settings.preferences.includes("PlanRaidableOnly")
+      ? FARMING_RAIDABLE_ONLY
+      : FARMING
+  },
 }))
+const api = vi.hoisted(() => ({ preferences: [] as string[] }))
+vi.mock("@/shared/api", async (importOriginal) => {
+  const { fakeApiClient } = await import("@/test/fake-api-client")
+  return {
+    ...(await importOriginal<typeof import("@/shared/api")>()),
+    apiClient: fakeApiClient((call) => {
+      if (call.path !== "/api/v1/settings")
+        throw new Error(`Unexpected call ${call.method} ${call.path}`)
+      return call.method === "GET"
+        ? {
+            dailyEnergy: 288,
+            xpBookRarity: "Legendary",
+            preferences: api.preferences,
+            revision: 1,
+          }
+        : call.body
+    }),
+  }
+})
 
 vi.mock("@/features/player-data-sync", () => ({
   usePlayerDataSyncStatus: () => ({
@@ -168,6 +210,7 @@ beforeEach(() => {
   cleanupPlaced()
   FARMING.status = "ready"
   MISSING_ONSLAUGHT.clear()
+  api.preferences = []
   createState.items = []
   PROJECTS.projects = []
   PROJECTS.loading = false
@@ -182,7 +225,11 @@ afterEach(() => {
 
 const onStartOver = vi.fn()
 
-function renderWizard(source = SOURCE, search = "") {
+function renderWizard(
+  source = SOURCE,
+  search = "",
+  auth?: { authenticated: boolean }
+) {
   const router = createMemoryRouter(
     [
       {
@@ -206,6 +253,7 @@ function renderWizard(source = SOURCE, search = "") {
   )
   const view = render(<RouterProvider router={router} />, {
     wrapper: i18nWrapper(i18n),
+    auth,
   })
   return Object.assign(router, { unmount: view.unmount })
 }
@@ -1304,6 +1352,34 @@ describe("PlanWizard", () => {
     expect(
       within(notice).getByRole("link", { name: "Set Onslaught progress" })
     ).toHaveAttribute("href", "/my-game/onslaught")
+  })
+
+  it("says how many units Raidable only left out, until it is turned off from there", async () => {
+    api.preferences = ["PlanRaidableOnly"]
+    renderWizard(SOURCE, "", { authenticated: true })
+    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
+    await searchOver()
+    await next()
+    const note = screen.getByTestId("plan-wizard-upgrades-raidable-only")
+    await userEvent.click(
+      within(note).getByText("Raidable only left out upgrades for 2 units")
+    )
+    await userEvent.click(
+      within(note).getByRole("button", { name: "Open planning settings" })
+    )
+    const toggle = await screen.findByTestId("planning-settings-raidable-only")
+    expect(toggle).toBeChecked()
+
+    await userEvent.click(toggle)
+
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("plan-wizard-upgrades-raidable-only")
+      ).not.toBeInTheDocument()
+    )
+    // Still on the step, with the dialog open until the player closes it.
+    expect(toggle).not.toBeChecked()
+    expect(screen.getByTestId("plan-wizard-upgrades")).toBeInTheDocument()
   })
 
   it("plans anyway for a target out of reach, and back", async () => {

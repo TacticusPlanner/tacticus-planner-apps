@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import type { BattleId } from "@workspace/game-domain"
 
-import { farmUnlockDistance } from "./farm-unlock-distance"
+import { farmUnlockDistanceText } from "./farm-unlock-distance-text"
 import { useFarmUnlockPaths } from "./use-farm-unlock-paths"
 import { useLockReasonText } from "./use-lock-reason-text"
 
@@ -9,7 +9,7 @@ import { useLockReasonText } from "./use-lock-reason-text"
  *  the way. */
 export type LockedNode = {
   battleId: BattleId
-  /** "7 battles to go", or "during the campaign event" for an event node. */
+  /** "7 battles to go", "during the campaign event" for an event node, or "needs 3 medals". */
   distance: string
   /** Every other blocker, one line each (Power Level, missing heroes, a campaign to clear first). */
   notes: readonly string[]
@@ -26,18 +26,9 @@ export function useLockedNodes(): (resourceId: string) => LockedNode[] {
   const reasonText = useLockReasonText()
   return (resourceId: string) =>
     pathsOf(resourceId).map((path) => {
-      const distance = farmUnlockDistance(path)
       return {
         battleId: path.battleId,
-        distance:
-          distance.kind === "event"
-            ? t("goals.estimate.unlockDuringEvent")
-            : t(
-                distance.started
-                  ? "goals.estimate.battlesToGo"
-                  : "goals.estimate.battlesToGoNotStarted",
-                { count: distance.battles }
-              ),
+        distance: farmUnlockDistanceText(t, path),
         notes: path.kind === "campaign" ? path.lockReasons.map(reasonText) : [],
       }
     })

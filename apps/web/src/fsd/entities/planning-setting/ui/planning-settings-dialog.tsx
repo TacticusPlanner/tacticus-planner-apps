@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Slider } from "@workspace/ui/components/slider"
+import { Switch } from "@workspace/ui/components/switch"
 
 import { apiErrorText } from "@/shared/api"
 import { useCatalogDataset } from "@/shared/local-data"
@@ -45,6 +46,8 @@ export function PlanningSettingsDialog({
 }) {
   const { t } = useTranslation(["common", "progression"])
   const [error, setError] = useState<string | null>(null)
+  const raidableOnlyId = useId()
+  const raidableOnlyHintId = useId()
   const editor = usePlanningSettingsEditor((caught) => {
     setError(apiErrorText(caught, t("goals.planningSettings.error")))
   })
@@ -151,6 +154,30 @@ export function PlanningSettingsDialog({
             {t("goals.planningSettings.xpBookRarityHint")}
           </p>
         </Field>
+
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <FieldLabel htmlFor={raidableOnlyId}>
+              {t("goals.planningSettings.raidableOnly")}
+            </FieldLabel>
+            <p
+              className="text-sm text-muted-foreground"
+              id={raidableOnlyHintId}
+            >
+              {t("goals.planningSettings.raidableOnlyHint")}
+            </p>
+          </div>
+          <Switch
+            aria-describedby={raidableOnlyHintId}
+            checked={editor.raidableOnly}
+            data-testid="planning-settings-raidable-only"
+            id={raidableOnlyId}
+            onCheckedChange={(on) => {
+              setError(null)
+              editor.changeRaidableOnly(on)
+            }}
+          />
+        </div>
 
         {error ? (
           <p className="text-sm text-destructive" role="alert">

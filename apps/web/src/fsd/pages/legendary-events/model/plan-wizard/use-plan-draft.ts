@@ -136,6 +136,8 @@ function useRecommendations(
   state: RecommendationsState
   /** Alliances with ascensions Onslaught would farm, but no saved Onslaught sector. */
   missingOnslaughtAlliances: readonly string[]
+  /** How many units' upgrades the search left out because of "Raidable only". */
+  manualOnlyUnits: number
   /** The shard sources a unit's farming estimate counted, for the goals Create makes. */
   shardSources: ((unitId: string) => ChainShardSources | undefined) | undefined
   /** Times upgrades farmed together; null until the farming inputs load. */
@@ -188,6 +190,7 @@ function useRecommendations(
     return {
       syncedCeiling,
       missingOnslaught: estimate.missingOnslaughtAlliances,
+      manualOnly: estimate.manualOnlyUnitIds,
       start: () => recommendUpgrades(input),
       preview: (
         added: readonly UpgradeRecommendation[],
@@ -213,6 +216,7 @@ function useRecommendations(
     job: object
     state: RecommendationsState
     missingOnslaughtAlliances: readonly string[]
+    manualOnlyUnits: number
   } | null>(null)
   const run = useRef<SlicedRun | null>(null)
   const [tracker] = useState(() => createSearchProgressTracker())
@@ -230,6 +234,7 @@ function useRecommendations(
           missingOnslaughtAlliances: [...job.missingOnslaught].toSorted(
             compareCodeUnits
           ),
+          manualOnlyUnits: job.manualOnly.size,
           state: {
             status: "running",
             recommendations: step.recommendations,
@@ -245,6 +250,7 @@ function useRecommendations(
           missingOnslaughtAlliances: [...job.missingOnslaught].toSorted(
             compareCodeUnits
           ),
+          manualOnlyUnits: job.manualOnly.size,
           state: {
             status: "done",
             recommendations: result.recommendations,
@@ -280,9 +286,11 @@ function useRecommendations(
   }, [job, progress, farmingStatus])
   const missingOnslaughtAlliances =
     progress?.job === job ? progress.missingOnslaughtAlliances : NO_ALLIANCES
+  const manualOnlyUnits = progress?.job === job ? progress.manualOnlyUnits : 0
   return {
     state,
     missingOnslaughtAlliances,
+    manualOnlyUnits,
     shardSources: estimate?.shardSources,
     farmTogether,
     preview: job?.preview,
@@ -589,6 +597,7 @@ export function usePlanDraft(
   const {
     state: recommendations,
     missingOnslaughtAlliances,
+    manualOnlyUnits,
     shardSources,
     farmTogether,
     preview: previewInTime,
@@ -946,6 +955,8 @@ export function usePlanDraft(
     /** Alliances to ask the player to set an Onslaught sector for (their star upgrades are left
      *  out or look slower without it). */
     missingOnslaughtAlliances,
+    /** Units whose upgrades were left out by "Raidable only" (spec: the Upgrades step says so). */
+    manualOnlyUnits,
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,

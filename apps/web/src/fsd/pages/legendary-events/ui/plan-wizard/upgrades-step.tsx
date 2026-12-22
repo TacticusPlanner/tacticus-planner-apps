@@ -11,6 +11,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { EntityIcon, HowToRead, SegmentedControl } from "@/shared/ui"
 
 import type { LegendaryEventRun } from "@/entities/legendary-event"
+import { PlanningSettingsDialog } from "@/entities/planning-setting"
 
 import {
   daysLeft,
@@ -52,6 +53,32 @@ export function UpgradesStep({
 }: {
   draft: PlanDraft
   /** Opens Review with the teams as they are. */
+  onSkipTeams: () => void
+}) {
+  // Held above the list: changing a setting reruns the search and removes the note, while the
+  // dialog stays open.
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  return (
+    <>
+      <UpgradesStepContent
+        draft={draft}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onSkipTeams={onSkipTeams}
+      />
+      {settingsOpen ? (
+        <PlanningSettingsDialog onOpenChange={setSettingsOpen} open />
+      ) : null}
+    </>
+  )
+}
+
+function UpgradesStepContent({
+  draft,
+  onOpenSettings,
+  onSkipTeams,
+}: {
+  draft: PlanDraft
+  onOpenSettings: () => void
   onSkipTeams: () => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -193,6 +220,21 @@ export function UpgradesStep({
           lastRun={lastRun}
           onOff={() => draft.setPlanAnyway(false)}
         />
+      ) : null}
+      {draft.manualOnlyUnits > 0 ? (
+        <HowToRead
+          data-testid="plan-wizard-upgrades-raidable-only"
+          summary={t("planWizard.upgrades.raidableOnlySummary", {
+            count: draft.manualOnlyUnits,
+          })}
+        >
+          <div className="flex flex-col items-start gap-2">
+            {t("planWizard.upgrades.raidableOnlyLeftOut")}
+            <Button onClick={onOpenSettings} size="sm" variant="outline">
+              {t("planWizard.upgrades.raidableOnlySettings")}
+            </Button>
+          </div>
+        </HowToRead>
       ) : null}
       {finishedEmpty ? null : (
         <>

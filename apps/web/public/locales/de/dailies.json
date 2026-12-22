@@ -708,6 +708,7 @@
   "quickFilters": {
     "label": "Planoptionen",
     "helpLabel": "Was die Planoptionen tun",
+    "saveFailed": "„Nur raidbar“ konnte nicht gespeichert werden.",
     "chip": {
       "fewerRaids": "Weniger Raids",
       "combineGoals": "Ziele kombinieren",

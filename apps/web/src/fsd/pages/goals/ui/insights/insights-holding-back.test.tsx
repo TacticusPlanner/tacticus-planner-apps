@@ -5,12 +5,15 @@ import { upgradeIdSchema } from "@workspace/game-domain"
 
 import { battle, ready } from "@/test/fixtures/daily-raids"
 
+const leftOut = vi.hoisted(() => ({ paths: [] as object[] }))
+
 vi.mock(
   "@/features/goal-planning/model/unlock-paths/use-farm-unlock-paths",
   () => ({
     useFarmUnlockPaths: () => (resourceId: string) =>
       resourceId === "mat1"
         ? [
+            ...leftOut.paths,
             {
               kind: "campaign",
               battleId: "elite2-22",
@@ -150,6 +153,41 @@ describe("InsightsHoldingBack", () => {
         .getAllByRole("link")
         .map((link) => link.textContent)
     ).toEqual(["unit-a · Rank", "unit-b · Rank"])
+  })
+
+  it("says a battle Raidable only left out needs 3 medals", () => {
+    leftOut.paths = [
+      {
+        kind: "medals",
+        battleId: "elite4-9",
+        campaignName: "Saim-Hann",
+        difficultyLabel: "Elite",
+        nodeLabel: "Elite 10",
+      },
+    ]
+    render(
+      <InsightsHoldingBack
+        blockers={[
+          {
+            key: "NoFarmLocation:mat1",
+            reason: "NoFarmLocation",
+            resourceId: upgradeIdSchema.parse("mat1"),
+            label: "Material One",
+            remaining: 3,
+            goalIds: ["g1"],
+          },
+        ]}
+        bottlenecks={[]}
+        goalInfoById={goalInfoById}
+        projectId={null}
+        upgrades={[]}
+      />,
+      { route: "/plan/insights" }
+    )
+    expect(
+      screen.getByRole("list", { name: "Unlocks at" }).firstElementChild
+    ).toHaveTextContent("Saim-Hann Elite 10 · needs 3 medals")
+    leftOut.paths = []
   })
 
   it("points a blocked unit's shards at the goal's Shops and Onslaught sources", () => {

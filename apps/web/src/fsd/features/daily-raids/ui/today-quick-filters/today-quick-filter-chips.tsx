@@ -34,7 +34,7 @@ export function TodayQuickFilterChips({
 }: {
   value: readonly TodayQuickFilter[]
   onChange: (next: TodayQuickFilter[]) => void
-  /** Chips not offered right now (e.g. "Raidable only" while today's plan has no manual battle). */
+  /** Chips not offered right now (e.g. "CE nodes only" while no campaign event runs). */
   hidden?: readonly TodayQuickFilter[]
   /** A page's own chips, on the chips' line after Today's (HSE's "Ignore goals"). */
   extra?: ReactNode

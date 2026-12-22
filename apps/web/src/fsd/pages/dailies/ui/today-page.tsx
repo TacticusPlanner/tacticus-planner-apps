@@ -34,13 +34,9 @@ export function TodayPage() {
     quickFilters: todayQuickFilterOptions(quickFilters),
   })
   const [raidsFilters] = useRaidsFilters()
-  // "Raidable only" is offered only when today's plan raids a manual battle, and "CE nodes only"
-  // only while a campaign event with reached nodes is running; each also while it is on.
+  // "CE nodes only" is offered only while a campaign event with reached nodes is running, or while on.
   const ready = raids.status === "ready" ? raids : null
   const hiddenQuickFilters = [
-    ...(ready?.hasManualRaids || quickFilters.includes("raidableOnly")
-      ? []
-      : (["raidableOnly"] as const)),
     ...(ready?.hasActiveEventBattles || quickFilters.includes("ceNodesOnly")
       ? []
       : (["ceNodesOnly"] as const)),

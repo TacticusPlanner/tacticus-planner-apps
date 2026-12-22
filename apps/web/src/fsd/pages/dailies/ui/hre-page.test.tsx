@@ -495,7 +495,6 @@ describe("HRE tab", () => {
       quickFilters: {
         fewerRaids: false,
         combineGoals: false,
-        raidableOnly: false,
       },
       eventFarm: false,
       missionRaids: {
@@ -592,7 +591,6 @@ describe("HRE tab", () => {
       quickFilters: {
         fewerRaids: false,
         combineGoals: false,
-        raidableOnly: false,
       },
       eventFarm: false,
       missionRaids: {

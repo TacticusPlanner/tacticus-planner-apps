@@ -376,6 +376,70 @@ describe("createFarmingDaysEstimator", () => {
     ).toBeNull()
   })
 
+  describe("units left out by Raidable only", () => {
+    const leftOut = new Map([[battleId("B1"), battle]])
+    const raidable = new Map([[battleId("S1"), battle]])
+
+    it("names a unit once when only a left-out battle drops its material", () => {
+      const estimate = createFarmingDaysEstimator(
+        inputs({ battlesById: raidable, leftOutBattlesById: leftOut })
+      )
+
+      expect(estimate(rankUp)).toBeNull()
+      expect(estimate({ ...rankUp, rankEnd: "Stone3" })).toBeNull()
+      expect([...estimate.manualOnlyUnitIds]).toEqual(["hero1"])
+    })
+
+    it("does not count a material no reached battle drops", () => {
+      const estimate = createFarmingDaysEstimator(
+        inputs({
+          battlesById: raidable,
+          leftOutBattlesById: new Map([[battleId("OTHER"), battle]]),
+        })
+      )
+
+      expect(estimate(rankUp)).toBeNull()
+      expect(estimate.manualOnlyUnitIds.size).toBe(0)
+    })
+
+    it("does not count a unit that also needs a locked material", () => {
+      const locked: UpgradeWithFarmLocations = {
+        ...upgrade,
+        id: upgradeId("mat2"),
+        farmLocations: upgrade.farmLocations.map((location) => ({
+          ...location,
+          battleId: battleId("LOCKED"),
+        })),
+      }
+      const both: FarmingCharacter = {
+        ...character,
+        rankUpUpgrades: [
+          {
+            rank: "Stone1",
+            upgradeIds: [
+              ...new Array(3).fill(upgrade.id),
+              ...new Array(3).fill(locked.id),
+            ],
+          },
+        ],
+      }
+      const estimate = createFarmingDaysEstimator(
+        inputs({
+          getCharacter: () => both,
+          upgradesById: new Map([
+            [upgrade.id, upgrade],
+            [locked.id, locked],
+          ]),
+          battlesById: raidable,
+          leftOutBattlesById: leftOut,
+        })
+      )
+
+      expect(estimate(rankUp)).toBeNull()
+      expect(estimate.manualOnlyUnitIds.size).toBe(0)
+    })
+  })
+
   it("memoizes results by request", () => {
     const getCharacter = vi.fn(inputs().getCharacter)
     const estimate = createFarmingDaysEstimator(inputs({ getCharacter }))

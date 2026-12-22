@@ -1443,10 +1443,12 @@
     "createButton": "Ziel erstellen",
     "planningSettings": {
       "title": "Planungseinstellungen",
-      "description": "Wähle das tägliche Energiebudget, das für die tägliche Raid-Planung und für umfassendere Zielschätzungen verwendet wird.",
+      "description": "Wähle das tägliche Energiebudget und die Kämpfe, die für die tägliche Raid-Planung und für umfassendere Zielschätzungen verwendet werden.",
       "dailyEnergy": "Energie pro Tag",
       "xpBookRarity": "XP-Buch-Seltenheit",
       "xpBookRarityHint": "Die Anforderungen zum Levelaufstieg zeigen die zusätzliche Buchanzahl in dieser Seltenheit.",
+      "raidableOnly": "Nur raidbar",
+      "raidableOnlyHint": "Lässt Kämpfe mit weniger als 3 Medaillen in jedem Plan und bei jedem Datum weg. Ein Ziel ohne raidbaren Ort wird als blockiert angezeigt.",
       "done": "Fertig",
       "error": "Die Planungseinstellungen konnten nicht gespeichert werden."
     },
@@ -2275,6 +2277,7 @@
       "battlesToGoNotStarted_one": "nicht begonnen, noch {{count}} Kampf",
       "battlesToGoNotStarted_other": "nicht begonnen, noch {{count}} Kämpfe",
       "unlockDuringEvent": "während des Kampagnen-Events",
+      "unlockNeedsMedals": "braucht 3 Medaillen",
       "unlockMore_one": "+{{count}} weiterer Ort",
       "unlockMore_other": "+{{count}} weitere Orte",
       "unlockFewer": "Weniger anzeigen",

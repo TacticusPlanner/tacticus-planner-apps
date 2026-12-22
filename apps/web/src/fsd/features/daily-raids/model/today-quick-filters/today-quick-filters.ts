@@ -7,13 +7,12 @@ export const TODAY_QUICK_FILTERS = [
 ] as const
 export type TodayQuickFilter = (typeof TODAY_QUICK_FILTERS)[number]
 
-/** The engine options the quick filters switch on; both off is the default schedule. "CE nodes
- *  only" has none: it is a shortcut to the Raids Filters' locations (`use-today-quick-filters`). */
+/** The engine options the quick filters switch on; both off is the default schedule. "Raidable only"
+ *  has none: every plan reads that account setting itself (`farmableBattles`). Nor has "CE nodes
+ *  only": it is a shortcut to the Raids Filters' locations (`use-today-quick-filters`). */
 export type TodayQuickFilterOptions = {
   fewerRaids: boolean
   combineGoals: boolean
-  /** Leave out battles that must be played manually (fewer than 3 medals). */
-  raidableOnly?: boolean
 }
 
 export const isTodayQuickFilter = (value: string): value is TodayQuickFilter =>
@@ -27,13 +26,17 @@ export function parseTodayQuickFilters(
   return TODAY_QUICK_FILTERS.filter((quick) => values.has(quick))
 }
 
-/** The stored value for `filters`, or `null` when none is on. "CE nodes only" is never stored: it
- *  reads from the Raids Filters. */
+/** The chips this browser remembers. "Raidable only" is the account's and "CE nodes only" reads from
+ *  the Raids Filters, so neither is stored here. */
+const isDeviceQuickFilter = (quick: TodayQuickFilter): boolean =>
+  quick !== "raidableOnly" && quick !== "ceNodesOnly"
+
+/** The stored value for `filters`, or `null` when none of the remembered ones is on. */
 export function serializeTodayQuickFilters(
   filters: readonly TodayQuickFilter[]
 ): string | null {
   const ordered = TODAY_QUICK_FILTERS.filter(
-    (quick) => quick !== "ceNodesOnly" && filters.includes(quick)
+    (quick) => isDeviceQuickFilter(quick) && filters.includes(quick)
   )
   return ordered.length > 0 ? ordered.join(",") : null
 }
@@ -44,7 +47,6 @@ export function todayQuickFilterOptions(
   return {
     fewerRaids: filters.includes("fewerRaids"),
     combineGoals: filters.includes("combineGoals"),
-    raidableOnly: filters.includes("raidableOnly"),
   }
 }
 

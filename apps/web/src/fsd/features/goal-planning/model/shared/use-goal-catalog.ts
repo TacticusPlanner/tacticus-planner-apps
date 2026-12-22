@@ -48,11 +48,13 @@ export function useGoalCatalog() {
       useCatalogDataset("campaign-definitions", toReleaseTypeByGroupId)
     ) ?? emptyReleaseTypeByGroupId
   // Only eligible nodes are farmable: the same rule Today and Raids Plan use (standing nodes
-  // reached; event nodes only for the active event and once reached), applied through the
+  // reached; event nodes only for the active event and once reached; no manual battles while
+  // "Raidable only" is on), applied through the
   // daily-raids public API so every estimate consumer (Goals, Insights, blockers, per-project)
   // chooses from the same set. Not-yet-loaded event inputs mean no event node is eligible.
   const {
-    availableBattles,
+    farmableBattles,
+    manualBattleIds,
     progressReachedBattles,
     campaignProgressByKey,
     ready: eligibilityReady,
@@ -62,9 +64,9 @@ export function useGoalCatalog() {
   const battlesById = useMemo(
     () =>
       new Map(
-        availableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
+        farmableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
       ),
-    [availableBattles]
+    [farmableBattles]
   )
   // Every node reached by progress, event nodes included while their event is not running: what
   // Plan > Insights ranks campaigns and events by under "Reached". Estimates never read it.
@@ -202,6 +204,7 @@ export function useGoalCatalog() {
     battlesById,
     reachedBattlesById,
     allBattlesById,
+    manualBattleIds,
     campaignProgressByKey,
     campaignDefinitions,
     ascensionCostsById,

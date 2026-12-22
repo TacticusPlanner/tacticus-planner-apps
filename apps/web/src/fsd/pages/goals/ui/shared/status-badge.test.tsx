@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
+const manual = vi.hoisted(() => ({ ids: new Set<string>() }))
 vi.mock("@/features/goal-planning/model/shared/use-goal-catalog", () => ({
   useGoalCatalog: () => ({
     upgradesById: new Map([
@@ -25,6 +26,7 @@ vi.mock("@/features/goal-planning/model/shared/use-goal-catalog", () => ({
     ]),
     charactersById: new Map(),
     battlesById: new Map(),
+    manualBattleIds: manual.ids,
     // Fall of Cadia Elite 23: the player's frontier on that track is battle index 15.
     allBattlesById: new Map([
       [
@@ -81,6 +83,35 @@ describe("BlockedIndicator", () => {
     const materials = await screen.findByTestId("goal-unavailable-materials")
     expect(materials).toHaveTextContent("Venerable Battle Mark")
     expect(materials).not.toHaveTextContent(/astraDaras|Hero Release Event/)
+  })
+
+  it("says a battle Raidable only left out needs 3 medals", async () => {
+    manual.ids.add("elite2-22")
+    render(
+      <BlockedIndicator
+        blockers={{
+          reasons: [{ kind: "EstimateBlocked", reason: "NoFarmLocation" }],
+          isBlocked: true,
+        }}
+        estimate={{
+          status: "Blocked",
+          reason: "NoFarmLocation",
+          resourceIds: ["upgHpM004" as never],
+          blockers: [
+            {
+              resourceId: "upgHpM004" as never,
+              reason: "NoFarmLocation",
+              remaining: 6,
+            },
+          ],
+        }}
+      />
+    )
+    await userEvent.click(screen.getByTestId("goal-blocked-indicator"))
+    expect(
+      await screen.findByTestId("goal-unlock-paths-upgHpM004")
+    ).toHaveTextContent("needs 3 medals")
+    manual.ids.clear()
   })
 
   it("renders nothing when not blocked", () => {

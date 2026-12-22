@@ -503,7 +503,6 @@ describe("HSE tab header", () => {
         quickFilters: {
           fewerRaids: false,
           combineGoals: false,
-          raidableOnly: false,
         },
       },
     ])
