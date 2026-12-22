@@ -20,7 +20,7 @@ export interface paths {
     post?: never
     /**
      * Permanently deletes the authenticated user's planner account and all related data.
-     * @description Deletes the profile and every row it owns for the caller, and signs the account out on every device. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.
+     * @description Deletes the profile and every row it owns for the caller, signs the account out on every device and disconnects its AI apps. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.
      */
     delete: operations["TacticusPlannerApiFeaturesAccountManagementPurgeAccountEndpoint"]
     options?: never
@@ -183,6 +183,64 @@ export interface paths {
     put?: never
     post?: never
     delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/connected-apps": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Lists the apps that can use the caller's planner data.
+     * @description An app unused for 90 days has lost its access and is not listed.
+     */
+    get: operations["TacticusPlannerApiFeaturesConnectedAppsListConnectedAppsEndpoint"]
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/connected-apps/request": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Reads which app asks to be connected. */
+    get: operations["TacticusPlannerApiFeaturesConnectedAppsGetConnectRequestEndpoint"]
+    put?: never
+    /** Connects an app to the caller's planner data, or declines. */
+    post: operations["TacticusPlannerApiFeaturesConnectedAppsAnswerConnectRequestEndpoint"]
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  "/api/v1/connected-apps/{id}": {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Disconnects an app from the caller's planner data.
+     * @description The app's next call is refused. Succeeds when the app is not connected.
+     */
+    delete: operations["TacticusPlannerApiFeaturesConnectedAppsDisconnectAppEndpoint"]
     options?: never
     head?: never
     patch?: never
@@ -2757,6 +2815,13 @@ export interface components {
       kind: components["schemas"]["AcquisitionSourceKind"]
       ids: components["schemas"]["ListOfString"]
     }
+    AnswerConnectRequestRequest: {
+      request: null | string
+      approve: boolean
+    }
+    AnswerConnectRequestResponse: {
+      redirectUrl: string
+    }
     /** @description RFC 7807 problem details. issueCode names the failure; errors maps fields to messages on a validation failure; current carries the conflicting resource in its read shape on a 409; rules names the broken team rules on a 400 teamRulesBroken. */
     ApiProblem: {
       type: string
@@ -2837,6 +2902,19 @@ export interface components {
     }
     ConfirmGuildClaimWithKeyRequest: {
       guildApiToken: string
+    }
+    ConnectedAppResponse: {
+      id: string
+      name: string
+      /** Format: date-time */
+      connectedAt: string
+      /** Format: date-time */
+      lastUsedAt: string
+    }
+    ConnectRequestResponse: {
+      id: string
+      name: string
+      redirectHost: string
     }
     CreateCombinedGoalsRequest: {
       entityType: components["schemas"]["GoalEntityType"]
@@ -5716,6 +5794,7 @@ export interface components {
     IReadOnlyListOfBattleProgressOverrideResponse: components["schemas"]["BattleProgressOverrideResponse"][]
     IReadOnlyListOfCampaignEventProgressOverrideRequest: components["schemas"]["CampaignEventProgressOverrideRequest"][]
     IReadOnlyListOfCampaignEventProgressOverrideResponse: components["schemas"]["CampaignEventProgressOverrideResponse"][]
+    IReadOnlyListOfConnectedAppResponse: components["schemas"]["ConnectedAppResponse"][]
     IReadOnlyListOfEventShopCartEntryResponse: components["schemas"]["EventShopCartEntryResponse"][]
     IReadOnlyListOfEventShopPlanResponse: components["schemas"]["EventShopPlanResponse"][]
     IReadOnlyListOfGameCatalogAbilityPowerModifier: components["schemas"]["GameCatalogAbilityPowerModifier"][]
@@ -7378,6 +7457,200 @@ export interface operations {
       }
       /** @description Forbidden */
       403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesConnectedAppsListConnectedAppsEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The connected apps, newest first. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["IReadOnlyListOfConnectedAppResponse"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Connecting apps is turned off here, or the caller has no planner account yet. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesConnectedAppsGetConnectRequestEndpoint: {
+    parameters: {
+      query?: {
+        request?: null | string
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description What to ask the player. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["ConnectRequestResponse"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is unknown or older than an hour: start again in the app. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesConnectedAppsAnswerConnectRequestEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AnswerConnectRequestRequest"]
+      }
+    }
+    responses: {
+      /** @description Where to send the browser. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/json": components["schemas"]["AnswerConnectRequestResponse"]
+        }
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description The request is unknown or older than an hour, or the caller has no planner account yet. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+    }
+  }
+  TacticusPlannerApiFeaturesConnectedAppsDisconnectAppEndpoint: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The app is not connected. */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          "application/problem+json": components["schemas"]["ApiProblem"]
+        }
+      }
+      /** @description Connecting apps is turned off here, or the caller has no planner account yet. */
+      404: {
         headers: {
           [name: string]: unknown
         }

@@ -3527,5 +3527,42 @@
       "formatChanged": "No se pudo leer tras una actualización del juego",
       "absent": "No está en el archivo ahora mismo"
     }
+  },
+  "connectedApps": {
+    "title": "Aplicaciones conectadas",
+    "description": "Deja que una aplicación de IA como Claude lea tus personajes y Máquinas de guerra.",
+    "addressLabel": "Dirección del planificador",
+    "addressHelp": "Pégala en la aplicación como conector personalizado (servidor MCP) e inicia sesión cuando te lo pida.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar. Selecciona la dirección y cópiala tú.",
+    "listTitle": "Aplicaciones con acceso",
+    "empty": "No hay aplicaciones conectadas.",
+    "loadFailed": "No se pudieron cargar tus aplicaciones conectadas.",
+    "connectedAt": "Conectada {{when}}",
+    "lastUsedAt": "Último uso: {{when}}",
+    "disconnect": "Desconectar",
+    "disconnectApp": "Desconectar {{name}}",
+    "disconnectTitle": "¿Desconectar {{name}}?",
+    "disconnectBody": "{{name}} ya no podrá leer tus datos. Para volver a usarla, conéctala de nuevo desde la aplicación.",
+    "disconnected": "{{name}} desconectada",
+    "disconnectFailed": "No se pudo desconectar la aplicación. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "done": "Listo"
+  },
+  "connectApp": {
+    "pageTitle": "Conectar una aplicación",
+    "loading": "Cargando la solicitud",
+    "title": "¿Conectar {{name}} a tu planificador?",
+    "access": "{{name}} podrá leer tus personajes y Máquinas de guerra: rangos, estrellas, niveles, habilidades y fragmentos. No puede cambiar nada.",
+    "duration": "El acceso termina cuando desconectas la aplicación o tras 90 días sin uso.",
+    "returnsTo": "Después vuelves a {{host}}.",
+    "onThisComputer": "{{name}} se ejecuta en este ordenador. Continúa solo si la has iniciado tú.",
+    "connect": "Conectar {{name}}",
+    "cancel": "Cancelar",
+    "answerFailed": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
+    "loadFailed": "No se pudo cargar la solicitud.",
+    "expiredTitle": "Este enlace ha caducado",
+    "expiredBody": "Vuelve a la aplicación y conéctala de nuevo desde allí."
   }
 }

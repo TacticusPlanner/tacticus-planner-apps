@@ -15,6 +15,7 @@ const SIGN_IN_ONLY_PATHS = [
   "/legendary-events",
   "/guild",
   "/account",
+  "/connect",
   "/setup",
   "/my-game/",
   "/redirect.html",

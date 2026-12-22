@@ -3527,5 +3527,42 @@
       "formatChanged": "Illisible après une mise à jour du jeu",
       "absent": "Absent du fichier pour le moment"
     }
+  },
+  "connectedApps": {
+    "title": "Applications connectées",
+    "description": "Laissez une application d'IA comme Claude lire vos personnages et Machines de guerre.",
+    "addressLabel": "Adresse du planificateur",
+    "addressHelp": "Collez-la dans l'application comme connecteur personnalisé (serveur MCP), puis connectez-vous quand elle le demande.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "copyFailed": "Copie impossible. Sélectionnez l'adresse et copiez-la vous-même.",
+    "listTitle": "Applications ayant accès",
+    "empty": "Aucune application connectée.",
+    "loadFailed": "Impossible de charger vos applications connectées.",
+    "connectedAt": "Connectée {{when}}",
+    "lastUsedAt": "Dernière utilisation {{when}}",
+    "disconnect": "Déconnecter",
+    "disconnectApp": "Déconnecter {{name}}",
+    "disconnectTitle": "Déconnecter {{name}} ?",
+    "disconnectBody": "{{name}} ne pourra plus lire vos données. Pour l'utiliser à nouveau, reconnectez-la depuis l'application.",
+    "disconnected": "{{name}} déconnectée",
+    "disconnectFailed": "Impossible de déconnecter l'application. Réessayez.",
+    "cancel": "Annuler",
+    "done": "Terminé"
+  },
+  "connectApp": {
+    "pageTitle": "Connecter une application",
+    "loading": "Chargement de la demande",
+    "title": "Connecter {{name}} à votre planificateur ?",
+    "access": "{{name}} pourra lire vos personnages et Machines de guerre : rangs, étoiles, niveaux, capacités et fragments. Elle ne peut rien modifier.",
+    "duration": "L'accès prend fin quand vous déconnectez l'application, ou après 90 jours sans utilisation.",
+    "returnsTo": "Vous retournez ensuite sur {{host}}.",
+    "onThisComputer": "{{name}} s'exécute sur cet ordinateur. Continuez seulement si vous l'avez lancée vous-même.",
+    "connect": "Connecter {{name}}",
+    "cancel": "Annuler",
+    "answerFailed": "Impossible d'envoyer votre réponse. Réessayez.",
+    "loadFailed": "Impossible de charger la demande.",
+    "expiredTitle": "Ce lien a expiré",
+    "expiredBody": "Retournez dans l'application et reconnectez-la depuis là."
   }
 }

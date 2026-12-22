@@ -20,6 +20,6 @@ None.
 
 ## Impact
 
-- `pages/connect-app`, `features/connected-apps`, `entities/connected-app`, one route, one account menu entry, texts in four languages.
+- `pages/connect-app`, `widgets/connected-apps`, queries in `entities/account`, one route, one account menu entry, texts in four languages.
 - Companion change: `connect-ai-apps` in tacticus-planner-api, which deploys first.
 - Builds on `add-sign-in-sessions` (#1180).

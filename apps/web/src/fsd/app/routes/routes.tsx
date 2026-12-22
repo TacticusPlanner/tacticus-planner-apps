@@ -57,6 +57,7 @@ import {
 } from "@/pages/survival"
 import { useIsAuthenticated } from "@/shared/auth"
 import { isUiKitEnabled } from "@/shared/config"
+import { FeatureGate } from "@/shared/feature-flags"
 import { preloadOnMatch } from "@/shared/lib"
 
 import { accountSetupRoutes } from "./account-setup-routes"
@@ -99,6 +100,9 @@ const loadAccountSetupRoute = () =>
     default: m.AccountSetupRoute,
   }))
 const AccountSetupRoute = lazy(loadAccountSetupRoute)
+const loadConnectAppPage = () =>
+  import("@/pages/connect-app").then((m) => ({ default: m.ConnectAppPage }))
+const ConnectAppPage = lazy(loadConnectAppPage)
 const loadPrivacyPage = () =>
   import("@/pages/privacy").then((m) => ({ default: m.PrivacyPage }))
 const PrivacyPage = lazy(loadPrivacyPage)
@@ -187,7 +191,7 @@ const appRoutes: RouteObject[] = [
   // keeps the step, and each step is reported as its own page-view.
   // Authentication only: wrapping these in the onboarding gate would redirect setup to setup.
   {
-    element: <AccountSetupLayout />,
+    element: <AccountSetupLayout routeGroup="/setup" />,
     children: accountSetupRoutes.map(({ path, step }) => ({
       path,
       loader: preloadOnMatch(loadAccountSetupRoute),
@@ -197,6 +201,30 @@ const appRoutes: RouteObject[] = [
         </AuthenticatedRoute>
       ),
     })),
+  },
+  // Where an AI app sends the player to be connected. Outside AppShell so only the question is on
+  // screen; signing in and setup both return here with the request kept.
+  {
+    element: (
+      <ProtectedRoute>
+        <AccountSetupLayout routeGroup="/connect" />
+      </ProtectedRoute>
+    ),
+    children: [
+      {
+        path: "/connect",
+        element: (
+          <FeatureGate
+            fallback={<NotFoundPage isAuthenticated />}
+            flag="ConnectedApps"
+            pending={<AuthResolving />}
+          >
+            <ConnectAppPage />
+          </FeatureGate>
+        ),
+        loader: preloadOnMatch(loadConnectAppPage),
+      },
+    ],
   },
   {
     element: <AppShell />,

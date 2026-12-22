@@ -2,7 +2,7 @@
 
 ### Requirement: The player decides whether an app may connect
 
-`/connect` SHALL show the name of the app in the request, what it may read, and the host it returns to, with a Connect and a Cancel button. Either answer SHALL be sent to the API and the browser sent to the address it returns. While an answer is being sent, both buttons SHALL be disabled.
+`/connect` SHALL show the name of the app in the request, what it may read, and the host it returns to (or that it runs on this computer), with a Connect and a Cancel button. Either answer SHALL be sent to the API and the browser sent to the address it returns. While an answer is being sent, both buttons SHALL be disabled.
 
 #### Scenario: Connect
 

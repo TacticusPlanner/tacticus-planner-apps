@@ -18,4 +18,4 @@ Both answers return an address and the page navigates to it, so the app hears ab
 
 ### Where the app runs is always shown
 
-The page names the host the answer goes to. For an app on the player's own computer it says so, because any program there could be the one asking.
+The page names the host the answer goes to. For an app on the player's own computer it says that instead, because `localhost` means little to a player and any program there could be the one asking.
