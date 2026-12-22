@@ -23,8 +23,12 @@ const DAY_MS = 24 * 60 * 60 * 1000
  *  run's roster (spec: Plan anyway counts every upgrade as done). */
 const READY_FOR_EVERY_RUN = Number.NEGATIVE_INFINITY
 
-/** Upgrade goals one plan recommends at most (design D4). */
-const MAX_PLAN_UPGRADES = 12
+/** Upgrade goals one plan recommends at most: a guard on the search's length, since the time before
+ *  the horizon run is what normally ends the list. */
+export const MAX_PLAN_UPGRADES = 40
+/** Upgrade goals after which the list ends once every step on offer is within reach
+ *  (`enoughPoints`); it only grows past this for a step still out of reach. */
+export const ENOUGH_PLAN_UPGRADES = 12
 /** Ranks one recommendation adds at most (one rank alone rarely moves a team a battle). */
 const MAX_CHAIN_RANKS = 3
 /** Ranks all of a unit's recommendations add at most. */
@@ -73,6 +77,10 @@ export interface RecommendUpgradesInput {
   evaluator: PlanEvaluator
   /** Stop once the ceiling reaches it (Infinity explores until nothing gains). */
   targetPoints: number
+  /** The highest points any step on offer needs: once `ENOUGH_PLAN_UPGRADES` are chosen, the search
+   *  also stops when the ceiling reaches it. Without it only the target, the cap or the time ends
+   *  the search. */
+  enoughPoints?: number
   /** Farming days of a unit's chain of steps from its synced state, or null when it cannot be
    *  estimated (the step is then never recommended). */
   farmingDays: (unitId: string, steps: readonly UpgradeStep[]) => number | null
@@ -102,6 +110,8 @@ export type RecommendUpgradesStep =
 /** Why the search stopped adding recommendations (spec: the list says why it stops short). */
 export type RecommendUpgradesStop =
   | { kind: "target" }
+  /** Every step on offer is within reach and the list is long enough. */
+  | { kind: "enough" }
   | { kind: "cap"; cap: number }
   | { kind: "noCeiling" }
   | {
@@ -195,7 +205,8 @@ interface Scored {
  * unit (with the ascension the rank needs, `rankChains`), on top of the steps already chosen, by the ceiling it adds divided by its farming days, drops steps ready after the
  * horizon run starts, and takes the best (ties: master table total, horde multiplier, name).
  * Recommendations queue: each is ready after the farming days of every earlier one. Stops at the
- * target, when nothing gains, or at the cap, and says which (`stop`). A generator that yields after every candidate chain and
+ * target, once `enoughPoints` is reached by a long enough list, when nothing gains in time, or at the
+ * cap, and says which (`stop`). A generator that yields after every candidate chain and
  * every round, so the wizard can run it in time slices (spec: the search runs in slices).
  */
 export function* recommendUpgrades(
@@ -218,12 +229,7 @@ export function* recommendUpgrades(
   let stop: RecommendUpgradesStop
 
   for (;;) {
-    const reached = stopBeforeRound(
-      current,
-      input.targetPoints,
-      recommendations.length,
-      cap
-    )
+    const reached = stopBeforeRound(current, input, recommendations.length, cap)
     if (reached) {
       stop = reached
       break
@@ -336,12 +342,18 @@ function evaluatedReadyMs(
 /** Why the search stops before another round, or null to go on. */
 function stopBeforeRound(
   current: PlanEvaluation,
-  targetPoints: number,
+  {
+    targetPoints,
+    enoughPoints = Number.POSITIVE_INFINITY,
+  }: Pick<RecommendUpgradesInput, "targetPoints" | "enoughPoints">,
   found: number,
   cap: number
 ): RecommendUpgradesStop | null {
   if (current.ceiling === null) return { kind: "noCeiling" }
   if (current.ceiling >= targetPoints) return { kind: "target" }
+  if (found >= ENOUGH_PLAN_UPGRADES && current.ceiling >= enoughPoints) {
+    return { kind: "enough" }
+  }
   if (found >= cap) return { kind: "cap", cap }
   return null
 }

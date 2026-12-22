@@ -24,12 +24,14 @@ import {
 } from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"
 import {
+  ENOUGH_PLAN_UPGRADES,
+  MAX_PLAN_UPGRADES,
   allReady,
   chosenFrom,
   recommendUpgrades,
   recommendUpgradesNow,
 } from "./plan-upgrades"
-import { projectedRosters } from "./plan-inputs"
+import { defaultPlanRun, projectedRosters } from "./plan-inputs"
 import { runSliced } from "./run-sliced"
 import type { SliceClock } from "./run-sliced"
 import { EMPTY_PLAN, NOW_MS, RUN_3_START_MS, planInputs } from "./plan.fixtures"
@@ -414,6 +416,74 @@ describe("upgrade recommendations", () => {
     expect(
       result.stop.kind === "exhausted" && result.stop.unestimatedUnits
     ).toBeGreaterThan(0)
+  })
+
+  describe("how long the list gets", () => {
+    const inputs = planInputs()
+    const synced = createPlanEvaluator(inputs, economy).evaluate([])
+    // Every upgrade adds 100 points, so only the time, the points or the cap can end the list.
+    const search = (enoughPoints: number, days: number) =>
+      recommendUpgradesNow({
+        ...base,
+        inputs,
+        evaluator: {
+          evaluate: (chosen) => ({ ...synced, ceiling: chosen.length * 100 }),
+        },
+        targetPoints: Number.POSITIVE_INFINITY,
+        enoughPoints,
+        farmingDays: (_, steps) => steps.length * days,
+      })
+
+    it("goes past 12 upgrades while a step is out of reach and they fit before the run", () => {
+      const result = search(1800, 1)
+      expect(result.recommendations).toHaveLength(18)
+      expect(result.stop).toEqual({ kind: "enough" })
+      expect(result.recommendations.at(-1)!.readyMs).toBeLessThanOrEqual(
+        RUN_3_START_MS
+      )
+    })
+
+    it("ends at 12 upgrades when every step is within reach by then", () => {
+      const result = search(500, 1)
+      expect(result.recommendations).toHaveLength(ENOUGH_PLAN_UPGRADES)
+      expect(result.stop).toEqual({ kind: "enough" })
+    })
+
+    it("ends where the time before the run does", () => {
+      const days = (RUN_3_START_MS - NOW_MS) / DAY_MS
+      const result = search(Number.POSITIVE_INFINITY, 8)
+      expect(result.recommendations).toHaveLength(Math.floor(days / 8))
+      expect(result.stop).toMatchObject({ kind: "exhausted", lastRun: 3 })
+    })
+
+    it("never lists more than the cap", () => {
+      const result = search(Number.POSITIVE_INFINITY, 1)
+      expect(result.recommendations).toHaveLength(MAX_PLAN_UPGRADES)
+      expect(result.stop).toEqual({ kind: "cap", cap: MAX_PLAN_UPGRADES })
+    })
+  })
+
+  it("aims for the first run still to start, and for a live run only when it is the last", () => {
+    const { resolution } = planInputs()
+    expect(defaultPlanRun(resolution)).toBe(3)
+    expect(
+      defaultPlanRun({
+        kind: "known",
+        endedRuns: 2,
+        currentRun: 3,
+        nextRun: null,
+        nextStartMs: null,
+      })
+    ).toBe(3)
+    expect(
+      defaultPlanRun({
+        kind: "known",
+        endedRuns: 1,
+        currentRun: null,
+        nextRun: 2,
+        nextStartMs: null,
+      })
+    ).toBe(2)
   })
 
   it("says it stopped at the cap", () => {

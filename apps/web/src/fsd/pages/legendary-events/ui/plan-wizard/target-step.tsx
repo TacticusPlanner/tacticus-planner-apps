@@ -125,16 +125,6 @@ export function TargetStep({
     choose(next.target.step)
     cards.current.get(next.target.step)?.focus()
   }
-  const runButtons = useRef(new Map<LegendaryEventRun, HTMLButtonElement>())
-  const onRunKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
-    const delta = arrowDelta(event.key)
-    if (delta === 0) return
-    event.preventDefault()
-    const next = runs[(at + delta + runs.length) % runs.length]
-    if (next === undefined) return
-    draft.chooseHorizon(next)
-    runButtons.current.get(next)?.focus()
-  }
   const assumptions = runAssumptions(source.event, draft.economy, horizonRuns)
   const assumptionsSummary = [
     ...assumptions.map((entry) =>
@@ -238,48 +228,13 @@ export function TargetStep({
         )}
       </div>
       {runs.length > 1 ? (
-        <div className="flex flex-col gap-2">
-          <div
-            aria-label={t("planWizard.target.horizon")}
-            className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2"
-            data-testid="plan-wizard-horizon"
-            role="radiogroup"
-          >
-            {runs.map((run, at) => {
-              const checked = run === horizon
-              return (
-                <Pressable
-                  aria-checked={checked}
-                  ref={(element) => {
-                    if (element) runButtons.current.set(run, element)
-                    else runButtons.current.delete(run)
-                  }}
-                  className={cn(
-                    "flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left",
-                    "",
-                    checked ? "border-primary bg-primary/10" : ""
-                  )}
-                  data-testid={`plan-wizard-horizon-${run}`}
-                  key={run}
-                  onClick={() => draft.chooseHorizon(run)}
-                  onKeyDown={(event) => onRunKey(event, at)}
-                  role="radio"
-                  tabIndex={checked ? 0 : -1}
-                >
-                  <span className="font-medium">
-                    {t("planWizard.target.horizonRun", { run })}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {runLabel(run)}
-                  </span>
-                </Pressable>
-              )
-            })}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {t("planWizard.target.horizonNote")}
-          </p>
-        </div>
+        <RunPicker
+          currentRun={inputs.resolution.currentRun}
+          datesOf={runLabel}
+          horizon={horizon}
+          onChoose={draft.chooseHorizon}
+          runs={runs}
+        />
       ) : null}
       {busy && options.length > 0 ? (
         <SearchProgressBar store={draft.searchProgress} />
@@ -382,6 +337,79 @@ export function TargetStep({
         </div>
       </Disclosure>
     </section>
+  )
+}
+
+/** The run the target is reached by, one option per plan run with its dates; a run in progress says
+ *  it is live (spec: target step leads with the choice). */
+function RunPicker({
+  runs,
+  horizon,
+  currentRun,
+  datesOf,
+  onChoose,
+}: {
+  runs: readonly LegendaryEventRun[]
+  horizon: LegendaryEventRun
+  currentRun: LegendaryEventRun | null
+  datesOf: (run: LegendaryEventRun) => string
+  onChoose: (run: LegendaryEventRun) => void
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const buttons = useRef(new Map<LegendaryEventRun, HTMLButtonElement>())
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
+    const delta = arrowDelta(event.key)
+    if (delta === 0) return
+    event.preventDefault()
+    const next = runs[(at + delta + runs.length) % runs.length]
+    if (next === undefined) return
+    onChoose(next)
+    buttons.current.get(next)?.focus()
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        aria-label={t("planWizard.target.horizon")}
+        className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2"
+        data-testid="plan-wizard-horizon"
+        role="radiogroup"
+      >
+        {runs.map((run, at) => {
+          const checked = run === horizon
+          return (
+            <Pressable
+              aria-checked={checked}
+              ref={(element) => {
+                if (element) buttons.current.set(run, element)
+                else buttons.current.delete(run)
+              }}
+              className={cn(
+                "flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left",
+                checked ? "border-primary bg-primary/10" : ""
+              )}
+              data-testid={`plan-wizard-horizon-${run}`}
+              key={run}
+              onClick={() => onChoose(run)}
+              onKeyDown={(event) => onKey(event, at)}
+              role="radio"
+              tabIndex={checked ? 0 : -1}
+            >
+              <span className="font-medium">
+                {t("planWizard.target.horizonRun", { run })}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {run === currentRun
+                  ? t("planWizard.target.horizonLive", { window: datesOf(run) })
+                  : datesOf(run)}
+              </span>
+            </Pressable>
+          )
+        })}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {t("planWizard.target.horizonNote")}
+      </p>
+    </div>
   )
 }
 

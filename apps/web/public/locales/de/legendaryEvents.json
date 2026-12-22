@@ -1460,6 +1460,7 @@
       "heading": "Was soll {{name}} bis zum Ende von Durchlauf {{run}} erreichen?",
       "horizon": "Erreichen bis zum Ende von",
       "horizonRun": "Durchlauf {{run}}",
+      "horizonLive": "Läuft gerade · {{window}}",
       "horizonNote": "Plane einen Durchlauf nach dem anderen: Bis zu den späteren Durchläufen können sich Prioritäten stark ändern.",
       "runEnds": "Durchlauf {{run}}: letzter Tag {{date}}",
       "runEndsGuessed": "Durchlauf {{run}} endet vielleicht um den {{date}} (geschätzt aus früheren Durchläufen)",

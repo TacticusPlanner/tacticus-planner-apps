@@ -180,12 +180,12 @@ Create on the Review step SHALL be enabled as soon as the chosen target's recomm
 
 ### Requirement: Target step leads with the choice
 
-The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then the horizon's end ("Run N ends <date>", "Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown). The horizon SHALL default to the run in progress or the next run; choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step, points target, verdict, and a bar of the synced and fully upgraded ceilings against the target. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
+The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then the horizon's end ("Run N ends <date>", "Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown). The horizon SHALL default to the first run that has not started, because upgrades only count for a run they are ready before; a run in progress is the default only when it is the last one. A run in progress SHALL stay in the picker, its dates led by "Live now". Choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step, points target, verdict, and a bar of the synced and fully upgraded ceilings against the target. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
 
 Assumptions:
 
 - The bar's unit is event points, anchored to the unit's current progression.
-- The horizon is not stored: each wizard visit starts at the run in progress or the next run.
+- Only a run the user picked is kept for a reload in the same tab; otherwise each wizard visit starts at the default run.
 
 #### Scenario: Card bar for Unlock
 
@@ -204,6 +204,18 @@ Assumptions:
 - **GIVEN** Bile is upcoming with only run 1 announced for 8 November 2026
 - **WHEN** the Target step renders
 - **THEN** the heading reads "What should Fabius Bile reach by the end of run 1?", the end line reads "Run 1 ends Nov 15, 2026", and the picker offers Run 1 (Nov 8 – Nov 15), Run 2 (~May 2027 (guess)) and Run 3 (~Oct 2027 (guess))
+
+#### Scenario: A live run is not the default
+
+- **GIVEN** Lysander's run 2 is live (Dec 13 – Dec 20) and run 3 is guessed for July 2027
+- **WHEN** the Target step renders
+- **THEN** Run 3 is checked, the heading reads "What should Lysander reach by the end of run 3?", and Run 2 reads "Live now · Dec 13 – Dec 20"
+
+#### Scenario: The last run is live
+
+- **GIVEN** run 3 is live
+- **WHEN** the Target step renders
+- **THEN** the plan is for run 3 and there is no run picker
 
 #### Scenario: Choosing a later run
 
@@ -301,7 +313,7 @@ The current step SHALL be the `?step=` search parameter. Next, Back and the step
 
 ### Requirement: The Upgrades step says why the list stops short
 
-Once the search is over and every recommendation together still leaves the points target out of reach, the Upgrades step SHALL say why below the verdict: the 12-upgrade cap; else how many more units' steps would be ready too late for the horizon run, then how many can't be estimated (each unit counted once); else that no other upgrade adds points by the end of that run. It SHALL say nothing while the search runs or once the target is within reach.
+Once the search is over and every recommendation together still leaves the points target out of reach, the Upgrades step SHALL say why below the verdict: the 40-upgrade cap; else how many more units' steps would be ready too late for the horizon run, then how many can't be estimated (each unit counted once); else that no other upgrade adds points by the end of that run. It SHALL say nothing while the search runs or once the target is within reach.
 
 #### Scenario: Later upgrades would be ready too late
 
@@ -317,9 +329,9 @@ Once the search is over and every recommendation together still leaves the point
 
 #### Scenario: Cap reached
 
-- **GIVEN** the target is short with all 12 recommendations
+- **GIVEN** the target is short with all 40 recommendations
 - **WHEN** the search ends
-- **THEN** the Upgrades step reads "The list stops at 12 upgrades, the most one plan recommends."
+- **THEN** the Upgrades step reads "The list stops at 40 upgrades, the most one plan recommends."
 
 #### Scenario: Target within reach
 
@@ -376,7 +388,7 @@ Once the search is over and every recommendation together still leaves the chose
 
 ### Requirement: Plan anyway counts every upgrade as done
 
-While Plan anyway is on, the Upgrades step SHALL list upgrades found for the chosen target without dropping any for being ready too late, counting every chosen upgrade as done for every run, until the target, the 12-upgrade cap, or no other upgrade adds points. Ready dates SHALL still queue one after another. Teams, the token plan and Create SHALL keep counting each upgrade only from the run it is ready for.
+While Plan anyway is on, the Upgrades step SHALL list upgrades found for the chosen target without dropping any for being ready too late, counting every chosen upgrade as done for every run, until the target, the 40-upgrade cap, or no other upgrade adds points. Ready dates SHALL still queue one after another. Teams, the token plan and Create SHALL keep counting each upgrade only from the run it is ready for.
 
 #### Scenario: Planning anyway
 

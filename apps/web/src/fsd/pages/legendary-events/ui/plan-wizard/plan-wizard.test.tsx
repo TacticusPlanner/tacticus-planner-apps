@@ -142,7 +142,7 @@ const searchOver = () =>
   )
 
 describe("PlanWizard", () => {
-  it("plans to the end of the run in progress and a verdict per step", async () => {
+  it("plans to the next run while one is live, with a verdict per step", async () => {
     renderWizard()
     expect(capture).toHaveBeenCalledWith({
       type: "legendary_event_plan_wizard_opened",
@@ -158,12 +158,18 @@ describe("PlanWizard", () => {
     expect(tourSteps).toMatchObject({ desktop: expect.any(Array) })
     expect(screen.getByTestId("plan-wizard-run-inputs")).toBeInTheDocument()
     expect(
-      screen.getByRole("heading", { name: /by the end of run 2\?/ })
+      screen.getByRole("heading", { name: /by the end of run 3\?/ })
     ).toBeInTheDocument()
     expect(screen.getByTestId("plan-wizard-deadline")).toHaveTextContent(
-      /^Run 2: last day Oct 11$/
+      "Run 3 ends maybe around Feb 28, 2027 (guessed from past runs)"
     )
-    expect(screen.getByTestId("plan-wizard-horizon-2")).toBeChecked()
+    expect(screen.getByTestId("plan-wizard-horizon-3")).toBeChecked()
+    expect(screen.getByTestId("plan-wizard-horizon-3")).toHaveTextContent(
+      /^Run 3~Feb 2027 \(guess\)$/
+    )
+    expect(screen.getByTestId("plan-wizard-horizon-2")).toHaveTextContent(
+      "Live now"
+    )
     const options = screen.getAllByTestId("plan-wizard-target-option")
     expect(options[0]).toHaveAttribute("data-step", "unlock")
     expect(options[0]).toBeChecked()
@@ -434,20 +440,21 @@ describe("PlanWizard", () => {
     renderWizard()
     const run2 = screen.getByTestId("plan-wizard-horizon-2")
     const run3 = screen.getByTestId("plan-wizard-horizon-3")
-    expect(run2).toHaveAttribute("tabindex", "0")
-    expect(run3).toHaveAttribute("tabindex", "-1")
-    run2.focus()
-    await userEvent.keyboard("{ArrowRight}")
-    expect(run3).toBeChecked()
-    expect(run3).toHaveFocus()
     expect(run3).toHaveAttribute("tabindex", "0")
+    expect(run2).toHaveAttribute("tabindex", "-1")
+    run3.focus()
     await userEvent.keyboard("{ArrowRight}")
     expect(run2).toBeChecked()
+    expect(run2).toHaveFocus()
+    expect(run2).toHaveAttribute("tabindex", "0")
+    await userEvent.keyboard("{ArrowRight}")
+    expect(run3).toBeChecked()
   })
 
   it("summarises the run inputs in the closed Assumptions panel", async () => {
     renderWizard()
     const of = utharEvent.regularMissions.length
+    await userEvent.click(screen.getByTestId("plan-wizard-horizon-2"))
     expect(
       screen.getByTestId("plan-wizard-run-inputs-summary")
     ).toHaveTextContent(`Run 2: ${of} of ${of} missions`)
@@ -708,8 +715,6 @@ describe("PlanWizard", () => {
   })
   it("groups upgrades by run and sets the ticks with All, None and Just enough", async () => {
     renderWizard()
-    // Upgrades cannot help the run in progress: plan to run 3.
-    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await next()
     const boxes = () => screen.getAllByRole("checkbox")
@@ -733,7 +738,6 @@ describe("PlanWizard", () => {
   it("asks for the Onslaught sector when Mythic ascensions were left out", async () => {
     MISSING_ONSLAUGHT.add("Xenos")
     renderWizard()
-    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await next()
     const notice = screen.getByTestId("plan-wizard-upgrades-onslaught")
@@ -751,7 +755,6 @@ describe("PlanWizard", () => {
 
   it("plans anyway for a target out of reach, and back", async () => {
     renderWizard()
-    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await userEvent.click(
       screen.getAllByTestId("plan-wizard-target-option").at(-1)!
@@ -780,7 +783,6 @@ describe("PlanWizard", () => {
 
   it("says why the upgrades stop short of a target out of reach", async () => {
     renderWizard()
-    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await userEvent.click(
       screen.getAllByTestId("plan-wizard-target-option").at(-1)!
@@ -793,7 +795,6 @@ describe("PlanWizard", () => {
 
   it("shows no Onslaught notice when nothing was left out", async () => {
     renderWizard()
-    await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await next()
     expect(
@@ -820,17 +821,16 @@ describe("PlanWizard", () => {
     expect(shown()).toEqual(["beta"])
   })
 
-  it("plans to a later run with its guessed end", async () => {
+  it("still plans to the live run when the user picks it", async () => {
     renderWizard()
-    const run3 = screen.getByTestId("plan-wizard-horizon-3")
-    expect(run3).toHaveTextContent("~Feb 2027 (guess)")
-    await userEvent.click(run3)
-    expect(run3).toBeChecked()
+    const run2 = screen.getByTestId("plan-wizard-horizon-2")
+    await userEvent.click(run2)
+    expect(run2).toBeChecked()
     expect(
-      screen.getByRole("heading", { name: /by the end of run 3\?/ })
+      screen.getByRole("heading", { name: /by the end of run 2\?/ })
     ).toBeInTheDocument()
     expect(screen.getByTestId("plan-wizard-deadline")).toHaveTextContent(
-      "Run 3 ends maybe around Feb 28, 2027 (guessed from past runs)"
+      /^Run 2: last day Oct 11$/
     )
   })
 })
