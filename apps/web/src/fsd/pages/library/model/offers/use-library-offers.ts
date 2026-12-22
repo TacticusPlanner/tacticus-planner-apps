@@ -4,6 +4,9 @@ import {
   campaignDescriptor,
   characterIcon,
   datamineAssetUrl,
+  eventIcon,
+  gameMenuIcon,
+  gemIcon,
   mowIcon,
 } from "@workspace/game-catalog"
 import { campaignIdSchema, groupByFaction } from "@workspace/game-domain"
@@ -12,7 +15,7 @@ import type { FactionGroup, FactionId, UnitId } from "@workspace/game-domain"
 import { dateTimeFormat, useCampaignDisplay } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
-import type { EventRewardFormat } from "@/widgets/event-rewards"
+import type { EventRewardFormat, RewardDisplay } from "@/widgets/event-rewards"
 
 import {
   offerCategories,
@@ -20,9 +23,13 @@ import {
   offerNameParts,
 } from "./library-offers"
 import type { LibraryOffer, OfferNameParts } from "./library-offers"
+import { offerDeals } from "./offer-deals"
 import { featuredHero } from "./offer-event-dates"
-import { groupOffersByEvent, offerEvent, offerEventKey } from "./offer-events"
+import { offerEvent, offerEventKey, seasonMonth } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
+import { hseOccurrences } from "./offer-hse"
+import { offerRewardIcon } from "./offer-reward-icons"
+import { offerRewardName } from "./offer-reward-names"
 import { offerRewardUnit } from "./offer-reward-kinds"
 
 /** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
@@ -39,28 +46,46 @@ const RANKS = [
 /** A campaign bundle's faction upgrade: a random upgrade a faction's heroes use at a rank (`C` = crafted). */
 const FACTION_UPGRADE = /^Upgrades([A-Za-z]+)Rank(\d+)(C?)$/
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-]
+/** A crate of faction upgrades for a span of ranks (`dropTableUpgradesNecronsRank3To5C`). */
+const FACTION_UPGRADE_RANGE = /^dropTableUpgrades([A-Za-z]+)Rank(\d+)To(\d+)C?$/
+
+/** The events that are about one hero. */
+const HERO_EVENTS: ReadonlySet<OfferEvent["kind"]> = new Set([
+  "battlePass",
+  "quest",
+  "hre",
+  "legendaryEvent",
+])
+
+/** The game's icon for an event kind no hero, faction or home screen medallion stands for. */
+const EVENT_KIND_ICONS: Record<OfferEvent["kind"], string | undefined> = {
+  season: eventIcon("anniversary-event", "ShopEvent"),
+  advent: eventIcon("spoils-of-grotmas-shop", "ShopEvent"),
+  blackstoneWeek: gemIcon(),
+  battlePass: eventIcon("battle-pass", "BattlePass"),
+  hre: gameMenuIcon("heroReleaseEvent"),
+  quest: gameMenuIcon("quests"),
+  legendaryEvent: gameMenuIcon("legendaryEvent"),
+  campaignEvent: gameMenuIcon("campaignEvent"),
+  hse: gameMenuIcon("homeScreenEvent"),
+}
+
+/** The game's icon for a kind of event, for the Event filter and an event with none of its own. */
+export const offerEventKindIcon = (kind: OfferEvent["kind"]) =>
+  EVENT_KIND_ICONS[kind]
 
 const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
+/** The reward labels and icons of the offers; a name fits its amount (`count`) when given. */
+export type OfferRewardFormat = Omit<EventRewardFormat, "reward"> & {
+  reward: (rewardType: string, count?: number) => RewardDisplay
+}
+
 /**
- * The catalog's offers (empty while the API does not serve them yet), their categories, the shown
- * name of each offer and category, and the text the search matches: the offer's name, id, category
- * and its rewards' types and labels.
+ * The catalog's offers as deals (empty while the API does not serve them yet), their categories, the
+ * shown name of each offer and category, each event's name, icon and hero, and the text the search
+ * matches: the offer's name, id, category and its rewards' types and labels.
  */
 export function useLibraryOffers() {
   const { t, i18n } = useTranslation([
@@ -71,6 +96,7 @@ export function useLibraryOffers() {
     "offerTitles",
     "events",
     "mows",
+    "shops",
   ])
   const campaignDisplay = useCampaignDisplay()
   const read = useCatalogDataset("offers")
@@ -82,6 +108,7 @@ export function useLibraryOffers() {
   const hres = useCatalogDataset("hre")
   const eventFormat = useEventRewardFormat()
   const offers = read.status === "ready" ? read.data : undefined
+  const deals = useMemo(() => offerDeals(offers ?? []), [offers])
   // The game's drop-table icon for a reward type, as the API serves it on the rewards.
   const iconByType = useMemo(
     () =>
@@ -94,48 +121,65 @@ export function useLibraryOffers() {
       ),
     [offers]
   )
-  // Offers also pay a whole hero (`hero_<unit>`): their portrait, named "Unlock <hero>".
-  const format = useMemo<EventRewardFormat>(
-    () => ({
-      ...eventFormat,
-      reward: (rewardType, unitId) => {
-        const unit = /^hero_(.+)$/.exec(rewardType)?.[1]
-        if (unit === undefined) {
-          const display = eventFormat.reward(rewardType, unitId)
-          const icon = iconByType.get(rewardType)
-          const upgrade = FACTION_UPGRADE.exec(rewardType)
-          const rank = RANKS[Number(upgrade?.[2]) - 1]
-          return {
-            label:
-              upgrade?.[1] !== undefined && rank !== undefined
-                ? t(
-                    upgrade[3]
-                      ? "library:offers.reward.factionUpgradeCrafted"
-                      : "library:offers.reward.factionUpgrade",
-                    {
-                      faction: t(`factions:${upgrade[1]}` as never, {
-                        defaultValue: upgrade[1],
-                      }),
-                      rank: t(`progression:ranks.${rank}` as never),
-                    }
-                  )
-                : display.label,
-            iconUrl: icon
-              ? datamineAssetUrl(`droptables/${icon}.webp`)
-              : display.iconUrl,
-          }
-        }
-        const name = t(`characters:${unit}` as never, {
-          defaultValue: charactersById?.get(unit)?.name ?? unit,
+  // Offers also pay what no other page shows: a whole hero (`hero_<unit>`), a faction's upgrades, random
+  // rolls and passes' bonuses.
+  const format = useMemo<OfferRewardFormat>(() => {
+    const factionName = (faction: string) =>
+      t(`factions:${faction}` as never, { defaultValue: faction })
+    const rankName = (number: string | undefined): string | undefined => {
+      const rank = RANKS[Number(number) - 1]
+      return rank === undefined
+        ? undefined
+        : t(`progression:ranks.${rank}` as never)
+    }
+    const upgradeName = (rewardType: string): string | undefined => {
+      const upgrade = FACTION_UPGRADE.exec(rewardType)
+      const range = FACTION_UPGRADE_RANGE.exec(rewardType)
+      const faction = upgrade?.[1] ?? range?.[1]
+      const rank = rankName(upgrade?.[2] ?? range?.[2])
+      if (faction === undefined || rank === undefined) return undefined
+      if (range)
+        return t("library:offers.reward.factionUpgradeRange", {
+          faction: factionName(faction),
+          from: rank,
+          to: rankName(range[3]) ?? "",
         })
+      return t(
+        upgrade?.[3]
+          ? "library:offers.reward.factionUpgradeCrafted"
+          : "library:offers.reward.factionUpgrade",
+        { faction: factionName(faction), rank }
+      )
+    }
+    const reward = (rewardType: string, count = 1): RewardDisplay => {
+      const unit = /^hero_(.+)$/.exec(rewardType)?.[1]
+      if (unit !== undefined)
         return {
-          label: t("library:offers.reward.heroUnlock", { unit: name }),
+          label: t("library:offers.reward.heroUnlock", {
+            unit: t(`characters:${unit}` as never, {
+              defaultValue: charactersById?.get(unit)?.name ?? unit,
+            }),
+          }),
           iconUrl: eventFormat.reward(`shards_${unit}`).iconUrl,
         }
-      },
-    }),
-    [eventFormat, iconByType, charactersById, t]
-  )
+      const name =
+        upgradeName(rewardType) ??
+        offerRewardName(rewardType, count, {
+          t,
+          labelOf: (type) => eventFormat.reward(type, undefined, count).label,
+        })
+      const display = eventFormat.reward(rewardType, undefined, count)
+      const icon = iconByType.get(rewardType)
+      return {
+        label: name ?? display.label,
+        iconUrl: icon
+          ? datamineAssetUrl(`droptables/${icon}.webp`)
+          : (display.iconUrl ?? offerRewardIcon(rewardType)),
+        ...(name === undefined && display.unnamed ? { unnamed: true } : {}),
+      }
+    }
+    return { ...eventFormat, reward }
+  }, [eventFormat, iconByType, charactersById, t])
   const language = i18n.language
   const categoryLabel = useCallback(
     (category: string) =>
@@ -151,16 +195,42 @@ export function useLibraryOffers() {
   // A season's name: a month in the player's language, or the season's own (Holidays, Crescendo).
   const seasonName = useCallback(
     (season: string) => {
-      const month = MONTHS.indexOf(season)
-      return month === -1
+      const month = seasonMonth(season)
+      return month === undefined
         ? t(`library:offers.names.season.${season}` as never, {
             defaultValue: capitalize(season.replaceAll("_", " ")),
           })
         : dateTimeFormat(language, { month: "long" }).format(
-            new Date(2026, month, 1)
+            new Date(2026, month - 1, 1)
           )
     },
     [language, t]
+  )
+  // The Events calendar's name for a home screen event, with what tells its versions apart.
+  const hseName = useCallback(
+    (event: string): string => {
+      if (event === "11th_edition")
+        return t("library:offers.events.names.eleventhEdition")
+      return hseOccurrences(event)
+        .map(({ definitionId, variant, factionId }) => {
+          const name: string = t(
+            `events:definitions.${definitionId}` as never,
+            {
+              defaultValue: capitalize(event.replaceAll("_", " ")),
+            }
+          )
+          if (factionId === undefined && variant === undefined) return name
+          const detail: string =
+            factionId === undefined
+              ? t(`library:offers.events.hseVariants.${variant}` as never, {
+                  defaultValue: variant,
+                })
+              : t(`factions:${factionId}` as never, { defaultValue: factionId })
+          return t("library:offers.names.variant", { name, variant: detail })
+        })
+        .join(" / ")
+    },
+    [t]
   )
   const campaignName = useCallback(
     (groupId: string) => {
@@ -171,6 +241,34 @@ export function useLibraryOffers() {
       return descriptor ? campaignDisplay.campaignName(descriptor) : groupId
     },
     [campaignDisplay]
+  )
+  // An event's own name, before its featured hero.
+  const baseEventName = useCallback(
+    (event: OfferEvent): string => {
+      switch (event.kind) {
+        case "season":
+          // Crescendo has a number, not a year: the game runs one at a time.
+          return Number(event.edition) < 1000
+            ? seasonName(event.season)
+            : t("library:offers.events.names.season", {
+                season: seasonName(event.season),
+                edition: event.edition,
+              })
+        case "advent":
+          return t("library:offers.events.names.advent", { year: event.year })
+        case "hse":
+          return hseName(event.event)
+        case "campaignEvent":
+          return campaignName(event.groupId)
+        case "blackstoneWeek":
+          return t("library:offers.events.names.blackstoneWeek")
+        default:
+          return t(`library:offers.events.names.${event.kind}`, {
+            number: event.number,
+          })
+      }
+    },
+    [t, seasonName, campaignName, hseName]
   )
   const names = useMemo(() => {
     const unitName = (unit: string) =>
@@ -256,7 +354,10 @@ export function useLibraryOffers() {
             step: parts.step,
           })
         case "calendar":
-          return withVariant(calendarDay(parts), parts.variant)
+          // The rest of the id is the game's own code for who sees the offer (`M1 CURE`).
+          return parts.variant.endsWith("free")
+            ? t("library:offers.names.freeGift", { name: calendarDay(parts) })
+            : calendarDay(parts)
         case "powerLevel":
           return withVariant(
             t("library:offers.names.powerLevel", { level: parts.level }),
@@ -279,6 +380,25 @@ export function useLibraryOffers() {
             campaignDetails(parts)
           )
         }
+        case "hse":
+          return t(`library:offers.names.hse.${parts.offer}`, {
+            event: hseName(parts.event),
+          })
+        case "season":
+          return t(`library:offers.names.seasonOffer.${parts.offer}`, {
+            season: baseEventName({
+              kind: "season",
+              season: parts.season,
+              edition: parts.edition,
+              day: null,
+            }),
+          })
+        case "legendaryEventPass":
+          return t("library:offers.names.legendaryEventPass", {
+            number: parts.number,
+          })
+        case "loyalty":
+          return t(`library:offers.names.loyalty.${parts.offer}`)
         case "words": {
           const text = parts.words
             .map((word) => ("unit" in word ? unitName(word.unit) : word.text))
@@ -290,7 +410,7 @@ export function useLibraryOffers() {
     // What tells apart offers that share the game's title: the day of a calendar offer, the level of a
     // Power Level offer, the event of a Quest bundle, a campaign offer's campaign, rarity and size, the built name
     // of another event offer. A name built
-    // from the id's words adds nothing (the price tells those apart).
+    // from the id's words or its event adds nothing (the event's group and the price tell those apart).
     const titleDetail = (parts: OfferNameParts, built: string): string => {
       switch (parts.kind) {
         case "calendar":
@@ -303,6 +423,10 @@ export function useLibraryOffers() {
           return [campaignName(parts.groupId), campaignDetails(parts)]
             .filter((detail) => detail !== "")
             .join(", ")
+        case "hse":
+        case "season":
+        case "legendaryEventPass":
+        case "loyalty":
         case "words":
           return ""
         default:
@@ -326,7 +450,16 @@ export function useLibraryOffers() {
         name(offerNameParts(offer.id, isUnit), offer),
       ])
     )
-  }, [offers, charactersById, t, i18n, seasonName, campaignName])
+  }, [
+    offers,
+    charactersById,
+    t,
+    i18n,
+    seasonName,
+    campaignName,
+    hseName,
+    baseEventName,
+  ])
   const nameOf = useCallback(
     (offer: Pick<LibraryOffer, "id">) => names.get(offer.id) ?? offer.id,
     [names]
@@ -356,52 +489,24 @@ export function useLibraryOffers() {
         }
       )
     )
+    const byEvent = new Map<string, { event: OfferEvent; of: LibraryOffer[] }>()
+    for (const offer of offers ?? []) {
+      const event = offerEvent(offer)
+      if (event === null || !HERO_EVENTS.has(event.kind)) continue
+      const key = offerEventKey(event)
+      const known = byEvent.get(key)
+      if (known) known.of.push(offer)
+      else byEvent.set(key, { event, of: [offer] })
+    }
     return new Map(
-      groupOffersByEvent(offers ?? []).flatMap((group): [string, string][] => {
-        const { event } = group
-        if (
-          event === null ||
-          !["battlePass", "quest", "hre", "legendaryEvent"].includes(event.kind)
-        )
-          return []
+      [...byEvent].flatMap(([key, { event, of }]): [string, string][] => {
         const hero =
           (event.kind === "hre" ? hreHeroes.get(event.number) : undefined) ??
-          featuredHero(group)
-        return hero === undefined ? [] : [[group.key, hero]]
+          featuredHero(of)
+        return hero === undefined ? [] : [[key, hero]]
       })
     )
   }, [offers, hres])
-  // An event's own name, before its featured hero.
-  const baseEventName = useCallback(
-    (event: OfferEvent): string => {
-      switch (event.kind) {
-        case "season":
-          return t("library:offers.events.names.season", {
-            season: seasonName(event.season),
-            edition: event.edition,
-          })
-        case "advent":
-          return t("library:offers.events.names.advent", { year: event.year })
-        case "hse": {
-          // The Events calendar's name for the HSE where it has one (its ids are kebab-case).
-          const words = event.event.replace("rapidassault", "rapid_assault")
-          return t(
-            `events:definitions.hse-${words.replaceAll("_", "-")}` as never,
-            { defaultValue: capitalize(words.replaceAll("_", " ")) }
-          )
-        }
-        case "campaignEvent":
-          return campaignName(event.groupId)
-        case "blackstoneWeek":
-          return t("library:offers.events.names.blackstoneWeek")
-        default:
-          return t(`library:offers.events.names.${event.kind}`, {
-            number: event.number,
-          })
-      }
-    },
-    [t, seasonName, campaignName]
-  )
   const eventName = useCallback(
     (event: OfferEvent): string => {
       const hero = eventHeroes.get(offerEventKey(event))
@@ -414,6 +519,43 @@ export function useLibraryOffers() {
           })
     },
     [t, baseEventName, eventHeroes, unitName]
+  )
+  /** The unit an event is about (a pass's, Quest's or release's hero), if any. */
+  const eventHero = useCallback(
+    (event: OfferEvent) => eventHeroes.get(offerEventKey(event)),
+    [eventHeroes]
+  )
+  const unitIcon = useCallback(
+    (unit: UnitId) =>
+      charactersById?.has(unit) ? characterIcon(unit) : mowIcon(unit),
+    [charactersById]
+  )
+  /** The unit's Library page. */
+  const unitPath = useCallback(
+    (unit: string) =>
+      charactersById?.has(unit as UnitId)
+        ? `/library/characters/${unit}`
+        : `/library/machines-of-war/${unit}`,
+    [charactersById]
+  )
+  // An event's own art: its hero's portrait, a home screen event's medallion, or its kind's icon.
+  const eventArt = useCallback(
+    (event: OfferEvent): { src: string | undefined; portrait: boolean } => {
+      const hero = eventHeroes.get(offerEventKey(event))
+      if (hero !== undefined)
+        return { src: unitIcon(hero as UnitId), portrait: true }
+      const [hse] = event.kind === "hse" ? hseOccurrences(event.event) : []
+      return {
+        src:
+          (hse
+            ? eventIcon(hse.definitionId, "HomeScreenEvent", {
+                targetFactionId: hse.factionId,
+              })
+            : undefined) ?? offerEventKindIcon(event.kind),
+        portrait: false,
+      }
+    },
+    [eventHeroes, unitIcon]
   )
   // The characters and MoWs whose shards or unlock some offer pays, by faction, for the Unit filter.
   const unitGroups = useMemo((): FactionGroup[] => {
@@ -438,11 +580,6 @@ export function useLibraryOffers() {
         t(`factions:${factionId}` as never, { defaultValue: factionId })
     )
   }, [offers, charactersById, mowsById, unitName, t, i18n.language])
-  const unitIcon = useCallback(
-    (unit: UnitId) =>
-      charactersById?.has(unit) ? characterIcon(unit) : mowIcon(unit),
-    [charactersById]
-  )
   // Built once per dataset and language, so typing in the search does not relabel every reward.
   const searchTexts = useMemo(() => {
     const eventNameOf = (offer: LibraryOffer) => {
@@ -472,12 +609,17 @@ export function useLibraryOffers() {
   )
   return {
     read,
+    deals,
     categories,
     categoryLabel,
     nameOf,
     searchText,
     format,
     eventName,
+    eventHero,
+    eventArt,
+    unitName,
+    unitPath,
     unitGroups,
     unitIcon,
   }

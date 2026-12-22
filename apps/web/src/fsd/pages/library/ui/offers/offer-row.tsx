@@ -1,84 +1,93 @@
 import { useTranslation } from "react-i18next"
-import { gemIcon } from "@workspace/game-catalog"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useNumberFormat } from "@/shared/lib"
 import { EntityIcon, TruncatedText } from "@/shared/ui"
-import type { EventRewardFormat } from "@/widgets/event-rewards"
 
 import {
-  isUnpricedReward,
-  offerMultiple,
-  offerWorthUsd,
-  rewardsByValue,
-} from "../../model/offers/library-offers"
+  dealDays,
+  dealRewards,
+  dealValue,
+  ownedRewards,
+} from "../../model/offers/offer-deals"
 import type {
-  LibraryOffer,
-  LibraryOfferReward,
-} from "../../model/offers/library-offers"
-import type { ForYouOffer } from "../../model/offers/offer-for-you"
-import { OfferPrice } from "./offer-price"
+  DealReward,
+  ForYouValues,
+  OfferDeal,
+} from "../../model/offers/offer-deals"
+import type { OfferRewardFormat } from "../../model/offers/use-library-offers"
+import { DealPrice } from "./offer-price"
+import { OfferVerdictBadge } from "./offer-value"
+import { useOfferMultipleText, useOfferPriceText } from "./use-offer-texts"
 
 /** Rewards drawn in a row before "+N"; one more than this shows whole, as "+1" saves no room. */
 const ROW_REWARDS = 3
 
 /**
- * One offer in the list: its name and category, its most valuable rewards as icons with amounts,
- * and its price, Blackstone value and value for money. With the player's own values (For you), the
- * value and value for money are theirs, and the value also reads as days of their daily energy.
- * Opens the offer's details.
+ * One deal in the list: its name and category, the sizes the game sells it in, its most valuable
+ * rewards as icons with amounts, its price and how many times that it is worth, with a verdict. With
+ * the player's own values (For you), the worth is theirs and also reads as days of their daily
+ * energy. Opens the offer's details.
  */
 export function OfferRow({
-  offer,
+  deal,
   name,
   category,
   format,
   forYou,
   onOpen,
 }: {
-  offer: LibraryOffer
+  deal: OfferDeal
   /** The offer's shown name and category label. */
   name: string
   category: string
-  format: EventRewardFormat
-  forYou?: ForYouOffer
+  format: OfferRewardFormat
+  forYou?: ForYouValues
   onOpen: (button: HTMLElement) => void
 }) {
   const { t } = useTranslation("library")
-  const usd = useNumberFormat({ style: "currency", currency: "USD" })
-  const whole = useNumberFormat({ maximumFractionDigits: 0 })
-  const ratio = useNumberFormat({
+  const decimal = useNumberFormat({
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
-  const valueBs = forYou?.valueBs ?? offer.valueBs
-  const multiple = offerMultiple({ ...offer, valueBs })
-  const days = forYou?.days ?? null
-  const rewards = rewardsByValue(offer.rewards)
+  const priceText = useOfferPriceText(format)
+  const multipleText = useOfferMultipleText()
+  const value = dealValue(deal, forYou)
+  const multiple = multipleText(value)
+  const days = dealDays(deal, forYou)
+  const prices = [...new Set(deal.sizes.map(priceText))]
+  const rewards = dealRewards(deal)
+  const owned = ownedRewards(deal, forYou)
   const shown =
     rewards.length === ROW_REWARDS + 1 ? rewards : rewards.slice(0, ROW_REWARDS)
   const hidden = rewards.slice(shown.length)
-  const unpriced = offer.rewards.filter(isUnpricedReward).length
   return (
     <Pressable
       aria-haspopup="dialog"
       className="flex w-full flex-col gap-2 rounded-lg border bg-card p-3 text-left sm:flex-row sm:items-center sm:gap-4"
-      data-offer-id={offer.id}
+      data-offer-id={deal.offer.id}
       data-testid="library-offer-row"
       onClick={(event) => onOpen(event.currentTarget)}
     >
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <TruncatedText className="text-sm font-medium">{name}</TruncatedText>
-        <span className="text-xs text-muted-foreground">
-          {unpriced > 0
-            ? `${category} · ${t("offers.row.unpriced", { count: unpriced })}`
-            : category}
-        </span>
+        <span className="text-xs text-muted-foreground">{category}</span>
+        {deal.sizes.length > 1 ? (
+          <span
+            className="text-xs text-muted-foreground"
+            data-testid="library-offer-sizes"
+          >
+            {prices.length > 1
+              ? t("offers.row.sizes", { prices: prices.join(", ") })
+              : t("offers.row.versions", { count: deal.sizes.length })}
+          </span>
+        ) : null}
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {shown.map((reward, index) => (
+          {shown.map((reward) => (
             <RewardAmount
               format={format}
-              key={`${reward.type}-${index}`}
+              key={reward.type}
+              owned={owned.has(reward.type)}
               reward={reward}
             />
           ))}
@@ -90,52 +99,59 @@ export function OfferRow({
               {/* The row is one button, so the hidden rewards are named in its accessible name. */}
               <span className="sr-only">
                 {t("offers.row.hiddenRewards", {
-                  rewards: hidden
-                    .map((reward) => format.reward(reward.type).label)
-                    .join(", "),
+                  rewards: [
+                    ...new Set(
+                      hidden.map((reward) => format.reward(reward.type).label)
+                    ),
+                  ].join(", "),
                 })}
               </span>
             </span>
           ) : null}
         </span>
       </span>
-      <span className="grid shrink-0 grid-cols-3 items-baseline gap-3 text-right sm:w-80">
-        <span className="flex flex-col">
+      <span className="flex shrink-0 items-start justify-between gap-4 sm:w-80 sm:justify-end">
+        <span className="text-sm sm:flex-1 sm:text-right">
           <span className="sr-only">{t("offers.details.price")}</span>
-          <span className="text-sm">
-            <OfferPrice format={format} offer={offer} withBs />
-          </span>
+          <DealPrice deal={deal} format={format} />
         </span>
-        <span className="flex flex-col items-end">
-          <span className="sr-only">{t("offers.details.value")}</span>
-          <span className="flex items-center justify-end gap-1 text-sm">
-            <EntityIcon alt="" size="icon" src={gemIcon()} />
-            {whole.format(valueBs)}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t("offers.row.worth", {
-              worth: usd.format(offerWorthUsd({ valueBs })),
-            })}
-          </span>
-        </span>
-        <span className="flex flex-col">
-          <span className="sr-only">{t("offers.details.multiple")}</span>
-          <span className="text-base font-semibold">
-            {multiple === null
-              ? "–"
-              : t("offers.row.multiple", { multiple: ratio.format(multiple) })}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {t("offers.row.valueForMoney")}
-          </span>
+        <span className="flex flex-col items-end text-right sm:w-44">
+          {multiple === null ? null : (
+            <>
+              <span className="sr-only">{t("offers.details.multiple")}</span>
+              <span className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                {value.state === "valued" && value.verdict !== null ? (
+                  <OfferVerdictBadge verdict={value.verdict} />
+                ) : null}
+                <span
+                  className={
+                    value.state === "valued"
+                      ? "text-base font-semibold"
+                      : "text-sm text-muted-foreground"
+                  }
+                  data-testid="library-offer-multiple"
+                >
+                  {multiple}
+                </span>
+              </span>
+              {forYou === undefined || value.state !== "valued" ? null : (
+                <span className="text-xs text-muted-foreground">
+                  {t("offers.row.forYou")}
+                </span>
+              )}
+            </>
+          )}
           {days === null ? null : (
             <span
-              className="text-xs text-muted-foreground sm:whitespace-nowrap"
+              className="text-xs text-muted-foreground"
               data-testid="library-offer-days"
             >
               {t("offers.row.days", {
-                count: Math.round(days * 10) / 10,
-                days: ratio.format(days),
+                count: Math.round(days.max * 10) / 10,
+                days:
+                  decimal.format(days.min) === decimal.format(days.max)
+                    ? decimal.format(days.max)
+                    : `${decimal.format(days.min)}–${decimal.format(days.max)}`,
               })}
             </span>
           )}
@@ -145,35 +161,40 @@ export function OfferRow({
   )
 }
 
-/** A reward's icon and amount, its name in the icon's alt text; a reward with no icon shows its name. */
+/**
+ * A reward's icon and amount, its name in the icon's alt text; a reward with no icon shows its name,
+ * and the unlock of a hero the player has says "Owned".
+ */
 function RewardAmount({
   reward,
   format,
+  owned,
 }: {
-  reward: LibraryOfferReward
-  format: EventRewardFormat
+  reward: DealReward
+  format: OfferRewardFormat
+  owned: boolean
 }) {
-  const display = format.reward(reward.type)
+  const { t } = useTranslation("library")
+  const { iconUrl, label } = format.reward(reward.type, reward.max)
   const amount =
     reward.min === reward.max
       ? format.number(reward.min)
       : `${format.number(reward.min)}–${format.number(reward.max)}`
   return (
     <span className="flex items-center gap-1 text-xs">
-      {display.iconUrl === undefined ? (
+      {iconUrl === undefined ? (
         <span>
-          <span className="tabular-nums">{amount}</span> {display.label}
+          <span className="tabular-nums">{amount}</span> {label}
         </span>
       ) : (
         <>
-          <EntityIcon
-            alt={display.label}
-            size="icon-lg"
-            src={display.iconUrl}
-          />
+          <EntityIcon alt={label} size="icon-lg" src={iconUrl} />
           <span className="tabular-nums">{amount}</span>
         </>
       )}
+      {owned ? (
+        <span className="text-muted-foreground">{t("offers.row.owned")}</span>
+      ) : null}
     </span>
   )
 }

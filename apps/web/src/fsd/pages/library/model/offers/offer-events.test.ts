@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { LibraryOffer } from "./library-offers"
-import {
-  groupOffersByEvent,
-  offerEvent,
-  offerEventSections,
-} from "./offer-events"
+import { eventDay, eventRecency, offerEvent, withoutDay } from "./offer-events"
 
 const offer = (
   id: string,
@@ -85,6 +81,10 @@ describe("offerEvent", () => {
       { kind: "season", season: "crescendo", edition: "01", day: null },
     ],
     [
+      "product_crescendo_event_b_progress_chest_04",
+      { kind: "season", season: "crescendo", edition: "01", day: null },
+    ],
+    [
       "product_leg_event_16_progress_chest_01",
       { kind: "legendaryEvent", number: 16 },
     ],
@@ -119,86 +119,26 @@ describe("offerEvent", () => {
   })
 })
 
-describe("groupOffersByEvent", () => {
-  it("keeps the sort's group order, puts a calendar in day order and groups offers with no event by category last", () => {
-    const listed = [
-      offer("realMoneyProduct_gems_004"),
-      offer("product_calendar_advent_2026_day_2_S1_SHD"),
-      offer("product_bp_44"),
-      offer("product_calendar_advent_2026_day_1_M1_M_SHD"),
-      offer("product_calendar_advent_2026_day_2_S1_HD"),
-      offer("product_bp_44_ep"),
-    ]
-    const groups = groupOffersByEvent(listed)
-    expect(groups.map((group) => group.key)).toEqual([
-      "advent:2026",
-      "battlePass:44",
-      "category:Seasonal Offers",
-    ])
-    expect(groups[0]).toMatchObject({
-      event: { kind: "advent", year: "2026", day: null },
-      days: 2,
+describe("an event's day and age", () => {
+  it("tells the day of a calendar offer apart from the event", () => {
+    const door = offerEvent(offer("product_calendar_advent_2026_day_24_M1_M"))
+    expect(eventDay(door)).toBe(24)
+    expect(withoutDay(door)).toEqual({
+      kind: "advent",
+      year: "2026",
+      day: null,
     })
-    expect(groups[0]?.offers.map((listedOffer) => listedOffer.id)).toEqual([
-      "product_calendar_advent_2026_day_1_M1_M_SHD",
-      "product_calendar_advent_2026_day_2_S1_SHD",
-      "product_calendar_advent_2026_day_2_S1_HD",
-    ])
-    expect(groups[1]?.offers.map((listedOffer) => listedOffer.id)).toEqual([
-      "product_bp_44",
-      "product_bp_44_ep",
-    ])
-    expect(groups[2]).toMatchObject({
-      event: null,
-      category: "Seasonal Offers",
-      days: 0,
-    })
-  })
-})
-
-const nameOf = (group: { key: string }) => group.key
-
-describe("offerEventSections", () => {
-  const groups = groupOffersByEvent([
-    offer("realMoneyProduct_gems_004"),
-    offer("product_seasonal_event_july_2026_pass"),
-    offer("product_bp_43"),
-    offer("product_seasonal_event_crescendo_01_pass"),
-    offer("product_bp_44"),
-    offer("product_seasonal_event_december_2026_pass"),
-    offer("product_seasonal_event_holidays_2026_pass"),
-  ])
-
-  it("puts each kind of event under its own section, newest first, and offers with no event last", () => {
-    const sections = offerEventSections(groups, nameOf, "en")
-    expect(
-      sections.map((section) => [
-        section.kind,
-        section.groups.map((group) => group.key),
-      ])
-    ).toEqual([
-      [
-        "season",
-        [
-          "season:crescendo_01",
-          "season:holidays_2026",
-          "season:december_2026",
-          "season:july_2026",
-        ],
-      ],
-      ["battlePass", ["battlePass:44", "battlePass:43"]],
-      ["none", ["category:Seasonal Offers"]],
-    ])
+    expect(eventDay(offerEvent(offer("product_bp_44")))).toBeNull()
   })
 
-  it("ranks before recency, so a running event goes above a newer ended one", () => {
-    const sections = offerEventSections(groups, nameOf, "en", (group) =>
-      group.key === "battlePass:44" ? 3 : 0
-    )
+  it("puts a later season first, Holidays after December", () => {
+    const recency = (id: string) => eventRecency(offerEvent(offer(id))) ?? 0
     expect(
-      sections
-        .find((section) => section.kind === "battlePass")
-        ?.groups.map((group) => group.key)
-    ).toEqual(["battlePass:43", "battlePass:44"])
+      recency("product_seasonal_event_holidays_2026_pass")
+    ).toBeGreaterThan(recency("product_seasonal_event_december_2026_pass"))
+    expect(
+      recency("product_seasonal_event_december_2026_pass")
+    ).toBeGreaterThan(recency("product_seasonal_event_july_2026_pass"))
+    expect(recency("product_bp_44")).toBeGreaterThan(recency("product_bp_43"))
   })
 })

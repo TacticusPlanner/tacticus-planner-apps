@@ -1,13 +1,9 @@
 import type { OfferStorageModel } from "@workspace/game-catalog"
 
-import { firstDifference, readOneOf, writeUrlQuery } from "@/shared/lib"
+import { readOneOf, writeUrlQuery } from "@/shared/lib"
 
-import { OFFER_EVENT_KINDS, offerEvent } from "./offer-events"
-import {
-  OFFER_REWARD_KINDS,
-  paysRewardKind,
-  paysUnit,
-} from "./offer-reward-kinds"
+import { OFFER_EVENT_KINDS } from "./offer-events"
+import { OFFER_REWARD_KINDS } from "./offer-reward-kinds"
 import type { OfferRewardKind } from "./offer-reward-kinds"
 
 /** A served offer, as the Offers page reads it. */
@@ -20,11 +16,11 @@ export type LibraryOfferReward = LibraryOffer["rewards"][number]
  */
 export const BLACKSTONE_PER_USD = 130
 
-/** Offers shown before "Show more"; each press shows this many more. */
+/** Offers "Show more" adds with each press, and a group opened by hand starts with. */
 export const LIBRARY_OFFERS_PAGE_SIZE = 50
 
 export const LIBRARY_OFFER_SORTS = ["multiple", "value", "price"] as const
-type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
+export type LibraryOfferSort = (typeof LIBRARY_OFFER_SORTS)[number]
 
 /** The kinds of event the Event filter keeps, and `none` for offers no event sells. */
 export const LIBRARY_OFFER_EVENT_FILTERS = [
@@ -35,7 +31,7 @@ type LibraryOfferEventFilter = (typeof LIBRARY_OFFER_EVENT_FILTERS)[number]
 
 /** List prices for everyone, or For you prices for a signed-in player. */
 export const LIBRARY_OFFER_PRICES = ["list", "forYou"] as const
-type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
+export type LibraryOfferPrices = (typeof LIBRARY_OFFER_PRICES)[number]
 
 /** The Offers list's search, filters, sort and open offer, carried in the URL. */
 export type LibraryOffersQuery = {
@@ -49,7 +45,8 @@ export type LibraryOffersQuery = {
   /** The kind of reward the offer pays; "" for every offer. */
   reward: OfferRewardKind | ""
   sort: LibraryOfferSort
-  prices: LibraryOfferPrices
+  /** "" until the player picks: For you when signed in, List when not (see {@link shownPrices}). */
+  prices: LibraryOfferPrices | ""
   /** The offer whose details are open; "" when none. */
   offer: string
 }
@@ -61,7 +58,7 @@ export const DEFAULT_LIBRARY_OFFERS_QUERY: LibraryOffersQuery = {
   unit: "",
   reward: "",
   sort: "multiple",
-  prices: "list",
+  prices: "",
   offer: "",
 }
 
@@ -91,7 +88,11 @@ export function readLibraryOffersQuery(
       ""
     ),
     sort: readOneOf(params.get("sort"), LIBRARY_OFFER_SORTS, "multiple"),
-    prices: readOneOf(params.get("prices"), LIBRARY_OFFER_PRICES, "list"),
+    prices: readOneOf(
+      params.get("prices"),
+      [...LIBRARY_OFFER_PRICES, ""] as const,
+      ""
+    ),
     offer: params.get("offer") ?? "",
   }
 }
@@ -108,12 +109,28 @@ export const libraryOffersQueryNarrows = (query: LibraryOffersQuery) =>
   query.unit !== "" ||
   query.reward !== ""
 
+/** How many of the Filters panel's filters are set (the search is not one of them). */
+export const activeOfferFilters = (query: LibraryOffersQuery) =>
+  [query.event, query.category, query.reward, query.unit].filter(
+    (value) => value !== ""
+  ).length
+
+/**
+ * The prices the page shows: For you for a signed-in player unless they picked List, and always List
+ * for anyone signed out, so a shared For you link opens on list prices.
+ */
+export const shownPrices = (
+  query: Pick<LibraryOffersQuery, "prices">,
+  signedIn: boolean
+): LibraryOfferPrices =>
+  signedIn && query.prices !== "list" ? "forYou" : "list"
+
 /** What the offer is worth in US dollars at {@link BLACKSTONE_PER_USD}. */
 export const offerWorthUsd = (offer: Pick<LibraryOffer, "valueBs">) =>
   offer.valueBs / BLACKSTONE_PER_USD
 
 /** What an offer costs, as the page compares offers: real money, or a shop product's currency. */
-type OfferPrice = Pick<LibraryOffer, "priceUsdCents" | "cost">
+export type OfferPrice = Pick<LibraryOffer, "priceUsdCents" | "cost">
 
 /** True when the offer costs nothing: a free gift or a battle pass's free track. */
 export const isFreeOffer = (offer: OfferPrice) =>
@@ -139,10 +156,6 @@ export function offerMultiple(
   if (price <= 0) return null
   return offerWorthUsd(offer) / price
 }
-
-/** True when the reward has no Blackstone price, so the offer's value leaves it out. */
-export const isUnpricedReward = (reward: LibraryOfferReward) =>
-  reward.bs === null
 
 /** A reward's amount at the midpoint of its range. */
 export const rewardAmount = (reward: Pick<LibraryOfferReward, "min" | "max">) =>
@@ -186,69 +199,23 @@ export function offerCategoryKey(category: string): string {
     .join("")
 }
 
-/** An offer's value in Blackstone: its list value, or the player's own (For you). */
-export type OfferValueOf = (offer: LibraryOffer) => number
-
-const listValue: OfferValueOf = (offer) => offer.valueBs
-
-function sortKey(
-  sort: LibraryOfferSort,
-  valueOf: OfferValueOf
-): (offer: LibraryOffer) => number | null {
-  if (sort === "price") return offerPriceUsd
-  if (sort === "value") return valueOf
-  return (offer) => offerMultiple({ ...offer, valueBs: valueOf(offer) })
-}
-
-/** Highest first; an offer with no key (a free offer's multiple) last. */
-function compareKeys(a: number | null, b: number | null): number {
-  if (a === null || b === null)
-    return (a === null ? 1 : 0) - (b === null ? 1 : 0)
-  return b - a
-}
-
-/**
- * The offers the query keeps, in its sort order (ties by id), valued by `valueOf` (list values by
- * default). The search matches the offer's name, id, category, event and its rewards' types and labels;
- * the unit filter keeps offers that pay the unit's shards or unlock it, the reward filter offers that
- * pay a reward of its kind.
- */
-export function filterLibraryOffers(
-  offers: readonly LibraryOffer[],
-  query: LibraryOffersQuery,
-  searchText: (offer: LibraryOffer) => string,
-  locale: string,
-  valueOf: OfferValueOf = listValue
-): LibraryOffer[] {
-  const search = query.q.trim().toLocaleLowerCase(locale)
-  const key = sortKey(query.sort, valueOf)
-  return offers
-    .filter(
-      (offer) =>
-        (query.category === "" || offer.category === query.category) &&
-        (query.event === "" ||
-          (offerEvent(offer)?.kind ?? "none") === query.event) &&
-        (query.unit === "" || paysUnit(offer.rewards, query.unit)) &&
-        (query.reward === "" || paysRewardKind(offer.rewards, query.reward)) &&
-        (search === "" ||
-          searchText(offer).toLocaleLowerCase(locale).includes(search))
-    )
-    .toSorted((a, b) =>
-      firstDifference(compareKeys(key(a), key(b)), a.id.localeCompare(b.id))
-    )
-}
-
 // ---- names ---------------------------------------------------------------------------------------
 
-/** The spend tiers the game targets an offer at, from the id's last part. */
-const SPEND_TIERS = ["LD", "MD", "HD", "SHD"] as const
-export type OfferSpendTier = (typeof SPEND_TIERS)[number]
+/**
+ * The size of a deal the game shows a player by what they spend (low, mid, high, top spenders): the
+ * id's last part, before a version or `alt` mark (`leg_bundle_LD_v2`).
+ */
+const SIZE_SUFFIX = /_(?:LD|MD|HD|SHD)(?=(?:_v\d+|_alt)?$)/i
+/** A home screen event's sizes: `homescreen_event_warp_surge_tier_high_bundle`. */
+const HSE_SIZE =
+  /^((?:product_)?homescreen_event_.+)_tier_(?:low|mid|high)(?=_)/
 
-/** The spend tier an offer is aimed at (low, mid, high, top spenders), when its id names one. */
-export function offerSpendTier(id: string): OfferSpendTier | undefined {
-  const last = id.split("_").at(-1)
-  return SPEND_TIERS.find((tier) => tier === last)
-}
+/**
+ * What the sizes of one deal share: the id without its size. A home screen event's sized offers keep
+ * a `_tiers` mark, as the same event can also have an unsized offer that is another deal.
+ */
+export const offerDealId = (id: string) =>
+  id.replace(SIZE_SUFFIX, "").replace(HSE_SIZE, "$1_tiers")
 
 /** Id parts the game uses that read as words once split (the fallback for id shapes with no template). */
 const ID_WORDS: Readonly<Record<string, string>> = {
@@ -326,7 +293,26 @@ export type OfferNameParts =
       /** The bundle's size, when the game sells it in two (`small`, `large`). */
       size: "small" | "large" | null
     }
+  /** A home screen event's booster, bundle or battle bundle; `event` as in the id (`warp_surge`). */
+  | { kind: "hse"; event: string; offer: HseOfferKind }
+  /** A seasonal event's own offer, or a Legendary Event's pass. */
+  | {
+      kind: "season"
+      season: string
+      edition: string
+      offer: SeasonOfferKind
+    }
+  | { kind: "legendaryEventPass"; number: number }
+  /** The Loyalty shop's free gifts and timed offers. */
+  | { kind: "loyalty"; offer: LoyaltyOfferKind }
   | { kind: "words"; words: OfferNameWord[] }
+
+type HseOfferKind = "booster" | "bundle" | "playmore"
+/** What a seasonal event sells besides its calendar. */
+type SeasonOfferKind =
+  "pass" | "playmore" | "avatar" | "webstore" | "bundle" | "finalPush"
+type LoyaltyOfferKind =
+  "free" | "daily" | "weekly" | "monthly" | "oneTime" | "rankUp"
 
 /** What a campaign offer sells. */
 export type OfferCampaignKind =
@@ -424,6 +410,50 @@ function campaignNameParts(core: string): OfferNameParts | undefined {
   return undefined
 }
 
+const HSE_OFFER_ID =
+  /^homescreen_event_(.+?)(?:_tier_(?:low|mid|high))?_(booster|bundle|playmore)(?:_v\d+)?$/
+const SEASON_OFFER_ID =
+  /^seasonal_event_([a-z]+(?:_[a-z]+)*?)_(\d+)_(pass|playmore|avatar_special_offer|webstore_exclusive|special_bundle|final_push)(?:_|$)/
+const SEASON_OFFERS: Readonly<Record<string, SeasonOfferKind>> = {
+  pass: "pass",
+  playmore: "playmore",
+  avatar_special_offer: "avatar",
+  webstore_exclusive: "webstore",
+  special_bundle: "bundle",
+  final_push: "finalPush",
+}
+const LEGENDARY_EVENT_PASS_ID = /^legendary_event_pass_(\d+)$/
+const LOYALTY_ID =
+  /^loyalty_program_(free_recurring|daily|weekly|monthly|one_time|rankUp)/
+const LOYALTY_OFFERS: Readonly<Record<string, LoyaltyOfferKind>> = {
+  free_recurring: "free",
+  daily: "daily",
+  weekly: "weekly",
+  monthly: "monthly",
+  one_time: "oneTime",
+  rankUp: "rankUp",
+}
+
+/** The name parts of an event's own offers (HSE, season, Legendary Event, Loyalty shop). */
+function eventOfferNameParts(core: string): OfferNameParts | undefined {
+  const hse = HSE_OFFER_ID.exec(core)
+  if (hse?.[1] !== undefined && hse[2] !== undefined)
+    return { kind: "hse", event: hse[1], offer: hse[2] as HseOfferKind }
+  const season = SEASON_OFFER_ID.exec(core)
+  const seasonOffer = SEASON_OFFERS[season?.[3] ?? ""]
+  if (season?.[1] !== undefined && season[2] !== undefined && seasonOffer)
+    return {
+      kind: "season",
+      season: season[1],
+      edition: season[2],
+      offer: seasonOffer,
+    }
+  const pass = LEGENDARY_EVENT_PASS_ID.exec(core)
+  if (pass) return { kind: "legendaryEventPass", number: Number(pass[1]) }
+  const loyalty = LOYALTY_OFFERS[LOYALTY_ID.exec(core)?.[1] ?? ""]
+  return loyalty ? { kind: "loyalty", offer: loyalty } : undefined
+}
+
 const HRE_OFFERS = {
   Bundle: "bundle",
   EcBonus: "ecBonus",
@@ -469,12 +499,9 @@ function shopNameParts(core: string): OfferNameParts | undefined {
   return undefined
 }
 
-/** The id without its prefix and spend tier. */
-function offerIdCore(id: string): string {
-  const parts = id.replace(/^(?:realMoneyProduct|product)_/, "").split("_")
-  if (offerSpendTier(id)) parts.pop()
-  return parts.join("_")
-}
+/** The id without its prefix and size. */
+const offerIdCore = (id: string) =>
+  id.replace(/^(?:realMoneyProduct|product)_/, "").replace(SIZE_SUFFIX, "")
 
 /** What the offer's name is built from (see {@link OfferNameParts}); `isUnit` tells unit ids apart. */
 export function offerNameParts(
@@ -531,7 +558,8 @@ export function offerNameParts(
     }
   }
   return (
-    campaignNameParts(core) ?? {
+    campaignNameParts(core) ??
+    eventOfferNameParts(core) ?? {
       kind: "words",
       words: offerIdWords(core, isUnit),
     }
