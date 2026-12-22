@@ -165,6 +165,18 @@ describe("signing in through the API", () => {
       ])
     })
 
+    it("is known before the browser's own tokens go, so other tabs always have an account", async () => {
+      stubApi({ session: sessionDto })
+      let storedMeanwhile: string | null = null
+      msal.clearCache.mockImplementation(async () => {
+        storedMeanwhile = localStorage.getItem("tp.auth.session")
+      })
+
+      await load("/home?signIn=success", "interactive")
+
+      expect(storedMeanwhile).toBe(JSON.stringify(account))
+    })
+
     it("is remembered by the next load, without a request", async () => {
       stubApi({ session: sessionDto })
       await load("/home?signIn=success", "interactive")

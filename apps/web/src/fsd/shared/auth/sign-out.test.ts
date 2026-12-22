@@ -167,6 +167,17 @@ describe("signOut", () => {
       expect(logoutRedirect).not.toHaveBeenCalled()
     })
 
+    it("leaves all the same when the session had already ended", async () => {
+      vi.spyOn(console, "warn").mockImplementationOnce(() => {})
+      endSession.mockRejectedValue(new TypeError("Failed to fetch"))
+
+      await signOut(instance as never, "oid.tid", { sessionEnded: true })
+
+      expect(readSessionAccount()).toBeNull()
+      expect(localStorage.getItem("tp.user.dailies.hse.progress")).toBeNull()
+      expect(openPage).toHaveBeenCalledWith("/")
+    })
+
     it("stays signed in with its data when the API can't be reached", async () => {
       endSession.mockRejectedValue(new TypeError("Failed to fetch"))
 

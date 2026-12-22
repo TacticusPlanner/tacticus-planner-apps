@@ -342,6 +342,8 @@ describe("ManageAccountDialog", () => {
     })
     expect(purgeAccount).toHaveBeenCalledWith({ deleteSignInAccount: false })
     expect(signOut).toHaveBeenCalledTimes(1)
+    // The purge ended the session, so signing out must not depend on the API.
+    expect(signOut.mock.lastCall?.[2]).toEqual({ sessionEnded: true })
     expect(rememberSignInAccountKept).not.toHaveBeenCalled()
   })
 

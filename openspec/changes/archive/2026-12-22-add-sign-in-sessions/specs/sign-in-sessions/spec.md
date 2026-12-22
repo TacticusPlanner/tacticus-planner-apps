@@ -89,10 +89,21 @@ Signing out SHALL delete the account's local data and sign-in bookkeeping as bef
 - **WHEN** the sign-out request fails
 - **THEN** the app shows an error, and the player's local data is still there
 
+#### Scenario: Account deleted
+
+- **WHEN** a player deletes their account and the sign-out request then fails
+- **THEN** the app still forgets the sign-in and its local data and leaves, so no new account is created for them
+
 #### Scenario: Another tab
 
 - **WHEN** a player signs in or out in one tab
 - **THEN** other open tabs show the same signed-in or signed-out state
+
+#### Scenario: Moving to a session with other tabs open
+
+- **GIVEN** a player signed in with browser tokens in two tabs
+- **WHEN** one tab signs in through the API as the same player
+- **THEN** the other tab stays on its page, with anything typed there
 
 #### Scenario: Another tab changes accounts
 

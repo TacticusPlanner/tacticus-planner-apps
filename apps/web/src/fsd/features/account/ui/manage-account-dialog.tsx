@@ -470,7 +470,7 @@ function AccountTab({
         rememberSignInAccountKept()
       }
       onPurged()
-      await signOut(instance, account.id)
+      await signOut(instance, account.id, { sessionEnded: true })
     },
   })
   const errorMessage = purge.error

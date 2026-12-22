@@ -401,9 +401,11 @@ async function adoptSession(
   instance: PublicClientApplication,
   account: SignedInAccount
 ) {
+  // Before MSAL's accounts go: other tabs hear of both, and one left without an account in between would
+  // drop its page and anything typed there.
+  rememberSessionAccount(account)
   // One way of being signed in at a time: the browser's own tokens are done with.
   await clearMsalAccounts(instance)
-  rememberSessionAccount(account)
   const hint: AccountHint = {
     homeAccountId: account.id,
     username: account.username,

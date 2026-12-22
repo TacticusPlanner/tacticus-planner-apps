@@ -23,19 +23,24 @@ function forgetSignIn() {
 
 export async function signOut(
   instance: IPublicClientApplication,
-  accountId: string
+  accountId: string,
+  /** `sessionEnded`: the API has already ended the session, so leave even if it can't be asked again. */
+  { sessionEnded = false }: { sessionEnded?: boolean } = {}
 ): Promise<void> {
   if (readSessionAccount()) {
     // Keeps the current page from reacting to the account going away before the browser leaves.
     setLeavingPage(true)
-    let endSessionUrl: string | null
+    let endSessionUrl: string | null = null
     try {
       // First, because only the API can end the session: when it can't be reached the player is still
       // signed in, and must see that rather than an app that looks signed out.
       endSessionUrl = await endSession()
     } catch (error) {
-      setLeavingPage(false)
-      throw error
+      if (!sessionEnded) {
+        setLeavingPage(false)
+        throw error
+      }
+      console.warn("[auth] could not reach the provider's sign-out", error)
     }
     try {
       await clearAccountLocalData()
