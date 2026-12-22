@@ -38,6 +38,7 @@ abilities/ui_icon_ability2_BioMinefield.webp
 abilities/ui_icon_ability2_BlackRage.webp
 abilities/ui_icon_ability2_BladeOfMagnus.webp
 abilities/ui_icon_ability2_BladeOfTheAncestors.webp
+abilities/ui_icon_ability2_BladeOfTheLaer.webp
 abilities/ui_icon_ability2_BlightGrenades.webp
 abilities/ui_icon_ability2_BlightedLand.webp
 abilities/ui_icon_ability2_BlisteringAssault.webp
@@ -124,6 +125,7 @@ abilities/ui_icon_ability2_EmperorsExecutioner.webp
 abilities/ui_icon_ability2_EmpyricAmbush.webp
 abilities/ui_icon_ability2_EnmityForTheUnworthy.webp
 abilities/ui_icon_ability2_EntropyCannons.webp
+abilities/ui_icon_ability2_EnvelopingDarkness.webp
 abilities/ui_icon_ability2_EreWeGo.webp
 abilities/ui_icon_ability2_EuphoricStrikes.webp
 abilities/ui_icon_ability2_ExcruciatingFrequencies.webp
@@ -247,6 +249,7 @@ abilities/ui_icon_ability2_LightImUp.webp
 abilities/ui_icon_ability2_LightOfSanguinius.webp
 abilities/ui_icon_ability2_LionHelmRelic.webp
 abilities/ui_icon_ability2_ListenUpMaggots.webp
+abilities/ui_icon_ability2_LitaniesOfTheDevout.webp
 abilities/ui_icon_ability2_LivingBatteringRam.webp
 abilities/ui_icon_ability2_LivingLightning.webp
 abilities/ui_icon_ability2_Loki_SwoopingHawk.webp
@@ -348,6 +351,7 @@ abilities/ui_icon_ability2_ProclivityForMurder.webp
 abilities/ui_icon_ability2_ProperKilly.webp
 abilities/ui_icon_ability2_ProphetOfGorkAndMork.webp
 abilities/ui_icon_ability2_PropheticSentinel.webp
+abilities/ui_icon_ability2_PsalmOfRemorselessPersecution.webp
 abilities/ui_icon_ability2_PsychicDominion.webp
 abilities/ui_icon_ability2_PsychicFortress.webp
 abilities/ui_icon_ability2_PsychicMaelstrom.webp
@@ -408,6 +412,7 @@ abilities/ui_icon_ability2_ShieldOfFaith.webp
 abilities/ui_icon_ability2_ShockAssault.webp
 abilities/ui_icon_ability2_Shrapnel.webp
 abilities/ui_icon_ability2_ShroudPsalm.webp
+abilities/ui_icon_ability2_Shrouding.webp
 abilities/ui_icon_ability2_SilentDeath.webp
 abilities/ui_icon_ability2_Skullsmasher.webp
 abilities/ui_icon_ability2_SkyStrike.webp
@@ -457,6 +462,7 @@ abilities/ui_icon_ability2_TalonOfHorus.webp
 abilities/ui_icon_ability2_TalonsoftheEmperor.webp
 abilities/ui_icon_ability2_TargetLock.webp
 abilities/ui_icon_ability2_TargetingProtocols.webp
+abilities/ui_icon_ability2_TempleRelics.webp
 abilities/ui_icon_ability2_TerrifyingCrescendo.webp
 abilities/ui_icon_ability2_TerrorchemPoison.webp
 abilities/ui_icon_ability2_TerrorsLament.webp
@@ -467,6 +473,7 @@ abilities/ui_icon_ability2_TheEmperorsShield.webp
 abilities/ui_icon_ability2_TheLantern.webp
 abilities/ui_icon_ability2_TheLionsWrath.webp
 abilities/ui_icon_ability2_TheQuickening.webp
+abilities/ui_icon_ability2_TheUnwillingOrb.webp
 abilities/ui_icon_ability2_TheWailingDoomStrikes.webp
 abilities/ui_icon_ability2_TheWailingDoomSweeps.webp
 abilities/ui_icon_ability2_TheWildHost.webp
@@ -844,6 +851,7 @@ atlases/ui_image_RoundPortrait_aelda_wraithguard_01.webp
 atlases/ui_image_RoundPortrait_astar_cyrus_01.webp
 atlases/ui_image_RoundPortrait_astar_eradicator_01.webp
 atlases/ui_image_RoundPortrait_astar_haywiremine_01.webp
+atlases/ui_image_RoundPortrait_astar_librarian_01.webp
 atlases/ui_image_RoundPortrait_astar_lysander_01.webp
 atlases/ui_image_RoundPortrait_astar_terminator_01.webp
 atlases/ui_image_RoundPortrait_astra_bullgryn_01.webp
@@ -1014,6 +1022,7 @@ atlases/ui_image_RoundPortrait_templ_aggressor_02.webp
 atlases/ui_image_RoundPortrait_templ_ancient_01.webp
 atlases/ui_image_RoundPortrait_templ_brother_01.webp
 atlases/ui_image_RoundPortrait_templ_champion_01.webp
+atlases/ui_image_RoundPortrait_templ_grimaldus_01.webp
 atlases/ui_image_RoundPortrait_templ_helbrecht_01.webp
 atlases/ui_image_RoundPortrait_templ_initiate_01.webp
 atlases/ui_image_RoundPortrait_templ_neophyte_01.webp
@@ -1103,6 +1112,7 @@ atlases/ui_image_portrait_aelda_wraithguard_01.webp
 atlases/ui_image_portrait_astar_cyrus_01.webp
 atlases/ui_image_portrait_astar_eradicator_01.webp
 atlases/ui_image_portrait_astar_haywiremine_01.webp
+atlases/ui_image_portrait_astar_librarian_01.webp
 atlases/ui_image_portrait_astar_lysander_01.webp
 atlases/ui_image_portrait_astar_terminator_01.webp
 atlases/ui_image_portrait_astra_bullgryn_01.webp
@@ -1290,6 +1300,7 @@ atlases/ui_image_portrait_templ_aggressor_02.webp
 atlases/ui_image_portrait_templ_ancient_01.webp
 atlases/ui_image_portrait_templ_brother_01.webp
 atlases/ui_image_portrait_templ_champion_01.webp
+atlases/ui_image_portrait_templ_grimaldus_01.webp
 atlases/ui_image_portrait_templ_helbrecht_01.webp
 atlases/ui_image_portrait_templ_initiate_01.webp
 atlases/ui_image_portrait_templ_neophyte_01.webp
@@ -1561,6 +1572,7 @@ fonts/FactionIcon_TheLostAndTheDamned.webp
 fonts/Gold_Medal.webp
 fonts/GuildShop.webp
 fonts/HSE_Points_BloodTithe.webp
+fonts/HSE_Points_DaRedGobbo.webp
 fonts/HSE_Points_FactionBoostWorldEaters.webp
 fonts/Hre_Currency_Aeldari.webp
 fonts/Hre_Currency_DarkAngels.webp
@@ -1832,6 +1844,7 @@ items/ui_icon_item_R_Block_DaemonFleshPlate.webp
 items/ui_icon_item_R_Booster_Block_LionHelmRelic.webp
 items/ui_icon_item_R_Booster_Block_NornCrown.webp
 items/ui_icon_item_R_Booster_Block_PhoenixGem.webp
+items/ui_icon_item_R_Booster_Block_TheUnwillingOrb.webp
 items/ui_icon_item_R_Booster_Crit_AmuletOfTheVoidwyrm.webp
 items/ui_icon_item_R_Booster_Crit_BookOfFate.webp
 items/ui_icon_item_R_Booster_Crit_ChaliceOfBaal.webp
@@ -1841,8 +1854,10 @@ items/ui_icon_item_R_Booster_Crit_NetherRealmCasket.webp
 items/ui_icon_item_R_Booster_Crit_OrbsOfDecay.webp
 items/ui_icon_item_R_Booster_Crit_PhasalSubjugator.webp
 items/ui_icon_item_R_Booster_Crit_TalismanOfRage.webp
+items/ui_icon_item_R_Booster_Crit_TempleRelics.webp
 items/ui_icon_item_R_Booster_Crit_WyrdmakersHelm.webp
 items/ui_icon_item_R_Crit_BladeOfTheAncestors.webp
+items/ui_icon_item_R_Crit_BladeOfTheLaer.webp
 items/ui_icon_item_R_Crit_Booster_Amulet_of_the_Voidwyrm.webp
 items/ui_icon_item_R_Crit_Booster_BookOfFate.webp
 items/ui_icon_item_R_Crit_Booster_Intoxicating_Elixir.webp
@@ -1889,6 +1904,7 @@ liveevents/ui_gamemodeicon_11th_edition.webp
 liveevents/ui_gamemodeicon_anniversary.webp
 liveevents/ui_gamemodeicon_arsenalofwar.webp
 liveevents/ui_gamemodeicon_conflictoperations.webp
+liveevents/ui_gamemodeicon_da_red_gobbo.webp
 liveevents/ui_gamemodeicon_deathwatch_vigil.webp
 liveevents/ui_gamemodeicon_defeatwaves_2.webp
 liveevents/ui_gamemodeicon_faction_boost_adeptus_mechanicus.webp
@@ -1900,6 +1916,7 @@ liveevents/ui_gamemodeicon_forthedarkgods.webp
 liveevents/ui_gamemodeicon_fortheemperor.webp
 liveevents/ui_gamemodeicon_global_hse_blood_tithe.webp
 liveevents/ui_gamemodeicon_global_hse_operation_imperator.webp
+liveevents/ui_gamemodeicon_holidays_2026.webp
 liveevents/ui_gamemodeicon_killtyranids.webp
 liveevents/ui_gamemodeicon_machinehunt.webp
 liveevents/ui_gamemodeicon_mow.webp
@@ -1923,9 +1940,11 @@ liveevents/ui_icon_resource_event_currency_april_2026.webp
 liveevents/ui_icon_resource_event_currency_august_2026.webp
 liveevents/ui_icon_resource_event_currency_december_2026.webp
 liveevents/ui_icon_resource_event_currency_february_2026.webp
+liveevents/ui_icon_resource_event_currency_holidays_2026.webp
 liveevents/ui_icon_resource_event_currency_may_2026.webp
 liveevents/ui_icon_resource_event_currency_november_2026.webp
 liveevents/ui_icon_resource_event_currency_september_2026.webp
+liveevents/ui_icon_resource_event_da_red_gobbo.webp
 liveevents/ui_icon_resource_event_deathwatch_vigil.webp
 liveevents/ui_icon_resource_event_defeatwaves_2.webp
 liveevents/ui_icon_resource_event_faction_boost_adeptus_mechanicus.webp
@@ -1955,6 +1974,7 @@ liveevents/ui_image_sub_header_november_2026.webp
 liveevents/ui_interstitial_11th_edition.webp
 liveevents/ui_interstitial_arsenal_of_war.webp
 liveevents/ui_interstitial_conflict_operations.webp
+liveevents/ui_interstitial_da_red_gobbo.webp
 liveevents/ui_interstitial_dark_angels.webp
 liveevents/ui_interstitial_deathwatch_vigil.webp
 liveevents/ui_interstitial_defeatwaves_2.webp
