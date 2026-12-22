@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Haz incursiones donde el evento de pantalla de inicio actual da puntos.",
     "hre": "HRE",
-    "hreDescription": "Haz incursiones para tus misiones del evento de lanzamiento de héroe con la menor energía.",
+    "hreDescription": "Mira qué nivel alcanzarás y qué hace falta.",
     "quest": "Misiones",
     "questDescription": "Planifica tu puntuación de la misión y el botín que necesitas.",
     "eventShop": "Tienda del evento",
@@ -482,6 +482,26 @@
         "pace": {
           "title": "Ritmo del evento",
           "content": "Introduce tus puntos del evento y tu puesto, y si quieres lo que tienes ahora, para estimar moneda, nivel de cofre y fragmentos, y elige un objetivo para ver los puntos al día que necesita."
+        },
+        "payoff": {
+          "title": "Dónde termina el evento",
+          "content": "El nivel que alcanza tu héroe y los fragmentos que aún faltan. Debajo ajustas gasto, rango y puntos. Cuando el evento esté en curso, introduce tus puntos y verás la proyección."
+        },
+        "needed": {
+          "title": "Puntos por nivel",
+          "content": "Los puntos que necesita cada nivel. Toca uno para convertirlo en tu objetivo y ver qué pide al día."
+        },
+        "getReady": {
+          "title": "Prepárate",
+          "content": "La energía y las fichas que conviene guardar antes del inicio y los puntos que valen el día 1."
+        },
+        "today": {
+          "title": "Hoy",
+          "content": "Tu próxima caja y la próxima misión de cada cadena. Márcalas aquí a medida que avanzas."
+        },
+        "progress": {
+          "title": "Mi progreso",
+          "content": "Misiones hechas, cajas abiertas y moneda en posesión. Corrígelas aquí si te saltaste algún paso."
         }
       }
     },

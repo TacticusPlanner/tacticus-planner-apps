@@ -134,6 +134,8 @@ export function HrePage() {
   const missions = rules?.missions ?? NO_MISSIONS
   // Without the served rules the event shows only its header and a notice.
   const event = rules ? instance : null
+  // An event from before the mission chains shows its header alone: no numbers describe it.
+  const oldFormat = ready?.oldFormat ?? false
   const running = event?.status === "running"
   const past = event?.status === "past"
   const [progress, actions] = useHreProgress(
@@ -583,12 +585,16 @@ export function HrePage() {
         ? `hre-objective-${suggestionsIndex}-suggestions`
         : null,
     hasTokens: tokenRows.length > 0,
+    payoff: payoffEvent?.status ?? null,
   })
   useHreTabViewed(
-    ready ? ((event ?? payoffEvent)?.status ?? null) : null,
+    ready
+      ? ((event ?? payoffEvent ?? (oldFormat ? instance : null))?.status ??
+          null)
+      : null,
     running ? progress.mission : null,
     instance?.key ?? null,
-    payoffEvent ? "payoff" : "tracker"
+    payoffEvent ? "payoff" : oldFormat ? "oldFormat" : "tracker"
   )
 
   return (
@@ -629,14 +635,18 @@ export function HrePage() {
           <p
             className="text-sm text-muted-foreground"
             data-testid={
-              ready?.missionsPending
-                ? "hre-missions-pending"
-                : "hre-rules-missing"
+              oldFormat
+                ? "hre-old-format"
+                : ready?.missionsPending
+                  ? "hre-missions-pending"
+                  : "hre-rules-missing"
             }
           >
-            {ready?.missionsPending
-              ? t("hre:status.missionsPending")
-              : t("hre:status.error")}
+            {oldFormat
+              ? t("hre:status.oldFormat")
+              : ready?.missionsPending
+                ? t("hre:status.missionsPending")
+                : t("hre:status.error")}
           </p>
         ) : null}
         {event && past ? (
@@ -660,9 +670,11 @@ export function HrePage() {
           endUtc={payoffEvent.entry.endUtc}
           eventKey={payoffEvent.key}
           factionId={hero?.faction ?? null}
+          heroId={hero?.id ?? null}
           heroName={heroName}
           isMobile={isMobile}
           nowMs={ready.nowMs}
+          prep={ready.prep ?? null}
           rules={payoffRules}
           status={payoffEvent.status}
           startRarity={hero?.initialRarity ?? null}

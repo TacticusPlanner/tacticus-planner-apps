@@ -4,6 +4,7 @@ import {
   bracketForPick,
   hrePayoff,
   hrePointsNeeded,
+  ohSoCloseCost,
   projectedPoints,
 } from "./hre-payoff"
 import type { HreChain, HrePayoffRules } from "./hre-payoff"
@@ -121,10 +122,10 @@ describe("hrePayoff", () => {
     // 180 + 30 × 7 + the week 1 premium chain.
     expect(currencyOf(light, "premiumPass")).toBe(450)
     expect(currencyOf(heavy, "premiumPass")).toBe(900)
-    // Payouts × 10, half for one week: light 3 missions (the week 2 chain stays locked) + 2 × 14
+    // Payouts × 5, half for one week: light 3 missions (the week 2 chain stays locked) + 2 × 14
     // dailies + 14 payouts + 2 chests = 47; heavy all 4 missions, 48.
-    expect(currencyOf(light, "bonusDelivery")).toBe(235)
-    expect(currencyOf(heavy, "bonusDelivery")).toBe(480)
+    expect(currencyOf(light, "bonusDelivery")).toBe(118)
+    expect(currencyOf(heavy, "bonusDelivery")).toBe(240)
     expect(currencyOf(light, "premiumBattlePass")).toBe(0)
     expect(currencyOf(heavy, "premiumBattlePass")).toBe(200)
     expect(currencyOf(heavy, "bundles")).toBe(1500)
@@ -139,6 +140,86 @@ describe("hrePayoff", () => {
 
     expect(payoff.reached).toBeNull()
     expect(payoff.next?.step.id).toBe("rare-4")
+  })
+})
+
+describe("the hero's own chain", () => {
+  // 200 more currency, from missions that start with unlocking the hero (25 shards).
+  const withHero: HrePayoffRules = {
+    ...rules,
+    chains: [
+      ...rules.chains,
+      { ...chain("bonus_chain", [100, 100]), needsHero: true },
+    ],
+  }
+  const free = { rank: null, preset: "free" } as const
+
+  it("counts only once the event reaches the unlock without it", () => {
+    const short = hrePayoff(withHero, { ...free, points: 100 }, "Common")
+    const unlocked = hrePayoff(withHero, { ...free, points: 1000 }, "Common")
+
+    // 286 currency opens the first crate: 23 shards, two short of the unlock.
+    expect([short.currency, short.reached]).toEqual([286, null])
+    expect(unlocked.currency).toBe(686)
+  })
+
+  it("doesn't lower the unlock's own points", () => {
+    const needed = hrePointsNeeded(withHero, free, "Common")
+
+    expect(needed[0]?.points).toBe(1000)
+  })
+})
+
+describe("finished missions only", () => {
+  it("counts just the missions done of each chain", () => {
+    const payoff = hrePayoff(
+      rules,
+      {
+        points: 1000,
+        rank: null,
+        preset: "light",
+        done: { free_chain_1: 1 },
+      },
+      "Common"
+    )
+
+    expect(currencyOf(payoff, "chains")).toBe(50)
+    // The pass's own currency stays; its chain has no finished mission.
+    expect(currencyOf(payoff, "premiumPass")).toBe(390)
+  })
+})
+
+describe("ohSoCloseCost", () => {
+  const priced = {
+    ohSoClose: {
+      unlock: { base: 1000, multiplier: 50 },
+      ascension: { base: 100, multiplier: 100 },
+    },
+  }
+  const step = { id: "rare-5", shards: 120 } as const
+
+  it("prices a gap of up to 25 shards, by the step it closes", () => {
+    const reached = { id: "rare-4", shards: 80 } as const
+
+    expect(ohSoCloseCost(priced, { reached, next: { step, shards: 18 } })).toBe(
+      1900
+    )
+    expect(
+      ohSoCloseCost(priced, { reached: null, next: { step, shards: 18 } })
+    ).toBe(1900)
+    expect(ohSoCloseCost(priced, { reached, next: { step, shards: 4 } })).toBe(
+      500
+    )
+  })
+
+  it("has no price for a wider gap, the last step or an unserved offer", () => {
+    expect(
+      ohSoCloseCost(priced, { reached: null, next: { step, shards: 40 } })
+    ).toBeNull()
+    expect(ohSoCloseCost(priced, { reached: null, next: null })).toBeNull()
+    expect(
+      ohSoCloseCost({}, { reached: null, next: { step, shards: 5 } })
+    ).toBeNull()
   })
 })
 

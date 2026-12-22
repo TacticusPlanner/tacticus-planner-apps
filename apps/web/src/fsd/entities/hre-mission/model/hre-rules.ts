@@ -167,6 +167,15 @@ function toSteps(
   return steps
 }
 
+/** The start of game update 1.45, which replaced the 20 missions with mission chains. */
+const HRE_CHAINS_SINCE_MS = Date.parse("2026-12-15T00:00:00Z")
+
+/** True for an event that started before game update 1.45, so it ran in the 20-mission format and
+ *  none of today's crates, chains or milestones describe it. */
+export function isOldHreFormat(startUtc: string): boolean {
+  return Date.parse(startUtc) < HRE_CHAINS_SINCE_MS
+}
+
 /** The record of the event featuring `heroId`; else the latest event, since every Hero Release Event
  *  shares one mission chain and reward ladder (Severyn, 2026-10). */
 function recordFor(
@@ -231,10 +240,21 @@ function chainWeek(id: string): number {
   return match ? Number(match[1]) : 1
 }
 
+/** The game task that asks for the featured hero to be unlocked. */
+const UNLOCK_TASK = "UnlockUnit"
+
 /** The record's mission chains, empty for a row cached before the field existed: the catalog keeps
  *  rows from an unchanged dataset as stored, without the schema's defaults. */
 function servedChains(record: Partial<Pick<HreStorageModel, "chains">>) {
   return record.chains ?? []
+}
+
+/** The Oh So Close prices, or null for a row cached before they were read. */
+function servedOhSoClose(
+  record: Partial<Pick<HreStorageModel, "ohSoCloseOffer">>
+): HrePayoffRules["ohSoClose"] {
+  const { unlock, ascension } = record.ohSoCloseOffer ?? {}
+  return unlock && ascension ? { unlock, ascension } : null
 }
 
 /**
@@ -276,6 +296,9 @@ export function toHrePayoffRules(
       id: chain.id,
       premium: chain.premium,
       week: chain.premium ? chainWeek(chain.id) : null,
+      needsHero:
+        chain.missions[0]?.tasks.some((task) => task.name === UNLOCK_TASK) ??
+        false,
       missions: chain.missions.map((mission) => ({
         currency: mission.currency,
         tasks: mission.tasks.map((task) => ({
@@ -288,5 +311,9 @@ export function toHrePayoffRules(
     battlePassDaily: record.battlePass.dailyCurrency,
     battlePassWeeklyPremium: record.battlePass.weeklyPremiumCurrency,
     steps,
+    ohSoClose: servedOhSoClose(record),
+    // Another event's offers are not this one's.
+    offersNumber:
+      record.heroId === heroId ? (record.trackingEventNumber ?? null) : null,
   }
 }

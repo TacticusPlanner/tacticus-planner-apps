@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import { characterIcon, onslaughtAllianceIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
@@ -6,24 +7,19 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import {
-  formatEventCountdown,
-  formatDateRangeParts,
-  useDateLocale,
-} from "@/shared/lib"
+import { unitLibraryPath } from "@/entities/unit"
+import { formatEventCountdown } from "@/shared/lib"
 import { EntityIcon, EventIcon } from "@/shared/ui"
 
 import type { HreInstanceState } from "../model/use-hre-instance"
 
 /**
- * The HRE tab's event header: the featured hero (icon, localized name, alliance), the window and
- * the countdown, labelled as a preview for an upcoming event and as ended (no countdown) for a
- * past one. A hero id that does not resolve
- * shows the raw id alone. Loading shows a skeleton, a failed read the retryable error.
+ * The HRE tab's event header: the featured hero (icon, localized name linked to its Library page,
+ * alliance) and the countdown, labelled "Upcoming" or "Past" like the event picker, which holds the
+ * dates. A past event has no countdown. A hero id that does not resolve shows the raw id alone. Loading shows a skeleton, a failed read the retryable error.
  */
 export function HreEventHeader({ state }: { state: HreInstanceState }) {
   const { t, i18n } = useTranslation(["hre", "common", "characters"])
-  const dateLocale = useDateLocale()
 
   if (state.status === "loading") {
     return <Skeleton className="h-14 w-full" data-testid="hre-header-loading" />
@@ -81,14 +77,23 @@ export function HreEventHeader({ state }: { state: HreInstanceState }) {
       <div className="min-w-0 space-y-0.5">
         <div className="flex flex-wrap items-center gap-2">
           <p className="font-semibold" data-testid="hre-header-hero">
-            {name}
+            {hero ? (
+              <Link
+                className="hover:underline"
+                to={unitLibraryPath("character", hero.id)}
+              >
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
           </p>
           {hero ? (
             <Badge data-testid="hre-header-alliance" variant="secondary">
               {hero.alliance === "Neutral" ? null : (
                 <EntityIcon
                   alt=""
-                  className="h-3.5 w-auto"
+                  size="icon"
                   src={onslaughtAllianceIcon(hero.alliance)}
                 />
               )}
@@ -103,30 +108,24 @@ export function HreEventHeader({ state }: { state: HreInstanceState }) {
             </Badge>
           ) : (
             <Badge data-testid="hre-header-preview" variant="outline">
-              {t("hre:status.preview")}
+              {t("hre:status.upcoming")}
             </Badge>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">
-          {t(
-            "hre:status.window",
-            formatDateRangeParts(startMs, endMs, dateLocale)
-          )}
-          {past ? null : (
-            <>
-              {" · "}
-              <span data-testid="hre-header-countdown">
-                {t(running ? "hre:status.endsIn" : "hre:status.startsIn", {
-                  when: formatEventCountdown(
-                    running ? endMs : startMs,
-                    nowMs,
-                    i18n.language
-                  ),
-                })}
-              </span>
-            </>
-          )}
-        </p>
+        {past ? null : (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="hre-header-countdown"
+          >
+            {t(running ? "hre:status.endsIn" : "hre:status.startsIn", {
+              when: formatEventCountdown(
+                running ? endMs : startMs,
+                nowMs,
+                i18n.language
+              ),
+            })}
+          </p>
+        )}
       </div>
     </div>
   )

@@ -6,15 +6,15 @@
     "missionsPending": "Les nouvelles chaînes de missions de cet événement (mise à jour 1.45 du jeu) ne sont pas encore dans le planificateur. Suis-les dans le jeu pour l'instant ; le suivi reviendra dans une prochaine mise à jour.",
     "retry": "Réessayer",
     "unknownHero": "Héros inconnu",
-    "preview": "Aperçu",
-    "window": "{{start}} – {{end}}",
     "endsIn": "Se termine dans {{when}}",
     "startsIn": "Commence dans {{when}}",
     "previewNote": "Cet événement n'a pas encore commencé. La progression des missions, les raids et le rythme s'ouvrent dès qu'il est en cours.",
-    "payoffPreviewNote": "Cet événement n'a pas encore commencé. Planifie avec les points que tu vises ; Aujourd'hui et Ma progression s'ouvrent dès qu'il démarre.",
-    "past": "Terminé",
+    "payoffPreviewNote": "Planifie avec les points ou le palier que tu vises. Aujourd'hui et Ma progression s'ouvrent dès que l'événement démarre.",
+    "past": "Passé",
     "pastNote": "Cet événement est terminé. Ses missions sont affichées pour référence.",
-    "payoffPastNote": "Cet événement est terminé. Ses gains sont affichés pour référence."
+    "payoffPastNote": "Cet événement est terminé. Ses gains sont affichés pour référence.",
+    "upcoming": "À venir",
+    "oldFormat": "Cet événement s'est déroulé dans l'ancien format, avant les chaînes de missions de la mise à jour 1.45 : il n'a donc pas de chiffres ici."
   },
   "switcher": {
     "label": "Choisir un événement de sortie de héros",
@@ -305,7 +305,7 @@
   },
   "payoff": {
     "title": "Où l'événement se termine",
-    "description": "Le palier du héros selon tes points, ton rang et tes dépenses. Les caisses donnent des fragments fixes ; seuls les extras payants sont estimés.",
+    "description": "Le palier de ton héros pour ces points, ce rang et ces dépenses.",
     "preset": "Dépenses",
     "presets": {
       "free": "Gratuit",
@@ -314,23 +314,19 @@
     },
     "presetHints": {
       "free": "Aucun achat.",
-      "light": "Le pass d'événement de la semaine 1 et la Livraison bonus (environ 26 $).",
-      "heavy": "Les pass et Livraisons bonus des deux semaines, le Battle Pass premium et le plus gros pack de monnaie chaque semaine (100 $+)."
+      "light": "Le pass d'événement de la semaine 1 et la Livraison bonus.",
+      "heavy": "Les pass d'événement, Livraisons bonus et plus gros packs de monnaie des deux semaines, et le Battle Pass premium."
     },
     "rank": "Rang au classement",
     "ranks": {
       "top": "Top {{rank}}",
       "outside": "Hors du top {{rank}}"
     },
-    "pointsNow": "Points d'événement actuels",
-    "pointsEnd": "Points d'événement à la fin",
-    "pointsDecrease": "1 000 points de moins",
-    "pointsIncrease": "1 000 points de plus",
-    "pointsClear": "Effacer",
+    "pointsNow": "Points actuels",
+    "pointsEnd": "Points à la fin",
     "planned": "Les {{points}} points prévus comptent jusqu'à ce que tu saisisses tes points.",
-    "projected": "{{points}} points à la fin à ton rythme actuel.",
+    "projected": "{{points}} points à la fin à ton rythme.",
     "currency": "Monnaie",
-    "total": "Total",
     "sources": {
       "milestones": "Paliers",
       "chains": "Chaînes de missions gratuites",
@@ -346,17 +342,18 @@
     "cratesValue": "{{crates}} sur {{total}} ouvertes ({{spent}} dépensés)",
     "shards": "Fragments",
     "shardsValue": "{{crates}} des caisses + {{chests}} des coffres du classement = {{total}}",
-    "reaches": "Atteint",
     "notUnlocked": "Non débloqué",
-    "next": "Il manque {{shards}} fragments pour {{step}}",
-    "assumes": "Compte chaque mission des chaînes gratuites et chaque quotidienne du Battle Pass de l'événement.",
-    "assumesPaid": "Les extras payants utilisent la monnaie habituelle des offres ; vérifie les offres de l'événement en jeu.",
+    "next": "Il manque {{shards}} fragments pour {{step}}.",
+    "assumes": "Compte chaque mission des chaînes gratuites et chaque quotidienne du Battle Pass de l'événement. Les 2 derniers jours, seules les missions marquées comme faites comptent. La chaîne qui commence par le déblocage du héros compte une fois ce déblocage atteint.",
+    "assumesPaid": "Les extras payants utilisent la monnaie habituelle des offres ; vérifie les offres de l'événement en jeu. La Livraison bonus compte pour 5 de monnaie par gain.",
     "needed": {
       "title": "Points nécessaires par palier",
-      "description": "Points en fin d'événement pour chaque palier à ce rang et ces dépenses.",
+      "description": "Points en fin d'événement à ce rang et avec ces dépenses. Touche un palier pour en faire ton objectif.",
       "none": "Sans points",
       "unreachable": "Inaccessible",
-      "points": "{{points}} points"
+      "points": "{{points}} points",
+      "descriptionPast": "Points en fin d'événement à ce rang et avec ces dépenses.",
+      "pickTarget": "Palier visé"
     },
     "today": {
       "title": "Aujourd'hui",
@@ -367,9 +364,14 @@
       "crateMissing": "Encore {{currency}} monnaie.",
       "allCrates": "Toutes les caisses sont ouvertes.",
       "chainDone": "{{done}} sur {{total}} faites",
-      "missionPays": "Rapporte {{currency}} monnaie.",
-      "needsPass": "Nécessite le pass d'événement.",
-      "chainComplete": "Chaîne terminée."
+      "chainComplete": "Chaîne terminée.",
+      "markDone": "Marquer faite",
+      "markMissionDone": "Marquer la mission {{number}} de {{chain}} comme faite",
+      "markOpened": "Marquer ouverte",
+      "markCrateOpened": "Marquer la caisse {{number}} comme ouverte",
+      "missionDoneToast": "{{chain}} : mission {{number}} faite",
+      "crateOpenedToast": "Caisse {{number}} ouverte",
+      "undo": "Annuler"
     },
     "progress": {
       "title": "Ma progression",
@@ -381,11 +383,66 @@
       "increase": "Un de plus"
     },
     "chains": {
-      "free_chain_1": "Chaîne gratuite 1",
-      "free_chain_2": "Chaîne gratuite 2",
-      "bonus_chain": "Chaîne bonus",
-      "premium_chain_week1": "Chaîne premium, semaine 1",
-      "premium_chain_week2": "Chaîne premium, semaine 2"
+      "free_chain_1": "Voie de la Conquête",
+      "free_chain_2": "Butin de guerre",
+      "bonus_chain": "Rite de l’Ascension",
+      "premium_chain_week1": "Avancée Implacable, semaine 1",
+      "premium_chain_week2": "Avancée Implacable, semaine 2"
+    },
+    "presetPrices": {
+      "light": "{{price}} : le pass d'événement de la semaine 1 et la Livraison bonus.",
+      "heavy": "{{price}} pour les pass d'événement, Livraisons bonus et plus gros packs de monnaie des deux semaines, plus le Battle Pass premium."
+    },
+    "offersLink": "Voir les offres de l'événement",
+    "ohSoClose": "« Oh So Close » comble l'écart pour {{blackstone}} de pierre noire.",
+    "early": "Les points saisis les jours 1 et 2 ne montrent pas encore ton rythme : {{points}} points comptent ici. Mets-les à jour à partir du jour 3.",
+    "fromTarget": "Compte les {{points}} points que demande {{step}}.",
+    "enteredAt": "Saisis {{when}}.",
+    "currencyAmount": "{{currency}} de monnaie",
+    "onlyFinished": "Seules les missions que tu as marquées comme faites comptent désormais.",
+    "howTitle": "Comment c'est calculé",
+    "assumesPace": "Ton rang et ton rythme sont supposés tenir jusqu'à la fin.",
+    "createGoal": "Créer un objectif",
+    "target": {
+      "line": "Objectif : {{step}} · {{need}}",
+      "perDayShort": "{{points}} points par jour",
+      "unreachable": "inaccessible à ce rang et avec ces dépenses",
+      "free": "aucun point nécessaire",
+      "reached": "points atteints",
+      "unreachableDetails": "Inaccessible à ce rang et avec ces dépenses.",
+      "freeDetails": "Ton rang et tes dépenses suffisent, sans points.",
+      "reachedDetails": "Tu as les points nécessaires.",
+      "perDay_one": "{{points}} points par jour pendant {{days}} jour.",
+      "perDay_other": "{{points}} points par jour pendant {{days}} jours.",
+      "energy": "Environ {{energy}} d'énergie par jour avec les raids seuls.",
+      "openRaids": "Ouvrir les raids du jour",
+      "openGuildRaids": "Ouvrir les raids de guilde"
+    },
+    "ready": {
+      "title": "Se préparer",
+      "description": "Ce qu'il faut garder pour le jour 1.",
+      "laterArena": "La préparation commence avec l'Arène du tournoi le {{date}}.",
+      "later": "La préparation commence le {{date}}.",
+      "bank": "Environ {{energy}} d'énergie le jour 1 = {{points}} points",
+      "held": "Énergie déjà gardée",
+      "refills": "Recharges par jour",
+      "refillNone": "Aucune",
+      "refillAd": "Pub",
+      "refillGems": "Pub + {{gems}}",
+      "tokens": {
+        "held": "{{held}} / {{max}}",
+        "free": "Utilise-les librement jusqu'au {{when}}, puis garde-les.",
+        "spend": "Tu peux encore en utiliser {{spendable}} et démarrer au maximum.",
+        "keep": "Garde-les pour démarrer au maximum.",
+        "short": "Tu démarreras avec {{tokens}} sur {{max}}."
+      },
+      "steps": {
+        "hold": "Ne dépense pas d'énergie avant le {{date}}.",
+        "refill": "Achète tes recharges chaque jour : elles s'ajoutent au-delà de {{cap}}, mais l'énergie n'y remonte plus seule.",
+        "inboxArena": "Laisse l'énergie dans ta boîte de réception et récupère le dernier coffre de l'Arène du tournoi le jour 1.",
+        "inbox": "Laisse l'énergie dans ta boîte de réception jusqu'au jour 1."
+      },
+      "blackstone": "Pierre noire"
     }
   }
 }

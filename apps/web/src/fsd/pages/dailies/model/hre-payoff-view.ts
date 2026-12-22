@@ -1,32 +1,151 @@
 import type { TFunction } from "i18next"
 
-import { projectedPoints } from "@/entities/hre-mission"
-import type { HreChain, HrePayoffRules } from "@/entities/hre-mission"
+import {
+  energyForPoints,
+  projectedPoints,
+  weeksBought,
+} from "@/entities/hre-mission"
+import type {
+  HreChain,
+  HrePayoffRules,
+  HrePreset,
+} from "@/entities/hre-mission"
 import { DAY_MS } from "@/shared/lib"
 
-/** The end-of-event points the payoff uses. A running event stretches the points so far to the
- *  whole event at the current pace; before any are entered it uses the planned points unprojected.
- *  An upcoming event uses the planned points, a past one the last points entered (else the plan);
- *  0 when nothing is entered. The plan is kept apart so it never reads as points already earned. */
-export function payoffEndPoints(input: {
-  points: number | null
-  target: number | null
-  status: "running" | "upcoming" | "past"
-  startUtc: string
-  endUtc: string
-  nowMs: number
-}): { points: number; projected: boolean } {
-  const planned = input.target ?? 0
-  if (input.status === "upcoming") return { points: planned, projected: false }
-  if (input.points === null) return { points: planned, projected: false }
-  if (input.status === "past") return { points: input.points, projected: false }
-  const startMs = Date.parse(input.startUtc)
-  const totalDays = Math.max(1, (Date.parse(input.endUtc) - startMs) / DAY_MS)
-  const elapsedDays = Math.ceil((input.nowMs - startMs) / DAY_MS)
-  return {
-    points: projectedPoints(input.points, elapsedDays, Math.round(totalDays)),
-    projected: true,
+type EventStatus = "running" | "upcoming" | "past"
+
+type EventWindow = { startUtc: string; endUtc: string; nowMs: number }
+
+const WEEK_MS = 7 * DAY_MS
+/** The first days of an event say little about its pace: players start with banked energy. */
+const EARLY_DAYS = 2
+/** From this many days before the end on, only finished missions count. */
+const LAST_DAYS = 2
+
+const wholeDays = (event: Pick<EventWindow, "startUtc" | "endUtc">) =>
+  Math.max(
+    1,
+    Math.round((Date.parse(event.endUtc) - Date.parse(event.startUtc)) / DAY_MS)
+  )
+
+/** Where the end-of-event points come from: nothing entered yet, the points planned, the target
+ *  tier's need, the pace of the points entered, points entered too early for a pace (`early`), or
+ *  a past event's final points. */
+type PayoffBasis = "none" | "plan" | "target" | "pace" | "early" | "final"
+
+/**
+ * The end-of-event points the payoff uses. A running event stretches the points earned to the whole
+ * event at the pace they had when they were entered, so an old entry doesn't fade as days pass.
+ * Points entered on the first two days don't set a pace (banked energy makes it run high): the plan
+ * counts instead, or the points themselves when they are more. Before any points are entered, and
+ * before the event starts, the plan counts: the points planned, else what the target tier needs. A
+ * past event ends at the last points entered, else the plan. The plan is kept apart so it never
+ * reads as points already earned.
+ */
+export function payoffEndPoints(
+  input: EventWindow & {
+    points: number | null
+    /** When the points were entered; null (an older save) counts as now. */
+    pointsAt: number | null
+    /** The points planned. */
+    target: number | null
+    /** The points the target tier needs at the picked rank and spend; null without one. */
+    tierPoints: number | null
+    status: EventStatus
   }
+): { points: number; basis: PayoffBasis } {
+  const { points, target, tierPoints, status } = input
+  const plan =
+    target !== null
+      ? ({ points: target, basis: "plan" } as const)
+      : tierPoints !== null && tierPoints > 0
+        ? ({ points: tierPoints, basis: "target" } as const)
+        : ({ points: 0, basis: "none" } as const)
+  if (status === "upcoming" || points === null) return plan
+  if (status === "past") return { points, basis: "final" }
+  const startMs = Date.parse(input.startUtc)
+  const enteredMs = Math.min(input.pointsAt ?? input.nowMs, input.nowMs)
+  const day = Math.max(1, Math.ceil((enteredMs - startMs) / DAY_MS))
+  if (day <= EARLY_DAYS)
+    return { points: Math.max(plan.points, points), basis: "early" }
+  return {
+    points: projectedPoints(points, day, wholeDays(input)),
+    basis: "pace",
+  }
+}
+
+/** What reaching the target tier takes from now on. */
+export type TargetPlan =
+  /** Not even the last milestone gets there at this rank and spend. */
+  | { kind: "unreachable" }
+  /** The rank and spend get there without points. */
+  | { kind: "free" }
+  /** The points earned already cover it. */
+  | { kind: "reached" }
+  | {
+      kind: "perDay"
+      /** Points still to earn, and the days left for them. */
+      left: number
+      days: number
+      perDay: number
+      /** The energy a day takes when every point comes from campaign raids. */
+      energy: number
+    }
+
+/** What the target tier still takes: spread over the whole event before it starts, over the days
+ *  left while it runs. `needed` is the tier's end-of-event points, null when out of reach. */
+export function targetPlan(
+  input: EventWindow & {
+    needed: number | null
+    points: number | null
+    status: "running" | "upcoming"
+  }
+): TargetPlan {
+  const { needed } = input
+  if (needed === null) return { kind: "unreachable" }
+  if (needed === 0) return { kind: "free" }
+  const running = input.status === "running"
+  const left = needed - (running ? (input.points ?? 0) : 0)
+  if (left <= 0) return { kind: "reached" }
+  const days = running
+    ? Math.max(1, Math.ceil((Date.parse(input.endUtc) - input.nowMs) / DAY_MS))
+    : wholeDays(input)
+  const perDay = Math.ceil(left / days)
+  return { kind: "perDay", left, days, perDay, energy: energyForPoints(perDay) }
+}
+
+/** The missions done by chain when only those count: in the last two days of an event and after it,
+ *  once the player tracks any. Null while every mission can still be finished, or when nothing is
+ *  tracked (an empty tracker says nothing about the missions done). */
+export function finishedMissionsOnly(
+  input: EventWindow & {
+    chains: Readonly<Record<string, number>>
+    status: EventStatus
+  }
+): Readonly<Record<string, number>> | null {
+  const ending =
+    input.status === "past" ||
+    (input.status === "running" &&
+      Date.parse(input.endUtc) - input.nowMs <= LAST_DAYS * DAY_MS)
+  return ending && Object.keys(input.chains).length > 0 ? input.chains : null
+}
+
+/** The chains the player can play now: the free ones, and each premium one the preset buys once its
+ *  week has started. */
+export function playableChains(
+  chains: readonly HreChain[],
+  preset: HrePreset,
+  event: Pick<EventWindow, "startUtc" | "nowMs">
+): HreChain[] {
+  const startMs = Date.parse(event.startUtc)
+  return chains.filter((chain) => {
+    if (!chain.premium) return true
+    const week = chain.week ?? 1
+    return (
+      week <= weeksBought(preset) &&
+      event.nowMs >= startMs + (week - 1) * WEEK_MS
+    )
+  })
 }
 
 /** The whole typed value as a whole number from 0 ("1e4" is 10,000), or null when the field is

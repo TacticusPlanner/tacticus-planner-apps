@@ -427,7 +427,19 @@ describe("useAnalyticsActions", () => {
       type: "hre_chain_progress_changed",
       chain: "free_chain_1",
       premium: false,
+      source: "today",
     })
+    result.current.captureEvent({ type: "hre_crate_opened" })
+    result.current.captureEvent({
+      type: "hre_payoff_target_chosen",
+      tier: "epic-red-3",
+    })
+    result.current.captureEvent({
+      type: "hre_payoff_points_set",
+      points: "earned",
+    })
+    result.current.captureEvent({ type: "hre_offers_opened" })
+    result.current.captureEvent({ type: "hre_goal_opened", goalType: "Unlock" })
 
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "running",
@@ -443,8 +455,20 @@ describe("useAnalyticsActions", () => {
     })
     expect(sdk.client.capture).toHaveBeenCalledWith(
       "hre_chain_progress_changed",
-      { chain: "free_chain_1", premium: false }
+      { chain: "free_chain_1", premium: false, source: "today" }
     )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_crate_opened", {})
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_payoff_target_chosen",
+      { tier: "epic-red-3" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_payoff_points_set", {
+      points: "earned",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_offers_opened", {})
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_goal_opened", {
+      goal_type: "Unlock",
+    })
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_fold_opened", {
       mission: 2,
       objective_kind: "killWithAlliance",

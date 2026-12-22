@@ -61,6 +61,7 @@ export {
   type HreRules,
   type HreStep,
   hreMissionsPending,
+  isOldHreFormat,
   toHrePayoffRules,
   toHreRules,
 } from "./model/hre-rules"
@@ -79,5 +80,18 @@ export {
   type HreRankPick,
   hrePayoff,
   hrePointsNeeded,
+  ohSoCloseCost,
   projectedPoints,
+  weeksBought,
 } from "./model/hre-payoff"
+export { hrePresetCosts } from "./model/hre-preset-cost"
+export {
+  type HrePrep,
+  type HrePrepBucket,
+  type HrePrepTokens,
+  bankedEnergy,
+  energyForPoints,
+  hrePrep,
+  pointsForEnergy,
+  prepTokens,
+} from "./model/hre-prep"

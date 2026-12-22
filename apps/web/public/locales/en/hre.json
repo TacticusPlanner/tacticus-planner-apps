@@ -6,15 +6,15 @@
     "missionsPending": "This event's new mission chains (game update 1.45) aren't in the planner yet. Track them in the game for now; the tracker returns in a later update.",
     "retry": "Retry",
     "unknownHero": "Unknown hero",
-    "preview": "Preview",
-    "window": "{{start}} – {{end}}",
     "endsIn": "Ends in {{when}}",
     "startsIn": "Starts in {{when}}",
     "previewNote": "This event has not started yet. Mission progress, raids and pace open once it runs.",
-    "payoffPreviewNote": "This event has not started yet. Plan with the points you aim for; Today and My progress open once it runs.",
-    "past": "Ended",
+    "payoffPreviewNote": "Plan with the points or the tier you aim for. Today and My progress open once the event runs.",
+    "past": "Past",
     "pastNote": "This event has ended. Its missions are shown for reference.",
-    "payoffPastNote": "This event has ended. Its payoff is shown for reference."
+    "payoffPastNote": "This event has ended. Its payoff is shown for reference.",
+    "upcoming": "Upcoming",
+    "oldFormat": "This event ran in the old format, before the mission chains of game update 1.45, so there are no numbers for it."
   },
   "switcher": {
     "label": "Choose a Hero Release Event",
@@ -305,7 +305,7 @@
   },
   "payoff": {
     "title": "Where the event ends",
-    "description": "The hero's tier for your points, rank and spend. Crates give fixed shards, so only the paid extras are estimates.",
+    "description": "Your hero's tier at these points, rank and spend.",
     "preset": "Spend",
     "presets": {
       "free": "Free",
@@ -314,23 +314,19 @@
     },
     "presetHints": {
       "free": "No purchases.",
-      "light": "The week 1 event pass and Bonus Delivery (about $26).",
-      "heavy": "Both weeks' passes and Bonus Deliveries, the Premium Battle Pass and the largest currency bundle each week ($100+)."
+      "light": "The week 1 event pass and Bonus Delivery.",
+      "heavy": "Both weeks' event passes, Bonus Deliveries and largest currency bundles, and the Premium Battle Pass."
     },
     "rank": "Leaderboard rank",
     "ranks": {
       "top": "Top {{rank}}",
       "outside": "Outside the top {{rank}}"
     },
-    "pointsNow": "Event points now",
-    "pointsEnd": "Event points at the end",
-    "pointsDecrease": "1,000 fewer points",
-    "pointsIncrease": "1,000 more points",
-    "pointsClear": "Clear",
+    "pointsNow": "Points now",
+    "pointsEnd": "Points at the end",
     "planned": "Using the {{points}} points you planned until you enter your points.",
-    "projected": "{{points}} points at the end at your current pace.",
+    "projected": "{{points}} points at the end at your pace.",
     "currency": "Currency",
-    "total": "Total",
     "sources": {
       "milestones": "Milestones",
       "chains": "Free mission chains",
@@ -346,17 +342,18 @@
     "cratesValue": "{{crates}} of {{total}} opened ({{spent}} spent)",
     "shards": "Shards",
     "shardsValue": "{{crates}} from crates + {{chests}} from leaderboard chests = {{total}}",
-    "reaches": "Reaches",
     "notUnlocked": "Not unlocked",
-    "next": "{{shards}} shards short of {{step}}",
-    "assumes": "Counts every free chain mission and Battle Pass daily of the event.",
-    "assumesPaid": "Paid extras use the offers' usual currency; check the event's offers in game.",
+    "next": "{{shards}} shards short of {{step}}.",
+    "assumes": "Counts every free chain mission and Battle Pass daily of the event. In the last 2 days, only the missions you marked done. The chain that starts with unlocking the hero counts once you reach the unlock.",
+    "assumesPaid": "Paid extras use the offers' usual currency; check the event's offers in game. Bonus Delivery is counted at 5 currency per payout.",
     "needed": {
       "title": "Points needed per tier",
-      "description": "End-of-event points for each tier at this rank and spend.",
+      "description": "Points by the end at this rank and spend. Tap a tier to make it your target.",
       "none": "Without points",
       "unreachable": "Not reachable",
-      "points": "{{points}} points"
+      "points": "{{points}} points",
+      "descriptionPast": "Points by the end at this rank and spend.",
+      "pickTarget": "Target tier"
     },
     "today": {
       "title": "Today",
@@ -367,9 +364,14 @@
       "crateMissing": "{{currency}} currency to go.",
       "allCrates": "Every crate is open.",
       "chainDone": "{{done}} of {{total}} done",
-      "missionPays": "Pays {{currency}} currency.",
-      "needsPass": "Needs the event pass.",
-      "chainComplete": "Chain complete."
+      "chainComplete": "Chain complete.",
+      "markDone": "Mark done",
+      "markMissionDone": "Mark {{chain}} mission {{number}} done",
+      "markOpened": "Mark opened",
+      "markCrateOpened": "Mark crate {{number}} opened",
+      "missionDoneToast": "{{chain}}: mission {{number}} done",
+      "crateOpenedToast": "Crate {{number}} opened",
+      "undo": "Undo"
     },
     "progress": {
       "title": "My progress",
@@ -381,11 +383,66 @@
       "increase": "One more"
     },
     "chains": {
-      "free_chain_1": "Free chain 1",
-      "free_chain_2": "Free chain 2",
-      "bonus_chain": "Bonus chain",
-      "premium_chain_week1": "Premium chain, week 1",
-      "premium_chain_week2": "Premium chain, week 2"
+      "free_chain_1": "Path of Conquest",
+      "free_chain_2": "Spoils of War",
+      "bonus_chain": "Rite of Ascension",
+      "premium_chain_week1": "Relentless Advance, week 1",
+      "premium_chain_week2": "Relentless Advance, week 2"
+    },
+    "presetPrices": {
+      "light": "{{price}}: the week 1 event pass and Bonus Delivery.",
+      "heavy": "{{price}} for both weeks' event passes, Bonus Deliveries and largest currency bundles, plus the Premium Battle Pass."
+    },
+    "offersLink": "See this event's offers",
+    "ohSoClose": "Oh So Close covers it for {{blackstone}} Blackstone.",
+    "early": "Points entered on days 1 and 2 don't show your pace yet, so this counts {{points}} points. Update them from day 3.",
+    "fromTarget": "Counts the {{points}} points {{step}} needs.",
+    "enteredAt": "Entered {{when}}.",
+    "currencyAmount": "{{currency}} currency",
+    "onlyFinished": "Only the missions you marked done count now.",
+    "howTitle": "How this is worked out",
+    "assumesPace": "Your rank and pace are assumed to hold until the end.",
+    "createGoal": "Create goal",
+    "target": {
+      "line": "Target: {{step}} · {{need}}",
+      "perDayShort": "{{points}} points a day",
+      "unreachable": "not reachable at this rank and spend",
+      "free": "no points needed",
+      "reached": "points reached",
+      "unreachableDetails": "Not reachable at this rank and spend.",
+      "freeDetails": "Your rank and spend get there without points.",
+      "reachedDetails": "You have the points for it.",
+      "perDay_one": "{{points}} points a day for {{days}} day.",
+      "perDay_other": "{{points}} points a day for {{days}} days.",
+      "energy": "About {{energy}} energy a day if you only raid.",
+      "openRaids": "Open today's raids",
+      "openGuildRaids": "Open Guild Raids"
+    },
+    "ready": {
+      "title": "Get ready",
+      "description": "What to save for day 1.",
+      "laterArena": "Get ready opens with Tournament Arena on {{date}}.",
+      "later": "Get ready opens on {{date}}.",
+      "bank": "About {{energy}} energy on day 1 = {{points}} points",
+      "held": "Energy saved so far",
+      "refills": "Refills a day",
+      "refillNone": "None",
+      "refillAd": "Ad",
+      "refillGems": "Ad + {{gems}}",
+      "tokens": {
+        "held": "{{held}} / {{max}}",
+        "free": "Spend freely until {{when}}, then keep them.",
+        "spend": "You can still spend {{spendable}} and start full.",
+        "keep": "Keep them to start full.",
+        "short": "You'll start with {{tokens}} of {{max}}."
+      },
+      "steps": {
+        "hold": "Don't spend energy until {{date}}.",
+        "refill": "Buy your refills every day: they stack above {{cap}}, but energy stops regenerating there.",
+        "inboxArena": "Leave energy in your inbox, and claim the last Tournament Arena chest on day 1.",
+        "inbox": "Leave energy in your inbox until day 1."
+      },
+      "blackstone": "Blackstone"
     }
   }
 }

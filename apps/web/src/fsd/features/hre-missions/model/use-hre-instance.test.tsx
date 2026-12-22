@@ -57,6 +57,8 @@ describe("useHreInstance", () => {
     ])
     expect(state.hero?.id).toBe("astarLysander")
     expect(state.heroes.has("astarLysander")).toBe(true)
+    // Both events started before the mission chains of game update 1.45.
+    expect([state.oldFormat, state.payoff]).toEqual([true, null])
   })
 
   it("shows a requested past event and flags a key that no longer resolves", async () => {
