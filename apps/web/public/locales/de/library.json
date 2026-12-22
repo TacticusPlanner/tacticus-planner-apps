@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Angebote",
-      "description": "Jedes Angebot, ob bezahlt, mit Blackstone oder Event-Währung gekauft oder gratis, bewertet in Blackstone und Dollar."
+      "description": "Sieh, welche Angebote sich lohnen und was gratis ist."
     }
   },
   "loading": "Bibliotheksdaten werden geladen…",
@@ -858,26 +858,32 @@
       "priceModes": {
         "list": "Liste",
         "forYou": "Für dich"
-      }
+      },
+      "allUnits": "Alle Einheiten"
     },
     "howToRead": {
       "summary": "So werden Angebote bewertet",
       "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots. Ein Angebot, das mit Blackstone oder Event-Währung gekauft wird, wird mit seinen Kosten in Blackstone verglichen; ein Abo zählt die Lieferung jedes Tages.",
       "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
-      "forYou": "Stell Preise auf „Für dich“, um Angebote für dich zu bewerten: Splitter, die deine Ziele brauchen, zu deinem günstigsten Preis (Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis), Splitter, die kein Ziel braucht, zu dem, was der Rogue Trader zahlt ({{surplus}} Blackstone), und Energie zum Preis der letzten Auffüllung, die deine Einstellung für tägliche Energie kauft. Tage sind dieser Wert in Tagen deiner täglichen Energie."
+      "forYou": "„Für dich“-Preise folgen deinen Zielen. Was sie brauchen, zählt zum Listenpreis (Splitter zu deinem günstigsten Preis: Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis). Was sie nicht brauchen, zählt zu einem Viertel davon (bei Splittern die {{surplus}} Blackstone, die der Rogue Trader zahlt), und ein Held, den du hast, zählt nichts. Energie kostet so viel wie die letzte Auffüllung deiner Einstellung für tägliche Energie, und Tage sind der Wert in Tagen deiner täglichen Energie.",
+      "sizes": "Das Spiel entscheidet, welche Angebote und welche Größe eines Angebots jeder Spieler sieht. Deins kann also mehr oder weniger kosten als hier oder gar nicht erscheinen.",
+      "verdicts": "„Top“ ist mindestens das {{great}}-Fache des Preises wert, „Fair“ mindestens den Preis, „Schlecht“ weniger, als es kostet. „Mindestens“ heißt, dass einige Belohnungen keinen Preis haben."
     },
     "row": {
       "multiple": "{{multiple}}×",
       "free": "Kostenlos",
-      "worth": "Wert {{worth}}",
-      "unpriced_one": "{{count}} Belohnung ohne Preis",
-      "unpriced_other": "{{count}} Belohnungen ohne Preis",
       "moreRewards": "+{{count}}",
-      "valueForMoney": "Preis-Leistung",
       "hiddenRewards": "Außerdem: {{rewards}}",
       "days_one": "{{days}} Tag Energie",
       "days_other": "{{days}} Tage Energie",
-      "costBs": "Wert"
+      "costBs": "Wert",
+      "atLeast": "mindestens {{multiple}}×",
+      "multipleRange": "{{from}}–{{to}}×",
+      "notValued": "Nicht bewertet",
+      "sizes": "Das Spiel zeigt dir eine dieser Größen: {{prices}}",
+      "forYou": "für dich",
+      "owned": "Im Besitz",
+      "versions": "Das Spiel zeigt dir eine von {{count}} Versionen zu diesem Preis"
     },
     "showMore": "{{count}} weitere anzeigen",
     "details": {
@@ -911,11 +917,21 @@
       "days_other": "Wert von {{days}} Tagen deiner täglichen Energie.",
       "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
       "forYou": {
-        "goal": "Deine Ziele brauchen {{needed}} · dein günstigster Preis",
-        "surplus": "Kein Ziel braucht sie · Kurs des Rogue Trader",
-        "goalAndSurplus": "Deine Ziele brauchen {{needed}} · der Rest zum Kurs des Rogue Trader",
-        "energy": "Energie zu deinem Auffüllpreis"
-      }
+        "goal": "Deine Ziele brauchen {{needed}} von {{amount}}",
+        "surplus": "Kein Ziel braucht das · ein Viertel des Listenpreises",
+        "goalAndSurplus": "Deine Ziele brauchen {{needed}} von {{amount}} · der Rest zu einem Viertel des Listenpreises",
+        "energy": "Energie zu deinem Auffüllpreis",
+        "goalShards": "Deine Ziele brauchen {{needed}} von {{amount}} · dein günstigster Preis",
+        "surplusShards": "Kein Ziel braucht sie · Kurs des Rogue Trader",
+        "goalAndSurplusShards": "Deine Ziele brauchen {{needed}} von {{amount}} · der Rest zum Kurs des Rogue Trader",
+        "owned": "Im Besitz · du hast diesen Helden schon"
+      },
+      "size": "Größe",
+      "sizeOption": "{{price}} · {{value}} Blackstone",
+      "sizeNumbered": "{{size}} ({{number}})",
+      "sizesNote": "Das Spiel zeigt dir eine dieser Größen.",
+      "openUnit": "{{unit}} öffnen",
+      "openEvent": "{{event}} öffnen"
     },
     "empty": {
       "title": "Noch keine Angebote",
@@ -929,17 +945,71 @@
     "tour": {
       "find": {
         "title": "Angebot finden",
-        "content": "Suche nach Name, Event oder Belohnung, wähle eine Event-Art, eine Kategorie, eine Belohnungsart oder eine Einheit, deren Splitter du willst, und sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
+        "content": "Suche nach Name, Event oder Belohnung, und öffne Filter für eine Event-Art, eine Kategorie, eine Belohnungsart oder eine Einheit, deren Splitter du willst. Sortiere nach Preis-Leistung, Blackstone-Wert oder Preis."
       },
       "event": {
         "title": "Event öffnen",
-        "content": "Angebote sind nach dem Event gruppiert, das sie verkauft. Öffne eines, um seine Angebote zu sehen, und dann ein Angebot, um den Wert jeder Belohnung zu sehen."
+        "content": "Was gerade läuft, steht zuerst, gruppiert nach dem Event, das es verkauft. Öffne ein Angebot, um den Wert jeder Belohnung zu sehen."
       }
     },
     "reward": {
       "heroUnlock": "{{unit}} freischalten",
       "factionUpgrade": "{{faction}}-Upgrade für {{rank}}",
-      "factionUpgradeCrafted": "Hergestelltes {{faction}}-Upgrade für {{rank}}"
+      "factionUpgradeCrafted": "Hergestelltes {{faction}}-Upgrade für {{rank}}",
+      "factionUpgradeRange": "{{faction}}-Upgrade für {{from}} bis {{to}}",
+      "randomItem_one": "Zufälliger Gegenstand ({{rarity}})",
+      "randomItem_other": "Zufällige Gegenstände ({{rarity}})",
+      "randomItemOfType": "{{type}} ({{rarity}})",
+      "itemType": {
+        "I_Crit": "Zufälliger Krit-Gegenstand",
+        "I_Block": "Zufälliger Block-Gegenstand",
+        "I_Booster_Crit": "Zufälliger Krit-Booster",
+        "I_Booster_Block": "Zufälliger Block-Booster",
+        "I_Defensive": "Zufälliger Verteidigungsgegenstand"
+      },
+      "range": "{{from}} bis {{to}}",
+      "randomBadge_one": "Zufälliges Fähigkeitsabzeichen ({{of}})",
+      "randomBadge_other": "Zufällige Fähigkeitsabzeichen ({{of}})",
+      "randomOrb_one": "Zufällige Aufstiegskugel ({{of}})",
+      "randomOrb_other": "Zufällige Aufstiegskugeln ({{of}})",
+      "allianceCrate": "{{alliance}}-Kiste ({{of}})",
+      "randomShards": "Zufällige Heldensplitter",
+      "ownedShards": "Zufällige Splitter eines Helden, den du hast",
+      "mowShards": "Zufällige Kriegsmaschinen-Splitter",
+      "randomShardsOf": "Zufällige Heldensplitter ({{of}})",
+      "upgradeChest": "Upgrade-Truhe",
+      "upgradeChestOf": "Upgrade-Truhe ({{of}})",
+      "spaceMarines": "Space Marines",
+      "forGuild": "{{reward}} für deine Gilde",
+      "fixed": {
+        "avatar": "Avatar",
+        "avatarFrame": "Avatar-Rahmen",
+        "profileOrnament": "Profilverzierung",
+        "eventCurrencyBonus": "Eventwährungsbonus",
+        "guildWarBonus": "Gildenkrieg-Währungsbonus",
+        "eventCurrencyPerObjective": "Eventwährung pro Auftrag",
+        "eventPoints": "Eventpunkte",
+        "battlePassPoints": "Battle-Pass-Punkte",
+        "premiumMissions": "Premium-Missionen",
+        "starterPass": "Einsteiger-Battle-Pass",
+        "tokenRefresh": "Marken-Auffüllung",
+        "pickResources": "Ressourcen nach Wahl",
+        "legendaryEventToken": "Marke für Legendäres Event",
+        "arenaToken": "Arena-Marke",
+        "mowEventToken": "Kriegsmaschinen-Event-Marke",
+        "redemptionToken": "Einlösemarke",
+        "loyaltyCurrency": "Treuewährung",
+        "crusadeBomb": "Kreuzzugsbombe",
+        "heroShards": "Splitter des Event-Helden",
+        "hreCurrency": "HRE-Währung",
+        "legendaryEventCurrency": "Währung des Legendären Events",
+        "gold": "Gold",
+        "intel": "Geheiminformationen",
+        "xpBooks": "Zufällige EP-Bücher",
+        "mowTokenPick": "Kriegsmaschinen-Marken, Allianz nach Wahl"
+      },
+      "randomHero_one": "Zufälliger Held ({{rarity}})",
+      "randomHero_other": "Zufällige Helden ({{rarity}})"
     },
     "categories": {
       "seasonalOffers": "Saisonangebote",
@@ -1005,7 +1075,9 @@
         "blackstoneWeek": "Blackstone-Woche, Tag {{day}}"
       },
       "season": {
-        "holidays": "Feiertage"
+        "holidays": "Feiertage",
+        "crescendo": "Crescendo",
+        "summer_deal": "Sommerangebot"
       },
       "powerLevel": "Machtstufe {{level}}",
       "variant": "{{name}} ({{variant}})",
@@ -1034,6 +1106,29 @@
       "refill": {
         "gold": "Goldpaket {{pack}}, Kauf {{step}}",
         "energy": "Energie-Nachfüllung {{step}}"
+      },
+      "freeGift": "{{name}}, Gratisgeschenk",
+      "hse": {
+        "booster": "{{event}}: Booster",
+        "bundle": "{{event}}: Paket",
+        "playmore": "{{event}}: Kampfpaket"
+      },
+      "seasonOffer": {
+        "pass": "{{season}}: Pass",
+        "playmore": "{{season}}: Kampfpaket",
+        "avatar": "{{season}}: Avatar-Angebot",
+        "webstore": "{{season}}: Webshop-Angebot",
+        "bundle": "{{season}}: Sonderpaket",
+        "finalPush": "{{season}}: Endspurt"
+      },
+      "legendaryEventPass": "Pass für Legendäres Event {{number}}",
+      "loyalty": {
+        "free": "Treue-Gratisgeschenk",
+        "daily": "Treue-Tagesangebot",
+        "weekly": "Treue-Wochenangebot",
+        "monthly": "Treue-Monatsangebot",
+        "oneTime": "Einmaliges Treue-Angebot",
+        "rankUp": "Treue-Aufstiegsangebot"
       }
     },
     "events": {
@@ -1057,33 +1152,54 @@
         "quest": "Quest-Event {{number}}",
         "hre": "Hero Release Event {{number}}",
         "legendaryEvent": "Legendäres Event {{number}}",
-        "withHero": "{{name}} ({{hero}})"
+        "withHero": "{{name}} ({{hero}})",
+        "eleventhEdition": "11. Edition"
       },
       "offers_one": "{{count}} Angebot",
       "offers_other": "{{count}} Angebote",
-      "days_one": "{{count}} Tag",
-      "days_other": "{{count}} Tage",
       "best": "bis {{multiple}}×",
       "shown_one": "{{shown}} von {{total}} Angeboten in {{count}} Gruppe",
       "shown_other": "{{shown}} von {{total}} Angeboten in {{count}} Gruppen",
-      "headings": {
-        "season": "Saison-Events",
-        "advent": "Adventskalender",
-        "blackstoneWeek": "Blackstone-Woche",
-        "battlePass": "Battle Passes",
-        "hre": "Hero Release Events",
-        "quest": "Quest-Events",
-        "legendaryEvent": "Legendäre Events",
-        "campaignEvent": "Kampagnen-Events",
-        "hse": "Startbildschirm-Events",
-        "none": "Keinem Event zugeordnet"
-      },
       "status": {
         "running": "Endet am {{date}}",
         "upcoming": "Beginnt am {{date}}",
         "ended": "Beendet am {{date}}",
         "endedUndated": "Beendet"
+      },
+      "day": "Tag {{day}} von {{total}}",
+      "hseVariants": {
+        "run-2": "Durchlauf 2",
+        "october-2026": "Oktober 2026"
       }
+    },
+    "verdicts": {
+      "great": "Top",
+      "fair": "Fair",
+      "poor": "Schlecht",
+      "mixed": "Je nach Größe"
+    },
+    "sections": {
+      "now": "Läuft gerade",
+      "upcoming": "Demnächst",
+      "always": "Keinem Event zugeordnet",
+      "undated": "Noch ohne Datum",
+      "past": "Vergangene Events",
+      "groups_one": "{{count}} Event",
+      "groups_other": "{{count}} Events",
+      "categories_one": "{{count}} Kategorie",
+      "categories_other": "{{count}} Kategorien",
+      "nothingNow": "Für heute ist nichts datiert. Die Angebote unten können trotzdem im Verkauf sein."
+    },
+    "freeToday": {
+      "title": "Heute gratis"
+    },
+    "days": {
+      "showOther_one": "{{count}} Angebot anderer Tage anzeigen",
+      "showOther_other": "{{count}} Angebote anderer Tage anzeigen"
+    },
+    "forYou": {
+      "noNeeds": "Deine Ziele brauchen gerade nichts, daher behalten Belohnungen ihren Listenpreis.",
+      "failed": "Deine Ziele konnten nicht gelesen werden, daher siehst du Listenpreise."
     }
   }
 }

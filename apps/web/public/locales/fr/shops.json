@@ -37,12 +37,18 @@
     "dust": "Récupération",
     "mythicDust": "Récupération mythique",
     "xpBook": "Manuel d'XP ({{rarity}})",
+    "xpBook_other": "Manuels d'XP ({{rarity}})",
     "forgeBadge": "Insigne de forge {{rarity}}",
+    "forgeBadge_other": "Insignes de forge ({{rarity}})",
     "abilityBadge": "Insigne de compétence {{rarity}}",
+    "abilityBadge_other": "Insignes de compétence ({{rarity}})",
     "mowToken": "Jeton de machine de guerre {{alliance}}",
+    "mowToken_other": "Jetons de machine de guerre ({{alliance}})",
     "orb": "Orbe d'ascension {{rarity}}",
+    "orb_other": "Orbes d'ascension ({{rarity}})",
     "expeditionSpeedUp": "Accélération d'expédition",
     "equipmentPool": "Objet {{type}} {{rarity}}",
+    "equipmentPool_other": "Objets {{type}} ({{rarity}})",
     "seasonalEventCurrency": "Monnaie d'événement",
     "energy": "Énergie",
     "generic": "{{name}}",
@@ -54,7 +60,8 @@
       "Imperial": "Impérium",
       "Xenos": "Xenos"
     },
-    "upgradePool": "Amélioration {{rarity}} aléatoire"
+    "upgradePool": "Amélioration {{rarity}} aléatoire",
+    "upgradePool_other": "Améliorations aléatoires ({{rarity}})"
   },
   "state": {
     "loading": "Chargement des recommandations de boutique…",
