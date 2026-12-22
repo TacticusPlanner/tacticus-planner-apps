@@ -185,7 +185,9 @@ export function NextTokenCard({
         data-changed={changed ? "true" : undefined}
         data-testid="next-token-card"
       >
-        <CardContent>
+        {/* The token sits beside its actions by the card's width, not the window's: the nav and the
+            event sidebar can leave a wide window with a narrow card. */}
+        <CardContent className="@container/next-token">
           {view.kind === "loading" ? (
             <div data-testid="next-token-loading">
               <span className="sr-only">
@@ -194,7 +196,7 @@ export function NextTokenCard({
               {/* About a planned token's height (the token and four Up next rows, which stack on a
                 phone), the common state on this card, so the cards below don't jump down when the
                 plan arrives (CLS audit 2026-11-15). */}
-              <Skeleton className="h-100 w-full rounded-lg md:h-76" />
+              <Skeleton className="h-100 w-full rounded-lg @4xl/next-token:h-76" />
             </div>
           ) : null}
           {view.kind === "unavailable" ? (
@@ -406,18 +408,18 @@ function TokenView({
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4"
+      className="flex min-w-0 flex-col gap-3 @4xl/next-token:flex-row @4xl/next-token:items-center @4xl/next-token:gap-4"
       data-battle={token.battleIndex}
       data-lane={token.laneId}
       data-team={token.teamId}
       data-testid="next-token-view"
     >
-      <div className="flex min-w-0 flex-col gap-3 md:flex-1">
+      <div className="flex min-w-0 flex-col gap-3 @4xl/next-token:min-w-md @4xl/next-token:flex-1">
         {/* The battle to play is the token's title, with its points beside it (REQ-176); the
             lane and the token's place in the run above it in the lane's colour (feedback Dec 10,
-            run tab A). */}
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col">
+            run tab A). The battle never truncates: on a narrow phone the points wrap below it. */}
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-min flex-1 flex-col">
             <span
               className={cn(
                 "text-sm font-medium",
@@ -434,20 +436,21 @@ function TokenView({
                 : lane}
             </span>
             <h3
-              className="min-w-0 text-2xl font-semibold"
+              className="text-2xl font-semibold"
               data-testid="next-token-battle"
             >
               <BattleInfoButton
                 battleIndex={token.battleIndex}
                 className="font-semibold"
                 laneId={token.laneId}
+                truncate={false}
               >
                 {t("tokenPlan.nextToken.battleOnly", { battle })}
               </BattleInfoButton>
             </h3>
           </div>
           <span
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1 text-xl font-semibold text-primary tabular-nums"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/15 px-2 py-1 text-base font-semibold text-primary tabular-nums md:px-3 md:text-xl"
             data-testid="next-token-points"
           >
             <EntityIcon
@@ -574,19 +577,21 @@ function TokenView({
         </div>
       </div>
       {canMark && bonus?.onMiss ? (
-        <ActionButton
-          ariaLabel={t("tokenPlan.nextToken.bonus.missLabel", {
-            team: token.teamName,
-            lane,
-            battle,
-          })}
-          hint={t("tokenPlan.nextToken.bonus.missHint")}
-          isMobile={isMobile}
-          onClick={bonus.onMiss}
-          testId="next-token-bonus-miss"
-        >
-          {t("tokenPlan.nextToken.bonus.miss")}
-        </ActionButton>
+        <div className="flex">
+          <ActionButton
+            ariaLabel={t("tokenPlan.nextToken.bonus.missLabel", {
+              team: token.teamName,
+              lane,
+              battle,
+            })}
+            hint={t("tokenPlan.nextToken.bonus.missHint")}
+            isMobile={isMobile}
+            onClick={bonus.onMiss}
+            testId="next-token-bonus-miss"
+          >
+            {t("tokenPlan.nextToken.bonus.miss")}
+          </ActionButton>
+        </div>
       ) : null}
       {canMark && !bonus ? (
         <TokenMarkButtons

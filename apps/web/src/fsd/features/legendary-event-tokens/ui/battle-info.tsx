@@ -15,12 +15,15 @@ export function BattleInfoButton({
   battleIndex,
   children,
   className,
+  truncate = true,
 }: {
   laneId: LegendaryEventLaneId
   battleIndex: number
   children: ReactNode
   /** Extra classes, e.g. the Next token card's title weight. */
   className?: string
+  /** Cut a label too long for its row; false keeps it whole on one line. */
+  truncate?: boolean
 }) {
   const { t } = useTranslation("legendaryEvents")
   const open = useContext(BattleInfoContext)
@@ -39,7 +42,9 @@ export function BattleInfoButton({
       data-testid="token-battle-info"
       onClick={() => open(laneId, battleIndex)}
     >
-      <span className="truncate">{children}</span>
+      <span className={truncate ? "truncate" : "whitespace-nowrap"}>
+        {children}
+      </span>
       <Info aria-hidden="true" className="size-icon-sm shrink-0" />
     </Button>
   )
