@@ -25,13 +25,13 @@ The app SHALL serve a privacy page titled "Privacy & cookies" (matching the Micr
 The page SHALL be localized in every supported locale and SHALL state, in plain language, with a "last updated" date:
 
 - that Tacticus Planner is an unofficial, open-source fan project and who to contact (the Discord server and the GitHub organization);
-- that sign-in is handled by Microsoft Entra External ID, and the planner keeps only the sign-in identifier it returns, a display name, and a last-seen time, not a password; that Google sign-in shares the user's name and email with Microsoft; and that the account menu shows the email and sign-in method read from the sign-in, which the planner does not store;
+- that sign-in is handled by Microsoft Entra External ID, and the planner keeps only the sign-in identifier it returns, a display name, and a last-seen time, not a password; that Google sign-in shares the user's name and email with Microsoft; that the account menu shows the email and sign-in method; and that the planner keeps those and the name from the sign-in, encrypted, in the sign-in session, which ends on sign-out or 90 days after the last visit;
 - that a Tacticus API key the user provides is stored encrypted and used only to read the user's game and guild data from the Tacticus API;
 - that the planner stores the user's synced game data, goals, projects, event plans, guild data and settings so the planner works across devices, and keeps a copy in the browser's local storage;
 - that guild leaders confirmed in the planner can give the guild's players a name, including players without a planner account and former members, and that everyone in the guild sees those names; that those leaders see the synced Tacticus name of an account that claims a member and can reject the claim, which clears that account's Tacticus user id; that names and raid hits are kept, also after a player leaves the guild, until the guild's registration is deleted; that deleting a confirmed account also removes the name; and that anyone can ask the contact above to remove a name;
 - that the guild's leaders choose how much of the guild's stored raid hits its Officers and Members can read: nothing, their own, their own with the guild's totals, or every member's hits; that by default Officers read every member's hits and Members their own with the guild's totals; that Leaders and Co-Leaders confirmed in the planner always read every member's hits; that an account waiting for confirmation reads only the guild's totals; and that a team used by fewer than three players is shown only to those who can read every member's hits;
 - that each player can keep their raid tokens and bomb readiness from their guild in Guild Settings;
-- that the planner sets no advertising cookies and keeps the sign-in session, language and theme preferences and the local copy of planner data in browser storage; that, for signed-in users only, PostHog analytics keeps its pseudonymous id in a first-party cookie and local storage; and that Microsoft's sign-in pages set their own cookies;
+- that the planner sets no advertising cookies; that a first-party cookie keeps the user signed in for up to 90 days after the last visit; that the sign-in details, language and theme preferences and the local copy of planner data are kept in browser storage; that, for signed-in users only, PostHog analytics keeps its pseudonymous id in a first-party cookie and local storage; and that Microsoft's sign-in pages set their own cookies;
 - that browsing without an account sends no analytics, and that for signed-in users, usage events and uncaught errors are sent to PostHog under a pseudonymous id, without autocapture, session replay, typed planner content, email or display name;
 - that the feedback board (UserJot) identifies a signed-in user by a signed token for their planner account and display name only when they open it through the in-app feedback entry points, and that opening the public board link (as from the public footer) sends nothing from the planner;
 - that the planner does not sell data or show ads;
@@ -46,6 +46,11 @@ The page SHALL be localized in every supported locale and SHALL state, in plain 
 
 - **WHEN** a visitor reads `/privacy`
 - **THEN** it has a cookies and browser storage section saying the planner sets no advertising cookies and naming PostHog's first-party analytics cookie for signed-in users
+
+#### Scenario: Notice covers the sign-in session
+
+- **WHEN** a visitor reads `/privacy`
+- **THEN** it says what the sign-in session keeps, that a first-party cookie keeps the user signed in, and when the session ends
 
 #### Scenario: Localized notice
 

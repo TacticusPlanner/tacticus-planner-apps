@@ -4,7 +4,7 @@
   "sections": {
     "signIn": {
       "title": "Anmeldung",
-      "body": "Die Anmeldung läuft über Microsoft Entra External ID. Der Planer sieht dein Passwort nie. Er speichert die Anmeldekennung, die Microsoft zurückgibt, den Planer-Namen, den du wählst, und wann du den Planer zuletzt genutzt hast. Wenn du dich mit Google anmeldest, teilt Google deinen Namen und deine E-Mail-Adresse mit Microsoft, um dich anzumelden. Dein Kontomenü zeigt deine E-Mail-Adresse und die verwendete Anmeldemethode; der Planer liest sie aus deiner Anmeldung und speichert sie nicht."
+      "body": "Die Anmeldung läuft über Microsoft Entra External ID. Der Planer sieht dein Passwort nie. Er speichert die Anmeldekennung, die Microsoft zurückgibt, den Planer-Namen, den du wählst, und wann du den Planer zuletzt genutzt hast. Wenn du dich mit Google anmeldest, teilt Google deinen Namen und deine E-Mail-Adresse mit Microsoft, um dich anzumelden. Dein Kontomenü zeigt deine E-Mail-Adresse und die verwendete Anmeldemethode. Der Planer speichert sie zusammen mit deinem Namen aus der Anmeldung verschlüsselt in deiner Anmeldesitzung. Wenn du dich abmeldest, endet diese Sitzung; sonst endet sie 90 Tage nach deinem letzten Besuch."
     },
     "apiKey": {
       "title": "Dein Tacticus-API-Schlüssel",
@@ -24,7 +24,7 @@
     },
     "cookies": {
       "title": "Cookies und Browserspeicher",
-      "body": "Der Planer setzt keine Werbe-Cookies. Was er braucht, legt er im Speicher deines Browsers ab: deine Anmeldesitzung, Sprache und Design sowie die lokale Kopie deiner Planerdaten. Nur für angemeldete Nutzer speichert die PostHog-Analyse seine pseudonyme Kennung in einem Erstanbieter-Cookie und im lokalen Speicher. Die Anmeldeseiten von Microsoft setzen eigene Cookies, damit du angemeldet bleibst; dafür gilt die Datenschutzerklärung von Microsoft."
+      "body": "Der Planer setzt keine Werbe-Cookies. Ein Erstanbieter-Cookie hält dich bis zu 90 Tage nach deinem letzten Besuch angemeldet. Was der Planer sonst braucht, legt er im Speicher deines Browsers ab: deine Anmeldedaten (nie dein Passwort), Sprache und Design sowie die lokale Kopie deiner Planerdaten. Nur für angemeldete Nutzer speichert die PostHog-Analyse seine pseudonyme Kennung in einem Erstanbieter-Cookie und im lokalen Speicher. Die Anmeldeseiten von Microsoft setzen eigene Cookies, damit du angemeldet bleibst; dafür gilt die Datenschutzerklärung von Microsoft."
     },
     "analytics": {
       "title": "Analysen und Fehlerberichte",
