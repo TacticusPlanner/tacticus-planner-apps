@@ -22,30 +22,26 @@ if (!("ResizeObserver" in globalThis)) {
     disconnect() {}
   }
 }
-// jsdom lacks these, though the DOM types declare them.
-const jsdomWindow: Partial<Pick<Window, "matchMedia">> = window
-const jsdomElement: Partial<
-  Pick<
-    HTMLElement,
-    | "scrollIntoView"
-    | "hasPointerCapture"
-    | "releasePointerCapture"
-    | "setPointerCapture"
-  >
-> = window.HTMLElement.prototype
-if (jsdomWindow.matchMedia === undefined) {
-  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  }))
-}
+// Always replaced, though jsdom 31.3+ has its own: tests change the answer through this mock.
+window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+  addListener: vi.fn(),
+  removeListener: vi.fn(),
+  dispatchEvent: vi.fn(),
+}))
+// jsdom lacks this, though the DOM types declare it.
+const jsdomElement: Partial<Pick<HTMLElement, "scrollIntoView">> =
+  window.HTMLElement.prototype
 jsdomElement.scrollIntoView ??= vi.fn()
+// Always replaced: jsdom 31.3+ throws NotFoundError for any pointer but the mouse's, and events fired
+// by tests carry pointerId 0, which vaul's drawers try to capture.
+window.HTMLElement.prototype.hasPointerCapture = vi.fn(() => false)
+window.HTMLElement.prototype.releasePointerCapture = vi.fn()
+window.HTMLElement.prototype.setPointerCapture = vi.fn()
 // jsdom defines scrollTo but only logs "Not implemented".
 window.scrollTo = vi.fn()
 // jsdom 31+ applies stylesheets to computed styles, so vaul's injected `animation-name` on a closing
@@ -55,9 +51,6 @@ const noMotion = document.createElement("style")
 noMotion.textContent =
   "*, *::before, *::after { animation: none !important; transition: none !important; }"
 document.head.append(noMotion)
-jsdomElement.hasPointerCapture ??= vi.fn()
-jsdomElement.releasePointerCapture ??= vi.fn()
-jsdomElement.setPointerCapture ??= vi.fn()
 
 // Registered after setup.ts's hook, so it runs first (after-hooks run in reverse): unmount before
 // the databases are reset.
