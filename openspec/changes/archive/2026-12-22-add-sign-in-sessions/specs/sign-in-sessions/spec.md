@@ -46,12 +46,17 @@ On return, the app SHALL read the outcome, remove it from the address before the
 
 ### Requirement: An ended session signs the player in again
 
-When a request made with the session answers 401, the app SHALL forget the remembered session and treat the request as needing interaction, so the one automatic redirect starts.
+When a request made with the session answers 401, the app SHALL treat it as needing interaction, so the one automatic redirect starts. The remembered account SHALL stay until that redirect returns, so the player's data does not disappear while the page leaves; the return SHALL replace it, or forget it when it brings no session.
 
 #### Scenario: Session ended on the server
 
 - **WHEN** a player's session was ended and they open a signed-in page
 - **THEN** the app starts one sign-in redirect and returns to that page
+
+#### Scenario: The redirect brings no session
+
+- **WHEN** that redirect is cancelled or fails
+- **THEN** the player lands signed out
 
 ### Requirement: Signing out ends the session
 

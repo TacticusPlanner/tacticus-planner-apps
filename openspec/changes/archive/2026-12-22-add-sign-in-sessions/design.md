@@ -10,7 +10,7 @@ About 110 files import MSAL's hooks or types, and the API client attaches a bear
 
 ### The session's account is remembered on the device
 
-`tp.auth.session` holds the account's id, username, email and sign-in method, the same facts MSAL keeps today and no secret. The app opens signed in from it without waiting for a request, also offline. The first API call that answers 401 says the session has ended. The `storage` event keeps other tabs in step.
+`tp.auth.session` holds the account's id, username, email and sign-in method, the same facts MSAL keeps today and no secret. The app opens signed in from it without waiting for a request, also offline. The first API call that answers 401 says the session has ended; the account stays until the redirect it starts has returned, as MSAL's does. The `storage` event keeps other tabs in step.
 
 ### The flag is read when a sign-in starts
 
@@ -18,7 +18,7 @@ Reading it at startup would delay every launch by a request. At sign-in the page
 
 ### The outcome comes back in the address
 
-The API returns to the page with `signIn=<outcome>`. The app reads it before React mounts, removes it from the address, and on success asks `/api/v1/auth/session` who signed in.
+The API returns to the page with `signIn=<outcome>`. The app reads it before React mounts and before the router is created, removes it from the address, and on success asks `/api/v1/auth/session` who signed in.
 
 ### Analytics
 
