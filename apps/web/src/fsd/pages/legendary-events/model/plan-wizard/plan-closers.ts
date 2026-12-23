@@ -14,12 +14,11 @@ import type { StepTarget } from "./plan-ceiling"
 import type { PlanEvaluation } from "./plan-evaluator"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import type { DraftTeam } from "./plan-teams"
-import { runAssumptions } from "./target-step.model"
 
 /** One way to finish a target that is only a little short (spec: ways to finish a close target).
  *  `points` is how much shorter the gap gets. */
 export type PlanCloser =
-  /** Missions the Assumptions leave out, through the horizon run. */
+  /** Regular missions the Assumptions leave out, through the horizon run. */
   | { kind: "missions"; count: number; points: number }
   /** Spare tokens tried on battles past the teams' estimates, weighed by their rough chance. */
   | { kind: "tokens"; count: number; points: number }
@@ -125,7 +124,8 @@ function nextBattles(input: ClosersInput): NextBattle[] {
     })
 }
 
-/** Every mission planned in the runs still to start; the live run's missions are in the sync. */
+/** Every regular mission planned in the runs still to start; the live run's missions are in the sync,
+ *  and premium ones cost money, so they are never suggested. */
 function allMissions(
   { inputs, economy }: ClosersInput,
   runs: readonly LegendaryEventRun[]
@@ -134,23 +134,17 @@ function allMissions(
   const live =
     inputs.resolution.kind === "known" ? inputs.resolution.currentRun : null
   const planned = new Map(economy.runs.map((entry) => [entry.run, entry]))
-  for (const { run, missions, of } of runAssumptions(
-    inputs.event,
-    economy,
-    runs
-  )) {
-    const missing = of - missions
+  const regularMissions = eventMissions(inputs.event, "regular").length
+  for (const run of runs) {
+    const values = runInputValues(economy.runs, run)
+    const missing = regularMissions - values.regularMissions
     if (missing <= 0 || run === live) continue
     count += missing
-    const values = runInputValues(economy.runs, run)
     planned.set(run, {
       updatedAt: "",
       ...values,
       run,
-      regularMissions: eventMissions(inputs.event, "regular").length,
-      ...(economy.showPaidOptions
-        ? { premiumMissions: eventMissions(inputs.event, "premium").length }
-        : {}),
+      regularMissions,
     })
   }
   return {

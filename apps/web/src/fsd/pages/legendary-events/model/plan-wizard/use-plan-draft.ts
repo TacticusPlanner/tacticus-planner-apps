@@ -35,7 +35,11 @@ import {
   storedTeamsCeiling,
   withoutSavedAdditions,
 } from "./plan-evaluator"
-import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
+import type {
+  PlanEvaluation,
+  PlanEvaluator,
+  TeamAdjustments,
+} from "./plan-evaluator"
 import { PLAN_LANE_IDS, defaultPlanRun, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import { readPlanDraft, savePlanDraft } from "./plan-draft-storage"
@@ -356,6 +360,18 @@ function useDraftTeamNames(
   }, [displayName, inputs.event, teams])
 }
 
+/** `lostBattleCost` of one evaluation, recomputed only when it changes. */
+const useLostBattleCost = (
+  inputs: PlanInputs,
+  economy: PlanEconomy,
+  horizon: LegendaryEventRun,
+  evaluation: PlanEvaluation
+) =>
+  useMemo(
+    () => lostBattleCost({ inputs, economy, horizon, evaluation }),
+    [inputs, economy, horizon, evaluation]
+  )
+
 function initialEconomy(source: ReadySource): PlanEconomy {
   return {
     runs: source.inputs.plan.runs,
@@ -490,16 +506,6 @@ export function usePlanDraft(
   )
   const synced = useMemo(() => evaluator.evaluate([]), [evaluator])
   const syncedCeiling = synced.ceiling
-  const lostBattle = useMemo(
-    () =>
-      lostBattleCost({
-        inputs,
-        economy: planEconomy,
-        horizon,
-        evaluation: synced,
-      }),
-    [inputs, planEconomy, horizon, synced]
-  )
   const targets = useMemo(
     () => stepTargets(inputs, planEconomy, horizon),
     [inputs, planEconomy, horizon]
@@ -649,13 +655,35 @@ export function usePlanDraft(
       horizon,
     ]
   )
-  // Plan anyway's ceiling: the ticked upgrades all done, whenever they are ready.
-  const anywayCeiling = useMemo(
+  // Plan anyway counts the ticked upgrades as done, whenever they are ready.
+  const anywayEvaluation = useMemo(
     () =>
       anywayActive
-        ? draftEvaluator.evaluate(chosenAsDone(tickedRecommendations)).ceiling
+        ? draftEvaluator.evaluate(chosenAsDone(tickedRecommendations))
         : null,
     [anywayActive, draftEvaluator, tickedRecommendations]
+  )
+  const upgraded = useMemo(
+    () =>
+      recommendations.status === "done"
+        ? evaluator.evaluate(
+            chosenFrom(
+              recommendations.recommendations,
+              recommendations.recommendations
+            )
+          )
+        : synced,
+    [recommendations, evaluator, synced]
+  )
+  // What one lost battle can cost, on the teams each margin comes from: an upgraded team can go deeper
+  // in the last run than in the earlier ones, where today's never does.
+  const lostNow = useLostBattleCost(inputs, planEconomy, horizon, synced)
+  const lostUpgraded = useLostBattleCost(inputs, planEconomy, horizon, upgraded)
+  const lostInPlan = useLostBattleCost(
+    inputs,
+    planEconomy,
+    horizon,
+    anywayEvaluation ?? evaluation
   )
   const targetSettled = isTargetSettled({
     settling,
@@ -751,8 +779,13 @@ export function usePlanDraft(
     chosenTarget,
     /** The next step the upgrades go toward when the roster already reaches the chosen one. */
     beyond,
-    /** The most points one lost battle can cost: a margin below it is tight. */
-    lostBattleCost: lostBattle,
+    /** The most points one lost battle can cost, today, with every recommended upgrade and with the
+     *  ticked ones: a margin below it is tight. */
+    lostBattleCost: {
+      now: lostNow,
+      upgraded: lostUpgraded,
+      plan: lostInPlan,
+    },
     /** The points without upgrades on teams generated for today's roster. Tick-independent, so
      *  the Target step's cards read it for both their badge and their "short"/"spare" line. */
     syncedCeiling,
@@ -772,7 +805,7 @@ export function usePlanDraft(
     planAnyway: {
       offered: offersPlanAnyway(recommendations, chosenTarget, syncedCeiling),
       active: anywayActive,
-      ceiling: anywayCeiling,
+      ceiling: anywayEvaluation?.ceiling ?? null,
       ready: anywayActive ? allReady(tickedFarming, inputs.nowMs) : null,
     },
     setPlanAnyway: (on: boolean) => {

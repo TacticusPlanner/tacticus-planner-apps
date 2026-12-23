@@ -1485,7 +1485,7 @@
         "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations",
         "shortWithUpgrades": "{{points}} manquants avec toutes les améliorations",
         "noUpgrades": "Aucune amélioration nécessaire",
-        "noneFit": "Aucune amélioration n'est prête à temps",
+        "noneFit": "Aucune amélioration à suggérer",
         "notEnough_one": "{{count}} amélioration ne suffit pas",
         "notEnough_other": "{{count}} améliorations ne suffisent pas",
         "upgrades_one": "{{count}} amélioration",

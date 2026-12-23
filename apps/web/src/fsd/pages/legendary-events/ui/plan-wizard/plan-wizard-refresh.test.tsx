@@ -240,6 +240,7 @@ function summaryDraft(
     movedToBest: false,
     syncedCeiling: 9000,
     withoutUpgradesCeiling: 9000,
+    lostBattleCost: { now: 0, upgraded: 0, plan: 0 },
     planAnyway: { active: false },
     ticked: new Set([0]),
   } as unknown as PlanDraft

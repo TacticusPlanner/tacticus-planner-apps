@@ -289,7 +289,7 @@ Until the user chooses a target (or `?target=` names one), the chosen target SHA
 
 ### Requirement: Plan summary on every step
 
-Every step SHALL show a plan summary: the target and its verdict, with "Tight" beside it when the margin is (see tight margins), "Z points spare" or "Z points short", with what the ticked upgrades add, the goals to create ("N goals") and the team changes ("N new teams · M removed"). With upgrades ticked toward the next step, the points SHALL be that step's: "Z points short of <step>", or "Reaches <step> too". A Too ambitious target (labelled "Out of reach") SHALL show its warning there with a **Change target** link, in place of a separate banner.
+Every step SHALL show a plan summary: the target and its verdict, with "Tight" beside it when the margin is (see tight margins), "Z points spare" or "Z points short", with what the ticked upgrades add, the goals to create ("N goals") and the team changes ("N new teams · M removed"). With upgrades ticked toward the next step, the points SHALL be that step's: "Z points short of <step>", or "Reaches <step> too"; when team changes bring the plan below the target itself, they SHALL be the target's. A Too ambitious target (labelled "Out of reach") SHALL show its warning there with a **Change target** link, in place of a separate banner.
 
 #### Scenario: Summary follows the ticks
 
@@ -594,7 +594,7 @@ When the synced roster already reaches the chosen target, the default ticks SHAL
 
 For a chosen target whose verdict is Close (labelled "Almost"), the Target step SHALL list under the cards the ways to finish it, most points first, each with about how many points it adds:
 
-- the missions the Assumptions leave out of the runs still to start;
+- the regular missions the Assumptions leave out of the runs still to start (never premium ones, which cost money);
 - the tokens left over at the end of the horizon run, each tried on a next battle past the teams' estimates, counted at the battle's rough chance of a clear (`legendary-event-clear-estimate`);
 - the next battle past the estimate with the most points, in each of the two lanes where it adds the most.
 
@@ -608,7 +608,7 @@ A way that adds nothing SHALL be left out, and the card SHALL say the list is be
 
 ### Requirement: Tight margins
 
-A reached target's margin SHALL be labelled **Tight**, with "One lost battle can cost you this target.", when it is smaller than the most points the plan loses by the end of the horizon run if one team clears one battle less there, because every depth is an estimate the team clears about half the time. A battle an earlier run already clears costs nothing.
+A reached target's margin SHALL be labelled **Tight**, with "One lost battle can cost you this target.", when it is smaller than the most points the plan loses by the end of the horizon run if one team clears one battle less there, because every depth is an estimate the team clears about half the time. The loss SHALL be measured on the teams the margin comes from: today's for a card that is Reachable now, the ones with every recommended upgrade for a card that needs upgrades, and the ticked upgrades' ones in the plan summary. A battle an earlier run already clears costs nothing.
 
 #### Scenario: One point to spare
 

@@ -21,8 +21,9 @@ const facts = (
     evaluation: { ceiling: 17_989, teams: [], rosters: new Map() },
     recommendations: { status: "unavailable" },
     settling: false,
-    syncedCeiling: 16_995,
-    lostBattleCost: 154,
+    withoutUpgradesCeiling: 16_995,
+    planAnyway: { offered: false, active: false, ceiling: null, ready: null },
+    lostBattleCost: { now: 0, upgraded: 0, plan: 154 },
     ticked: new Set([0, 1, 2, 3, 4, 5, 6, 7]),
     ...overrides,
   })
@@ -38,6 +39,12 @@ describe("planSummaryFacts", () => {
       facts({ evaluation: { ceiling: 18_300, teams: [], rosters: new Map() } })
     ).toMatchObject({ toward: { step: "blueStar", short: 0 } })
     expect(facts({ ticked: new Set() })).toMatchObject({ toward: null })
+  })
+
+  it("says the target itself is short once team changes bring the plan below it", () => {
+    expect(
+      facts({ evaluation: { ceiling: 16_000, teams: [], rosters: new Map() } })
+    ).toMatchObject({ toward: null, points: 16_500, ceiling: 16_000 })
   })
 
   it("calls a margin one lost battle can cost tight", () => {

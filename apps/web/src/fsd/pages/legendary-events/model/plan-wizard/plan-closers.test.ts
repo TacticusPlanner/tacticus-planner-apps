@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { EMPTY_RUN_INPUT_VALUES } from "@/entities/legendary-event"
 import type { LegendaryEventRun } from "@/entities/legendary-event"
 
-import { stepTargets } from "./plan-ceiling"
+import { ceilingOf, draftTokenView, stepTargets } from "./plan-ceiling"
 import { lostBattleCost, planClosers } from "./plan-closers"
 import { createPlanEvaluator } from "./plan-evaluator"
 import type { PlanEconomy } from "./plan-inputs"
@@ -48,6 +48,28 @@ describe("lostBattleCost", () => {
 
   it("is nothing for battles an earlier run already cleared", () => {
     expect(lostBattleCost(closersInput(3))).toBe(0)
+  })
+
+  it("counts the battles only the upgraded teams reach, in the last run", () => {
+    const input = closersInput(3)
+    const teams = input.evaluation.teams.map((team, index) =>
+      index === 0
+        ? {
+            ...team,
+            depthByRun: {
+              ...team.depthByRun,
+              3: (team.depthByRun[3] ?? 0) + 2,
+            },
+          }
+        : team
+    )
+    const view = draftTokenView(input.inputs, teams, input.economy)
+    expect(
+      lostBattleCost({
+        ...input,
+        evaluation: { ...input.evaluation, teams, ceiling: ceilingOf(view, 3) },
+      })
+    ).toBeGreaterThan(0)
   })
 
   it("is nothing without teams", () => {
@@ -108,5 +130,18 @@ describe("planClosers", () => {
         (closer) => closer.kind === "missions"
       )
     ).toEqual({ kind: "missions", count: 10, points: 500 })
+  })
+
+  it("never suggests premium missions, which cost money", () => {
+    const paid = closersInput(3, { runs: [], showPaidOptions: true })
+    expect(closersOf(paid).some((closer) => closer.kind === "missions")).toBe(
+      false
+    )
+    // With regular ones left out too, only those are counted.
+    expect(
+      closersOf(
+        closersInput(3, { ...NO_MISSIONS, showPaidOptions: true })
+      ).find((closer) => closer.kind === "missions")
+    ).toMatchObject({ count: 10 })
   })
 })

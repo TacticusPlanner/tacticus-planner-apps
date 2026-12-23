@@ -1485,7 +1485,7 @@
         "spareWithUpgrades": "{{points}} spare with every upgrade",
         "shortWithUpgrades": "{{points}} short with every upgrade",
         "noUpgrades": "No upgrades needed",
-        "noneFit": "No upgrade is ready in time",
+        "noneFit": "No upgrades to suggest",
         "notEnough_one": "{{count}} upgrade isn't enough",
         "notEnough_other": "{{count}} upgrades aren't enough",
         "upgrades_one": "{{count}} upgrade",

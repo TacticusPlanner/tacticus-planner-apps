@@ -67,7 +67,7 @@ export function TargetCard({
   /** The upgrades it takes, or for a target out of reach the ones that fall short of it; `searching`
    *  until that is known, null when it can't be estimated. */
   price: TargetPrice | "searching" | null
-  /** The most points one lost battle can cost. */
+  /** The most points one lost battle can cost, today or with the upgrades the step needs. */
   lostBattle: number
   /** Ways to finish this Close target are listed under the cards. */
   closersBelow?: boolean

@@ -297,7 +297,11 @@ export function TargetStep({
                 rechecking={rechecking}
                 currentPoints={points}
                 closersBelow={close?.step === target.step}
-                lostBattle={draft.lostBattleCost}
+                lostBattle={
+                  current.kind === "reachableNow"
+                    ? draft.lostBattleCost.now
+                    : draft.lostBattleCost.upgraded
+                }
                 price={
                   rechecking
                     ? "searching"

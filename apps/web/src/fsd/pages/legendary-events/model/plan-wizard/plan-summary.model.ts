@@ -76,13 +76,19 @@ export function planSummaryFacts(
         ),
         tickedCount: draft.ticked.size,
         toward:
-          draft.beyond && draft.ticked.size > 0
+          draft.beyond &&
+          draft.ticked.size > 0 &&
+          // Team changes can bring the plan below the target itself.
+          ceiling >= chosenTarget.points
             ? {
                 step: draft.beyond.step,
                 short: Math.max(0, draft.beyond.points - ceiling),
               }
             : null,
-        tight: isTight(ceiling - chosenTarget.points, draft.lostBattleCost),
+        tight: isTight(
+          ceiling - chosenTarget.points,
+          draft.lostBattleCost.plan
+        ),
       }
     : { ...base, kind: "unreachable" }
 }
