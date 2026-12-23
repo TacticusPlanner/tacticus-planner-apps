@@ -367,6 +367,40 @@ describe("forecastRuns", () => {
     ).toMatchObject({ step: "unlock" })
   })
 
+  it("starts an owned unit from the chests its shards account for (REQ-350)", () => {
+    // Farsight at red 4 stars with 105 shards has opened 25 chests, but the sync said 37: the
+    // forecast ended at chest 44, 100 shards short of the blue star.
+    const { runs } = forecastRuns(
+      worked({
+        progress: {
+          currentPoints: 15_091,
+          currentCurrency: 165,
+          currentClaimedChestIndex: 37,
+          currentShards: 105,
+          extraCurrencyPerPayout: null,
+        },
+        supply: [
+          supply(1, "done", 0),
+          supply(2, "done", 0),
+          supply(3, "next", 68),
+        ],
+        fromStep: "fiveStars",
+        tokens: [{ points: 4971 }],
+        runs: [runInputs(3, 10)],
+      })
+    )
+
+    expect(runs[2]).toMatchObject({
+      endingPoints: 20_062,
+      currencyEarned: 9355,
+      chestsOpened: 16,
+      chestsClaimed: 41,
+      endingCurrency: 120,
+      stepsReached: ["fiveStars", "blueStar"],
+      next: { step: "mythic" },
+    })
+  })
+
   it("plans one Next block without run inputs while the run is unknown", () => {
     const { runs } = forecastRuns(
       worked({

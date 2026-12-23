@@ -328,18 +328,22 @@ describe("projectRewards", () => {
   })
 
   it("reports a goal beyond the chest ladder without currency or points", () => {
-    // Uthar has 54 chests; owned at red 3 stars, 51 claimed and 25 shards need 4 more for 4 stars
-    // (120): 55.
+    // A ladder of 20 chests; owned at red 3 stars, 17 claimed and 25 shards need 4 more for 4 stars
+    // (120): 21.
     const projection = projectRewards({
       ...utharExample,
-      progress: synced({ currentClaimedChestIndex: 51, currentShards: 25 }),
+      rewards: {
+        ...uthar,
+        chestsMilestones: uthar.chestsMilestones.slice(0, 20),
+      },
+      progress: synced({ currentClaimedChestIndex: 17, currentShards: 25 }),
       unit: { progressionIndex: "Legendary:RedThreeStars" },
     })
 
     expect(projection.chests).toEqual({
       beyondChestLadder: true,
-      required: 55,
-      ladderSize: 54,
+      required: 21,
+      ladderSize: 20,
     })
     expect(projection.currency).toBeNull()
     expect(projection.points).toBeNull()
@@ -729,21 +733,66 @@ describe("syncedChestsClaimed", () => {
   })
 
   it("reads the synced index as a count, -1 and no entry as 0", () => {
-    expect(syncedChestsClaimed(entry(10, 250), 25, "unlock")).toBe(10)
-    expect(syncedChestsClaimed(entry(-1, 0), 25, "unlock")).toBe(0)
-    expect(syncedChestsClaimed(undefined, 25, "unlock")).toBe(0)
+    expect(syncedChestsClaimed(entry(10, 250), uthar, "unlock")).toBe(10)
+    expect(syncedChestsClaimed(entry(-1, 0), uthar, "unlock")).toBe(0)
+    expect(syncedChestsClaimed(undefined, uthar, "unlock")).toBe(0)
   })
 
   it("caps an unowned unit's count at the chests its shards account for", () => {
     // Farsight report: index 5 with 100 shards is four chests of 25.
-    expect(syncedChestsClaimed(entry(5, 100), 25, "unlock")).toBe(4)
+    expect(syncedChestsClaimed(entry(5, 100), uthar, "unlock")).toBe(4)
     // Oh So Close shards only add, so more shards than chests never raise the count.
-    expect(syncedChestsClaimed(entry(4, 150), 25, "unlock")).toBe(4)
+    expect(syncedChestsClaimed(entry(4, 150), uthar, "unlock")).toBe(4)
   })
 
-  it("does not cap an owned unit, whose shards are spent on each step", () => {
-    expect(syncedChestsClaimed(entry(17, 25), 25, "fourStars")).toBe(17)
-    expect(syncedChestsClaimed(entry(17, 25), 25, "fullyAscended")).toBe(17)
+  it.each([
+    // Unlock took 400 shards, 4 stars 120, 5 stars 180.
+    { fromStep: "fourStars", index: 17, shards: 25 },
+    { fromStep: "fourStars", index: 16, shards: 0 },
+    { fromStep: "blueStar", index: 34, shards: 150 },
+  ] as const)(
+    "keeps an owned unit's real count ($index chests, next $fromStep)",
+    ({ fromStep, index, shards }) => {
+      expect(syncedChestsClaimed(entry(index, shards), uthar, fromStep)).toBe(
+        index
+      )
+    }
+  )
+
+  it("caps an owned unit's count at its spent and held shards (REQ-350)", () => {
+    // 400 + 120 spent on unlock and 4 stars, 105 held: 625 shards are 25 chests, not 37.
+    expect(syncedChestsClaimed(entry(37, 105), uthar, "fiveStars")).toBe(25)
+  })
+
+  it("keeps the index once every step is reached or without rewards", () => {
+    expect(syncedChestsClaimed(entry(54, 0), uthar, "fullyAscended")).toBe(54)
+    expect(syncedChestsClaimed(entry(5, 100), undefined, "unlock")).toBe(5)
+  })
+
+  it("aims REQ-350's Farsight at the blue star from 25 chests", () => {
+    const projection = projectRewards({
+      rewards: uthar,
+      progress: synced({
+        currentPoints: 15_091,
+        currentCurrency: 165,
+        currentClaimedChestIndex: 37,
+        currentShards: 105,
+      }),
+      resolution: between(2),
+      unit: { progressionIndex: "Legendary:RedFourStars" },
+      runs: NO_RUN_INPUTS,
+      showPaidOptions: false,
+      targetStep: "blueStar",
+    })
+
+    expect(projection.base.chestsClaimed).toBe(25)
+    // 380 − 105 = 275 shards: chests 26–36 at 400 each, less the 165 in hand.
+    expect(projection.chests).toMatchObject({ required: 36, toGo: 11 })
+    expect(projection.currency).toMatchObject({
+      forChestsToGo: 4400,
+      fromPoints: 4235,
+    })
+    expect(projection.points).toMatchObject({ cumulativePoints: 17_750 })
   })
 
   it("projects the Farsight report from four chests", () => {
