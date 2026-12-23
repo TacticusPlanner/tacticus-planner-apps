@@ -2290,9 +2290,12 @@
         "off": "Aucun calage",
         "battlePass": "Passe de combat",
         "guildRaid": "Raid de guilde",
-        "guildWar": "Guerre de guilde"
+        "guildWar": "Guerre de guilde",
+        "legendaryEvent": "Prochain LE"
       },
+      "nextEvent": "Prochain LE · {{name}}",
       "unavailable": "Pas encore de dates de saison",
+      "unavailableEvent": "Pas encore annoncé",
       "fit": {
         "thisSeason": "Cette saison",
         "nextSeason": "Saison suivante",
@@ -2879,7 +2882,7 @@
         },
         "seasonFit": {
           "title": "Calage sur la saison",
-          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs débordent sur la saison suivante."
+          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde, ou le prochain Événement légendaire, pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs commencent à finir trop tard."
         },
         "deadlineFit": {
           "title": "Échéance du projet",
