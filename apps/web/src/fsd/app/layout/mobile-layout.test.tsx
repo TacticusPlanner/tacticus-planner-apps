@@ -8,8 +8,15 @@ import {
 } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { lazy } from "react"
-import { Link, MemoryRouter, Route, Routes } from "react-router"
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  createMemoryRouter,
+  Link,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from "react-router"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 // The list loads lazily in the app; tests render it directly so they can query it synchronously.
@@ -1148,5 +1155,138 @@ describe("Phone header and page picker", () => {
       target: "legendaryEvents",
       navVersion: "v3",
     })
+  })
+})
+
+function tap(section: string) {
+  fireEvent.click(screen.getByTestId(`mobile-nav-${section}`))
+}
+
+describe("Tapping the bottom bar's open section", () => {
+  const scrollTo = vi.fn()
+
+  beforeEach(() => {
+    analytics.captureEvent.mockClear()
+    scrollTo.mockClear()
+    vi.spyOn(window, "scrollTo").mockImplementation(scrollTo)
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  function renderBar(
+    initialEntry: string,
+    { items = navItems, scrollY = 0 } = {}
+  ) {
+    vi.stubGlobal("scrollY", scrollY)
+    const router = createMemoryRouter(
+      [
+        {
+          path: "*",
+          element: (
+            <MobileShell
+              activeSection={undefined}
+              isAuthenticated
+              navItems={items}
+              pageTitle="Page"
+              quickActions={noQuickActions}
+              visibleItems={items}
+            />
+          ),
+        },
+      ],
+      { initialEntries: [initialEntry] }
+    )
+    render(<RouterProvider router={router} />, { wrapper: TooltipProvider })
+    const navigated = vi.fn()
+    router.subscribe(navigated)
+    return { router, navigated }
+  }
+
+  it("scrolls a scrolled page to the top and stays on it", () => {
+    const { router, navigated } = renderBar("/plan/schedule", { scrollY: 900 })
+
+    tap("plan")
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({
+      top: 0,
+      behavior: "smooth",
+    })
+    expect(router.state.location.pathname).toBe("/plan/schedule")
+    expect(navigated).not.toHaveBeenCalled()
+    expect(analytics.captureEvent).toHaveBeenCalledWith({
+      type: "mobile_nav_tapped",
+      target: "plan",
+      navVersion: "v3",
+    })
+  })
+
+  it("jumps instead of gliding when the player prefers reduced motion", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    renderBar("/home", { scrollY: 900 })
+
+    tap("home")
+
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "auto" })
+  })
+
+  it("opens the section's first page from the top of another page", async () => {
+    const { router } = renderBar("/plan/schedule")
+
+    tap("plan")
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/plan"))
+  })
+
+  it.each([
+    ["home", "/home"],
+    ["plan", "/plan/goals"],
+    ["dailies", "/dailies/raids"],
+    ["legendary-events", "/legendary-events"],
+  ])("does nothing at the top of %s's first page", (section, path) => {
+    const { navigated } = renderBar(path)
+
+    tap(section)
+
+    expect(navigated).not.toHaveBeenCalled()
+    expect(scrollTo).not.toHaveBeenCalled()
+    expect(analytics.captureEvent).toHaveBeenCalledOnce()
+  })
+
+  it("takes the running event's page as LE's first page while one is live", async () => {
+    const items = navItems.map((item) =>
+      item.path === "/legendary-events"
+        ? { ...item, liveEntryPath: "/legendary-events/astarLysander" }
+        : item
+    )
+    const { router, navigated } = renderBar("/legendary-events/astarLysander", {
+      items,
+    })
+
+    tap("legendary-events")
+    expect(navigated).not.toHaveBeenCalled()
+
+    await act(() => router.navigate("/legendary-events/tier-list"))
+    tap("legendary-events")
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe(
+        "/legendary-events/astarLysander"
+      )
+    )
+  })
+
+  it("opens another section however far the page is scrolled", async () => {
+    const { router } = renderBar("/plan/schedule", { scrollY: 900 })
+
+    tap("dailies")
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/dailies"))
+    expect(scrollTo).not.toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
   })
 })
