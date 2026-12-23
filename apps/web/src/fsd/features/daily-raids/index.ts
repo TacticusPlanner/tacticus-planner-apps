@@ -20,6 +20,7 @@ export { useRaidGrouping } from "./model/raid-grouping/use-raid-grouping"
 // Upgrade order on Today and Bonus Raids (time to finish or rarity): picked on Today, remembered
 // per browser.
 export { RaidSortSwitch } from "./ui/raid-sort-switch"
+export { useRaidSort } from "./model/raid-sort/use-raid-sort"
 // Dailies > HSE: the active event, the instance switcher, its raid-point rules and the tab's sections.
 export { useActiveHomeScreenEvent } from "./model/use-active-home-screen-event"
 export {
