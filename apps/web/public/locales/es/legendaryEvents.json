@@ -1523,8 +1523,8 @@
       "ceilingAfter": "Alcanza {{ceiling}}",
       "ceilingAfterTarget": "Alcanza {{ceiling}} de {{points}}",
       "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están seleccionadas.",
-      "onslaughtMissing_one": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tu sector de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
-      "onslaughtMissing_other": "Las mejoras a estrellas míticas de unidades {{alliances}} se omiten: indica tus sectores de Onslaught para que el planificador cuente el tiempo de Onslaught para los fragmentos míticos.",
+      "onslaughtMissing_one": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tu sector de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
+      "onslaughtMissing_other": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tus sectores de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtLink": "Indicar progreso de Onslaught",
       "stopLate_one": "La lista se detiene aquí: las mejoras de {{count}} unidad más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
       "stopLate_other": "La lista se detiene aquí: las mejoras de {{count}} unidades más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
@@ -1542,8 +1542,8 @@
         "ready_one": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
         "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
       },
-      "onslaughtSummary_one": "Mejoras de estrella mítica omitidas para {{count}} alianza",
-      "onslaughtSummary_other": "Mejoras de estrella mítica omitidas para {{count}} alianzas"
+      "onslaughtSummary_one": "Fragmentos de Onslaught sin contar para {{count}} alianza",
+      "onslaughtSummary_other": "Fragmentos de Onslaught sin contar para {{count}} alianzas"
     },
     "teams": {
       "yours": "Tuyo",

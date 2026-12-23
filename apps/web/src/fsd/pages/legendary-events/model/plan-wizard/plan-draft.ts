@@ -8,7 +8,10 @@ import type {
 
 import { bestStepWithinReach, stepVerdict } from "./plan-ceiling"
 import type { StepTarget, StepVerdict } from "./plan-ceiling"
-import type { UpgradeChainRequest } from "@/features/upgrade-farming"
+import type {
+  ChainShardSources,
+  UpgradeChainRequest,
+} from "@/features/upgrade-farming"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 
 export const PLAN_WIZARD_STEPS = [
@@ -99,6 +102,8 @@ export interface UnitGoalChain {
   from: LegendaryEventRosterUnit | undefined
   steps: UpgradeStep[]
   request: UpgradeChainRequest
+  /** The shard sources its farming estimate counted, saved on the goals Create makes. */
+  shardSources?: ChainShardSources
   alreadyPlanned: boolean
 }
 

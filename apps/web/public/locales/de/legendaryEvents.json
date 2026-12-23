@@ -1523,8 +1523,8 @@
       "ceilingAfter": "Erreicht {{ceiling}}",
       "ceilingAfterTarget": "Erreicht {{ceiling}} von {{points}}",
       "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
-      "onslaughtMissing_one": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deinen Onslaught-Sektor fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
-      "onslaughtMissing_other": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deine Onslaught-Sektoren fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
+      "onslaughtMissing_one": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deinen Onslaught-Sektor fest, damit der Planer Onslaught-Splitter einrechnen kann.",
+      "onslaughtMissing_other": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deine Onslaught-Sektoren fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtLink": "Onslaught-Fortschritt festlegen",
       "stopLate_one": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheit wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
       "stopLate_other": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheiten wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
@@ -1542,8 +1542,8 @@
         "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
         "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
       },
-      "onslaughtSummary_one": "Mythic-Stern-Upgrades für {{count}} Allianz ausgelassen",
-      "onslaughtSummary_other": "Mythic-Stern-Upgrades für {{count}} Allianzen ausgelassen"
+      "onslaughtSummary_one": "Onslaught-Splitter für {{count}} Allianz nicht eingerechnet",
+      "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet"
     },
     "teams": {
       "yours": "Deins",

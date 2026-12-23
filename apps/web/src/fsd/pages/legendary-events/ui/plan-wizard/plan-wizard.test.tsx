@@ -30,6 +30,7 @@ const FARMING: { status: string; estimate: () => unknown } = {
   status: "ready",
   estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
     missingOnslaughtAlliances: MISSING_ONSLAUGHT,
+    shardSources: () => undefined,
   }),
 }
 vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
@@ -735,7 +736,7 @@ describe("PlanWizard", () => {
     ).not.toBeInTheDocument()
   })
 
-  it("asks for the Onslaught sector when Mythic ascensions were left out", async () => {
+  it("asks for the Onslaught sector when ascensions needed one", async () => {
     MISSING_ONSLAUGHT.add("Xenos")
     renderWizard()
     await searchOver()
@@ -744,10 +745,10 @@ describe("PlanWizard", () => {
     // One line until opened, so the upgrades list leads (LE audit 4, W3).
     expect(notice).not.toHaveAttribute("open")
     await userEvent.click(
-      within(notice).getByText("Mythic-star upgrades left out for 1 alliance")
+      within(notice).getByText("Onslaught shards not counted for 1 alliance")
     )
     expect(notice).toHaveAttribute("open")
-    expect(notice).toHaveTextContent(/Xenos units are left out/)
+    expect(notice).toHaveTextContent(/Xenos units are left out or look slower/)
     expect(
       within(notice).getByRole("link", { name: "Set Onslaught progress" })
     ).toHaveAttribute("href", "/my-game/onslaught")
