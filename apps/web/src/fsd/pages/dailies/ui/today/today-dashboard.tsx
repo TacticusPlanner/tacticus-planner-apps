@@ -1,5 +1,7 @@
 import type { BattleId } from "@workspace/game-domain"
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { Button } from "@workspace/ui/components/button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
@@ -28,6 +30,7 @@ import {
   buildTodayView,
 } from "../../model/today/today-view-model"
 import { TodaysAttemptsCard } from "./todays-attempts-card"
+import { usePlanAreaHold } from "./use-plan-area-hold"
 
 /**
  * Today as a dashboard: glance tiles, then a grid of cards whose track count follows the page
@@ -35,7 +38,8 @@ import { TodaysAttemptsCard } from "./todays-attempts-card"
  * Four tracks: the plan spans two, then a Bonus raids / Shops stack and an Onslaught / attempts
  * stack. Two tracks: the plan, then the two stacks side by side. One track: everything stacked.
  * DOM order is each column top to bottom, columns left to right, so focus follows what is on screen
- * at every track count.
+ * at every track count. When a sync changes the plan, the cards below it stay where they are on
+ * screen (`usePlanAreaHold`).
  */
 export function TodayDashboard({
   raids,
@@ -45,6 +49,7 @@ export function TodayDashboard({
   /** "Can't raid this?" on a planned location: opens the battle progress dialog. */
   onCantRaid?: (battleId: BattleId) => void
 }) {
+  const { t } = useTranslation("dailies")
   const [bonusShownCount, setBonusShownCount] = useState(BONUS_LIMIT)
   // The planned location whose battle and enemies are open (tapping its name).
   // The battle dialog's open state lives outside this page, so a location's info button
@@ -52,6 +57,9 @@ export function TodayDashboard({
   const battleDialog = useCampaignBattleDialog()
   // One read for the Shops card and its glance tile.
   const shopRecommendations = useTodayShopRecommendations()
+  const { areaRef, bonusRef, hold, onAreaFocus, pageRef, release, shopsRef } =
+    usePlanAreaHold(raids)
+  const clipped = hold?.kind === "clip"
   const view =
     raids.status === "ready"
       ? buildTodayView(raids, { bonusShownCount })
@@ -83,7 +91,11 @@ export function TodayDashboard({
 
   return (
     <MaterialDetailsProvider LockedNodes={LockedNodesOf} raids={raids}>
-      <div className="@container min-w-0 space-y-3.5" data-testid="today-page">
+      <div
+        className="@container min-w-0 space-y-3.5"
+        data-testid="today-page"
+        ref={pageRef}
+      >
         <TodayGlance shops={shopsGlanceOf(shopRecommendations)} view={view} />
         <div
           className={cn(
@@ -95,9 +107,18 @@ export function TodayDashboard({
         >
           {/* Home's "Open today's raids" on a phone scrolls here (`useTodayPlanJump`). */}
           <div
-            className="min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] md:scroll-mt-4 @2xl:col-span-2"
+            className={cn(
+              "flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] flex-col *:data-[slot=card]:grow md:scroll-mt-4 @2xl:col-span-2",
+              clipped && "relative overflow-y-clip"
+            )}
+            data-hold={hold?.kind}
             data-testid="today-plan-area"
             id={TODAY_PLAN_ID}
+            onFocus={onAreaFocus}
+            ref={areaRef}
+            style={
+              clipped ? { height: hold.height } : { minHeight: hold?.height }
+            }
           >
             {bonusInPlanArea ? (
               bonusCard(true)
@@ -109,22 +130,40 @@ export function TodayDashboard({
                 view={view}
               />
             )}
+            {clipped ? (
+              <div className="absolute inset-x-0 bottom-0 flex justify-center rounded-b-[min(var(--radius-4xl),24px)] bg-linear-to-t from-card from-60% to-transparent px-4 pt-10 pb-3">
+                <Button onClick={release} variant="outline">
+                  {t("today.showWholeList")}
+                </Button>
+              </div>
+            ) : null}
           </div>
-          <div className="flex min-w-0 flex-col gap-3.5">
-            {bonusBeside ? bonusCard(false) : null}
+          {/* The two stacks have no box of their own on one track: every card is then a row of the
+            grid, so a card leaving a stack is not a move of the cards after it. */}
+          <div className="contents min-w-0 flex-col gap-3.5 @2xl:flex">
+            {bonusBeside ? (
+              <div
+                className="min-w-0"
+                data-testid="today-bonus-slot"
+                ref={bonusRef}
+              >
+                {bonusCard(false)}
+              </div>
+            ) : null}
             {/* Shops waits for the plan at every width: on one or two tracks it sits below the plan
               card, which grows when the plan arrives, and on four the Bonus raids card lands above
               it; either way it moved down the screen (layout shift). Arriving with the plan, it
               moves nothing. */}
             <div
-              className={cn(raids.status === "loading" && "hidden")}
+              className={cn("min-w-0", raids.status === "loading" && "hidden")}
               data-testid="today-shops-slot"
+              ref={shopsRef}
             >
               <TodayShops recommendations={shopRecommendations} />
             </div>
           </div>
           {raids.status === "ready" && view ? (
-            <div className="flex min-w-0 flex-col gap-3.5">
+            <div className="contents min-w-0 flex-col gap-3.5 @2xl:flex">
               {view.onslaughtRuns.length > 0 ? (
                 <TodayOnslaughtCard view={view} />
               ) : null}

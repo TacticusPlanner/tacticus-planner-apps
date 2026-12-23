@@ -11,6 +11,8 @@ import {
 import type { BattleId } from "@workspace/game-domain"
 
 import { PlanningSettingsDialog } from "@/entities/planning-setting"
+import { lastDailyResetAt } from "@/entities/player-data-override"
+import { MINUTE_MS, useNow } from "@/shared/lib"
 import { useTodayPlanJump } from "../model/today/use-today-plan-jump"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayControls } from "./today/today-controls"
@@ -47,12 +49,16 @@ export function TodayPage() {
   ]
   useTodayTutorial()
   useTodayPlanJump(raids.status !== "loading")
-  // A new project or filter set is a new Bonus raids list, so the dashboard starts over: Bonus
-  // raids opens on its top 3 again instead of keeping the previous list's expansion.
+  // An app left open overnight shows a new day's raids.
+  const day = useNow(MINUTE_MS, lastDailyResetAt)
+  // A new project, filter set or day is a new list, so the dashboard starts over: Bonus raids opens
+  // on its top 3 again instead of keeping the previous list's expansion, and the plan area takes the
+  // new plan's height.
   const selectionKey = JSON.stringify([
     context.projectId ?? null,
     quickFilters,
     raidsFilters,
+    day,
   ])
 
   return (

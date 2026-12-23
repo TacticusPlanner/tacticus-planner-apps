@@ -1071,7 +1071,7 @@ The card grid SHALL size its tracks from the width of the page content, not the 
 - at least 42rem: two tracks. Today's plan spans both, and the two stacks form the second row side by side in the same pairs;
 - below 42rem: one track, with every card stacked.
 
-Cards SHALL keep their own height. A card that sits under another in a stack SHALL start directly below it, and a card that is not rendered SHALL let the next card in its stack move up. The reading and keyboard focus order SHALL be Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts at every track count, and it SHALL match the visual order.
+Cards SHALL keep their own height, except Today's plan while it is held (see "The cards below Today's plan stay in place"). A card that sits under another in a stack SHALL start directly below it, and a card that is not rendered SHALL let the next card in its stack move up. The reading and keyboard focus order SHALL be Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts at every track count, and it SHALL match the visual order.
 
 On this page only, the content width cap SHALL be 150rem (2400px) instead of the app's default 100rem (1600px).
 
@@ -1238,3 +1238,43 @@ It is a real quick filter, not a planning option (Severyn, 2026-11): a shortcut 
 - **GIVEN** live progress names no active campaign event
 - **WHEN** Today loads with CE nodes only off
 - **THEN** the chip is not offered
+
+### Requirement: The cards below Today's plan stay in place
+
+When the raids change while Today is open (a sync, an edited goal) and a card below the plan is on screen, or would come onto it, that card SHALL stay where it is on screen instead of following the plan's new height. This SHALL apply wherever the cards sit below the plan (one and two tracks), and SHALL hold for Bonus raids while that card stays, otherwise for Shop recommendations.
+
+- A plan that gets shorter SHALL keep the freed height at the end of its card, up to two thirds of the screen's height; beyond that it takes its own height.
+- A plan that gets longer, or Bonus raids taking its place, SHALL show its first rows in the height it had, but at least 18rem, with a "Show whole list" control for the rest. Keyboard focus moving into the hidden rows SHALL show the whole list.
+- A move of 16px or less SHALL be left alone.
+
+The plan SHALL take its own height again once the cards below are off the bottom of the screen both with and without the hold, when the player activates "Show whole list", and when the project, plan options, Raids Filters or the page's width change. At the daily reset the dashboard SHALL start over, with the new day's plan at its own height.
+
+#### Scenario: A sync removes raided nodes
+
+- **GIVEN** a phone with the end of Today's plan and the Bonus raids card on screen
+- **WHEN** a sync lands and three nodes leave the plan
+- **THEN** the Bonus raids card stays where it is, and the plan card keeps the freed height below its last row
+
+#### Scenario: A sync reaches the energy limit
+
+- **GIVEN** a phone with the Bonus raids and Shop recommendations cards on screen below the plan
+- **WHEN** a sync lands with the daily energy spent, so every bonus raid left today takes the plan's place
+- **THEN** Shop recommendations stays where it is, and the list shows its first rows with "Show whole list" at its end
+
+#### Scenario: Showing the whole list
+
+- **GIVEN** a list shortened this way
+- **WHEN** the player activates "Show whole list"
+- **THEN** every row is shown and the cards below move down
+
+#### Scenario: Nothing below is on screen
+
+- **GIVEN** the plan reaches below the bottom of the screen
+- **WHEN** a sync makes it longer
+- **THEN** it takes its own height at once, with no "Show whole list"
+
+#### Scenario: Left open overnight
+
+- **GIVEN** an installed app left open on Today, with most of the plan raided
+- **WHEN** the player opens it again after the daily reset
+- **THEN** the new day's plan is shown in full

@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event"
 import { battleIdSchema } from "@workspace/game-domain"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import type { DailyRaidsViewModel } from "@/features/daily-raids"
 import { render, screen, within } from "@/test/render"
@@ -397,5 +397,76 @@ describe("TodayDashboard", () => {
     expect(card.getByTestId("today-onslaught-bellator")).toBeInTheDocument()
     // 1.2 expected runs need 2 whole tokens.
     expect(card.getByText("2")).toBeInTheDocument()
+  })
+})
+
+describe("TodayDashboard when a sync changes the plan", () => {
+  // jsdom has no layout: the plan area is `planHeight` tall unless held, and the cards below follow
+  // it, 14px apart. The screen is 768px tall.
+  let planHeight = 0
+  const heightOf = (element: HTMLElement) => {
+    if (element.dataset.testid !== "today-plan-area") return 200
+    const { height, minHeight } = element.style
+    return height
+      ? Number.parseFloat(height)
+      : Math.max(planHeight, Number.parseFloat(minHeight || "0"))
+  }
+  const topOf = (element: HTMLElement) => {
+    const testId = element.dataset.testid ?? ""
+    const cards = ["today-bonus-slot", "today-shops-slot"]
+    if (!cards.includes(testId)) return 0
+    const area = heightOf(screen.getByTestId("today-plan-area")) + 14
+    return testId === "today-shops-slot" &&
+      screen.queryByTestId("today-bonus-slot")
+      ? area + 214
+      : area
+  }
+
+  function mockLayout() {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(200)
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        return new DOMRect(0, topOf(this), 390, heightOf(this))
+      }
+    )
+  }
+  afterEach(() => vi.restoreAllMocks())
+
+  function syncTo(height: number) {
+    const { rerender } = renderDashboard(ready())
+    planHeight = height
+    rerender(<TodayDashboard raids={ready()} />)
+  }
+  const planArea = () => screen.getByTestId("today-plan-area")
+  const showAll = () =>
+    screen.queryByRole("button", { name: "Show whole list" })
+
+  it("keeps the height of a plan that got shorter", () => {
+    planHeight = 500
+    mockLayout()
+    syncTo(300)
+
+    expect(planArea()).toHaveStyle({ minHeight: "500px" })
+    expect(showAll()).not.toBeInTheDocument()
+  })
+
+  it("clips a plan that got longer until the player asks for all of it", async () => {
+    planHeight = 500
+    mockLayout()
+    syncTo(900)
+
+    expect(planArea()).toHaveStyle({ height: "500px" })
+    await userEvent.click(showAll()!)
+
+    expect(planArea().style.height).toBe("")
+    expect(showAll()).not.toBeInTheDocument()
+  })
+
+  it("leaves a plan that reaches below the screen alone", () => {
+    planHeight = 900
+    mockLayout()
+    syncTo(1400)
+
+    expect(planArea()).not.toHaveAttribute("data-hold")
   })
 })
