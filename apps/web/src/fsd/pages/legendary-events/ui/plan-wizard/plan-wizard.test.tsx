@@ -23,7 +23,6 @@ import { setViewportWidth } from "@/test/viewport"
 import { PlanWizard } from "./plan-wizard"
 import {
   EMPTY_PLAN,
-  NOW_MS,
   RUN_3_START_MS,
   planInputs,
 } from "../../model/plan-wizard/plan.fixtures"
@@ -87,7 +86,8 @@ vi.mock("@/entities/project", async (importOriginal) => ({
 }))
 
 const placements = vi.hoisted(() => ({ units: [] as { length: number }[] }))
-/** When each placement's goals are done: undefined while it is worked out, null when it can't be. */
+/** When each placement's goals are done, one date for all or "first others": undefined while it is
+ *  worked out, null when it can't be. */
 const PLACED: Record<"first" | "after", string | null | undefined> = {
   first: undefined,
   after: undefined,
@@ -106,8 +106,9 @@ vi.mock("@/features/goal-planning", async (importOriginal) => {
       units: Parameters<typeof actual.useGoalPlacements>[0]
     ) => {
       placements.units.push(units)
-      const done = (date: string | null | undefined) => {
-        if (!date) return date as null | undefined
+      const done = (dates: string | null | undefined) => {
+        if (!dates) return dates as null | undefined
+        const [early = dates, date = early] = dates.split(" ", 2)
         if (date === "needsOrbs")
           return new Map(
             actual
@@ -115,11 +116,11 @@ vi.mock("@/features/goal-planning", async (importOriginal) => {
               .map((goalId) => [goalId, { status: "NeedsOrbs" }])
           )
         return new Map(
-          actual.placedGoalIds(units).map((goalId) => [
+          actual.placedGoalIds(units).map((goalId, index) => [
             goalId,
             {
-              days: (Date.parse(date) - NOW_MS) / (24 * 60 * 60 * 1000) + 1,
-              date,
+              days: 1,
+              date: index === 0 ? early : date,
               status: "Estimated" as const,
               energyTotal: 660,
               raidsTotal: 1,
@@ -525,6 +526,29 @@ describe("PlanWizard", () => {
       "href",
       "/dailies/raids"
     )
+  })
+
+  it("starts on First when the last goal is late either way but another makes the run", async () => {
+    renderWizard()
+    PLACED.first = "2026-10-20 2027-05-01"
+    PLACED.after = "2027-04-20 2027-05-01"
+    await searchOver()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option")[2]!
+    )
+    await next()
+    await screen.findByTestId("plan-wizard-upgrades-dates")
+    await userEvent.click(screen.getByTestId("plan-wizard-skip-teams"))
+    const first = screen.getByTestId("plan-wizard-placement-first")
+    const after = screen.getByTestId("plan-wizard-placement-after")
+    expect(within(first).getByRole("radio")).toBeChecked()
+    expect(first).toHaveTextContent(
+      /Ready by May 1, 2027, after run 3\.1 of \d+ goals is ready before run 3\./
+    )
+    expect(after).toHaveTextContent("Ready by May 1, 2027, after run 3.")
+    expect(
+      within(after).queryByTestId("plan-wizard-placement-in-time")
+    ).toBeNull()
   })
 
   it("waits for the dates before Create, and leaves the order alone when the goals come after", async () => {

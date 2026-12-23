@@ -23,14 +23,22 @@ import type { ChainFarming } from "@/features/upgrade-farming"
 import { DAY_MS, localToday, required } from "@/shared/lib"
 
 /** When an upgrade done on the nth farming day counts as ready: the end of that day, today being day
- *  1, the rule the Goals page measures a goal against a run by (`deadlineFit`). */
+ *  1, the rule the Goals page measures a goal against a run by (`deadlineFit`). One with nothing left
+ *  to farm is ready now, so it adds nothing to a run that has started. */
 export const readyMsOn = (days: number, nowMs: number) =>
-  localToday(new Date(nowMs)).getTime() + days * DAY_MS
+  Math.max(nowMs, dayStartMs(days, nowMs))
+
+const dayStartMs = (daysAhead: number, nowMs: number) =>
+  localToday(new Date(nowMs)).getTime() + daysAhead * DAY_MS
+
+/** The farming day a done-by date is, today being day 1. */
+export const farmingDayOf = (date: string, nowMs: number) =>
+  Math.round((Date.parse(date) - dayStartMs(0, nowMs)) / DAY_MS) + 1
 
 /** The day an upgrade is done (ISO `yyyy-mm-dd`), today being farming day 1, as the Goals page's Done
  *  by counts it. */
 export const doneByDate = (days: number, nowMs: number): string =>
-  new Date(readyMsOn(Math.max(days, 1) - 1, nowMs)).toISOString().slice(0, 10)
+  new Date(dayStartMs(Math.max(days, 1) - 1, nowMs)).toISOString().slice(0, 10)
 /** The ready time Plan anyway evaluates a step at: before every run starts, so it counts in every
  *  run's roster (spec: Plan anyway counts every upgrade as done). */
 const READY_FOR_EVERY_RUN = Number.NEGATIVE_INFINITY

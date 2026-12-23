@@ -1775,6 +1775,8 @@
       "readyInTimeSome": "Los objetivos con fecha estarán listos para el {{date}}, a tiempo para la ronda {{run}}.",
       "readyDuring": "Listos para el {{date}}, durante la ronda {{run}}.",
       "readyLate": "Listos para el {{date}}, después de la ronda {{run}}.",
+      "someInTime_one": "{{count}} de {{of}} objetivos está listo antes de la ronda {{run}}.",
+      "someInTime_other": "{{count}} de {{of}} objetivos están listos antes de la ronda {{run}}.",
       "undated_one": "{{count}} objetivo no tiene fecha: necesita algo que aún no se puede farmear.",
       "undated_other": "{{count}} objetivos no tienen fecha: necesitan algo que aún no se puede farmear.",
       "needOrbs_one": "{{count}} objetivo no tiene fecha: aún le faltan orbes.",

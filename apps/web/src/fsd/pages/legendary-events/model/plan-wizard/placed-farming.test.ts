@@ -118,7 +118,26 @@ describe("placedFarming", () => {
 
   it("has nothing left to farm for a goal the plan gives no outcome", () => {
     const [farming] = farm(one, planned(["g"]), place({}, ["g"]))
-    expect(farming).toMatchObject({ days: 0, energy: 0, scarcest: null })
+    // Ready now, not this morning: a run that started today gets nothing from it.
+    expect(farming).toMatchObject({
+      days: 0,
+      energy: 0,
+      scarcest: null,
+      readyMs: NOW_MS,
+    })
+  })
+
+  it("follows the goal's date when the wizard has been open past midnight", () => {
+    // The engine counts from today, Dec 24: its day 4 is the wizard's day 5.
+    const [farming] = farm(
+      one,
+      planned(["g"]),
+      place({ g: done(4, "2026-12-27") })
+    )
+    expect(farming).toMatchObject({
+      days: 5,
+      readyMs: Date.parse("2026-12-28T00:00:00Z"),
+    })
   })
 
   it("keeps the upgrade's own figures, without a date, while its goal has none", () => {
@@ -131,9 +150,9 @@ describe("placedFarming", () => {
     expect(undated(place({ g: { status: "NeedsOrbs" } }))?.undated).toBe(
       "needsOrbs"
     )
-    expect(undated(place({ g: { status: "Blocked" } }))?.undated).toBe(
-      "blocked"
-    )
+    for (const status of ["Blocked", "NoSource"]) {
+      expect(undated(place({ g: { status } }))?.undated).toBe("blocked")
+    }
   })
 
   it("gives two upgrades of one goal its date, and each its own energy", () => {

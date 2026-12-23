@@ -1,4 +1,4 @@
-import { deadlineFit } from "@/features/goal-planning"
+import { deadlineFit, isDatedOutcome } from "@/features/goal-planning"
 import type {
   DeadlineGoalFit,
   GoalPlacementEstimates,
@@ -54,11 +54,6 @@ export function placedUnits(
   }))
 }
 
-type DatedOutcome = Extract<PlacedOutcome, { days: number }>
-
-const isDated = (outcome: PlacedOutcome): outcome is DatedOutcome =>
-  outcome.status !== "Blocked" && outcome.status !== "NeedsOrbs"
-
 /** When the last of `goalIds` is done. A goal without an outcome has nothing left to farm. */
 export function finishOf(
   goalIds: readonly string[],
@@ -71,11 +66,26 @@ export function finishOf(
     const outcome = estimates.get(goalId)
     if (!outcome) continue
     if (outcome.status === "NeedsOrbs") needOrbs += 1
-    if (!isDated(outcome)) undated += 1
+    if (!isDatedOutcome(outcome)) undated += 1
     else if (date === null || outcome.date > date) date = outcome.date
   }
   return { date, undated, needOrbs }
 }
+
+/** How many of `goalIds` are done before the run starts; one without an outcome is done already. */
+export const countInTime = (
+  goalIds: readonly string[],
+  estimates: Estimates,
+  window: Parameters<typeof deadlineFit>[1]
+): number =>
+  goalIds.filter((goalId) => {
+    const outcome = estimates.get(goalId)
+    return (
+      !outcome ||
+      (isDatedOutcome(outcome) &&
+        deadlineFit(outcome.date, window)?.fits === true)
+    )
+  }).length
 
 /**
  * The other active Legendary Event plans First delays (After changes none of them): all done later, or
@@ -118,14 +128,9 @@ export function movedPlans({
       if (from === null || to === null) return []
       const isInTime = (date: string) =>
         deadlineFit(date, deadline)?.fits === true
-      const countInTime = (placed: Estimates) =>
-        goalIds.filter((goalId) => {
-          const outcome = placed.get(goalId)
-          return !outcome || (isDated(outcome) && isInTime(outcome.date))
-        }).length
       const inTime = {
-        from: countInTime(estimates.after),
-        to: countInTime(estimates.first),
+        from: countInTime(goalIds, estimates.after, deadline),
+        to: countInTime(goalIds, estimates.first, deadline),
         of: goalIds.length,
       }
       if (to <= from && inTime.to >= inTime.from) return []
@@ -147,33 +152,51 @@ export function movedPlans({
     .toSorted((a, b) => a.to.localeCompare(b.to))
 }
 
-/** How well a finish suits the run: in time, during it, or too late. */
+/** How a placement suits the run: when its last goal is done and how many are done in time. */
+interface RunFit {
+  fit: DeadlineGoalFit | null
+  inTime: number
+}
+
+/** How late the last goal is: in time, during the run, or too late. */
 const lateness = (fit: DeadlineGoalFit) =>
   fit.fits ? 0 : fit.duringEvent ? 1 : 2
 
-/** The placement picked until the player picks one: First when the plan adds goals, After leaves them
- *  late for the run and First does better. Goals that all exist already keep the order the player
- *  gave them, so the wizard's dates are those of the Goals page. */
+/** The placement picked until the player picks one: First when the plan adds goals and it suits the
+ *  run better, its last goal less late or, as late, more goals done before the run starts. Goals that
+ *  all exist already keep the order the player gave them, so the wizard's dates are those of the Goals
+ *  page. */
 export function defaultPlacement(
-  first: DeadlineGoalFit | null,
-  after: DeadlineGoalFit | null,
+  first: RunFit,
+  after: RunFit,
   addsGoals: boolean
 ): GoalPlacement {
-  return addsGoals && first && after && lateness(first) < lateness(after)
+  if (!addsGoals || !first.fit || !after.fit) return "after"
+  const sooner = lateness(after.fit) - lateness(first.fit)
+  return sooner > 0 || (sooner === 0 && first.inTime > after.inTime)
     ? "first"
     : "after"
 }
 
-/** Whether the two placements differ for the player: without other goals to farm they don't, and
- *  Review then only says when the goals are ready. */
+/** What the player sees of a goal's outcome: its date, or why it has none. */
+const finishKey = (outcome: PlacedOutcome | undefined) =>
+  outcome && isDatedOutcome(outcome) ? outcome.date : outcome?.status
+
+/** Whether the two placements differ for the player, in any of the plan's goals or another plan:
+ *  without other goals to farm they don't, and Review then only says when the goals are ready. */
 export const placementMatters = (
-  first: PlanFinish,
-  after: PlanFinish,
+  goalIds: Iterable<string>,
+  { first, after }: { first: Estimates; after: Estimates },
   moved: readonly MovedPlan[]
-): boolean =>
-  first.date !== after.date ||
-  first.undated !== after.undated ||
-  moved.length > 0
+): boolean => {
+  if (moved.length > 0) return true
+  for (const goalId of goalIds) {
+    if (finishKey(first.get(goalId)) !== finishKey(after.get(goalId))) {
+      return true
+    }
+  }
+  return false
+}
 
 /** What Create made, for the finish screen. */
 export interface CreatedPlan {

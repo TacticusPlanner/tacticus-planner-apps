@@ -671,7 +671,8 @@ export function computePlanInsights(params: {
     estimates: estimateResults,
     scarcestByGoalId: scarcestByGoal(
       schedule.days.flatMap((day) => day.entries),
-      params.upgradesById
+      params.upgradesById,
+      allocations
     ),
     potentialProgressByGoalId,
     rankSlotsByGoalId,

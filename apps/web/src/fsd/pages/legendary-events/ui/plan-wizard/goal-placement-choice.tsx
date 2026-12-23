@@ -147,7 +147,7 @@ function OutcomeText({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
-  const { date, fit, undated, needOrbs } = outcome
+  const { date, fit, undated, needOrbs, inTime, of } = outcome
   const notFarmable = undated - needOrbs
   const undatedText =
     undated > 0
@@ -207,6 +207,11 @@ function OutcomeText({
         ) : null}
         <span>{text}</span>
       </span>
+      {late && inTime > 0 ? (
+        <span data-testid="plan-wizard-placement-in-time">
+          {t("planWizard.placement.someInTime", { count: inTime, of, run })}
+        </span>
+      ) : null}
       {undatedText === null ? null : <span>{undatedText}</span>}
     </span>
   )

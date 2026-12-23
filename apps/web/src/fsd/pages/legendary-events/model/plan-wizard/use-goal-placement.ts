@@ -41,7 +41,7 @@ export function useGoalPlacement(
     estimates: { first: shown.first, after: shown.after, pausedGoalIds },
     ownProjectId: destinationProjectId,
   })
-  const choosable = placementMatters(first, after, moved)
+  const choosable = placementMatters(shown.goalIds, shown, moved)
   return {
     status,
     placement: choosable ? placement : "after",

@@ -1,10 +1,10 @@
-import { placedGoalIds } from "@/features/goal-planning"
+import { isDatedOutcome, placedGoalIds } from "@/features/goal-planning"
 import type { GoalPlacementEstimates } from "@/features/goal-planning"
 
 import { chainGoalSpecs } from "./plan-create"
 import type { UnitGoalChain } from "./plan-draft"
 import { placedUnits } from "./plan-placement"
-import { firstRunFor, readyMsOn } from "./plan-upgrades"
+import { farmingDayOf, firstRunFor, readyMsOn } from "./plan-upgrades"
 import type { RunStart, UpgradeFarming, UpgradePart } from "./plan-upgrades"
 import { required } from "@/shared/lib"
 
@@ -77,7 +77,11 @@ export function placedFarming({
     const upgrade = upgrades[index]
     if (!upgrade) return own
     const goalIds = goalIdsOf[index] ?? []
-    const { days, undated, energy, scarcest } = placedGoals(goalIds, placed)
+    const { days, undated, energy, scarcest } = placedGoals(
+      goalIds,
+      placed,
+      nowMs
+    )
     const earlier = latest.get(upgrade.unitId)
     const reached = {
       days: Math.max(days, earlier?.days ?? 0),
@@ -99,7 +103,8 @@ export function placedFarming({
 /** What the goals take together; a goal without an outcome has nothing left to farm. */
 function placedGoals(
   goalIds: readonly string[],
-  placed: PlacedGoals | null
+  placed: PlacedGoals | null,
+  nowMs: number
 ): Pick<UpgradeFarming, "days" | "energy" | "scarcest" | "undated"> {
   const total: ReturnType<typeof placedGoals> = {
     days: 0,
@@ -115,11 +120,13 @@ function placedGoals(
       total.undated ??= "needsOrbs"
       continue
     }
-    if (outcome.status === "Blocked") {
+    if (!isDatedOutcome(outcome)) {
       total.undated = "blocked"
       continue
     }
-    total.days = Math.max(total.days, outcome.days)
+    // Counted from its date: the dates move on at midnight, the wizard's `nowMs` doesn't.
+    const days = outcome.days > 0 ? farmingDayOf(outcome.date, nowMs) : 0
+    total.days = Math.max(total.days, days)
     total.energy += outcome.energyTotal
     if (outcome.scarcest && outcome.energyTotal > most) {
       most = outcome.energyTotal

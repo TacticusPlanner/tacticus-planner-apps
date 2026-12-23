@@ -1775,6 +1775,8 @@
       "readyInTimeSome": "Les objectifs avec une date sont prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
       "readyDuring": "Prêts d’ici le {{date}}, pendant la manche {{run}}.",
       "readyLate": "Prêts d’ici le {{date}}, après la manche {{run}}.",
+      "someInTime_one": "{{count}} objectif sur {{of}} est prêt avant la manche {{run}}.",
+      "someInTime_other": "{{count}} objectifs sur {{of}} sont prêts avant la manche {{run}}.",
       "undated_one": "{{count}} objectif n’a pas de date : il lui faut quelque chose qui ne se farme pas encore.",
       "undated_other": "{{count}} objectifs n’ont pas de date : il leur faut quelque chose qui ne se farme pas encore.",
       "needOrbs_one": "{{count}} objectif n’a pas de date : il lui manque encore des orbes.",

@@ -4,7 +4,11 @@ import type {
   GoalEntityType,
 } from "@/entities/goal"
 
-import type { EstimateOutcome, ScarcestResource } from "@/entities/goal-farming"
+import type {
+  EstimateOutcome,
+  RankSlotAllocation,
+  ScarcestResource,
+} from "@/entities/goal-farming"
 
 import type { PlanInsightsResult } from "../insights/use-plan-insights.domain"
 import { buildPreviewGoalDetails } from "./per-project-estimate"
@@ -67,30 +71,98 @@ export function goalPlacements(
   }
 }
 
-/** A goal's outcome in a placement: its estimate, or that only orbs are missing. The engine gives such
- *  a goal no estimate, as it does one with nothing left to farm. */
+/** A goal's outcome in a placement: its estimate, or why it has no date though it isn't done. The
+ *  engine gives a goal without raids no estimate, whether it has nothing left to farm, only lacks orbs
+ *  (`NeedsOrbs`) or needs shards no source supplies (`NoSource`). */
 export type PlacedOutcome =
-  (EstimateOutcome & { scarcest?: ScarcestResource }) | { status: "NeedsOrbs" }
+  | (EstimateOutcome & { scarcest?: ScarcestResource })
+  | { status: "NeedsOrbs" | "NoSource" }
 
-/** Every goal that isn't finished, with what the placement's run says about it. */
-export function placedOutcomes({
-  estimates,
-  planNetByGoalId,
-  scarcestByGoalId,
-}: Pick<
-  PlanInsightsResult,
-  "estimates" | "planNetByGoalId" | "scarcestByGoalId"
->): ReadonlyMap<string, PlacedOutcome> {
+type DatedOutcome = Extract<PlacedOutcome, { days: number }>
+
+/** Whether the outcome says when the goal is done. */
+export const isDatedOutcome = (
+  outcome: PlacedOutcome
+): outcome is DatedOutcome =>
+  outcome.status === undefined || outcome.status === "Estimated"
+
+/**
+ * Every goal that isn't finished, with what the placement's run says about it. A goal whose needs an
+ * earlier goal for the same unit already farms is done with that goal, at no energy of its own.
+ */
+export function placedOutcomes(
+  /** The goals the run placed, in its order. */
+  entries: readonly { goal: GoalDetail }[],
+  {
+    estimates,
+    planNetByGoalId,
+    rankSlotsByGoalId,
+    scarcestByGoalId,
+  }: Pick<
+    PlanInsightsResult,
+    "estimates" | "planNetByGoalId" | "rankSlotsByGoalId" | "scarcestByGoalId"
+  >
+): ReadonlyMap<string, PlacedOutcome> {
   const outcomes = new Map<string, PlacedOutcome>()
-  for (const [goalId, outcome] of estimates) {
-    const scarcest = scarcestByGoalId.get(goalId)
-    outcomes.set(goalId, scarcest ? { ...outcome, scarcest } : outcome)
-  }
-  for (const [goalId, { orbsByType }] of planNetByGoalId) {
-    const lacksOrbs = Object.values(orbsByType ?? {}).some((count) => count > 0)
-    if (lacksOrbs && !outcomes.has(goalId)) {
-      outcomes.set(goalId, { status: "NeedsOrbs" })
+  for (const [index, { goal }] of entries.entries()) {
+    const { goalId } = goal
+    const estimate = estimates.get(goalId)
+    if (estimate) {
+      const scarcest = scarcestByGoalId.get(goalId)
+      outcomes.set(goalId, scarcest ? { ...estimate, scarcest } : estimate)
+      continue
     }
+    const net = planNetByGoalId.get(goalId)
+    if ((net?.shards ?? 0) > 0 || (net?.mythicShards ?? 0) > 0) {
+      outcomes.set(goalId, { status: "NoSource" })
+      continue
+    }
+    if (Object.values(net?.orbsByType ?? {}).some((count) => count > 0)) {
+      outcomes.set(goalId, { status: "NeedsOrbs" })
+      continue
+    }
+    const claimedBy = claimingTypes(goal, rankSlotsByGoalId.get(goalId))
+    const covering = lastDone(
+      entries
+        .slice(0, index)
+        .filter(
+          (entry) =>
+            entry.goal.entityId === goal.entityId &&
+            claimedBy.includes(entry.goal.goalType)
+        )
+        .flatMap((entry) => outcomes.get(entry.goal.goalId) ?? [])
+    )
+    if (covering) outcomes.set(goalId, covering)
   }
   return outcomes
+}
+
+/** The kinds of earlier goals that may farm what this one, with no need of its own, asks for. */
+function claimingTypes(
+  { goalType }: GoalDetail,
+  slots: RankSlotAllocation | undefined
+): readonly GoalDetail["goalType"][] {
+  if (goalType === "Ascension") return ["Ascension"]
+  return slots && slots.allocated < slots.standalone ? ["Rank", "Upgrade"] : []
+}
+
+/** When the last of the outcomes is done, without their energy; one without a date leaves none. */
+function lastDone(
+  outcomes: readonly PlacedOutcome[]
+): PlacedOutcome | undefined {
+  let last: DatedOutcome | undefined
+  for (const outcome of outcomes) {
+    if (!isDatedOutcome(outcome)) return outcome
+    if (!last || outcome.date > last.date) {
+      const { days, date } = outcome
+      last = {
+        status: "Estimated",
+        days,
+        date,
+        energyTotal: 0,
+        raidsTotal: 0,
+      }
+    }
+  }
+  return last
 }

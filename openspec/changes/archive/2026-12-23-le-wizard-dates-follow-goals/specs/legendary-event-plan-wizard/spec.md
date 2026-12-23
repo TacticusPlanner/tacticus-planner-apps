@@ -43,9 +43,9 @@ While Plan anyway is on, the Upgrades step SHALL say that points count every tic
 
 ### Requirement: Ready dates follow the Goals page
 
-A ticked upgrade's ready date, campaign energy and scarcest resource SHALL be those its goal has on the Goals page once the plan is created: every Active goal with the new ones, farmed together in the order Review's choice leaves (First or After, see the choosing when the goals are farmed requirement). The plan's points, teams and token plan SHALL count the upgrade from that date, so one ready after a run starts adds nothing to that run. When its goal goes further than the upgrade, the goal's date SHALL hold. Upgrades that share one goal SHALL share its date, each with its own energy, and a unit's later upgrade SHALL NOT be ready before its earlier one.
+A ticked upgrade's ready date, campaign energy and scarcest resource SHALL be those its goal has on the Goals page once the plan is created: every Active goal with the new ones, farmed together in the order Review's choice leaves (First or After, see the choosing when the goals are farmed requirement). The plan's points, teams and token plan SHALL count the upgrade from that date, so one ready after a run starts adds nothing to that run; one with nothing left to farm is ready now, which is too late for a run that has started. When its goal goes further than the upgrade, the goal's date SHALL hold, and a goal whose materials an earlier goal for the same unit already farms SHALL be done with that goal. Upgrades that share one goal SHALL share its date, each with its own energy, and a unit's later upgrade SHALL NOT be ready before its earlier one.
 
-A goal without a date SHALL show why in place of one, that it still needs orbs or that something can't be farmed yet; its points SHALL then count from the upgrades' own estimate, and its upgrades SHALL be listed last under "No date yet". While the dates are worked out a placeholder SHALL stand in for them, and when they can't be, the ticked upgrades SHALL be timed together in list order, sharing one stock and one day's energy, without the other goals, and the step SHALL say that these dates may be too early. An unticked upgrade SHALL keep the search's own estimate, with every upgrade above it farmed first.
+A goal without a date SHALL show why in place of one, that it still needs orbs or that something can't be farmed yet (shards no source supplies included); its points SHALL then count from the upgrades' own estimate, and its upgrades SHALL be listed last under "No date yet". While the dates are worked out a placeholder SHALL stand in for them, and when they can't be, the ticked upgrades SHALL be timed together in list order, sharing one stock and one day's energy, without the other goals, and the step SHALL say that these dates may be too early. An unticked upgrade SHALL keep the search's own estimate, with every upgrade above it farmed first.
 
 The step SHALL say when the dates put the plan's goals before the other ones, or, in the current order of goals, how many ticked upgrades are ready too late for the plan's run (the last one with Plan anyway) that First would have in time, and that Review changes it. It SHALL NOT offer the choice itself. The points the summary says the upgrades add SHALL be measured against the same teams, with the user's changes, without upgrades, and named with the number of upgrades they count: those ready for a run, or every ticked one while Plan anyway is on.
 
@@ -61,6 +61,12 @@ The step SHALL say when the dates put the plan's goals before the other ones, or
 - **WHEN** the user opens the wizard again
 - **THEN** Abaddon's upgrade reads "660 energy" and "Ready about Dec 26"
 
+#### Scenario: Two goals for one unit
+
+- **GIVEN** Abaddon's goal to Adamantine 1 comes before the one to Diamond 3 and is done on Feb 10, farming every material the nearer one needs
+- **WHEN** the upgrade to Diamond 3 is ticked
+- **THEN** it reads "Ready about Feb 10", not today
+
 #### Scenario: The current order is too late
 
 - **GIVEN** every ticked upgrade is a goal already, and two of them are done after run 3 starts but before it when farmed first
@@ -69,9 +75,9 @@ The step SHALL say when the dates put the plan's goals before the other ones, or
 
 ### Requirement: Choosing when the goals are farmed
 
-Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning, and how many goals have no date, because something can't be farmed yet or only orbs are missing, in which case the date SHALL be given for the goals with one, not for all. Create SHALL wait until the dates are known; when they can't be worked out, a failed or empty data read included, the options stay without them.
+Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning with how many of the goals are ready before the run starts, when some are, and how many goals have no date, because something can't be farmed yet or only orbs are missing, in which case the date SHALL be given for the goals with one, not for all. Create SHALL wait until the dates are known; when they can't be worked out, a failed or empty data read included, the options stay without them.
 
-The option picked at first SHALL be First when the plan adds goals, After leaves its goals late for the run and First does better, else After: a plan whose goals all exist keeps the order they have. **First** SHALL put the plan's goals at the top of the account's order, in the plan's order; **After** SHALL leave the order as it is, the new goals at its end. When both give the same dates and move no other plan, Review SHALL show the one date and no choice. A plan without goals SHALL show nothing here.
+The option picked at first SHALL be First when the plan adds goals, After leaves its goals late for the run and First does better (its last goal less late or, as late, more goals ready before the run starts), else After: a plan whose goals all exist keeps the order they have. **First** SHALL put the plan's goals at the top of the account's order, in the plan's order; **After** SHALL leave the order as it is, the new goals at its end. When both give every one of the plan's goals the same date and move no other plan, Review SHALL show the one date and no choice. A plan without goals SHALL show nothing here.
 
 #### Scenario: Only orbs are missing
 
@@ -84,6 +90,12 @@ The option picked at first SHALL be First when the plan adds goals, After leaves
 - **GIVEN** run 3 starts Jan 17, the plan's goals are done Jan 16 before the other goals and Mar 23 after them
 - **WHEN** Review renders
 - **THEN** First is picked and reads "All ready by Jan 16, in time for run 3.", and After reads "Ready by Mar 23, after run 3." as a warning
+
+#### Scenario: The last goal is late either way
+
+- **GIVEN** a new plan's five goals end Feb 10 both ways, after run 3, with four of them ready before it when farmed first and none after the other goals
+- **WHEN** Review renders
+- **THEN** First is picked and reads "4 of 5 goals are ready before run 3.", and After is offered
 
 #### Scenario: The Goals page agrees
 

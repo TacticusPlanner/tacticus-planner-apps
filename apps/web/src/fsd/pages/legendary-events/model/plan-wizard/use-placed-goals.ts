@@ -14,7 +14,12 @@ import type {
 
 import type { UnitGoalChain } from "./plan-draft"
 import type { PlanInputs } from "./plan-inputs"
-import { defaultPlacement, finishOf, placedUnits } from "./plan-placement"
+import {
+  countInTime,
+  defaultPlacement,
+  finishOf,
+  placedUnits,
+} from "./plan-placement"
 import type { GoalPlacement, PlanFinish } from "./plan-placement"
 
 type Estimates = NonNullable<GoalPlacementEstimates["first"]>
@@ -23,6 +28,9 @@ type Estimates = NonNullable<GoalPlacementEstimates["first"]>
 export interface PlacementOutcome extends PlanFinish {
   /** Null when no goal has a date, or the run has none. */
   fit: DeadlineGoalFit | null
+  /** How many of the goals are done before the run starts, out of how many. */
+  inTime: number
+  of: number
 }
 
 /** Both placements worked out for one list of goals. */
@@ -81,19 +89,22 @@ export function usePlacedGoals({
   const outcomes = useMemo(() => {
     if (!shown) return null
     const start = inputs.runStarts.find((entry) => entry.run === horizon)
-    const window = start ? legendaryEventRunWindow(start) : null
+    const runWindow = start ? legendaryEventRunWindow(start) : null
+    const deadline = runWindow && {
+      deadlineMs: runWindow.startMs,
+      endMs: runWindow.endMs,
+    }
     const goalIds = [...shown.goalIds]
     const outcomeOf = (estimates: Estimates): PlacementOutcome => {
       const finish = finishOf(goalIds, estimates)
       return {
         ...finish,
         fit:
-          finish.date === null || window === null
+          finish.date === null || deadline === null
             ? null
-            : deadlineFit(finish.date, {
-                deadlineMs: window.startMs,
-                endMs: window.endMs,
-              }),
+            : deadlineFit(finish.date, deadline),
+        inTime: deadline ? countInTime(goalIds, estimates, deadline) : 0,
+        of: goalIds.length,
       }
     }
     return { first: outcomeOf(shown.first), after: outcomeOf(shown.after) }
@@ -108,11 +119,9 @@ export function usePlacedGoals({
     status: status(),
     placement:
       choice ??
-      defaultPlacement(
-        outcomes?.first.fit ?? null,
-        outcomes?.after.fit ?? null,
-        addsGoals
-      ),
+      (outcomes
+        ? defaultPlacement(outcomes.first, outcomes.after, addsGoals)
+        : "after"),
     choose,
     shown,
     outcomes,

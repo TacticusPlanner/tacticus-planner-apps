@@ -143,6 +143,7 @@ export { OrderConflictBanner } from "./ui/order-conflict-banner"
 // Planning helpers the goal creation and edit forms (features/goal-create) read.
 export { buildPreviewGoalDetails } from "./model/estimate/per-project-estimate"
 export {
+  isDatedOutcome,
   placedGoalIds,
   type PlacedOutcome,
   type PlacedUnitGoals,

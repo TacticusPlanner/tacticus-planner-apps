@@ -1775,6 +1775,8 @@
       "readyInTimeSome": "Ziele mit Termin sind bis {{date}} fertig, rechtzeitig für Durchlauf {{run}}.",
       "readyDuring": "Fertig bis {{date}}, während Durchlauf {{run}}.",
       "readyLate": "Fertig bis {{date}}, nach Durchlauf {{run}}.",
+      "someInTime_one": "{{count}} von {{of}} Zielen ist vor Durchlauf {{run}} fertig.",
+      "someInTime_other": "{{count}} von {{of}} Zielen sind vor Durchlauf {{run}} fertig.",
       "undated_one": "{{count}} Ziel hat keinen Termin: etwas dafür ist noch nicht farmbar.",
       "undated_other": "{{count}} Ziele haben keinen Termin: etwas dafür ist noch nicht farmbar.",
       "needOrbs_one": "{{count}} Ziel hat keinen Termin: dafür fehlen noch Orbs.",

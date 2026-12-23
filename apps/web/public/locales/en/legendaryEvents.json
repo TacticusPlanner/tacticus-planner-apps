@@ -1775,6 +1775,8 @@
       "readyInTimeSome": "Goals with a date are ready by {{date}}, in time for run {{run}}.",
       "readyDuring": "Ready by {{date}}, during run {{run}}.",
       "readyLate": "Ready by {{date}}, after run {{run}}.",
+      "someInTime_one": "{{count}} of {{of}} goals is ready before run {{run}}.",
+      "someInTime_other": "{{count}} of {{of}} goals are ready before run {{run}}.",
       "undated_one": "{{count}} goal has no date: something it needs can’t be farmed yet.",
       "undated_other": "{{count}} goals have no date: something they need can’t be farmed yet.",
       "needOrbs_one": "{{count}} goal has no date: it still needs orbs.",
