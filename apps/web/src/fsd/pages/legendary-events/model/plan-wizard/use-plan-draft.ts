@@ -289,19 +289,24 @@ function useRecommendations(
 }
 
 /** Whether the chosen target's recommendations are final (spec: a step's recommendations are final
- *  once they reach it): never while run inputs settle; otherwise once it is reachable now, once a
- *  found recommendation reaches it, or once the search is over. */
+ *  once they reach it): never while run inputs settle or the upgrades it starts with are still being
+ *  timed; otherwise once it is reachable now, once a found recommendation reaches it, or once the
+ *  search is over. */
 export function isTargetSettled({
   settling,
   recommendations,
   target,
   syncedCeiling,
+  awaitsSeeds,
 }: {
   settling: boolean
   recommendations: RecommendationsState
   target:
     { kind: "points"; points: number } | { kind: "unreachable" } | undefined
   syncedCeiling: number | null
+  /** The list has upgrades to start with (the player's own, the created plan's), which even a target
+   *  within reach waits for: Create would leave them out. */
+  awaitsSeeds: boolean
 }): boolean {
   if (settling) return false
   if (
@@ -309,6 +314,13 @@ export function isTargetSettled({
     recommendations.status === "unavailable"
   ) {
     return true
+  }
+  if (
+    awaitsSeeds &&
+    (!("recommendations" in recommendations) ||
+      recommendations.recommendations.length === 0)
+  ) {
+    return false
   }
   if (target?.kind !== "points") return false
   if (syncedCeiling !== null && target.points <= syncedCeiling) return true
@@ -427,10 +439,12 @@ export function usePlanDraft(
     stored !== null &&
     (initialTarget === null || initialTarget === stored.target)
   // Right after Create, the wizard opens on the plan it just wrote, not on a new search from its
-  // teams, which would find other upgrades and more teams.
-  const [created] = useState(() =>
-    readCreatedPlan(inputs.event.id, inputs.roster)
+  // teams, which would find other upgrades and more teams. Update plan checks it on the new roster.
+  const created = useMemo(
+    () => readCreatedPlan(inputs.event.id, inputs.roster),
+    [inputs.event.id, inputs.roster]
   )
+  const [leftCreated, setLeftCreated] = useState(stored?.leftCreated ?? false)
   const [economy, setEconomy] = useState(() =>
     stored?.economy
       ? { ...initialEconomy(source), runs: stored.economy.runs }
@@ -471,13 +485,7 @@ export function usePlanDraft(
   )
   const skipped = useMemo(() => new Set(skippedUnits), [skippedUnits])
   const seeds = useMemo(
-    () =>
-      upgradeSeeds(
-        inputs,
-        own,
-        created?.upgrades.filter((upgrade) => !upgrade.own) ?? [],
-        skipped
-      ),
+    () => upgradeSeeds(inputs, own, created?.upgrades ?? [], skipped),
     [inputs, own, created, skipped]
   )
   // The user's ticks by recommendation key, so they survive a re-exploration that finds the same
@@ -498,7 +506,9 @@ export function usePlanDraft(
   const [adjustments, setAdjustments] = useState<TeamAdjustments>(() =>
     stored
       ? withoutSavedAdditions(stored.adjustments, inputs.plan.teams)
-      : NO_TEAM_ADJUSTMENTS
+      : created && created.removedTeams.length > 0
+        ? { ...NO_TEAM_ADJUSTMENTS, removed: new Set(created.removedTeams) }
+        : NO_TEAM_ADJUSTMENTS
   )
   const addedCount = useRef(Math.max(0, ...adjustments.added.map(addedNumber)))
   const [dirty, setDirty] = useState(stored?.dirty ?? false)
@@ -523,6 +533,7 @@ export function usePlanDraft(
       skippedSwaps,
       ownUpgrades: own,
       skippedUnits,
+      leftCreated,
     })
   }, [
     inputs.event.id,
@@ -538,6 +549,7 @@ export function usePlanDraft(
     skippedSwaps,
     own,
     skippedUnits,
+    leftCreated,
   ])
 
   // The verdicts and the search plan on the run inputs once they settle; the form shows them live.
@@ -662,30 +674,30 @@ export function usePlanDraft(
         return key === undefined ? [] : [key]
       })
     )
-  // Until the user ticks something, the target's prefix is ticked, always with the upgrades the
-  // player added; for the plan created last, exactly its upgrades.
-  const isCreatedPlan =
+  // Until the user ticks something, the target's prefix is ticked, always with the listed upgrades the
+  // player added; for the plan created last, exactly its upgrades, until the user asks for Just enough
+  // or Plan anyway.
+  const followsCreated =
     created !== null &&
+    !leftCreated &&
     created.horizon === horizon &&
     created.target === chosenTarget?.step
-  const defaultCount = Math.min(
-    list.length,
-    isCreatedPlan
-      ? seeds.length
-      : Math.max(
-          own.length,
-          recommendationsFor(list, beyond ?? chosenTarget, syncedCeiling ?? 0)
-        )
+  const enough = recommendationsFor(
+    list,
+    beyond ?? chosenTarget,
+    syncedCeiling ?? 0
   )
-  const tickedSet = useMemo(
-    () =>
-      userTicks
-        ? new Set(
-            keys.flatMap((key, index) => (userTicks.has(key) ? [index] : []))
-          )
-        : new Set(Array.from({ length: defaultCount }, (_, i) => i)),
-    [userTicks, keys, defaultCount]
-  )
+  const tickedSet = useMemo(() => {
+    const seedKeys = new Set(seeds.map(recommendationKey))
+    const isTicked = (key: string, index: number) => {
+      if (userTicks) return userTicks.has(key)
+      if (followsCreated) return seedKeys.has(key)
+      return index < enough || list[index]?.own === true
+    }
+    return new Set(
+      keys.flatMap((key, index) => (isTicked(key, index) ? [index] : []))
+    )
+  }, [userTicks, keys, list, seeds, followsCreated, enough])
   const tickedRecommendations = useMemo(
     () => list.filter((_, index) => tickedSet.has(index)),
     [list, tickedSet]
@@ -763,6 +775,7 @@ export function usePlanDraft(
     recommendations: shown,
     target: beyond ?? chosenTarget,
     syncedCeiling,
+    awaitsSeeds: seeds.length > 0,
   })
   // The rest of the search only settles the other steps' verdicts: it runs in idle time.
   useEffect(() => {
@@ -811,6 +824,13 @@ export function usePlanDraft(
     setTicked(next)
     setSeenKeys(new Set(keys))
     markDirty()
+  }
+  /** The ticks without the upgrade the player added for a unit, which a suggestion may repeat. */
+  const withoutOwn = (ticks: ReadonlySet<string>, unitId: string) => {
+    const seed = seeds.find((entry) => entry.own && entry.unitId === unitId)
+    const next = new Set(ticks)
+    if (seed) next.delete(recommendationKey(seed))
+    return next
   }
   const removeKeys = (current: TeamAdjustments, drop: Iterable<string>) => {
     const removed = new Set(current.removed)
@@ -884,6 +904,7 @@ export function usePlanDraft(
     setPlanAnyway: (on: boolean) => {
       setPlanAnyway(on)
       setTicked(null)
+      setLeftCreated(true)
       markDirty()
     },
     /** Alliances to ask the player to set an Onslaught sector for (their star upgrades are left
@@ -917,12 +938,14 @@ export function usePlanDraft(
       setSkippedUnits((current) => current.filter((entry) => entry !== unitId))
       // Ticks set by hand stay; the new upgrade joins them.
       setTicked(
-        (current) => current && new Set([...current, recommendationKey(seed)])
+        (current) =>
+          current && withoutOwn(current, unitId).add(recommendationKey(seed))
       )
       markDirty()
     },
     removeOwn: (unitId: string) => {
       setOwn((current) => current.filter((entry) => entry.unitId !== unitId))
+      setTicked((current) => current && withoutOwn(current, unitId))
       markDirty()
     },
     /** The units the player asked to leave out, in that order. */
@@ -945,10 +968,14 @@ export function usePlanDraft(
               ...seedOf(entry),
               own: entry.own,
             })),
+            removedTeams: [...adjustments.removed].filter((key) =>
+              inputs.plan.teams.every((team) => !(team.id === key))
+            ),
           }
         : null,
-    /** Which quick action the ticks still match; null once the user ticked by hand. */
-    tickMode: tickMode(userTicks, keys),
+    /** Which quick action the ticks still match; null once the user ticked by hand, and while they are
+     *  those of the plan created last. */
+    tickMode: followsCreated && !userTicks ? null : tickMode(userTicks, keys),
     /** When a listed upgrade is ready and what it takes: a ticked one with the other ticked ones
      *  farmed in order, an unticked one as the search found it, after every upgrade above it. */
     farmingOf: (index: number): UpgradeFarming | undefined => {
@@ -962,8 +989,8 @@ export function usePlanDraft(
     evaluation,
     tokenView,
     teamName,
-    /** The draft was started before this visit (a reload, an app switch or coming back). */
-    restored: stored?.dirty ?? false,
+    /** The plan was started before this visit (a reload, an app switch, coming back or Create). */
+    restored: (stored?.dirty ?? false) || created !== null,
     chooseTarget: (step: AscensionStep) => {
       setTarget(step)
       setTicked(null)
@@ -976,6 +1003,7 @@ export function usePlanDraft(
     /** Just enough: back to the target's prefix, which follows new finds. */
     tickJustEnough: () => {
       setTicked(null)
+      setLeftCreated(true)
       markDirty()
     },
     tickAll: () => tickManually(new Set(keys)),

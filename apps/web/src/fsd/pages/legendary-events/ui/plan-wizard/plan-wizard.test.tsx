@@ -1116,6 +1116,22 @@ describe("PlanWizard", () => {
     )
   })
 
+  it("lists an own upgrade that misses the chosen run after that run, not the last one", async () => {
+    renderWizard()
+    await userEvent.click(screen.getByTestId("plan-wizard-horizon-2"))
+    await searchOver()
+    await next()
+    await userEvent.click(screen.getByTestId("plan-wizard-add-upgrade-open"))
+    await userEvent.click(screen.getByRole("combobox", { name: "Pick a unit" }))
+    await userEvent.click(
+      await screen.findByRole("option", { name: "bloodDante" })
+    )
+    await userEvent.click(screen.getByTestId("plan-wizard-add-upgrade-confirm"))
+    expect(
+      await screen.findByRole("heading", { name: /^Ready after run 2/ })
+    ).toBeInTheDocument()
+  })
+
   it("searches again without a unit the player does not want, until it is brought back", async () => {
     renderWizard()
     await searchOver()

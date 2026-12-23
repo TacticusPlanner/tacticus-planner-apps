@@ -12,13 +12,19 @@
 
 ### Requirement: Own upgrades lead the list
 
-An added upgrade SHALL lead the list, marked "Yours" and ticked, whatever it adds; the suggestions SHALL be searched again on top of it. Its remove button SHALL take it out again. Adding a unit that was left out SHALL bring it back.
+An added upgrade SHALL lead the list, marked "Yours" and ticked, whatever it adds; the suggestions SHALL be searched again on top of it. One that is not ready before the chosen run SHALL be listed last instead, under "Ready after run N starts" with that run's number, and change no other card. Its remove button SHALL take it out again, with its tick. Adding a unit that was left out SHALL bring it back. Create SHALL wait until the added upgrades are timed.
 
 #### Scenario: Suggestions build on it
 
 - **GIVEN** the user added Dante to Diamond1
 - **WHEN** the search ends
 - **THEN** Dante is first, marked "Yours" and ticked, and the points of the suggestions below count him as upgraded
+
+#### Scenario: Too late for the run
+
+- **GIVEN** the user plans run 2 and added an upgrade that is ready after it starts
+- **WHEN** the search ends
+- **THEN** it is the last card, under "Ready after run 2 starts", and the suggestions are the same as without it
 
 ### Requirement: Leaving a unit out of the suggestions
 
@@ -52,13 +58,19 @@ A lane with no team in the plan SHALL say why: how many more owned units that fi
 
 ### Requirement: The wizard reopens on the plan just created
 
-After Create, opening the event's wizard again SHALL start from that plan: its target, its run, its upgrades and none ticked beside them, so its teams match the stored ones. This SHALL last until a unit in the roster changes, on this device.
+After Create, opening the event's wizard again SHALL start from that plan: its target, its run, its upgrades and none ticked beside them, so its teams match the stored ones, and without the suggested teams the user had removed. This SHALL last on this device until a unit in the roster changes, also through Update plan while the wizard is open, or the user starts over. **Just enough** and **Plan anyway** SHALL tick upgrades as for any plan. **Start over** SHALL be offered, and SHALL search as if the plan had not been created.
 
 #### Scenario: Straight after Create
 
 - **GIVEN** the user created a plan with three of the ten suggested upgrades
 - **WHEN** they open the wizard again before any sync changed the roster
 - **THEN** those three are ticked and no new team is suggested
+
+#### Scenario: Start over from it
+
+- **GIVEN** the wizard opened on the plan just created
+- **WHEN** the user presses Start over and confirms
+- **THEN** the wizard shows Target with the default target and ticks upgrades from a new search
 
 #### Scenario: After an upgrade in the game
 

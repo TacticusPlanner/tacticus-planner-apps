@@ -93,7 +93,7 @@ export interface UpgradeRecommendation {
   ceilingAfter: number
   /** An Active goal already covers it: nothing is created for it. */
   alreadyPlanned: boolean
-  /** The player added it: it leads the list and stays whatever it gains. */
+  /** The player added it: it stays whatever it gains, and leads the list while it is in time. */
   own: boolean
 }
 
@@ -117,8 +117,8 @@ export interface RecommendUpgradesInput {
   /** The unit's horde-mode multiplier (tie-break). */
   hordeMultiplier: (unitId: string) => number
   cap?: number
-  /** Upgrades the list starts with, in order, whatever they gain; the search adds its own behind
-   *  them. */
+  /** Upgrades the list holds whatever they gain. Those in time lead it, in order, and the search adds
+   *  its own behind them; those ready too late are farmed last, so they take no days from the rest. */
   seeds?: readonly UpgradeSeed[]
   /** Units the player asked to leave out: never suggested. */
   skipped?: ReadonlySet<string>
@@ -239,8 +239,8 @@ interface Scored {
  * Every candidate is scored as if it were farmed after the chosen ones on a full stock; only the
  * round's winner is timed with them on the one stock they share (`settle`), and gives way to the next
  * one when that makes it late. Stops at the target, once `enoughPoints` is reached by a long enough list, when nothing gains in time, or at the
- * cap, and says which (`stop`). The list starts with `seeds`: the player's own upgrades and, right after
- * Create, the created plan's. A generator that yields after every candidate chain and
+ * cap, and says which (`stop`). The list starts with the `seeds` ready in time (the player's own upgrades
+ * and, right after Create, the created plan's) and ends with the late ones. A generator that yields after every candidate chain and
  * every round, so the wizard can run it in time slices (spec: the search runs in slices).
  */
 export function* recommendUpgrades(
@@ -262,7 +262,31 @@ export function* recommendUpgrades(
   const lastRun = runs.at(-1)
   let stop: RecommendUpgradesStop
 
+  const listed = (best: Settled, own: boolean): UpgradeRecommendation => ({
+    unitId: best.unitId,
+    steps: best.steps,
+    farmingDays: best.farmingDays,
+    days: best.days,
+    readyMs: best.readyMs,
+    energy: best.energy,
+    scarcest: best.scarcest,
+    help: upgradeHelp({
+      lanes: inputs.lanes,
+      before: current.teams,
+      after: best.evaluation.teams,
+      unitId: best.unitId,
+      run: lastRun ?? 3,
+    }),
+    firstRun: best.firstRun,
+    gain: best.gain,
+    ceilingAfter: best.evaluation.ceiling ?? 0,
+    alreadyPlanned: best.steps.every((step) =>
+      input.alreadyPlanned(best.unitId, step)
+    ),
+    own,
+  })
   const choose = (best: Settled, own: boolean) => {
+    recommendations.push(listed(best, own))
     chosen.push({
       unitId: best.unitId,
       step: lastStep(best.steps),
@@ -273,34 +297,43 @@ export function* recommendUpgrades(
       ...best.steps,
     ])
     queueDays = Math.max(queueDays, best.days)
-    const help = upgradeHelp({
-      lanes: inputs.lanes,
-      before: current.teams,
-      after: best.evaluation.teams,
-      unitId: best.unitId,
-      run: lastRun ?? 3,
-    })
     current = best.evaluation
-    recommendations.push({
-      unitId: best.unitId,
-      steps: best.steps,
-      farmingDays: best.farmingDays,
-      days: best.days,
-      readyMs: best.readyMs,
-      energy: best.energy,
-      scarcest: best.scarcest,
-      help,
-      firstRun: best.firstRun,
-      gain: best.gain,
-      ceilingAfter: best.evaluation.ceiling ?? 0,
-      alreadyPlanned: best.steps.every((step) =>
-        input.alreadyPlanned(best.unitId, step)
-      ),
-      own,
-    })
   }
 
+  // A unit's later seed continues from its earlier one, so it is late with it.
+  const lateSeeds: UpgradeSeed[] = []
+  const isLate = (unitId: string) =>
+    lateSeeds.some((seed) => seed.unitId === unitId)
+  let late: UpgradeRecommendation[] = []
+  function* timeLateSeeds(): Generator<RecommendUpgradesStep, void> {
+    late = []
+    for (const seed of lateSeeds) {
+      const timed = timeSeed(seed, {
+        input,
+        parts: [...recommendations, ...late],
+        chosen,
+        current,
+        runStarts,
+      })
+      if (timed) late.push(listed(timed, seed.own))
+      yield {
+        kind: "progress",
+        fraction: Math.min(1, recommendations.length / cap),
+        round: recommendations.length + 1,
+        cap,
+      }
+    }
+  }
+  const withLate = (): UpgradeRecommendation[] => [
+    ...recommendations,
+    ...late.map((entry) => ({ ...entry, ceilingAfter: current.ceiling ?? 0 })),
+  ]
+
   for (const seed of input.seeds ?? []) {
+    if (isLate(seed.unitId)) {
+      lateSeeds.push(seed)
+      continue
+    }
     const timed = timeSeed(seed, {
       input,
       parts: recommendations,
@@ -308,10 +341,13 @@ export function* recommendUpgrades(
       current,
       runStarts,
     })
-    if (timed) choose(timed, seed.own)
+    if (!timed) continue
+    if (timed.firstRun === null && !input.anyway) lateSeeds.push(seed)
+    else choose(timed, seed.own)
   }
-  if (recommendations.length > 0) {
-    yield { kind: "round", recommendations: [...recommendations] }
+  yield* timeLateSeeds()
+  if (recommendations.length + late.length > 0) {
+    yield { kind: "round", recommendations: withLate() }
   }
 
   for (;;) {
@@ -333,7 +369,7 @@ export function* recommendUpgrades(
       dropped.set(unitId, reasons)
     }
     const candidates = candidateUnits(inputs, current, lastRoster).filter(
-      (unitId) => !input.skipped?.has(unitId)
+      (unitId) => !input.skipped?.has(unitId) && !isLate(unitId)
     )
     for (const [at, unitId] of candidates.entries()) {
       const progress: RecommendUpgradesStep = {
@@ -404,9 +440,11 @@ export function* recommendUpgrades(
       break
     }
     choose(best, false)
-    yield { kind: "round", recommendations: [...recommendations] }
+    yield { kind: "round", recommendations: withLate() }
   }
-  return { baseline, recommendations, final: current, stop }
+  // Behind the suggestions found since, they are ready later still.
+  if (recommendations.length > 0) yield* timeLateSeeds()
+  return { baseline, recommendations: withLate(), final: current, stop }
 }
 
 /** The planned starts of the runs a step can be ready for (every plan run in Plan anyway), leaving
@@ -613,7 +651,7 @@ function timeSeed(
     steps,
     farmingDays,
     readyMs,
-    firstRun: runStarts.find((entry) => entry.startMs >= readyMs)?.run ?? null,
+    firstRun: firstRunFor(readyMs, runStarts),
     evaluation,
     gain,
     score: gain / Math.max(1, farmingDays),
@@ -629,6 +667,7 @@ export type UpgradePreview = Pick<
   | "steps"
   | "gain"
   | "farmingDays"
+  | "days"
   | "readyMs"
   | "energy"
   | "scarcest"
@@ -643,13 +682,17 @@ export function previewUpgrade(
   upgrade: UpgradePart
 ): UpgradePreview | null {
   const { inputs, evaluator, anyway, horizon } = input
-  const chosen = anyway ? chosenAsDone(added) : chosenFrom(added, added)
+  // The late ones are farmed after it, as the search does.
+  const before = anyway
+    ? added
+    : added.filter((entry) => entry.firstRun !== null)
+  const chosen = anyway ? chosenAsDone(before) : chosenFrom(before, before)
   const runs = planRuns(inputs.resolution).filter(
     (run) => horizon === undefined || run <= horizon
   )
   return timeSeed(upgrade, {
     input,
-    parts: added,
+    parts: before,
     chosen,
     current: evaluator.evaluate(chosen),
     runStarts: runStartsOf(input, runs),

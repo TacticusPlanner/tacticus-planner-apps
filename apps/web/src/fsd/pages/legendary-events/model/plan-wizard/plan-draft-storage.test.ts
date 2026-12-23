@@ -48,6 +48,7 @@ describe("plan draft storage", () => {
     skippedSwaps: new Set(["stored"]),
     ownUpgrades: [{ unitId: "bloodDante", rank: "Diamond1" as const }],
     skippedUnits: ["astarLysander"],
+    leftCreated: true,
   }
 
   it("keeps the whole draft, team edits included, across a reload", () => {

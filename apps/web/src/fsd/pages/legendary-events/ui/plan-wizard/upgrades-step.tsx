@@ -226,7 +226,9 @@ export function UpgradesStep({
             >
               <h3 className="text-sm font-semibold">
                 {group.run === null
-                  ? t("planWizard.upgrades.groupLater", { run: lastRun })
+                  ? t("planWizard.upgrades.groupLater", {
+                      run: planAnyway.active ? lastRun : draft.horizon,
+                    })
                   : t("planWizard.upgrades.group", { run: group.run })}
               </h3>
               <ol className="flex flex-col gap-2">

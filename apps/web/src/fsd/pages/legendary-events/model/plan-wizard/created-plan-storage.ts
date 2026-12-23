@@ -7,7 +7,7 @@ import type {
 } from "@/entities/legendary-event"
 import { compareCodeUnits, safeStorage, storageKeys } from "@/shared/lib"
 
-import type { SeedUpgrade } from "./plan-seeds"
+import type { CreatedUpgrade } from "./plan-seeds"
 
 const KEY = storageKeys.userLegendaryEventCreatedPlans
 
@@ -16,7 +16,9 @@ export interface CreatedPlanRecord {
   target: AscensionStep
   horizon: LegendaryEventRun
   /** Its upgrades in farming order, and those of them the player added. */
-  upgrades: readonly (SeedUpgrade & { own: boolean })[]
+  upgrades: readonly CreatedUpgrade[]
+  /** The draft keys of the suggested teams the player removed, so they are not suggested again. */
+  removedTeams: readonly string[]
 }
 
 type StoredRecord = CreatedPlanRecord & { roster: string }
@@ -52,7 +54,7 @@ function readAll(): Record<string, StoredRecord> {
   }
 }
 
-const isUpgrade = (value: Partial<SeedUpgrade & { own: boolean }> | null) =>
+const isUpgrade = (value: Partial<CreatedUpgrade> | null) =>
   typeof value?.unitId === "string" &&
   (value.rank === null || rankOrder.some((rank) => rank === value.rank))
 
@@ -70,8 +72,13 @@ export function readCreatedPlan(
   ) {
     return null
   }
-  const { target, horizon, upgrades } = record
-  return { target, horizon, upgrades }
+  const { target, horizon, upgrades, removedTeams } = record
+  return {
+    target,
+    horizon,
+    upgrades,
+    removedTeams: Array.isArray(removedTeams) ? removedTeams : [],
+  }
 }
 
 export function saveCreatedPlan(
@@ -91,6 +98,18 @@ export function saveCreatedPlan(
         ...kept,
         [eventId, { ...record, roster: signature }] as const,
       ])
+    )
+  )
+}
+
+/** Start over: the event's wizard opens on a fresh search again. */
+export function clearCreatedPlan(eventId: string): void {
+  safeStorage.set(
+    KEY,
+    JSON.stringify(
+      Object.fromEntries(
+        Object.entries(readAll()).filter(([id]) => id !== eventId)
+      )
     )
   )
 }

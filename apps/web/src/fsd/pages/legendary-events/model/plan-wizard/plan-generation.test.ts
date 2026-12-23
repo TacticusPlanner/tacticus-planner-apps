@@ -405,6 +405,52 @@ describe("upgrade recommendations", () => {
     ).toEqual([])
   })
 
+  it("farms a late seed last, so it takes no suggestion and no day from the rest", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((unitId, steps) =>
+        unitId === "bloodMephiston" ? 9999 : steps.length * 10
+      ),
+      cap: 4,
+    }
+    const seeds = upgradeSeeds(
+      inputs,
+      [{ unitId: "bloodMephiston", rank: "Gold2" }],
+      [],
+      new Set()
+    )
+    const without = recommendUpgradesNow(search)
+    const { recommendations, final } = recommendUpgradesNow({
+      ...search,
+      seeds,
+    })
+    const last = recommendations.at(-1)
+    expect(without.recommendations.length).toBeGreaterThan(0)
+    expect(recommendations.slice(0, -1)).toEqual(without.recommendations)
+    expect(last).toMatchObject({
+      unitId: "bloodMephiston",
+      own: true,
+      gain: 0,
+      firstRun: null,
+      ceilingAfter: final.ceiling,
+    })
+    expect(last!.readyMs).toBeGreaterThan(NOW_MS + 9999 * DAY_MS)
+    // One added after it is timed ahead of it too.
+    const next = upgradeSeeds(
+      inputs,
+      [{ unitId: "ultraCalgar", rank: "Gold2" }],
+      [],
+      new Set()
+    )[0]!
+    expect(previewUpgrade(search, [last!], next)).toMatchObject({
+      readyMs: NOW_MS + next.steps.length * 10 * DAY_MS,
+    })
+  })
+
   it("never suggests a unit left out", () => {
     const inputs = planInputs()
     const search = {

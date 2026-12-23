@@ -18,6 +18,11 @@ export interface SeedUpgrade {
   rank: Rank | null
 }
 
+/** An upgrade of the plan created last, and whether the player had added it. */
+export interface CreatedUpgrade extends SeedUpgrade {
+  own: boolean
+}
+
 /** A starting upgrade with its steps. */
 export interface UpgradeSeed {
   unitId: string
@@ -53,21 +58,30 @@ function stepsTo(
 
 /**
  * The upgrades a plan starts from, each unit's later one continuing from its earlier one: the
- * player's own first, then those of the plan created last. A unit the player chose a rank for or
- * asked to leave out loses its created ones; one the roster has passed since is dropped.
+ * player's own first, then the others of the plan created last. A unit whose own upgrade differs from
+ * the one that plan had, or that the player asked to leave out, loses its created ones; one the roster
+ * has passed since is dropped.
  */
 export function upgradeSeeds(
   inputs: SeedInputs,
   own: readonly SeedUpgrade[],
-  created: readonly SeedUpgrade[],
+  created: readonly CreatedUpgrade[],
   skipped: ReadonlySet<string>
 ): UpgradeSeed[] {
-  const ownUnits = new Set(own.map((seed) => seed.unitId))
+  // Created ones of a unit continue from its own upgrade, so they hold only behind the same one.
+  const ownRank = (list: readonly SeedUpgrade[], unitId: string) =>
+    list.find((seed) => seed.unitId === unitId)?.rank
+  const createdOwn = created.filter((seed) => seed.own)
   const reached = new Map<string, LegendaryEventRosterUnit>()
   const kept = [
     ...own.map((seed) => ({ ...seed, own: true })),
     ...created
-      .filter((seed) => !ownUnits.has(seed.unitId) && !skipped.has(seed.unitId))
+      .filter(
+        ({ own: isOwn, unitId }) =>
+          !isOwn &&
+          !skipped.has(unitId) &&
+          ownRank(own, unitId) === ownRank(createdOwn, unitId)
+      )
       .map((seed) => ({ ...seed, own: false })),
   ]
   return kept.flatMap((seed) => {

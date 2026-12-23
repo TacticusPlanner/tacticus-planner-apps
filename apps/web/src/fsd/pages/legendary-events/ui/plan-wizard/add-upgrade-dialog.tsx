@@ -241,7 +241,7 @@ function TopSuggestion({
         from={rankBefore(list, index, draft.inputs.roster)}
         steps={top.steps}
       />
-      <FarmingFacts farmed={top.farmingDays > 0} farming={farming} />
+      <FarmingFacts farming={farming} />
     </div>
   )
 }

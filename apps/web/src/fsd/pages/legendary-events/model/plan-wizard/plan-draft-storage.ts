@@ -47,6 +47,9 @@ export interface StoredPlanDraft {
   ownUpgrades: readonly SeedUpgrade[] | null
   /** The units the player asked to leave out of the suggestions, in that order. */
   skippedUnits: readonly string[]
+  /** The player asked for the search's ticks (Just enough, Plan anyway) instead of the upgrades of the
+   *  plan created last. */
+  leftCreated: boolean
   /** The step shown last, and the furthest one visited. */
   step: PlanWizardStep
   visited: number
@@ -150,6 +153,7 @@ export function readPlanDraft(eventId: string): StoredPlanDraft | null {
         ? stored.ownUpgrades
         : null,
       skippedUnits: list(stored.skippedUnits),
+      leftCreated: stored.leftCreated === true,
       step: step ?? PLAN_WIZARD_STEPS[0],
       visited: Math.min(
         Math.max(count(stored.visited), at),

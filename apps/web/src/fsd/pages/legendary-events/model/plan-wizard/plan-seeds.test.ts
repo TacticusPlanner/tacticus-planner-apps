@@ -25,8 +25,8 @@ describe("upgradeSeeds", () => {
       inputs,
       [{ unitId: "ultraTitus", rank: "Gold3" }],
       [
-        { unitId: "ultraCalgar", rank: "Gold2" },
-        { unitId: "ultraCalgar", rank: "Gold3" },
+        { unitId: "ultraCalgar", rank: "Gold2", own: false },
+        { unitId: "ultraCalgar", rank: "Gold3", own: false },
       ],
       NONE
     )
@@ -50,15 +50,33 @@ describe("upgradeSeeds", () => {
       inputs,
       [{ unitId: "ultraCalgar", rank: "Diamond1" }],
       [
-        { unitId: "ultraCalgar", rank: "Gold2" },
-        { unitId: "ultraTitus", rank: "Gold2" },
-        { unitId: "bloodDante", rank: "Gold1" },
-        { unitId: "darkaAzrael", rank: null },
+        { unitId: "ultraCalgar", rank: "Gold2", own: false },
+        { unitId: "ultraTitus", rank: "Gold2", own: false },
+        { unitId: "bloodDante", rank: "Gold1", own: false },
+        { unitId: "darkaAzrael", rank: null, own: false },
       ],
       new Set(["ultraTitus"])
     )
     expect(seeds.map(seedOf)).toEqual([
       { unitId: "ultraCalgar", rank: "Diamond1" },
     ])
+  })
+
+  it("keeps a created one behind the player's own of its unit only while that one is the same", () => {
+    const created = [
+      { unitId: "ultraCalgar", rank: "Gold2", own: true },
+      { unitId: "ultraCalgar", rank: "Gold3", own: false },
+    ] as const
+    const ranks = (own: Parameters<typeof upgradeSeeds>[1]) =>
+      upgradeSeeds(inputs, own, created, NONE).map((seed) => seedOf(seed).rank)
+    expect(ranks([{ unitId: "ultraCalgar", rank: "Gold2" }])).toEqual([
+      "Gold2",
+      "Gold3",
+    ])
+    expect(ranks([{ unitId: "ultraCalgar", rank: "Diamond1" }])).toEqual([
+      "Diamond1",
+    ])
+    // Taken out again: what continued from it goes with it.
+    expect(ranks([])).toEqual([])
   })
 })

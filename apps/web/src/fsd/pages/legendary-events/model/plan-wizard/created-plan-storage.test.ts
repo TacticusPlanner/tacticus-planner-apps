@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest"
 
 import { safeStorage, storageKeys } from "@/shared/lib"
 
-import { readCreatedPlan, saveCreatedPlan } from "./created-plan-storage"
+import {
+  clearCreatedPlan,
+  readCreatedPlan,
+  saveCreatedPlan,
+} from "./created-plan-storage"
 import { planInputs } from "./plan.fixtures"
 
 const { roster } = planInputs()
@@ -11,6 +15,7 @@ const PLAN = {
   target: "fiveStars",
   horizon: 3,
   upgrades: [{ unitId: "ultraCalgar", rank: "Gold2", own: false }],
+  removedTeams: ["alpha:a,b,c"],
 } as const
 
 describe("created plan", () => {
@@ -20,6 +25,14 @@ describe("created plan", () => {
     expect(readCreatedPlan("uthar", roster.toReversed())).toEqual(PLAN)
     expect(readCreatedPlan("bile", roster)?.horizon).toBe(2)
     expect(readCreatedPlan("lysander", roster)).toBeNull()
+  })
+
+  it("is gone after Start over, for its event only", () => {
+    saveCreatedPlan("uthar", roster, PLAN)
+    saveCreatedPlan("bile", roster, PLAN)
+    clearCreatedPlan("uthar")
+    expect(readCreatedPlan("uthar", roster)).toBeNull()
+    expect(readCreatedPlan("bile", roster)).toEqual(PLAN)
   })
 
   it("is ignored once a unit has moved on", () => {
