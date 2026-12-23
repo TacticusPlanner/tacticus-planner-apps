@@ -205,8 +205,12 @@ export function UnitFilterFields({
       >
         {hasGoals ? (
           <FilterField
-            // The label and its switch stay together in the wide desktop dialog.
-            className={cn("col-span-full", layout === "panel" && "w-fit gap-3")}
+            // The label looks like the other fields' captions, and in the wide desktop dialog
+            // stays beside its switch.
+            className={cn(
+              "col-span-full [&>label]:gap-1.5 [&>label]:font-normal",
+              layout === "panel" && "w-fit gap-3"
+            )}
             icon="goals"
             inline
             label={label("hasGoals")}
