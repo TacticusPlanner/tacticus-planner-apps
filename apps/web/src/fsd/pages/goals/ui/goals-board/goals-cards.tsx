@@ -36,6 +36,7 @@ const GRID_CLASS =
 export function GoalsCards({
   isMobile,
   rows,
+  idSuffix = "",
   actions,
   estimates,
   metrics,
@@ -154,7 +155,11 @@ export function GoalsCards({
           {isMobile ? null : <ProgressExplainer />}
         </div>
       ) : null}
-      <ul className={GRID_CLASS} data-testid="goals-list-cards">
+      <ul
+        className={GRID_CLASS}
+        data-testid="goals-list-cards"
+        id={`goals-list-cards${idSuffix}`}
+      >
         {/* Phones reorder in their own mode, so nothing here could start a drag. */}
         {isMobile ? (
           rows.map((row) => renderCard(row))

@@ -75,6 +75,7 @@ const FIT_COLUMN = "w-px"
 function GoalsTable({
   isMobile,
   rows,
+  idSuffix = "",
   actions,
   estimates,
   metrics,
@@ -121,7 +122,7 @@ function GoalsTable({
   )
 
   return (
-    <Table data-testid="goals-list-table">
+    <Table data-testid="goals-list-table" id={`goals-list-table${idSuffix}`}>
       <TableHeader>
         <TableRow>
           {/* Columns size to their content (`w-px` shrinks a column to its widest cell, which never

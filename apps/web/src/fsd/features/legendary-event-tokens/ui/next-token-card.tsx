@@ -184,6 +184,8 @@ export function NextTokenCard({
         )}
         data-changed={changed ? "true" : undefined}
         data-testid="next-token-card"
+        // Names the card in web vitals attribution, which is otherwise its class list.
+        id="le-next-token"
       >
         {/* The token sits beside its actions by the card's width, not the window's: the nav and the
             event sidebar can leave a wide window with a narrow card. */}

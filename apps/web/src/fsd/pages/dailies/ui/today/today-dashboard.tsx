@@ -110,7 +110,12 @@ export function TodayDashboard({
               />
             )}
           </div>
-          <div className="flex min-w-0 flex-col gap-3.5">
+          {/* The columns' ids name them in web vitals attribution, which otherwise reports their class
+              lists. */}
+          <div
+            className="flex min-w-0 flex-col gap-3.5"
+            id="today-col-bonus-shops"
+          >
             {bonusBeside ? bonusCard(false) : null}
             {/* Shops waits for the plan at every width: on one or two tracks it sits below the plan
               card, which grows when the plan arrives, and on four the Bonus raids card lands above
@@ -124,7 +129,10 @@ export function TodayDashboard({
             </div>
           </div>
           {raids.status === "ready" && view ? (
-            <div className="flex min-w-0 flex-col gap-3.5">
+            <div
+              className="flex min-w-0 flex-col gap-3.5"
+              id="today-col-onslaught"
+            >
               {view.onslaughtRuns.length > 0 ? (
                 <TodayOnslaughtCard view={view} />
               ) : null}
