@@ -87,8 +87,8 @@ vi.mock("@/entities/project", async (importOriginal) => ({
 }))
 
 const placements = vi.hoisted(() => ({ units: [] as { length: number }[] }))
-/** When each placement's goals are done: undefined while it is worked out. */
-const PLACED: Record<"first" | "after", string | undefined> = {
+/** When each placement's goals are done: undefined while it is worked out, null when it can't be. */
+const PLACED: Record<"first" | "after", string | null | undefined> = {
   first: undefined,
   after: undefined,
 }
@@ -106,21 +106,27 @@ vi.mock("@/features/goal-planning", async (importOriginal) => {
       units: Parameters<typeof actual.useGoalPlacements>[0]
     ) => {
       placements.units.push(units)
-      const done = (date: string | undefined) =>
-        date === undefined
-          ? undefined
-          : new Map(
-              actual.placedGoalIds(units).map((goalId) => [
-                goalId,
-                {
-                  days: (Date.parse(date) - NOW_MS) / (24 * 60 * 60 * 1000) + 1,
-                  date,
-                  status: "Estimated" as const,
-                  energyTotal: 660,
-                  raidsTotal: 1,
-                },
-              ])
-            )
+      const done = (date: string | null | undefined) => {
+        if (!date) return date as null | undefined
+        if (date === "needsOrbs")
+          return new Map(
+            actual
+              .placedGoalIds(units)
+              .map((goalId) => [goalId, { status: "NeedsOrbs" }])
+          )
+        return new Map(
+          actual.placedGoalIds(units).map((goalId) => [
+            goalId,
+            {
+              days: (Date.parse(date) - NOW_MS) / (24 * 60 * 60 * 1000) + 1,
+              date,
+              status: "Estimated" as const,
+              energyTotal: 660,
+              raidsTotal: 1,
+            },
+          ])
+        )
+      }
       const { first, after } = PLACED
       // Stable while nothing changes, like the real hook.
       return useMemo(
@@ -425,6 +431,42 @@ describe("PlanWizard", () => {
     expect(readPlanDraft(utharEvent.id)).toBeNull()
   })
 
+  it.each([
+    [
+      "needsOrbs",
+      "Ready for run 3",
+      "No date yet",
+      "No date: it still needs orbs",
+      null,
+    ],
+    [
+      null,
+      "No date yet",
+      "Ready for run 3",
+      "Ready about",
+      "Your other goals couldn’t be counted, so these dates may be too early.",
+    ],
+  ])(
+    "says so on the Upgrades step when the goals' dates are %s",
+    async (placed, notHeading, heading, onCard, note) => {
+      PLACED.first = placed
+      PLACED.after = placed
+      renderWizard()
+      await searchOver()
+      await userEvent.click(
+        screen.getAllByTestId("plan-wizard-target-option")[2]!
+      )
+      await next()
+      const card = screen.getAllByTestId("plan-wizard-upgrade")[0]!
+      await waitFor(() => expect(card).toHaveTextContent(onCard))
+      expect(screen.getByRole("heading", { name: heading })).toBeVisible()
+      expect(screen.queryByRole("heading", { name: notHeading })).toBeNull()
+      expect(
+        screen.queryByTestId("plan-wizard-upgrades-dates")?.textContent ?? null
+      ).toBe(note)
+    }
+  )
+
   it("asks when to farm the goals, starts on First when only that is in time, and sends the order", async () => {
     renderWizard()
     const calls = placements.units
@@ -452,7 +494,7 @@ describe("PlanWizard", () => {
     expect(within(first).getByRole("radio")).toBeChecked()
     expect(first).toHaveTextContent("All ready by Oct 20, in time for run 3.")
     expect(after).toHaveTextContent("Ready by May 1, 2027, after run 3.")
-    expect(screen.queryByTestId("plan-wizard-final-late")).toBeNull()
+    expect(screen.queryByTestId("plan-wizard-final-undated")).toBeNull()
     await userEvent.click(within(after).getByRole("radio"))
     // Ready after the run, the upgrades add no points to it.
     const points = () =>

@@ -1535,6 +1535,7 @@
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
       "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
+      "groupUndated": "Noch kein Termin",
       "onslaughtMissing_one": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deinen Onslaught-Sektor fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtMissing_other": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deine Onslaught-Sektoren fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtLink": "Onslaught-Fortschritt festlegen",
@@ -1552,7 +1553,9 @@
         "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
         "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
         "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
-        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen.",
+        "readySome_one": "Die ausgewählten Upgrades mit Termin sind etwa {{date}} fertig, nach {{count}} Tag Farmen.",
+        "readySome_other": "Die ausgewählten Upgrades mit Termin sind etwa {{date}} fertig, nach {{count}} Tagen Farmen."
       },
       "onslaughtSummary_one": "Onslaught-Splitter für {{count}} Allianz nicht eingerechnet",
       "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet",
@@ -1570,6 +1573,9 @@
       "datesFirst": "Die Termine setzen diese Ziele vor deine anderen. Unter Prüfen kannst du das ändern.",
       "datesLate_one": "In der aktuellen Reihenfolge deiner Ziele ist {{count}} dieser Verbesserungen zu spät für Durchlauf {{run}} bereit. Unter Prüfen kannst du diese Ziele zuerst farmen, dann ist sie rechtzeitig bereit.",
       "datesLate_other": "In der aktuellen Reihenfolge deiner Ziele sind {{count}} dieser Verbesserungen zu spät für Durchlauf {{run}} bereit. Unter Prüfen kannst du diese Ziele zuerst farmen, dann sind sie rechtzeitig bereit.",
+      "datesFailed": "Deine anderen Ziele konnten nicht eingerechnet werden, daher sind diese Termine vielleicht zu früh.",
+      "needsOrbs": "Kein Termin: dafür fehlen noch Orbs",
+      "notFarmable": "Kein Termin: etwas dafür ist noch nicht farmbar",
       "rankTo": "zu",
       "scarcest_one": "Noch {{amount}} {{name}}",
       "scarcest_other": "Noch {{amount}} {{name}}",
@@ -1697,7 +1703,7 @@
       "tokens_other": "{{count}} Tokens",
       "runWithInputs": "Durchlauf {{run}}, mit geänderten Annahmen",
       "afterCreate": "Öffne nach dem Erstellen die heutigen Raids und beginne mit {{name}}.",
-      "lateUpgrades": "Zählt Verbesserungen, die zum Start von Durchlauf {{run}} nicht alle fertig sind"
+      "undatedUpgrades": "Zählt Verbesserungen ohne Termin, die zum Start von Durchlauf {{run}} vielleicht nicht fertig sind"
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",

@@ -42,7 +42,20 @@ describe("upgradeGroups", () => {
     ).toEqual([
       { run: 2, indexes: [2] },
       { run: 3, indexes: [1, 3] },
-      { run: null, indexes: [0, 4] },
+      { run: "later", indexes: [0, 4] },
+    ])
+  })
+
+  it("keeps upgrades without a date apart, but not those whose date is worked out", () => {
+    expect(
+      upgradeGroups([
+        { firstRun: 3, undated: "needsOrbs" },
+        { firstRun: 3, undated: "pending" },
+        { firstRun: null, undated: "blocked" },
+      ])
+    ).toEqual([
+      { run: 3, indexes: [1] },
+      { run: "undated", indexes: [0, 2] },
     ])
   })
 })

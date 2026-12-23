@@ -747,6 +747,7 @@ describe("usePlanDraft dates its ticked upgrades as the Goals page does", () => 
       readyMs: NOW_MS + 5 * DAY_MS,
     })
     expect(result.current.readySoonerFirst).toBe(0)
+    expect(result.current.countedUpgrades).toBe(result.current.ticked.size)
     const inTime = result.current.evaluation.ceiling ?? 0
 
     act(() => result.current.goals.choose("after"))
@@ -755,6 +756,8 @@ describe("usePlanDraft dates its ticked upgrades as the Goals page does", () => 
       firstRun: null,
     })
     expect(result.current.readySoonerFirst).toBe(result.current.ticked.size)
+    // Late for the run, none of them is in its points.
+    expect(result.current.countedUpgrades).toBe(0)
     expect(result.current.evaluation.ceiling).toBeLessThan(inTime)
   })
 

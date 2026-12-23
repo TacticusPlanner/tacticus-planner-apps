@@ -781,7 +781,18 @@ describe("upgrade recommendations", () => {
     expect(allReady([{ days: 7 }, { days: 3 }], NOW_MS)).toEqual({
       date: "2026-10-12",
       days: 7,
+      all: true,
     })
+    // An upgrade without a date is left out, and nothing is said while one is worked out.
+    const orbs = { days: 9, undated: "needsOrbs" } as const
+    expect(allReady([{ days: 3 }, orbs], NOW_MS)).toMatchObject({
+      days: 3,
+      all: false,
+    })
+    expect(allReady([orbs], NOW_MS)).toBeNull()
+    expect(
+      allReady([{ days: 3 }, { days: 9, undated: "pending" }], NOW_MS)
+    ).toBeNull()
   })
 
   it("counts today as the first farming day, like the Goals page", () => {

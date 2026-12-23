@@ -64,9 +64,9 @@ function ReadyDate({
         </>
       )
     case "needsOrbs":
-      return <span>{t("planWizard.placement.needOrbs", { count: 1 })}</span>
+      return <span>{t("planWizard.upgrades.needsOrbs")}</span>
     case "blocked":
-      return <span>{t("planWizard.placement.undated", { count: 1 })}</span>
+      return <span>{t("planWizard.upgrades.notFarmable")}</span>
     case undefined:
       return (
         <span>

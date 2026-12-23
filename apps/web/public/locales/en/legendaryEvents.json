@@ -1535,6 +1535,7 @@
       "tickNew": "Select them",
       "group": "Ready for run {{run}}",
       "groupLater": "Ready after run {{run}} starts",
+      "groupUndated": "No date yet",
       "onslaughtMissing_one": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sector so the planner can count Onslaught shards.",
       "onslaughtMissing_other": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sectors so the planner can count Onslaught shards.",
       "onslaughtLink": "Set Onslaught progress",
@@ -1552,7 +1553,9 @@
         "verdictReachable": "Once these upgrades are done: reachable · {{points}} points spare",
         "verdictShort": "Once these upgrades are done: {{points}} points short",
         "ready_one": "The selected upgrades are all ready about {{date}}, after {{count}} day of farming.",
-        "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
+        "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming.",
+        "readySome_one": "The selected upgrades with a date are ready about {{date}}, after {{count}} day of farming.",
+        "readySome_other": "The selected upgrades with a date are ready about {{date}}, after {{count}} days of farming."
       },
       "onslaughtSummary_one": "Onslaught shards not counted for {{count}} alliance",
       "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances",
@@ -1570,6 +1573,9 @@
       "datesFirst": "Dates put these goals before your other ones. You can change that in Review.",
       "datesLate_one": "With your goals in their current order, {{count}} of these upgrades is ready too late for run {{run}}. In Review you can farm these goals first and have it in time.",
       "datesLate_other": "With your goals in their current order, {{count}} of these upgrades are ready too late for run {{run}}. In Review you can farm these goals first and have them in time.",
+      "datesFailed": "Your other goals couldn’t be counted, so these dates may be too early.",
+      "needsOrbs": "No date: it still needs orbs",
+      "notFarmable": "No date: something it needs can’t be farmed yet",
       "rankTo": "to",
       "scarcest_one": "{{amount}} more {{name}}",
       "scarcest_other": "{{amount}} more {{name}}",
@@ -1697,7 +1703,7 @@
       "tokens_other": "{{count}} tokens",
       "runWithInputs": "Run {{run}}, with changed assumptions",
       "afterCreate": "After you create it, open today’s raids and start with {{name}}.",
-      "lateUpgrades": "Counts upgrades that won’t all be ready when run {{run}} starts"
+      "undatedUpgrades": "Counts upgrades without a date, which may not be ready when run {{run}} starts"
     },
     "stepsLabel": "Plan steps",
     "createBoth": "Create {{goals}} and {{teams}}",

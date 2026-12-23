@@ -31,13 +31,23 @@ While Plan anyway is on, the Upgrades step SHALL list upgrades found for the cho
 - **WHEN** the player moves to the Teams step
 - **THEN** the teams use that unit as it is before the upgrade
 
+### Requirement: Plan anyway says what it counts and when it is ready
+
+While Plan anyway is on, the Upgrades step SHALL say that points count every ticked upgrade as done, group upgrades ready only after the last plan run starts under "Ready after run N starts", read the verdict as "Once these upgrades are done: …", and say when the ticked upgrades are all ready and after how many farming days, or say it only for those with a date when some have none.
+
+#### Scenario: Upgrades ready after the last run
+
+- **GIVEN** Plan anyway is on, run 3 is the last plan run, and two ticked upgrades are ready after it starts
+- **WHEN** the step shows the list
+- **THEN** they are under "Ready after run 3 starts", the verdict reads "Once these upgrades are done: reachable · N points spare", and a line says "The ticked upgrades are all ready about <date>, after D days of farming."
+
 ### Requirement: Ready dates follow the Goals page
 
 A ticked upgrade's ready date, campaign energy and scarcest resource SHALL be those its goal has on the Goals page once the plan is created: every Active goal with the new ones, farmed together in the order Review's choice leaves (First or After, see the choosing when the goals are farmed requirement). The plan's points, teams and token plan SHALL count the upgrade from that date, so one ready after a run starts adds nothing to that run. When its goal goes further than the upgrade, the goal's date SHALL hold. Upgrades that share one goal SHALL share its date, each with its own energy, and a unit's later upgrade SHALL NOT be ready before its earlier one.
 
-A goal without a date SHALL show why in place of one, that it still needs orbs or that something can't be farmed yet; its points SHALL then count from the upgrades' own estimate. While the dates are worked out a placeholder SHALL stand in for them, and when they can't be, the ticked upgrades SHALL be timed together in list order, sharing one stock and one day's energy, without the other goals. An unticked upgrade SHALL keep the search's own estimate, with every upgrade above it farmed first.
+A goal without a date SHALL show why in place of one, that it still needs orbs or that something can't be farmed yet; its points SHALL then count from the upgrades' own estimate, and its upgrades SHALL be listed last under "No date yet". While the dates are worked out a placeholder SHALL stand in for them, and when they can't be, the ticked upgrades SHALL be timed together in list order, sharing one stock and one day's energy, without the other goals, and the step SHALL say that these dates may be too early. An unticked upgrade SHALL keep the search's own estimate, with every upgrade above it farmed first.
 
-The step SHALL say when the dates put the plan's goals before the other ones, or, in the current order of goals, how many ticked upgrades are ready too late for the run that First would have in time, and that Review changes it. It SHALL NOT offer the choice itself. The points the summary says the upgrades add SHALL be measured against the same teams, with the user's changes, without upgrades; while Plan anyway is on they SHALL count every ticked upgrade as done.
+The step SHALL say when the dates put the plan's goals before the other ones, or, in the current order of goals, how many ticked upgrades are ready too late for the plan's run (the last one with Plan anyway) that First would have in time, and that Review changes it. It SHALL NOT offer the choice itself. The points the summary says the upgrades add SHALL be measured against the same teams, with the user's changes, without upgrades, and named with the number of upgrades they count: those ready for a run, or every ticked one while Plan anyway is on.
 
 #### Scenario: Unticking brings the others forward
 

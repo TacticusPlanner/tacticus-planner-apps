@@ -18,15 +18,15 @@ export type PlanSummaryFacts = {
       points: number
       /** The ceiling of the ticked upgrades. */
       ceiling: number
-      /** What the ticked upgrades add to today's roster on the draft's teams together, next to how many they are, so the
-       *  figure names its basis (LE audit 2, W2). */
+      /** What the ticked upgrades add to today's roster on the draft's teams together, next to how
+       *  many of them it counts (`countedUpgrades`), so the figure names its basis (LE audit 2, W2). */
       fromUpgrades: number
       /** The next step the ticked upgrades go toward, for a target the roster already reaches, and
        *  how short they leave it (0: they reach it). */
       toward: { step: AscensionStep; short: number } | null
       /** One lost battle can cost the target. */
       tight: boolean
-      tickedCount: number
+      countedUpgrades: number
     }
 )
 
@@ -44,6 +44,7 @@ export function planSummaryFacts(
     | "planAnyway"
     | "lostBattleCost"
     | "ticked"
+    | "countedUpgrades"
   >
 ): PlanSummaryFacts | null {
   const { chosenTarget } = draft
@@ -74,7 +75,7 @@ export function planSummaryFacts(
           0,
           ceiling - (draft.withoutUpgradesCeiling ?? 0)
         ),
-        tickedCount: draft.ticked.size,
+        countedUpgrades: draft.countedUpgrades,
         toward:
           draft.beyond &&
           draft.ticked.size > 0 &&

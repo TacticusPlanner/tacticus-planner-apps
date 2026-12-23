@@ -241,11 +241,11 @@ function FinalVerdict({
       {upgradesCounted && countsUndated ? (
         <p
           className="flex items-start gap-1.5 text-warning-foreground"
-          data-testid="plan-wizard-final-late"
+          data-testid="plan-wizard-final-undated"
         >
           <TriangleAlert aria-hidden="true" className="size-icon shrink-0" />
           <span>
-            {t("planWizard.review.lateUpgrades", { run: draft.horizon })}
+            {t("planWizard.review.undatedUpgrades", { run: draft.horizon })}
           </span>
         </p>
       ) : null}

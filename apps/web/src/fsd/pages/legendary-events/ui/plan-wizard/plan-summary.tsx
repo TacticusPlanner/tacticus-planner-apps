@@ -94,10 +94,10 @@ export function PlanSummary({
       )
     ceiling = [
       toward ?? margin,
-      facts.tickedCount > 0
+      facts.countedUpgrades > 0
         ? t("planWizard.summary.fromUpgrades", {
             points: number.format(facts.fromUpgrades),
-            count: facts.tickedCount,
+            count: facts.countedUpgrades,
           })
         : null,
     ]

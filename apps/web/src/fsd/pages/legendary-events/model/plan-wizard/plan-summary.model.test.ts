@@ -25,6 +25,7 @@ const facts = (
     planAnyway: { offered: false, active: false, ceiling: null, ready: null },
     lostBattleCost: { now: 0, upgraded: 0, plan: 154 },
     ticked: new Set([0, 1, 2, 3, 4, 5, 6, 7]),
+    countedUpgrades: 8,
     ...overrides,
   })
 

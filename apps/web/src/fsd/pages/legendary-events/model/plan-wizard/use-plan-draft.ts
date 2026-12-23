@@ -952,6 +952,11 @@ export function usePlanDraft(
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,
+    /** How many ticked upgrades the plan's points count: those ready for one of its runs, or every
+     *  one with Plan anyway. */
+    countedUpgrades: anywayActive
+      ? tickedFarming.length
+      : tickedFarming.filter((entry) => entry.firstRun !== null).length,
     /** What a unit taken to a rank would add behind the upgrades the player already added, and the
      *  best suggestion to compare it with; null when its farming cannot be estimated, undefined
      *  while the farming inputs load. */

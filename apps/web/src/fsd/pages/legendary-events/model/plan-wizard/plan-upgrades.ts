@@ -833,12 +833,19 @@ export function chosenAsDone(
   }))
 }
 
-/** The farming day the last of the upgrades is ready on, and its date; null without any. */
+/** The farming day the last of the upgrades with a date is ready on, its date, and whether that is all
+ *  of them; null while a date is worked out, or without any. */
 export function allReady(
-  farming: readonly Pick<UpgradeFarming, "days">[],
+  farming: readonly Pick<UpgradeFarming, "days" | "undated">[],
   nowMs: number
-): { date: string; days: number } | null {
-  if (farming.length === 0) return null
-  const days = Math.max(...farming.map((entry) => entry.days))
-  return { date: doneByDate(days, nowMs), days }
+): { date: string; days: number; all: boolean } | null {
+  if (farming.some((entry) => entry.undated === "pending")) return null
+  const dated = farming.filter((entry) => entry.undated === undefined)
+  if (dated.length === 0) return null
+  const days = Math.max(...dated.map((entry) => entry.days))
+  return {
+    date: doneByDate(days, nowMs),
+    days,
+    all: dated.length === farming.length,
+  }
 }
