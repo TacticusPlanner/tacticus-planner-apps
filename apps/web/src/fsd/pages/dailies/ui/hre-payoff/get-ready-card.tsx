@@ -28,10 +28,9 @@ import {
 import { energyIconUrl, EntityIcon } from "@/shared/ui"
 
 import { pickRefill } from "../../model/hre-get-ready"
-import type { RefillOption } from "../../model/hre-get-ready"
+import type { HreTokenRow, RefillOption } from "../../model/hre-get-ready"
 import { parseWhole } from "../../model/hre-payoff-view"
 import { useHreGetReady } from "../../model/use-hre-get-ready"
-import type { HreTokenRow } from "../../model/use-hre-get-ready"
 
 /**
  * What to save before the event starts: the energy the refills until then put aside and the points it
@@ -43,6 +42,7 @@ export function GetReadyCard({
   startUtc,
   nowMs,
   heldEnergy,
+  heldEnergyAt,
   refills,
   onEnergyChange,
   onRefillsChange,
@@ -52,6 +52,8 @@ export function GetReadyCard({
   nowMs: number
   /** The energy set aside so far, or null for a full bar. */
   heldEnergy: number | null
+  /** When it was entered (ms). */
+  heldEnergyAt: number | null
   /** The saved refill choice, or null for the usual one. */
   refills: string | null
   onEnergyChange: (energy: number | null) => void
@@ -81,6 +83,7 @@ export function GetReadyCard({
     energy && refill
       ? bankedEnergy({
           held: heldEnergy,
+          heldAtMs: heldEnergyAt,
           energyCap: energy.cap,
           refillsPerDay: refill.energy,
           nowMs,
@@ -117,6 +120,9 @@ export function GetReadyCard({
                   {t("payoff.ready.held")}
                 </Label>
                 <Input
+                  aria-describedby={
+                    refill.energy > 0 ? "hre-get-ready-energy-hint" : undefined
+                  }
                   data-testid="hre-get-ready-energy"
                   id="hre-get-ready-energy"
                   inputMode="numeric"
@@ -151,6 +157,14 @@ export function GetReadyCard({
                 </Select>
               </div>
             </div>
+            {refill.energy > 0 ? (
+              <p
+                className="text-muted-foreground"
+                id="hre-get-ready-energy-hint"
+              >
+                {t("payoff.ready.heldHint")}
+              </p>
+            ) : null}
           </div>
         ) : null}
         {tokens.length > 0 ? (

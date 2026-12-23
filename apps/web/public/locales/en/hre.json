@@ -424,6 +424,7 @@
       "later": "Get ready opens on {{date}}.",
       "bank": "About {{energy}} energy on day 1 = {{points}} points",
       "held": "Energy saved so far",
+      "heldHint": "Count today's refills in the energy saved.",
       "refills": "Refills a day",
       "refillNone": "None",
       "refillAd": "Ad",

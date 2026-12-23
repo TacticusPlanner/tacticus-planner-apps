@@ -8,7 +8,7 @@ import {
   heroReleaseEventResourceIcon,
   leaderboardIcon,
 } from "@workspace/game-catalog"
-import type { Progression, UnitId } from "@workspace/game-domain"
+import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -33,11 +33,7 @@ import {
 
 import type { HrePayoffActions } from "@/features/hre-missions"
 import { useCreateGoalLauncher } from "@/entities/goal"
-import {
-  HRE_PRESETS,
-  HRE_RANK_PICKS,
-  hreStepProgression,
-} from "@/entities/hre-mission"
+import { HRE_PRESETS, HRE_RANK_PICKS } from "@/entities/hre-mission"
 import type {
   HrePayoff,
   HrePreset,
@@ -45,10 +41,16 @@ import type {
   HreStep,
 } from "@/entities/hre-mission"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { DAY_MS, formatRelativeTime, useNumberFormat } from "@/shared/lib"
+import {
+  DAY_MS,
+  formatRelativeTime,
+  readyData,
+  useNumberFormat,
+} from "@/shared/lib"
+import { usePlayerChunk } from "@/shared/local-data"
 import { EntityIcon, HowToRead } from "@/shared/ui"
 
-import { heroGoalPrefill } from "../../model/hre-hero-goal"
+import { heroGoalPrefill, heroStanding } from "../../model/hre-hero-goal"
 import { parseWhole } from "../../model/hre-payoff-view"
 import type { TargetPlan, payoffEndPoints } from "../../model/hre-payoff-view"
 import { PayoffRow, StepLabel } from "./payoff-parts"
@@ -74,6 +76,7 @@ export function PayoffCard({
   points,
   pointsAt,
   planned,
+  plannedTier,
   onlyFinished,
   status,
   nowMs,
@@ -101,6 +104,8 @@ export function PayoffCard({
   pointsAt: number | null
   /** The points planned before the start, shown while no points earned are entered; else null. */
   planned: number | null
+  /** The tier the plan aims for, or aimed for once the event is over; null without one. */
+  plannedTier: HreStep | null
   /** True when only the missions marked done count (the event's last days). */
   onlyFinished: boolean
   status: "running" | "upcoming" | "past"
@@ -280,7 +285,7 @@ export function PayoffCard({
             nowMs={nowMs}
             planned={planned}
             pointsAt={status === "running" ? pointsAt : null}
-            target={target?.step ?? null}
+            target={plannedTier}
           />
         </div>
 
@@ -426,7 +431,8 @@ function PointsNote({
   )
 }
 
-/** After the event: plan the hero's next step, from the tier the event reached. */
+/** After the event: plan the hero's next step, from the synced roster, else from the tier the event
+ *  reached. */
 function CreateHeroGoal({
   heroId,
   payoff,
@@ -437,11 +443,11 @@ function CreateHeroGoal({
   const { t } = useTranslation("hre")
   const launchCreateGoal = useCreateGoalLauncher()
   const { captureEvent } = useAnalyticsActions()
-  const next = payoff.next ? hreStepProgression(payoff.next.step.id) : undefined
-  const prefill = heroGoalPrefill(heroId as UnitId, {
-    unlocked: payoff.reached !== null,
-    next: (next as Progression | undefined) ?? null,
-  })
+  const roster = usePlayerChunk("characters")
+  const prefill = heroGoalPrefill(
+    heroId as UnitId,
+    heroStanding(heroId, readyData(roster) ?? null, payoff)
+  )
   return (
     <Button
       className="mt-1"

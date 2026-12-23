@@ -116,7 +116,7 @@ export function targetPlan(
 
 /** The missions done by chain when only those count: in the last two days of an event and after it,
  *  once the player tracks any. Null while every mission can still be finished, or when nothing is
- *  tracked (an empty tracker says nothing about the missions done). */
+ *  tracked (an empty tracker, or one stepped back to zero, says nothing about the missions done). */
 export function finishedMissionsOnly(
   input: EventWindow & {
     chains: Readonly<Record<string, number>>
@@ -127,7 +127,8 @@ export function finishedMissionsOnly(
     input.status === "past" ||
     (input.status === "running" &&
       Date.parse(input.endUtc) - input.nowMs <= LAST_DAYS * DAY_MS)
-  return ending && Object.keys(input.chains).length > 0 ? input.chains : null
+  const tracked = Object.values(input.chains).some((done) => done > 0)
+  return ending && tracked ? input.chains : null
 }
 
 /** The chains the player can play now: the free ones, and each premium one the preset buys once its

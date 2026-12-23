@@ -57,7 +57,8 @@ Before the event starts the points field SHALL hold the points the player plans 
 tier's points SHALL count. While it runs the field SHALL hold the points earned so far, stretched to the whole event at
 the pace they had when they were entered, with their age once they are a day old. Points entered on the first two days
 SHALL NOT set a pace: the plan or the points themselves count, whichever is more. Until points are entered the payoff
-SHALL use the plan unprojected. A past event SHALL end at the last points entered, else the plan.
+SHALL use the plan unprojected. A past event SHALL end at the last points entered, else the plan (the points planned, or
+what the target tier needed), and its missions done, crates and currency SHALL stay editable.
 
 #### Scenario: A plan saved before the start
 
@@ -145,7 +146,13 @@ the picked preset buys it and its week has started.
 #### Scenario: Undo
 
 - **WHEN** the player marks a mission done and presses Undo
-- **THEN** the chain and the currency held are as before
+- **THEN** the chain and the currency held are as before, also when Undo is pressed on another page
+
+#### Scenario: Undo out of order
+
+- **GIVEN** 100 currency held, a mission that added 30 and a crate that then took 120
+- **WHEN** the player undoes the mission, then the crate
+- **THEN** 100 currency is held again
 
 #### Scenario: Week 2 chain in week 1
 
@@ -170,9 +177,9 @@ On an upcoming event a new target SHALL replace the planned points. A past event
 
 An upcoming event SHALL show a Get ready card from the start of the Tournament Arena that ends within two days before the
 event, or from three days before without one; earlier, one line SHALL name the date it opens. The card SHALL show the
-energy ready for day 1 (the energy the player says they saved, else a full bar, plus the picked daily refills until the
-start) and its points at 3 per energy, each synced Arena and Guild Raid token bucket with how many can still be spent so
-that it is full at the start, and what to hold back.
+energy ready for day 1 (a full bar plus the picked daily refills from today until the start, or the energy the player says
+they saved plus the refills from the day after they entered it) and its points at 3 per energy, each synced Arena and Guild Raid token bucket with how many can still be spent so
+that it is full at the start, and what to hold back. A mode without tokens SHALL be left out.
 
 Assumptions: refills default to the ad, 25 and 50 Blackstone; regeneration adds nothing, because it stops at the cap.
 
@@ -190,11 +197,12 @@ Assumptions: refills default to the ad, 25 and 50 Blackstone; regeneration adds 
 ### Requirement: The payoff leads to offers and a goal
 
 The payoff card SHALL link to the event's offers in the Library when the event has an offer number. After the event it
-SHALL offer "Create goal" for the hero: Unlock when the event left them locked, else Ascension to the next tier.
+SHALL offer "Create goal" for the hero from the synced roster, else from where the event ended: Unlock when they are
+locked, else Ascension to the next tier.
 
 #### Scenario: The event ended before the unlock
 
-- **GIVEN** a past event whose payoff doesn't reach the unlock
+- **GIVEN** no synced roster and a past event whose payoff doesn't reach the unlock
 - **WHEN** the player presses "Create goal"
 - **THEN** the goal form opens on Unlock for the hero
 

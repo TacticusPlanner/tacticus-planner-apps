@@ -424,6 +424,7 @@
       "later": "Die Vorbereitung beginnt am {{date}}.",
       "bank": "Etwa {{energy}} Energie an Tag 1 = {{points}} Punkte",
       "held": "Bisher gesparte Energie",
+      "heldHint": "Zähle die heutigen Auffüllungen zur gesparten Energie dazu.",
       "refills": "Auffüllungen pro Tag",
       "refillNone": "Keine",
       "refillAd": "Werbung",

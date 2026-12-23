@@ -38,8 +38,9 @@ import { TodayCard } from "./today-card"
  * Dailies > HRE for a 1.45 event (mission chains): where the event ends for the featured hero at the
  * player's points, rank and spend, the points each tier needs with a target to aim for, what to save
  * before the start (upcoming), and on a running event the next crate and each chain's next mission
- * with the chain progress behind them. Desktop: the payoff on the left with Get ready or the points per tier under
- * it; Today and My progress on the right, or the points per tier when they don't show. Phone: one
+ * with the chain progress behind them (editable after the event too). Desktop: the payoff on the left
+ * with Get ready or the points per tier under it; Today and My progress on the right, with the points
+ * per tier above them when the event isn't running. Phone: one
  * column, the payoff first.
  */
 export function HrePayoffSection({
@@ -89,16 +90,24 @@ export function HrePayoffSection({
     { rank: deferred.rank, preset: deferred.preset, done },
     startRarity
   )
-  const target =
-    status === "past"
-      ? undefined
-      : needed.find(({ step }) => step.id === deferred.event.tier)
+  const targeted = needed.find(({ step }) => step.id === deferred.event.tier)
+  // A past event aims for nothing any more, but the tier picked is still the plan it ended with: the
+  // points it needed with every mission finished, as it was planned.
+  const target = status === "past" ? undefined : targeted
+  const plannedTier =
+    status === "past" && done !== null
+      ? hrePointsNeeded(
+          rules,
+          { rank: deferred.rank, preset: deferred.preset, done: null },
+          startRarity
+        ).find(({ step }) => step.id === deferred.event.tier)
+      : targeted
   const end = payoffEndPoints({
     ...event,
     points: deferred.event.points,
     pointsAt: deferred.event.pointsAt,
     target: deferred.event.target,
-    tierPoints: target?.points ?? null,
+    tierPoints: plannedTier?.points ?? null,
   })
   const payoff = hrePayoff(
     rules,
@@ -234,6 +243,7 @@ export function HrePayoffSection({
       onOffersOpened={() => captureEvent({ type: "hre_offers_opened" })}
       onPointsCommitted={onPointsCommitted}
       payoff={payoff}
+      plannedTier={plannedTier?.step ?? null}
       planned={
         status !== "upcoming" && progress.event.points === null
           ? progress.event.target
@@ -262,6 +272,7 @@ export function HrePayoffSection({
     status === "upcoming" && prep ? (
       <GetReadyCard
         heldEnergy={progress.event.energy}
+        heldEnergyAt={progress.event.energyAt}
         nowMs={nowMs}
         onEnergyChange={actions.setEnergy}
         onRefillsChange={actions.setRefills}
@@ -281,30 +292,32 @@ export function HrePayoffSection({
       progress={progress.event}
     />
   ) : null
-  const progressSection = running ? (
-    <CollapsibleSection
-      onOpenChange={setProgressOpen}
-      open={progressOpen}
-      testId="hre-payoff-progress"
-      title={t("payoff.progress.title")}
-      toggleTestId="hre-payoff-progress-toggle"
-    >
-      <ChainProgress
-        actions={actions}
-        chains={chains}
-        crateCount={rules.chests.length}
-        onChainStepped={(chain) =>
-          captureEvent({
-            type: "hre_chain_progress_changed",
-            chain: chain.id,
-            premium: chain.premium,
-            source: "progress",
-          })
-        }
-        progress={progress.event}
-      />
-    </CollapsibleSection>
-  ) : null
+  // Also after the event: the missions marked done decide where it ended.
+  const progressSection =
+    status === "upcoming" ? null : (
+      <CollapsibleSection
+        onOpenChange={setProgressOpen}
+        open={progressOpen}
+        testId="hre-payoff-progress"
+        title={t("payoff.progress.title")}
+        toggleTestId="hre-payoff-progress-toggle"
+      >
+        <ChainProgress
+          actions={actions}
+          chains={chains}
+          crateCount={rules.chests.length}
+          onChainStepped={(chain) =>
+            captureEvent({
+              type: "hre_chain_progress_changed",
+              chain: chain.id,
+              premium: chain.premium,
+              source: "progress",
+            })
+          }
+          progress={progress.event}
+        />
+      </CollapsibleSection>
+    )
 
   const note = running ? null : (
     <p

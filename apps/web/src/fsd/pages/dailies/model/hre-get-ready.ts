@@ -1,6 +1,29 @@
 import type { GlobalValuesStorageModel } from "@workspace/game-catalog"
 
+import { prepTokens } from "@/entities/hre-mission"
+import type { HrePrepBucket, HrePrepTokens } from "@/entities/hre-mission"
 import { toDailyEnergyTiers } from "@/entities/planning-setting"
+
+/** The modes whose tokens score Hero Release Event points. */
+const SCORING_MODES = ["arena", "guildRaid"] as const
+type HreScoringMode = (typeof SCORING_MODES)[number]
+
+export type TokenBuckets = Record<HreScoringMode, HrePrepBucket | null>
+export type HreTokenRow = { mode: HreScoringMode; tokens: HrePrepTokens }
+
+/** Each scoring mode's tokens on the way to the event's start. The API fills in a 0 / 0 bucket when
+ *  the game sends a mode without tokens: that one is left out. */
+export function toTokenRows(
+  buckets: TokenBuckets,
+  times: Parameters<typeof prepTokens>[1]
+): HreTokenRow[] {
+  return SCORING_MODES.flatMap((mode) => {
+    const bucket = buckets[mode]
+    return bucket && bucket.max > 0
+      ? [{ mode, tokens: prepTokens(bucket, times) }]
+      : []
+  })
+}
 
 /** The refills players usually buy while banking energy: the ad, 25 and 50 Blackstone. */
 const USUAL_REFILL = "50"

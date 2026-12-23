@@ -424,6 +424,7 @@
       "later": "La préparation commence le {{date}}.",
       "bank": "Environ {{energy}} d'énergie le jour 1 = {{points}} points",
       "held": "Énergie déjà gardée",
+      "heldHint": "Compte les recharges du jour dans l'énergie gardée.",
       "refills": "Recharges par jour",
       "refillNone": "Aucune",
       "refillAd": "Pub",

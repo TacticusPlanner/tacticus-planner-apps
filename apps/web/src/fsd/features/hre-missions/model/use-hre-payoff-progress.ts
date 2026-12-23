@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 
 import {
   HRE_PRESETS,
@@ -25,9 +25,13 @@ export type HrePayoffEventProgress = {
   tier: HreRarityStepId | null
   /** The energy put aside before the start, inbox included. */
   energy: number | null
+  /** When `energy` was entered (ms): the refills bought after that day come on top. */
+  energyAt: number | null
   /** Missions done by chain id. */
   chains: Readonly<Record<string, number>>
   crates: number
+  /** Saved below zero when Undo takes back currency that was spent since (shown as 0), so taking the
+   *  spending back too restores the balance. */
   currency: number | null
 }
 
@@ -48,6 +52,7 @@ const DEFAULT_HRE_PAYOFF_EVENT: HrePayoffEventProgress = {
   pointsAt: null,
   tier: null,
   energy: null,
+  energyAt: null,
   chains: {},
   crates: 0,
   currency: null,
@@ -64,6 +69,9 @@ const wholeOrNull = (value: unknown): number | null =>
   typeof value === "number" && Number.isInteger(value) && value >= 0
     ? value
     : null
+
+const integerOrNull = (value: unknown): number | null =>
+  typeof value === "number" && Number.isInteger(value) ? value : null
 
 const tierOrNull = (value: unknown): HreRarityStepId | null =>
   typeof value === "string" &&
@@ -87,9 +95,10 @@ function parseEvent(value: unknown): HrePayoffEventProgress | null {
     pointsAt: wholeOrNull(entry.pointsAt),
     tier: tierOrNull(entry.tier),
     energy: wholeOrNull(entry.energy),
+    energyAt: wholeOrNull(entry.energyAt),
     chains,
     crates: wholeOrNull(entry.crates) ?? 0,
-    currency: wholeOrNull(entry.currency),
+    currency: integerOrNull(entry.currency),
   }
 }
 
@@ -122,6 +131,10 @@ function readStored(): HrePayoffProgress | null {
 }
 
 const read = (): HrePayoffProgress => readStored() ?? DEFAULT_PROGRESS
+
+/** Every mounted reader of the payoff inputs. An Undo can come from a toast that outlived the page it
+ *  was pressed for, so the page mounted since has to hear of the edit. */
+const listeners = new Set<(progress: HrePayoffProgress) => void>()
 
 export type HrePayoffActions = {
   setPreset: (preset: HrePreset) => void
@@ -164,10 +177,7 @@ function afterStep(
         }
       : event.chains,
     crates: atLeastZero(event.crates + crates),
-    currency:
-      event.currency === null
-        ? null
-        : atLeastZero(event.currency + step.currency),
+    currency: event.currency === null ? null : event.currency + step.currency,
   }
 }
 
@@ -185,16 +195,28 @@ export function useHrePayoffProgress(key: string | null): [
   HrePayoffActions,
 ] {
   const [all, setAll] = useState(read)
+  // The latest inputs for edits when nothing is saved (storage is blocked).
+  const latest = useRef(all)
+  useEffect(() => {
+    const listener = (next: HrePayoffProgress) => {
+      latest.current = next
+      setAll(next)
+    }
+    listeners.add(listener)
+    return () => {
+      listeners.delete(listener)
+    }
+  }, [])
   const update = useCallback(
     (change: (current: HrePayoffProgress) => HrePayoffProgress) => {
-      setAll((previous) => {
-        // Each edit applies to what is saved now, so an edit in another tab (another event, the
-        // rank) isn't overwritten by this tab's older copy; in memory only when nothing is saved.
-        const next = change(readStored() ?? previous)
-        // Best-effort: the in-memory value still updates.
-        safeStorage.set(storageKeys.userHrePayoff, JSON.stringify(next))
-        return next
-      })
+      // Each edit applies to what is saved now, so an edit in another tab (another event, the rank)
+      // isn't overwritten by this tab's older copy; in memory only when nothing is saved. It is saved
+      // here, not in a state updater, which never runs once the page is gone.
+      const next = change(readStored() ?? latest.current)
+      latest.current = next
+      // Best-effort: the in-memory value still updates.
+      safeStorage.set(storageKeys.userHrePayoff, JSON.stringify(next))
+      for (const listener of listeners) listener(next)
     },
     []
   )
@@ -211,7 +233,11 @@ export function useHrePayoffProgress(key: string | null): [
     },
     [key, update]
   )
-  const event = (key && all.events[key]) || DEFAULT_HRE_PAYOFF_EVENT
+  const saved = (key && all.events[key]) || DEFAULT_HRE_PAYOFF_EVENT
+  const event =
+    saved.currency !== null && saved.currency < 0
+      ? { ...saved, currency: 0 }
+      : saved
   const actions: HrePayoffActions = {
     setPreset: (preset) => update((current) => ({ ...current, preset })),
     setRank: (rank) => update((current) => ({ ...current, rank })),
@@ -222,7 +248,10 @@ export function useHrePayoffProgress(key: string | null): [
       updateEvent((current) => ({ ...current, points, pointsAt }))
     },
     setTier: (tier) => updateEvent((current) => ({ ...current, tier })),
-    setEnergy: (energy) => updateEvent((current) => ({ ...current, energy })),
+    setEnergy: (energy) => {
+      const energyAt = energy === null ? null : Date.now()
+      updateEvent((current) => ({ ...current, energy, energyAt }))
+    },
     setChainDone: (chainId, done) =>
       updateEvent((current) => ({
         ...current,

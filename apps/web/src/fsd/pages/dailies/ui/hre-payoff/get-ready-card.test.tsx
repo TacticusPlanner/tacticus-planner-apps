@@ -48,6 +48,7 @@ function renderCard(saved: { held?: number; refills?: string } = {}) {
   render(
     <GetReadyCard
       heldEnergy={saved.held ?? null}
+      heldEnergyAt={null}
       nowMs={NOW}
       onEnergyChange={onEnergyChange}
       onRefillsChange={vi.fn()}
@@ -76,12 +77,20 @@ describe("GetReadyCard", () => {
   })
 
   it("banks from the energy saved and the refills picked", async () => {
+    // 400 holds today's refill, so 3 more days × 90 come on top.
     const { onEnergyChange } = renderCard({ held: 400, refills: "ad" })
     expect(screen.getByTestId("hre-get-ready-bank")).toHaveTextContent(
-      "760 2,280"
+      "670 2,010"
     )
     await userEvent.type(screen.getByTestId("hre-get-ready-energy"), "5")
     expect(onEnergyChange).toHaveBeenLastCalledWith(4005)
+  })
+
+  it("asks for today's refills in the energy saved", () => {
+    renderCard()
+    expect(
+      screen.getByTestId("hre-get-ready-energy")
+    ).toHaveAccessibleDescription(/payoff\.ready\.heldHint/)
   })
 
   it("asks to buy refills only when some are picked", () => {

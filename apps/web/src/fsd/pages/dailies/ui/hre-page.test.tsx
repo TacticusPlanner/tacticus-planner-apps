@@ -1562,6 +1562,28 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     })
   })
 
+  it("ends a past event at the tier planned, with missions still editable", async () => {
+    mocks.instance = withPayoff(preview())
+    const { unmount } = renderHre()
+    await userEvent.click(
+      within(screen.getByTestId("hre-payoff-needed-uncommon-2")).getByRole(
+        "radio"
+      )
+    )
+    unmount()
+    const { instance } = preview()
+    mocks.instance = {
+      ...withPayoff(preview()),
+      instance: { ...instance, status: "past" },
+    }
+    renderHre()
+    expect(screen.getByTestId("hre-payoff-points-note")).toHaveTextContent(
+      "payoff.fromTarget|points=1,000"
+    )
+    expect(screen.queryByTestId("hre-payoff-target")).toBeNull()
+    expect(screen.getByTestId("hre-payoff-progress")).toBeInTheDocument()
+  })
+
   it("tours the payoff's own cards", () => {
     mocks.instance = withPayoff(running())
     renderHre()

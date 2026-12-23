@@ -36,22 +36,26 @@ export function hrePrep(
     : { startMs: eventStart - FALLBACK_DAYS * DAY_MS, arena: false }
 }
 
-/** The energy ready for day 1: what is held (a full bar when unknown) plus the refills bought each
- *  day from today to the day before the start. Regeneration adds nothing: it stops at the cap. */
+/** The energy ready for day 1 with the refills bought each day until the day before the start: on top
+ *  of a full bar from today on, or on top of the energy the player saved from the day after they
+ *  entered it (that day's refills are in it). Regeneration adds nothing: it stops at the cap. */
 export function bankedEnergy(input: {
   held: number | null
+  /** When `held` was entered (ms); null counts as now. */
+  heldAtMs: number | null
   energyCap: number
   refillsPerDay: number
   nowMs: number
   eventStartMs: number
 }): { days: number; energy: number } {
-  const days = Math.max(
-    0,
-    Math.ceil((input.eventStartMs - input.nowMs) / DAY_MS)
-  )
+  const { held, nowMs } = input
+  const fromMs =
+    held === null ? nowMs : Math.min(input.heldAtMs ?? nowMs, nowMs)
+  const daysLeft = Math.ceil((input.eventStartMs - fromMs) / DAY_MS)
+  const days = Math.max(0, held === null ? daysLeft : daysLeft - 1)
   return {
     days,
-    energy: (input.held ?? input.energyCap) + days * input.refillsPerDay,
+    energy: (held ?? input.energyCap) + days * input.refillsPerDay,
   }
 }
 

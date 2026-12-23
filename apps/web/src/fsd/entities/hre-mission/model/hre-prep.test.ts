@@ -48,17 +48,28 @@ describe("hrePrep", () => {
 describe("bankedEnergy", () => {
   const input = {
     held: null,
+    heldAtMs: null,
     energyCap: 60,
     refillsPerDay: 250,
     nowMs: Date.parse("2026-12-23T10:00:00Z"),
     eventStartMs,
   }
 
-  it("adds each day's refills to a full bar, or to what is saved", () => {
+  it("adds each day's refills to a full bar", () => {
     // Dec 23 to 26 is 4 days: 60 + 4 × 250 = 1,060 energy, 3,180 points.
     expect(bankedEnergy(input)).toEqual({ days: 4, energy: 1060 })
     expect(pointsForEnergy(1060)).toBe(3180)
-    expect(bankedEnergy({ ...input, held: 400 }).energy).toBe(1400)
+  })
+
+  it("adds the refills after the day the saved energy was entered", () => {
+    // 310 on Dec 23 holds that day's refills: 3 days are left, also when read on Dec 26.
+    const saved = { ...input, held: 310, heldAtMs: input.nowMs }
+    expect(bankedEnergy(saved)).toEqual({ days: 3, energy: 1060 })
+    const lastDay = Date.parse("2026-12-26T10:00:00Z")
+    expect(bankedEnergy({ ...saved, nowMs: lastDay }).energy).toBe(1060)
+    expect(
+      bankedEnergy({ ...input, held: 1060, heldAtMs: lastDay, nowMs: lastDay })
+    ).toEqual({ days: 0, energy: 1060 })
   })
 })
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { globalValuesFixture } from "@workspace/game-catalog/testing"
 
-import { pickRefill, toEnergyRules } from "./hre-get-ready"
+import { pickRefill, toEnergyRules, toTokenRows } from "./hre-get-ready"
 
 describe("toEnergyRules", () => {
   it("offers no refill, the ad, then each Blackstone refill on top", () => {
@@ -18,6 +18,21 @@ describe("toEnergyRules", () => {
 
   it("waits for the dataset", () => {
     expect(toEnergyRules([])).toBeNull()
+  })
+})
+
+describe("toTokenRows", () => {
+  it("leaves out a mode without tokens", () => {
+    const bucket = (max: number) => ({
+      current: max,
+      max,
+      nextTokenInSeconds: 0,
+      regenDelayInSeconds: 3600,
+    })
+    const times = { syncedAtMs: 0, nowMs: 0, eventStartMs: 86_400_000 }
+    const rows = toTokenRows({ arena: bucket(15), guildRaid: bucket(0) }, times)
+    expect(rows.map(({ mode }) => mode)).toEqual(["arena"])
+    expect(toTokenRows({ arena: null, guildRaid: null }, times)).toEqual([])
   })
 })
 

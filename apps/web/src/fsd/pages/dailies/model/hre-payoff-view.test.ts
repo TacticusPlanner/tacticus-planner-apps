@@ -140,16 +140,19 @@ describe("finishedMissionsOnly", () => {
     expect(at(endMs + DAY, "past")).toBe(chains)
   })
 
-  it("keeps counting every mission when none is tracked", () => {
-    expect(
-      finishedMissionsOnly({
-        ...event,
-        nowMs: endMs - DAY,
-        status: "running",
-        chains: {},
-      })
-    ).toBeNull()
-  })
+  it.each<Record<string, number>>([{}, { free_chain_1: 0 }])(
+    "keeps counting every mission when none is tracked: %o",
+    (none) => {
+      expect(
+        finishedMissionsOnly({
+          ...event,
+          nowMs: endMs - DAY,
+          status: "running",
+          chains: none,
+        })
+      ).toBeNull()
+    }
+  )
 })
 
 describe("playableChains", () => {
