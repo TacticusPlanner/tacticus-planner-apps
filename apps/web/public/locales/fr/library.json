@@ -865,11 +865,11 @@
     },
     "howToRead": {
       "summary": "Comment les offres sont estimées",
-      "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 19,99 $. « × » est cette valeur divisée par le prix de l'offre. Une offre achetée en Blackstone ou en devise d'événement est comparée à son coût en Blackstone ; un abonnement compte la livraison de chaque jour.",
+      "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 9,99 $. « × » est cette valeur divisée par le prix de l'offre. Une offre achetée en Blackstone ou en monnaie de fidélité est comparée à son coût en Blackstone ; un abonnement compte la livraison de chaque jour.",
       "prices": "Les prix viennent des boutiques Blackstone du jeu quand il vend l'objet, sinon d'un objet similaire, et du contenu moyen d'un coffre ou d'un tirage. Les récompenses sans prix juste (points d'événement, jetons de mode) ne comptent pas dans la valeur.",
       "forYou": "Les prix « Pour vous » suivent vos objectifs. Ce dont ils ont besoin compte au prix catalogue (les fragments à votre meilleur prix : l'énergie d'un nœud de campagne que vous pouvez raider, ou le prix catalogue). Ce dont ils n'ont pas besoin compte pour un quart (pour les fragments, les {{surplus}} Blackstone que paie le Rogue Trader), et un héros que vous avez ne compte pour rien. L'énergie coûte ce que coûte la dernière recharge de votre réglage d'énergie quotidienne, et les jours sont la valeur en jours de votre énergie quotidienne.",
       "sizes": "Le jeu choisit quelles offres, et quelle taille de chaque offre, chaque joueur voit : la vôtre peut coûter plus ou moins qu'ici, ou ne pas apparaître.",
-      "verdicts": "« Excellente » vaut au moins {{great}}× son prix, « Correcte » au moins son prix, « Mauvaise » moins que ce qu'elle coûte. « Au moins » veut dire que certaines récompenses n'ont pas de prix."
+      "verdicts": "« Excellente » vaut au moins {{great}}× son prix, « Correcte » au moins son prix, « Mauvaise » moins que ce qu'elle coûte. « Au moins » veut dire que certaines récompenses n'ont pas de prix. Les coffres et caisses achetés avec la monnaie propre à un événement ne sont pas jugés, car cette monnaie se gagne en jouant."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -1187,6 +1187,16 @@
         "run-2": "passage 2",
         "october-2026": "octobre 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}} : caisses",
+      "chests": "{{event}} : coffres",
+      "total": "{{total}} au total",
+      "upToHere": "{{total}} jusqu'ici",
+      "count_one": "{{count}} coffre",
+      "count_other": "{{count}} coffres",
+      "crateCount_one": "{{count}} caisse",
+      "crateCount_other": "{{count}} caisses"
     },
     "verdicts": {
       "great": "Excellente",

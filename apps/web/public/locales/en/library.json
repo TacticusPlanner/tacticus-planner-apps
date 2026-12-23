@@ -863,11 +863,11 @@
     },
     "howToRead": {
       "summary": "How offers are valued",
-      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or an event currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
+      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $9.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or loyalty currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
       "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
       "forYou": "For you prices follow your goals. What they need counts at its list price (shards at your cheapest price: energy on a campaign node you can raid, or the list price). What they don't need counts at a quarter of it (for shards, the {{surplus}} Blackstone the Rogue Trader pays), and a hero you have counts for nothing. Energy costs what the last refill of your Daily energy setting does, and days are the value in days of your daily energy.",
       "sizes": "The game picks which offers, and which size of a deal, each player sees, so yours can cost more or less than the ones listed here, or not show at all.",
-      "verdicts": "Great is worth at least {{great}}× its price, Fair at least its price, Poor less than it costs. \"At least\" means some of its rewards have no price."
+      "verdicts": "Great is worth at least {{great}}× its price, Fair at least its price, Poor less than it costs. \"At least\" means some of its rewards have no price. Chests and crates bought with an event's own currency are not judged, as you earn that currency by playing."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -1185,6 +1185,16 @@
         "run-2": "run 2",
         "october-2026": "October 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}}: crates",
+      "chests": "{{event}}: chests",
+      "total": "{{total}} in total",
+      "upToHere": "{{total}} up to here",
+      "count_one": "{{count}} chest",
+      "count_other": "{{count}} chests",
+      "crateCount_one": "{{count}} crate",
+      "crateCount_other": "{{count}} crates"
     },
     "verdicts": {
       "great": "Great",

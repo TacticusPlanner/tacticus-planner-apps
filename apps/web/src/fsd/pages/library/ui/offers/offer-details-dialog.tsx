@@ -26,6 +26,7 @@ import {
 } from "@/shared/ui"
 
 import {
+  isFreeOffer,
   offerWorthUsd,
   rewardAmount,
   rewardValueBs,
@@ -111,12 +112,15 @@ function DetailsContent({
     maximumFractionDigits: 1,
   })
   const multipleText = useOfferMultipleText()
-  const { format, nameOf, categoryLabel } = data
+  const { formatOf, nameOf, categoryLabel } = data
   const offer = deal.sizes.find((size) => size.id === sizeId) ?? deal.offer
+  const format = formatOf(offer)
   const mine = forYou?.get(offer.id)
   const valueBs = mine?.valueBs ?? offer.valueBs
   const value = dealValue({ ...deal, offer, sizes: [offer] }, forYou)
   const priced = value.state !== "unvalued"
+  // The player earns an event's currency by playing, so its chests are not judged against a price.
+  const isChest = value.state === "eventChest"
   const days = mine?.days ?? null
   return (
     <>
@@ -141,21 +145,29 @@ function DetailsContent({
         >
           <StatTile
             label={t("offers.details.price")}
-            value={<OfferPrice format={format} offer={offer} withBs />}
-            valueClassName="text-lg"
-          />
-          <StatTile
-            caption={
-              value.state === "valued" &&
-              value.verdict !== null &&
-              value.verdict !== "mixed" ? (
-                <OfferVerdictBadge verdict={value.verdict} />
-              ) : undefined
+            value={
+              isChest && isFreeOffer(offer) ? (
+                "–"
+              ) : (
+                <OfferPrice format={format} offer={offer} withBs={!isChest} />
+              )
             }
-            label={t("offers.details.multiple")}
-            value={multipleText(value) ?? "–"}
             valueClassName="text-lg"
           />
+          {isChest ? null : (
+            <StatTile
+              caption={
+                value.state === "valued" &&
+                value.verdict !== null &&
+                value.verdict !== "mixed" ? (
+                  <OfferVerdictBadge verdict={value.verdict} />
+                ) : undefined
+              }
+              label={t("offers.details.multiple")}
+              value={multipleText(value) ?? "–"}
+              valueClassName="text-lg"
+            />
+          )}
           <StatTile
             label={
               mine ? t("offers.details.valueForYou") : t("offers.details.value")
@@ -172,11 +184,13 @@ function DetailsContent({
             }
             valueClassName="text-lg"
           />
-          <StatTile
-            label={t("offers.details.worth")}
-            value={priced ? usd.format(offerWorthUsd({ valueBs })) : "–"}
-            valueClassName="text-lg"
-          />
+          {isChest ? null : (
+            <StatTile
+              label={t("offers.details.worth")}
+              value={priced ? usd.format(offerWorthUsd({ valueBs })) : "–"}
+              valueClassName="text-lg"
+            />
+          )}
         </div>
         {days === null ? null : (
           <p

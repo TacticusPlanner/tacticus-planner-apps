@@ -198,7 +198,7 @@ describe("Library Offers", () => {
     // Only the running event's offers show.
     expect(rowIds()).toEqual(["product_bp_44"])
     expect(sectionNamed("On now")).toHaveTextContent(
-      /Battle pass 44.*Ends .* · 1 offer · up to 6\.6×/
+      /Battle pass 44.*Ends .* · 1 offer · up to 6\.8×/
     )
 
     await openSection(/^Past events/)
@@ -210,15 +210,15 @@ describe("Library Offers", () => {
     await renderPage(ALL)
     await screen.findAllByTestId("library-offers-list")
     const byId = new Map(rows().map((row) => [row.dataset.offerId, row]))
-    // $9.99 for 8,525 Blackstone, worth $65.58 at 130 per dollar: 6.6×.
+    // $9.99 for 8,525 Blackstone, worth $68.20 at 125 per dollar: 6.8×.
     const pass = byId.get("product_bp_44")
     expect(pass).toHaveTextContent("$9.99")
     expect(pass).toHaveTextContent("Great")
-    expect(pass).toHaveTextContent("6.6×")
-    expect(pass).not.toHaveTextContent("65.58")
+    expect(pass).toHaveTextContent("6.8×")
+    expect(pass).not.toHaveTextContent("68.20")
     // The Quest bundle's token has no price.
     const bundle = byId.get("realMoneyProduct_lhe_adventure_bundle_91")
-    expect(bundle).toHaveTextContent("at least 1.4×")
+    expect(bundle).toHaveTextContent("at least 1.5×")
     expect(
       within(bundle as HTMLElement).queryByTestId("library-offer-verdict")
     ).toBeNull()
@@ -246,7 +246,7 @@ describe("Library Offers", () => {
     expect(row).toHaveTextContent(
       "The game shows you one of these sizes: $4.99, $19.99"
     )
-    expect(row).toHaveTextContent("1.1–3.0×")
+    expect(row).toHaveTextContent("1.1–3.1×")
     expect(row).toHaveTextContent("Depends on size")
     expect(row).toHaveTextContent("700–7,800")
 
@@ -439,6 +439,72 @@ describe("Library Offers", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it("lists an event's crates as one chain, with their cost and no verdict", async () => {
+    const crate = (number: string, amount: number) =>
+      saleWith(
+        `product_hre_progress_chest_1_${number}`,
+        0,
+        [reward("gems", 700, 1, "market")],
+        {
+          category: "HRE Crates",
+          eventKind: "heroReleaseEvent",
+          eventNumber: 47,
+          cost: { type: "hreCurrency", amount, bs: amount * 1.54 },
+        }
+      )
+    await renderPage("/library/offers?q=hero+release", [
+      crate("02", 120),
+      crate("01", 100),
+    ])
+    const chain = await screen.findByTestId("library-offers-chests")
+    expect(rowIds()).toEqual([
+      "product_hre_progress_chest_1_01",
+      "product_hre_progress_chest_1_02",
+    ])
+    expect(
+      within(chain)
+        .getAllByTestId("library-offer-chest-total")
+        .map((total) => total.textContent)
+    ).toEqual(["100 up to here", "220 up to here"])
+    expect(within(chain).getAllByAltText("HRE currency")).toHaveLength(2)
+    expect(
+      screen.getByRole("button", { name: /Hero Release Event 47: crates/ })
+    ).toHaveAccessibleName(/2 crates · ?HRE currency ?220 in total/)
+    expect(screen.queryByTestId("library-offer-verdict")).toBeNull()
+    await userEvent.click(rows()[0] as HTMLElement)
+    const summary = await screen.findByTestId("library-offer-summary")
+    expect(summary).toHaveTextContent("Price100")
+    expect(summary).not.toHaveTextContent("Value for money")
+    expect(screen.queryByTestId("library-offer-verdict")).toBeNull()
+  })
+
+  it("opens the few events a search finds, chests included", async () => {
+    const event = { category: "HRE", eventKind: "heroReleaseEvent" } as const
+    await renderPage(
+      "/library/offers?q=hero+release",
+      [46, 47].flatMap((eventNumber) => [
+        saleWith(
+          `product_hre_bundle_${eventNumber}`,
+          499,
+          [reward("gems", 1300, 1, "market")],
+          { ...event, eventNumber }
+        ),
+        saleWith(
+          `product_hre_progress_chest_${eventNumber - 45}_01`,
+          0,
+          [reward("gems", 700, 1, "market")],
+          {
+            ...event,
+            eventNumber,
+            cost: { type: "hreCurrency", amount: 100, bs: 154 },
+          }
+        ),
+      ])
+    )
+    await screen.findAllByTestId("library-offers-chests")
+    expect(rowIds()).toHaveLength(4)
   })
 
   it("finds an offer by the plural name its rewards show", async () => {

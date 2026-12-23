@@ -119,13 +119,15 @@ export function useEventRewardFormat(): EventRewardFormat {
       }
       if (rewardType === "summoningToken") {
         return {
-          label: tShop("rewards.requisitionOrder"),
+          label: tShop("rewards.requisitionOrder", { count: count ?? 1 }),
           iconUrl: resourceGlyphIcon("summoningToken"),
         }
       }
       if (rewardType === "specialSummoningToken") {
         return {
-          label: tShop("rewards.blessedRequisitionOrder"),
+          label: tShop("rewards.blessedRequisitionOrder", {
+            count: count ?? 1,
+          }),
           iconUrl: BLESSED_REQUISITION_ICON,
         }
       }
@@ -133,6 +135,7 @@ export function useEventRewardFormat(): EventRewardFormat {
         const faction = rewardType.slice("eventSummoningToken_".length)
         return {
           label: tShop("rewards.factionRequisitionOrder", {
+            count: count ?? 1,
             faction: tFactions(faction, { defaultValue: faction }),
           }),
           iconUrl: resourceGlyphIcon("summoningToken"),
