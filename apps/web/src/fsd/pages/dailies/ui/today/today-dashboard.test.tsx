@@ -85,6 +85,49 @@ describe("TodayDashboard", () => {
     expect(screen.getByTestId("today-plan-area")).toHaveClass("@2xl:col-span-2")
   })
 
+  it("shows the Onslaught card and tile when Onslaught is the only thing left to farm (REQ-360)", () => {
+    const base = withOnslaught()
+    const none = { entries: [], energyTotal: 0, raidsTotal: 0 }
+    renderDashboard(
+      ready({
+        today: { ...base.today, ...none },
+        bonus: { ...base.bonus, ...none },
+        raidsLeftToday: { ...base.raidsLeftToday, ...none },
+        planDays: [{ ...base.today, ...none }],
+      })
+    )
+
+    expect(
+      screen.getByRole("region", { name: "Onslaught" })
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /^Onslaught: / })).toHaveAttribute(
+      "href",
+      "#today-onslaught"
+    )
+    expect(
+      within(planCard()!).getByText(
+        "None of your active goals have farmable campaign needs."
+      )
+    ).toBeInTheDocument()
+  })
+
+  it("says no raids are left for today, beside the Onslaught card, when the plan raids again tomorrow", () => {
+    const base = withOnslaught()
+    renderDashboard(
+      ready({
+        today: { ...base.today, entries: [] },
+        bonus: { ...base.bonus, entries: [] },
+      })
+    )
+
+    expect(
+      within(planCard()!).getByText("No raids left for today.")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("region", { name: "Onslaught" })
+    ).toBeInTheDocument()
+  })
+
   it("puts the bonus card in the plan's place at the energy limit, with its caption and every entry", () => {
     renderDashboard(ready({ dailyEnergy: 288, realEnergyUsedToday: 300 }))
 

@@ -216,6 +216,7 @@
   },
   "today": {
     "plan": "Plan du jour",
+    "noRaidsLeft": "Il ne reste aucun raid pour aujourd'hui.",
     "planMeta_one": "{{count}} nœud · par priorité d'objectif",
     "planMeta_other": "{{count}} nœuds · par priorité d'objectif",
     "planMetaCombined_one": "{{count}} nœud · tous les objectifs en une seule liste",

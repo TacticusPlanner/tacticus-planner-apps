@@ -65,7 +65,13 @@ export function TodayPlanCard({
               />
             </div>
           ) : (
-            <RaidState state="no-farmable" variant="inline" />
+            <RaidState
+              noFarmableMessage={
+                view?.hasPlannedRaids ? t("today.noRaidsLeft") : undefined
+              }
+              state="no-farmable"
+              variant="inline"
+            />
           )}
         </>
       )}
