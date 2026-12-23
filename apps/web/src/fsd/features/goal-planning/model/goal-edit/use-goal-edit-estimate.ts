@@ -86,14 +86,25 @@ export function useGoalEditEstimate({
   const mows = readyData(mowsRead)
   const inventoryUpgrades = readyData(inventoryRead)
   const { inFlight } = plan
-  // Without the other goals the stock left for this one is unknown, so it is never guessed.
+  // Without the other goals, or the units they are for, the stock left for this one is unknown, so it
+  // is never guessed.
   const planMissing =
     plan.isError && inFlight.every((goal) => goal.goalId !== detail.goalId)
-  const failed = planMissing || reads.some((read) => read.status === "error")
+  const failed =
+    planMissing ||
+    catalog.catalogReadError ||
+    reads.some((read) => read.status === "error")
+  const catalogReady =
+    catalog.upgradesReady && !!catalog.charactersById && !!catalog.mowsById
 
   const result = useMemo(
     () =>
-      target && !plan.loading && characters && mows && inventoryUpgrades
+      target &&
+      !plan.loading &&
+      catalogReady &&
+      characters &&
+      mows &&
+      inventoryUpgrades
         ? goalEditMaterials({
             detail,
             target,
@@ -111,6 +122,7 @@ export function useGoalEditEstimate({
       priorityPosition,
       inFlight,
       plan.loading,
+      catalogReady,
       catalog,
       characters,
       mows,
@@ -143,7 +155,7 @@ export function useGoalEditEstimate({
       : {
           state: failed
             ? "failed"
-            : catalog.upgradesById.size === 0 || (target && !result)
+            : !catalogReady || (target && !result)
               ? "loading"
               : needs.length === 0
                 ? "empty"

@@ -296,7 +296,7 @@ Saving a goal's details SHALL send no farming locations for an Ascension goal, e
 
 ### Requirement: The Edit goal estimate counts the stock the way the plan does
 
-For a Rank, Upgrade or Machine-of-War Ability goal, the materials of the Edit goal estimate SHALL be the ones the plan gives the goal once the draft is saved: the stock, crafted and base, goes to the Active goals in priority order, so no piece counts for two goals. The draft priority SHALL decide which goals are ahead. A material still to farm SHALL say how many more are in stock but used by goals ranked ahead. Upgrades that goals ranked ahead for the same unit already cover SHALL be left out, and the estimate SHALL say so. A Paused goal SHALL be worked out alone against the whole stock, and the estimate SHALL say so. While the other goals load the estimate SHALL read as loading, and when they can't be loaded, as failed.
+For a Rank, Upgrade or Machine-of-War Ability goal, the materials of the Edit goal estimate SHALL be the ones the plan gives the goal once the draft is saved: the stock, crafted and base, goes to the Active goals in priority order, so no piece counts for two goals. The draft priority SHALL decide which goals are ahead. A material still to farm SHALL say how many more are in stock but used by goals ranked ahead. Upgrades that goals ranked ahead for the same unit already cover SHALL be left out, and the estimate SHALL say so. A Paused goal SHALL be worked out alone against the whole stock, and the estimate SHALL say so. These notes SHALL show also when nothing is left to farm. While the other goals or the unit catalogs load the estimate SHALL read as loading, and when they can't be loaded, as failed. A Rank goal's estimate SHALL say that its days may change with the energy other goals use and the farming strategy.
 
 An Upgrade goal's material that still has to be farmed SHALL NOT be called already met, however many are owned.
 
@@ -317,4 +317,4 @@ Worked example: 7 Flawless Terran Gems are owned, and Rank goals for Kariyan, Tr
 #### Scenario: A paused goal
 
 - **WHEN** the user opens Edit goal for a Paused Rank goal
-- **THEN** the whole stock counts toward it and the estimate says so
+- **THEN** the whole stock counts toward it and the estimate says so, also when the stock covers all of it

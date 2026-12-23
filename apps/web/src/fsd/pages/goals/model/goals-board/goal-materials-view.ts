@@ -36,17 +36,18 @@ export function hasMaterialsList(
 }
 
 /** Why a goal's materials are the planner's prediction: its target is past what the game has released.
- *  Undefined for a released target. */
+ *  Undefined for a released target. A unit that isn't owned or synced has only its configured target. */
 export function predictedTargetReason(
   entityType: GoalRow["entityType"],
   progress: GoalRowData["progress"]
 ): UnconfirmedReason | undefined {
-  if (progress.kind === "Rank")
-    return isPredictedRank(progress.target) ? "rank" : undefined
-  if (progress.kind === "Ability")
+  const target = progress.kind === "Unknown" ? progress.preview : progress
+  if (target?.kind === "Rank")
+    return isPredictedRank(target.target) ? "rank" : undefined
+  if (target?.kind === "Ability")
     return isPredictedAbilityLevel(
       entityType === "Mow" ? "Mow" : "Character",
-      Math.max(progress.targetActive, progress.targetPassive)
+      Math.max(target.targetActive, target.targetPassive)
     )
       ? "abilityLevel"
       : undefined

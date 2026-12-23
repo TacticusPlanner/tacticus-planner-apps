@@ -7,7 +7,8 @@ export type PreviewState = "loading" | "failed" | "empty" | "content"
 /**
  * A "Resources needed" box that always states what it has (goal-creation: every preview section states
  * what it has): loading, failed, not applicable with `emptyText` as the reason, or its content. Never an
- * empty box.
+ * empty box. `children` also follow the reason of an empty section, so a note on how the amounts were
+ * counted still shows when nothing is left.
  */
 export function PreviewSection({
   state,
@@ -41,7 +42,10 @@ export function PreviewSection({
       ) : state === "failed" ? (
         <p className="text-destructive">{t("goals.create.previewFailed")}</p>
       ) : state === "empty" ? (
-        <p className="text-muted-foreground">{emptyText}</p>
+        <>
+          <p className="text-muted-foreground">{emptyText}</p>
+          {children}
+        </>
       ) : (
         children
       )}

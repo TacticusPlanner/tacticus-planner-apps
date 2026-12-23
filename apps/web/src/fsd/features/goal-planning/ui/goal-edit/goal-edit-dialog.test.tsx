@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@/test/render"
+import { act, fireEvent, render, screen, waitFor, within } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
@@ -23,6 +23,8 @@ const plan = vi.hoisted(() => ({
   loading: false,
   isError: false,
 }))
+// What of the unit catalogs has loaded.
+const catalogRead = vi.hoisted(() => ({ mowsLoaded: true, failed: false }))
 const mobile = vi.hoisted(() => ({ value: false }))
 // The account's goals the taken-target check reads.
 const accountGoals = vi.hoisted(() => new Map<string, unknown>())
@@ -127,7 +129,9 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
         },
       ],
     ]),
-    mowsById: new Map(),
+    mowsById: catalogRead.mowsLoaded ? new Map() : undefined,
+    upgradesReady: true,
+    catalogReadError: catalogRead.failed,
     battlesById: new Map(),
     ascensionCostsById: new Map(),
     unlockShardCostsById: new Map(),
@@ -377,6 +381,8 @@ describe("GoalEditDialog", () => {
     plan.orderRevision = 4
     plan.loading = false
     plan.isError = false
+    catalogRead.mowsLoaded = true
+    catalogRead.failed = false
     goalOnScreen(rankGoal)
     editGoal
       .mockReset()
@@ -891,7 +897,7 @@ describe("GoalEditDialog", () => {
           screen.getByRole("combobox", { name: "Add an upgrade" })
         )
         fireEvent.click(
-          within(await screen.findByRole("listbox")).getByText("upgHpC014")
+          within(await screen.findByRole("listbox")).getByText("Wires")
         )
         fireEvent.click(screen.getByTestId("goal-edit-save"))
 
@@ -1098,10 +1104,10 @@ describe("GoalEditDialog", () => {
 
         const estimate = screen.getByTestId("create-goal-preview")
         expect(estimate).toHaveTextContent("Resources needed")
-        expect(await within(estimate).findByText(/upgHpC014 × 1/)).toBeVisible()
+        expect(await within(estimate).findByText(/Wires × 1/)).toBeVisible()
         pickStep("create-goal-rank-end", "Stone III")
         expect(screen.getByTestId("create-goal-preview")).toHaveTextContent(
-          "upgHpC014 × 2"
+          "Wires × 2"
         )
         unmount()
 
@@ -1134,7 +1140,7 @@ describe("GoalEditDialog", () => {
         await loaded()
 
         const estimate = screen.getByTestId("create-goal-preview")
-        expect(await within(estimate).findByText(/upgHpC014 × 1/)).toBeVisible()
+        expect(await within(estimate).findByText(/Wires × 1/)).toBeVisible()
         expect(estimate).toHaveTextContent(
           "1 more in stock, used by goals ranked ahead"
         )
@@ -1178,6 +1184,71 @@ describe("GoalEditDialog", () => {
           "data-state",
           "failed"
         )
+      })
+
+      it("Rank: never guesses the stock while a unit catalog is missing", async () => {
+        catalogRead.mowsLoaded = false
+        goalOnScreen(rankGoal)
+        const { unmount } = renderDialog()
+        await loaded()
+        expect(screen.getByTestId("create-goal-preview")).toHaveAttribute(
+          "data-state",
+          "loading"
+        )
+        unmount()
+
+        catalogRead.failed = true
+        renderDialog()
+        await loaded()
+        expect(screen.getByTestId("create-goal-preview")).toHaveAttribute(
+          "data-state",
+          "failed"
+        )
+      })
+
+      it("Rank: keeps the notes when the stock covers a Paused goal to Adamantine III", async () => {
+        await seedPlayerData({
+          "inventory-upgrades": [{ upgradeId: "upgHpC014", amount: 1 }],
+        })
+        goalOnScreen({
+          ...rankGoal,
+          status: "Paused",
+          entityId: "hero-a2",
+          config: {
+            ...rankGoal.config,
+            rank: { ...rankGoal.config.rank!, start: 19, end: 20 },
+          },
+        } as unknown as GoalDetail)
+        renderDialog()
+        await loaded()
+
+        const estimate = screen.getByTestId("create-goal-preview")
+        await waitFor(() =>
+          expect(estimate).toHaveAttribute("data-state", "empty")
+        )
+        expect(estimate).toHaveTextContent(
+          "This goal is paused, so your whole stock counts toward it."
+        )
+        expect(estimate).toHaveTextContent(
+          "Adamantine III isn't in the game yet."
+        )
+      })
+
+      it("Upgrade: names materials in the player's language and groups large amounts", async () => {
+        goalOnScreen({
+          ...upgradeGoal,
+          config: {
+            ...upgradeGoal.config,
+            upgrade: { targets: [{ upgradeId: "upgHpC014", quantity: 1500 }] },
+          },
+        } as unknown as GoalDetail)
+        renderDialog()
+        await loaded()
+
+        expect(await screen.findByText(/Wires × 1,500/)).toBeVisible()
+        expect(
+          screen.getByTestId("create-goal-upgrade-target-upgHpC014")
+        ).toHaveTextContent("Wires")
       })
 
       it("carries the page tour button in its header", async () => {

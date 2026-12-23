@@ -8,6 +8,7 @@ import type { RankAdditionalTarget } from "@/entities/goal-farming"
 import { RankBadge, UnconfirmedNote, UpgradeIcon } from "@/shared/ui"
 import type { UnconfirmedReason } from "@/shared/ui"
 
+import { useUpgradeLabel } from "../../model/shared/use-upgrade-label"
 import { PreviewSection } from "../shared/preview-section"
 import type { PreviewState } from "../shared/preview-section"
 import { hasNode, numberFormat } from "@/shared/lib"
@@ -44,6 +45,7 @@ function ResourcesNeededList({
 }) {
   const { t, i18n } = useTranslation()
   const format = numberFormat(i18n.resolvedLanguage)
+  const labelOf = useUpgradeLabel()
   const [expanded, setExpanded] = useState(false)
   if (missingUpgrades.length === 0) return null
 
@@ -58,7 +60,7 @@ function ResourcesNeededList({
           <li className="flex items-center gap-1.5" key={entry.id}>
             <UpgradeIcon id={entry.id as UpgradeId} rarity={entry.rarity} />
             <span className="min-w-0">
-              {entry.label} × {entry.missing}
+              {labelOf(entry.id, entry.label)} × {format.format(entry.missing)}
               {entry.takenAhead !== undefined && entry.takenAhead > 0 ? (
                 <span className="block text-xs">
                   {t("goals.materials.takenAhead", {
@@ -92,17 +94,17 @@ export function ResourcePreviewSection({
   preview,
   emptyText,
   testId,
-  disclaimer = false,
+  disclaimer,
   predicted,
 }: {
   preview: ResourcePreview
   emptyText: string
   testId: string
-  disclaimer?: boolean
+  /** What the figures leave out, under a listed preview. */
+  disclaimer?: string
   /** The target reaches past what the game has released, so its materials are the planner's prediction. */
   predicted?: UnconfirmedReason
 }) {
-  const { t } = useTranslation()
   return (
     <PreviewSection
       emptyText={preview.emptyText ?? emptyText}
@@ -114,15 +116,13 @@ export function ResourcePreviewSection({
       {preview.note ? (
         <p className="text-xs text-muted-foreground">{preview.note}</p>
       ) : null}
-      {hasNode(preview.days) ? (
+      {preview.state === "content" && hasNode(preview.days) ? (
         <p className="font-medium" data-testid="goal-card-estimate-days">
           {preview.days}
         </p>
       ) : null}
-      {disclaimer ? (
-        <p className="text-xs text-muted-foreground">
-          {t("goals.create.previewDisclaimer")}
-        </p>
+      {preview.state === "content" && disclaimer ? (
+        <p className="text-xs text-muted-foreground">{disclaimer}</p>
       ) : null}
     </PreviewSection>
   )

@@ -132,6 +132,7 @@ export function goalEditMaterials({
       needs,
       catalog.upgradesById,
       player.inventoryUpgrades,
+      // The card shows the names in the player's language.
       (_id, label) => label
     ).filter((material) => !material.crafted),
     coverage,

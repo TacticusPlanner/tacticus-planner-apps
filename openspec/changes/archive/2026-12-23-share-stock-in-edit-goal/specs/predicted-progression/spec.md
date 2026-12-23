@@ -2,7 +2,7 @@
 
 ### Requirement: Predicted materials are explained where they are listed
 
-The resources a goal needs in the Create and Edit goal dialogs, and a goal's materials list, SHALL show the Unconfirmed chip and its explanation written out when a Rank target is Adamantine III or a Machine of War ability target is above 60. It SHALL be readable without hovering, so touch users see it too.
+The resources a goal needs in the Create and Edit goal dialogs, and a goal's materials list, SHALL show the Unconfirmed chip and its explanation written out when a Rank target is Adamantine III or a Machine of War ability target is above 60. It SHALL be readable without hovering, so touch users see it too, and SHALL show also when nothing is left to farm or the unit isn't owned or synced.
 
 #### Scenario: Editing a goal to Adamantine III
 

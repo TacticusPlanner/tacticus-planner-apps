@@ -44,6 +44,22 @@ describe("predictedTargetReason", () => {
     expect(ability("Mow", 61)).toBe("abilityLevel")
     expect(ability("Mow", 60)).toBeUndefined()
   })
+
+  it("reads the configured target of a unit that isn't owned or synced", () => {
+    const unowned = (
+      entityType: "Character" | "Mow",
+      preview?: Record<string, unknown>
+    ) =>
+      predictedTargetReason(entityType, { kind: "Unknown", preview } as never)
+
+    expect(unowned("Character", { kind: "Rank", target: "Adamantine3" })).toBe(
+      "rank"
+    )
+    expect(
+      unowned("Mow", { kind: "Ability", targetActive: 63, targetPassive: 1 })
+    ).toBe("abilityLevel")
+    expect(unowned("Character")).toBeUndefined()
+  })
 })
 
 describe("hasMaterialsList", () => {

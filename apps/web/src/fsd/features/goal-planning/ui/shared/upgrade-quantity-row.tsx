@@ -9,6 +9,7 @@ import type { UpgradeId } from "@workspace/game-domain"
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 import { UpgradeIcon } from "@/shared/ui"
 
+import { useUpgradeLabel } from "../../model/shared/use-upgrade-label"
 import {
   isValidUpgradeQuantity,
   MAX_UPGRADE_QUANTITY,
@@ -49,6 +50,7 @@ export function UpgradeQuantityRow({
   testId: string
 }) {
   const { t } = useTranslation()
+  const labelOf = useUpgradeLabel()
   const fallbackId = useId()
   const id = inputId ?? fallbackId
   const errorId = `${id}-error`
@@ -70,7 +72,7 @@ export function UpgradeQuantityRow({
           rarity={upgrade?.rarity}
         />
         <span className="min-w-0 flex-1 text-sm wrap-break-word">
-          {upgrade?.label ?? upgradeId}
+          {labelOf(upgradeId, upgrade?.label ?? upgradeId)}
         </span>
         {owned !== undefined ? (
           <span
