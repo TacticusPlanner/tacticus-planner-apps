@@ -44,7 +44,10 @@ vi.mock("../shared/goal-resource-chips", () => ({
   },
 }))
 
-vi.mock("../../model/shared/use-goal-resource-chips", () => ({
+vi.mock("../../model/shared/use-goal-resource-chips", async (importActual) => ({
+  ...(await importActual<
+    typeof import("../../model/shared/use-goal-resource-chips")
+  >()),
   useGoalResourceChips: () => [],
 }))
 

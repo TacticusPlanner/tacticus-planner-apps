@@ -135,6 +135,31 @@ describe("GoalResourceChips", () => {
     expect(screen.getByTestId("goal-resource-chip")).toHaveTextContent("26/30")
   })
 
+  it("a paused goal says its owned orbs aren't set aside; an active one or empty stock doesn't", () => {
+    const show = (status: "Active" | "Paused", held: number) => {
+      cleanup()
+      render(
+        <GoalResourceChips
+          energy={undefined}
+          entityType="Mow"
+          goalType="Ascension"
+          remaining={need({
+            orbPool: {
+              neededByRarity: { Mythic: 25 },
+              availableByRarity: { Mythic: held },
+            },
+          })}
+          status={status}
+        />
+      )
+      return screen.queryByText(/this stock isn't set aside/)
+    }
+    expect(show("Paused", 35)).toBeInTheDocument()
+    expect(chipNames()).toEqual(["Mythic orbs: 35 of 25"])
+    expect(show("Paused", 0)).toBeNull()
+    expect(show("Active", 35)).toBeNull()
+  })
+
   it("Ascension: energy, gold, then onslaught tokens lead; orbs and shards follow", () => {
     render(
       <GoalResourceChips

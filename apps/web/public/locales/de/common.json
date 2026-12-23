@@ -2454,7 +2454,8 @@
       "reachableCeilingReasonLevel": "begrenzt durch Stufe",
       "reachableCeilingReasonBoth": "begrenzt durch Seltenheit und Stufe",
       "coveredBy": "Abgedeckt durch das Ziel {{type}} → {{target}}",
-      "coveredByPriority": "Abgedeckt durch #{{priority}} · {{goal}}"
+      "coveredByPriority": "Abgedeckt durch #{{priority}} · {{goal}}",
+      "unreservedStock": "Pausiert: Dieser Bestand ist nicht reserviert, aktive Ziele können ihn nutzen."
     },
     "insights": {
       "selectProject": "Wähle ein Projekt",

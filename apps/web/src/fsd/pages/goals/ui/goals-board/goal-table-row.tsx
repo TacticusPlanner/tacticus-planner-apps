@@ -313,6 +313,7 @@ export const GoalRowCells = memo(function GoalRowCells({
               entityType={row.entityType}
               goalType={row.goalType}
               remaining={remaining}
+              status={row.status}
             />
           </div>
         )}

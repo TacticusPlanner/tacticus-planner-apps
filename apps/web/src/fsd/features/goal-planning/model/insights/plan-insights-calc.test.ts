@@ -1264,6 +1264,42 @@ describe("computePlanInsights", () => {
         availableByRarity: { Uncommon: 0 },
       })
     })
+
+    it("shares one alliance's orbs between a Machine of War and a Character, with no farm source selected", () => {
+      const base = params(0, 14)
+      const step = {
+        start: "Common:None" as const,
+        end: "Common:OneStar" as const,
+      }
+      const result = computePlanInsights({
+        ...base,
+        details: [
+          goalDetail({
+            goalId: "mow",
+            entityType: "Mow",
+            entityId: "mow1",
+            goalType: "Ascension",
+            config: {
+              ...goalDetail({}).config,
+              progression: step,
+              acquisitionSources: [],
+            },
+          }),
+          ascension("hero", step.start, step.end),
+        ],
+        priorityByGoalId: new Map([
+          ["mow", 1],
+          ["hero", 2],
+        ]),
+        mowsById: new Map([
+          ["mow1", { id: "mow1", alliance: "Xenos" } as MowStorageModel],
+        ]),
+      })
+      const available = (goalId: string) =>
+        result.planNetByGoalId.get(goalId)?.orbPool?.availableByRarity
+      expect(available("mow")).toEqual({ Uncommon: 14 })
+      expect(available("hero")).toEqual({ Uncommon: 4 })
+    })
   })
 
   it("derives Ascension potential from owned alliance orbs", () => {

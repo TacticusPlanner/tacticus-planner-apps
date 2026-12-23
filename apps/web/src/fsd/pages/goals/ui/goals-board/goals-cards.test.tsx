@@ -431,6 +431,47 @@ describe("Goal card rows", () => {
     ).toBeTruthy()
   })
 
+  it("says under a paused card's orbs that they aren't set aside, but not on a Reached one", async () => {
+    const metrics = {
+      progress: {
+        kind: "Ascension",
+        current: "Legendary:RedFiveStars",
+        target: "Legendary:OneBlueStar",
+        ratio: 0.2,
+      },
+      remaining: remaining({
+        orbPool: {
+          neededByRarity: { Mythic: 25 },
+          availableByRarity: { Mythic: 35 },
+        },
+      }),
+      blockers: NO_BLOCKERS,
+      levelRequirement: null,
+    } as unknown as GoalOverviewMetrics
+    const list = (reached: boolean) => (
+      <GoalsList
+        actions={stubActions}
+        metrics={new Map([["g1", metrics]])}
+        reachedByGoalId={new Map([["g1", reached]])}
+        rows={[row("g1", 1, { goalType: "Ascension", status: "Paused" })]}
+        view="Cards"
+      />
+    )
+    const { rerender } = render(list(false))
+    const card = await screen.findByTestId("goal-row")
+    const orbs = within(card).getByRole("button", {
+      name: "Mythic orbs: 35 of 25",
+    })
+    expect(
+      orbs.compareDocumentPosition(
+        within(card).getByText(/this stock isn't set aside/)
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+
+    rerender(list(true))
+    expect(screen.queryByText(/this stock isn't set aside/)).toBeNull()
+  })
+
   it("lays an Ascension card out as V1 did: orbs, then labelled shard bars, no progress bar", async () => {
     const metrics = {
       progress: {
