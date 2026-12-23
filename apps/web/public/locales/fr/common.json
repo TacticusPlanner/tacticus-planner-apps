@@ -1749,6 +1749,7 @@
       "reopen": "Rouvrir",
       "delete": "Supprimer",
       "deleteGoal": "Supprimer l’objectif de {{entity}}",
+      "markDoneGoal": "Marquer comme terminé : {{entity}}",
       "moveToTop": "Placer en premier",
       "moveUp": "Monter",
       "moveDown": "Descendre",

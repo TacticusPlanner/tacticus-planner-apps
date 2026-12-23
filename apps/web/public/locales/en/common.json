@@ -1749,6 +1749,7 @@
       "reopen": "Reopen",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
+      "markDoneGoal": "Mark done: {{entity}}",
       "moveToTop": "Move to top",
       "moveUp": "Move up",
       "moveDown": "Move down",

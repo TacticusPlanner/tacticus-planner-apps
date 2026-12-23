@@ -192,14 +192,34 @@ describe("Goal cards", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
-  it("offers no card Delete for an unreached goal", async () => {
+  it("marks a Reached goal done from its card, keeping its earlier status for Undo", async () => {
+    const markDone = vi.fn(() => Promise.resolve())
+    const user = userEvent.setup()
+    render(
+      <GoalsList
+        actions={{ ...stubActions, markDone }}
+        reachedByGoalId={new Map([["g1", true]])}
+        rows={[{ ...row("g1", 1), status: "Paused" }]}
+        view="Cards"
+      />
+    )
+
+    const footer = await screen.findByTestId("goal-card-footer")
+    await user.click(within(footer).getByRole("button", { name: /^Mark done/ }))
+
+    expect(markDone).toHaveBeenCalledExactlyOnceWith([
+      { goalId: "g1", previousStatus: "Paused" },
+    ])
+  })
+
+  it("offers no card Mark done or Delete for an unreached goal", async () => {
     render(
       <GoalsList actions={stubActions} rows={[row("g1", 1)]} view="Cards" />
     )
 
     const footer = await screen.findByTestId("goal-card-footer")
     expect(
-      within(footer).queryByRole("button", { name: /Delete/ })
+      within(footer).queryByRole("button", { name: /Delete|Mark done/ })
     ).not.toBeInTheDocument()
   })
 
