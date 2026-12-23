@@ -1049,6 +1049,14 @@
         "warHistory": "War history"
       },
       "cappedCount": "{{count}} capped",
+      "tokenDue": "Ready",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombs",
+        "onslaught": "Onslaught",
+        "salvageRun": "Salvage"
+      },
       "events": "Events",
       "calendar": "Calendar",
       "upcoming": "Upcoming",

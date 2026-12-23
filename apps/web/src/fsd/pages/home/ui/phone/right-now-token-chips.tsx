@@ -25,6 +25,7 @@ import {
   collectTokenEntries,
   TOKEN_TICK_MS,
   tokenLabelI18nKeys,
+  tokenShortLabelI18nKeys,
   useTokenRead,
 } from "../../model/token-availability/token-entries"
 import type { TokenEntry } from "../../model/token-availability/token-entries"
@@ -33,12 +34,15 @@ import {
   tokenDestination,
 } from "../../model/token-availability/token-chips"
 import { useHomeItemTap } from "../../model/use-home-analytics"
-import { HomeCarousel, HomeSectionHeading } from "./home-carousel"
+import { HomeSectionHeading } from "./home-carousel"
+
+/** Five equal columns, one per token type, so every token shows at once without scrolling. */
+const TOKEN_GRID = "grid grid-cols-5 gap-1"
 
 /**
- * The phone Home's "Right now": a carousel of compact chips, one per synced token type (a 40px
- * ring, the name, the count and Capped or when the next token comes), capped ones first, under a
- * heading that counts the capped ones.
+ * The phone Home's "Right now": one row of upright tiles, one per synced token type (a 40px ring
+ * over a short name, the count and Capped or when the next token comes), capped ones first, under
+ * a heading that counts the capped ones.
  */
 export function RightNowTokenChips() {
   const { t } = useTranslation("common")
@@ -64,7 +68,7 @@ export function RightNowTokenChips() {
     if (read.status === "loading") {
       return (
         <div
-          className="flex gap-2 overflow-hidden"
+          className={TOKEN_GRID}
           data-testid="token-availability-loading"
           role="status"
         >
@@ -72,7 +76,7 @@ export function RightNowTokenChips() {
           {Array.from({ length: Math.max(placeholders, 1) }, (_, index) => (
             <Skeleton
               aria-hidden="true"
-              className="h-14.5 w-36 shrink-0 rounded-2xl"
+              className="h-28.5 rounded-2xl"
               key={index}
             />
           ))}
@@ -92,13 +96,9 @@ export function RightNowTokenChips() {
     const observedAt = read.data[1].get("live-progress")?.updatedAt
     const observedAtMs = observedAt ? Date.parse(observedAt) : nowMs
     return (
-      <HomeCarousel
-        carousel="rightNow"
-        className="gap-2"
-        label={t("home.tokens.title")}
-      >
+      <ul aria-label={t("home.tokens.title")} className={TOKEN_GRID}>
         {entries.map((entry, index) => (
-          <li className="shrink-0 snap-start" key={entry.key}>
+          <li className="min-w-0" key={entry.key}>
             <TokenChip
               entry={entry}
               nowMs={nowMs}
@@ -107,7 +107,7 @@ export function RightNowTokenChips() {
             />
           </li>
         ))}
-      </HomeCarousel>
+      </ul>
     )
   })()
   const cappedCount = countCapped(entries)
@@ -156,7 +156,7 @@ function TokenChip({
     countdown.kind === "full"
       ? t("home.tokens.full")
       : countdown.kind === "due"
-        ? t("home.tokens.due")
+        ? t("home.phone.tokenDue")
         : countdown.kind === "pending"
           ? formatExactCountdown(countdown.targetMs, nowMs)
           : null
@@ -166,7 +166,7 @@ function TokenChip({
       <span
         aria-hidden="true"
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-full",
+          "mb-1 grid size-10 shrink-0 place-items-center rounded-full",
           isCapped
             ? "[--token-ring:var(--warning-foreground)]"
             : "[--token-ring:var(--primary)]"
@@ -183,32 +183,33 @@ function TokenChip({
           />
         </span>
       </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate text-xs text-muted-foreground">
-          {t(tokenLabelI18nKeys[entry.labelKey])}
-        </span>
-        <span className="flex items-baseline gap-1 whitespace-nowrap">
-          <span className="text-sm font-semibold tabular-nums">
-            {entry.bucket.current}/{entry.bucket.max}
-          </span>
-          {status ? (
-            <span
-              className={cn(
-                "text-xs tabular-nums",
-                isCapped
-                  ? "font-semibold text-warning-foreground"
-                  : "text-muted-foreground"
-              )}
-            >
-              {status}
-            </span>
-          ) : null}
-        </span>
+      {/* The short name fits the narrow tile; screen readers get the full one. */}
+      <span
+        aria-hidden="true"
+        className="w-full truncate text-xs tracking-tight text-muted-foreground"
+      >
+        {t(tokenShortLabelI18nKeys[entry.labelKey])}
       </span>
+      <span className="sr-only">{t(tokenLabelI18nKeys[entry.labelKey])}</span>
+      <span className="text-sm font-semibold tabular-nums">
+        {entry.bucket.current}/{entry.bucket.max}
+      </span>
+      {status ? (
+        <span
+          className={cn(
+            "text-xs tabular-nums",
+            isCapped
+              ? "font-semibold text-warning-foreground"
+              : "text-muted-foreground"
+          )}
+        >
+          {status}
+        </span>
+      ) : null}
     </>
   )
   const className =
-    "flex h-14.5 items-center gap-2.5 rounded-2xl border bg-card py-2 pr-3 pl-2"
+    "relative flex h-full flex-col items-center rounded-2xl border bg-card py-2 text-center"
 
   return destination ? (
     <Link

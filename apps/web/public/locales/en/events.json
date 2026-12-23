@@ -159,7 +159,7 @@
         },
         "tokens": {
           "title": "Right now",
-          "content": "Your token status at a glance, capped tokens first. Swipe for the rest."
+          "content": "Your token status at a glance, capped tokens first."
         },
         "events": {
           "title": "Events",

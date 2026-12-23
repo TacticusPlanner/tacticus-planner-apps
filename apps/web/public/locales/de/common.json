@@ -1049,6 +1049,14 @@
         "warHistory": "Kriegsverlauf"
       },
       "cappedCount": "{{count}} voll",
+      "tokenDue": "Bereit",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Gilde",
+        "bombTokens": "Bomben",
+        "onslaught": "Ansturm",
+        "salvageRun": "Beute"
+      },
       "events": "Events",
       "calendar": "Kalender",
       "upcoming": "Demnächst",

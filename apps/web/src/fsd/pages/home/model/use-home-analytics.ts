@@ -15,9 +15,7 @@ export function useHomeItemTap() {
 }
 
 /** A carousel's scroll handler that reports the first swipe of this Home visit, and no more. */
-export function useCarouselScrolledOnce(
-  carousel: "quickLinks" | "rightNow" | "events"
-) {
+export function useCarouselScrolledOnce(carousel: "quickLinks" | "events") {
   const { captureEvent } = useAnalyticsActions()
   const reported = useRef(false)
   return useCallback(() => {

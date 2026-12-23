@@ -1049,6 +1049,14 @@
         "warHistory": "Historial de guerras"
       },
       "cappedCount": "{{count}} al máximo",
+      "tokenDue": "Lista",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Gremio",
+        "bombTokens": "Bombas",
+        "onslaught": "Asalto",
+        "salvageRun": "Saqueo"
+      },
       "events": "Eventos",
       "calendar": "Calendario",
       "upcoming": "Próximo",
