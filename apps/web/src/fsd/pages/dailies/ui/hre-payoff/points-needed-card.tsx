@@ -19,7 +19,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import type { HreRarityStepId, HreStep } from "@/entities/hre-mission"
 import { useNumberFormat } from "@/shared/lib"
 
-import type { TargetPlan } from "../../model/hre-payoff-view"
+import type { EarnablePoints, TargetPlan } from "../../model/hre-payoff-view"
 import { StepLabel } from "./payoff-parts"
 
 /**
@@ -32,6 +32,7 @@ export function PointsNeededCard({
   reached,
   tier,
   plan,
+  earnable,
   onTierPicked,
 }: {
   needed: readonly { step: HreStep; points: number | null }[]
@@ -39,6 +40,8 @@ export function PointsNeededCard({
   tier: HreRarityStepId | null
   /** What the target still takes; null without a target. */
   plan: TargetPlan | null
+  /** What the player can still earn, or null while unknown. */
+  earnable: EarnablePoints | null
   /** Null for a past event, whose list can't set a target. */
   onTierPicked: ((tier: HreRarityStepId | null) => void) | null
 }) {
@@ -122,7 +125,7 @@ export function PointsNeededCard({
                   </Pressable>
                 </SelectionItem>
                 {item.step.id === tier && plan ? (
-                  <TargetDetails plan={plan} />
+                  <TargetDetails earnable={earnable} plan={plan} />
                 ) : null}
               </div>
             ))}
@@ -146,8 +149,14 @@ export function PointsNeededCard({
   )
 }
 
-/** What the target takes a day and where to earn it. */
-function TargetDetails({ plan }: { plan: TargetPlan }) {
+/** What the target takes a day, whether that is realistic, and where to earn it. */
+function TargetDetails({
+  plan,
+  earnable,
+}: {
+  plan: TargetPlan
+  earnable: EarnablePoints | null
+}) {
   const { t } = useTranslation("hre")
   const numbers = useNumberFormat()
   if (plan.kind !== "perDay") {
@@ -167,11 +176,24 @@ function TargetDetails({ plan }: { plan: TargetPlan }) {
           count: plan.days,
           points: numbers.format(plan.perDay),
           days: numbers.format(plan.days),
-        })}{" "}
-        <span className="text-muted-foreground">
-          {t("payoff.target.energy", { energy: numbers.format(plan.energy) })}
-        </span>
+        })}
       </p>
+      {earnable && earnable.end !== null ? (
+        <p
+          className="text-muted-foreground"
+          data-testid="hre-payoff-target-earnable"
+        >
+          {plan.left <= earnable.left
+            ? t("payoff.target.withinReach", {
+                points: numbers.format(earnable.left),
+              })
+            : t("payoff.target.beyondReach", {
+                points: numbers.format(earnable.left),
+                missing: numbers.format(plan.left - earnable.left),
+              })}
+          {earnable.sinceEntry ? ` ${t("payoff.target.sinceEntry")}` : null}
+        </p>
+      ) : null}
       <div className="flex flex-wrap gap-x-4">
         <Button asChild className="px-0" size="sm" variant="link">
           <Link to="/dailies/raids">{t("payoff.target.openRaids")}</Link>

@@ -7,6 +7,7 @@ import { homeScreenEventRaidRuleOf } from "@/test/fixtures/home-screen-event"
 import { hreRules } from "@/test/fixtures/hre-rules"
 import { CreateGoalLauncherContext } from "@/entities/goal"
 
+import type { EnergyRules } from "../model/hre-get-ready"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { HrePage } from "./hre-page"
 
@@ -25,9 +26,14 @@ const { mocks } = vi.hoisted(() => ({
     teamArgs: [] as unknown[],
     launchCreateGoal: vi.fn(),
     toasts: [] as [string, { action: { onClick: () => void } }][],
+    energy: null as EnergyRules | null,
   },
 }))
 
+vi.mock("../model/use-hre-get-ready", () => ({
+  useEnergyRules: () => mocks.energy,
+  useHreGetReady: () => ({ energy: mocks.energy, tokens: [], synced: true }),
+}))
 vi.mock("@workspace/ui/lib/toast", () => ({
   toast: Object.assign(
     (message: string, options: { action: { onClick: () => void } }) => {
@@ -1415,6 +1421,51 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     expect(screen.getByTestId("hre-payoff")).toBeInTheDocument()
     expect(screen.queryByTestId("hre-payoff-today")).toBeNull()
     expect(screen.queryByTestId("hre-payoff-progress")).toBeNull()
+  })
+
+  it("plans with the points estimate, and takes it back", async () => {
+    mocks.energy = {
+      cap: 60,
+      capKnown: true,
+      regenerated: 288,
+      refills: [{ key: "none", energy: 0, gems: [] }],
+    }
+    mocks.instance = withPayoff(preview())
+    renderHre()
+    const field = screen.getByTestId("hre-payoff-points")
+    await userEvent.type(field, "9000")
+    const button = screen.getByTestId("hre-earnable-plan")
+    await userEvent.click(button)
+    expect(field).not.toHaveValue(9000)
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute("aria-disabled", "true")
+    const [message, options] = mocks.toasts.at(-1) ?? []
+    expect(message).toContain("payoff.earnable.plannedToast")
+    act(() => options?.action.onClick())
+    expect(field).toHaveValue(9000)
+    expect(button).not.toHaveAttribute("aria-disabled")
+    mocks.energy = null
+  })
+
+  it("shows what the mission chains are worth before the start", () => {
+    mocks.instance = withPayoff(preview())
+    renderHre()
+    // 186 currency opens the first crate (20 shards), 86 without the chain opens none; 3 from chests.
+    expect(screen.getByTestId("hre-payoff-chains-with")).toHaveTextContent(
+      "shards=23"
+    )
+    expect(screen.getByTestId("hre-payoff-chains-without")).toHaveTextContent(
+      "shards=3"
+    )
+    const free = screen.getByTestId("hre-payoff-chain-plan-free_chain_1")
+    expect(free).toHaveAttribute("data-state", "counted")
+    expect(free).toHaveTextContent("shards=20")
+    expect(
+      within(free).getAllByRole("listitem", { hidden: true })
+    ).toHaveLength(2)
+    expect(
+      screen.getByTestId("hre-payoff-chain-plan-premium_chain_week1")
+    ).toHaveAttribute("data-state", "locked")
   })
 
   it("moves a chain to its next mission when a mission is marked done, and keeps it", async () => {

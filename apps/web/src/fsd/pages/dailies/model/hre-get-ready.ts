@@ -39,23 +39,35 @@ export type RefillOption = {
 }
 
 export type EnergyRules = {
-  /** Energy regenerates up to this much. */
+  /** Energy regenerates up to this much at the player's Power Level. */
   cap: number
+  /** False when the player's own cap isn't known: `cap` is then the one at Power Level 1. */
+  capKnown: boolean
+  /** The energy that regenerates in a day. */
+  regenerated: number
   refills: readonly RefillOption[]
 }
 
-/** A module-level selector over the one-record `global-values` dataset (null until it is served):
- *  the energy cap and the daily refill choices, from the planner's own energy tiers. */
+/** The energy rules of a player at this Power Level (null when it isn't synced), from the one-record
+ *  `global-values` dataset (null until it is served): the energy cap, and the daily refill choices
+ *  from the planner's own energy tiers. */
 export function toEnergyRules(
-  records: readonly GlobalValuesStorageModel[]
+  records: readonly GlobalValuesStorageModel[],
+  powerLevel: number | null
 ): EnergyRules | null {
   const values = records[0]
   const tiers = toDailyEnergyTiers(records)
   if (!values || !tiers) return null
   const free = tiers[0]?.energy ?? 0
   const gems: number[] = []
+  const cap =
+    powerLevel === null
+      ? undefined
+      : values.maxStaminaByPowerLevel?.[powerLevel - 1]
   return {
-    cap: values.maxStamina,
+    cap: cap ?? values.maxStamina,
+    capKnown: cap !== undefined,
+    regenerated: free,
     refills: tiers.map(({ energy, source }) => {
       if (typeof source === "object") gems.push(source.gems)
       return {

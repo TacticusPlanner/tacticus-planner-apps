@@ -507,6 +507,14 @@
         "progress": {
           "title": "Mi progreso",
           "content": "Misiones hechas, cajas abiertas y moneda en posesión. Corrígelas aquí si te saltaste algún paso."
+        },
+        "earnable": {
+          "title": "Puntos que puedes ganar",
+          "content": "Lo que da más o menos un día de incursiones, Arena e incursiones de gremio, y el nivel que alcanzas al final. Elige tus recargas para comparar."
+        },
+        "chains": {
+          "title": "Cadenas de misiones",
+          "content": "Dónde acabas con y sin las cadenas, y qué añade cada una. Abre una para ver sus misiones."
         }
       }
     },

@@ -28,6 +28,8 @@ const START = "2026-12-27T00:00:00Z"
 const NOW = Date.parse("2026-12-23T10:00:00Z")
 const energy = {
   cap: 60,
+  capKnown: true,
+  regenerated: 288,
   refills: [
     { key: "none", energy: 0, gems: [] },
     { key: "ad", energy: 90, gems: [] },
@@ -67,9 +69,9 @@ describe("GetReadyCard", () => {
 
   it("banks a full bar and the usual refills until the start", () => {
     renderCard()
-    // 60 + 4 days × 250, at 3 points per energy.
+    // 60 + 4 days × 250, at about 4 points per energy.
     expect(screen.getByTestId("hre-get-ready-bank")).toHaveTextContent(
-      "1,060 3,180"
+      "1,060 4,240"
     )
     expect(screen.getByTestId("hre-get-ready-refills")).toHaveTextContent(
       "25 + 50"
@@ -80,7 +82,7 @@ describe("GetReadyCard", () => {
     // 400 holds today's refill, so 3 more days × 90 come on top.
     const { onEnergyChange } = renderCard({ held: 400, refills: "ad" })
     expect(screen.getByTestId("hre-get-ready-bank")).toHaveTextContent(
-      "670 2,010"
+      "670 2,680"
     )
     await userEvent.type(screen.getByTestId("hre-get-ready-energy"), "5")
     expect(onEnergyChange).toHaveBeenLastCalledWith(4005)
@@ -97,6 +99,26 @@ describe("GetReadyCard", () => {
     renderCard({ refills: "none" })
     expect(screen.getByTestId("hre-get-ready-steps")).not.toHaveTextContent(
       "payoff.ready.steps.refill"
+    )
+  })
+
+  it("names the energy cap only when it is the player's own", () => {
+    mocks.data = { energy: { ...energy, cap: 147 }, tokens: [], synced: true }
+    renderCard()
+    expect(screen.getByTestId("hre-get-ready-steps")).toHaveTextContent(
+      "payoff.ready.steps.refill 147"
+    )
+  })
+
+  it("leaves the energy cap out when it isn't known", () => {
+    mocks.data = {
+      energy: { ...energy, capKnown: false },
+      tokens: [],
+      synced: true,
+    }
+    renderCard()
+    expect(screen.getByTestId("hre-get-ready-steps")).toHaveTextContent(
+      "payoff.ready.steps.refillNoCap"
     )
   })
 

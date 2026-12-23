@@ -507,6 +507,14 @@
         "progress": {
           "title": "My progress",
           "content": "Missions done, crates opened and currency held. Correct them here if you missed a step."
+        },
+        "earnable": {
+          "title": "Points you can earn",
+          "content": "About what a day of raids, Arena and Guild Raids pays, and the tier that reaches by the end. Pick your refills to compare."
+        },
+        "chains": {
+          "title": "Mission chains",
+          "content": "Where you end with and without the chains, and what each one adds. Open one to see its missions."
         }
       }
     },

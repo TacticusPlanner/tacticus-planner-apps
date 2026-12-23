@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   bracketForPick,
+  hreChainEffects,
   hrePayoff,
   hrePointsNeeded,
   ohSoCloseCost,
@@ -252,5 +253,57 @@ describe("projectedPoints", () => {
   it("stretches the pace so far to the whole event", () => {
     expect(projectedPoints(5000, 2, 14)).toBe(35000)
     expect(projectedPoints(5000, 0, 14)).toBe(70000)
+  })
+})
+
+describe("hreChainEffects", () => {
+  const plan = { points: 100, rank: null, preset: "free" } as const
+  const effect = (effects: ReturnType<typeof hreChainEffects>, id: string) =>
+    effects.chains.find((item) => item.chain.id === id)
+
+  it("tells what each chain adds and where the event ends without them", () => {
+    const effects = hreChainEffects(rules, plan, "Common")
+    const payoff = hrePayoff(rules, plan, "Common")
+    const free = effect(effects, "free_chain_1")
+
+    expect(free).toMatchObject({ currency: 100, state: "counted" })
+    expect(effects.without.currency).toBe(payoff.currency - 100)
+    // The only counted chain accounts for the whole difference.
+    expect(free?.shards).toBe(payoff.shards - effects.without.shards)
+  })
+
+  it("shows what a pass chain would add before the spend buys it", () => {
+    const locked = effect(
+      hreChainEffects(rules, plan, "Common"),
+      "premium_chain_week1"
+    )
+    expect(locked).toMatchObject({ currency: 60, state: "locked" })
+    expect(locked?.shards).toBeGreaterThanOrEqual(0)
+
+    const light = hreChainEffects(rules, { ...plan, preset: "light" }, "Common")
+    expect(effect(light, "premium_chain_week1")?.state).toBe("counted")
+    expect(effect(light, "premium_chain_week2")?.state).toBe("locked")
+  })
+
+  it("holds back the hero's chain until the unlock", () => {
+    const hero = { ...chain("bonus_chain", [500]), needsHero: true }
+    const withHero = { ...rules, chains: [...rules.chains, hero] }
+    const unreachable = [{ id: "common-0", shards: 9999, unlockFor: "Common" }]
+    expect(
+      effect(
+        hreChainEffects(
+          { ...withHero, steps: unreachable as typeof rules.steps },
+          plan,
+          "Common"
+        ),
+        "bonus_chain"
+      )
+    ).toMatchObject({ state: "needsHero", shards: 0 })
+    const counted = effect(
+      hreChainEffects(withHero, { ...plan, points: 1000 }, "Common"),
+      "bonus_chain"
+    )
+    expect(counted?.state).toBe("counted")
+    expect(counted?.shards).toBeGreaterThan(0)
   })
 })

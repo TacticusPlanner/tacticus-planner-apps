@@ -5,7 +5,7 @@ import { pickRefill, toEnergyRules, toTokenRows } from "./hre-get-ready"
 
 describe("toEnergyRules", () => {
   it("offers no refill, the ad, then each Blackstone refill on top", () => {
-    const rules = toEnergyRules([globalValuesFixture])
+    const rules = toEnergyRules([globalValuesFixture], null)
     const [none, ad, first] = rules?.refills ?? []
 
     expect(none).toEqual({ key: "none", energy: 0, gems: [] })
@@ -16,8 +16,21 @@ describe("toEnergyRules", () => {
     expect(first?.energy).toBeGreaterThan(ad?.energy ?? 0)
   })
 
+  it("takes the energy cap of the player's Power Level", () => {
+    const values = { ...globalValuesFixture, maxStaminaByPowerLevel: [60, 65] }
+    expect(toEnergyRules([values], 2)).toMatchObject({
+      cap: 65,
+      capKnown: true,
+    })
+    // Nothing synced, or a catalog without the caps: the first level's, marked as not the player's.
+    const unknown = { cap: globalValuesFixture.maxStamina, capKnown: false }
+    expect(toEnergyRules([values], null)).toMatchObject(unknown)
+    expect(toEnergyRules([values], 3)).toMatchObject(unknown)
+    expect(toEnergyRules([globalValuesFixture], 2)).toMatchObject(unknown)
+  })
+
   it("waits for the dataset", () => {
-    expect(toEnergyRules([])).toBeNull()
+    expect(toEnergyRules([], 2)).toBeNull()
   })
 })
 

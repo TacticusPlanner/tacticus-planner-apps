@@ -7,6 +7,7 @@ import {
   parseWhole,
   payoffEndPoints,
   playableChains,
+  earnablePoints,
   targetPlan,
 } from "./hre-payoff-view"
 
@@ -97,13 +98,12 @@ describe("targetPlan", () => {
   } as const
 
   it("spreads the tier's points over the whole event before it starts", () => {
-    // 45,000 / 14 = 3,214.3 a day; at 3 points per energy about 1,070 energy.
+    // 45,000 / 14 = 3,214.3 a day.
     expect(targetPlan(upcoming)).toEqual({
       kind: "perDay",
       left: 45_000,
       days: 14,
       perDay: 3215,
-      energy: 1070,
     })
   })
 
@@ -125,6 +125,71 @@ describe("targetPlan", () => {
   it("tells a tier out of reach from one that needs no points", () => {
     expect(targetPlan({ ...upcoming, needed: null }).kind).toBe("unreachable")
     expect(targetPlan({ ...upcoming, needed: 0 }).kind).toBe("free")
+  })
+})
+
+describe("earnablePoints", () => {
+  const upcoming = {
+    ...event,
+    status: "upcoming",
+    points: null,
+    pointsAt: null,
+    energyPerDay: 538,
+    savedEnergy: 1000,
+    nowMs: Date.parse(event.startUtc) - DAY,
+  } as const
+
+  it("counts the whole event and the energy saved before it starts", () => {
+    // 14 × 2,502 + 1,000 × 4 = 39,028
+    expect(earnablePoints(upcoming)).toMatchObject({
+      days: 14,
+      saved: 4000,
+      left: 39_000,
+      end: 39_000,
+    })
+  })
+
+  const running = {
+    ...upcoming,
+    status: "running",
+    points: 25_050,
+    nowMs: Date.parse(event.endUtc) - 1.5 * DAY,
+  } as const
+
+  it("adds the part of the days left to the points earned while it runs", () => {
+    // 1.5 × 2,502 = 3,753; the saved energy is spent already.
+    expect(earnablePoints(running)).toMatchObject({
+      days: 2,
+      saved: 0,
+      left: 3800,
+      end: 28_850,
+      sinceEntry: false,
+    })
+    const lastHour = Date.parse(event.endUtc) - DAY / 24
+    expect(earnablePoints({ ...running, nowMs: lastHour }).left).toBe(100)
+  })
+
+  it("counts from the day the points were entered", () => {
+    // 12,500 on day 5 and nothing since: the 9 days after it still count on day 10.
+    const startMs = Date.parse(event.startUtc)
+    const old = earnablePoints({
+      ...running,
+      points: 12_500,
+      pointsAt: startMs + 5 * DAY,
+      nowMs: startMs + 10 * DAY,
+    })
+    expect(old).toMatchObject({ days: 9, end: 35_000, sinceEntry: true })
+  })
+
+  it("has no end total while the points of a running event are unknown", () => {
+    const unknown = { ...running, points: null }
+    expect(earnablePoints(unknown)).toMatchObject({ saved: 0, end: null })
+    // On day 1 the saved energy is still there.
+    const dayOne = Date.parse(event.startUtc) + DAY / 2
+    expect(earnablePoints({ ...unknown, nowMs: dayOne })).toMatchObject({
+      saved: 4000,
+      end: null,
+    })
   })
 })
 

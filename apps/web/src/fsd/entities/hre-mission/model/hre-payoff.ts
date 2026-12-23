@@ -257,6 +257,63 @@ export function hrePayoff(
     : payoffWith(rules, input, startRarity, freeChains)
 }
 
+/** What one chain is worth to the featured hero. */
+type HreChainEffect = {
+  chain: HreChain
+  /** The currency of all its missions. */
+  currency: number
+  /** `counted`: in the payoff. `needsHero`: starts with an unlock the payoff doesn't reach. `locked`:
+   *  comes with an event pass the preset doesn't buy. */
+  state: "counted" | "needsHero" | "locked"
+  /** The shards it adds: what the payoff would lose without a counted chain, or gain with a locked
+   *  one. Crates open one by one, so a chain can add none on its own. */
+  shards: number
+}
+
+export type HreChainEffects = {
+  chains: readonly HreChainEffect[]
+  /** The payoff when no chain mission is finished. */
+  without: HrePayoff
+}
+
+/** What the mission chains add to the payoff at these points, rank and preset: each on its own, and
+ *  where the event ends without any of them. */
+export function hreChainEffects(
+  rules: HrePayoffRules,
+  input: Omit<HrePayoffInput, "done">,
+  startRarity: string | null
+): HreChainEffects {
+  const payoffOf = (chains: readonly HreChain[]) =>
+    hrePayoff({ ...rules, chains }, input, startRarity)
+  const payoff = payoffOf(rules.chains)
+  const weeks = weeksBought(input.preset)
+  return {
+    chains: rules.chains.map((chain) => {
+      const others = rules.chains.filter((other) => other !== chain)
+      const currency = chainCurrency(chain)
+      if (chain.needsHero && payoff.reached === null)
+        return { chain, currency, state: "needsHero", shards: 0 }
+      if (chain.premium && (chain.week ?? 1) > weeks) {
+        // As a free chain it pays without the rest of its pass.
+        const bought = payoffOf([...others, { ...chain, premium: false }])
+        return {
+          chain,
+          currency,
+          state: "locked",
+          shards: bought.shards - payoff.shards,
+        }
+      }
+      return {
+        chain,
+        currency,
+        state: "counted",
+        shards: payoff.shards - payoffOf(others).shards,
+      }
+    }),
+    without: payoffOf([]),
+  }
+}
+
 /** The blackstone the game's Oh So Close offer asks for the shards still missing to the next step,
  *  or null when the gap is too wide for it, there is none, or its price isn't known. */
 export function ohSoCloseCost(

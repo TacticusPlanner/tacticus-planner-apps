@@ -413,9 +413,11 @@
       "reachedDetails": "Ya tienes los puntos necesarios.",
       "perDay_one": "{{points}} puntos al día durante {{days}} día.",
       "perDay_other": "{{points}} puntos al día durante {{days}} días.",
-      "energy": "Unos {{energy}} de energía al día si solo haces incursiones.",
       "openRaids": "Abrir las incursiones de hoy",
-      "openGuildRaids": "Abrir las incursiones de gremio"
+      "openGuildRaids": "Abrir las incursiones de gremio",
+      "withinReach": "A tu alcance: unos {{points}} puntos si toda tu energía y tus fichas van al evento.",
+      "beyondReach": "Faltan {{missing}} puntos: unos {{points}} si toda tu energía y tus fichas van al evento. Añade recargas, sube tu gasto o elige un nivel más bajo.",
+      "sinceEntry": "Contado desde que introdujiste tus puntos."
     },
     "ready": {
       "title": "Prepárate",
@@ -441,9 +443,60 @@
         "hold": "No gastes energía hasta el {{date}}.",
         "refill": "Compra tus recargas cada día: se acumulan por encima de {{cap}}, pero ahí la energía deja de regenerarse.",
         "inboxArena": "Deja la energía en el buzón y reclama el último cofre de la Arena de Torneos el día 1.",
-        "inbox": "Deja la energía en el buzón hasta el día 1."
+        "inbox": "Deja la energía en el buzón hasta el día 1.",
+        "refillNoCap": "Compra tus recargas cada día: se acumulan por encima de tu límite de energía, pero ahí la energía deja de regenerarse."
       },
       "blackstone": "Piedra negra"
+    },
+    "earnable": {
+      "title": "Puntos que puedes ganar",
+      "description": "Una estimación, si toda tu energía y tus fichas van al evento.",
+      "total": "Unos {{points}} puntos al final",
+      "reaches": "Con este rango y gasto:",
+      "plan": "Planificar con estos puntos",
+      "amounts": {
+        "energy": "{{amount}} de energía al día, unos {{rate}} puntos cada una",
+        "arena": "{{amount}} fichas al día, unos {{rate}} puntos por victoria",
+        "guildRaid": "{{amount}} fichas al día, unos {{rate}} puntos por ataque"
+      },
+      "day": "Total al día",
+      "days_one": "Durante {{days}} día",
+      "days_other": "Durante {{days}} días",
+      "saved": "Energía guardada para el día 1",
+      "savedNote": "Una sola vez, al empezar",
+      "howTitle": "Cómo cuenta los puntos el juego",
+      "how": {
+        "campaign": "Batalla de campaña: 3 por energía, 1 por calavera, 1 más por calavera por una Victoria relámpago, hasta 10 por el poder enemigo, menos 1 por personaje perdido.",
+        "raid": "Las incursiones cuentan como si no perdieras a nadie y mantienen los puntos de Victoria relámpago si ya la lograste en esa batalla.",
+        "arena": "Arena: 11 por calavera, menos 1 por calavera por cada personaje perdido, más el poder enemigo.",
+        "guildRaid": "Incursión de gremio: de 1 a 70 por batalla, según la rareza del jefe y el daño.",
+        "chains": "Las cadenas de misiones dan moneda, no puntos."
+      },
+      "sources": {
+        "energy": "Incursiones de campaña"
+      },
+      "planned": "Planificado con estos puntos",
+      "plannedToast": "Planificado con {{points}} puntos",
+      "toCome": "Unos {{points}} puntos aún por ganar",
+      "enterPoints": "Introduce los puntos que tienes ahora para ver dónde acabas.",
+      "daysSinceEntry_one": "Durante {{days}} día desde que introdujiste tus puntos",
+      "daysSinceEntry_other": "Durante {{days}} días desde que introdujiste tus puntos"
+    },
+    "chainsCard": {
+      "title": "Cadenas de misiones",
+      "description": "Dan moneda para las cajas, no puntos. Abre una cadena para ver sus misiones.",
+      "total_one": "{{shards}} fragmento",
+      "total_other": "{{shards}} fragmentos",
+      "shards_one": "+{{shards}} fragmento",
+      "shards_other": "+{{shards}} fragmentos",
+      "missions_one": "{{missions}} misión",
+      "missions_other": "{{missions}} misiones",
+      "locked": "necesita el pase del evento de la semana {{week}}",
+      "needsHero": "cuenta cuando desbloquees al héroe",
+      "without": "Sin ninguna cadena",
+      "note": "Los fragmentos son lo que añade cada cadena con tus puntos, rango y gasto. Las cajas se abren de una en una, así que la suma no cuadra exactamente.",
+      "with": "Con tus cadenas",
+      "noCrate": "no llega a una caja"
     }
   }
 }

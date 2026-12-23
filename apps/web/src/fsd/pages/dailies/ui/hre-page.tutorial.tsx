@@ -17,6 +17,8 @@ type StepKey =
   | "payoff"
   | "needed"
   | "getReady"
+  | "earnable"
+  | "chains"
   | "today"
   | "progress"
 
@@ -28,7 +30,8 @@ type StepKey =
  * react-joyride cannot recover from a target that never appears. Desktop points at the mission
  * list after the tracker; mobile at its "All missions" toggle, last, as the page orders it.
  * A 1.45 event (`payoff`) has its own steps: where it ends, Get ready before the start, Today while
- * it runs, the points per tier and My progress. Get ready is one line until its window opens.
+ * it runs, the points per tier, the points estimate (once the energy rules load), the mission chains
+ * before the start and My progress. Get ready is one line until its window opens.
  */
 export function useHreTutorial({
   hasSwitcher = false,
@@ -88,6 +91,15 @@ export function useHreTutorial({
           : []),
         ...(payoff === "running" ? [step("hre-payoff-today", "today")] : []),
         step("hre-payoff-needed", "needed"),
+        ...(payoff === "past"
+          ? []
+          : [
+              {
+                ...step("hre-earnable", "earnable"),
+                data: { optional: true },
+              },
+            ]),
+        ...(payoff === "upcoming" ? [step("hre-payoff-chains", "chains")] : []),
         ...(payoff === "running"
           ? [step("hre-payoff-progress-toggle", "progress")]
           : []),

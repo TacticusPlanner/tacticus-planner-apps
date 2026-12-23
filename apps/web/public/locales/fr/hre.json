@@ -413,9 +413,11 @@
       "reachedDetails": "Tu as les points nécessaires.",
       "perDay_one": "{{points}} points par jour pendant {{days}} jour.",
       "perDay_other": "{{points}} points par jour pendant {{days}} jours.",
-      "energy": "Environ {{energy}} d'énergie par jour avec les raids seuls.",
       "openRaids": "Ouvrir les raids du jour",
-      "openGuildRaids": "Ouvrir les raids de guilde"
+      "openGuildRaids": "Ouvrir les raids de guilde",
+      "withinReach": "À ta portée : environ {{points}} points si toute ton énergie et tous tes jetons vont à l'événement.",
+      "beyondReach": "Il manque {{missing}} points : environ {{points}} si toute ton énergie et tous tes jetons vont à l'événement. Ajoute des recharges, augmente tes dépenses ou vise un palier plus bas.",
+      "sinceEntry": "Compté depuis la saisie de tes points."
     },
     "ready": {
       "title": "Se préparer",
@@ -441,9 +443,60 @@
         "hold": "Ne dépense pas d'énergie avant le {{date}}.",
         "refill": "Achète tes recharges chaque jour : elles s'ajoutent au-delà de {{cap}}, mais l'énergie n'y remonte plus seule.",
         "inboxArena": "Laisse l'énergie dans ta boîte de réception et récupère le dernier coffre de l'Arène du tournoi le jour 1.",
-        "inbox": "Laisse l'énergie dans ta boîte de réception jusqu'au jour 1."
+        "inbox": "Laisse l'énergie dans ta boîte de réception jusqu'au jour 1.",
+        "refillNoCap": "Achète tes recharges chaque jour : elles s'ajoutent au-delà de ton maximum d'énergie, mais l'énergie n'y remonte plus seule."
       },
       "blackstone": "Pierre noire"
+    },
+    "earnable": {
+      "title": "Points que tu peux gagner",
+      "description": "Une estimation, si toute ton énergie et tous tes jetons vont à l'événement.",
+      "total": "Environ {{points}} points à la fin",
+      "reaches": "À ce rang et avec ces dépenses :",
+      "plan": "Prévoir avec ces points",
+      "amounts": {
+        "energy": "{{amount}} d'énergie par jour, environ {{rate}} points chacune",
+        "arena": "{{amount}} jetons par jour, environ {{rate}} points par victoire",
+        "guildRaid": "{{amount}} jetons par jour, environ {{rate}} points par attaque"
+      },
+      "day": "Total par jour",
+      "days_one": "Pendant {{days}} jour",
+      "days_other": "Pendant {{days}} jours",
+      "saved": "Énergie gardée pour le jour 1",
+      "savedNote": "Une seule fois, au début",
+      "howTitle": "Comment le jeu compte les points",
+      "how": {
+        "campaign": "Combat de campagne : 3 par énergie, 1 par crâne, 1 de plus par crâne pour une Victoire éclair, jusqu'à 10 pour la puissance ennemie, moins 1 par personnage perdu.",
+        "raid": "Les raids comptent comme sans perte et gardent les points de Victoire éclair si tu en as déjà eu une dans ce combat.",
+        "arena": "Arène : 11 par crâne, moins 1 par crâne pour chaque personnage perdu, plus la puissance ennemie.",
+        "guildRaid": "Raid de guilde : 1 à 70 par combat, selon la rareté du boss et les dégâts.",
+        "chains": "Les chaînes de missions donnent de la monnaie, pas des points."
+      },
+      "sources": {
+        "energy": "Raids de campagne"
+      },
+      "planned": "Prévu avec ces points",
+      "plannedToast": "Prévu avec {{points}} points",
+      "toCome": "Environ {{points}} points encore à gagner",
+      "enterPoints": "Entre tes points actuels pour voir où cela te mène.",
+      "daysSinceEntry_one": "Pendant {{days}} jour depuis la saisie de tes points",
+      "daysSinceEntry_other": "Pendant {{days}} jours depuis la saisie de tes points"
+    },
+    "chainsCard": {
+      "title": "Chaînes de missions",
+      "description": "Elles donnent de la monnaie pour les caisses, pas des points. Ouvre une chaîne pour voir ses missions.",
+      "total_one": "{{shards}} fragment",
+      "total_other": "{{shards}} fragments",
+      "shards_one": "+{{shards}} fragment",
+      "shards_other": "+{{shards}} fragments",
+      "missions_one": "{{missions}} mission",
+      "missions_other": "{{missions}} missions",
+      "locked": "demande le pass d'événement de la semaine {{week}}",
+      "needsHero": "compte une fois le héros débloqué",
+      "without": "Sans aucune chaîne",
+      "note": "Les fragments montrent ce que chaque chaîne ajoute avec tes points, ton rang et tes dépenses. Les caisses s'ouvrent une par une : la somme ne tombe donc pas exactement juste.",
+      "with": "Avec tes chaînes",
+      "noCrate": "pas une caisse entière"
     }
   }
 }
