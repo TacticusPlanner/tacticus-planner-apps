@@ -41,6 +41,7 @@ const uncommonArmour = testItem("uncommonArmour", {
   rarity: "Uncommon",
 })
 const critBooster = testItem("critBooster", { type: "I_Booster_Crit" })
+const rareBlock = testItem("rareBlock", { type: "I_Block" })
 const relic = testItem("relic", {
   rarity: "Mythic",
   isRelic: true,
@@ -57,6 +58,7 @@ const ALL_ITEMS = [
   rareArmour2,
   uncommonArmour,
   critBooster,
+  rareBlock,
   relic,
 ]
 
@@ -489,6 +491,25 @@ describe("suggestItems with power", () => {
       { itemId: "rareCrit", level: 1 },
       { itemId: "critBooster", level: 1 },
     ])
+  })
+
+  it("scores a booster with a Block item planned too", () => {
+    const result = scored(
+      [typed("titus", ["I_Crit", "I_Block", "I_Booster_Crit"])],
+      [
+        [rareCrit, 1, 1],
+        [rareBlock, 1, 1],
+        [critBooster, 1, 1],
+      ],
+      fakeScorer({ rareCrit: 20, rareBlock: 10, critBooster: 5 })
+    )
+    expect(result.characters[0]?.suggestions.map(({ power }) => power)).toEqual(
+      [
+        { from: 1000, to: 1020 },
+        { from: 1020, to: 1030 },
+        { from: 1030, to: 1035 },
+      ]
+    )
   })
 })
 
