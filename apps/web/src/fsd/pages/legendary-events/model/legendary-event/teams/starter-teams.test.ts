@@ -66,7 +66,7 @@ describe("starter teams", () => {
     })
   })
 
-  it("creates every team as a first suggestion and counts the saved ones", async () => {
+  it("creates every team as a first suggestion and says which lanes failed", async () => {
     const teams = starterTeams({
       alpha: ready(suggestion(9, 900)),
       beta: ready(suggestion(5, 500)),
@@ -76,10 +76,10 @@ describe("starter teams", () => {
       .fn()
       .mockResolvedValueOnce("saved")
       .mockResolvedValueOnce("error")
-    const saved = await createStarterTeams(teams, createTeam, (team) =>
+    const outcome = await createStarterTeams(teams, createTeam, (team) =>
       starterTeamDraft(team, utharEvent[team.laneId], () => "x", "Team 1")
     )
-    expect(saved).toBe(1)
+    expect(outcome).toEqual({ saved: 1, failed: ["beta"] })
     expect(createTeam).toHaveBeenCalledTimes(2)
     expect(createTeam).toHaveBeenNthCalledWith(
       1,

@@ -971,7 +971,9 @@
     "use_one": "Use this team",
     "use_other": "Use these teams",
     "created_one": "{{count}} team created",
-    "created_other": "{{count}} teams created"
+    "created_other": "{{count}} teams created",
+    "partlyCreated_one": "{{count}} team created, but none for {{lanes}}. Create one on Teams.",
+    "partlyCreated_other": "{{count}} teams created, but none for {{lanes}}. Create one on Teams."
   },
   "tokenPlan": {
     "nextToken": {

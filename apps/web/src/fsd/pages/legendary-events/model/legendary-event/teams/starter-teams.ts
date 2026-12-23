@@ -68,12 +68,13 @@ export function starterTeamDraft(
 }
 
 /** Creates every team at once (the plan's write queue sends them one after another) and answers how
- *  many were saved. A failed or refused write says so itself, in the queue's toast. */
+ *  many were saved and which lanes got none. A failed or refused write says so itself, in the
+ *  queue's toast, but not for which lane. */
 export async function createStarterTeams(
   teams: readonly StarterTeam[],
   createTeam: LegendaryEventPlanActions["createTeam"],
   draftOf: (team: StarterTeam) => ReturnType<typeof starterTeamDraft>
-): Promise<number> {
+): Promise<{ saved: number; failed: LegendaryEventLaneId[] }> {
   const outcomes = await Promise.all(
     teams.map((team) =>
       createTeam(
@@ -84,5 +85,8 @@ export async function createStarterTeams(
       )
     )
   )
-  return outcomes.filter((outcome) => outcome === "saved").length
+  const failed = teams
+    .filter((_, index) => outcomes[index] !== "saved")
+    .map((team) => team.laneId)
+  return { saved: teams.length - failed.length, failed }
 }

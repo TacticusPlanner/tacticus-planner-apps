@@ -104,9 +104,11 @@ export function StarterTeams({
       />
     )
   }
+  // The plan's write queue outlives this card (another tab, then back), so it guards a second tap.
+  const busy = saving || teams.actions.pending
   const saveTeams = async () => {
     setSaving(true)
-    const saved = await createStarterTeams(
+    const { saved, failed } = await createStarterTeams(
       starters,
       teams.actions.createTeam,
       (team) =>
@@ -118,7 +120,18 @@ export function StarterTeams({
         )
     )
     setSaving(false)
-    if (saved > 0) toast.success(t("starterTeams.created", { count: saved }))
+    if (saved === 0) return
+    if (failed.length === 0) {
+      toast.success(t("starterTeams.created", { count: saved }))
+      return
+    }
+    // The first saved team already replaced this card, so the toast says which lane has none.
+    toast.error(
+      t("starterTeams.partlyCreated", {
+        count: saved,
+        lanes: failed.map((laneId) => t(`lanes.${laneId}`)).join(", "),
+      })
+    )
   }
   return (
     <div className="flex flex-col gap-4" data-testid="starter-teams">
@@ -154,11 +167,11 @@ export function StarterTeams({
       <div className="flex flex-wrap gap-2">
         <Button
           data-testid="starter-teams-use"
-          disabled={saving}
+          disabled={busy}
           onClick={() => void saveTeams()}
           type="button"
         >
-          {saving ? <Spinner /> : null}
+          {busy ? <Spinner /> : null}
           {t("starterTeams.use", { count: starters.length })}
         </Button>
         <Button asChild variant="outline">

@@ -47,7 +47,7 @@ const ready = (
   ],
 })
 
-function renderStarters({ synced = true } = {}) {
+function renderStarters({ synced = true, pending = false } = {}) {
   const createTeam = vi.fn().mockResolvedValue("saved")
   const onCreateTeam = vi.fn()
   render(
@@ -62,7 +62,7 @@ function renderStarters({ synced = true } = {}) {
             eventId: utharEvent.id,
             run: 1,
             state: { kind: "ready", roster: synced ? [] : undefined },
-            actions: { createTeam },
+            actions: { createTeam, pending },
             goals: { goalUnitIds: new Set() },
           } as unknown as TeamsViewModel
         }
@@ -111,6 +111,32 @@ describe("StarterTeams", () => {
     expect(
       screen.getByRole("link", { name: "Plan this event" })
     ).toHaveAttribute("href", "/legendary-events/votanUthar/plan/edit?from=run")
+  })
+
+  it("can't be tapped again while the plan is still saving", () => {
+    const { createTeam } = renderStarters({ pending: true })
+
+    const use = screen.getByTestId("starter-teams-use")
+    expect(use).toBeDisabled()
+    fireEvent.click(use)
+    expect(createTeam).not.toHaveBeenCalled()
+  })
+
+  it("names the lane whose team wasn't saved", async () => {
+    const success = vi.spyOn(toast, "success")
+    const error = vi.spyOn(toast, "error")
+    const { createTeam } = renderStarters()
+    createTeam.mockResolvedValueOnce("saved").mockResolvedValueOnce("error")
+
+    fireEvent.click(screen.getByRole("button", { name: "Use these teams" }))
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith(
+        "1 team created, but none for Beta. Create one on Teams."
+      )
+    )
+    expect(success).not.toHaveBeenCalled()
+    success.mockRestore()
+    error.mockRestore()
   })
 
   it("shows the reserve it saves, labelled", () => {
