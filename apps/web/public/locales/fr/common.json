@@ -1049,6 +1049,14 @@
         "warHistory": "Historique des guerres"
       },
       "cappedCount": "{{count}} au max",
+      "tokenDue": "Prêt",
+      "tokenLabels": {
+        "arena": "Arène",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombes",
+        "onslaught": "Assaut",
+        "salvageRun": "Pillage"
+      },
       "events": "Événements",
       "calendar": "Calendrier",
       "upcoming": "À venir",

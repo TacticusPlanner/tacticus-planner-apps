@@ -762,7 +762,7 @@ type HomeItemTappedEvent = {
 /** A phone Home carousel was swiped, once per carousel per Home visit. */
 type HomeCarouselScrolledEvent = {
   type: "home_carousel_scrolled"
-  carousel: "quickLinks" | "rightNow" | "events"
+  carousel: "quickLinks" | "events"
 }
 
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
