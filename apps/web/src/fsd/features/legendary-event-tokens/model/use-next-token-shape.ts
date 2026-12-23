@@ -12,7 +12,7 @@ export type NextTokenShape = "token" | "bonus" | "empty"
 const SHAPES = storedPreference("legendaryEvents", "nextTokenShapes")
 
 /** The card's shape once its plan has settled; null while it loads or couldn't be read. */
-export function nextTokenShape(view: TokenPlanView): NextTokenShape | null {
+function nextTokenShape(view: TokenPlanView): NextTokenShape | null {
   if (view.kind !== "ready") return null
   if (view.next) return "token"
   return view.bonus ? "bonus" : "empty"
