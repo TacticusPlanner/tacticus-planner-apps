@@ -119,7 +119,7 @@ function ModifierRows({
             key={`${modifier.modifierId}-${index}`}
             className="flex justify-between gap-3"
           >
-            <span className="text-muted-foreground">
+            <span className="shrink-0 text-muted-foreground">
               {t("raidBosses.atHpLost", {
                 hpLost: Math.round((100 * (index + 1)) / total),
               })}
