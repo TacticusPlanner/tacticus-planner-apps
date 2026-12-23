@@ -13,15 +13,25 @@ type HiddenPages = {
   ]: readonly GuildRaidPage[]
 }
 
-/** The Guild Raid pages the app has built, in rail order; Slices 6b and 6c extend it. */
+/** The Guild Raid pages the app has built, in rail order; Slice 6c extends it. */
 export const BUILT_PAGES = [
   "yourOverview",
   "damage",
   "leaderboard",
   "loops",
   "performance",
+  "tokens",
 ] as const satisfies readonly GuildRaidPage[]
 export type BuiltGuildRaidPage = (typeof BUILT_PAGES)[number]
+
+/** The built pages that read across seasons and ignore the filters: the layout disables Season and Filters on
+ *  them and skips "No hits in this season". */
+const SEASONLESS_PAGES = [
+  "tokens",
+] as const satisfies readonly BuiltGuildRaidPage[]
+
+export const isSeasonlessPage = (page: BuiltGuildRaidPage | null) =>
+  page !== null && (SEASONLESS_PAGES as readonly string[]).includes(page)
 
 const PATHS = {
   yourOverview: "your-overview",
@@ -29,6 +39,7 @@ const PATHS = {
   leaderboard: "leaderboard",
   loops: "loops",
   performance: "performance",
+  tokens: "tokens",
 } as const satisfies Record<BuiltGuildRaidPage, string>
 
 /** A built page's URL segment under `/guild/raid/`: API page ids are camelCase, paths kebab-case. */

@@ -98,7 +98,15 @@ const SAME_AS_ENGLISH = new Set([
   "summary.parts.encounters.Primes",
   "summary.pick",
   "team.label",
+  "tokens.cell",
+  "tokens.legend.above",
+  "tokens.legend.around",
 ])
+
+// Words that read the same in one language only: Name (de).
+const SAME_AS_ENGLISH_IN: Partial<Record<string, ReadonlySet<string>>> = {
+  de: new Set(["tokens.sort.name"]),
+}
 
 describe.each(Object.entries(sources))(
   "Guild Performance translations: %s",
@@ -124,11 +132,12 @@ describe.each(Object.entries(sources))(
 
     it.each(Object.entries(source.translated))(
       "actually translates %s",
-      (_locale, resource) => {
+      (locale, resource) => {
         const copied = leaves(resource)
           .filter(([key, text]) => english.get(key) === text)
           .map(([key]) => key)
           .filter((key) => !SAME_AS_ENGLISH.has(key))
+          .filter((key) => !SAME_AS_ENGLISH_IN[locale]?.has(key))
         expect(copied).toEqual([])
       }
     )

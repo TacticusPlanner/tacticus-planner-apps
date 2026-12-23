@@ -104,4 +104,33 @@ describe("useGuildPerformanceTutorial", () => {
       "your-best-hits",
     ])
   })
+
+  it("tours Tokens' settings button, then its tables on desktop and its cards on mobile", () => {
+    renderHook(() =>
+      useGuildPerformanceTutorial("tokens", raidAccessFlags("WholeGuild"), true)
+    )
+    const steps = useTourPageSteps.mock.lastCall?.[0] as {
+      desktop: { target: unknown }[]
+      mobile: { target: unknown }[]
+    }
+    const shell = ["gp-season", "gp-filters", "gp-access", "gp-refresh"]
+    expect(targets(steps.desktop)).toEqual([
+      ...shell,
+      "gp-settings",
+      "tokens-table",
+      "tokens-bombs",
+    ])
+    expect(targets(steps.mobile)).toEqual([
+      ...shell,
+      "gp-settings",
+      "tokens-cards",
+    ])
+    // Tokens' own targets are missing while it loads, or without a season: every one of their steps is optional.
+    for (const form of [steps.desktop, steps.mobile]) {
+      const tokensSteps = (
+        form as { target: unknown; data?: { optional?: boolean } }[]
+      ).slice(shell.length)
+      expect(tokensSteps.every((step) => step.data?.optional)).toBe(true)
+    }
+  })
 })

@@ -13,6 +13,9 @@ type StepKey =
   | "raidDefaults"
   | "raidReadiness"
   | "apiKey"
+  | "tokensPerSeason"
+  | "tokensBands"
+  | "tokensPersonal"
 
 /**
  * Joyride tours for the Guild tabs. Both start with the guild summary and the Sync / Delete actions
@@ -20,10 +23,15 @@ type StepKey =
  * desktop or the member cards on mobile (optional: neither renders for an empty guild). Each Settings category
  * has its own tour: General covers the Players table or cards (optional: only a confirmed leader sees them) and
  * the Guild API key card; Raid the Raid access card and the Raid defaults card (optional: only a
- * confirmed leader sees it); Personal the Raid readiness switch.
+ * confirmed leader sees it); Tokens the Tokens card's three sections; Personal the Raid readiness switch.
  */
 export function useGuildTutorial(
-  tab: "members" | "settingsGeneral" | "settingsRaid" | "settingsPersonal"
+  tab:
+    | "members"
+    | "settingsGeneral"
+    | "settingsRaid"
+    | "settingsTokens"
+    | "settingsPersonal"
 ) {
   const { t } = useTranslation()
 
@@ -59,6 +67,15 @@ export function useGuildTutorial(
         step("guild-raid-defaults", "raidDefaults", true),
       ]
       return { desktop: raid, mobile: raid }
+    }
+    if (tab === "settingsTokens") {
+      const tokens = [
+        ...lead,
+        step("guild-raid-tokens-per-season", "tokensPerSeason", true),
+        step("guild-raid-tokens-bands", "tokensBands", true),
+        step("guild-raid-tokens-personal", "tokensPersonal", true),
+      ]
+      return { desktop: tokens, mobile: tokens }
     }
     if (tab === "settingsPersonal") {
       const personal = [...lead, step("guild-raid-readiness", "raidReadiness")]

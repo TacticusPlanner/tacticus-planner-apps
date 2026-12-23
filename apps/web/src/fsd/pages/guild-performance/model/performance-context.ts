@@ -25,6 +25,12 @@ export type PerformanceContext = {
   locale: string
 }
 
+/** What the layout hands a page that covers every season (Tokens): no view and no summary, which it doesn't wait
+ *  for. */
+export type SeasonlessContext = Pick<PerformanceContext, "flags" | "locale">
+
+export const useSeasonlessContext = () => useOutletContext<SeasonlessContext>()
+
 export const usePerformanceContext = () =>
   useOutletContext<PerformanceContext>()
 

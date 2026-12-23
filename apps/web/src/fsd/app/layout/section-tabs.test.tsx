@@ -147,6 +147,7 @@ describe("SectionTabs", () => {
       "section-tab-guild-raid-leaderboard",
       "section-tab-guild-raid-loops",
       "section-tab-guild-raid-performance",
+      "section-tab-guild-raid-tokens",
     ])
   })
 

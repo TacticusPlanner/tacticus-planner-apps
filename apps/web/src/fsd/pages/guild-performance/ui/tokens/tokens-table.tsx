@@ -1,0 +1,537 @@
+import { useRef, useState } from "react"
+import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
+import { ArrowDown, ArrowUp } from "lucide-react"
+import { Pressable } from "@workspace/ui/components/pressable"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
+import { cn } from "@workspace/ui/lib/utils"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@workspace/ui/components/tooltip"
+
+import { fmtDecimal, StatusChip } from "@/entities/guild-raid/performance"
+import { CaptureButton, TruncatedText } from "@/shared/ui"
+
+import type {
+  TokensCellView,
+  TokensColumn,
+  TokensGuildRow,
+  TokensRowView,
+  TokensSort,
+  TokensView,
+} from "../../model/tokens-view"
+import {
+  COLUMN_HOVER_CLASS,
+  LIVE_CLASS,
+  STICKY_ROW_HOVER_CLASS,
+  toneOf,
+} from "./tokens-tone"
+
+export type TokensKind = "tokens" | "bombs"
+
+/** The column under the pointer: Avg, a stored season's index, or none. */
+type HoverColumn = "avg" | number | null
+
+/** The player column's width; the sticky Avg column starts where it ends. */
+const LABEL_WIDTH = "w-40 min-w-40 max-w-40"
+const AVG_LEFT = "left-40"
+
+/**
+ * One Tokens or Bombs table (spec: guild-performance-tokens): the player and Avg columns stay put while the seasons
+ * scroll sideways, the live season comes last, and the Guild average row closes it. Both tables share `sort`.
+ */
+export function TokensTable({
+  kind,
+  view,
+  rows,
+  sort,
+  onSort,
+  locale,
+}: {
+  kind: TokensKind
+  view: TokensView
+  /** The rows in `sort`'s order. */
+  rows: readonly TokensRowView[]
+  sort: TokensSort
+  onSort: (column: "avg" | number) => void
+  locale: string
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const card = useRef<HTMLElement>(null)
+  const title = t(
+    kind === "tokens" ? "tokens.tokensTitle" : "tokens.bombsTitle"
+  )
+  const note =
+    kind === "bombs"
+      ? t("tokens.bombsNote")
+      : view.sameTokensPerSeason
+        ? t("tokens.outOf", { count: view.maxTokens })
+        : null
+  const seasonLabel = (column: TokensColumn) =>
+    t("tokens.season", { season: column.season })
+  // The column under the pointer: its cells and header are veiled. The row has `TableRow`'s own hover.
+  const [hoverCol, setHoverCol] = useState<HoverColumn>(null)
+
+  return (
+    <section
+      aria-label={title}
+      className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-4"
+      data-testid={kind === "tokens" ? "tokens-table" : "tokens-bombs"}
+      ref={card}
+    >
+      <header className="flex items-center gap-2">
+        <h2 className="text-lg font-semibold">{title}</h2>
+        {note ? (
+          <span className="flex-1 text-xs text-muted-foreground">{note}</span>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <CaptureButton
+          fileName={`tokens-${kind}`}
+          label={t("capture", { name: title })}
+          target={card}
+        />
+      </header>
+      <Table
+        className="w-max min-w-full border-separate border-spacing-0 text-sm tabular-nums"
+        onMouseLeave={() => {
+          setHoverCol(null)
+        }}
+      >
+        <TableHeader>
+          <TableRow className="text-xs hover:bg-transparent">
+            <TableHead
+              className={cn(
+                "sticky left-0 z-20 bg-card px-2 py-1.5 text-left font-medium",
+                LABEL_WIDTH
+              )}
+              onMouseEnter={() => {
+                setHoverCol(null)
+              }}
+              scope="col"
+            >
+              {t("tokens.player")}
+            </TableHead>
+            <SortHeader
+              className={cn(
+                "sticky z-20 border-r bg-card",
+                AVG_LEFT,
+                hoverCol === "avg" && COLUMN_HOVER_CLASS
+              )}
+              column="avg"
+              kind={kind}
+              label={t("tokens.avg")}
+              onMouseEnter={() => {
+                setHoverCol("avg")
+              }}
+              onSort={onSort}
+              sort={sort}
+              tooltip={t("tokens.avgTooltip")}
+            />
+            {view.columns.map((column, index) => (
+              <SortHeader
+                className={cn(
+                  column.live && LIVE_CLASS,
+                  hoverCol === index && COLUMN_HOVER_CLASS
+                )}
+                column={index}
+                key={column.season}
+                kind={kind}
+                label={seasonLabel(column)}
+                onMouseEnter={() => {
+                  setHoverCol(index)
+                }}
+                onSort={onSort}
+                sort={sort}
+              >
+                {column.live ? <StatusChip kind="live" /> : null}
+                {kind === "tokens" && !view.sameTokensPerSeason ? (
+                  <span className="font-normal">
+                    {t("tokens.ofCount", { count: column.tokensPerSeason })}
+                  </span>
+                ) : null}
+              </SortHeader>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <PlayerRow
+              hoverCol={hoverCol}
+              key={row.key}
+              kind={kind}
+              onHoverCol={setHoverCol}
+              locale={locale}
+              row={row}
+              seasonLabel={seasonLabel}
+              view={view}
+            />
+          ))}
+          <GuildRow
+            columns={view.columns}
+            hoverCol={hoverCol}
+            onHoverCol={setHoverCol}
+            guild={view.guild}
+            kind={kind}
+            locale={locale}
+          />
+        </TableBody>
+      </Table>
+    </section>
+  )
+}
+
+function SortHeader({
+  column,
+  kind,
+  label,
+  sort,
+  onSort,
+  onMouseEnter,
+  tooltip,
+  className,
+  children,
+}: {
+  column: "avg" | number
+  /** The table it heads: the shared sort shows on the header pressed, not on the same column of the other table. */
+  kind: TokensKind
+  label: string
+  sort: TokensSort
+  onSort: (column: "avg" | number) => void
+  onMouseEnter: () => void
+  tooltip?: string
+  className?: string
+  children?: ReactNode
+}) {
+  const active =
+    sort.by === column && sort.metric === kind ? sort.direction : null
+  const button = (
+    <Pressable
+      className="inline-flex items-center gap-1 font-medium whitespace-nowrap hover:text-foreground"
+      onClick={() => onSort(column)}
+      type="button"
+    >
+      {label}
+      {active === "desc" ? (
+        <ArrowDown aria-hidden className="size-icon-sm" />
+      ) : active === "asc" ? (
+        <ArrowUp aria-hidden className="size-icon-sm" />
+      ) : null}
+    </Pressable>
+  )
+  return (
+    <TableHead
+      aria-sort={
+        active === "desc"
+          ? "descending"
+          : active === "asc"
+            ? "ascending"
+            : "none"
+      }
+      className={cn("px-2 py-1.5 text-right", className)}
+      data-testid={`tokens-sort-${column}`}
+      onMouseEnter={onMouseEnter}
+      scope="col"
+    >
+      <span className="inline-flex flex-col items-end gap-0.5">
+        {tooltip ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent>{tooltip}</TooltipContent>
+          </Tooltip>
+        ) : (
+          button
+        )}
+        {children}
+      </span>
+    </TableHead>
+  )
+}
+
+function PlayerRow({
+  kind,
+  row,
+  view,
+  locale,
+  seasonLabel,
+  hoverCol,
+  onHoverCol,
+}: {
+  kind: TokensKind
+  row: TokensRowView
+  view: TokensView
+  locale: string
+  seasonLabel: (column: TokensColumn) => string
+  hoverCol: HoverColumn
+  onHoverCol: (column: HoverColumn) => void
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const name = row.player.label ?? ""
+  const cells = kind === "tokens" ? row.tokens : row.bombs
+  const avg = kind === "tokens" ? row.avgTokens : row.avgBombs
+  const tint = row.player.isCaller ? "bg-primary/5" : ""
+  return (
+    <TableRow
+      className={cn("group/row", tint)}
+      data-caller={row.player.isCaller || undefined}
+      data-testid="tokens-row"
+    >
+      <TableHead
+        className={cn(
+          "sticky left-0 z-10 border-t bg-card px-2 py-1.5 text-left font-normal",
+          LABEL_WIDTH,
+          STICKY_ROW_HOVER_CLASS
+        )}
+        onMouseEnter={() => {
+          onHoverCol(null)
+        }}
+        scope="row"
+      >
+        <span
+          className={cn(
+            "flex min-w-0 items-center gap-1.5",
+            row.player.isCaller && "font-medium"
+          )}
+        >
+          <TruncatedText>{name}</TruncatedText>
+          {row.player.isCaller ? <StatusChip kind="you" /> : null}
+        </span>
+      </TableHead>
+      <ValueCell
+        avg
+        cell={avg}
+        className={cn(
+          "sticky z-10 border-r bg-card",
+          AVG_LEFT,
+          STICKY_ROW_HOVER_CLASS,
+          hoverCol === "avg" && COLUMN_HOVER_CLASS
+        )}
+        label={t("tokens.cell", {
+          player: name,
+          column: t("tokens.avg"),
+          value: fmtDecimal(avg.value, 1, locale),
+          band: bandName(t, avg),
+        })}
+        locale={locale}
+        onMouseEnter={() => {
+          onHoverCol("avg")
+        }}
+        tooltip={t("tokens.avgTooltip")}
+      />
+      {view.columns.map((column, index) => {
+        const cell = cells[index] ?? { value: null, tone: null }
+        return (
+          <SeasonCell
+            cell={cell}
+            column={column}
+            hovered={hoverCol === index}
+            key={column.season}
+            kind={kind}
+            locale={locale}
+            name={name}
+            onMouseEnter={() => {
+              onHoverCol(index)
+            }}
+            seasonLabel={seasonLabel(column)}
+          />
+        )
+      })}
+    </TableRow>
+  )
+}
+
+/** A band's name for a cell's accessible label. */
+function bandName(t: TFunction<"guildPerformance">, cell: TokensCellView) {
+  if (cell.value === null) return t("tokens.bandNames.none")
+  if (cell.tone === null) return ""
+  if (cell.tone.kind === "band") return t(`tokens.bandNames.${cell.tone.band}`)
+  return t("tokens.bandNames.ramp", {
+    percent: `${Math.round(cell.tone.at * 100)}%`,
+  })
+}
+
+function SeasonCell({
+  kind,
+  cell,
+  column,
+  name,
+  seasonLabel,
+  locale,
+  hovered,
+  onMouseEnter,
+}: {
+  kind: TokensKind
+  cell: TokensCellView
+  column: TokensColumn
+  hovered: boolean
+  onMouseEnter: () => void
+  name: string
+  seasonLabel: string
+  locale: string
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const value = fmtDecimal(cell.value, 0, locale)
+  const band = bandName(t, cell)
+  const live = column.live && kind === "tokens" && cell.value !== null
+  const tooltip = live
+    ? column.day
+      ? t("tokens.soFarDay", {
+          value,
+          n: column.day.n,
+          m: column.day.m,
+          full: column.bands.fullSpendAt,
+        })
+      : t("tokens.soFar", { value })
+    : undefined
+  return (
+    <ValueCell
+      cell={cell}
+      className={cn(column.live && LIVE_CLASS, hovered && COLUMN_HOVER_CLASS)}
+      label={t("tokens.cell", {
+        player: name,
+        column: seasonLabel,
+        value: cell.value === null ? t("tokens.empty") : value,
+        band,
+      })}
+      locale={locale}
+      onMouseEnter={onMouseEnter}
+      tooltip={tooltip}
+    />
+  )
+}
+
+function ValueCell({
+  cell,
+  label,
+  locale,
+  tooltip,
+  className,
+  onMouseEnter,
+  avg = false,
+}: {
+  cell: TokensCellView
+  label: string
+  locale: string
+  tooltip?: string
+  className?: string
+  onMouseEnter?: () => void
+  avg?: boolean
+}) {
+  // The Avg cell is sticky: its tint sits on its card ground.
+  const tone = toneOf(cell.tone, cell.value === null, avg)
+  const text =
+    cell.value === null ? "" : fmtDecimal(cell.value, avg ? 1 : 0, locale)
+  const content = (
+    <span aria-hidden className="block">
+      {avg && cell.value === null ? "—" : text}
+    </span>
+  )
+  const td = (
+    <TableCell
+      aria-label={label}
+      className={cn(
+        "min-w-14 border-t px-2 py-1.5 text-right",
+        tooltip &&
+          "cursor-default focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset",
+        className,
+        tone.className
+      )}
+      data-testid="tokens-cell"
+      onMouseEnter={onMouseEnter}
+      style={tone.style}
+      // A tab stop when it explains itself, so the tooltip opens from the keyboard too.
+      tabIndex={tooltip ? 0 : undefined}
+    >
+      {content}
+    </TableCell>
+  )
+  // The whole cell opens the tooltip, above it, so it never covers the neighbouring season.
+  return tooltip ? (
+    <Tooltip>
+      <TooltipTrigger asChild>{td}</TooltipTrigger>
+      <TooltipContent side="top">{tooltip}</TooltipContent>
+    </Tooltip>
+  ) : (
+    td
+  )
+}
+
+function GuildRow({
+  kind,
+  columns,
+  guild,
+  locale,
+  hoverCol,
+  onHoverCol,
+}: {
+  kind: TokensKind
+  columns: readonly TokensColumn[]
+  guild: TokensGuildRow
+  locale: string
+  hoverCol: HoverColumn
+  onHoverCol: (column: HoverColumn) => void
+}) {
+  const { t } = useTranslation("guildPerformance")
+  const cells = kind === "tokens" ? guild.tokens : guild.bombs
+  const avg = kind === "tokens" ? guild.avgTokens : guild.avgBombs
+  return (
+    <TableRow
+      className="group/row bg-muted/40 font-medium"
+      data-testid="tokens-guild-row"
+    >
+      <TableHead
+        className={cn(
+          "sticky left-0 z-10 border-t-2 bg-muted px-2 py-1.5 text-left",
+          LABEL_WIDTH
+        )}
+        onMouseEnter={() => {
+          onHoverCol(null)
+        }}
+        scope="row"
+      >
+        {t("tokens.guildAverage")}
+      </TableHead>
+      <TableCell
+        className={cn(
+          "sticky z-10 border-t-2 border-r bg-muted px-2 py-1.5 text-right",
+          AVG_LEFT,
+          hoverCol === "avg" && COLUMN_HOVER_CLASS
+        )}
+        onMouseEnter={() => {
+          onHoverCol("avg")
+        }}
+      >
+        {fmtDecimal(avg, 1, locale)}
+      </TableCell>
+      {columns.map((column, index) => {
+        const value = cells[index] ?? null
+        return (
+          <TableCell
+            className={cn(
+              "border-t-2 px-2 py-1.5 text-right",
+              value === null && "text-muted-foreground",
+              column.live && LIVE_CLASS,
+              hoverCol === index && COLUMN_HOVER_CLASS
+            )}
+            key={column.season}
+            onMouseEnter={() => {
+              onHoverCol(index)
+            }}
+          >
+            {fmtDecimal(value, 1, locale)}
+          </TableCell>
+        )
+      })}
+    </TableRow>
+  )
+}

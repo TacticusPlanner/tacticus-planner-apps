@@ -6,9 +6,9 @@ describe("seasonStatuses", () => {
   it("marks the newest season live and older ones by finality", () => {
     expect(
       seasonStatuses([
-        { season: 115, final: false },
-        { season: 114, final: false },
-        { season: 113, final: true },
+        { season: 115, final: false, startsAt: null, endsAt: null },
+        { season: 114, final: false, startsAt: null, endsAt: null },
+        { season: 113, final: true, startsAt: null, endsAt: null },
       ])
     ).toEqual(["live", "ended", "final"])
   })
@@ -16,8 +16,8 @@ describe("seasonStatuses", () => {
   it("never calls a final season live, even the newest", () => {
     expect(
       seasonStatuses([
-        { season: 114, final: true },
-        { season: 113, final: true },
+        { season: 114, final: true, startsAt: null, endsAt: null },
+        { season: 113, final: true, startsAt: null, endsAt: null },
       ])
     ).toEqual(["final", "final"])
   })

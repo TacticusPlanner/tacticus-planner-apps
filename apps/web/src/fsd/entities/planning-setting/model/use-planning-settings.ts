@@ -26,6 +26,9 @@ export function usePlanningSettings() {
     /** The read failed: `settings` are the defaults, not the account's. */
     failed: isAuthenticated && query.isError && query.data === undefined,
     retry: () => void query.refetch(),
+    /** Reads the stored settings again, for a save to start from after another device's change (a 409). */
+    reload: (): Promise<PlanningSettings> =>
+      client.query({ ...planningSettingsQueries.current(), staleTime: 0 }),
     /** Resolves with the stored settings, whose `revision` the next save must send. */
     save: (settings: PlanningSettings): Promise<PlanningSettings> =>
       mutation.mutateAsync(settings),

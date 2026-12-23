@@ -36,6 +36,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
   }
 })
 
+import { DEFAULT_GUILD_TOKENS } from "@/entities/guild-raid/setting"
 import { ApiError } from "@/shared/api"
 
 import { GuildRaidDefaultsCard } from "./guild-raid-defaults-card"
@@ -50,6 +51,7 @@ type Settings = {
     damage: string
     kills: string
   }
+  tokens: typeof DEFAULT_GUILD_TOKENS
   revision: number
   updatedAt: string | null
   updatedBy: { playerId: string; label: string | null } | null
@@ -65,6 +67,7 @@ const stored = (overrides: Partial<Settings> = {}): Settings => ({
     damage: "Battle",
     kills: "Exclude",
   },
+  tokens: DEFAULT_GUILD_TOKENS,
   revision: 3,
   updatedAt: null,
   updatedBy: null,
@@ -81,7 +84,7 @@ const echo = (body: Omit<Settings, "updatedAt" | "updatedBy">) => ({
 
 const latestSeason = {
   season: 114,
-  seasons: [{ season: 114, final: false }],
+  seasons: [{ season: 114, final: false, startsAt: null, endsAt: null }],
   filter: {
     bosses: [{ bossId: "magnus", difficulty: "Mythic" }],
     automatic: true,
@@ -145,6 +148,7 @@ describe("GuildRaidDefaultsCard", () => {
         hiddenPages: stored().hiddenPages,
         privacy: stored().privacy,
         defaultFilter: stored().defaultFilter,
+        tokens: stored().tokens,
       })
     )
     await waitFor(() =>
@@ -181,6 +185,7 @@ describe("GuildRaidDefaultsCard", () => {
       hiddenPages: stored().hiddenPages,
       privacy: stored().privacy,
       defaultFilter: { ...stored().defaultFilter, kills: "Include" },
+      tokens: stored().tokens,
     })
   })
 

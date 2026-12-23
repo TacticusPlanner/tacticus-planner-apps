@@ -1194,13 +1194,16 @@
       "warOffense": "Offense",
       "warOffenseDescription": "Log your Guild War attacks and see which units and teams are still free.",
       "warHistory": "History",
-      "warHistoryDescription": "Your past Guild Wars, their attacks and win rates."
+      "warHistoryDescription": "Your past Guild Wars, their attacks and win rates.",
+      "raidTokens": "Tokens",
+      "raidTokensDescription": "Who spent their tokens and bombs each season, and who left them unused."
     },
     "settingsTabs": {
       "label": "Settings categories",
       "general": "General",
       "raid": "Raid",
-      "personal": "Personal"
+      "personal": "Personal",
+      "tokens": "Tokens"
     },
     "groups": {
       "guild": "Guild",
@@ -1420,6 +1423,33 @@
       "someone": "a former member",
       "saveFailed": "Couldn't save the change",
       "conflict": "Another leader changed these settings. Their values are shown now."
+    },
+    "tokensSettings": {
+      "title": "Tokens",
+      "description": "These apply to the Tokens page for everyone in the guild.",
+      "loadFailed": "Couldn't load the tokens settings",
+      "perSeason": {
+        "title": "Tokens per season",
+        "fixed": "Fixed",
+        "fromLength": "From season length",
+        "count": "Tokens per season",
+        "perDay": "Tokens per day",
+        "result": "= {{tokens}} per season ({{days}} days of tokens)",
+        "resultNoDays": "= {{tokens}} per season (season length unknown)",
+        "hint": "Tokens keep regenerating on the day between seasons, and are spent in the next one."
+      },
+      "bands": {
+        "title": "Color bands",
+        "fullSpendAt": "Full spend at",
+        "warnBelow": "Warn below",
+        "hint": "Players under Warn below show red, and those from Warn below up to Full spend at show amber."
+      },
+      "personal": {
+        "title": "Let members set their own bands",
+        "hint": "Each member can color the Tokens page by their own bands. Off, everyone uses these."
+      },
+      "decrease": "Lower",
+      "increase": "Raise"
     }
   },
   "goals": {
@@ -3008,7 +3038,7 @@
         },
         "ownedRoster": {
           "title": "An owned unit",
-          "content": "Each row shows the portrait ringed in its rarity colour, then its rank, stars, XP level, ability levels and equipment. Select a row to open its details in the Library."
+          "content": "Each row shows the portrait ringed in its rarity color, then its rank, stars, XP level, ability levels and equipment. Select a row to open its details in the Library."
         },
         "ownedRosterMobile": {
           "title": "An owned unit",
@@ -3149,6 +3179,18 @@
         "raidDefaults": {
           "title": "Raid defaults",
           "content": "Choose the first Guild Raid page for leaders and for members, and the filters every Guild Raid page opens with. Each change saves at once."
+        },
+        "tokensPerSeason": {
+          "title": "Tokens per season",
+          "content": "A fixed count, or tokens per day times the season's days of tokens."
+        },
+        "tokensBands": {
+          "title": "Color bands",
+          "content": "Where the Tokens page turns green, amber and red. They never go past the season's tokens."
+        },
+        "tokensPersonal": {
+          "title": "Personal bands",
+          "content": "Let each player set their own bands on the Tokens page, or keep everyone on these."
         }
       }
     },
