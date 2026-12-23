@@ -19,7 +19,13 @@ import { clearCreatedPlan } from "../../model/plan-wizard/created-plan-storage"
 import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
 
-const ENTRIES: readonly string[] = ["overview", "plan", "suggestions", "home"]
+const ENTRIES: readonly string[] = [
+  "overview",
+  "plan",
+  "run",
+  "suggestions",
+  "home",
+]
 const entryOf = (value: string | null): PlanWizardEntry =>
   value && ENTRIES.includes(value) ? (value as PlanWizardEntry) : "link"
 

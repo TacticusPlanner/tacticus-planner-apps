@@ -961,6 +961,16 @@
     "aboutLabel": "How suggestions are ranked",
     "emptyTitle": "No better team to suggest"
   },
+  "starterTeams": {
+    "title": "Suggested first teams",
+    "description": "The best team for each lane from your roster. You can change them later on Teams.",
+    "clears_one": "Clears ~{{count}} battle",
+    "clears_other": "Clears ~{{count}} battles",
+    "use_one": "Use this team",
+    "use_other": "Use these teams",
+    "created_one": "{{count}} team created",
+    "created_other": "{{count}} teams created"
+  },
   "tokenPlan": {
     "nextToken": {
       "title": "Next token",

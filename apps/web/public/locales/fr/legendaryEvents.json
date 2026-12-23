@@ -961,6 +961,16 @@
     "aboutLabel": "Comment les suggestions sont classées",
     "emptyTitle": "Aucune meilleure équipe à suggérer"
   },
+  "starterTeams": {
+    "title": "Premières équipes suggérées",
+    "description": "La meilleure équipe de votre effectif pour chaque voie. Vous pourrez les modifier plus tard dans Équipes.",
+    "clears_one": "Franchit ~{{count}} combat",
+    "clears_other": "Franchit ~{{count}} combats",
+    "use_one": "Utiliser cette équipe",
+    "use_other": "Utiliser ces équipes",
+    "created_one": "{{count}} équipe créée",
+    "created_other": "{{count}} équipes créées"
+  },
   "tokenPlan": {
     "nextToken": {
       "title": "Prochain jeton",

@@ -79,7 +79,7 @@ interface CreateSnapshot {
 }
 
 export type PlanWizardEntry =
-  "overview" | "plan" | "suggestions" | "home" | "link"
+  "overview" | "plan" | "run" | "suggestions" | "home" | "link"
 
 /** New teams are named by their display name, within the API's 60-character limit. */
 const TEAM_NAME_MAX_LENGTH = 60

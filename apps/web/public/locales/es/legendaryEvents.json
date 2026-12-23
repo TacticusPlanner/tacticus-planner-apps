@@ -961,6 +961,16 @@
     "aboutLabel": "Cómo se ordenan las sugerencias",
     "emptyTitle": "No hay un equipo mejor que sugerir"
   },
+  "starterTeams": {
+    "title": "Primeros equipos sugeridos",
+    "description": "El mejor equipo de tu plantilla para cada carril. Puedes cambiarlos más tarde en Equipos.",
+    "clears_one": "Supera ~{{count}} batalla",
+    "clears_other": "Supera ~{{count}} batallas",
+    "use_one": "Usar este equipo",
+    "use_other": "Usar estos equipos",
+    "created_one": "{{count}} equipo creado",
+    "created_other": "{{count}} equipos creados"
+  },
   "tokenPlan": {
     "nextToken": {
       "title": "Siguiente ficha",

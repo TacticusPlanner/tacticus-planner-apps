@@ -1421,16 +1421,20 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       success.mockRestore()
     })
 
-    it("names the lane to add a team on when there are no teams", async () => {
+    it("leads to the plan wizard or a first team when there are no teams", async () => {
       await seedProgress(runOneProgress)
       renderPage("/legendary-events/astarLysander")
 
-      expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
-        "Create a team to get a token plan"
+      const empty = await screen.findByTestId("starter-teams-empty")
+      expect(
+        within(empty).getByRole("link", { name: "Plan this event" })
+      ).toHaveAttribute(
+        "href",
+        "/legendary-events/astarLysander/plan/edit?from=run"
       )
-      expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
-        "Create team"
-      )
+      expect(
+        within(empty).getByRole("button", { name: "Create team" })
+      ).toBeInTheDocument()
     })
 
     it("opens an archived event on Overview, with a Last run tab and no token sections", async () => {
