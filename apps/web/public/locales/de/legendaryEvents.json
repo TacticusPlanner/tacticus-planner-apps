@@ -38,6 +38,10 @@
   "run": "Event {{run}} von 3",
   "tokens": "{{current}}/{{max}} Tokens",
   "points": "{{points}} Punkte",
+  "otherEventLive": {
+    "live": "Das Event von {{live}} läuft gerade, und die Tacticus-API kann dessen Fortschritt anstelle des Fortschritts von {{name}} senden. Punkte, Truhen und Ziele hier können falsch sein, bis es endet und du erneut synchronisierst.",
+    "ended": "Diese Werte wurden synchronisiert, während das Event von {{live}} lief, und die Tacticus-API kann dessen Fortschritt anstelle des Fortschritts von {{name}} senden. Punkte, Truhen und Ziele hier können falsch sein, bis du erneut synchronisierst."
+  },
   "runStatus": {
     "title": "Durchlaufstatus",
     "tokensNext": "{{tokens}}, nächstes in {{when}}",

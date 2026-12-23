@@ -38,6 +38,10 @@
   "run": "Evento {{run}} de 3",
   "tokens": "{{current}}/{{max}} fichas",
   "points": "{{points}} puntos",
+  "otherEventLive": {
+    "live": "El evento de {{live}} está en curso y la API de Tacticus puede enviar su progreso en lugar del de {{name}}. Los puntos, cofres y objetivos de aquí pueden ser incorrectos hasta que termine y vuelvas a sincronizar.",
+    "ended": "Estos datos se sincronizaron mientras el evento de {{live}} estaba en curso y la API de Tacticus puede enviar su progreso en lugar del de {{name}}. Los puntos, cofres y objetivos de aquí pueden ser incorrectos hasta que vuelvas a sincronizar."
+  },
   "runStatus": {
     "title": "Estado de la ronda",
     "tokensNext": "{{tokens}}, la siguiente en {{when}}",

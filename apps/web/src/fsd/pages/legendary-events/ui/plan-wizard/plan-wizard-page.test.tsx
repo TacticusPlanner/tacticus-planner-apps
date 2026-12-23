@@ -13,6 +13,14 @@ let source: PlanSource = { status: "loading" }
 vi.mock("../../model/plan-wizard/use-plan-source", () => ({
   usePlanSource: () => source,
 }))
+vi.mock("./plan-wizard", () => ({
+  PlanWizard: () => <div data-testid="plan-wizard" />,
+}))
+vi.mock("../shared/other-event-live-notice", () => ({
+  OtherEventLiveNotice: ({ eventId }: { eventId: string }) => (
+    <p role="note">{eventId}</p>
+  ),
+}))
 vi.mock("@/shared/unit-name", () => ({
   useUnitName: () => () => "Uthar",
 }))
@@ -49,7 +57,14 @@ describe("PlanWizardPage", () => {
     expect(
       screen.getByRole("link", { name: "Back to the event" })
     ).toHaveAttribute("href", `/legendary-events/${utharEvent.id}`)
-    expect(screen.queryByTestId("plan-wizard-stepper")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("plan-wizard")).not.toBeInTheDocument()
+  })
+
+  it("puts the other-event-live note above the wizard", () => {
+    source = { status: "ready", event: utharEvent } as PlanSource
+    renderPage()
+    expect(screen.getByRole("note")).toHaveTextContent(utharEvent.id)
+    expect(screen.getByTestId("plan-wizard")).toBeInTheDocument()
   })
 
   it("names the missing dataset when clear estimates are unavailable", () => {
