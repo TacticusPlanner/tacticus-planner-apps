@@ -36,6 +36,7 @@ describe("toShownApiError", () => {
       status: 404,
       issueCode: "goalNotFound",
       invalidFields: [],
+      networkCause: null,
       kind: "query",
     })
   })
@@ -54,11 +55,31 @@ describe("toShownApiError", () => {
       status: 400,
       issueCode: "validation",
       invalidFields: ["goals[0].config.rank.end", "goals[0].config.rank.start"],
+      networkCause: null,
       kind: "mutation",
     })
   })
 
-  it("reports a request with no response as status 0", () => {
+  it("reports a request with no response as status 0 with its route and cause", () => {
+    expect(
+      toShownApiError(
+        new ApiError(0, "Failed to fetch", {
+          route: "/api/v1/goals",
+          networkCause: "offline",
+        }),
+        "query"
+      )
+    ).toEqual({
+      apiRoute: "/goals",
+      status: 0,
+      issueCode: null,
+      invalidFields: [],
+      networkCause: "offline",
+      kind: "query",
+    })
+  })
+
+  it("reports a TypeError from outside the API client with no route or cause", () => {
     expect(
       toShownApiError(new TypeError("Failed to fetch"), "mutation")
     ).toEqual({
@@ -66,6 +87,7 @@ describe("toShownApiError", () => {
       status: 0,
       issueCode: null,
       invalidFields: [],
+      networkCause: null,
       kind: "mutation",
     })
   })

@@ -27,7 +27,7 @@ import {
   tacticusUserIdProblem,
   updateTacticusIntegration,
 } from "@/entities/account"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 export function GuildTacticusUserIdCard({ onSaved }: { onSaved: () => void }) {
   const { t } = useTranslation()
@@ -50,9 +50,10 @@ export function GuildTacticusUserIdCard({ onSaved }: { onSaved: () => void }) {
   const errorMessage = userIdProblem
     ? t(`tacticusUserId.${userIdProblem}`)
     : updateIntegration.error
-      ? updateIntegration.error instanceof ApiError
-        ? updateIntegration.error.message
-        : t("guild.tacticusUserIdRequired.genericError")
+      ? apiErrorText(
+          updateIntegration.error,
+          t("guild.tacticusUserIdRequired.genericError")
+        )
       : null
 
   const handleSubmit = (event: SubmitEvent) => {

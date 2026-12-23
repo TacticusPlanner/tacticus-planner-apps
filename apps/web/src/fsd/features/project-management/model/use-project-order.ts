@@ -5,7 +5,7 @@ import { useIsAuthenticated } from "@azure/msal-react"
 
 import { projectQueries, updateProjectOrder } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
-import { ApiError, apiIssue } from "@/shared/api"
+import { apiErrorText, apiIssue } from "@/shared/api"
 import { applyProjectOrder } from "./project-order"
 
 type ProjectList = { projects: ProjectSummary[] }
@@ -49,9 +49,7 @@ export function useProjectOrder() {
       toast.error(
         stale
           ? t("goals.project.orderStale")
-          : error instanceof ApiError
-            ? error.message
-            : t("goals.toasts.actionError")
+          : apiErrorText(error, t("goals.toasts.actionError"))
       )
     },
   })

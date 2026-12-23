@@ -32,7 +32,7 @@ import {
 } from "@/entities/project"
 import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 import { upgradeChainGoalSpecs } from "@/features/upgrade-farming"
 import type { PlanDestination, PlanWrites } from "./plan-create"
@@ -50,9 +50,6 @@ export interface CreateItem {
   status: CreateItemStatus
   error?: string
 }
-
-const errorText = (error: unknown) =>
-  error instanceof ApiError || error instanceof Error ? error.message : ""
 
 const sortedObjectives = (indexes: readonly number[]) =>
   indexes.toSorted((a, b) => a - b)
@@ -303,7 +300,7 @@ export function usePlanCreate(eventId: string) {
               })
             : isProjectLimitError(error)
               ? t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
-              : errorText(error)
+              : apiErrorText(error, t("goals.toasts.actionError"))
         )
         ok = false
         return false

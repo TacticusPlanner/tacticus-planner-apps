@@ -432,12 +432,6 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   },
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {},
-  apiIssue: () => null,
-  isTransientApiError: () => false,
-}))
-
 import { CreateGoalSheet } from "./create-goal-sheet"
 
 // The dialog preselects the first character of the unit list (Hero One is the only one here), so

@@ -13,7 +13,7 @@ import {
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Slider } from "@workspace/ui/components/slider"
 
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import { useCatalogDataset } from "@/shared/local-data"
 import {
   energyIconUrl,
@@ -46,11 +46,7 @@ export function PlanningSettingsDialog({
   const { t } = useTranslation(["common", "progression"])
   const [error, setError] = useState<string | null>(null)
   const editor = usePlanningSettingsEditor((caught) => {
-    setError(
-      caught instanceof ApiError
-        ? caught.message
-        : t("goals.planningSettings.error")
-    )
+    setError(apiErrorText(caught, t("goals.planningSettings.error")))
   })
   const tiersRead = useCatalogDataset("global-values", toDailyEnergyTiers)
   const tiers = tiersRead.status === "ready" ? tiersRead.data : null

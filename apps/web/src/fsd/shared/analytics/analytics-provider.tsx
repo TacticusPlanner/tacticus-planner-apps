@@ -722,6 +722,7 @@ export function useAnalyticsActions() {
             status: event.status,
             issue_code: event.issueCode,
             invalid_fields: event.invalidFields,
+            network_cause: event.networkCause,
             kind: event.kind,
             route_pattern: event.routePattern,
             route_group: event.routeGroup,

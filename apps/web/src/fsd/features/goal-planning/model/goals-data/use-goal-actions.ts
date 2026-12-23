@@ -16,7 +16,7 @@ import {
 import type { GoalDetail, GoalListResponse, GoalStatus } from "@/entities/goal"
 import { changeProjectMembership, projectQueries } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import { useUnitName } from "@/shared/unit-name"
 
 import {
@@ -169,9 +169,7 @@ export function useGoalActions() {
           ? t("goals.limits.goalLimitReachedGeneric", {
               max: MAX_GOALS_PER_TYPE,
             })
-          : error instanceof ApiError
-            ? error.message
-            : t("goals.toasts.actionError")
+          : apiErrorText(error, t("goals.toasts.actionError"))
     toast.error(
       acting
         ? t("goals.toasts.statusConflict", {
@@ -299,11 +297,7 @@ export function useGoalActions() {
             return true
           },
           (error) => {
-            toast.error(
-              error instanceof ApiError
-                ? error.message
-                : t("goals.toasts.actionError")
-            )
+            toast.error(apiErrorText(error, t("goals.toasts.actionError")))
             return false
           }
         )

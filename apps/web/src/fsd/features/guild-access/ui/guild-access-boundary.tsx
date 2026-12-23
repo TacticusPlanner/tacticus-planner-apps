@@ -12,7 +12,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { guildQueries } from "@/entities/guild"
 import type { RegisteredGuild } from "@/entities/guild"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 import { resolveGuildAccess } from "../model/guild-access"
 import { GuildRegistrationForm } from "./guild-registration-form"
@@ -62,10 +62,7 @@ export function GuildAccessBoundary({
   }
 
   if (state.status === "error") {
-    const message =
-      state.error instanceof ApiError
-        ? state.error.message
-        : t("guild.loadError")
+    const message = apiErrorText(state.error, t("guild.loadError"))
     return (
       <Alert data-testid="guild-access-error" variant="destructive">
         <AlertTitle>{t("guild.access.loadErrorTitle")}</AlertTitle>

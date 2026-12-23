@@ -24,7 +24,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 
 import { registerGuild } from "@/entities/guild"
 import type { RegisteredGuild } from "@/entities/guild"
-import { ApiError, apiIssue } from "@/shared/api"
+import { apiErrorText, apiIssue } from "@/shared/api"
 
 import { GuildApiKeySteps } from "./guild-api-key-steps"
 
@@ -43,9 +43,7 @@ export function GuildRegistrationForm({
   const errorMessage = registration.error
     ? apiIssue(registration.error, "guildVerificationRequired")
       ? t("guild.unregistered.verificationRequired")
-      : registration.error instanceof ApiError
-        ? registration.error.message
-        : t("guild.unregistered.genericError")
+      : apiErrorText(registration.error, t("guild.unregistered.genericError"))
     : null
 
   const handleSubmit = (event: SubmitEvent) => {
