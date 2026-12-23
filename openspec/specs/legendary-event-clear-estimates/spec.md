@@ -149,13 +149,13 @@ The ratios SHALL be web constants, refitted from logged results, and every chang
 
 A lane's objective SHALL be able to carry a power factor below 1, listed by event, lane and objective index. A team whose owned members all satisfy that objective SHALL compare its effective power × the factor with the curve; a team covering several listed objectives multiplies their factors. A locked member adds no power and SHALL NOT lift the factor. A team with an owned member that does not satisfy the objective, and a single unit's estimated clears, SHALL NOT be changed. Every team estimate on the lane SHALL use the factor (team cards, token plan, bonus attempts, suggestions, roster potential, upgrade impact, master table and plan wizard), while the power shown and logged stays the team's own.
 
-An objective SHALL be listed only when at least 100 logged battles of teams covering it cleared 15 points or more below the curve's chance. The list holds Lysander Beta's Psyker objective at 0.55.
+An objective SHALL be listed only when at least 100 logged battles of teams covering it cleared 15 points or more below the curve's chance. The list holds Lysander Beta's Psyker objective at 0.65.
 
 #### Scenario: Five psykers on Lysander Beta
 
 - **GIVEN** a team of five psykers on Lysander's Beta lane with a balance-adjusted power of 200,000
 - **WHEN** its depth is estimated
-- **THEN** it is read as 110,000
+- **THEN** it is read as 130,000
 
 #### Scenario: Four psykers and another unit
 

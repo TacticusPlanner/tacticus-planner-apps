@@ -16,7 +16,7 @@ import { objectivesSatisfied } from "./objective-match"
  *
  * Lysander Beta, Psyker (run 2, Dec 13–19, 2026): teams of five psykers cleared 53% of the battles
  * they had one to three times the power for, against 83% for every other team, and half of them at
- * ratio 2.0. The same psykers in mixed teams did as well as anyone, so the factor is the team's, not
+ * ratio 1.65 (with the lane's Black Templars at their refitted NPC tiers). The same psykers in mixed teams did as well as anyone, so the factor is the team's, not
  * the units'.
  *
  * Web constants, as the curve's: refit them together and bump `CLEAR_ESTIMATE_CURVE_VERSION`.
@@ -27,7 +27,7 @@ const OBJECTIVE_POWER_FACTORS: Readonly<
     Partial<Record<LegendaryEventLaneId, Readonly<Record<number, number>>>>
   >
 > = {
-  astarLysander: { beta: { 3: 0.55 } },
+  astarLysander: { beta: { 3: 0.65 } },
 }
 
 /** A set of units whose teams bring less power to a lane than they have. */

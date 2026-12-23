@@ -58,11 +58,11 @@ const estimate = (members: readonly string[], config = laneConfig) =>
   teamClearEstimate(members, POWERS, roster, config)!
 
 describe("objective factors", () => {
-  it("lowers a team that covers Lysander Beta's Psyker objective to 0.55 of its power", () => {
+  it("lowers a team that covers Lysander Beta's Psyker objective to 0.65 of its power", () => {
     expect(psykers).toHaveLength(5)
     const plain = estimate(psykers, base)
     const lowered = estimate(psykers)
-    expect(lowered.balanceFactor).toBeCloseTo(plain.balanceFactor * 0.55, 9)
+    expect(lowered.balanceFactor).toBeCloseTo(plain.balanceFactor * 0.65, 9)
     expect(lowered.depth).toBeLessThan(plain.depth)
     // The power shown (and logged) stays the team's own.
     expect(lowered.power).toBe(plain.power)
@@ -78,7 +78,7 @@ describe("objective factors", () => {
     const members = [...psykers.slice(0, 4), other]
     const plain = teamClearEstimate(members, POWERS, owned, base)!
     const lowered = teamClearEstimate(members, POWERS, owned, laneConfig)!
-    expect(lowered.balanceFactor).toBeCloseTo(plain.balanceFactor * 0.55, 9)
+    expect(lowered.balanceFactor).toBeCloseTo(plain.balanceFactor * 0.65, 9)
   })
 
   it("has none on the event's other lanes or on other events", () => {

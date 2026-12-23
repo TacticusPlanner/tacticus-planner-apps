@@ -8,7 +8,7 @@ Lysander run 2 (Dec 13–19, 2026) logged about 9,900 battles with the team, its
 ## What Changes
 
 - The clear curve's likely ratio goes from 1.36 to 1.1 and its stretch ratio from 0.79 to 0.64; the exponent and the sure ratio stay. Most teams read the same depth or one battle deeper, and their safe depth doesn't move.
-- A lane's objective can carry a power factor for the teams that cover it. Lysander Beta's Psyker objective gets 0.55. Every team estimate on the lane reads it: team cards, the token plan, suggestions, roster potential, upgrade impact, the master table and the plan wizard.
+- A lane's objective can carry a power factor for the teams that cover it. Lysander Beta's Psyker objective gets 0.65. Every team estimate on the lane reads it: team cards, the token plan, suggestions, roster potential, upgrade impact, the master table and the plan wizard.
 - The curve version in analytics becomes `2026-12-23-lysander-refit`, so results logged under each curve stay apart. The logged power ratio still compares the team's own power, without the factor.
 
 ## Capabilities
