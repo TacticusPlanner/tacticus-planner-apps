@@ -31,6 +31,7 @@ let progress: unknown = PROGRESS
 let roster: unknown = ROSTER
 let syncTimes = { syncedAtMs: 100 as number | null, progressObservedAtMs: null }
 let syncStatus = "ready"
+let refreshing = false
 const FAILED_GOALS = { status: "failed" }
 
 // Like the real reads, every render hands out a new state object around the same data.
@@ -52,6 +53,10 @@ vi.mock("@/features/legendary-event-plan", () => ({
     retry: vi.fn(),
     setShowPaidOptions: vi.fn(),
   }),
+}))
+vi.mock("@/shared/local-data", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/local-data")>()),
+  useLocalDataRefreshing: () => refreshing,
 }))
 vi.mock("@/shared/player-data-status", () => ({
   usePlayerDataStatus: () => ({ status: syncStatus }),
@@ -92,6 +97,7 @@ describe("usePlanSource", () => {
     paidSettings = PAID_SETTINGS
     syncTimes = { syncedAtMs: 100, progressObservedAtMs: null }
     syncStatus = "ready"
+    refreshing = false
   })
 
   it("plans with the account's Show paid options over the stored plan's, both ways", () => {
@@ -156,6 +162,24 @@ describe("usePlanSource", () => {
     if (result.current.status !== "ready") throw new Error("not ready")
     expect(result.current.inputs.progress).toBe(PROGRESS)
     expect(result.current.update).toBeUndefined()
+  })
+
+  it("waits for the event progress when a retried sync's time is read first", () => {
+    // The roster is there from the sync that failed halfway.
+    syncTimes = { ...syncTimes, syncedAtMs: null }
+    syncStatus = "syncing"
+    progress = undefined
+    const { result, rerender } = renderHook(() => usePlanSource(utharEvent.id))
+    syncTimes = { ...syncTimes, syncedAtMs: 200 }
+    syncStatus = "ready"
+    refreshing = true
+    rerender()
+    expect(result.current.status).toBe("loading")
+    progress = PROGRESS
+    refreshing = false
+    rerender()
+    if (result.current.status !== "ready") throw new Error("not ready")
+    expect(result.current.inputs.progress).toBe(PROGRESS)
   })
 
   it("says the roster never synced when no sync is on its way", () => {

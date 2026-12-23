@@ -181,7 +181,7 @@ describe("usePlanDraft", () => {
   })
   afterEach(() => {
     vi.useRealTimers()
-    clearPlanDraft()
+    clearPlanDraft(utharEvent.id)
   })
 
   it("keeps the target, run and run inputs across a remount, as after a reload (LE audit 4, W1)", () => {
@@ -269,7 +269,7 @@ describe("usePlanDraft", () => {
 })
 
 describe("usePlanDraft team edits", () => {
-  afterEach(() => clearPlanDraft())
+  afterEach(() => clearPlanDraft(utharEvent.id))
 
   const stored = {
     id: "melee",
@@ -386,6 +386,71 @@ describe("usePlanDraft team edits", () => {
     )
     expect(mine).toHaveLength(2)
     expect(new Set(mine.map((entry) => entry.key)).size).toBe(2)
+  })
+
+  const edit = {
+    name: "Melee",
+    memberUnitIds: ["ultraCalgar", "ultraTitus", "ultraTigurius"],
+    reserveUnitId: null,
+    objectiveIndexes: [0],
+  }
+  const teamsAs = (teams: (typeof stored)[]) => ({
+    ...SOURCE,
+    inputs: planInputs({ plan: { ...EMPTY_PLAN, teams } }),
+  })
+
+  it("keeps a restored edit only while the stored team is still the one it was made on", () => {
+    const first = renderHook(() => usePlanDraft(source, null))
+    act(() =>
+      first.result.current.editTeam(
+        first.result.current.evaluation.teams.find(
+          (entry) => entry.storedId === "melee"
+        )!,
+        edit
+      )
+    )
+    first.unmount()
+    const membersOn = (teams: (typeof stored)[]) => {
+      const view = renderHook(() => usePlanDraft(teamsAs(teams), null))
+      const team = view.result.current.evaluation.teams.find(
+        (entry) => entry.storedId === "melee"
+      )
+      view.unmount()
+      return { members: team?.memberUnitIds, edited: team?.edited }
+    }
+    expect(membersOn([stored])).toEqual({
+      members: edit.memberUnitIds,
+      edited: true,
+    })
+    // Renamed on the event page since: Create must not put the older version back.
+    expect(membersOn([{ ...stored, name: "Mine now" }])).toEqual({
+      members: stored.memberUnitIds,
+      edited: false,
+    })
+  })
+
+  it("does not list an added team twice once Create has saved it", () => {
+    const first = renderHook(() => usePlanDraft(teamsAs([]), null))
+    act(() => first.result.current.addTeam("alpha", edit))
+    first.unmount()
+    const { result } = renderHook(() =>
+      usePlanDraft(
+        teamsAs([
+          {
+            ...stored,
+            id: "saved",
+            memberUnitIds: edit.memberUnitIds.toReversed(),
+          },
+        ]),
+        null
+      )
+    )
+    const same = result.current.evaluation.teams.filter(
+      (team) =>
+        team.laneId === "alpha" &&
+        edit.memberUnitIds.every((id) => team.memberUnitIds.includes(id))
+    )
+    expect(same.map((team) => team.storedId)).toEqual(["saved"])
   })
 
   it("keeps a removed team removed until its own Undo", () => {

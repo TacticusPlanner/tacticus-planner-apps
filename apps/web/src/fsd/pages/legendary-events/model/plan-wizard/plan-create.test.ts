@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest"
 import { EMPTY_RUN_INPUT_VALUES } from "@/entities/legendary-event"
 import type { LegendaryEventPlan } from "@/entities/legendary-event"
 
-import { fileInto, needsProject, planWrites, writeCounts } from "./plan-create"
+import {
+  createAction,
+  fileInto,
+  needsProject,
+  planWrites,
+  writeCounts,
+} from "./plan-create"
 import type { UnitGoalChain } from "./plan-draft"
 import type { DraftTeam } from "./plan-teams"
 import { EMPTY_PLAN } from "./plan.fixtures"
@@ -183,5 +189,19 @@ describe("goals and their project", () => {
       kind: "new",
       name: "Uthar",
     })
+  })
+
+  it("names what Create does: a plan of only existing goals adds them", () => {
+    const none = planWrites({ ...base, chains: [] })
+    expect(createAction(none)).toBe("done")
+    const existing = planWrites({ ...base, chains: [chain("dante", true)] })
+    expect(createAction(existing)).toBe("addGoals")
+    expect(createAction({ ...existing, lanes: [] })).toBe("addGoals")
+    expect(
+      createAction(planWrites({ ...base, chains: [chain("calgar", false)] }))
+    ).toBe("create")
+    expect(createAction(planWrites({ ...base, teams: [], chains: [] }))).toBe(
+      "removeTeams"
+    )
   })
 })

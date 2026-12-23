@@ -74,6 +74,7 @@ export function ReviewStep({
   const number = numberFormat(i18n.language)
   const selectId = useId()
   const nameId = useId()
+  const filesGoals = needsProject(writes)
   const { chosenTarget, evaluation } = draft
   const ceiling = evaluation.ceiling ?? 0
   // The plan's points with today's roster (the event page's figure until the upgrades are done).
@@ -127,7 +128,7 @@ export function ReviewStep({
       <h2 className="text-lg font-semibold">
         {t("planWizard.review.heading")}
       </h2>
-      {needsProject(writes) || destination.selected !== NEW_PROJECT ? (
+      {filesGoals || destination.linked.length > 0 ? (
         <div className="flex flex-col gap-2">
           <Label htmlFor={selectId}>{t("planWizard.review.project")}</Label>
           {/* The shared Select (audit W3), with New project as its last item. */}
@@ -154,7 +155,7 @@ export function ReviewStep({
               </SelectItem>
             </SelectContent>
           </Select>
-          {destination.selected === NEW_PROJECT ? (
+          {destination.selected === NEW_PROJECT && filesGoals ? (
             // A visible label and the select's width (LE audit 2, W8).
             <div className="mt-2 flex flex-col gap-2">
               <Label htmlFor={nameId}>
@@ -171,33 +172,27 @@ export function ReviewStep({
             </div>
           ) : null}
         </div>
-      ) : (
+      ) : null}
+      {destination.selected === NEW_PROJECT && !filesGoals ? (
         <p
           className="text-sm text-muted-foreground"
           data-testid="plan-wizard-no-project"
         >
           {t("planWizard.review.noProject")}
         </p>
-      )}
+      ) : null}
 
       <div className="grid gap-3 md:grid-cols-3">
         <Group
           testId="plan-wizard-review-goals"
           title={t("planWizard.review.goals")}
         >
-          {!needsProject(writes) ? (
+          {!filesGoals ? (
             <Empty text={t("planWizard.review.nothing")} />
           ) : (
             writes.goals.map((chain) => (
               <li data-testid="plan-wizard-review-goal" key={chain.unitId}>
-                {/* The unit's portrait before its name (audit W10). */}
-                <EntityIcon
-                  alt=""
-                  className="mr-1.5 inline-block rounded-full align-middle"
-                  size="icon"
-                  src={characterIcon(chain.unitId as UnitId)}
-                />
-                <span className="font-medium">{nameOf(chain.unitId)}</span>
+                <UnitName name={nameOf(chain.unitId)} unitId={chain.unitId} />
                 <ChainChangeLine chain={chain} />
               </li>
             ))
@@ -208,12 +203,14 @@ export function ReviewStep({
               data-testid="plan-wizard-review-existing-goals"
             >
               {t("planWizard.review.existingGoals")}
-              <span className="text-foreground">
-                {new Intl.ListFormat(i18n.language, {
-                  type: "conjunction",
-                }).format(
-                  writes.existingGoals.map((entry) => nameOf(entry.unitId))
-                )}
+              <span className="flex flex-wrap gap-x-3 gap-y-1 text-foreground">
+                {writes.existingGoals.map(({ unitId }) => (
+                  <UnitName
+                    key={unitId}
+                    name={nameOf(unitId)}
+                    unitId={unitId}
+                  />
+                ))}
               </span>
             </li>
           ) : null}
@@ -391,6 +388,21 @@ export function ReviewStep({
         </ul>
       ) : null}
     </section>
+  )
+}
+
+/** A unit's portrait and name (audit W10). */
+function UnitName({ unitId, name }: { unitId: string; name: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 font-medium">
+      <EntityIcon
+        alt=""
+        className="rounded-full"
+        size="icon"
+        src={characterIcon(unitId as UnitId)}
+      />
+      {name}
+    </span>
   )
 }
 

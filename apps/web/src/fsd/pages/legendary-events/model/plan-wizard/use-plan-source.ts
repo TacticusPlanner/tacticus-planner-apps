@@ -30,6 +30,7 @@ import { useLegendaryEventGoalTargets } from "@/features/legendary-event-goals"
 import { useShowPaidOptions } from "@/features/legendary-event-plan"
 import { useTokenMissionsSource } from "@/features/legendary-event-tokens"
 import type { TokenPlanMissionsSource } from "@/features/legendary-event-tokens"
+import { useLocalDataRefreshing } from "@/shared/local-data"
 import { usePlayerDataStatus } from "@/shared/player-data-status"
 import { useUnitName } from "@/shared/unit-name"
 import { useUnitPowerContext } from "@/shared/unit-power"
@@ -125,6 +126,8 @@ export function usePlanSource(eventId: string): PlanSource {
   const goalTargets = useLegendaryEventGoalTargets(useAllowedUnitIds(eventData))
   const [nowMs, setNowMs] = useState(() => Date.now())
   const sync = usePlayerDataStatus()
+  // A finished sync refreshes the reads one by one: its time can arrive before its event progress.
+  const refreshing = useLocalDataRefreshing()
 
   const reads = [event, events, progress, units, roster, battles] as const
   const failed = reads.find((read) => read.status === "error")
@@ -268,6 +271,7 @@ export function usePlanSource(eventId: string): PlanSource {
     plannable &&
     ready &&
     !neverSynced &&
+    !refreshing &&
     eventData &&
     goalTargets.status !== "loading"
   ) {
@@ -357,9 +361,9 @@ export function usePlanSource(eventId: string): PlanSource {
       ? { status: "syncing" }
       : { status: "notSynced", event: eventData }
   }
-  if (!ready || goalTargets.status !== "ready") {
+  if (!ready || refreshing || goalTargets.status !== "ready") {
     // A failed goal read plans without reusing goals rather than blocking the wizard.
-    if (ready && goalTargets.status === "failed") {
+    if (ready && !refreshing && goalTargets.status === "failed") {
       return {
         status: "ready",
         event: eventData,

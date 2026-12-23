@@ -1621,11 +1621,16 @@
       }
     },
     "toast": {
-      "created": "Plan creado: {{goals}}, {{teams}}",
-      "openProject": "Abrir proyecto"
+      "created": "Plan creado: {{what}}",
+      "openProject": "Abrir proyecto",
+      "saved": "Plan guardado",
+      "goalsAdded_one": "{{count}} objetivo añadido al proyecto",
+      "goalsAdded_other": "{{count}} objetivos añadidos al proyecto"
     },
     "stepsLabel": "Pasos del plan",
     "createBoth": "Crear {{goals}} y {{teams}}",
+    "addGoals_one": "Añadir {{count}} objetivo al proyecto",
+    "addGoals_other": "Añadir {{count}} objetivos al proyecto",
     "createOne": "Crear {{what}}",
     "saveRunInputs": "Guardar los datos de las rondas",
     "counts": {
@@ -1660,7 +1665,10 @@
       "newer": "Tu plantilla se ha sincronizado desde que empezaste este plan.",
       "update": "Actualizar el plan",
       "restored": "Este es el plan que empezaste antes.",
-      "startOver": "Empezar de nuevo"
+      "startOver": "Empezar de nuevo",
+      "cancel": "Cancelar",
+      "startOverTitle": "¿Empezar este plan de nuevo?",
+      "startOverLost": "Se perderán tu objetivo, tus mejoras y los cambios de equipos."
     }
   },
   "runDates": {

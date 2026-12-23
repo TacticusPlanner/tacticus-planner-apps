@@ -2,7 +2,7 @@
 
 ### Requirement: The draft survives leaving and reloading
 
-The whole draft (target, run, ticked upgrades, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. One draft is kept at a time: opening another event's wizard and changing it replaces it.
+The whole draft (target, run, ticked upgrades, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. Later reloads SHALL keep a target chosen since. Each event keeps its own draft. A draft SHALL only be continued by the account that made it, and signing out SHALL delete it. Start over SHALL ask first. A kept edit of a stored team SHALL be dropped when that team was changed elsewhere since.
 
 #### Scenario: Leave and come back
 
@@ -13,8 +13,26 @@ The whole draft (target, run, ticked upgrades, run inputs, Plan anyway, team edi
 #### Scenario: Start over
 
 - **GIVEN** a restored draft
-- **WHEN** the user presses Start over
+- **WHEN** the user presses Start over and confirms
 - **THEN** the wizard shows Target with the default target and no edits
+
+#### Scenario: Another event's wizard
+
+- **GIVEN** a draft for Farsight with two upgrades ticked
+- **WHEN** the user opens the Uthar wizard and then the Farsight one again
+- **THEN** the Farsight draft is unchanged
+
+#### Scenario: Team changed on the event page
+
+- **GIVEN** the draft edits the members of "Melee"
+- **WHEN** the user renames "Melee" on the event page and opens the wizard again
+- **THEN** the wizard shows the stored "Melee" and Create does not write it
+
+#### Scenario: Coming back after a partly failed Create
+
+- **GIVEN** Create saved an added team and one goal failed
+- **WHEN** the user leaves and opens the wizard again
+- **THEN** that team is listed once
 
 ### Requirement: A newer sync offers to update the plan
 
@@ -57,7 +75,7 @@ The wizard SHALL have five steps in order, each reachable by Next and Back and, 
 
 ### Requirement: Creation files goals in a project targeting the event
 
-Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; add the ticked upgrades' goals that already exist to it; create each unit's goals with one combined goal creation; remove, update and create the teams through the plan's write queue; save the edited run inputs. A plan with no goal to create or add SHALL create no project. A goal SHALL NOT be created when its project was not. Each item SHALL show pending, done or failed, a failed one with its reason. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. When every item is done, the app SHALL return to Overview with a pluralised toast linking to the project.
+Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; add the ticked upgrades' goals that already exist to it; create each unit's goals with one combined goal creation; remove, update and create the teams through the plan's write queue; save the edited run inputs. A plan with no goal to create or add SHALL create no project, and SHALL save its run and points on the event's own project when that one is chosen. Existing goals deleted since the wizard opened SHALL be left out. Create SHALL wait for the projects to load. A goal SHALL NOT be created when its project was not. Each item SHALL show pending, done or failed, a failed one with its reason. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. When every item is done, the app SHALL return to Overview with a pluralised toast linking to the project.
 
 #### Scenario: Existing event project
 
@@ -99,6 +117,12 @@ Review SHALL offer the destination project (`project-event-target`). Create SHAL
 - **GIVEN** a ticked upgrade is covered by an Active goal outside the destination project
 - **WHEN** the user presses Create
 - **THEN** that goal is added to the project and no second goal is created
+
+#### Scenario: Only goals that already exist
+
+- **GIVEN** the plan's only write is adding two existing goals to the project
+- **WHEN** Review renders
+- **THEN** the button reads "Add 2 goals to the project"
 
 ### Requirement: Wizard data states are distinct
 

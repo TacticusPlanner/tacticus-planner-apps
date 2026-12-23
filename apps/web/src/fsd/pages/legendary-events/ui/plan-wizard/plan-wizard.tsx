@@ -22,6 +22,7 @@ import { useShowPaidOptions } from "@/features/legendary-event-plan"
 
 import { PLAN_WIZARD_STEPS } from "../../model/plan-wizard/plan-draft"
 import {
+  createAction,
   fileInto,
   needsProject,
   planWrites,
@@ -45,7 +46,10 @@ import { TargetStep } from "./target-step"
 import { TeamsStep } from "./teams-step"
 import { UpgradesStep } from "./upgrades-step"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
-import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
+import {
+  clearPlanDraft,
+  dropWrittenTeams,
+} from "../../model/plan-wizard/plan-draft-storage"
 import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
 import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
@@ -175,13 +179,27 @@ export function PlanWizard({
     requestAnimationFrame(() => window.scrollTo({ top: 0 }))
   }, [created, navigate, eventPath])
 
+  const countLabels = (made: { goals: number; teams: number }) =>
+    [
+      made.goals > 0
+        ? t("planWizard.counts.goals", { count: made.goals })
+        : null,
+      made.teams > 0
+        ? t("planWizard.counts.teams", { count: made.teams })
+        : null,
+    ].filter((part) => part !== null)
+
   // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
   // built from, so Retry failed resends exactly the first attempt's items.
   const [snapshot, setSnapshot] = useState<CreateSnapshot | null>(null)
+  // Also without goals to file: the event's own project still gets the planned run and points.
+  const destinationReady =
+    !destination.loading &&
+    (!needsProject(writes) || destination.value !== null)
   const runCreate = async () => {
     let frozen = snapshot
     if (!frozen) {
-      if (needsProject(writes) && !destination.value) return
+      if (!destinationReady) return
       const names = new Map(
         writes.lanes.flatMap((lane) =>
           [...lane.update, ...lane.create].map((team) => [
@@ -223,9 +241,14 @@ export function PlanWizard({
       failedParts: result.failures.map((failure) => failure.part),
       failureReasons: result.failures.map((failure) => failure.reason),
     })
-    if (!result.ok) return
+    if (!result.ok) {
+      if (result.failures.every((failure) => failure.part !== "teams")) {
+        dropWrittenTeams(source.event.id)
+      }
+      return
+    }
     // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
-    clearPlanDraft()
+    clearPlanDraft(source.event.id)
     const projectId = result.projectId
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
     if (
@@ -237,11 +260,15 @@ export function PlanWizard({
       setCreated(true)
       return
     }
+    const made = countLabels({ goals, teams })
+    let message = t("planWizard.toast.saved")
+    if (made.length > 0) {
+      message = t("planWizard.toast.created", { what: made.join(", ") })
+    } else if (existingGoals > 0) {
+      message = t("planWizard.toast.goalsAdded", { count: existingGoals })
+    }
     toast.success(
-      t("planWizard.toast.created", {
-        goals: t("planWizard.counts.goals", { count: goals }),
-        teams: t("planWizard.counts.teams", { count: teams }),
-      }),
+      message,
       projectId
         ? {
             action: {
@@ -261,27 +288,23 @@ export function PlanWizard({
   const exploring = !draft.targetSettled
   const shownWrites = snapshot?.writes ?? writes
   const counts = writeCounts(shownWrites)
-  let createLabel: string
-  if (counts.goals > 0 || counts.teams > 0) {
-    const parts = [
-      counts.goals > 0
-        ? t("planWizard.counts.goals", { count: counts.goals })
-        : null,
-      counts.teams > 0
-        ? t("planWizard.counts.teams", { count: counts.teams })
-        : null,
-    ].filter((part) => part !== null)
-    createLabel =
-      parts.length === 2
-        ? t("planWizard.createBoth", { goals: parts[0], teams: parts[1] })
-        : t("planWizard.createOne", { what: parts[0] })
-  } else if (counts.runs) {
-    createLabel = t("planWizard.saveRunInputs")
-  } else if (shownWrites.lanes.length === 0 && counts.existingGoals === 0) {
-    // Refine plan with nothing to change (LE audit 4, N3): no "Create plan" that creates nothing.
-    createLabel = t("planWizard.done")
-  } else {
-    createLabel = t("planWizard.create")
+  const createLabel = () => {
+    switch (createAction(shownWrites)) {
+      case "create": {
+        const parts = countLabels(counts)
+        return parts.length === 2
+          ? t("planWizard.createBoth", { goals: parts[0], teams: parts[1] })
+          : t("planWizard.createOne", { what: parts[0] })
+      }
+      case "addGoals":
+        return t("planWizard.addGoals", { count: counts.existingGoals })
+      case "saveRunInputs":
+        return t("planWizard.saveRunInputs")
+      case "removeTeams":
+        return t("planWizard.create")
+      case "done":
+        return t("planWizard.done")
+    }
   }
   const summary = (
     <PlanSummary
@@ -447,8 +470,7 @@ export function PlanWizard({
               created ||
               // Retry failed resends the frozen snapshot: it needs neither the search nor a
               // destination.
-              (!snapshot &&
-                (exploring || (needsProject(writes) && !destination.value)))
+              (!snapshot && (exploring || !destinationReady))
             }
             onClick={() => void runCreate()}
           >
@@ -457,7 +479,7 @@ export function PlanWizard({
               ? t("planWizard.creating")
               : failed
                 ? t("planWizard.retryFailed")
-                : createLabel}
+                : createLabel()}
           </Button>
         ) : (
           <Button

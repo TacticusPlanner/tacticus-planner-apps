@@ -9,7 +9,7 @@ import { ASCENSION_STEPS } from "@/entities/legendary-event"
 import type { AscensionStep } from "@/entities/legendary-event"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import { useSignInRedirect } from "@/shared/auth"
-import { EmptyState, ErrorAlert } from "@/shared/ui"
+import { EmptyState, ErrorAlert, PageLoading } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { PlanWizard } from "./plan-wizard"
@@ -41,7 +41,7 @@ function PlanWizardPageContent({ eventId }: { eventId: string }) {
   const unitName = useUnitName()
   const target = params.get("target")
   const startOver = () => {
-    clearPlanDraft()
+    clearPlanDraft(eventId)
     setOpening((current) => current + 1)
     setParams(
       (current) => {
@@ -64,14 +64,10 @@ function PlanWizardPageContent({ eventId }: { eventId: string }) {
     case "loading":
     case "syncing":
       return (
-        <div
-          className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground"
-          data-testid={`plan-wizard-${source.status}`}
-          role="status"
-        >
-          <Spinner aria-hidden="true" />
-          {t(`planWizard.states.${source.status}`)}
-        </div>
+        <PageLoading
+          label={t(`planWizard.states.${source.status}`)}
+          testId={`plan-wizard-${source.status}`}
+        />
       )
     case "notSynced":
       return (

@@ -126,13 +126,14 @@ export const storageKeys = {
 export type StorageKey =
   (typeof storageKeys)[keyof typeof storageKeys] | `tp.${PreferenceRecord}`
 
-/** `sessionStorage` keys: state that only has to outlive one tab's reload or redirect. */
+/** `sessionStorage` keys: state that only has to outlive one tab's reload or redirect. The account's
+ *  own data uses `userStoragePrefix` here too, and sign-out removes it. */
 export const sessionStorageKeys = {
   navLastVisitedChild: "tp.nav.lastVisitedChild",
   authTabId: "tp.auth.tabId",
   authPendingRedirect: "tp.auth.pendingRedirect",
   signInAccountKeptNotice: "tp.signInAccountKeptNotice",
-  planWizardDraft: "tp.legendaryEvents.planWizardDraft",
+  userPlanWizardDrafts: "tp.user.legendaryEvents.planWizardDrafts",
 } as const
 
 const staleReloadPrefix = "tp.staleReload."

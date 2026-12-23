@@ -11,7 +11,8 @@ const stepIndex = (value: string | null) =>
 /**
  * The wizard's step, kept in the `?step=` parameter so the browser's Back and Forward move between
  * steps, and with the draft so a reload or coming back later opens where the user left (spec: wizard
- * step is kept in the URL). A step after the furthest one visited shows that one instead.
+ * step is kept in the URL). A step after the furthest one visited shows that one instead. A link's
+ * `?target=` is taken out once the wizard has it: a reload must not undo a target chosen since.
  */
 export function usePlanSteps(eventId: string) {
   const [params, setParams] = useSearchParams()
@@ -21,11 +22,12 @@ export function usePlanSteps(eventId: string) {
   const index = Math.min(Math.max(stepIndex(requested), 0), visited)
   const step = PLAN_WIZARD_STEPS[index] ?? PLAN_WIZARD_STEPS[0]
   useEffect(() => {
-    if (params.get("step") === step) return
+    if (params.get("step") === step && !params.has("target")) return
     setParams(
       (current) => {
         const next = new URLSearchParams(current)
         next.set("step", step)
+        next.delete("target")
         return next
       },
       { replace: true }

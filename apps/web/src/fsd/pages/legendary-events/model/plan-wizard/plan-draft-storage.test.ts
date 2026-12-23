@@ -3,13 +3,19 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import {
   clearPlanDraft,
+  dropWrittenTeams,
   readPlanDraft,
   savePlanDraft,
 } from "./plan-draft-storage"
 import { NO_TEAM_ADJUSTMENTS } from "./plan-evaluator"
 import type { DraftTeam } from "./plan-teams"
 
-afterEach(() => clearPlanDraft())
+afterEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+})
+
+const KEY = "tp.user.legendaryEvents.planWizardDrafts"
 
 const TEAM: DraftTeam = {
   key: "added:2",
@@ -72,7 +78,7 @@ describe("plan draft storage", () => {
     )
   })
 
-  it("starts over for another event", () => {
+  it("keeps one draft per event: opening another event's wizard drops nothing", () => {
     savePlanDraft("astarLysander", draft)
     savePlanDraft("votanUthar", { step: "upgrades" })
     expect(readPlanDraft("votanUthar")).toMatchObject({
@@ -82,18 +88,54 @@ describe("plan draft storage", () => {
       step: "upgrades",
       visited: 1,
     })
+    expect(readPlanDraft("astarLysander")).toMatchObject(draft)
+    clearPlanDraft("votanUthar")
+    expect(readPlanDraft("votanUthar")).toBeNull()
+    expect(readPlanDraft("astarLysander")).toMatchObject(draft)
+  })
+
+  it("ignores a draft made with another account", () => {
+    localStorage.setItem("tp.user.owner", "account-a")
+    savePlanDraft("astarLysander", draft)
+    localStorage.setItem("tp.user.owner", "account-b")
     expect(readPlanDraft("astarLysander")).toBeNull()
+    savePlanDraft("astarLysander", { step: "target" })
+    expect(readPlanDraft("astarLysander")?.dirty).toBe(false)
+  })
+
+  it("drops the team changes Create saved, keeping what the user took out of the suggestions", () => {
+    savePlanDraft("astarLysander", {
+      ...draft,
+      adjustments: {
+        ...draft.adjustments,
+        removed: new Set(["alpha:x,y,z", "stored-2"]),
+      },
+      removedTeams: new Map([
+        ...draft.removedTeams,
+        ["stored-2", { team: { ...TEAM, storedId: "stored-2" }, name: "Old" }],
+      ]),
+    })
+    dropWrittenTeams("astarLysander")
+    const kept = readPlanDraft("astarLysander")!
+    expect(kept.adjustments).toMatchObject({ replace: false, added: [] })
+    expect(kept.adjustments.edited.size).toBe(0)
+    expect(kept.adjustments.removed.has("alpha:x,y,z")).toBe(true)
+    expect([...kept.removedTeams.keys()]).toEqual(["alpha:x,y,z"])
+    expect(kept.ticks).toEqual(draft.ticks)
   })
 
   it("reads nothing for a cleared draft or bad JSON", () => {
     savePlanDraft("astarLysander", draft)
-    clearPlanDraft()
+    clearPlanDraft("astarLysander")
     expect(readPlanDraft("astarLysander")).toBeNull()
-    sessionStorage.setItem("tp.legendaryEvents.planWizardDraft", "{")
+    sessionStorage.setItem(KEY, "{")
     expect(readPlanDraft("astarLysander")).toBeNull()
     sessionStorage.setItem(
-      "tp.legendaryEvents.planWizardDraft",
-      JSON.stringify({ eventId: "astarLysander", removedTeams: [1] })
+      KEY,
+      JSON.stringify({
+        owner: null,
+        events: { astarLysander: { removedTeams: [1] } },
+      })
     )
     expect(readPlanDraft("astarLysander")).toBeNull()
   })

@@ -43,6 +43,8 @@ export interface DraftTeam {
   depthOverride?: number | null
   /** The members, reserve or name differ from the stored team. */
   edited: boolean
+  /** The stored team as it was when this draft was made from it (`storedTeamBase`). */
+  base?: string
 }
 
 /** The member set of a team, order-free (equal teams share it). */
@@ -53,6 +55,20 @@ const generatedTeamKey = (
   laneId: LegendaryEventLaneId,
   memberUnitIds: readonly string[]
 ) => `${laneId}:${memberKey(memberUnitIds)}`
+
+/** What the player set on a stored team. An edit kept from an earlier visit applies only while it is
+ *  unchanged: the team may have been changed on the event page since. */
+const storedTeamBase = (team: LegendaryEventTeam) =>
+  JSON.stringify([
+    team.name,
+    memberKey(team.memberUnitIds),
+    team.reserveUnitId,
+    team.objectiveIndexes.toSorted((a, b) => a - b),
+    team.runDepths
+      .filter((entry) => entry.expectedBattleClearsSource === "manual")
+      .map((entry) => [entry.run, entry.expectedBattleClears])
+      .toSorted(([a], [b]) => Number(a) - Number(b)),
+  ])
 
 /** The stored complete teams of a lane as drafts, coverage narrowed to what members derive. */
 export function storedDrafts(
@@ -82,6 +98,7 @@ export function storedDrafts(
           team.runDepths.map((entry) => [entry.run, entry.expectedBattleClears])
         ),
         edited: false,
+        base: storedTeamBase(team),
       }
     })
 }

@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   createProject: vi.fn(),
   changeProjectMembership: vi.fn(),
   enqueue: vi.fn(),
+  listGoals: vi.fn(),
 }))
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -22,6 +23,10 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/entities/goal", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/goal")>()),
   createCombinedGoals: api.createCombinedGoals,
+  goalQueries: {
+    lists: () => ["goals", "list"],
+    list: () => ({ queryKey: ["goals", "list"], queryFn: api.listGoals }),
+  },
 }))
 vi.mock("@/entities/project", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/project")>()),
@@ -83,6 +88,7 @@ describe("usePlanCreate", () => {
     api.createCombinedGoals.mockResolvedValue({})
     api.changeProjectMembership.mockResolvedValue({})
     api.enqueue.mockResolvedValue("saved")
+    api.listGoals.mockResolvedValue({ goals: [{ goalId: "goal-dante" }] })
   })
 
   it("adds the goals that already exist to the new project", async () => {
@@ -93,6 +99,26 @@ describe("usePlanCreate", () => {
       .calls[0] as [string, string[], (ids: string[]) => string[]]
     expect(projectId).toBe("project-1")
     expect(current).toEqual([])
+    expect(change(["kept"])).toEqual(["kept", "goal-dante"])
+  })
+
+  it("leaves out a goal deleted since the wizard opened", async () => {
+    const { run } = setup()
+    const outcome = await run(
+      { kind: "existing", projectId: "uthar-3", goalIds: ["kept"] },
+      {
+        writes: {
+          ...WRITES,
+          existingGoals: [{ unitId: "dante", goalIds: ["gone", "goal-dante"] }],
+        },
+      }
+    )
+    expect(outcome.ok).toBe(true)
+    const [, , change] = api.changeProjectMembership.mock.calls[0] as [
+      string,
+      string[],
+      (ids: string[]) => string[],
+    ]
     expect(change(["kept"])).toEqual(["kept", "goal-dante"])
   })
 

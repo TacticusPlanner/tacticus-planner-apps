@@ -2,7 +2,12 @@ import type {
   AscensionStep,
   LegendaryEventRun,
 } from "@/entities/legendary-event"
-import { safeSessionStorage, sessionStorageKeys } from "@/shared/lib"
+import {
+  safeSessionStorage,
+  safeStorage,
+  sessionStorageKeys,
+  storageKeys,
+} from "@/shared/lib"
 
 import { PLAN_WIZARD_STEPS } from "./plan-draft"
 import type { PlanWizardStep } from "./plan-draft"
@@ -21,7 +26,7 @@ export interface RemovedTeam {
  * The wizard's draft kept in the tab's session storage (spec: the draft survives a reload): a
  * reload, a phone's app switch or leaving the wizard drops nothing. Team edits hold the draft keys
  * of the teams they are about; a generated team a new search no longer proposes simply has nothing
- * to apply to. One event at a time; Create and Start over clear it.
+ * to apply to. Each event keeps its own; Create and Start over clear it.
  */
 export interface StoredPlanDraft {
   eventId: string
@@ -42,7 +47,7 @@ export interface StoredPlanDraft {
   visited: number
 }
 
-const KEY = sessionStorageKeys.planWizardDraft
+const KEY = sessionStorageKeys.userPlanWizardDrafts
 
 /** What is on disk: the draft with its sets and maps as arrays. */
 type StoredJson = Partial<
@@ -69,15 +74,31 @@ const list = <T>(value: readonly T[] | undefined): readonly T[] =>
 const count = (value: unknown): number =>
   typeof value === "number" && Number.isFinite(value) ? value : 0
 
-function readJson(eventId: string): StoredJson | null {
+/** The tab's drafts by event id, and the account they were made with: sign-out in another tab can't
+ *  clear this one's storage, so a draft of another account is ignored. */
+interface StoredDrafts {
+  owner: string | null
+  events: Record<string, StoredJson>
+}
+
+const currentOwner = () => safeStorage.get(storageKeys.userOwner)
+
+function readDrafts(): StoredDrafts["events"] {
   const raw = safeSessionStorage.get(KEY)
-  if (!raw) return null
+  if (!raw) return {}
   try {
-    const parsed = JSON.parse(raw) as StoredJson | null
-    return parsed?.eventId === eventId ? parsed : null
+    const parsed = JSON.parse(raw) as Partial<StoredDrafts> | null
+    return parsed?.owner === currentOwner() ? (parsed.events ?? {}) : {}
   } catch {
-    return null
+    return {}
   }
+}
+
+function writeDrafts(events: StoredDrafts["events"]) {
+  safeSessionStorage.set(
+    KEY,
+    JSON.stringify({ owner: currentOwner(), events } satisfies StoredDrafts)
+  )
 }
 
 /** The team changes; the shared default when there are none, so an untouched draft keeps using the
@@ -98,7 +119,7 @@ function readAdjustments(stored: StoredJson["adjustments"]): TeamAdjustments {
 }
 
 export function readPlanDraft(eventId: string): StoredPlanDraft | null {
-  const stored = readJson(eventId)
+  const stored = readDrafts()[eventId]
   if (!stored) return null
   try {
     const step = PLAN_WIZARD_STEPS.find((entry) => entry === stored.step)
@@ -136,8 +157,9 @@ export function savePlanDraft(
   patch: Partial<Omit<StoredPlanDraft, "eventId">>
 ): void {
   const { adjustments, removedTeams, skippedSwaps, seen, ...plain } = patch
+  const drafts = readDrafts()
   const next: StoredJson = {
-    ...readJson(eventId),
+    ...drafts[eventId],
     ...plain,
     ...(adjustments
       ? {
@@ -154,9 +176,29 @@ export function savePlanDraft(
     ...(seen ? { seen: [...seen] } : {}),
     eventId,
   }
-  safeSessionStorage.set(KEY, JSON.stringify(next))
+  writeDrafts({ ...drafts, [eventId]: next })
 }
 
-export function clearPlanDraft(): void {
-  safeSessionStorage.remove(KEY)
+export function clearPlanDraft(eventId: string): void {
+  writeDrafts(
+    Object.fromEntries(
+      Object.entries(readDrafts()).filter(([id]) => id !== eventId)
+    )
+  )
+}
+
+/**
+ * Drops the team changes from the event's draft once Create has saved them while another part
+ * failed: they are the stored plan's teams now, so the draft must not add, edit or replace them
+ * again. Generated teams the user removed stay removed.
+ */
+export function dropWrittenTeams(eventId: string): void {
+  const draft = readPlanDraft(eventId)
+  if (!draft) return
+  savePlanDraft(eventId, {
+    adjustments: { ...NO_TEAM_ADJUSTMENTS, removed: draft.adjustments.removed },
+    removedTeams: new Map(
+      [...draft.removedTeams].filter(([, { team }]) => team.storedId === null)
+    ),
+  })
 }

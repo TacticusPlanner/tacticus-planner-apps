@@ -66,9 +66,13 @@ vi.mock("@/shared/analytics", () => ({
   useAnalyticsActions: () => ({ captureEvent: capture }),
 }))
 
+const PROJECTS: { projects: unknown[]; loading: boolean } = {
+  projects: [],
+  loading: false,
+}
 vi.mock("@/entities/project", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/project")>()),
-  useProjects: () => ({ projects: [], loading: false }),
+  useProjects: () => PROJECTS,
 }))
 
 const SOURCE: Extract<PlanSource, { status: "ready" }> = {
@@ -96,13 +100,15 @@ beforeEach(() => {
   FARMING.status = "ready"
   MISSING_ONSLAUGHT.clear()
   createState.items = []
+  PROJECTS.projects = []
+  PROJECTS.loading = false
   capture.mockReset()
   run.mockResolvedValue({ ok: true, projectId: "project-1", failures: [] })
 })
 
 afterEach(() => {
   vi.unstubAllGlobals()
-  clearPlanDraft()
+  clearPlanDraft(utharEvent.id)
 })
 
 const onStartOver = vi.fn()
@@ -342,7 +348,58 @@ describe("PlanWizard", () => {
         name: "Start over",
       })
     )
+    // Nothing is dropped before the confirm.
+    expect(onStartOver).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByTestId("plan-wizard-start-over-confirm"))
     expect(onStartOver).toHaveBeenCalledOnce()
+  })
+
+  it("takes a link's target out of the URL, so a reload keeps a target chosen since", async () => {
+    const router = renderWizard(SOURCE, "?target=fiveStars&from=home")
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?from=home&step=target")
+    )
+  })
+
+  describe("without goals to file", () => {
+    const EVENT_PROJECT = {
+      projectId: "uthar-3",
+      name: "Uthar run 3",
+      status: "Active",
+      isDefault: false,
+      updatedAt: "2026-10-01T00:00:00Z",
+      goalIds: [],
+      target: { kind: "legendaryEvent", eventId: utharEvent.id },
+    }
+    const toReview = async () => {
+      FARMING.status = "unavailable"
+      renderWizard()
+      for (let step = 0; step < 4; step += 1) await next()
+    }
+
+    it("waits for the projects, so the event's own one gets the plan's run and points", async () => {
+      PROJECTS.loading = true
+      await toReview()
+      expect(screen.getByTestId("plan-wizard-create")).toBeDisabled()
+    })
+
+    it("keeps the project select after New project, which makes no project", async () => {
+      PROJECTS.projects = [EVENT_PROJECT]
+      await toReview()
+      const select = screen.getByTestId("plan-wizard-destination")
+      await userEvent.click(select)
+      await userEvent.click(screen.getByRole("option", { name: "New project" }))
+      expect(screen.getByTestId("plan-wizard-no-project")).toBeInTheDocument()
+      expect(
+        screen.queryByTestId("plan-wizard-project-name")
+      ).not.toBeInTheDocument()
+      await userEvent.click(screen.getByTestId("plan-wizard-destination"))
+      await userEvent.click(screen.getByRole("option", { name: "Uthar run 3" }))
+      await userEvent.click(screen.getByTestId("plan-wizard-create"))
+      expect(run.mock.calls[0]![0].destination).toMatchObject({
+        projectId: "uthar-3",
+      })
+    })
   })
 
   it("offers Update plan once a newer roster has synced", async () => {

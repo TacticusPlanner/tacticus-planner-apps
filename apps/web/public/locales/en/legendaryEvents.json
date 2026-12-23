@@ -1621,11 +1621,16 @@
       }
     },
     "toast": {
-      "created": "Plan created: {{goals}}, {{teams}}",
-      "openProject": "Open project"
+      "created": "Plan created: {{what}}",
+      "openProject": "Open project",
+      "saved": "Plan saved",
+      "goalsAdded_one": "{{count}} goal added to the project",
+      "goalsAdded_other": "{{count}} goals added to the project"
     },
     "stepsLabel": "Plan steps",
     "createBoth": "Create {{goals}} and {{teams}}",
+    "addGoals_one": "Add {{count}} goal to the project",
+    "addGoals_other": "Add {{count}} goals to the project",
     "createOne": "Create {{what}}",
     "saveRunInputs": "Save run inputs",
     "counts": {
@@ -1660,7 +1665,10 @@
       "newer": "Your roster has synced since you started this plan.",
       "update": "Update plan",
       "restored": "This is the plan you started earlier.",
-      "startOver": "Start over"
+      "startOver": "Start over",
+      "cancel": "Cancel",
+      "startOverTitle": "Start this plan over?",
+      "startOverLost": "Your target, upgrades and team changes will be lost."
     }
   },
   "runDates": {

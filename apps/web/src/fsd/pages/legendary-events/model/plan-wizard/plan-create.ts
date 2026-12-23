@@ -149,3 +149,16 @@ export function writeCounts(writes: PlanWrites) {
     runs: writes.runs.length > 0,
   }
 }
+
+/** What the Create button does: makes goals or teams, adds goals that exist to the project, saves the
+ *  run inputs, only removes teams, or has nothing to write (LE audit 4, N3). */
+export type CreateAction =
+  "create" | "addGoals" | "saveRunInputs" | "removeTeams" | "done"
+
+export function createAction(writes: PlanWrites): CreateAction {
+  const counts = writeCounts(writes)
+  if (counts.goals > 0 || counts.teams > 0) return "create"
+  if (counts.existingGoals > 0) return "addGoals"
+  if (counts.runs) return "saveRunInputs"
+  return writes.lanes.length > 0 ? "removeTeams" : "done"
+}

@@ -184,6 +184,20 @@ export async function writeLane(
   return plan
 }
 
+/** The goals among `goalIds` that still exist. The wizard read them when it opened, and the API
+ *  refuses the whole list when one of them has been deleted since. */
+async function stillExisting(
+  queryClient: ReturnType<typeof useQueryClient>,
+  goalIds: readonly string[]
+): Promise<string[]> {
+  const list = await queryClient.query({
+    ...goalQueries.list(false),
+    staleTime: 0,
+  })
+  const existing = new Set(list.goals.map((goal) => goal.goalId))
+  return goalIds.filter((goalId) => existing.has(goalId))
+}
+
 /** The run and points the wizard planned for: the project's target keeps them, so its deadline
  *  stays on that run once the run starts (LE audit 4, A2). */
 export interface PlanProjectTarget {
@@ -399,13 +413,14 @@ export function usePlanCreate(eventId: string) {
           : send(projectId.current)
     await attempt(
       "existingGoals",
-      intoProject((id) =>
-        changeProjectMembership(
+      intoProject(async (id) => {
+        const goalIds = await stillExisting(queryClient, existingGoalIds)
+        await changeProjectMembership(
           id,
           destination?.kind === "existing" ? destination.goalIds : [],
-          (current) => [...current, ...existingGoalIds]
+          (current) => [...current, ...goalIds]
         )
-      )
+      })
     )
     for (const chain of writes.goals) {
       await attempt(

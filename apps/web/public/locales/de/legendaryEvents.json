@@ -1621,11 +1621,16 @@
       }
     },
     "toast": {
-      "created": "Plan erstellt: {{goals}}, {{teams}}",
-      "openProject": "Projekt öffnen"
+      "created": "Plan erstellt: {{what}}",
+      "openProject": "Projekt öffnen",
+      "saved": "Plan gespeichert",
+      "goalsAdded_one": "{{count}} Ziel zum Projekt hinzugefügt",
+      "goalsAdded_other": "{{count}} Ziele zum Projekt hinzugefügt"
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",
+    "addGoals_one": "{{count}} Ziel zum Projekt hinzufügen",
+    "addGoals_other": "{{count}} Ziele zum Projekt hinzufügen",
     "createOne": "{{what}} erstellen",
     "saveRunInputs": "Durchlauf-Eingaben speichern",
     "counts": {
@@ -1660,7 +1665,10 @@
       "newer": "Dein Kader wurde synchronisiert, seit du diesen Plan begonnen hast.",
       "update": "Plan aktualisieren",
       "restored": "Das ist der Plan, den du vorhin begonnen hast.",
-      "startOver": "Neu beginnen"
+      "startOver": "Neu beginnen",
+      "cancel": "Abbrechen",
+      "startOverTitle": "Diesen Plan neu beginnen?",
+      "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
     }
   },
   "runDates": {

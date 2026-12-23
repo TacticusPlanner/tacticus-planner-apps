@@ -29,6 +29,7 @@ import {
   NO_TEAM_ADJUSTMENTS,
   createPlanEvaluator,
   storedTeamsCeiling,
+  withoutSavedAdditions,
 } from "./plan-evaluator"
 import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
 import { PLAN_LANE_IDS, defaultPlanRun, planRuns } from "./plan-inputs"
@@ -409,8 +410,10 @@ export function usePlanDraft(
   const [removedTeams, setRemovedTeams] = useState<
     ReadonlyMap<string, RemovedTeam>
   >(() => stored?.removedTeams ?? new Map())
-  const [adjustments, setAdjustments] = useState<TeamAdjustments>(
-    stored?.adjustments ?? NO_TEAM_ADJUSTMENTS
+  const [adjustments, setAdjustments] = useState<TeamAdjustments>(() =>
+    stored
+      ? withoutSavedAdditions(stored.adjustments, inputs.plan.teams)
+      : NO_TEAM_ADJUSTMENTS
   )
   const addedCount = useRef(Math.max(0, ...adjustments.added.map(addedNumber)))
   const [dirty, setDirty] = useState(stored?.dirty ?? false)
