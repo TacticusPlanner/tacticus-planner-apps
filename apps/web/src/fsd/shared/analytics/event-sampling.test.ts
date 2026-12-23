@@ -26,11 +26,13 @@ function idSampled(stream: string, rate: number, inside: boolean): string {
 }
 
 describe("sampleRateOf", () => {
-  it("samples web vitals and the LE next-token card", () => {
-    expect(sampleRateOf("$web_vitals", {})).toBe(SAMPLE_RATES.webVitals)
-    expect(sampleRateOf("legendary_event_next_token_shown", {})).toBe(
-      SAMPLE_RATES.nextTokenShown
-    )
+  it.each([
+    ["$web_vitals", 0.25],
+    ["legendary_event_next_token_shown", 0.2],
+    ["legendary_event_tab_viewed", 0.25],
+    ["mobile_nav_tapped", 0.1],
+  ])("samples %s at %d", (event, rate) => {
+    expect(sampleRateOf(event, {})).toBe(rate)
   })
 
   it.each([
@@ -57,8 +59,7 @@ describe("sampleRateOf", () => {
 
   it("sends every other event in full", () => {
     expect(sampleRateOf("$pageview", {})).toBe(1)
-    expect(sampleRateOf("mobile_nav_tapped", {})).toBe(1)
-    expect(sampleRateOf("legendary_event_tab_viewed", {})).toBe(1)
+    expect(sampleRateOf("legendary_event_token_cleared", {})).toBe(1)
   })
 })
 

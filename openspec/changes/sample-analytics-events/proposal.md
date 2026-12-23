@@ -8,6 +8,7 @@ PostHog's free tier caps the project at 1M events a month, and events past the c
 - Sampling is per user (a hash of the analytics id, drawn per stream), in the SDK's `before_send`, and every sampled event carries `sample_rate` so counts can be scaled back up.
 - `$pageleave` is no longer captured.
 - Expected effect: about 0.53M events in a normal month (0.62M with an LE week), with `mobile_nav_tapped` and `legendary_event_tab_viewed` left in full for now.
+- **Extended Dec 23.** The period from Dec 15 had 369k events after eight days, about 35k a day, so it would reach the cap around Jan 10. `mobile_nav_tapped` (7.5k a day) is now sent for 10% of users and `legendary_event_tab_viewed` (3.3k a day) for 25%, which saves about 9k events a day.
 
 ## Capabilities
 
