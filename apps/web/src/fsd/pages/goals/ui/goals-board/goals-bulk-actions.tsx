@@ -6,6 +6,7 @@ import {
   FolderPlus,
   Pause,
   Play,
+  RotateCcw,
   Trash2,
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
@@ -15,6 +16,7 @@ import type { CascadeTarget, GoalRow } from "@/features/goal-planning"
 import { CountBadge } from "@/shared/ui"
 
 import {
+  isDoneRow,
   isReachedRow,
   markDoneTargets,
 } from "../../model/goals-board/goal-row-utils"
@@ -30,6 +32,9 @@ type Props = {
   onPause: (targets: CascadeTarget[]) => void
   onResume: (targets: CascadeTarget[]) => void
   onMarkDone: (targets: CascadeTarget[]) => void
+  onReopen: (goalIds: string[]) => void
+  /** The list shows goals marked done: Reopen takes the place of Pause, Resume and Mark done. */
+  doneList?: boolean
   onAddToProject: () => void
   /** Present while the Goals page is scoped to a project: adds "Remove from project", acting on the
    *  selected goals whose memberships are known. */
@@ -52,6 +57,8 @@ export function GoalsBulkActions({
   onPause,
   onResume,
   onMarkDone,
+  onReopen,
+  doneList = false,
   onAddToProject,
   projectRemoval,
   onRemoveFromProject,
@@ -69,6 +76,7 @@ export function GoalsBulkActions({
   const pauseTargets = targetsFor("Active")
   const resumeTargets = targetsFor("Paused")
   const doneTargets = markDoneTargets(selectedRows, reachedByGoalId, pendingIds)
+  const reopenIds = actionable.filter(isDoneRow).map((row) => row.goalId)
   const removeTargets = projectRemoval
     ? actionable.filter((row) => canRemoveFromProject(projectRemoval, row))
     : []
@@ -78,6 +86,7 @@ export function GoalsBulkActions({
       | "pause"
       | "resume"
       | "markDone"
+      | "reopen"
       | "addToProject"
       | "removeFromProject"
       | "delete"
@@ -85,24 +94,35 @@ export function GoalsBulkActions({
     icon: ReactNode
     onClick: () => void
   }[] = [
-    {
-      key: "pause",
-      count: pauseTargets.length,
-      icon: <Pause />,
-      onClick: () => onPause(pauseTargets),
-    },
-    {
-      key: "resume",
-      count: resumeTargets.length,
-      icon: <Play />,
-      onClick: () => onResume(resumeTargets),
-    },
-    {
-      key: "markDone",
-      count: doneTargets.length,
-      icon: <CircleCheck />,
-      onClick: () => onMarkDone(doneTargets),
-    },
+    ...(doneList
+      ? [
+          {
+            key: "reopen" as const,
+            count: reopenIds.length,
+            icon: <RotateCcw />,
+            onClick: () => onReopen(reopenIds),
+          },
+        ]
+      : [
+          {
+            key: "pause" as const,
+            count: pauseTargets.length,
+            icon: <Pause />,
+            onClick: () => onPause(pauseTargets),
+          },
+          {
+            key: "resume" as const,
+            count: resumeTargets.length,
+            icon: <Play />,
+            onClick: () => onResume(resumeTargets),
+          },
+          {
+            key: "markDone" as const,
+            count: doneTargets.length,
+            icon: <CircleCheck />,
+            onClick: () => onMarkDone(doneTargets),
+          },
+        ]),
     {
       key: "addToProject",
       count: actionable.length,
@@ -131,8 +151,8 @@ export function GoalsBulkActions({
     <div
       // Six icon buttons fill a phone's bar, and wrap on a narrow one.
       className={cn(
-        "flex items-center",
-        compact ? "flex-wrap gap-x-1 gap-y-2" : "gap-2"
+        "flex flex-wrap items-center gap-y-2",
+        compact ? "gap-x-1" : "gap-x-2"
       )}
       data-testid="goals-bulk-actions"
       role="group"

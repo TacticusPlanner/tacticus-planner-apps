@@ -121,7 +121,7 @@ async function openMenu(
 
 async function pickItem(
   user: ReturnType<typeof userEvent.setup>,
-  item: "pause" | "resume" | "mark-done" | "delete" | "edit",
+  item: "pause" | "resume" | "mark-done" | "reopen" | "delete" | "edit",
   goalId = "goal-1"
 ) {
   await openMenu(user, goalId)
@@ -179,8 +179,8 @@ describe("GoalRowActions", () => {
   async function menuItems(user: ReturnType<typeof userEvent.setup>) {
     await openMenu(user)
     await screen.findByTestId("goal-row-delete-goal-1")
-    return ["edit", "pause", "resume", "mark-done", "delete"].filter((item) =>
-      screen.queryByTestId(`goal-row-${item}-goal-1`)
+    return ["edit", "pause", "resume", "mark-done", "reopen", "delete"].filter(
+      (item) => screen.queryByTestId(`goal-row-${item}-goal-1`)
     )
   }
 
@@ -354,15 +354,29 @@ describe("GoalRowActions", () => {
     })
   })
 
-  it.each(["Completed", "Archived"] as const)(
-    "offers no Pause, Resume or Mark done for a %s goal",
-    async (status) => {
-      const user = userEvent.setup()
-      render(<Harness goalRow={row({ status })} reached />)
+  it("offers no Pause, Resume or Mark done for an Archived goal", async () => {
+    const user = userEvent.setup()
+    render(<Harness goalRow={row({ status: "Archived" })} reached />)
 
-      expect(await menuItems(user)).toEqual(["edit", "delete"])
-    }
-  )
+    expect(await menuItems(user)).toEqual(["edit", "delete"])
+  })
+
+  it("reopens a goal marked done as Active", async () => {
+    updateGoalsStatus.mockResolvedValue(statusResponse)
+    const user = userEvent.setup()
+    render(<Harness goalRow={row({ status: "Completed" })} reached />)
+    expect(await menuItems(user)).toEqual(["edit", "reopen", "delete"])
+    await user.keyboard("{Escape}")
+
+    await pickItem(user, "reopen")
+
+    await vi.waitFor(() =>
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-1"],
+        status: "Active",
+      })
+    )
+  })
 
   it("offers each priority move that has a target and moves onto it", async () => {
     const user = userEvent.setup()

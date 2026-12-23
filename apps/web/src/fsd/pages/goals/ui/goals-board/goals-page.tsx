@@ -94,6 +94,7 @@ import { GoalsMoveProjectGoalsButton } from "./goals-move-project-goals-button"
 import { useLevelRules } from "@/entities/goal-farming"
 import {
   buildCascadeContext,
+  isDoneRow,
   markDoneTargets,
 } from "../../model/goals-board/goal-row-utils"
 import type { SelectedXpBook } from "../../model/goals-board/goal-row-utils"
@@ -120,8 +121,15 @@ const GOALS_SORT = storedPreference("goals", "sort")
 export function GoalsPage() {
   const { t } = useTranslation()
   const isMobile = useIsMobile()
-  const { tab, setTab, goalType, setGoalType, filtered, clearFilters } =
-    useGoalsListFilters()
+  const {
+    tab,
+    setTab,
+    goalType,
+    setGoalType,
+    filtered,
+    clearFilters,
+    showDone,
+  } = useGoalsListFilters()
   // Persisted per browser so it survives navigating away and a reload instead of resetting to
   // "none" every time.
   const [group, setGroup] = usePersistedSelection(
@@ -206,18 +214,21 @@ export function GoalsPage() {
   const { byGoalId: attainmentByGoalId, pending: attainmentPending } =
     attainmentState
   const deleteAttainmentByGoalId = goalDeleteAttainments(attainmentState)
-  const isReached = (goalId: string) =>
-    attainmentByGoalId.get(goalId)?.reached ?? false
+  // A goal marked done stays reached, even once an Upgrade goal's materials are spent.
   const reachedByGoalId = useMemo(
     () =>
       new Map(
-        nonArchivedGoalIds.map((id) => [
-          id,
-          attainmentByGoalId.get(id)?.reached ?? false,
-        ])
+        nonArchivedGoals.fetchState.status === "success"
+          ? nonArchivedGoals.fetchState.goals.map((goal) => [
+              goal.goalId,
+              isDoneRow(goal) ||
+                (attainmentByGoalId.get(goal.goalId)?.reached ?? false),
+            ])
+          : []
       ),
-    [nonArchivedGoalIds, attainmentByGoalId]
+    [nonArchivedGoals.fetchState, attainmentByGoalId]
   )
+  const isReached = (goalId: string) => reachedByGoalId.get(goalId) ?? false
 
   const goalActions = useGoalActions()
   // Removal from a project is offered only while the list is scoped to that project.
@@ -261,13 +272,16 @@ export function GoalsPage() {
       (row.projects ?? []).some(
         (membership) => membership.projectId === scopeId
       ))
-  // Goals marked done leave the board, as archived ones do. `nonArchivedRows` still has them, for the
-  // prerequisite cascade and the project deadline's "N of M fit".
+  // Goals marked done leave the board: only the Done status lists them. `nonArchivedRows` still has
+  // them, for the prerequisite cascade and the project deadline's "N of M fit".
   const boardRows = useMemo(
-    () => nonArchivedRows.filter((row) => row.status !== "Completed"),
+    () => nonArchivedRows.filter((row) => !isDoneRow(row)),
     [nonArchivedRows]
   )
   const filteredBoardRows = boardRows.filter(matchesFilters)
+  const doneRows = nonArchivedRows.filter(
+    (row) => isDoneRow(row) && matchesFilters(row)
+  )
   const scopeCounts = useMemo(() => {
     const counts = new Map<string, number>()
     for (const row of boardRows)
@@ -292,9 +306,11 @@ export function GoalsPage() {
           ? filteredBoardRows.filter((row) => row.status === "Paused")
           : tab === "blocked"
             ? filteredBoardRows
-            : filteredBoardRows.filter(
-                (row) => isReached(row.goalId) === (tab === "reached")
-              )
+            : tab === "done"
+              ? doneRows
+              : filteredBoardRows.filter(
+                  (row) => isReached(row.goalId) === (tab === "reached")
+                )
   // Progress bar + remaining-resource summary per visible row (plan §2) — scoped to only the rows
   // actually shown so switching tabs/filters doesn't keep fetching every goal's detail forever.
   const overviewMetrics = useGoalsOverviewMetrics(
@@ -323,6 +339,7 @@ export function GoalsPage() {
     reached: filteredBoardRows.filter((row) => isReached(row.goalId)).length,
     active: filteredBoardRows.filter((row) => row.status === "Active").length,
     paused: filteredBoardRows.filter((row) => row.status === "Paused").length,
+    done: doneRows.length,
   }
   const rowGroups = groupRows(rows, group)
   const { collapsed, toggleCollapsed, setGroupsCollapsed } =
@@ -454,10 +471,15 @@ export function GoalsPage() {
   }
   // Dragging changes the priority order, so it only works while the list shows that order.
   const sortBlocksReorder = sort !== "priority"
-  const reorderAvailable = orderHasMovableGoals && !sortBlocksReorder
+  const reorderAvailable =
+    orderHasMovableGoals && !sortBlocksReorder && tab !== "done"
   const changeSort = (next: typeof sort) => {
     if (next !== "priority") exitReorder()
     setSort(next)
+  }
+  const changeTab = (next: typeof tab) => {
+    if (next === "done") exitReorder()
+    setTab(next)
   }
   const {
     selectActive: selectModeActive,
@@ -512,6 +534,7 @@ export function GoalsPage() {
   // filters) - goals-navigation: "Scoped Goals adjusts contextual actions and copy".
   const showEmptyProjectState =
     !!scopeId &&
+    tab !== "done" &&
     !isLoading &&
     !fetchError &&
     nonArchivedGoals.fetchState.status === "success" &&
@@ -562,6 +585,7 @@ export function GoalsPage() {
         actions={goalActions}
         clearSelection={clearSelection}
         compact={isMobile}
+        doneList={tab === "done"}
         projectRemoval={projectRemoval}
         projects={projects.projects}
         attainmentByGoalId={deleteAttainmentByGoalId}
@@ -573,7 +597,7 @@ export function GoalsPage() {
   const statusFilter = (
     <StatusFilterSelect
       counts={tabCounts}
-      onValueChange={setTab}
+      onValueChange={changeTab}
       testId="goals-status-filter"
       value={tab}
     />
@@ -620,9 +644,14 @@ export function GoalsPage() {
           <GoalFilters goalType={goalType} onGoalTypeChange={setGoalType} />
         }
         groupBy={<GoalGroupBy group={group} onGroupChange={setGroup} />}
-        sort={<GoalSort onSortChange={changeSort} sort={sort} />}
+        // Done goals hold no priority and no estimate, so neither control could change that list.
+        sort={
+          tab === "done" ? null : (
+            <GoalSort onSortChange={changeSort} sort={sort} />
+          )
+        }
         seasonFit={
-          targeted ? (
+          tab === "done" ? null : targeted ? (
             <SeasonFitSelect
               onValueChange={setTargetedFitChoice}
               projectDeadline
@@ -690,6 +719,7 @@ export function GoalsPage() {
         isLoading={isLoading}
         onClearFilters={filtered ? clearFilters : undefined}
         onRetry={selectedGoals.retry}
+        onShowDone={showDone}
         showEmptyProjectState={showEmptyProjectState}
         showFilteredEmpty={rows.length === 0}
         showPristineEmptyState={showPristineEmptyState}
@@ -697,6 +727,7 @@ export function GoalsPage() {
 
       {sort !== "priority" &&
       orderHasMovableGoals &&
+      tab !== "done" &&
       !isLoading &&
       rows.length > 0 ? (
         <SortBlocksReorderNotice

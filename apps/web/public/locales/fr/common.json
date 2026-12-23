@@ -1668,6 +1668,7 @@
       "description": "Créez un objectif pour commencer à suivre la progression vers un personnage, une machine de guerre ou une amélioration.",
       "doneTitle": "Tous les objectifs sont terminés",
       "doneDescription": "Créez un objectif pour planifier la suite.",
+      "showDone": "Voir les objectifs terminés",
       "createButton": "Créez votre premier objectif",
       "filtered": "Aucun objectif dans cette vue."
     },
@@ -1690,7 +1691,8 @@
       "reached": "Atteints",
       "blocked": "Bloqué",
       "active": "Actif",
-      "paused": "En pause"
+      "paused": "En pause",
+      "done": "Terminés"
     },
     "columns": {
       "entity": "Personnage",
@@ -1744,6 +1746,7 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "delete": "Supprimer",
       "deleteGoal": "Supprimer l’objectif de {{entity}}",
       "markDoneGoal": "Marquer comme terminé : {{entity}}",
@@ -1764,6 +1767,7 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "addToProject": "Ajouter à un projet",
       "delete": "Supprimer",
       "selected_one": "{{count}} sélectionné",
@@ -1771,7 +1775,7 @@
       "selectAll": "Sélectionner tous les objectifs",
       "selectRow": "Sélectionner {{entity}}",
       "selectMode": "Sélectionner des objectifs",
-      "selectDone": "Terminé",
+      "selectDone": "Arrêter la sélection",
       "removeFromProject": "Retirer du projet",
       "clearSelection": "Effacer la sélection"
     },
@@ -1937,8 +1941,8 @@
       "deleted": "Objectif supprimé.",
       "markedDone_one": "Objectif marqué comme terminé.",
       "markedDone_other": "{{count}} objectifs marqués comme terminés.",
-      "markDoneUndone_one": "L'objectif est de retour dans votre liste.",
-      "markDoneUndone_other": "{{count}} objectifs sont de retour dans votre liste.",
+      "reopened_one": "L'objectif est de retour dans votre liste.",
+      "reopened_other": "{{count}} objectifs sont de retour dans votre liste.",
       "undo": "Annuler",
       "actionError": "Une erreur s'est produite. Veuillez réessayer.",
       "projectCreated": "Projet créé.",
@@ -2889,7 +2893,7 @@
         },
         "statusFilter": {
           "title": "Filtrer par statut",
-          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs ou en pause. Sous Atteints, « Tout marquer comme terminé » retire de la liste les objectifs que vous avez finis."
+          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs, en pause ou terminés. Sous Atteints, « Tout marquer comme terminé » déplace vers Terminés les objectifs que vous avez finis."
         },
         "filters": {
           "title": "Type d'objectif",
@@ -2897,11 +2901,11 @@
         },
         "select": {
           "title": "Sélectionner des objectifs",
-          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
+          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Arrêter la sélection. Sous Terminé, vous pouvez les rouvrir."
         },
         "selectDesktop": {
           "title": "Sélectionner des objectifs",
-          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs."
+          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs. Sous Terminé, vous pouvez les rouvrir."
         },
         "createGoal": {
           "title": "Créer un objectif",
@@ -2917,7 +2921,7 @@
         },
         "list": {
           "title": "Vos objectifs",
-          "content": "Chaque objectif apparaît ci-dessous selon votre ordre de priorité : les actifs et en pause d'abord, puis les atteints. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
+          "content": "Vos objectifs apparaissent ci-dessous par ordre de priorité : les actifs et en pause d'abord, puis les atteints. Les objectifs terminés sont sous le statut Terminé. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
         },
         "seasonFit": {
           "title": "Calage sur la saison",

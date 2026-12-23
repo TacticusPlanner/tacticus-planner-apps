@@ -14,6 +14,7 @@ import {
   Pause,
   Pencil,
   Play,
+  RotateCcw,
   Trash2,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
@@ -38,6 +39,7 @@ import { MoveToPriorityDialog } from "./move-to-priority-dialog"
 import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
 import {
   canMarkDone,
+  isDoneRow,
   toggleGoalStatus,
 } from "../../model/goals-board/goal-row-utils"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
@@ -86,7 +88,7 @@ type Props = {
 /** A goal row's single "…" menu, on both platforms: Edit, Materials (its
  * materials list), Add to another project…, the priority moves (Move to top / up / down,
  * each only where it has a target, then "Move to priority…", which asks for the number in a small
- * dialog), Pause or Resume (Mark done once the target is reached), the scoped project's
+ * dialog), Pause or Resume (Mark done once the target is reached, Reopen once marked done), the scoped project's
  * removal (only while the page is scoped to a project), then a destructive Delete gated behind
  * `DeleteGoalDialog` (a Reached goal's Delete acts at once, unconfirmed). Removal is an ordinary item that acts at once; Delete is account-wide and confirmed. Whether a target is
  * reached is computed (see `model/attainment/`); Mark done only closes a goal that already is. */
@@ -131,6 +133,7 @@ export function GoalRowActions({
   const canToggle =
     !reached && (row.status === "Active" || row.status === "Paused")
   const markable = canMarkDone(row, reached)
+  const done = isDoneRow(row)
 
   return (
     <>
@@ -192,7 +195,7 @@ export function GoalRowActions({
             </DropdownMenuItem>
           ) : null}
           {/* Delete brings its own separator; only split the moves from items between them. */}
-          {hasMoves && (canToggle || markable || projectRemoval) ? (
+          {hasMoves && (canToggle || markable || done || projectRemoval) ? (
             <DropdownMenuSeparator />
           ) : null}
           {canToggle && row.status === "Active" ? (
@@ -225,6 +228,16 @@ export function GoalRowActions({
             >
               <CircleCheck />
               {t("goals.actions.markDone")}
+            </DropdownMenuItem>
+          ) : null}
+          {done ? (
+            <DropdownMenuItem
+              data-testid={`goal-row-reopen-${goalId}`}
+              disabled={pending}
+              onSelect={() => void actions.reopen([goalId])}
+            >
+              <RotateCcw />
+              {t("goals.actions.reopen")}
             </DropdownMenuItem>
           ) : null}
           {projectRemoval ? (

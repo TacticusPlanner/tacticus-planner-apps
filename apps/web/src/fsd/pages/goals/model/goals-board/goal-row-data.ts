@@ -9,6 +9,7 @@ import {
   estimateOnslaughtTokens,
   estimateShopSpend,
   goalXpBookFigure,
+  isDoneRow,
   isReachedRow,
 } from "./goal-row-utils"
 import type { GoalsListProps } from "./goal-row-utils"
@@ -57,7 +58,8 @@ export function deriveGoalRowData(
     progress,
     remaining,
     levelRequirement: metrics?.levelRequirement,
-    blockers: metrics?.blockers ?? NO_BLOCKERS,
+    // Nothing blocks a goal marked done, even one whose materials are spent again.
+    blockers: (isDoneRow(row) ? undefined : metrics?.blockers) ?? NO_BLOCKERS,
     hreSource: metrics?.hreSource ?? null,
     energy,
     onslaughtTokens: estimateOnslaughtTokens(estimate),

@@ -173,15 +173,17 @@ export function useGoalActions() {
       .flatMap(([, list]) => list?.goals ?? [])
       .find((goal) => goal.goalId === goalId)
 
-  /** One toast for a rejected transition, naming the acting goal: an occupied slot names the goal holding
-   *  it (from `current`), a stale order offers a reload, anything else shows the server's text. */
+  /** One toast for a rejected transition, naming the acting goal, or the one an occupied slot refused,
+   *  which can be any goal of the request. An occupied slot also names the goal holding it (from
+   *  `current`), a stale order offers a reload, anything else shows the server's text. */
   const reportStatusFailure = (
     actingGoalId: string | undefined,
     error: unknown
   ) => {
-    const acting =
-      actingGoalId === undefined ? undefined : cachedGoal(actingGoalId)
     const slot = goalSlotConflict(error)
+    const refusedGoalId = slot?.goalId ?? actingGoalId
+    const acting =
+      refusedGoalId === undefined ? undefined : cachedGoal(refusedGoalId)
     const order = goalOrderConflict(error)
     const reason = slot
       ? projectConflictText(
@@ -314,6 +316,16 @@ export function useGoalActions() {
     status: "Active" | "Paused"
   ) => transition(targets, status)
 
+  /** Puts goals marked done back on the list as Active, at the end of the goal order. */
+  const reopen = async (goalIds: readonly string[]) => {
+    const targets = goalIds.map((goalId) => ({
+      goalId,
+      previousStatus: "Completed" as const,
+    }))
+    if (await transition(targets, "Active"))
+      toast.success(t("goals.toasts.reopened", { count: targets.length }))
+  }
+
   const inFlightOrder = () =>
     inFlightInGlobalOrder(
       queryClient.getQueryData<GoalListResponse>(
@@ -322,11 +334,13 @@ export function useGoalActions() {
     ).map((goal) => goal.goalId)
 
   /** Takes a Mark done back: each goal gets its earlier status again, then its earlier place in the goal
-   *  order, which the API otherwise ends with a reopened goal. */
+   *  order, which the API otherwise ends with a reopened goal. A goal deleted from the Done list since
+   *  is left out: the API refuses a whole request that names a missing goal. */
   const undoMarkDone = async (
-    targets: readonly CascadeTarget[],
+    marked: readonly CascadeTarget[],
     previousOrder: readonly string[]
   ) => {
+    const targets = marked.filter(({ goalId }) => cachedGoal(goalId))
     const restored: string[] = []
     for (const status of new Set(targets.map((done) => done.previousStatus))) {
       const group = targets.filter((done) => done.previousStatus === status)
@@ -358,11 +372,11 @@ export function useGoalActions() {
         () => void refreshGoalLists()
       )
     )
-    toast.success(t("goals.toasts.markDoneUndone", { count: restored.length }))
+    toast.success(t("goals.toasts.reopened", { count: restored.length }))
   }
 
-  /** Marks reached goals done (Completed) in one request, then says so with an Undo: done goals leave
-   *  the Goals page, so nothing else on it brings them back. */
+  /** Marks reached goals done (Completed) in one request, then says so with an Undo: done goals move
+   *  to the Done status, and only Undo gives them their earlier status and place back. */
   const markDone = async (targets: readonly CascadeTarget[]) => {
     const previousOrder = inFlightOrder()
     if (!(await transition(targets, "Completed"))) return
@@ -644,6 +658,7 @@ export function useGoalActions() {
     setStatus,
     setStatusMany,
     markDone,
+    reopen,
     remove,
     removeMany,
     addToProject,

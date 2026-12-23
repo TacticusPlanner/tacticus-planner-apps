@@ -14,6 +14,7 @@ const baseCounts = {
   reached: 0,
   active: 2,
   paused: 0,
+  done: 0,
 }
 
 describe("StatusFilterSelect", () => {
@@ -165,6 +166,7 @@ describe("StatusFilterSelect", () => {
           reached: 0,
           active: 0,
           paused: 0,
+          done: 0,
         }}
         onValueChange={vi.fn()}
         testId="projects-status-filter"

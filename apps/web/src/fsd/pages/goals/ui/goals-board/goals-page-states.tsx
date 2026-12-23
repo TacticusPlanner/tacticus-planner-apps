@@ -17,6 +17,7 @@ export function GoalsPageStates({
   allDone,
   showFilteredEmpty,
   onClearFilters,
+  onShowDone,
 }: {
   isLoading: boolean
   fetchError: string | null
@@ -28,8 +29,15 @@ export function GoalsPageStates({
   showFilteredEmpty: boolean
   /** Shown as "Clear filters" on the filtered-empty line while a status or Type filter is set. */
   onClearFilters?: () => void
+  /** Opens the Done status, from the "all done" card. */
+  onShowDone: () => void
 }) {
   const { t } = useTranslation()
+  const showDone = allDone ? (
+    <Button onClick={onShowDone} variant="outline">
+      {t("goals.empty.showDone")}
+    </Button>
+  ) : undefined
   return (
     <>
       {isLoading ? (
@@ -45,6 +53,7 @@ export function GoalsPageStates({
 
       {showPristineEmptyState ? (
         <EmptyState
+          actions={showDone}
           description={t(
             allDone ? "goals.empty.doneDescription" : "goals.empty.description"
           )}
@@ -55,6 +64,7 @@ export function GoalsPageStates({
 
       {showEmptyProjectState ? (
         <EmptyState
+          actions={showDone}
           description={t(
             allDone
               ? "goals.empty.doneDescription"

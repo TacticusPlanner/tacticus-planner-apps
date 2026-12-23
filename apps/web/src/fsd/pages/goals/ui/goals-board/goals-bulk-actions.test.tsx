@@ -21,12 +21,14 @@ function setup(
     reached?: Record<string, boolean>
     pending?: string[]
     compact?: boolean
+    doneList?: boolean
   } = {}
 ) {
   const handlers = {
     onPause: vi.fn(),
     onResume: vi.fn(),
     onMarkDone: vi.fn(),
+    onReopen: vi.fn(),
     onAddToProject: vi.fn(),
     onDelete: vi.fn(),
   }
@@ -34,6 +36,7 @@ function setup(
     <GoalsBulkActions
       {...handlers}
       compact={extra.compact}
+      doneList={extra.doneList}
       pendingIds={new Set(extra.pending)}
       reachedByGoalId={new Map(Object.entries(extra.reached ?? {}))}
       selectedRows={selectedRows}
@@ -137,6 +140,29 @@ describe("GoalsBulkActions", () => {
     expect(screen.getByRole("button", { name: "Mark done" })).toBeDisabled()
   })
 
+  it("offers Reopen in place of Pause, Resume and Mark done on the Done list", async () => {
+    const user = userEvent.setup()
+    const handlers = setup(
+      [row("done", "Completed"), row("done-busy", "Completed")],
+      {
+        doneList: true,
+        reached: { done: true, "done-busy": true },
+        pending: ["done-busy"],
+      }
+    )
+
+    expect(
+      screen.getAllByRole("button").map((button) => button.dataset.testid)
+    ).toEqual([
+      "goals-bulk-reopen",
+      "goals-bulk-addToProject",
+      "goals-bulk-delete",
+    ])
+    await user.click(screen.getByRole("button", { name: "Reopen, 1 selected" }))
+
+    expect(handlers.onReopen).toHaveBeenCalledExactlyOnceWith(["done"])
+  })
+
   describe("while scoped to a project", () => {
     const removal = (available = true) => ({
       project: { projectId: "p1", name: "Proj" } as never,
@@ -163,6 +189,7 @@ describe("GoalsBulkActions", () => {
           onAddToProject={vi.fn()}
           onDelete={vi.fn()}
           onMarkDone={vi.fn()}
+          onReopen={vi.fn()}
           onPause={vi.fn()}
           onRemoveFromProject={onRemoveFromProject}
           onResume={vi.fn()}
@@ -183,6 +210,7 @@ describe("GoalsBulkActions", () => {
           onAddToProject={vi.fn()}
           onDelete={vi.fn()}
           onMarkDone={vi.fn()}
+          onReopen={vi.fn()}
           onPause={vi.fn()}
           onRemoveFromProject={vi.fn()}
           onResume={vi.fn()}

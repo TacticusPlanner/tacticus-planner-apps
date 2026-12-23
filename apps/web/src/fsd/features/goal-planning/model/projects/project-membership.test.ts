@@ -10,9 +10,13 @@ describe("goalSlotConflict", () => {
     const error = new ApiError(409, "Occupied", {
       issueCode: "slotOccupied",
       current: existing,
+      extensions: { goalId: "goal-2" },
     })
 
-    expect(goalSlotConflict(error)?.current).toBe(existing)
+    expect(goalSlotConflict(error)).toEqual({
+      current: existing,
+      goalId: "goal-2",
+    })
   })
 
   it("rejects other errors", () => {

@@ -26,6 +26,8 @@ type Props = {
   /** Discards the selection once an action has finished (or, for Delete, been confirmed). */
   clearSelection: () => void
   compact?: boolean
+  /** The list shows goals marked done. */
+  doneList?: boolean
   /** Present while the page is scoped to a project; adds bulk "Remove from project". */
   projectRemoval?: ProjectRemoval
 }
@@ -42,6 +44,7 @@ export function GoalsBulkControls({
   projects,
   clearSelection,
   compact,
+  doneList,
   projectRemoval,
 }: Props) {
   const projectActions = useProjectActions()
@@ -76,6 +79,10 @@ export function GoalsBulkControls({
         onMarkDone={(targets) =>
           void actions.markDone(targets).then(clearSelection)
         }
+        onReopen={(goalIds) =>
+          void actions.reopen(goalIds).then(clearSelection)
+        }
+        doneList={doneList}
         pendingIds={actions.pendingIds}
         projectRemoval={projectRemoval}
         reachedByGoalId={reachedByGoalId}

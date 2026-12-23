@@ -1668,6 +1668,7 @@
       "description": "Create a goal to start tracking progress toward a character, Machine of War, or upgrade target.",
       "doneTitle": "All goals done",
       "doneDescription": "Create a goal to plan what's next.",
+      "showDone": "Show done goals",
       "createButton": "Create your first goal",
       "filtered": "No goals in this view."
     },
@@ -1690,7 +1691,8 @@
       "reached": "Reached",
       "blocked": "Blocked",
       "active": "Active",
-      "paused": "Paused"
+      "paused": "Paused",
+      "done": "Done"
     },
     "columns": {
       "entity": "Character",
@@ -1710,7 +1712,7 @@
       "Draft": "Draft",
       "Active": "Active",
       "Paused": "Paused",
-      "Completed": "Completed",
+      "Completed": "Done",
       "Archived": "Archived",
       "Reached": "Reached"
     },
@@ -1744,6 +1746,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "markDone": "Mark done",
+      "reopen": "Reopen",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
       "markDoneGoal": "Mark done: {{entity}}",
@@ -1764,6 +1767,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "markDone": "Mark done",
+      "reopen": "Reopen",
       "addToProject": "Add to project",
       "delete": "Delete",
       "selected_one": "{{count}} selected",
@@ -1771,7 +1775,7 @@
       "selectAll": "Select all goals",
       "selectRow": "Select {{entity}}",
       "selectMode": "Select goals",
-      "selectDone": "Done",
+      "selectDone": "Stop selecting",
       "removeFromProject": "Remove from project",
       "clearSelection": "Clear selection"
     },
@@ -1937,8 +1941,8 @@
       "deleted": "Goal deleted.",
       "markedDone_one": "Goal marked done.",
       "markedDone_other": "{{count}} goals marked done.",
-      "markDoneUndone_one": "Goal is back on your list.",
-      "markDoneUndone_other": "{{count}} goals are back on your list.",
+      "reopened_one": "Goal is back on your list.",
+      "reopened_other": "{{count}} goals are back on your list.",
       "undo": "Undo",
       "actionError": "Something went wrong. Please try again.",
       "projectCreated": "Project created.",
@@ -2889,7 +2893,7 @@
         },
         "statusFilter": {
           "title": "Filter by status",
-          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused. Under Reached, Mark all done clears the goals you've finished."
+          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, Paused, or Done. Under Reached, Mark all done moves the goals you've finished to Done."
         },
         "filters": {
           "title": "Goal type",
@@ -2897,11 +2901,11 @@
         },
         "select": {
           "title": "Select goals",
-          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, mark done, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
+          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, mark done, add to a project or delete them together from the bar at the bottom, and tap Stop selecting to finish. Under Done, you can reopen them."
         },
         "selectDesktop": {
           "title": "Select goals",
-          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, marks done, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
+          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, marks done, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first. Under Done, you can reopen them."
         },
         "createGoal": {
           "title": "Create a goal",
@@ -2917,7 +2921,7 @@
         },
         "list": {
           "title": "Your goals",
-          "content": "Every goal appears below in your priority order — active and paused goals first, then reached ones. Use a goal's Edit action to change its target, priority, notes, or projects. A unit can have several Rank, Ascension, Ability or Upgrade goals, each labelled with its own target."
+          "content": "Your goals appear below in priority order — active and paused goals first, then reached ones. Done goals are under the Done status. Use a goal's Edit action to change its target, priority, notes, or projects. A unit can have several Rank, Ascension, Ability or Upgrade goals, each labelled with its own target."
         },
         "seasonFit": {
           "title": "Season fit",

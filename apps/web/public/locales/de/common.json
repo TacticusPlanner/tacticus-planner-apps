@@ -1668,6 +1668,7 @@
       "description": "Erstelle ein Ziel, um den Fortschritt zu einem Charakter-, Kriegsmaschinen- oder Upgrade-Ziel zu verfolgen.",
       "doneTitle": "Alle Ziele erledigt",
       "doneDescription": "Erstelle ein Ziel, um die nächsten Schritte zu planen.",
+      "showDone": "Erledigte Ziele anzeigen",
       "createButton": "Erstelle dein erstes Ziel",
       "filtered": "Keine Ziele in dieser Ansicht."
     },
@@ -1690,7 +1691,8 @@
       "reached": "Erreicht",
       "blocked": "Blockiert",
       "active": "Aktiv",
-      "paused": "Pausiert"
+      "paused": "Pausiert",
+      "done": "Erledigt"
     },
     "columns": {
       "entity": "Charakter",
@@ -1710,7 +1712,7 @@
       "Draft": "Entwurf",
       "Active": "Aktiv",
       "Paused": "Pausiert",
-      "Completed": "Abgeschlossen",
+      "Completed": "Erledigt",
       "Archived": "Archiviert",
       "Reached": "Erreicht"
     },
@@ -1744,6 +1746,7 @@
       "pause": "Pausieren",
       "resume": "Fortsetzen",
       "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
       "markDoneGoal": "Als erledigt markieren: {{entity}}",
@@ -1764,6 +1767,7 @@
       "pause": "Pausieren",
       "resume": "Fortsetzen",
       "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "addToProject": "Zu Projekt hinzufügen",
       "delete": "Löschen",
       "selected_one": "{{count}} ausgewählt",
@@ -1937,8 +1941,8 @@
       "deleted": "Ziel gelöscht.",
       "markedDone_one": "Ziel als erledigt markiert.",
       "markedDone_other": "{{count}} Ziele als erledigt markiert.",
-      "markDoneUndone_one": "Das Ziel ist wieder in deiner Liste.",
-      "markDoneUndone_other": "{{count}} Ziele sind wieder in deiner Liste.",
+      "reopened_one": "Das Ziel ist wieder in deiner Liste.",
+      "reopened_other": "{{count}} Ziele sind wieder in deiner Liste.",
       "undo": "Rückgängig",
       "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "projectCreated": "Projekt erstellt.",
@@ -2889,7 +2893,7 @@
         },
         "statusFilter": {
           "title": "Nach Status filtern",
-          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert. Unter „Erreicht“ räumt „Alle als erledigt markieren“ deine fertigen Ziele weg."
+          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv, pausiert oder erledigt. Unter „Erreicht“ verschiebt „Alle als erledigt markieren“ deine fertigen Ziele zu „Erledigt“."
         },
         "filters": {
           "title": "Zieltyp",
@@ -2897,11 +2901,11 @@
         },
         "select": {
           "title": "Ziele auswählen",
-          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig. Unter Erledigt kannst du sie wieder öffnen."
         },
         "selectDesktop": {
           "title": "Ziele auswählen",
-          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen. Unter Erledigt kannst du sie wieder öffnen."
         },
         "createGoal": {
           "title": "Ziel erstellen",
@@ -2917,7 +2921,7 @@
         },
         "list": {
           "title": "Deine Ziele",
-          "content": "Jedes Ziel erscheint unten in deiner Prioritätsreihenfolge – aktive und pausierte zuerst, danach erreichte. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
+          "content": "Deine Ziele erscheinen unten nach Priorität – aktive und pausierte zuerst, danach erreichte. Erledigte Ziele findest du unter dem Status Erledigt. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
         },
         "seasonFit": {
           "title": "Saison-Passung",
