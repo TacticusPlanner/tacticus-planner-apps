@@ -3,10 +3,12 @@ import { gemIcon } from "@workspace/game-catalog"
 
 import { useNumberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
-import type { EventRewardFormat } from "@/widgets/event-rewards"
 
 import { isFreeOffer } from "../../model/offers/library-offers"
-import type { LibraryOffer } from "../../model/offers/library-offers"
+import type { OfferPrice as OfferPriced } from "../../model/offers/library-offers"
+import type { OfferDeal } from "../../model/offers/offer-deals"
+import type { OfferRewardFormat } from "../../model/offers/use-library-offers"
+import { useOfferPriceText } from "./use-offer-texts"
 
 /**
  * What an offer costs: its dollar price, "Free", or a shop product's currency icon and amount. A
@@ -18,34 +20,19 @@ export function OfferPrice({
   format,
   withBs = false,
 }: {
-  offer: Pick<LibraryOffer, "priceUsdCents" | "cost">
-  format: EventRewardFormat
+  offer: OfferPriced
+  format: OfferRewardFormat
   withBs?: boolean
 }) {
   const { t } = useTranslation("library")
-  const usd = useNumberFormat({ style: "currency", currency: "USD" })
   const whole = useNumberFormat({ maximumFractionDigits: 0 })
-  if (offer.priceUsdCents > 0)
-    return <>{usd.format(offer.priceUsdCents / 100)}</>
+  const priceText = useOfferPriceText(format)
   const cost = offer.cost
-  if (cost == null || isFreeOffer(offer)) return <>{t("offers.row.free")}</>
-  const display = format.reward(cost.type)
-  const amount = format.number(cost.amount)
+  if (offer.priceUsdCents > 0 || cost == null || isFreeOffer(offer))
+    return <>{priceText(offer)}</>
   return (
     <span className="inline-flex flex-col items-end">
-      <span
-        className="inline-flex items-center gap-1"
-        data-testid="library-offer-cost"
-      >
-        {display.iconUrl === undefined ? (
-          `${amount} ${display.label}`
-        ) : (
-          <>
-            <EntityIcon alt={display.label} size="icon" src={display.iconUrl} />
-            {amount}
-          </>
-        )}
-      </span>
+      <CostAmount format={format} offer={offer} />
       {withBs && cost.type !== "gems" && cost.bs !== null && cost.bs > 0 ? (
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           {t("offers.row.costBs")}
@@ -53,6 +40,54 @@ export function OfferPrice({
           {whole.format(cost.bs)}
         </span>
       ) : null}
+    </span>
+  )
+}
+
+/** A deal's price, from its cheapest size to its dearest. */
+export function DealPrice({
+  deal,
+  format,
+}: {
+  deal: OfferDeal
+  format: OfferRewardFormat
+}) {
+  const priceText = useOfferPriceText(format)
+  const dearest = deal.sizes.at(-1) ?? deal.offer
+  if (priceText(dearest) === priceText(deal.offer))
+    return <OfferPrice format={format} offer={deal.offer} />
+  return (
+    <span className="inline-flex items-center gap-1">
+      <OfferPrice format={format} offer={deal.offer} />–
+      <OfferPrice format={format} offer={dearest} />
+    </span>
+  )
+}
+
+/** A shop product's currency icon and amount; the currency's name where it has no icon. */
+function CostAmount({
+  offer,
+  format,
+}: {
+  offer: OfferPriced
+  format: OfferRewardFormat
+}) {
+  if (offer.cost == null) return null
+  const { type, amount } = offer.cost
+  const { iconUrl, label } = format.reward(type, amount)
+  return (
+    <span
+      className="inline-flex items-center gap-1"
+      data-testid="library-offer-cost"
+    >
+      {iconUrl === undefined ? (
+        `${format.number(amount)} ${label}`
+      ) : (
+        <>
+          <EntityIcon alt={label} size="icon" src={iconUrl} />
+          {format.number(amount)}
+        </>
+      )}
     </span>
   )
 }

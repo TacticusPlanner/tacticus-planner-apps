@@ -1,12 +1,18 @@
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { setTestAuth } from "@/test/auth"
-import { render, screen, within } from "@/test/render"
+import { render, screen, waitFor, within } from "@/test/render"
 import { seedGameCatalog } from "@/test/seed"
 
 import type { OffersForYouState } from "../../model/offers/use-offers-for-you"
 import { OffersPage } from "./offers-page"
+
+const captureEvent = vi.hoisted(() => vi.fn())
+vi.mock("@/shared/analytics", async (original) => ({
+  ...(await original<object>()),
+  useAnalyticsActions: () => ({ captureEvent }),
+}))
 
 vi.mock("@/shared/tour", () => ({ useTourPageSteps: () => {} }))
 
@@ -14,15 +20,24 @@ vi.mock("@/shared/tour", () => ({ useTourPageSteps: () => {} }))
  * The signed-in player: goals need 40 Weirdboy shards, which they farm at 20 Blackstone each, and
  * energy costs them 0.5 Blackstone with 600 energy a day (300 Blackstone a day).
  */
-const forYouState: OffersForYouState = {
+const readyForYou = {
   status: "ready",
   context: {
-    shardNeeds: new Map([["orksWeirdboy", 40]]),
+    needs: new Map([["shards/orksWeirdboy", 40]]),
+    bookXp: new Map(),
+    ownedUnits: new Set(["blackHaarken"]),
     farmShardBs: (unitId) => (unitId === "orksWeirdboy" ? 20 : undefined),
     energyBs: 0.5,
     dailyEnergy: 600,
   },
-}
+} satisfies OffersForYouState
+
+let forYouState: OffersForYouState = readyForYou
+
+beforeEach(() => {
+  forYouState = readyForYou
+  captureEvent.mockClear()
+})
 
 vi.mock("../../model/offers/use-offers-for-you", () => ({
   useOffersForYou: () => forYouState,
@@ -36,7 +51,18 @@ const reward = (
   via: string | null = null
 ) => ({ type, min: amount, max: amount, bs, basis, via })
 
-const offers = [
+type TestOffer = {
+  id: string
+  category: string
+  priceUsdCents: number
+  eventKind: string | null
+  eventNumber: number | null
+  eventWeek: null
+  rewards: ReturnType<typeof reward>[]
+  valueBs: number
+}
+
+const offers: [TestOffer, TestOffer, TestOffer] = [
   {
     id: "realMoneyProduct_gems_004",
     category: "Blackstone",
@@ -73,56 +99,187 @@ const offers = [
   },
 ]
 
+/** Battle pass 44 is on now; Holidays starts later; Warp Surge is over. */
+const calendar = (() => {
+  const day = 86_400_000
+  const at = (days: number) => new Date(Date.now() + days * day).toISOString()
+  const row = (
+    occurrenceId: string,
+    definitionId: string,
+    from: number,
+    to: number,
+    parameters: object | null = null
+  ) => ({
+    occurrenceId,
+    definitionId,
+    startUtc: at(from),
+    endUtc: at(to),
+    parameters,
+  })
+  return [
+    row("bp", "battle-pass", -3, 30, {
+      featuredCharacterId: "spaceWolfPriest",
+    }),
+    row("xh", "hse-xenos-hunt", 2, 5),
+    row("ws", "hse-warp-surge", -20, -15),
+  ]
+})()
+
 async function renderPage(
   path = "/library/offers",
   data: readonly object[] = offers
 ) {
-  await seedGameCatalog({ offers: data })
+  await seedGameCatalog({
+    offers: data,
+    "events-calendar": { "2026-12-22": calendar },
+  })
   render(<OffersPage />, { route: "/library/offers", initialEntries: [path] })
 }
 
-const rowIds = () =>
-  screen.getAllByTestId("library-offer-row").map((row) => row.dataset.offerId)
+const rows = () => screen.getAllByTestId("library-offer-row")
+const rowIds = () => rows().map((row) => row.dataset.offerId)
+const sectionNamed = (name: string) => screen.getByRole("region", { name })
+
+const openSection = async (name: RegExp) => {
+  await userEvent.click(await screen.findByRole("button", { name }))
+}
+
+/** A search for everything, which opens every section and up to three groups. */
+const ALL = "/library/offers?q=product"
+
+const pass44 = {
+  ...offers[2],
+  rewards: [
+    reward("gems", 8525, 1, "market", "battlePassPremium"),
+    reward("shards_spaceWolfPriest", 100, 0, "market"),
+  ],
+}
+
+const saleWith = (
+  id: string,
+  priceUsdCents: number,
+  rewards: ReturnType<typeof reward>[],
+  extra: object = {}
+) => ({
+  id,
+  category: "Blackstone",
+  priceUsdCents,
+  eventKind: null,
+  eventNumber: null,
+  eventWeek: null,
+  rewards,
+  valueBs: rewards.reduce((sum, { bs, min }) => sum + (bs ?? 0) * min, 0),
+  ...extra,
+})
 
 describe("Library Offers", () => {
-  it("lists offers by value for money with price, value and multiple", async () => {
-    await renderPage()
-    await screen.findAllByTestId("library-offers-list")
-    expect(rowIds()).toEqual([
-      "product_bp_44",
-      "realMoneyProduct_lhe_adventure_bundle_91",
-      "realMoneyProduct_gems_004",
+  it("opens on what is on now, folding what no event sells and what is over", async () => {
+    await renderPage("/library/offers", [
+      offers[0],
+      pass44,
+      saleWith("product_homescreen_event_xenos_hunt_bundle", 499, [
+        reward("gems", 700, 1, "market"),
+      ]),
+      saleWith("product_homescreen_event_warp_surge_bundle", 499, [
+        reward("gems", 700, 1, "market"),
+      ]),
     ])
-    const pass = screen.getAllByTestId("library-offer-row")[0]
-    // $9.99 for 8,525 Blackstone, worth $65.58 at 130 per dollar: 6.6×.
-    expect(pass).toHaveTextContent("$9.99")
-    expect(pass).toHaveTextContent("8,525")
-    expect(pass).toHaveTextContent("worth $65.58")
-    expect(pass).toHaveTextContent("6.6×")
-    expect(screen.getAllByTestId("library-offer-row")[1]).toHaveTextContent(
-      "1 reward unpriced"
+    await screen.findByTestId("library-offers-groups")
+    expect(
+      screen
+        .getAllByRole("heading", { level: 2 })
+        .map((heading) => heading.textContent)
+    ).toEqual([
+      "On now",
+      "Coming up",
+      "Not tied to an event1 category",
+      "Past events1 event",
+    ])
+    // Only the running event's offers show.
+    expect(rowIds()).toEqual(["product_bp_44"])
+    expect(sectionNamed("On now")).toHaveTextContent(
+      /Battle pass 44.*Ends .* · 1 offer · up to 6\.6×/
     )
+
+    await openSection(/^Past events/)
+    await openSection(/^Warp Surge/)
+    expect(rowIds()).toContain("product_homescreen_event_warp_surge_bundle")
+  })
+
+  it("shows a row's price, value for money and verdict", async () => {
+    await renderPage(ALL)
+    await screen.findAllByTestId("library-offers-list")
+    const byId = new Map(rows().map((row) => [row.dataset.offerId, row]))
+    // $9.99 for 8,525 Blackstone, worth $65.58 at 130 per dollar: 6.6×.
+    const pass = byId.get("product_bp_44")
+    expect(pass).toHaveTextContent("$9.99")
+    expect(pass).toHaveTextContent("Great")
+    expect(pass).toHaveTextContent("6.6×")
+    expect(pass).not.toHaveTextContent("65.58")
+    // The Quest bundle's token has no price.
+    const bundle = byId.get("realMoneyProduct_lhe_adventure_bundle_91")
+    expect(bundle).toHaveTextContent("at least 1.4×")
+    expect(
+      within(bundle as HTMLElement).queryByTestId("library-offer-verdict")
+    ).toBeNull()
+    expect(byId.get("realMoneyProduct_gems_004")).toHaveTextContent("Fair")
+  })
+
+  it("says an offer with no priced reward is not valued", async () => {
+    await renderPage(ALL, [
+      saleWith("product_legendary_event_pass_16", 999, [
+        reward("legEcBonus", 1, null, "unpriced"),
+      ]),
+    ])
+    const row = await screen.findByTestId("library-offer-row")
+    expect(row).toHaveTextContent("Not valued")
+    expect(row).not.toHaveTextContent("0.0×")
+  })
+
+  it("lists a deal once with its sizes, and shows each size in the details", async () => {
+    const user = userEvent.setup()
+    await renderPage(ALL, [
+      saleWith("product_deal_LD", 499, [reward("gems", 700, 1, "market")]),
+      saleWith("product_deal_HD", 1999, [reward("gems", 7800, 1, "market")]),
+    ])
+    const row = await screen.findByTestId("library-offer-row")
+    expect(row).toHaveTextContent(
+      "The game shows you one of these sizes: $4.99, $19.99"
+    )
+    expect(row).toHaveTextContent("1.1–3.0×")
+    expect(row).toHaveTextContent("Depends on size")
+    expect(row).toHaveTextContent("700–7,800")
+
+    await user.click(row)
+    const details = await screen.findByRole("dialog")
+    expect(
+      within(details).getByTestId("library-offer-summary")
+    ).toHaveTextContent("Fair")
+    await user.click(within(details).getByRole("combobox", { name: "Size" }))
+    await user.click(await screen.findByRole("option", { name: "$19.99" }))
+    expect(
+      within(details).getByTestId("library-offer-summary")
+    ).toHaveTextContent("Great")
+    expect(details).toHaveTextContent("7,800")
   })
 
   it("names offers and categories in the player's words", async () => {
-    await renderPage()
+    await renderPage(ALL)
     await screen.findAllByTestId("library-offers-list")
-    const [pass, bundle, blackstone] =
-      screen.getAllByTestId("library-offer-row")
+    const text = screen.getByTestId("library-offers-groups")
     // The game's shop has no title for a battle pass outside its home screen carousel.
-    expect(pass).toHaveTextContent("Battle pass 44")
-    expect(pass).toHaveTextContent("value for money")
+    expect(text).toHaveTextContent("Battle pass 44")
     // The game's own title, with the event that tells reruns apart.
-    expect(bundle).toHaveTextContent("Zapspitta Quest Bundle (event 91)")
-    expect(blackstone).toHaveTextContent("Crate of Blackstone")
-    expect(bundle).toHaveTextContent("Quest offers")
+    expect(text).toHaveTextContent("Zapspitta Quest Bundle (event 91)")
+    expect(text).toHaveTextContent("Crate of Blackstone")
+    expect(text).toHaveTextContent("Quest offers")
     expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
       "3 of 3 offers in 3 groups"
     )
   })
 
   it("names a campaign offer by the game's title and its campaign and draws a drop table's game icon", async () => {
-    await renderPage("/library/offers", [
+    await renderPage(ALL, [
       {
         id: "product_eventCampaign1_upgrades_m_epic_v3",
         category: "Campaign Bundles",
@@ -151,99 +308,33 @@ describe("Library Offers", () => {
     )
   })
 
-  it("sorts the offers within a group and keeps one category", async () => {
+  it("filters from one Filters button and counts what is set", async () => {
     const user = userEvent.setup()
-    const pass = offers[2] as (typeof offers)[number]
-    await renderPage("/library/offers?sort=price", [
-      ...offers,
-      {
-        ...pass,
-        id: "product_bp_44_ep",
-        priceUsdCents: 2399,
-        valueBs: 9000,
-      },
-    ])
-    await screen.findAllByTestId("library-offers-list")
-    expect(rowIds()).toEqual([
-      "product_bp_44_ep",
-      "product_bp_44",
-      "realMoneyProduct_lhe_adventure_bundle_91",
-      "realMoneyProduct_gems_004",
-    ])
-
+    await renderPage("/library/offers", [offers[0], pass44, offers[1]])
+    await screen.findByTestId("library-offers-groups")
+    await user.click(screen.getByRole("button", { name: "Filters" }))
     await user.click(screen.getByRole("combobox", { name: "Category" }))
     await user.click(await screen.findByRole("option", { name: "Blackstone" }))
     expect(rowIds()).toEqual(["realMoneyProduct_gems_004"])
-  })
-
-  it("groups offers by event under a heading per kind of event, offers no event sells last by category", async () => {
-    await renderPage()
-    const kinds = await screen.findAllByTestId("library-offers-kind")
-    expect(
-      kinds.map(
-        (kind) => within(kind).getByRole("heading", { level: 2 }).textContent
-      )
-    ).toEqual(["Battle passes", "Quest events", "Not tied to an event"])
-    const sections = screen.getAllByTestId("library-offers-group-section")
-    expect(
-      sections.map(
-        (section) =>
-          within(section).getByRole("heading", { level: 3 }).textContent
-      )
-    ).toEqual([
-      expect.stringContaining("Battle pass 44"),
-      expect.stringContaining("Quest event 91"),
-      expect.stringContaining("Blackstone"),
-    ])
-    expect(sections[0]).toHaveTextContent("1 offer · up to 6.6×")
-  })
-
-  it("closes the groups when there are many and opens one on click", async () => {
-    const user = userEvent.setup()
-    const pass = offers[2] as (typeof offers)[number]
-    await renderPage("/library/offers", [
-      ...offers,
-      { ...pass, id: "product_bp_43", eventNumber: 43 },
-    ])
-    const sections = await screen.findAllByTestId(
-      "library-offers-group-section"
-    )
-    expect(sections).toHaveLength(4)
-    expect(screen.queryByTestId("library-offer-row")).toBeNull()
-
-    await user.click(
-      within(sections[2] as HTMLElement).getByRole("button", {
-        name: /Quest event 91/,
-      })
-    )
-    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
-  })
-
-  it("keeps one kind of event and finds events by name", async () => {
-    const user = userEvent.setup()
-    await renderPage("/library/offers?q=quest%20event")
-    await screen.findAllByTestId("library-offers-list")
-    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
-
-    await user.clear(screen.getByRole("searchbox"))
-    await user.click(screen.getByRole("combobox", { name: "Event" }))
-    await user.click(
-      await screen.findByRole("option", { name: "Not tied to an event" })
-    )
-    expect(rowIds()).toEqual(["realMoneyProduct_gems_004"])
-  })
-
-  it("names an event with its featured hero", async () => {
-    await seedGameCatalog({
-      characters: [{ id: "orksWeirdboy", name: "Zapspitta", faction: "Orks" }],
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "library_offers_filter_set",
+      filter: "category",
     })
-    await renderPage()
-    const sections = await screen.findAllByTestId(
-      "library-offers-group-section"
+
+    await user.click(screen.getByRole("combobox", { name: "Category" }))
+    await user.click(
+      await screen.findByRole("option", { name: "All categories" })
     )
-    expect(
-      within(sections[1] as HTMLElement).getByRole("heading", { level: 3 })
-    ).toHaveTextContent("Quest event 91 (Zapspitta)")
+    await user.click(screen.getByRole("combobox", { name: "Reward" }))
+    await user.click(await screen.findByRole("option", { name: "Orbs" }))
+    expect(screen.getByTestId("library-offers-no-match")).toBeVisible()
+    await user.click(screen.getByRole("combobox", { name: "Reward" }))
+    await user.click(await screen.findByRole("option", { name: "All rewards" }))
+
+    await user.click(screen.getByRole("combobox", { name: "Event" }))
+    await user.click(await screen.findByRole("option", { name: "Quest event" }))
+    expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
+    expect(captureEvent).toHaveBeenCalledTimes(3)
   })
 
   it("keeps the offers paying a unit's shards", async () => {
@@ -252,39 +343,141 @@ describe("Library Offers", () => {
     await screen.findAllByTestId("library-offers-list")
     expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
 
+    await user.click(screen.getByRole("button", { name: "Filters, 1 active" }))
     await user.click(screen.getByRole("button", { name: "Clear unit" }))
-    expect(rowIds()).toHaveLength(3)
+    expect(screen.getByTestId("library-offers-count")).toHaveTextContent(
+      "3 of 3 offers"
+    )
   })
 
-  it("keeps the offers paying a kind of reward", async () => {
-    const user = userEvent.setup()
-    const gems = offers[0] as (typeof offers)[number]
-    await renderPage("/library/offers", [
-      ...offers,
-      {
-        ...gems,
-        id: "realMoneyProduct_orbs_001",
-        rewards: [
-          reward("heroAscensionOrbsLegendaryImperial", 5, 120, "market"),
-        ],
-      },
-    ])
-    await screen.findAllByTestId("library-offers-list")
-    await user.click(screen.getByRole("combobox", { name: "Reward" }))
-    await user.click(await screen.findByRole("option", { name: "Orbs" }))
-    expect(rowIds()).toEqual(["realMoneyProduct_orbs_001"])
-  })
-
-  it("searches reward types", async () => {
+  it("searches reward types and events", async () => {
     await renderPage("/library/offers?q=weirdboy")
     await screen.findAllByTestId("library-offers-list")
     expect(rowIds()).toEqual(["realMoneyProduct_lhe_adventure_bundle_91"])
   })
 
-  it("explains an offer's value reward by reward", async () => {
+  it("names an event with its featured hero", async () => {
+    await seedGameCatalog({
+      characters: [{ id: "orksWeirdboy", name: "Zapspitta", faction: "Orks" }],
+    })
+    await renderPage(ALL)
+    expect(
+      await screen.findByRole("button", {
+        name: /^Quest event 91 \(Zapspitta\)/,
+      })
+    ).toBeVisible()
+  })
+
+  it("keeps opened events open when the sort changes", async () => {
     const user = userEvent.setup()
     await renderPage()
-    const [, bundle] = await screen.findAllByTestId("library-offer-row")
+    await openSection(/^Not tied to an event/)
+    await openSection(/^Blackstone/)
+    expect(rowIds()).toContain("realMoneyProduct_gems_004")
+    await user.click(screen.getByRole("combobox", { name: /^Sort/ }))
+    await user.click(await screen.findByRole("option", { name: "Price" }))
+    expect(rowIds()).toContain("realMoneyProduct_gems_004")
+  })
+
+  it("lists today's free offers first and hides a calendar's other days", async () => {
+    vi.useFakeTimers({
+      now: Date.parse("2026-12-22T12:00:00Z"),
+      toFake: ["Date"],
+    })
+    try {
+      const door = (day: number, id: string, priceUsdCents: number) =>
+        saleWith(
+          `product_calendar_advent_2026_day_${day}_${id}`,
+          priceUsdCents,
+          [reward("gems", 1300, 1, "market")]
+        )
+      await renderPage("/library/offers", [
+        door(22, "free", 0),
+        door(22, "M1", 499),
+        door(23, "M1", 499),
+      ])
+      const free = await screen.findByTestId("library-offers-free-today")
+      expect(within(free).getByTestId("library-offer-row")).toHaveTextContent(
+        "Free"
+      )
+      expect(rowIds()).toEqual([
+        "product_calendar_advent_2026_day_22_free",
+        "product_calendar_advent_2026_day_22_M1",
+      ])
+      expect(sectionNamed("On now")).toHaveTextContent("Day 22 of 24")
+      await userEvent.click(
+        screen.getByRole("button", { name: "Show 1 offer from other days" })
+      )
+      expect(rowIds()).toContain("product_calendar_advent_2026_day_23_M1")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("keeps today's offers on top when the other days are shown", async () => {
+    vi.useFakeTimers({
+      now: Date.parse("2026-12-22T12:00:00Z"),
+      toFake: ["Date"],
+    })
+    try {
+      const days = Array.from({ length: 12 }, (_, index) => index + 11)
+      await renderPage(
+        "/library/offers",
+        days.map((day) =>
+          saleWith(`product_calendar_advent_2026_day_${day}_M1`, 499, [
+            reward("gems", 1300, 1, "market"),
+          ])
+        )
+      )
+      await userEvent.click(
+        await screen.findByRole("button", {
+          name: "Show 11 offers from other days",
+        })
+      )
+      expect(rowIds()).toHaveLength(12)
+      expect(rowIds()[0]).toBe("product_calendar_advent_2026_day_22_M1")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("finds an offer by the plural name its rewards show", async () => {
+    await renderPage("/library/offers?q=Random+Legendary+items", [
+      saleWith("product_items", 499, [
+        reward("itemsLegendary", 4, 100, "market"),
+      ]),
+      saleWith("product_gems", 499, [reward("gems", 1300, 1, "market")]),
+    ])
+    expect(await screen.findByTestId("library-offer-row")).toHaveAttribute(
+      "data-offer-id",
+      "product_items"
+    )
+  })
+
+  it("shows the year of a date outside the current one", async () => {
+    vi.useFakeTimers({
+      now: Date.parse("2027-01-05T12:00:00Z"),
+      toFake: ["Date"],
+    })
+    try {
+      await renderPage("/library/offers?q=advent", [
+        saleWith("product_calendar_advent_2026_day_22_M1", 499, [
+          reward("gems", 1300, 1, "market"),
+        ]),
+      ])
+      expect(await screen.findByText(/Ended Dec \d+, 2026/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("explains an offer's value reward by reward", async () => {
+    const user = userEvent.setup()
+    await renderPage(ALL)
+    const bundle = (await screen.findAllByTestId("library-offer-row")).find(
+      (row) =>
+        row.dataset.offerId === "realMoneyProduct_lhe_adventure_bundle_91"
+    )
     if (!bundle) throw new Error("the Quest Bundle row is missing")
     await user.click(bundle)
     const details = await screen.findByRole("dialog")
@@ -301,10 +494,23 @@ describe("Library Offers", () => {
     expect(lines[0]).toHaveTextContent("3,570")
     expect(lines[0]).toHaveTextContent("102 × 35")
     expect(lines[2]).toHaveTextContent("Unpriced")
+    // The value moved here from the row.
+    expect(
+      within(details).getByTestId("library-offer-summary")
+    ).toHaveTextContent("3,630")
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "library_offer_details_opened",
+      prices: "list",
+      eventKind: "quest",
+      verdict: null,
+    })
+    expect(
+      within(details).getByRole("link", { name: /^Open / })
+    ).toHaveAttribute("href", expect.stringContaining("/library/"))
   })
 
   it("prices a Blackstone shop product by its cost, and a free track as free", async () => {
-    await renderPage("/library/offers", [
+    await renderPage(ALL, [
       {
         id: "product_chest_mythic",
         category: "Blackstone Chests",
@@ -346,7 +552,7 @@ describe("Library Offers", () => {
 
   it("explains a subscription's daily delivery", async () => {
     const user = userEvent.setup()
-    await renderPage("/library/offers", [
+    await renderPage(ALL, [
       {
         id: "realMoneyProduct_gemsDailyIncome_001",
         category: "Blackstone Subscription",
@@ -373,30 +579,28 @@ describe("Library Offers", () => {
   })
 
   it("offers For you prices only when signed in", async () => {
-    await renderPage("/library/offers?prices=forYou")
+    await renderPage("/library/offers?prices=forYou&q=product")
     await screen.findAllByTestId("library-offers-list")
     expect(screen.queryByTestId("library-offers-prices")).toBeNull()
     // Signed out, a For you link shows list values.
-    expect(screen.getAllByTestId("library-offer-row")[1]).toHaveTextContent(
-      "3,630"
-    )
+    expect(screen.queryByText("for you")).toBeNull()
     expect(screen.queryByTestId("library-offer-days")).toBeNull()
   })
 
-  it("values offers for the signed-in player", async () => {
+  it("values offers for the signed-in player from the start", async () => {
     setTestAuth({ authenticated: true })
     const user = userEvent.setup()
-    await renderPage()
+    await renderPage(ALL)
     await screen.findAllByTestId("library-offers-list")
-    await user.click(screen.getByRole("radio", { name: "For you" }))
+    expect(screen.getByRole("radio", { name: "For you" })).toBeChecked()
 
     // The bundle: 20 tickets × 3 = 60, then 40 needed shards × 20 + 62 spare × 8.75 = 1,342.5.
-    const bundle = (await screen.findAllByTestId("library-offer-row")).find(
+    const bundle = rows().find(
       (row) =>
         row.dataset.offerId === "realMoneyProduct_lhe_adventure_bundle_91"
     )
     if (!bundle) throw new Error("the Quest Bundle row is missing")
-    expect(bundle).toHaveTextContent("1,403")
+    expect(bundle).toHaveTextContent("for you")
     // 1,402.5 Blackstone over 300 a day.
     expect(within(bundle).getByTestId("library-offer-days")).toHaveTextContent(
       "4.7 days of energy"
@@ -405,12 +609,58 @@ describe("Library Offers", () => {
     await user.click(bundle)
     const details = await screen.findByRole("dialog")
     expect(details).toHaveTextContent("Blackstone value for you")
+    expect(details).toHaveTextContent("1,403")
     const [shards] = within(details).getAllByTestId("library-offer-reward")
     expect(shards?.dataset.basis).toBe("goalAndSurplus")
     expect(shards).toHaveTextContent(
-      "Your goals need 40 · the rest at the Rogue Trader rate"
+      "Your goals need 40 of 102 · the rest at the Rogue Trader rate"
     )
     expect(shards).toHaveTextContent("40 × 20 + 62 × 8.75")
+    expect(
+      within(details).getByRole("link", { name: "Open Quests" })
+    ).toHaveAttribute("href", "/dailies/quest")
+    await user.keyboard("{Escape}")
+
+    await user.click(screen.getByRole("radio", { name: "List" }))
+    expect(captureEvent).toHaveBeenCalledWith({
+      type: "library_offers_prices_changed",
+      prices: "list",
+    })
+    await waitFor(() => expect(screen.queryByText("for you")).toBeNull())
+  })
+
+  it("counts the unlock of a hero the player has for nothing", async () => {
+    setTestAuth({ authenticated: true })
+    await renderPage(ALL, [
+      saleWith("product_campaign_unlock", 999, [
+        reward("hero_blackHaarken", 1, 4550, "market"),
+        reward("gems", 650, 1, "market"),
+      ]),
+    ])
+    const row = await screen.findByTestId("library-offer-row")
+    expect(row).toHaveTextContent("Owned")
+    expect(row).toHaveTextContent("0.5×")
+    expect(row).toHaveTextContent("Poor")
+  })
+
+  it("shows list prices and says so when the player's goals can't be read", async () => {
+    setTestAuth({ authenticated: true })
+    forYouState = { status: "error", retry: () => {} }
+    await renderPage(ALL)
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "these are list prices"
+    )
+    expect(await screen.findAllByTestId("library-offer-row")).toHaveLength(3)
+  })
+
+  it("says rewards keep their list prices when no goal needs anything", async () => {
+    setTestAuth({ authenticated: true })
+    forYouState = {
+      status: "ready",
+      context: { ...readyForYou.context, needs: new Map() },
+    }
+    await renderPage(ALL)
+    expect(await screen.findByTestId("library-offers-no-needs")).toBeVisible()
   })
 
   it("shows its empty state when the game data has no offers", async () => {

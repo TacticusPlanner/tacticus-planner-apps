@@ -354,6 +354,19 @@ export function useAnalyticsActions() {
             goal_type: event.goalType,
           })
           break
+        case "library_offer_details_opened":
+          client.capture(event.type, {
+            prices: event.prices,
+            event_kind: event.eventKind,
+            verdict: event.verdict,
+          })
+          break
+        case "library_offers_filter_set":
+          client.capture(event.type, { filter: event.filter })
+          break
+        case "library_offers_prices_changed":
+          client.capture(event.type, { prices: event.prices })
+          break
         case "legendary_event_upgrade_impact_expanded":
           client.capture(event.type, {
             event_id: event.eventId,

@@ -20,12 +20,14 @@ const NO_UPGRADES = new Map<string, GameCatalogUpgradeView>()
 export interface RewardDisplay {
   label: string
   iconUrl?: GameIcon
+  /** The planner has no name for the reward: the label is its id's words. */
+  unnamed?: true
 }
 
 /** Display helpers for a seasonal event's rewards (event shop, Survival). */
 export interface EventRewardFormat {
-  /** A reward's planner label and icon, from its id. */
-  reward: (rewardType: string, unitId?: string) => RewardDisplay
+  /** A reward's planner label and icon, from its id; the label fits `count` of it when given. */
+  reward: (rewardType: string, unitId?: string, count?: number) => RewardDisplay
   currencyIcon: (currency: string) => string | undefined
   number: (value: number) => string
 }
@@ -100,7 +102,11 @@ export function useEventRewardFormat(): EventRewardFormat {
     const numbers = numberFormat(language)
     const context = { t, charactersById, mowsById, equipmentById }
 
-    const reward = (rewardType: string, unitId?: string): RewardDisplay => {
+    const reward = (
+      rewardType: string,
+      unitId?: string,
+      count?: number
+    ): RewardDisplay => {
       // Survival medals pay event points by tier (xp_seasonal, xp_seasonalCrescendo).
       if (
         rewardType === "xp_seasonal" ||
@@ -142,7 +148,10 @@ export function useEventRewardFormat(): EventRewardFormat {
           iconUrl: seasonal.iconUrl,
         }
       }
-      const display = shopRewardDisplay(rewardType, unitId, context)
+      const display = shopRewardDisplay(rewardType, unitId, {
+        ...context,
+        count,
+      })
       // An upgrade material as the game draws it: plate, material, rarity frame, crafted badge.
       const upgrade =
         display.kind === "upgrade" ? upgradesById.get(rewardType) : undefined
@@ -155,7 +164,11 @@ export function useEventRewardFormat(): EventRewardFormat {
           }),
         }
       }
-      return { label: display.label, iconUrl: display.iconUrl }
+      return {
+        label: display.label,
+        iconUrl: display.iconUrl,
+        ...(display.unnamed ? { unnamed: true } : {}),
+      }
     }
 
     return {

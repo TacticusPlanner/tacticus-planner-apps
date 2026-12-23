@@ -3527,5 +3527,6 @@
       "formatChanged": "Couldn't be read after a game update",
       "absent": "Not in the file right now"
     }
-  }
+  },
+  "offersLink": "See offers"
 }

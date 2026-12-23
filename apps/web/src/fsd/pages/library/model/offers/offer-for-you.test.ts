@@ -5,6 +5,7 @@ import {
   energyPriceBs,
   forYouOffer,
   forYouReward,
+  needAmounts,
   nodeShardPriceBs,
 } from "./offer-for-you"
 import type { EnergyTier, ForYouContext } from "./offer-for-you"
@@ -32,7 +33,9 @@ const reward = (
 })
 
 const context = (overrides: Partial<ForYouContext> = {}): ForYouContext => ({
-  shardNeeds: new Map([["orksWeirdboy", 60]]),
+  needs: new Map([["shards/orksWeirdboy", 60]]),
+  bookXp: new Map([["Legendary", 12_500]]),
+  ownedUnits: new Set(["orksWeirdboy"]),
   farmShardBs: (unit) => (unit === "orksWeirdboy" ? 4.65 : undefined),
   energyBs: 0.5,
   dailyEnergy: 538,
@@ -80,7 +83,7 @@ describe("forYouReward", () => {
     expect(item).toMatchObject({
       basis: "goalAndSurplus",
       needed: 60,
-      shardBs: 4.65,
+      neededBs: 4.65,
     })
     expect(item.valueBs).toBeCloseTo(60 * 4.65 + 42 * SURPLUS_SHARD_BS)
   })
@@ -88,9 +91,9 @@ describe("forYouReward", () => {
   it("keeps the list price for needed shards the player can't farm cheaper", () => {
     const item = forYouReward(
       reward("shards_ultraTitus", 50, 35),
-      context({ shardNeeds: new Map([["ultraTitus", 100]]) })
+      context({ needs: new Map([["shards/ultraTitus", 100]]) })
     )
-    expect(item).toMatchObject({ basis: "goal", needed: 50, shardBs: 35 })
+    expect(item).toMatchObject({ basis: "goal", needed: 50, neededBs: 35 })
     expect(item.valueBs).toBe(1750)
   })
 
@@ -113,6 +116,96 @@ describe("forYouReward", () => {
   })
 })
 
+describe("forYouReward for the plan's other needs", () => {
+  it("values badges, orbs, upgrades and books by what the goals are short of", () => {
+    const needs = new Map([
+      ["badge/Legendary/Xenos", 3],
+      ["upgrade/upgHpL112", 10],
+      ["xp", 20_000],
+    ])
+    // 3 of 5 at the list price, the other 2 at a quarter of it.
+    expect(
+      forYouReward(
+        reward("abilityTokenLegendary_Xenos", 5, 100),
+        context({ needs })
+      )
+    ).toMatchObject({ basis: "goalAndSurplus", needed: 3, valueBs: 350 })
+    expect(
+      forYouReward(reward("upgHpL112", 4, 90), context({ needs }))
+    ).toMatchObject({ basis: "goal", needed: 4, valueBs: 360 })
+    // 20,000 XP takes two Legendary books.
+    expect(
+      forYouReward(reward("xpLegendary", 5, 40), context({ needs }))
+    ).toMatchObject({ basis: "goalAndSurplus", needed: 2, valueBs: 110 })
+    expect(
+      forYouReward(
+        reward("abilityTokenLegendary_Imperial", 5, 100),
+        context({ needs })
+      )
+    ).toMatchObject({ basis: "surplus", needed: 0, valueBs: 125 })
+  })
+
+  it("covers whichever alliance is short with a pick of alliance", () => {
+    expect(
+      forYouReward(
+        reward("draft_ascensionOrbsEpic", 5, 100),
+        context({
+          needs: new Map([
+            ["orb/Epic/Imperial", 2],
+            ["orb/Epic/Chaos", 3],
+          ]),
+        })
+      )
+    ).toMatchObject({ basis: "goal", needed: 5 })
+  })
+
+  it("counts the unlock of a hero the player has for nothing", () => {
+    expect(
+      forYouReward(reward("hero_orksWeirdboy", 1, 4550), context())
+    ).toMatchObject({ basis: "owned", valueBs: 0 })
+    expect(
+      forYouReward(reward("hero_ultraTitus", 1, 4550), context())
+    ).toMatchObject({ basis: "list", valueBs: 4550 })
+  })
+
+  it("keeps list prices for a player whose goals need nothing", () => {
+    expect(
+      forYouReward(
+        reward("shards_ultraTitus", 10, 35),
+        context({ needs: new Map() })
+      )
+    ).toMatchObject({ basis: "list", valueBs: 350 })
+  })
+})
+
+describe("needAmounts", () => {
+  it("lists what the plan is short of", () => {
+    expect(
+      needAmounts({
+        abilityBadges: {
+          Xenos: { Legendary: { short: 3 }, Epic: { short: 0 } },
+        },
+        orbs: { Chaos: { Epic: { short: 2 } } },
+        forgeBadges: { Rare: { short: 4 } },
+        components: { Imperial: { short: 5 } },
+        xp: { short: 100 },
+        upgrades: new Map([["upgHpL112", { short: 6 }]]),
+        shards: new Map([["orksWeirdboy", 7]]),
+      })
+    ).toEqual(
+      new Map([
+        ["badge/Legendary/Xenos", 3],
+        ["orb/Epic/Chaos", 2],
+        ["forge/Rare", 4],
+        ["component/Imperial", 5],
+        ["xp", 100],
+        ["upgrade/upgHpL112", 6],
+        ["shards/orksWeirdboy", 7],
+      ])
+    )
+  })
+})
+
 describe("forYouOffer", () => {
   it("sums the rewards and turns the value into days of daily energy", () => {
     const offer = forYouOffer(
@@ -132,7 +225,7 @@ describe("forYouOffer", () => {
           reward("shards_spaceWolfPriest", 50, 35),
         ],
       },
-      context({ shardNeeds: new Map([["spaceWolfPriest", 60]]) })
+      context({ needs: new Map([["shards/spaceWolfPriest", 60]]) })
     )
     expect(offer.rewards[0]).toMatchObject({ basis: "goal", needed: 50 })
     expect(offer.rewards[1]).toMatchObject({

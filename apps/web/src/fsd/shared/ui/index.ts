@@ -109,6 +109,8 @@ export {
   SegmentedControl,
   ToolbarField,
 } from "./page-toolbar"
+export { OffersLink } from "./offers-link"
+export { offersPath } from "./offers-path"
 export { useViewPlacement } from "./view-placement"
 export { ObjectiveIcon } from "./objective-icon"
 export type { ObjectiveIconSpec } from "./objective-icon"

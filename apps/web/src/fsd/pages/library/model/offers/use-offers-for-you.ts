@@ -1,18 +1,21 @@
 import { useCallback, useMemo } from "react"
 
-import { dropRate } from "@/entities/goal-farming"
+import { dropRate, useLevelRules } from "@/entities/goal-farming"
 import {
   toDailyEnergyTiers,
   usePlanningSettings,
 } from "@/entities/planning-setting"
 import { useGoalCatalog, usePlanItemNeeds } from "@/features/goal-planning"
-import { useCatalogDataset } from "@/shared/local-data"
+import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
-import { energyPriceBs, nodeShardPriceBs } from "./offer-for-you"
+import { energyPriceBs, needAmounts, nodeShardPriceBs } from "./offer-for-you"
 import type { ForYouContext } from "./offer-for-you"
 
 /** The list price of energy (the Blackstone shop's refill rate), for a game config with no refill. */
 const LIST_ENERGY_BS = 0.5
+
+const toUnitIds = (units: readonly { unitId: string }[] | null) =>
+  (units ?? []).map((unit) => unit.unitId)
 
 export type OffersForYouState =
   | { status: "loading" }
@@ -20,8 +23,8 @@ export type OffersForYouState =
   | { status: "ready"; context: ForYouContext }
 
 /**
- * What the For you prices read of the signed-in player: the shards their goals need (the plan the
- * Goals pages show), each hero's cheapest shard from the campaign nodes they can raid today, and
+ * What the For you prices read of the signed-in player: what their goals still need (the plan the
+ * Goals pages show), the heroes they have, each hero's cheapest shard from the campaign nodes they can raid today, and
  * energy at the price of their Daily energy setting's last refill.
  */
 export function useOffersForYou(): OffersForYouState {
@@ -38,6 +41,11 @@ export function useOffersForYou(): OffersForYouState {
           LIST_ENERGY_BS)
       : undefined
   const { charactersById, battlesById } = catalog
+  const levelRules = useLevelRules()
+  const heroes = usePlayerChunk("characters", toUnitIds)
+  const mows = usePlayerChunk("mows", toUnitIds)
+  const heroIds = heroes.status === "ready" ? heroes.data : undefined
+  const mowIds = mows.status === "ready" ? mows.data : undefined
 
   const farmShardBs = useCallback(
     (unitId: string) => {
@@ -59,13 +67,27 @@ export function useOffersForYou(): OffersForYouState {
     () =>
       energyBs !== undefined
         ? {
-            shardNeeds: plan.needs.shards,
+            needs: needAmounts(plan.needs),
+            bookXp: new Map(
+              Object.entries(levelRules?.xpBooks ?? {}).map(
+                ([rarity, book]) => [rarity, book.xp]
+              )
+            ),
+            ownedUnits: new Set([...(heroIds ?? []), ...(mowIds ?? [])]),
             farmShardBs,
             energyBs,
             dailyEnergy: settings.dailyEnergy,
           }
         : null,
-    [energyBs, plan.needs.shards, farmShardBs, settings.dailyEnergy]
+    [
+      energyBs,
+      plan.needs,
+      levelRules,
+      heroIds,
+      mowIds,
+      farmShardBs,
+      settings.dailyEnergy,
+    ]
   )
 
   if (plan.isError) return { status: "error", retry: plan.retry }
@@ -76,6 +98,8 @@ export function useOffersForYou(): OffersForYouState {
     return { status: "error", retry: tiersRead.retry }
   if (
     settingsLoading ||
+    heroes.status === "loading" ||
+    mows.status === "loading" ||
     plan.loading ||
     catalog.loading ||
     !catalog.battlesReady ||

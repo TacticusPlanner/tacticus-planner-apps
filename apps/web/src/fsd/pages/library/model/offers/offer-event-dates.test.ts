@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import type { LibraryOffer } from "./library-offers"
 import {
+  eventDayOf,
   offerEventDates,
   offerEventStatus,
   offerEventStatuses,
-  statusRank,
 } from "./offer-event-dates"
-import { groupOffersByEvent } from "./offer-events"
+import type { DatedGroup } from "./offer-event-dates"
+import { offerEvent, offerEventKey, withoutDay } from "./offer-events"
 
 const offer = (
   id: string,
@@ -81,22 +82,52 @@ const rows = [
     "2026-11-01T00:00:00Z",
     "2026-11-08T00:00:00Z"
   ),
+  {
+    definitionId: "survival",
+    startUtc: "2026-12-12T00:00:00Z",
+    endUtc: "2026-12-19T00:00:00Z",
+    parameters: { survivalEventId: "crescendo-b" },
+  },
+  {
+    definitionId: "hse-against-the-tide",
+    startUtc: "2026-12-19T00:00:00Z",
+    endUtc: "2026-12-26T00:00:00Z",
+    parameters: { hseVariant: "run-2" },
+  },
+  {
+    definitionId: "campaign-event",
+    startUtc: "2026-12-10T00:00:00Z",
+    endUtc: "2026-12-20T00:00:00Z",
+    parameters: null,
+  },
 ]
-const dates = offerEventDates(rows, new Map([[46, "lostaFearmonger"]]))
 const NOW = Date.parse("2026-12-16T09:00:00Z")
+const dates = offerEventDates({
+  rows,
+  shops: [
+    {
+      eventKey: "Holidays2026",
+      startUtc: "2026-12-25T00:00:00Z",
+      dayCount: 14,
+    },
+    { eventKey: "January2027", startUtc: null, dayCount: 14 },
+  ],
+  hreHeroes: new Map([[46, "lostaFearmonger"]]),
+  activeCampaign: "eventCampaign3",
+  nowMs: NOW,
+})
 
-const statusOf = (...offers: LibraryOffer[]) => {
-  const [group] = groupOffersByEvent(offers)
-  if (!group) throw new Error("no group")
-  return offerEventStatus(group, dates, NOW)
+const groupOf = (offers: LibraryOffer[]): DatedGroup => {
+  const event = offers[0] ? withoutDay(offerEvent(offers[0])) : null
+  return { key: event ? offerEventKey(event) : "none", event, offers }
 }
 
+const statusOf = (...offers: LibraryOffer[]) =>
+  offerEventStatus(groupOf(offers), dates, NOW)
+
 describe("offerEventDates", () => {
-  it("keeps each window once and only the events that sell offers", () => {
-    expect(dates.windows.get("battle-pass")?.get("thousAhriman")).toHaveLength(
-      1
-    )
-    expect(dates.windows.has("legendary-event")).toBe(false)
+  it("keeps each window once", () => {
+    expect(dates.windows.get("battle-pass/thousAhriman")).toHaveLength(1)
   })
 })
 
@@ -132,7 +163,37 @@ describe("offerEventStatus", () => {
     ).toMatchObject({ phase: "ended", dated: true })
   })
 
-  it("ends a month's season and an Advent calendar by the id's date", () => {
+  it("dates a season by its event shop, or the Survival run that goes with it", () => {
+    expect(
+      statusOf(offer("product_seasonal_event_holidays_2026_pass"))
+    ).toEqual({
+      phase: "upcoming",
+      dated: true,
+      startMs: Date.parse("2026-12-25T00:00:00Z"),
+      endMs: Date.parse("2027-01-08T00:00:00Z"),
+    })
+    expect(
+      statusOf(offer("product_seasonal_event_crescendo_01_pass"))
+    ).toMatchObject({ phase: "running" })
+  })
+
+  it("dates a home screen event by its calendar name and run", () => {
+    expect(
+      statusOf(offer("product_homescreen_event_defeat_waves_2_playmore"))
+    ).toMatchObject({ phase: "upcoming", dated: true })
+    expect(
+      statusOf(offer("product_homescreen_event_defeat_waves_playmore"))
+    ).toBeNull()
+  })
+
+  it("dates the campaign event the player's game says is running", () => {
+    expect(
+      statusOf(offer("product_campaign_eventCampaign3_pass"))
+    ).toMatchObject({ phase: "running" })
+    expect(statusOf(offer("product_campaign_eventCampaign1_pass"))).toBeNull()
+  })
+
+  it("ends a month's season by the id's date and runs an Advent calendar in December", () => {
     expect(statusOf(offer("product_seasonal_event_july_2026_pass"))).toEqual({
       phase: "ended",
       dated: false,
@@ -140,18 +201,21 @@ describe("offerEventStatus", () => {
     expect(
       statusOf(offer("product_seasonal_event_december_2026_pass"))
     ).toBeNull()
-    expect(
-      statusOf(offer("product_calendar_advent_2026_day_1_M1_M_SHD"))
-    ).toBeNull()
+    const advent = statusOf(
+      offer("product_calendar_advent_2026_day_1_M1_M_SHD")
+    )
+    expect(advent).toMatchObject({ phase: "running" })
+    if (!advent?.dated) throw new Error("the calendar has no dates")
+    expect(eventDayOf(advent, NOW)).toEqual({ day: 16, total: 24 })
     expect(
       statusOf(offer("product_calendar_advent_2025_day_1_M1_M_SHD"))
-    ).toEqual({ phase: "ended", dated: false })
+    ).toMatchObject({ phase: "ended", dated: true })
   })
 
   it("tells nothing for an event the calendar lacks or the id can't date", () => {
     expect(statusOf(offer("product_bp_12", "unknownHero"))).toBeNull()
     expect(
-      statusOf(offer("product_seasonal_event_crescendo_01_pass"))
+      statusOf(offer("product_seasonal_event_crescendo_02_pass"))
     ).toBeNull()
     expect(statusOf(offer("realMoneyProduct_gems_004"))).toBeNull()
   })
@@ -159,12 +223,12 @@ describe("offerEventStatus", () => {
 
 describe("offerEventStatuses", () => {
   it("ends a battle pass numbered below one the calendar dates", () => {
-    const groups = groupOffersByEvent([
+    const groups = [
       offer("product_bp_42", "darkaCompanion"),
       offer("product_bp_43", "thousAhriman"),
       offer("product_bp_45", "unknownHero"),
-      offer("product_seasonal_event_crescendo_01_pass"),
-    ])
+      offer("product_seasonal_event_crescendo_02_pass"),
+    ].map((one) => groupOf([one]))
     const statuses = offerEventStatuses(groups, dates, NOW)
     expect(statuses.get("battlePass:42")).toEqual({
       phase: "ended",
@@ -172,19 +236,6 @@ describe("offerEventStatuses", () => {
     })
     expect(statuses.get("battlePass:43")).toMatchObject({ phase: "running" })
     expect(statuses.get("battlePass:45")).toBeNull()
-    expect(statuses.get("season:crescendo_01")).toBeNull()
-  })
-})
-
-describe("statusRank", () => {
-  it("puts running first and ended last", () => {
-    expect(
-      [
-        { phase: "ended", dated: false } as const,
-        null,
-        statusOf(offer("product_bp_44", "spaceWolfPriest")),
-        statusOf(offer("product_bp_43", "thousAhriman")),
-      ].map(statusRank)
-    ).toEqual([3, 2, 1, 0])
+    expect(statuses.get("season:crescendo_02")).toBeNull()
   })
 })

@@ -24,6 +24,7 @@ import {
   eventIcon,
   gameMenuIcon,
   gameModeTokenIcon,
+  gemIcon,
 } from "@workspace/game-catalog"
 
 import { isUiKitEnabled } from "@/shared/config"
@@ -602,7 +603,7 @@ export const navItems: NavItem[] = [
           "value",
           "battle pass",
         ],
-        artSrc: gameMenuIcon("shop"),
+        artSrc: gemIcon(),
         labelKey: "library:collections.offers.label",
         descriptionKey: "library:collections.offers.description",
       },

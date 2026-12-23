@@ -64,6 +64,38 @@ type LibraryUnitCreateGoalOpenedEvent = {
   goalType: "Unlock" | null
 }
 
+/** A Library offer's details were opened from its row: with which prices, for an offer of which kind of
+ *  event (`none` for one no event sells), and what verdict the row showed (null for a free offer and
+ *  one with no value to judge). */
+type LibraryOfferDetailsOpenedEvent = {
+  type: "library_offer_details_opened"
+  prices: "list" | "forYou"
+  eventKind:
+    | "season"
+    | "advent"
+    | "blackstoneWeek"
+    | "battlePass"
+    | "quest"
+    | "hre"
+    | "legendaryEvent"
+    | "hse"
+    | "campaignEvent"
+    | "none"
+  verdict: "great" | "fair" | "poor" | "mixed" | null
+}
+
+/** A Library offers filter was set (not cleared). Which filter only, never its value. */
+type LibraryOffersFilterSetEvent = {
+  type: "library_offers_filter_set"
+  filter: "event" | "category" | "reward" | "unit"
+}
+
+/** The Library offers' Prices were switched between list prices and the player's own. */
+type LibraryOffersPricesChangedEvent = {
+  type: "library_offers_prices_changed"
+  prices: "list" | "forYou"
+}
+
 /** Bulk goal creation finished a run (a first Create or a Retry failed), from Collection's select
  *  mode or a team on the Teams page. Counts only: the units sent, the goals they asked for, and the
  *  units whose request failed. */
@@ -837,6 +869,9 @@ export type AnalyticsEvent =
   | LegendaryEventGoalsPreviewToggledEvent
   | LegendaryEventCreateGoalOpenedEvent
   | LibraryUnitCreateGoalOpenedEvent
+  | LibraryOfferDetailsOpenedEvent
+  | LibraryOffersFilterSetEvent
+  | LibraryOffersPricesChangedEvent
   | BulkGoalsCreatedEvent
   | LegendaryEventUpgradeImpactExpandedEvent
   | LegendaryEventTeamSuggestionsOpenedEvent

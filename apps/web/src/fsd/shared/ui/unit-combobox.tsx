@@ -167,7 +167,7 @@ export function UnitCombobox({
           aria-expanded={open}
           aria-controls={listId}
           aria-label={placeholder}
-          className="w-full justify-between sm:w-72"
+          className="w-full max-w-full justify-between sm:w-72"
         >
           <span className="flex min-w-0 items-center gap-2">
             {selected && (

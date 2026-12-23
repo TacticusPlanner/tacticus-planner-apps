@@ -37,12 +37,18 @@
     "dust": "Bergungsgut",
     "mythicDust": "Mythisches Bergungsgut",
     "xpBook": "EP-Buch ({{rarity}})",
+    "xpBook_other": "EP-Bücher ({{rarity}})",
     "forgeBadge": "{{rarity}}-Schmiedeabzeichen",
+    "forgeBadge_other": "{{rarity}}-Schmiedeabzeichen",
     "abilityBadge": "{{rarity}}-Fähigkeitsabzeichen",
+    "abilityBadge_other": "{{rarity}}-Fähigkeitsabzeichen",
     "mowToken": "{{alliance}}-Kriegsmaschinen-Marke",
+    "mowToken_other": "{{alliance}}-Kriegsmaschinen-Marken",
     "orb": "{{rarity}}-Aufstiegskugel",
+    "orb_other": "{{rarity}}-Aufstiegskugeln",
     "expeditionSpeedUp": "Expeditions-Beschleunigung",
     "equipmentPool": "{{rarity}}-{{type}}-Gegenstand",
+    "equipmentPool_other": "{{rarity}}-{{type}}-Gegenstände",
     "seasonalEventCurrency": "Event-Währung",
     "energy": "Energie",
     "generic": "{{name}}",
@@ -54,7 +60,8 @@
       "Imperial": "Imperium",
       "Xenos": "Xenos"
     },
-    "upgradePool": "Zufälliges {{rarity}}-Upgrade"
+    "upgradePool": "Zufälliges {{rarity}}-Upgrade",
+    "upgradePool_other": "Zufällige {{rarity}}-Upgrades"
   },
   "state": {
     "loading": "Shop-Empfehlungen werden geladen …",

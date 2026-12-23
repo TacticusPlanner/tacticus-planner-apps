@@ -579,6 +579,38 @@ describe("useAnalyticsActions", () => {
     )
   })
 
+  it("captures the Library offers' events with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "library_offer_details_opened",
+      prices: "forYou",
+      eventKind: "battlePass",
+      verdict: "great",
+    })
+    result.current.captureEvent({
+      type: "library_offers_filter_set",
+      filter: "unit",
+    })
+    result.current.captureEvent({
+      type: "library_offers_prices_changed",
+      prices: "list",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offer_details_opened",
+      { prices: "forYou", event_kind: "battlePass", verdict: "great" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offers_filter_set",
+      { filter: "unit" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offers_prices_changed",
+      { prices: "list" }
+    )
+  })
+
   it("captures the Legendary Event run input, paid options and mark events with only the declared properties", async () => {
     const { result } = await renderReady()
 

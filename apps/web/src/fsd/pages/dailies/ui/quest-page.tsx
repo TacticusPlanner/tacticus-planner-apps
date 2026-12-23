@@ -5,7 +5,7 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { useDailyRaids } from "@/features/daily-raids"
-import { PageToolbar } from "@/shared/ui"
+import { OffersLink, PageToolbar, offersPath } from "@/shared/ui"
 import { GoalEditDialog } from "@/features/goal-planning"
 import {
   BattleList,
@@ -778,6 +778,7 @@ export function QuestPage() {
                 {t("quest:picker.back")}
               </Button>
             ) : null}
+            <OffersLink to={offersPath({ event: "quest" })} />
           </>
         }
         testId="quest-toolbar"

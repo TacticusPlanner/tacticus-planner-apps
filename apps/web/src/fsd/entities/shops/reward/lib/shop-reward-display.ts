@@ -53,6 +53,8 @@ export interface ShopRewardDisplay {
   /** A sprite URL, or a layered icon (an alliance ability badge). */
   iconUrl?: GameIcon
   label: string
+  /** The planner has no name for the reward: the label is its id's words. */
+  unnamed?: true
 }
 
 /**
@@ -79,6 +81,8 @@ export interface ShopRewardDisplayContext {
   /** Catalog upgrade materials, for the rarity frame and crafted badge; without it an upgrade shows
    *  its background plate only. */
   upgradesById?: ReadonlyMap<string, { rarity?: Rarity; crafted?: boolean }>
+  /** How many the label stands beside ("4 Rare ability badges"); singular without it. */
+  count?: number
 }
 
 const RARITY_SUFFIXES = [
@@ -150,7 +154,7 @@ export function shopRewardDisplay(
   unitId: string | undefined,
   ctx: ShopRewardDisplayContext
 ): ShopRewardDisplay {
-  const { t } = ctx
+  const { t, count } = ctx
 
   if (rewardType.startsWith("mythicShards_")) {
     const id = unitId ?? rewardType.slice("mythicShards_".length)
@@ -205,7 +209,7 @@ export function shopRewardDisplay(
     return {
       kind: "xpBook",
       iconUrl: xpBookIcon(xpRarity),
-      label: t("shops:reward.xpBook", { rarity: xpRarity }),
+      label: t("shops:reward.xpBook", { count, rarity: xpRarity }),
     }
   }
 
@@ -220,7 +224,7 @@ export function shopRewardDisplay(
       iconUrl: datamineAssetUrl(
         `droptables/ui_icon_droptable_upgrade_${upgradePool.toLowerCase()}.webp`
       ),
-      label: t("shops:reward.upgradePool", { rarity: upgradePool }),
+      label: t("shops:reward.upgradePool", { count, rarity: upgradePool }),
     }
   }
 
@@ -259,6 +263,7 @@ export function shopRewardDisplay(
           )
         : datamineAssetUrl(`atlases/ui_icon_ForgeBadge.webp`),
       label: t("shops:reward.forgeBadge", {
+        count,
         rarity: rarity ?? prettifyRewardType(rewardType),
       }),
     }
@@ -274,6 +279,7 @@ export function shopRewardDisplay(
           )
         : undefined,
       label: t("shops:reward.abilityBadge", {
+        count,
         rarity: rarity ?? prettifyRewardType(rewardType),
       }),
     }
@@ -296,6 +302,7 @@ export function shopRewardDisplay(
               )
             : undefined,
       label: t("shops:reward.orb", {
+        count,
         rarity: rarity ?? prettifyRewardType(rewardType),
       }),
     }
@@ -312,6 +319,7 @@ export function shopRewardDisplay(
         `atlases/ui_machines_of_war_tokens_${mowTokenAlliance.toLowerCase()}.webp`
       ),
       label: t("shops:reward.mowToken", {
+        count,
         alliance: t(`shops:reward.alliance.${mowTokenAlliance}`, {
           defaultValue: mowTokenAlliance,
         }),
@@ -337,6 +345,7 @@ export function shopRewardDisplay(
         `droptables/ui_icon_droptable_draft_machinesOfWarToken.webp`
       ),
       label: t("shops:reward.mowToken", {
+        count,
         alliance: rewardType.startsWith("mowComponent_")
           ? prettifyRewardType(rewardType)
           : t("shops:reward.generic", { name: "MoW" }),
@@ -356,6 +365,7 @@ export function shopRewardDisplay(
       iconUrl:
         equipmentPoolIcon(rarity, slotType) ?? equipmentSlotIcon(slotType),
       label: t("shops:reward.equipmentPool", {
+        count,
         rarity,
         type: prettifyRewardType(slotType),
       }),
@@ -391,7 +401,7 @@ export function shopRewardDisplay(
     return {
       kind: "equipment",
       iconUrl: itemPoolIcon(rarity),
-      label: t("shops:reward.equipmentPool", { rarity, type: alliance }),
+      label: t("shops:reward.equipmentPool", { count, rarity, type: alliance }),
     }
   }
 
@@ -407,12 +417,12 @@ export function shopRewardDisplay(
       ? {
           kind: "abilityBadge",
           iconUrl: abilityBadgeIcon(rarity, alliance),
-          label: t("shops:reward.abilityBadge", { rarity: qualified }),
+          label: t("shops:reward.abilityBadge", { count, rarity: qualified }),
         }
       : {
           kind: "orb",
           iconUrl: allianceOrbIcon(rarity, alliance),
-          label: t("shops:reward.orb", { rarity: qualified }),
+          label: t("shops:reward.orb", { count, rarity: qualified }),
         }
   }
 
@@ -467,6 +477,7 @@ export function shopRewardDisplay(
       label: t("shops:reward.generic", {
         name: prettifyRewardType(rewardType),
       }),
+      unnamed: true,
     }
   }
 
@@ -474,5 +485,6 @@ export function shopRewardDisplay(
   return {
     kind: "other",
     label: t("shops:reward.generic", { name: prettifyRewardType(rewardType) }),
+    unnamed: true,
   }
 }
