@@ -40,4 +40,7 @@ export const characterViewSchema = z.looseObject({
   summons: unitSummonsSchema,
   // The active then passive abilities with their curated roles, target and attack.
   abilities: unitAbilitiesSchema,
+  // The game version ("1.45") whose files first held the character; absent for one from 1.43 or
+  // earlier, and in catalogs served before the field.
+  addedInVersion: z.string().optional(),
 })
