@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { FieldError } from "@workspace/ui/components/field"
 
 import { leaveGuild } from "@/entities/guild"
-import { ApiError } from "@/shared/api"
+import { ApiError, apiErrorText } from "@/shared/api"
 import { ConfirmationDialog } from "@/shared/ui"
 
 type Props = {
@@ -32,9 +32,7 @@ export function GuildLeaveDialog({ open, onOpenChange, onLeft }: Props) {
     ? null
     : error instanceof ApiError && error.issueCode === "concurrency"
       ? t("guild.leave.errors.concurrency")
-      : error instanceof ApiError
-        ? error.message
-        : t("guild.leave.genericError")
+      : apiErrorText(error, t("guild.leave.genericError"))
 
   const handleCancel = () => {
     leave.reset()

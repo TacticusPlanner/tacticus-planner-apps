@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useMutation } from "@tanstack/react-query"
 
-import { ApiError } from "@/shared/api"
+import { ApiError, apiErrorText } from "@/shared/api"
 
 import { syncMyGuild } from "../api/guild.api"
 import type { RegisteredGuild } from "../api/guild.api"
@@ -69,9 +69,7 @@ export function useGuildSync(onSynchronized: (guild: RegisteredGuild) => void) {
       ? null
       : issueOf(error) === "forbidden"
         ? t("guild.summary.syncForbidden")
-        : error instanceof ApiError
-          ? error.message
-          : t("guild.summary.syncError")
+        : apiErrorText(error, t("guild.summary.syncError"))
 
   return {
     sync: () => {

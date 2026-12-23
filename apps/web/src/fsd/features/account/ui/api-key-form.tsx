@@ -19,7 +19,7 @@ import {
   tacticusUserIdProblem,
   updateTacticusIntegration,
 } from "@/entities/account"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 /**
  * Pastes a Tacticus API key straight into the account. The key is validated server-side against
@@ -49,9 +49,7 @@ export function ApiKeyForm({ onCompleted }: { onCompleted: () => void }) {
     : tacticusUserIdProblem(updateIntegration.error)
   const errorMessage =
     updateIntegration.error && !userIdProblem
-      ? updateIntegration.error instanceof ApiError
-        ? updateIntegration.error.message
-        : t("onboarding.genericError")
+      ? apiErrorText(updateIntegration.error, t("onboarding.genericError"))
       : null
 
   const handleSubmit = (event: SubmitEvent) => {

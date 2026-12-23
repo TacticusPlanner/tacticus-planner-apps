@@ -38,10 +38,6 @@ vi.mock("@/shared/local-data", async () => {
   }
 })
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {},
-}))
-
 import { PlanningSettingsDialog } from "./planning-settings-dialog"
 
 async function pickRarity(rarity: string) {

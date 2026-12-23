@@ -36,11 +36,12 @@ export function createFailureReason(error: unknown): CreateFailureReason {
     return "planChanged"
   }
   if (error instanceof ApiError) {
+    if (error.status === 0) return "network"
     if (error.status === 401 || error.status === 403) return "signedOut"
     if (error.status === 429) return "rateLimited"
     if (error.status >= 500) return "server"
     return "rejected"
   }
-  // fetch rejects with a TypeError when the request never reached the API.
+  // A response cut off while it was read rejects with a bare TypeError.
   return error instanceof TypeError ? "network" : "other"
 }
