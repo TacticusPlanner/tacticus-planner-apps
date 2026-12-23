@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import type { UnitId } from "@workspace/game-domain"
 
+import type { GoalDetail, GoalKind } from "@/entities/goal"
 import { usePlayerChunk } from "@/shared/local-data"
 import { readyData } from "@/shared/lib"
 
@@ -12,6 +13,13 @@ import { allocateUpgradeGoalStock } from "./upgrade-goal-stock"
 import { useStableIds } from "../shared/use-stable-ids"
 import { chunkOrUndefined } from "../shared/read-data"
 
+/** Goals whose target is a level of the unit itself, so it must be owned to reach it. */
+const UNIT_GOAL_TYPES: ReadonlySet<GoalKind> = new Set([
+  "Rank",
+  "Ability",
+  "Ascension",
+])
+
 export type GoalAttainmentState = {
   byGoalId: ReadonlyMap<string, GoalAttainment>
   /** True while the goals list or a player-data table is still loading, so `byGoalId` may hold
@@ -20,6 +28,9 @@ export type GoalAttainmentState = {
   pending: boolean
   /** False until the player's roster has been synced once. Every account has characters. */
   rosterSynced: boolean
+  /** Rank, Ability and Ascension goals whose unit is missing from the synced roster. Their status is
+   *  `unknown`, though a unit the player doesn't own can't have reached the target. */
+  unownedUnitGoalIds: ReadonlySet<string>
 }
 
 /**
@@ -102,13 +113,40 @@ export function useGoalAttainmentState(
     getMow,
     upgradesById,
   ])
+  const unownedUnitGoalIds = useMemo(() => {
+    const isUnowned = ({ entityType, entityId }: GoalDetail) =>
+      entityType === "Mow"
+        ? playerMows !== undefined && !playerMowById.has(entityId as UnitId)
+        : playerCharacters !== undefined &&
+          !playerCharacterById.has(entityId as UnitId)
+    return new Set(
+      goalIds.filter((goalId) => {
+        const detail = goals.goalsById.get(goalId)
+        return (
+          !!detail && UNIT_GOAL_TYPES.has(detail.goalType) && isUnowned(detail)
+        )
+      })
+    )
+  }, [
+    goalIds,
+    goals.goalsById,
+    playerCharacters,
+    playerMows,
+    playerCharacterById,
+    playerMowById,
+  ])
   // A failed read stays pending, as it did before reads reported errors.
   const pending =
     goals.loading ||
     [charactersRead, mowsRead, upgradesRead, itemsRead].some(
       (read) => read.status !== "ready"
     )
-  return { byGoalId, pending, rosterSynced: playerCharacters !== undefined }
+  return {
+    byGoalId,
+    pending,
+    rosterSynced: playerCharacters !== undefined,
+    unownedUnitGoalIds,
+  }
 }
 
 /** {@link useGoalAttainmentState}'s per-goal map alone, for callers that don't gate on loading. */

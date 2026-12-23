@@ -10,6 +10,7 @@ const settled = {
   ] as const),
   pending: false,
   rosterSynced: true,
+  unownedUnitGoalIds: new Set<string>(),
 }
 
 describe("goalDeleteAttainments", () => {
@@ -19,6 +20,15 @@ describe("goalDeleteAttainments", () => {
       ["open", "NotReached"],
       ["unclear", "Unknown"],
     ])
+  })
+
+  it("reports a goal for a unit the player doesn't own as not reached, once synced", () => {
+    const state = { ...settled, unownedUnitGoalIds: new Set(["unclear"]) }
+
+    expect(goalDeleteAttainments(state).get("unclear")).toBe("NotReached")
+    expect(goalDeleteAttainments({ ...state, rosterSynced: false }).size).toBe(
+      0
+    )
   })
 
   it("reports nothing while attainment loads or before the first roster sync", () => {
