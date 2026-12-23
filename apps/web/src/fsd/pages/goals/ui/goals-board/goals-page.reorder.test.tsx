@@ -485,6 +485,29 @@ describe("GoalsPage reordering", () => {
     expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
   })
 
+  it("leaves the mobile reorder mode when Done is picked, whose list has no order", async () => {
+    const user = userEvent.setup()
+    state.isMobile = true
+    state.goals = [
+      goal("a", 1),
+      goal("b", 2),
+      goal("d", null, { status: "Completed" }),
+    ]
+    render(<GoalsPage />, { route: "/plan/goals" })
+    fireEvent.click(screen.getByTestId("goals-mobile-reorder-toggle"))
+    expect(screen.getByTestId("mobile-reorder-bar")).toBeInTheDocument()
+
+    const pick = async (name: RegExp) => {
+      await user.click(screen.getByTestId("goals-status-filter"))
+      await user.click(await screen.findByRole("option", { name }))
+    }
+    await pick(/^Done/)
+    expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
+
+    await pick(/^All statuses/)
+    expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
+  })
+
   it("says the estimates failed to load, with a retry, instead of hiding the farming details silently", () => {
     state.insightsError = true
     state.estimates = new Map()

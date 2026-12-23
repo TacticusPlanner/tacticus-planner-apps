@@ -107,7 +107,7 @@ A goal whose computed attainment is Reached and whose stored status is Active or
 
 ### Requirement: Mark done can be undone
 
-Every successful Mark done, from a row menu, the select bar or Mark all done, SHALL show one toast with the number of goals marked done and an **Undo** action, for 10 seconds. Undo SHALL give each of those goals the status it had before, then its earlier place in the account-wide goal order: right after the nearest goal that was ahead of it and is still in the order. Goals moved or added since SHALL keep their places. One toast SHALL then say how many goals are back.
+Every successful Mark done, from a row menu, the select bar or Mark all done, SHALL show one toast with the number of goals marked done and an **Undo** action, for 10 seconds. Undo SHALL give each of those goals the status it had before, then its earlier place in the account-wide goal order: right after the nearest goal that was ahead of it and is still in the order. Goals moved or added since SHALL keep their places. A goal deleted since SHALL be left out, and the others still come back. One toast SHALL then say how many goals are back.
 
 #### Scenario: Undoing Mark done
 

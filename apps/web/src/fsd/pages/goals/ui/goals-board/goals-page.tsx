@@ -456,6 +456,10 @@ export function GoalsPage() {
     if (next !== "priority") exitReorder()
     setSort(next)
   }
+  const changeTab = (next: typeof tab) => {
+    if (next === "done") exitReorder()
+    setTab(next)
+  }
   const {
     selectActive: selectModeActive,
     toggleSelect,
@@ -571,7 +575,7 @@ export function GoalsPage() {
   const statusFilter = (
     <StatusFilterSelect
       counts={tabCounts}
-      onValueChange={setTab}
+      onValueChange={changeTab}
       testId="goals-status-filter"
       value={tab}
     />
