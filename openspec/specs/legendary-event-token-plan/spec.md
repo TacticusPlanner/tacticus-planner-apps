@@ -454,7 +454,7 @@ On a battle with Stop here marks, a team whose still-uncleared covered objective
 
 ### Requirement: Safe-first order
 
-Outside the 1-click plan, the token plan SHALL also offer a **Safe first** order: the same planned tokens (after the safest path to the run's milestone), re-sorted inside each run section (the whole plan without a token supply) into three tiers: (0) safe clears: tokens not flagged Maybe within the team's safe depth, or of a team with a manual depth or an estimate without bands; (1) likely clears, past the team's estimated safe depth; (2) tokens flagged Maybe. Plan order SHALL stay within a tier. A token SHALL never move ahead of the planned token that wins the battle before it nor of an earlier planned token on its own battle, so every token keeps its cells and points and each run its tokens and points. Running points and forecast markers SHALL follow the new order. The Points order, the Run forecast, the Missions order and the 1-click plan SHALL stay as they are.
+The token plan SHALL also offer a **Safe first** order: the same planned tokens (after the safest path to the run's milestone), re-sorted inside each run section (the whole plan without a token supply) into three tiers: (0) safe clears: tokens not flagged Maybe within the team's safe depth, or of a team with a manual depth or an estimate without bands; (1) likely clears, past the team's estimated safe depth; (2) tokens flagged Maybe. In the 1-click plan (the plan wizard's Review step) each token SHALL be read against its team's safe depth on the run it is spent in, estimated on that run's projected roster; a depth set in the wizard, or a kept team's stored depth at least as deep as its estimate, SHALL count as safe throughout. Plan order SHALL stay within a tier. A token SHALL never move ahead of the planned token that wins the battle before it nor of an earlier planned token on its own battle, so every token keeps its cells and points and each run its tokens and points. Running points and forecast markers SHALL follow the new order. The Points order, the Run forecast and the Missions order SHALL stay as they are. The Order switch SHALL never list an order that does not exist.
 
 #### Scenario: Likely clear moves to the end of the run
 
@@ -478,6 +478,18 @@ Outside the 1-click plan, the token plan SHALL also offer a **Safe first** order
 - **GIVEN** a likely clear in run 2's section and a safe clear in run 3's
 - **WHEN** the plan is read in Safe first order
 - **THEN** no token moves from one run's section to another
+
+#### Scenario: Safe first on the plan wizard's Review step
+
+- **GIVEN** the plan wizard's Review step with the Token plan open in Points order, and a team whose battle 12 is past its safe depth for run 3
+- **WHEN** the user picks Safe first
+- **THEN** Safe first is selected, run 3 lists its safe clears before that battle 12, and the run keeps its tokens, points and end
+
+#### Scenario: An upgrade makes a battle safe by a later run
+
+- **GIVEN** a draft team safe through battle 5 in run 2 and, with an upgrade ready before run 3, through battle 7 in run 3
+- **WHEN** the wizard's token plan is read in Safe first order
+- **THEN** its battle 6 is a likely clear in run 2, and its battle 7 a safe clear in run 3
 
 ### Requirement: Safe first on the Next token and Up next
 

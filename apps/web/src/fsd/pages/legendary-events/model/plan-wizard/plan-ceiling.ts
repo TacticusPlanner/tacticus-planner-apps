@@ -51,14 +51,21 @@ function draftPlan(
   }
 }
 
-/** The token plan, supply and forecast of the draft, each token at its run's depth; with
- *  `missions`, also its Missions order. */
+/** What the token plan on Review reads over the ceiling's: the names its teams show and the
+ *  missions source, for its Safe first and Missions orders. */
+export interface ShownTokenView {
+  teamName: (team: LegendaryEventTeam) => string
+  missions: TokenPlanMissionsSource | undefined
+}
+
+/** The token plan, supply and forecast of the draft, each token at its run's depth; with `shown`,
+ *  also its other orders (left out of the upgrade search, which builds this view for every
+ *  candidate). */
 export function draftTokenView(
   inputs: PlanInputs,
   teams: readonly DraftTeam[],
   economy: PlanEconomy,
-  teamName?: (team: LegendaryEventTeam) => string,
-  missions?: TokenPlanMissionsSource
+  shown?: ShownTokenView
 ): TokenPlanView {
   return buildTokenPlanView({
     event: inputs.event,
@@ -75,9 +82,12 @@ export function draftTokenView(
     eventUnit: inputs.eventUnit,
     // Every draft team carries a depth per run, so no live estimate is read.
     estimates: { kind: "hidden" },
-    teamName,
-    missions,
+    teamName: shown?.teamName,
+    missions: shown?.missions,
     perRunDepths: true,
+    sureDepthsByRun: shown
+      ? new Map(teams.map((team) => [team.key, team.sureDepthByRun ?? {}]))
+      : undefined,
   })
 }
 

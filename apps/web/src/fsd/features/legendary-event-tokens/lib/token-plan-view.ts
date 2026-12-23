@@ -59,7 +59,7 @@ import type { MissionGain } from "./mission-gains"
 import { splitPlanByRun } from "./token-runs"
 import { tokenShortfall } from "./token-shortfall"
 import type { TokenShortfall } from "./token-shortfall"
-import type { PlanByRun } from "./token-runs"
+import type { PlanByRun, RunTokenSection } from "./token-runs"
 import { lineupMembers, lineupVariants } from "./lineup-variants"
 import { missionOrder } from "./mission-order"
 import type { MissionOrder } from "./mission-order"
@@ -156,6 +156,13 @@ export interface TokenPlanViewInput {
   /** Plan each token with its run's stored depth (the 1-click plan's draft, whose teams carry a
    *  depth per run), instead of the current run's depth for every token. */
   perRunDepths?: boolean
+  /** With `perRunDepths`, per team id the battles each run's estimate clears for sure (null: the
+   *  depth is the player's own, safe throughout), for the Safe first order; without it that order
+   *  isn't built. */
+  sureDepthsByRun?: ReadonlyMap<
+    string,
+    Partial<Record<LegendaryEventRun, number | null>>
+  >
   /** Per team id, the battle (0-based) a Stop here ended it before this run, while its depth is
    *  still the one that Stop here set: Close the gap never offers that battle to it again. */
   stoppedTeams?: ReadonlyMap<string, number>
@@ -205,7 +212,8 @@ export interface TokenPlanReady {
    *  event is active. */
   upcoming: { run: LegendaryEventRun | null } | null
   /** The plan in Safe first order (spec: Safe-first order): each run's safe clears first, riskier
-   *  battles last, for the same run points; null in the 1-click plan or with an empty plan. */
+   *  battles last, for the same run points; null with an empty plan, or in the 1-click plan without
+   *  `sureDepthsByRun`. */
   safeFirstOrder: SafeFirstOrder | null
   /** The Missions order of the plan (spec: Missions order) with its forecast markers; null without
    *  a missions source or a token supply. */
@@ -323,20 +331,11 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
             depth: team.depth,
             estimated: manual === null,
             total: lane.model.battles.length,
-            // Never below the battles the team's objectives already cleared (LE audit 4, R8).
             sureDepth:
               manual === null && estimatedSure !== null
                 ? Math.min(
-                    Math.max(
-                      estimatedSure,
-                      teamClearedThrough(
-                        lane.model,
-                        lane.synced
-                          ? buildSyncedLaneProgress(lane.model, lane.synced)
-                          : undefined,
-                        team.objectiveIndexes
-                      )
-                    ),
+                    // Never below the battles the team already cleared (LE audit 4, R8).
+                    Math.max(estimatedSure, clearedThrough(lane, team)),
                     team.depth ?? estimatedSure
                   )
                 : null,
@@ -463,13 +462,26 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           enemiesOf: source.enemiesOf,
         })
       : null
-  // Safe first (spec: Safe-first order): not in the 1-click plan, whose runs are projected.
+  const byRun = supply
+    ? splitPlanByRun(
+        tokenPlan.tokens.length,
+        supply,
+        input.perRunDepths
+          ? tokenPlan.tokens.map((token) => token.slot)
+          : undefined
+      )
+    : null
+  // Safe first (spec: Safe-first order): the 1-click plan reads each token's risk from its own
+  // run's estimate, and skips the order without one (the upgrade search).
+  const { sureDepthsByRun } = input
   const safeFirst = safeFirstView({
-    enabled: !input.perRunDepths,
+    enabled: !input.perRunDepths || sureDepthsByRun !== undefined,
     plan: tokenPlan,
     next,
-    supply,
-    depthByTeam,
+    sections: byRun?.sections ?? [{ start: 0, count: tokenPlan.tokens.length }],
+    tierOf: sureDepthsByRun
+      ? runSafetyTier(lanes, sureDepthsByRun, byRun?.sections ?? [])
+      : (token) => safetyTier(depthByTeam.get(token.teamId), token),
     startingPoints: planInput.startingPoints,
     forecastInput,
     missionsOf: (choice) =>
@@ -482,15 +494,6 @@ export function buildTokenPlanView(input: TokenPlanViewInput): TokenPlanView {
           })
         : null,
   })
-  const byRun = supply
-    ? splitPlanByRun(
-        tokenPlan.tokens.length,
-        supply,
-        input.perRunDepths
-          ? tokenPlan.tokens.map((token) => token.slot)
-          : undefined
-      )
-    : null
   const variantsOf = missionVariants(
     source,
     estimates,
@@ -629,33 +632,26 @@ function safeFirstView({
   enabled,
   plan,
   next,
-  supply,
-  depthByTeam,
+  sections,
+  tierOf,
   startingPoints,
   forecastInput,
   missionsOf,
 }: {
-  /** False in the 1-click plan, whose runs are projected. */
   enabled: boolean
   plan: TokenPlan
   /** The points order's Next token. */
   next: NextTokenChoice | null
-  supply: readonly RunSupply[] | null
-  depthByTeam: ReadonlyMap<string, TeamClearDepth>
+  sections: readonly Pick<RunTokenSection, "start" | "count">[]
+  /** A token's tier, by the token and its plan index. */
+  tierOf: (token: PlannedToken, index: number) => SafetyTier
   startingPoints: number
   forecastInput: Omit<ForecastInput, "tokens"> | null
   missionsOf: (choice: NextTokenChoice) => NextTokenMissions | null
 }): SafeFirstOrder | null {
   if (!enabled || plan.tokens.length === 0) return null
   const tokens = [
-    ...safeFirstOrder(
-      plan.tokens,
-      supply
-        ? splitPlanByRun(plan.tokens.length, supply).sections
-        : [{ start: 0, count: plan.tokens.length }],
-      (token) => safetyTier(depthByTeam.get(token.teamId), token),
-      startingPoints
-    ),
+    ...safeFirstOrder(plan.tokens, sections, tierOf, startingPoints),
   ]
   const shown = nextToken({ tokens })
   // Why it is next: safe-first when the points order shows another token, else the same reason.
@@ -684,6 +680,42 @@ export function safetyTier(
   if (token.maybe) return 2
   return tokenClearBand(depth, token.battleIndex) === "likely" ? 1 : 0
 }
+
+/** The 1-click plan's tiers: each token against its team's sure depth on the run it is spent in,
+ *  whose roster has the upgrades ready by then. */
+function runSafetyTier(
+  lanes: readonly TokenPlanLane[],
+  sureDepthsByRun: NonNullable<TokenPlanViewInput["sureDepthsByRun"]>,
+  sections: readonly RunTokenSection[]
+): (token: PlannedToken, index: number) => SafetyTier {
+  const clearedByTeam = new Map(
+    lanes.flatMap((lane) =>
+      lane.teams.map((team) => [team.id, clearedThrough(lane, team)] as const)
+    )
+  )
+  return (token, index) => {
+    if (token.maybe) return 2
+    const run = sections.find(
+      ({ start, count }) => index >= start && index < start + count
+    )?.run
+    const sure =
+      run === undefined ? null : sureDepthsByRun.get(token.teamId)?.[run]
+    if (sure == null) return 0
+    const safeThrough = Math.max(sure, clearedByTeam.get(token.teamId) ?? 0)
+    return token.battleIndex < safeThrough ? 0 : 1
+  }
+}
+
+/** The battles of the lane the team's objectives already cleared in sync, from battle 1. */
+const clearedThrough = (
+  lane: TokenPlanLane,
+  team: Pick<TokenPlanLane["teams"][number], "objectiveIndexes">
+) =>
+  teamClearedThrough(
+    lane.model,
+    lane.synced ? buildSyncedLaneProgress(lane.model, lane.synced) : undefined,
+    team.objectiveIndexes
+  )
 
 const sameToken = (
   a: Pick<PlannedToken, "laneId" | "battleIndex" | "teamId">,
