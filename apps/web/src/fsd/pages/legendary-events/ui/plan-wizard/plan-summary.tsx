@@ -67,20 +67,21 @@ export function PlanSummary({
   let ceiling: string
   if (facts.kind === "unreachable") {
     ceiling = t("planWizard.target.unreachable")
-  } else if (facts.ceiling >= facts.points) {
-    ceiling = t(
-      facts.withTicked
-        ? "planWizard.summary.spareWithTicked"
-        : "planWizard.summary.spare",
-      {
-        points: number.format(facts.ceiling - facts.points),
-        count: facts.tickedCount,
-      }
-    )
   } else {
-    ceiling = t("planWizard.summary.short", {
-      points: number.format(facts.points - facts.ceiling),
-    })
+    const spare = facts.ceiling - facts.points
+    ceiling = [
+      spare >= 0
+        ? t("planWizard.summary.spare", { points: number.format(spare) })
+        : t("planWizard.summary.short", { points: number.format(-spare) }),
+      facts.tickedCount > 0
+        ? t("planWizard.summary.fromUpgrades", {
+            points: number.format(facts.fromUpgrades),
+            count: facts.tickedCount,
+          })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
   }
   const goalsText = t("planWizard.summary.goals", { count: counts.goals })
   const best = draft.options.best

@@ -1492,18 +1492,15 @@
     "bannerLink": "Changer d'objectif",
     "upgrades": {
       "heading": "Améliorations recommandées",
-      "description": "Choisies selon les points gagnés par jour de farm, prêtes avant la manche qu'elles aident. Les dates supposent que ces objectifs sont farmés dans cet ordre.",
       "estimating": "Estimation du temps de farm…",
       "unavailable": "Le temps de farm ne peut pas être estimé, aucune amélioration n'est donc recommandée.",
       "none": "Aucune amélioration n'ajoute de points avant la fin de cette manche.",
       "running": "Vérification des améliorations…",
       "gain": "+{{points}} points",
-      "readyAfter_one": "{{count}} jour de farm · prête vers le {{date}}",
-      "readyAfter_other": "{{count}} jours de farm · prête vers le {{date}}",
       "ascendsFirst": "Ascension vers {{target}} d'abord",
       "unlocksFirst": "Déblocage d'abord",
       "unlocksAndAscendsFirst": "Déblocage et ascension vers {{target}} d'abord",
-      "helps": "Aide dès la manche {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Déjà planifiée",
       "verdictReachable": "Avec ces améliorations : atteignable · {{points}} points de marge",
       "verdictShort": "Avec ces améliorations : il manque {{points}} points",
@@ -1540,11 +1537,28 @@
       },
       "onslaughtSummary_one": "Fragments d'Onslaught non comptés pour {{count}} alliance",
       "onslaughtSummary_other": "Fragments d'Onslaught non comptés pour {{count}} alliances",
-      "total": "Total {{total}}",
-      "totalOver": "Total {{total}} · {{points}} au-dessus de l'objectif",
-      "totalShort": "Total {{total}} · {{points}} manquants",
-      "totalNote": "Chaque total compte toutes les améliorations au-dessus comme sélectionnées.",
-      "cushion": "Votre effectif atteint déjà l'objectif. Marge supplémentaire : +{{points}} points."
+      "cushion": "Votre effectif atteint déjà l'objectif. Marge supplémentaire : +{{points}} points.",
+      "howTo": {
+        "summary": "Comment lire cette liste",
+        "picked": "Choisies selon les points gagnés par jour de farm. Chacune est prête avant la manche qu’elle aide.",
+        "points": "Les points d’une amélioration supposent que celles au-dessus sont faites et ne changent pas quand vous en cochez ou décochez d’autres. Le total de votre sélection est dans le résumé du plan.",
+        "dates": "Les améliorations sélectionnées sont farmées dans cet ordre et partagent votre stock et votre énergie quotidienne : en décocher une peut avancer les autres. Vos autres objectifs ne sont pas comptés."
+      },
+      "energy": "{{energy}} d’énergie",
+      "noEnergy": "Aucune énergie de campagne",
+      "inStock": "Votre stock suffit",
+      "ready": "Prête vers le {{date}}",
+      "rankTo": "vers",
+      "scarcest_one": "Encore {{amount}} {{name}}",
+      "scarcest_other": "Encore {{amount}} {{name}}",
+      "resource": {
+        "shards_one": "fragment",
+        "shards_other": "fragments",
+        "mythicShards_one": "fragment mythique",
+        "mythicShards_other": "fragments mythiques"
+      },
+      "most": "Surtout grâce à {{lane}} · {{objective}} : combat {{from}} à {{to}}",
+      "mostNew": "Surtout grâce à {{lane}} · {{objective}} : jusqu’au combat {{to}}"
     },
     "teams": {
       "yours": "La vôtre",
@@ -1651,8 +1665,8 @@
       "teamsRemoved_one": "{{count}} supprimée",
       "teamsRemoved_other": "{{count}} supprimées",
       "open": "Résumé du plan : {{summary}}",
-      "spareWithTicked_one": "{{points}} points de marge avec l’amélioration que vous gardez",
-      "spareWithTicked_other": "{{points}} points de marge avec les {{count}} améliorations que vous gardez"
+      "fromUpgrades_one": "+{{points}} grâce à {{count}} amélioration",
+      "fromUpgrades_other": "+{{points}} grâce à {{count}} améliorations"
     },
     "assumptions": {
       "title": "Hypothèses",
@@ -1669,7 +1683,8 @@
       "cancel": "Annuler",
       "startOverTitle": "Recommencer ce plan ?",
       "startOverLost": "Votre objectif, vos améliorations et vos changements d'équipes seront perdus."
-    }
+    },
+    "leave": "Quitter le plan"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

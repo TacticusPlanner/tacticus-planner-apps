@@ -12,7 +12,7 @@ import type {
   ChainShardSources,
   UpgradeChainRequest,
 } from "@/features/upgrade-farming"
-import type { UpgradeRecommendation } from "./plan-upgrades"
+import type { UpgradePart, UpgradeRecommendation } from "./plan-upgrades"
 
 export const PLAN_WIZARD_STEPS = [
   "target",
@@ -96,6 +96,20 @@ export function newSuggestionKeys(
   return keys.filter((key) => !seen.has(key) && !ticked.has(key))
 }
 
+export type TickMode = "justEnough" | "all" | "none"
+
+/** The quick action the ticks match: Just enough until the user ticks, then All or None while every
+ *  or no listed upgrade is ticked; null in between. */
+export function tickMode(
+  ticked: ReadonlySet<string> | null,
+  keys: readonly string[]
+): TickMode | null {
+  if (!ticked) return "justEnough"
+  const count = keys.filter((key) => ticked.has(key)).length
+  if (count === 0) return "none"
+  return count === keys.length ? "all" : null
+}
+
 /** A unit's goals as one chain: the end progression and rank its steps reach. */
 export interface UnitGoalChain {
   unitId: string
@@ -127,6 +141,21 @@ export function chainRequest(
     ...(progressionEnd ? { progressionEnd } : {}),
     ...(rankEnd ? { rankEnd } : {}),
   }
+}
+
+/** The farming requests of upgrades taken in order: a unit's later one starts where its earlier one
+ *  ended. */
+export function partRequests(
+  parts: readonly UpgradePart[],
+  rosterById: ReadonlyMap<string, LegendaryEventRosterUnit>
+): UpgradeChainRequest[] {
+  const reached = new Map<string, LegendaryEventRosterUnit>()
+  return parts.map(({ unitId, steps }) => {
+    const from = reached.get(unitId) ?? rosterById.get(unitId)
+    const last = steps.at(-1)
+    if (last) reached.set(unitId, last.unit)
+    return chainRequest(unitId, from, steps)
+  })
 }
 
 const stepTarget = (step: UpgradeStep) =>

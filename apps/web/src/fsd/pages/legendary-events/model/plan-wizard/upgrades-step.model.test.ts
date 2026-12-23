@@ -4,6 +4,7 @@ import { rankUpSteps } from "@/entities/legendary-event"
 import type { LegendaryEventRosterUnit } from "@/entities/legendary-event"
 
 import {
+  rankBefore,
   recommendationParts,
   shortfallReasons,
   upgradeGroups,
@@ -130,5 +131,31 @@ describe("recommendationParts", () => {
       main: { kind: "unlock" },
       unlocksFirst: false,
     })
+  })
+})
+
+describe("rankBefore", () => {
+  const unit: LegendaryEventRosterUnit = {
+    unitId: "ultraTigurius" as LegendaryEventRosterUnit["unitId"],
+    rank: "Gold1",
+    progressionIndex: "Legendary:RedThreeStars",
+    appliedUpgradeSlots: [],
+  }
+  const steps = rankUpSteps(unit, unit.unitId, "Uncommon", "Gold3") ?? []
+
+  it("starts from the synced rank, then from where the unit's earlier upgrade ends", () => {
+    const list = [
+      { unitId: "ultraTigurius", steps },
+      { unitId: "orksRuntherd", steps },
+      { unitId: "ultraTigurius", steps },
+    ]
+    expect(rankBefore(list, 0, [unit])).toBe("Gold1")
+    expect(rankBefore(list, 2, [unit])).toBe("Gold3")
+  })
+
+  it("is null for a unit not owned yet", () => {
+    expect(
+      rankBefore([{ unitId: "orksRuntherd", steps }], 0, [unit])
+    ).toBeNull()
   })
 })

@@ -1492,18 +1492,15 @@
     "bannerLink": "Cambiar objetivo",
     "upgrades": {
       "heading": "Mejoras recomendadas",
-      "description": "Elegidas por puntos ganados por día de farmeo, listas antes de la ronda en la que ayudan. Las fechas suponen que estos objetivos se farmean en este orden.",
       "estimating": "Estimando el tiempo de farmeo…",
       "unavailable": "No se puede estimar el tiempo de farmeo, así que no se recomiendan mejoras.",
       "none": "Ninguna mejora suma puntos antes de que termine esta ronda.",
       "running": "Comprobando mejoras…",
       "gain": "+{{points}} puntos",
-      "readyAfter_one": "{{count}} día de farmeo · lista hacia el {{date}}",
-      "readyAfter_other": "{{count}} días de farmeo · lista hacia el {{date}}",
       "ascendsFirst": "Primero asciende a {{target}}",
       "unlocksFirst": "Primero se desbloquea",
       "unlocksAndAscendsFirst": "Primero se desbloquea y asciende a {{target}}",
-      "helps": "Ayuda desde la ronda {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Ya planificada",
       "verdictReachable": "Con estas mejoras: alcanzable · {{points}} puntos de margen",
       "verdictShort": "Con estas mejoras: faltan {{points}} puntos",
@@ -1540,11 +1537,28 @@
       },
       "onslaughtSummary_one": "Fragmentos de Onslaught sin contar para {{count}} alianza",
       "onslaughtSummary_other": "Fragmentos de Onslaught sin contar para {{count}} alianzas",
-      "total": "Total {{total}}",
-      "totalOver": "Total {{total}} · {{points}} por encima del objetivo",
-      "totalShort": "Total {{total}} · faltan {{points}}",
-      "totalNote": "Cada total cuenta como seleccionadas todas las mejoras anteriores.",
-      "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos."
+      "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos.",
+      "howTo": {
+        "summary": "Cómo leer esta lista",
+        "picked": "Elegidas por puntos ganados por día de farmeo. Cada una está lista antes de la ronda en la que ayuda.",
+        "points": "Los puntos de una mejora suponen que las de arriba están hechas y no cambian al seleccionar o quitar otras. El total de tu selección está en el resumen del plan.",
+        "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan."
+      },
+      "energy": "{{energy}} de energía",
+      "noEnergy": "Sin energía de campaña",
+      "inStock": "Tus reservas lo cubren",
+      "ready": "Lista hacia el {{date}}",
+      "rankTo": "a",
+      "scarcest_one": "Falta {{amount}} {{name}}",
+      "scarcest_other": "Faltan {{amount}} {{name}}",
+      "resource": {
+        "shards_one": "fragmento",
+        "shards_other": "fragmentos",
+        "mythicShards_one": "fragmento mítico",
+        "mythicShards_other": "fragmentos míticos"
+      },
+      "most": "Sobre todo por {{lane}} · {{objective}}: batalla {{from}} a {{to}}",
+      "mostNew": "Sobre todo por {{lane}} · {{objective}}: hasta la batalla {{to}}"
     },
     "teams": {
       "yours": "Tuyo",
@@ -1651,8 +1665,8 @@
       "teamsRemoved_one": "{{count}} eliminado",
       "teamsRemoved_other": "{{count}} eliminados",
       "open": "Resumen del plan: {{summary}}",
-      "spareWithTicked_one": "{{points}} puntos de margen con la mejora que mantienes",
-      "spareWithTicked_other": "{{points}} puntos de margen con las {{count}} mejoras que mantienes"
+      "fromUpgrades_one": "+{{points}} por {{count}} mejora",
+      "fromUpgrades_other": "+{{points}} por {{count}} mejoras"
     },
     "assumptions": {
       "title": "Supuestos",
@@ -1669,7 +1683,8 @@
       "cancel": "Cancelar",
       "startOverTitle": "¿Empezar este plan de nuevo?",
       "startOverLost": "Se perderán tu objetivo, tus mejoras y los cambios de equipos."
-    }
+    },
+    "leave": "Salir del plan"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

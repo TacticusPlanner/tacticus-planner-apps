@@ -29,6 +29,13 @@ const MISSING_ONSLAUGHT = new Set<string>()
 const FARMING: { status: string; estimate: () => unknown } = {
   status: "ready",
   estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
+    together: (requests: readonly unknown[]) =>
+      requests.map((_, index) => ({
+        days: (index + 1) * 10,
+        date: "2026-10-16",
+        energy: 310,
+        scarcest: null,
+      })),
     missingOnslaughtAlliances: MISSING_ONSLAUGHT,
     shardSources: () => undefined,
   }),
@@ -840,26 +847,59 @@ describe("PlanWizard", () => {
     )
     expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
   })
-  it("groups upgrades by run and sets the ticks with All, None and Just enough", async () => {
+  it("groups upgrades by run and shows which of Just enough, All and None holds", async () => {
     renderWizard()
     await searchOver()
     await next()
     const boxes = () => screen.getAllByRole("checkbox")
+    const mode = (name: string) => screen.getByRole("radio", { name })
     expect(
       screen.getAllByTestId("plan-wizard-upgrade-group")[0]
     ).toHaveTextContent(/Ready for run \d/)
-    await userEvent.click(screen.getByRole("button", { name: "All" }))
+    expect(mode("Just enough")).toBeChecked()
+    await userEvent.click(mode("All"))
+    expect(mode("All")).toBeChecked()
     expect(
       boxes().every((box) => box.getAttribute("aria-checked") === "true")
     ).toBe(true)
-    await userEvent.click(screen.getByRole("button", { name: "None" }))
+    // The last one: clearing a unit's first upgrade clears its later ones too.
+    await userEvent.click(boxes().at(-1)!)
+    for (const name of ["Just enough", "All", "None"]) {
+      expect(mode(name)).not.toBeChecked()
+    }
+    await userEvent.click(mode("None"))
     expect(
       boxes().some((box) => box.getAttribute("aria-checked") === "true")
     ).toBe(false)
-    await userEvent.click(screen.getByRole("button", { name: "Just enough" }))
+    await userEvent.click(mode("Just enough"))
     expect(
       screen.queryByTestId("plan-wizard-upgrades-new")
     ).not.toBeInTheDocument()
+  })
+
+  it("shows an upgrade's rank change, cost and objectives, and keeps its points when ticks change", async () => {
+    renderWizard()
+    await searchOver()
+    await next()
+    const card = () => screen.getAllByTestId("plan-wizard-upgrade").at(-1)!
+    const gain = () => /\+[\d,]+ points/.exec(card().textContent)?.[0]
+    expect(card()).toHaveTextContent("310 energy")
+    expect(card()).toHaveTextContent(/Ready about/)
+    expect(
+      within(card()).getByTestId("plan-wizard-upgrade-helps")
+    ).toHaveTextContent(/Alpha|Beta|Gamma/)
+    // One control for every lane: wrapped rows of icons are too close for a tap target each.
+    expect(
+      within(card()).getByRole("button", { name: /^(Alpha|Beta|Gamma): / })
+    ).toBeInTheDocument()
+    const before = gain()
+    expect(before).toBeDefined()
+    await userEvent.click(screen.getByRole("radio", { name: "All" }))
+    expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
+      /\+[\d,]+ from \d+ upgrades?/
+    )
+    await userEvent.click(screen.getAllByRole("checkbox")[0]!)
+    expect(gain()).toBe(before)
   })
 
   it("asks for the Onslaught sector when ascensions needed one", async () => {
