@@ -2680,7 +2680,7 @@
       "estimate": {
         "title": "Estimación para este objetivo",
         "days": "≈ {{days}} días desde donde empezó este objetivo",
-        "disclaimer": "Los días pueden cambiar según la energía que usen tus otros objetivos y la estrategia de farmeo elegida.",
+        "disclaimer": "Los días pueden cambiar según la energía y las ofertas de tienda que usen tus otros objetivos y la estrategia de farmeo elegida.",
         "loading": "Calculando la estimación…",
         "failed": "No se pudo calcular la estimación.",
         "nothing": "No queda nada por conseguir para este objetivo."

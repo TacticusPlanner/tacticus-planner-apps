@@ -212,6 +212,7 @@ export function GoalEditForm({
     target: draft.target,
     catalog,
     acquisition,
+    mythicMaterials,
     dailyEnergy: planningSettings.dailyEnergy,
     linkedGoalIds: draft.linkedGoalIds,
     priorityPosition: draft.priorityPosition,

@@ -11,6 +11,7 @@ import type { useGoalCatalog } from "../shared/use-goal-catalog"
 
 import { goalEditMaterials } from "./goal-edit-materials"
 import type { useGoalEditAcquisition } from "./use-goal-edit-acquisition"
+import type { MythicMaterialSelection } from "../goal-creation-form/use-mythic-material-selection"
 import { useProgressionPreview } from "../goal-creation-form/use-progression-preview"
 import type { GoalTargetDraft } from "../target-edit/goal-target-edit"
 import type { ResourcePreview } from "../../ui/goal-card/card-parts"
@@ -20,7 +21,8 @@ import type { ResourcePreview } from "../../ui/goal-card/card-parts"
  * computes them (goal-edit-dialog): Ascension through the same progression preview over the draft's
  * acquisition sources, Rank, Upgrade and Machine-of-War Ability through `estimateGoal` over the
  * materials the draft still needs, counted as the plan would once it is saved: in its place in the
- * priority order (`priorityPosition`), after the goals ranked ahead took their share of the stock. A
+ * priority order (`priorityPosition`), after the goals ranked ahead took their share of the stock. The
+ * days count the Mythic-material shop offers the draft uses, as the plan does. A
  * Character Ability goal gets no resource preview (its cost isn't
  * supported, as at creation).
  */
@@ -29,6 +31,7 @@ export function useGoalEditEstimate({
   target,
   catalog,
   acquisition,
+  mythicMaterials,
   dailyEnergy,
   linkedGoalIds,
   priorityPosition,
@@ -45,6 +48,7 @@ export function useGoalEditEstimate({
   >
   catalog: ReturnType<typeof useGoalCatalog>
   acquisition: ReturnType<typeof useGoalEditAcquisition>
+  mythicMaterials: Pick<MythicMaterialSelection, "materialIds" | "suppliers">
   dailyEnergy: number
   /** The unit's synced state, which the Ascension preview counts from. */
   live: {
@@ -133,9 +137,13 @@ export function useGoalEditEstimate({
     () => result?.materials.filter((entry) => entry.missing > 0) ?? [],
     [result]
   )
+  const { materialIds, suppliers } = mythicMaterials
+  // While its shop offers are unknown a Mythic material's days are too, so no line shows.
+  const offersMissing =
+    !suppliers && needs.some((entry) => materialIds.includes(entry.id))
   const estimate = useMemo(
     () =>
-      needs.length > 0
+      needs.length > 0 && !offersMissing
         ? estimateGoal({
             needs: needs.map((entry) => ({
               id: entry.id,
@@ -144,9 +152,17 @@ export function useGoalEditEstimate({
             upgradesById: catalog.upgradesById,
             battlesById: catalog.battlesById,
             dailyEnergy,
+            flatSuppliers: suppliers,
           })
         : null,
-    [needs, catalog.upgradesById, catalog.battlesById, dailyEnergy]
+    [
+      needs,
+      offersMissing,
+      suppliers,
+      catalog.upgradesById,
+      catalog.battlesById,
+      dailyEnergy,
+    ]
   )
 
   const resourcePreview: ResourcePreview | undefined =
