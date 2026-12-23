@@ -175,30 +175,48 @@ async function renderOffers(rewards: readonly string[] = []) {
   return result
 }
 
+/** The reward format of an offer no event sells. */
+const formatIn = ({
+  current,
+}: {
+  current: ReturnType<typeof useLibraryOffers>
+}) =>
+  current.formatOf({
+    id: "product_all",
+    category: "Bundles",
+    priceUsdCents: 999,
+    eventKind: null,
+    eventNumber: null,
+    eventWeek: null,
+    rewards: [],
+    valueBs: 0,
+  })
+
 it("names every kind of reward the offers pay", async () => {
   const result = await renderOffers(REWARD_TYPES)
   expect(
-    REWARD_TYPES.filter((type) => result.current.format.reward(type).unnamed)
+    REWARD_TYPES.filter((type) => formatIn(result).reward(type).unnamed)
   ).toEqual([])
 })
 
 it("says so for a reward nobody has named", async () => {
   const result = await renderOffers()
-  expect(result.current.format.reward("newThing_x").unnamed).toBe(true)
+  expect(formatIn(result).reward("newThing_x").unnamed).toBe(true)
 })
 
 it("fits a reward's name to its amount", async () => {
   const result = await renderOffers()
-  const { reward } = result.current.format
+  const { reward } = formatIn(result)
   expect(reward("itemsLegendary", 1).label).toBe("Random Legendary item")
   expect(reward("itemsLegendary", 4).label).toBe("Random Legendary items")
+  expect(reward("summoningToken", 8).label).toBe("Requisition Orders")
   expect(reward("draft_abilityTokensRare", 1).label).toBe("Rare ability badge")
   expect(reward("draft_abilityTokensRare", 4).label).toBe("Rare ability badges")
 })
 
 it("puts an amount before a reward only where it says something", async () => {
   const result = await renderOffers()
-  const { amount, reward } = result.current.format
+  const { amount, reward } = formatIn(result)
   const once = (type: string) => amount({ type, min: 1, max: 1 })
   expect(amount({ type: "gems", min: 50, max: 200 })).toBe("50–200")
   expect(amount({ type: "seasonalEcBonus", min: 10, max: 10 })).toBe("+10%")

@@ -441,6 +441,45 @@ describe("Library Offers", () => {
     }
   })
 
+  it("lists an event's crates as one chain, with their cost and no verdict", async () => {
+    const crate = (number: string, amount: number) =>
+      saleWith(
+        `product_hre_progress_chest_1_${number}`,
+        0,
+        [reward("gems", 700, 1, "market")],
+        {
+          category: "HRE Crates",
+          eventKind: "heroReleaseEvent",
+          eventNumber: 47,
+          cost: { type: "hreCurrency", amount, bs: amount * 1.54 },
+        }
+      )
+    await renderPage("/library/offers?q=hero+release", [
+      crate("02", 120),
+      crate("01", 100),
+    ])
+    const chain = await screen.findByTestId("library-offers-chests")
+    expect(rowIds()).toEqual([
+      "product_hre_progress_chest_1_01",
+      "product_hre_progress_chest_1_02",
+    ])
+    expect(
+      within(chain)
+        .getAllByTestId("library-offer-chest-total")
+        .map((total) => total.textContent)
+    ).toEqual(["100 in total", "220 in total"])
+    expect(within(chain).getAllByAltText("HRE currency")).toHaveLength(2)
+    expect(
+      screen.getByRole("button", { name: /Hero Release Event 47: crates/ })
+    ).toHaveAccessibleName(/2 crates · ?HRE currency ?220 in total/)
+    expect(screen.queryByTestId("library-offer-verdict")).toBeNull()
+    await userEvent.click(rows()[0] as HTMLElement)
+    const summary = await screen.findByTestId("library-offer-summary")
+    expect(summary).toHaveTextContent("Price100")
+    expect(summary).not.toHaveTextContent("Value for money")
+    expect(screen.queryByTestId("library-offer-verdict")).toBeNull()
+  })
+
   it("finds an offer by the plural name its rewards show", async () => {
     await renderPage("/library/offers?q=Random+Legendary+items", [
       saleWith("product_items", 499, [

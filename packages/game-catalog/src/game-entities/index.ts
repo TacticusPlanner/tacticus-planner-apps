@@ -69,6 +69,7 @@ export {
   isResourceGlyph,
   itemPoolIcon,
   resourceGlyphIcon,
+  eventCurrencyIcon,
   seasonalEventCurrencyIcon,
   abilityIcon,
   incursionEnhancementIcon,

@@ -503,6 +503,28 @@ function shopNameParts(core: string): OfferNameParts | undefined {
 const offerIdCore = (id: string) =>
   id.replace(/^(?:realMoneyProduct|product)_/, "").replace(SIZE_SUFFIX, "")
 
+/** An event chest's place in its event's chain: chests open in order, a week's own from 1. */
+export type ChestStep = {
+  week: number
+  number: number
+  /** The game calls the Hero Release Event's chests crates. */
+  crate: boolean
+}
+
+/**
+ * The place in its chain of an event's progress chest, bought with the currency the event pays; null
+ * for any other offer. A player earns that currency by playing, so these are rewards of the event
+ * more than offers to judge.
+ */
+export function eventChestStep(
+  offer: Pick<LibraryOffer, "id">
+): ChestStep | null {
+  const parts = shopNameParts(offerIdCore(offer.id))
+  return parts?.kind === "progressChest"
+    ? { week: parts.week ?? 1, number: parts.number, crate: parts.crate }
+    : null
+}
+
 /** What the offer's name is built from (see {@link OfferNameParts}); `isUnit` tells unit ids apart. */
 export function offerNameParts(
   id: string,

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { useNumberFormat } from "@/shared/lib"
-import { EntityIcon, TruncatedText } from "@/shared/ui"
+import { TruncatedText } from "@/shared/ui"
 
 import {
   dealDays,
@@ -10,13 +10,10 @@ import {
   dealValue,
   ownedRewards,
 } from "../../model/offers/offer-deals"
-import type {
-  DealReward,
-  ForYouValues,
-  OfferDeal,
-} from "../../model/offers/offer-deals"
+import type { ForYouValues, OfferDeal } from "../../model/offers/offer-deals"
 import type { OfferRewardFormat } from "../../model/offers/use-library-offers"
 import { DealPrice } from "./offer-price"
+import { RewardAmount } from "./offer-reward-amount"
 import { OfferVerdictBadge } from "./offer-value"
 import { useOfferMultipleText, useOfferPriceText } from "./use-offer-texts"
 
@@ -160,45 +157,5 @@ export function OfferRow({
         </span>
       </span>
     </Pressable>
-  )
-}
-
-/**
- * A reward's icon and amount, its name in the icon's alt text; a reward with no icon shows its name,
- * and the unlock of a hero the player has says "Owned".
- */
-function RewardAmount({
-  reward,
-  format,
-  owned,
-}: {
-  reward: DealReward
-  format: OfferRewardFormat
-  owned: boolean
-}) {
-  const { t } = useTranslation("library")
-  const { iconUrl, label } = format.reward(reward.type, reward.max)
-  const amount = format.amount(reward)
-  return (
-    <span className="flex items-center gap-1 text-xs">
-      {iconUrl === undefined ? (
-        <span>
-          {amount === null ? null : (
-            <span className="tabular-nums">{amount} </span>
-          )}
-          {label}
-        </span>
-      ) : (
-        <>
-          <EntityIcon alt={label} size="icon-lg" src={iconUrl} />
-          {amount === null ? null : (
-            <span className="tabular-nums">{amount}</span>
-          )}
-        </>
-      )}
-      {owned ? (
-        <span className="text-muted-foreground">{t("offers.row.owned")}</span>
-      ) : null}
-    </span>
   )
 }

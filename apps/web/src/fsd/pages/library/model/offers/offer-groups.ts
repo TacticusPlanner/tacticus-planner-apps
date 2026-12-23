@@ -1,7 +1,7 @@
 import { firstDifference } from "@/shared/lib"
 
 import type { LibraryOfferSort } from "./library-offers"
-import { isFreeOffer } from "./library-offers"
+import { eventChestStep, isFreeOffer } from "./library-offers"
 import { bestMultiple, compareKeys, dealSortKey } from "./offer-deals"
 import type { ForYouValues, OfferDeal } from "./offer-deals"
 import { eventDayOf, offerEventStatuses } from "./offer-event-dates"
@@ -15,10 +15,15 @@ import {
 } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
 
-/** One event's deals, or one category of the deals no event sells. */
+/** One event's deals, the chain of chests its currency buys, or one category of the deals no event sells. */
 export type OfferGroup = {
-  /** The event's key ({@link offerEventKey}), or `category:<category>` for deals no event sells. */
+  /**
+   * The event's key ({@link offerEventKey}), with `:chests` for its chests, or `category:<category>`
+   * for deals no event sells.
+   */
   key: string
+  /** Whether these are the event's chests, in the order they open. */
+  chests: boolean
   /** The event, without a day; null for the deals no event sells. */
   event: OfferEvent | null
   /** The category of deals no event sells; null for an event's group. */
@@ -77,29 +82,91 @@ export const offerStatuses = (
     nowMs
   )
 
+const isChest = (deal: OfferDeal) => eventChestStep(deal.offer) !== null
+
+/** Chests in the order they open: by week, then by number. */
+const byChestOrder = (a: OfferDeal, b: OfferDeal) => {
+  const [stepA, stepB] = [eventChestStep(a.offer), eventChestStep(b.offer)]
+  return firstDifference(
+    (stepA?.week ?? 0) - (stepB?.week ?? 0),
+    (stepA?.number ?? 0) - (stepB?.number ?? 0)
+  )
+}
+
+const chestCost = (deal: OfferDeal) => deal.offer.cost?.amount ?? 0
+
+/** The event currency each chest takes with the ones before it in its week, by deal id. */
+export type ChestTotals = ReadonlyMap<string, number>
+
+/** Read from every deal: a search or filter that hides a chest does not make the next one cheaper. */
+export function chestTotals(allDeals: readonly OfferDeal[]): ChestTotals {
+  const totals = new Map<string, number>()
+  for (const { deals } of dealsByEvent(allDeals)) {
+    const byWeek = new Map<number, number>()
+    for (const deal of deals.toSorted(byChestOrder)) {
+      const step = eventChestStep(deal.offer)
+      if (step === null) continue
+      const total = (byWeek.get(step.week) ?? 0) + chestCost(deal)
+      byWeek.set(step.week, total)
+      totals.set(deal.id, total)
+    }
+  }
+  return totals
+}
+
+/** The currency a chain of chests takes in all; null while a filter hides some, or with no costs. */
+export function chainTotal(
+  chests: readonly OfferDeal[],
+  totals: ChestTotals
+): number | null {
+  const listed = chests.reduce((sum, deal) => sum + chestCost(deal), 0)
+  const byWeek = new Map<number, number>()
+  for (const deal of chests) {
+    const week = eventChestStep(deal.offer)?.week ?? 1
+    byWeek.set(week, Math.max(byWeek.get(week) ?? 0, totals.get(deal.id) ?? 0))
+  }
+  const whole = [...byWeek.values()].reduce((sum, total) => sum + total, 0)
+  return listed > 0 && listed === whole ? whole : null
+}
+
 /**
  * The listed deals grouped by event, and the deals no event sells by category, each with where its
- * event stands ({@link offerStatuses}). `listed` is already sorted: a calendar's deals go in day
- * order (deals for the whole event first), the sort's order within a day.
+ * event stands ({@link offerStatuses}). An event's chests are a group of their own, in the order they
+ * open. `listed` is already sorted: a calendar's deals go in day order (deals for the whole event
+ * first), the sort's order within a day.
  */
 export const groupOfferDeals = (
   listed: readonly OfferDeal[],
   statuses: OfferStatuses,
   nowMs: number
 ): OfferGroup[] =>
-  dealsByEvent(listed).map((group) => {
+  dealsByEvent(listed).flatMap((group) => {
     const status = statuses.get(group.key) ?? null
-    const daily = group.deals.some((deal) => dealDay(deal) !== null)
-    return {
-      ...group,
-      // Sorting keeps the sort's order within a day.
-      deals: group.deals.toSorted(
-        (a, b) => (dealDay(a) ?? 0) - (dealDay(b) ?? 0)
-      ),
-      status,
-      today:
-        daily && status?.phase === "running" ? eventDayOf(status, nowMs) : null,
-    }
+    const chests = group.deals.filter(isChest)
+    const offers = group.deals.filter((deal) => !isChest(deal))
+    const daily = offers.some((deal) => dealDay(deal) !== null)
+    const groups: OfferGroup[] = [
+      {
+        ...group,
+        chests: false,
+        // Sorting keeps the sort's order within a day.
+        deals: offers.toSorted((a, b) => (dealDay(a) ?? 0) - (dealDay(b) ?? 0)),
+        status,
+        today:
+          daily && status?.phase === "running"
+            ? eventDayOf(status, nowMs)
+            : null,
+      },
+      {
+        ...group,
+        key: `${group.key}:chests`,
+        chests: true,
+        deals: chests.toSorted(byChestOrder),
+        status,
+        today: null,
+      },
+    ]
+    return groups.filter(({ deals }) => deals.length > 0)
   })
 
 /** The page's sections, in order: what can be bought now first, what is over last. */
@@ -119,7 +186,8 @@ function sectionOf({ event, status }: OfferGroup): OfferSectionKind {
 /**
  * The groups in {@link OFFER_SECTIONS}, empty sections left out. What is on now goes by its best offer
  * for the sort (one bought with money or Blackstone for value for money), what is coming up by its
- * start, what is over by its end (then by what the ids tell), the rest by newest, then by name.
+ * start, what is over by its end (then by what the ids tell), the rest by newest, then by name. An
+ * event's chests come right after its offers.
  */
 export function offerSections(
   groups: readonly OfferGroup[],
@@ -176,9 +244,28 @@ export function offerSections(
   }
   return OFFER_SECTIONS.flatMap((kind) => {
     const ofKind = groups.filter((group) => sectionOf(group) === kind)
+    const chests = new Map(
+      ofKind.filter((group) => group.chests).map((group) => [group.key, group])
+    )
+    const offers = ofKind.filter((group) => !group.chests)
+    const withOffers = new Set(offers.map((group) => `${group.key}:chests`))
+    // Chests of an event with no other offer listed take the event's place themselves.
+    const alone = [...chests.values()].filter(({ key }) => !withOffers.has(key))
     return ofKind.length === 0
       ? []
-      : [{ kind, groups: ofKind.toSorted(compare[kind]) }]
+      : [
+          {
+            kind,
+            groups: [...offers, ...alone]
+              .toSorted(compare[kind])
+              .flatMap((group) => [
+                group,
+                ...[chests.get(`${group.key}:chests`)].filter(
+                  (own) => own !== undefined
+                ),
+              ]),
+          },
+        ]
   })
 }
 

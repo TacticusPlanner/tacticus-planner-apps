@@ -863,11 +863,11 @@
     },
     "howToRead": {
       "summary": "Cómo se valoran las ofertas",
-      "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 19,99 $. «×» es ese valor dividido entre el precio de la oferta. Una oferta comprada con Blackstone o divisa de evento se compara con su coste en Blackstone; una suscripción cuenta la entrega de cada día.",
+      "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 19,99 $. «×» es ese valor dividido entre el precio de la oferta. Una oferta comprada con Blackstone o divisa de fidelidad se compara con su coste en Blackstone; una suscripción cuenta la entrega de cada día.",
       "prices": "Los precios salen de las tiendas de Blackstone del juego cuando vende el objeto, si no de un objeto parecido, y del contenido medio de un cofre o tirada. Las recompensas sin un precio justo (puntos de evento, fichas de modo) no cuentan en el valor.",
       "forYou": "Los precios «Para ti» siguen tus objetivos. Lo que necesitan cuenta a su precio de lista (los fragmentos, a tu precio más barato: la energía de un nodo de campaña que puedes asaltar, o el precio de lista). Lo que no necesitan cuenta a una cuarta parte (en fragmentos, los {{surplus}} Blackstone que paga el Rogue Trader), y un héroe que ya tienes no cuenta nada. La energía cuesta lo que la última recarga de tu ajuste de energía diaria, y los días son el valor en días de tu energía diaria.",
       "sizes": "El juego decide qué ofertas y qué tamaño de cada una ve cada jugador, así que la tuya puede costar más o menos que aquí, o no aparecer.",
-      "verdicts": "«Genial» vale al menos {{great}}× su precio, «Justa» al menos su precio, «Mala» menos de lo que cuesta. «Al menos» significa que algunas recompensas no tienen precio."
+      "verdicts": "«Genial» vale al menos {{great}}× su precio, «Justa» al menos su precio, «Mala» menos de lo que cuesta. «Al menos» significa que algunas recompensas no tienen precio. Los cofres y cajas que se compran con la divisa propia de un evento no se valoran, porque esa divisa se consigue jugando."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -1185,6 +1185,15 @@
         "run-2": "ronda 2",
         "october-2026": "octubre de 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}}: cajas",
+      "chests": "{{event}}: cofres",
+      "total": "{{total}} en total",
+      "count_one": "{{count}} cofre",
+      "count_other": "{{count}} cofres",
+      "crateCount_one": "{{count}} caja",
+      "crateCount_other": "{{count}} cajas"
     },
     "verdicts": {
       "great": "Genial",

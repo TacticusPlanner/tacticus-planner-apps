@@ -863,11 +863,11 @@
     },
     "howToRead": {
       "summary": "So werden Angebote bewertet",
-      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots. Ein Angebot, das mit Blackstone oder Event-Währung gekauft wird, wird mit seinen Kosten in Blackstone verglichen; ein Abo zählt die Lieferung jedes Tages.",
+      "rate": "Jede Belohnung wird in Blackstone bewertet, dann wird die Summe zu {{rate}} Blackstone pro Dollar umgerechnet, dem Kurs des Blackstone-Pakets für 19,99 $. „ד ist dieser Wert geteilt durch den Preis des Angebots. Ein Angebot, das mit Blackstone oder Treuewährung gekauft wird, wird mit seinen Kosten in Blackstone verglichen; ein Abo zählt die Lieferung jedes Tages.",
       "prices": "Die Preise stammen aus den Blackstone-Shops des Spiels, wo es den Gegenstand verkauft, sonst von einem ähnlichen Gegenstand und vom durchschnittlichen Inhalt einer Truhe oder Ziehung. Belohnungen ohne fairen Preis (Eventpunkte, Modus-Marken) zählen nicht zum Wert.",
       "forYou": "„Für dich“-Preise folgen deinen Zielen. Was sie brauchen, zählt zum Listenpreis (Splitter zu deinem günstigsten Preis: Energie auf einem Kampagnenknoten, den du abräumen kannst, oder der Listenpreis). Was sie nicht brauchen, zählt zu einem Viertel davon (bei Splittern die {{surplus}} Blackstone, die der Rogue Trader zahlt), und ein Held, den du hast, zählt nichts. Energie kostet so viel wie die letzte Auffüllung deiner Einstellung für tägliche Energie, und Tage sind der Wert in Tagen deiner täglichen Energie.",
       "sizes": "Das Spiel entscheidet, welche Angebote und welche Größe eines Angebots jeder Spieler sieht. Deins kann also mehr oder weniger kosten als hier oder gar nicht erscheinen.",
-      "verdicts": "„Top“ ist mindestens das {{great}}-Fache des Preises wert, „Fair“ mindestens den Preis, „Schlecht“ weniger, als es kostet. „Mindestens“ heißt, dass einige Belohnungen keinen Preis haben."
+      "verdicts": "„Top“ ist mindestens das {{great}}-Fache des Preises wert, „Fair“ mindestens den Preis, „Schlecht“ weniger, als es kostet. „Mindestens“ heißt, dass einige Belohnungen keinen Preis haben. Truhen und Kisten, die mit der eigenen Währung eines Events gekauft werden, werden nicht bewertet, da du diese Währung beim Spielen verdienst."
     },
     "row": {
       "multiple": "{{multiple}}×",
@@ -1185,6 +1185,15 @@
         "run-2": "Durchlauf 2",
         "october-2026": "Oktober 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}}: Kisten",
+      "chests": "{{event}}: Truhen",
+      "total": "{{total}} insgesamt",
+      "count_one": "{{count}} Truhe",
+      "count_other": "{{count}} Truhen",
+      "crateCount_one": "{{count}} Kiste",
+      "crateCount_other": "{{count}} Kisten"
     },
     "verdicts": {
       "great": "Top",

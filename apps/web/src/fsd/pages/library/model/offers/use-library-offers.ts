@@ -7,6 +7,8 @@ import {
   eventIcon,
   gameMenuIcon,
   gemIcon,
+  heroReleaseChestIcon,
+  legendaryEventResourceIcon,
   mowIcon,
 } from "@workspace/game-catalog"
 import { campaignIdSchema, groupByFaction } from "@workspace/game-domain"
@@ -36,7 +38,7 @@ import { featuredHero } from "./offer-event-dates"
 import { offerEvent, offerEventKey, seasonMonth } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
 import { hseOccurrences } from "./offer-hse"
-import { offerRewardIcon } from "./offer-reward-icons"
+import { featuredCurrencyIcon, offerRewardIcon } from "./offer-reward-icons"
 import { offerRewardAmountKind, offerRewardName } from "./offer-reward-names"
 import { offerRewardUnit } from "./offer-reward-kinds"
 
@@ -542,6 +544,34 @@ export function useLibraryOffers() {
     },
     [t, baseEventName, eventHeroes, unitName]
   )
+  // An event's currency has its featured hero's faction's icon, so an offer's rewards read by its event.
+  const formats = useMemo(
+    () =>
+      new Map(
+        [...eventHeroes].flatMap(([key, hero]) => {
+          const faction = charactersById?.get(hero)?.faction
+          if (faction === undefined) return []
+          const own: OfferRewardFormat = {
+            ...format,
+            reward: (type, count) => {
+              const iconUrl = featuredCurrencyIcon(type, faction)
+              const display = format.reward(type, count)
+              return iconUrl === undefined ? display : { ...display, iconUrl }
+            },
+          }
+          return [[key, own] as const]
+        })
+      ),
+    [eventHeroes, charactersById, format]
+  )
+  /** The reward labels and icons of one offer. */
+  const formatOf = useCallback(
+    (offer: LibraryOffer): OfferRewardFormat => {
+      const event = offerEvent(offer)
+      return (event && formats.get(offerEventKey(event))) ?? format
+    },
+    [formats, format]
+  )
   /** The unit an event is about (a pass's, Quest's or release's hero), if any. */
   const eventHero = useCallback(
     (event: OfferEvent) => eventHeroes.get(offerEventKey(event)),
@@ -578,6 +608,18 @@ export function useLibraryOffers() {
       }
     },
     [eventHeroes, unitIcon]
+  )
+  /** The art of an event's chests: the Hero Release Event's own crate, else the game's gold chest. */
+  const chestArt = useCallback(
+    (event: OfferEvent): string => {
+      const hero = eventHeroes.get(offerEventKey(event))
+      return event.kind === "hre"
+        ? heroReleaseChestIcon(
+            hero === undefined ? undefined : charactersById?.get(hero)?.faction
+          )
+        : legendaryEventResourceIcon("chests")
+    },
+    [eventHeroes, charactersById]
   )
   // The characters and MoWs whose shards or unlock some offer pays, by faction, for the Unit filter.
   const unitGroups = useMemo((): FactionGroup[] => {
@@ -638,10 +680,11 @@ export function useLibraryOffers() {
     categoryLabel,
     nameOf,
     searchText,
-    format,
+    formatOf,
     eventName,
     eventHero,
     eventArt,
+    chestArt,
     unitName,
     unitPath,
     unitGroups,

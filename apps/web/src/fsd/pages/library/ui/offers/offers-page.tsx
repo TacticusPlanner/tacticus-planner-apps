@@ -356,12 +356,13 @@ function OfferResults({
         <OfferList
           allDeals={deals}
           categoryLabel={data.categoryLabel}
+          chestArt={data.chestArt}
           dates={dates}
           deals={listed}
           eventArt={data.eventArt}
           eventName={data.eventName}
           forYou={forYou}
-          format={data.format}
+          formatOf={data.formatOf}
           nameOf={data.nameOf}
           narrowed={libraryOffersQueryNarrows(query)}
           nowMs={nowMs}

@@ -4,6 +4,7 @@ import { DEFAULT_LIBRARY_OFFERS_QUERY } from "./library-offers"
 import type { LibraryOffer, LibraryOfferReward } from "./library-offers"
 import {
   bestMultiple,
+  chestRewards,
   dealDays,
   dealRewards,
   dealValue,
@@ -90,6 +91,19 @@ describe("offerValue and offerVerdict", () => {
   it("judges the multiple as it is shown, with one decimal", () => {
     expect(verdictOf(offer("a", 1000, gems(2549)))).toBe("great")
     expect(verdictOf(offer("b", 1000, gems(1250)))).toBe("fair")
+  })
+
+  it("does not judge an event's chest, even with no cost in the data", () => {
+    const chest = (amount: number) =>
+      offer("product_hre_progress_chest_1_01", 0, gems(700), {
+        cost: { type: "hreCurrency", amount, bs: amount },
+      })
+    expect(offerValue(chest(100))).toEqual({
+      state: "eventChest",
+      valueBs: 700,
+    })
+    expect(offerVerdict(offerValue(chest(100)))).toBeNull()
+    expect(dealValue(only([chest(0)]))).toEqual({ state: "eventChest" })
   })
 
   it("is not valued when none of its rewards has a price", () => {
@@ -273,6 +287,19 @@ describe("sizeLabels", () => {
       "$9.99/3",
       "$19.99/4 (1)",
       "$19.99/4 (2)",
+    ])
+  })
+})
+
+describe("chestRewards", () => {
+  it("keeps the game's order, small rewards last, however much they are worth", () => {
+    const chest = offer("product_hre_progress_chest_1_01", 0, [
+      reward("gold", 100_000, 0.01),
+      reward("hreShards", 11, 35),
+    ])
+    expect(chestRewards(only([chest])).map(({ type }) => type)).toEqual([
+      "hreShards",
+      "gold",
     ])
   })
 })

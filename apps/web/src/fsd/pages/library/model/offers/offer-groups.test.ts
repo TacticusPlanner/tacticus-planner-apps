@@ -4,6 +4,8 @@ import type { LibraryOffer } from "./library-offers"
 import { offerDeals } from "./offer-deals"
 import type { OfferEventDates } from "./offer-event-dates"
 import {
+  chainTotal,
+  chestTotals,
   freeToday,
   groupOfferDeals,
   offerSections,
@@ -144,6 +146,65 @@ describe("offerStatuses with a search or filter on", () => {
 
   it("keeps a pass on now when only another hero's offer is left of it", () => {
     expect(phasesOf("_other")).toEqual([["battlePass:44", "running"]])
+  })
+})
+
+describe("an event's chests", () => {
+  const chest = (id: string, amount: number) =>
+    offer(`product_${id}`, 1, {
+      priceUsdCents: 0,
+      cost: { type: "seasonalEventCurrencyHolidays2026", amount, bs: 2000 },
+    })
+  const all = offerDeals([
+    chest("se_progress_chest_holidays_2026_week2_01", 30),
+    chest("se_progress_chest_holidays_2026_week1_10", 75),
+    chest("se_progress_chest_holidays_2026_week1_02", 35),
+    chest("se_progress_chest_holidays_2026_week1_01", 30),
+    offer("product_seasonal_event_holidays_2026_pass"),
+    offer("product_homescreen_event_xenos_hunt_bundle"),
+  ])
+  const statuses = offerStatuses(all, dates, NOW)
+  const totals = chestTotals(all)
+  const grouped = groupOfferDeals(all, statuses, NOW)
+  const chests = grouped.find((group) => group.chests)?.deals ?? []
+
+  it("are their own group after the event's offers, in the order they open", () => {
+    const [upcoming] = offerSections(grouped, {
+      nameOf: (group) => group.key,
+      locale: "en",
+      sort: "multiple",
+    })
+    expect(upcoming?.groups.map((group) => group.key)).toEqual([
+      "hse:xenos_hunt",
+      "season:holidays_2026",
+      "season:holidays_2026:chests",
+    ])
+    expect(chests.map((deal) => deal.id)).toEqual([
+      "product_se_progress_chest_holidays_2026_week1_01",
+      "product_se_progress_chest_holidays_2026_week1_02",
+      "product_se_progress_chest_holidays_2026_week1_10",
+      "product_se_progress_chest_holidays_2026_week2_01",
+    ])
+  })
+
+  it("add up within a week, and to the whole chain", () => {
+    expect(chests.map((deal) => totals.get(deal.id))).toEqual([30, 65, 140, 30])
+    expect(chainTotal(chests, totals)).toBe(170)
+  })
+
+  it("have no chain total while a filter hides one of them", () => {
+    expect(chainTotal(chests.slice(1), totals)).toBeNull()
+  })
+
+  it("take the event's place when none of its other offers is listed", () => {
+    const only = groupOfferDeals(
+      all.filter((deal) => deal.id.includes("chest")),
+      statuses,
+      NOW
+    )
+    expect(only.map((group) => [group.key, group.status?.phase])).toEqual([
+      ["season:holidays_2026:chests", "upcoming"],
+    ])
   })
 })
 
