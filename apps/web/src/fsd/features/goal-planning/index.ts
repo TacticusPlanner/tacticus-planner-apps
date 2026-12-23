@@ -115,6 +115,10 @@ export {
   type ProjectFitCount,
 } from "./model/deadline-fit/use-project-deadline-fit"
 export {
+  useNextEventFit,
+  type NextEventFit,
+} from "./model/deadline-fit/use-next-event-fit"
+export {
   orderRowsByGlobalPriority,
   orderRowsBySort,
 } from "./model/shared/goal-row-order"

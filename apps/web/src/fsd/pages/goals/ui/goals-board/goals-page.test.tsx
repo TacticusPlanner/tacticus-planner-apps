@@ -1463,6 +1463,97 @@ describe("GoalsPage", () => {
       expect(cutoff.nextElementSibling).toHaveAttribute("data-season-fit", "1")
     })
 
+    describe("on the next Legendary Event", () => {
+      const event = (id: string, name: string, starts: string[]) => ({
+        id,
+        name,
+        eventStageStartDatesUtc: starts,
+      })
+      // Bile's run 1 is announced for Nov 8 to 15 and Uthar's run 3 for Nov 27 to Dec 4.
+      const bile = event("lostaBile", "Fabius Bile", ["2026-11-08T00:00:00Z"])
+      const uthar = event("votanUthar", "Ûthar", [
+        "2026-03-08T00:00:00Z",
+        "2026-10-04T00:00:00Z",
+        "2026-11-27T00:00:00Z",
+      ])
+      const seedEvents = (lres: (typeof bile)[]) =>
+        seedGameCatalog({
+          "event-definitions": seasonDefinitions,
+          "events-calendar": {},
+          lres,
+          characters: lres.map(({ id, name }) => ({ id, name })),
+        })
+
+      it("measures every goal against the earliest announced run and names it", async () => {
+        await seedEvents([uthar, bile])
+        const user = userEvent.setup()
+        renderPage()
+        await user.click(screen.getByTestId("goals-season-fit"))
+        await user.click(
+          await screen.findByRole("option", { name: "Next LE · Fabius Bile" })
+        )
+
+        // Done Nov 9 is during Bile's run; done Nov 30 is 16 days after it ends on Nov 15.
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("1"))
+        expect(fitOf(goalB.goalId)).toBe("2")
+        expect(
+          screen
+            .getAllByTestId("goal-deadline-fit")
+            .map((label) => label.textContent)
+            .toSorted(compareCodeUnits)
+        ).toEqual(["During event", "Misses by 16 d"])
+        expect(screen.getByTestId("goals-season-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile starts Nov 8. The next goal finishes during the event."
+        )
+        expect(screen.getByTestId("goals-event-end-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile ends Nov 15. The next goal finishes after it."
+        )
+        expect(screen.getByTestId("goals-season-fit")).toHaveTextContent(
+          "Next LE · Fabius Bile"
+        )
+        expect(screen.queryByTestId("goals-deadline-fit")).toBeNull()
+      })
+
+      it("measures against the run after a live one", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile, uthar])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        renderPage()
+
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("0"))
+        expect(fitOf(goalB.goalId)).toBe("1")
+        expect(screen.getByTestId("goals-season-fit")).toHaveTextContent(
+          "Next LE · Ûthar"
+        )
+      })
+
+      it("is disabled, and shows no fits when stored, while no later run is announced", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        const user = userEvent.setup()
+        renderPage()
+        await vi.waitFor(() =>
+          expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+        )
+
+        await user.click(screen.getByTestId("goals-season-fit"))
+        const option = await screen.findByRole("option", {
+          name: /Next Legendary Event/,
+        })
+        expect(option).toHaveAttribute("aria-disabled", "true")
+        expect(option).toHaveTextContent("Not announced yet")
+        expect(fitOf(goalB.goalId)).toBeNull()
+        expect(screen.queryByTestId("goals-season-cutoff")).toBeNull()
+      })
+    })
+
     describe("in a project targeting a Legendary Event", () => {
       // Uthar's run 3 runs Nov 27 to Dec 4; goal-b is done Nov 30, so it finishes during the run.
       const uthar = {

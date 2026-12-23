@@ -41,6 +41,7 @@ import {
   deadlineCutoffGoalId,
   eventEndCutoffGoalId,
   seasonCutoffGoalId,
+  useNextEventFit,
   useProjectDeadlineFit,
   useSeasonFit,
   GoalEditDialog,
@@ -76,7 +77,7 @@ import {
   isTargetedFitChoice,
 } from "../../model/goals-board/targeted-fit-choice"
 import { DeadlineFitHeader } from "./deadline-fit-header"
-import type { GoalFitView } from "../../model/goals-board/season-fit-copy"
+import { goalFitView } from "../../model/goals-board/goal-fit-view"
 import {
   orderDefaultFirst,
   useEventTargetName,
@@ -321,8 +322,13 @@ export function GoalsPage() {
   )
   const targeted = scopedProject?.target != null
   const deadlineChosen = targeted && targetedFitChoice === "projectDeadline"
+  const fitMode = effectiveSeasonFitMode(
+    targeted,
+    seasonFitMode,
+    targetedFitChoice
+  )
   const seasonFit = useSeasonFit(
-    effectiveSeasonFitMode(targeted, seasonFitMode, targetedFitChoice),
+    fitMode,
     nonArchivedRows,
     stableEstimates,
     reachedByGoalId
@@ -348,20 +354,22 @@ export function GoalsPage() {
     reachedByGoalId
   )
   const targetName = useEventTargetName(scopedProject?.target?.eventId ?? "")
-  const fitView: GoalFitView | null =
-    deadlineFit.status === "off"
-      ? activeSeasonFit
-      : deadlineFit.status === "ready"
-        ? {
-            kind: "deadline",
-            chip: t("goals.project.targetChip", {
-              name: targetName ?? deadlineFit.target.eventId,
-            }),
-            deadlineMs: deadlineFit.deadline.deadlineMs,
-            endMs: deadlineFit.deadline.endMs,
-            fits: deadlineFit.byGoalId,
-          }
-        : null
+  const nextEvent = useNextEventFit(
+    fitMode === "legendaryEvent",
+    nonArchivedRows,
+    estimatesPending ? undefined : stableEstimates,
+    reachedByGoalId
+  )
+  const nextEventId = nextEvent.run?.eventId ?? null
+  const nextEventName = useEventTargetName(nextEventId ?? "") ?? nextEventId
+  const eventChip = (name: string) => t("goals.project.targetChip", { name })
+  const fitView = goalFitView({
+    seasonFit: activeSeasonFit,
+    deadlineFit,
+    deadlineChip: eventChip(targetName ?? scopedProject?.target?.eventId ?? ""),
+    nextEvent,
+    nextEventChip: eventChip(nextEventName ?? ""),
+  })
   useGoalsOverviewTutorial(deadlineChosen)
   // The divider follows the one account-wide priority order, which only an ungrouped list shows.
   const orderedIds = rows.map((row) => row.goalId)
@@ -580,12 +588,16 @@ export function GoalsPage() {
             <SeasonFitSelect
               onValueChange={setTargetedFitChoice}
               projectDeadline
+              nextEvent={nextEvent}
+              nextEventName={nextEventName}
               state={seasonFit}
               value={targetedFitChoice}
             />
           ) : (
             <SeasonFitSelect
               onValueChange={setSeasonFitMode}
+              nextEvent={nextEvent}
+              nextEventName={nextEventName}
               state={seasonFit}
               value={seasonFitMode}
             />

@@ -2282,9 +2282,12 @@
         "off": "No season fit",
         "battlePass": "Battle Pass",
         "guildRaid": "Guild Raid",
-        "guildWar": "Guild War"
+        "guildWar": "Guild War",
+        "legendaryEvent": "Next Legendary Event"
       },
+      "nextEvent": "Next LE · {{name}}",
       "unavailable": "No season dates available yet",
+      "unavailableEvent": "Not announced yet",
       "fit": {
         "thisSeason": "This season",
         "nextSeason": "Next season",
@@ -2871,7 +2874,7 @@
         },
         "seasonFit": {
           "title": "Season fit",
-          "content": "Pick a Battle Pass, Guild Raid or Guild War season to see which goals finish in time. A line marks where goals start spilling into the next season."
+          "content": "Pick a Battle Pass, Guild Raid or Guild War season, or the next Legendary Event, to see which goals finish in time. A line marks where goals start finishing late."
         },
         "deadlineFit": {
           "title": "Project deadline",

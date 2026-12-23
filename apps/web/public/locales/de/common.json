@@ -2282,9 +2282,12 @@
         "off": "Keine Saison-Passung",
         "battlePass": "Battle Pass",
         "guildRaid": "Gildenraid",
-        "guildWar": "Gildenkrieg"
+        "guildWar": "Gildenkrieg",
+        "legendaryEvent": "Nächstes Legendäres Event"
       },
+      "nextEvent": "Nächstes LE · {{name}}",
       "unavailable": "Noch keine Saisondaten verfügbar",
+      "unavailableEvent": "Noch nicht angekündigt",
       "fit": {
         "thisSeason": "Diese Saison",
         "nextSeason": "Nächste Saison",
@@ -2871,7 +2874,7 @@
         },
         "seasonFit": {
           "title": "Saison-Passung",
-          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele in die nächste Saison rutschen."
+          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison oder das nächste Legendäre Event, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele zu spät fertig werden."
         },
         "deadlineFit": {
           "title": "Projektfrist",
