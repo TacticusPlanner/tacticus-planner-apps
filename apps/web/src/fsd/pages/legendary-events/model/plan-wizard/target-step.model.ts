@@ -6,7 +6,10 @@ import type {
 } from "@/entities/legendary-event"
 
 import type { StepTarget, StepVerdict } from "./plan-ceiling"
+import { recommendationsFor } from "./plan-draft"
 import type { PlanEconomy } from "./plan-inputs"
+import { allReady } from "./plan-upgrades"
+import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanDraft } from "./use-plan-draft"
 
 /** One plan run in the Assumptions header: missions planned of the catalog's, and the bundle. */
@@ -59,6 +62,31 @@ export function targetBar(
         ? null
         : share(currentPoints),
   }
+}
+
+/** What a target costs (spec: target cards say what a step takes): how many of the recommended
+ *  upgrades it needs (all of them when they still leave it short) and the days until the last is
+ *  ready. */
+export function targetPrice(
+  recommendations: readonly UpgradeRecommendation[],
+  target: StepTarget,
+  syncedCeiling: number,
+  nowMs: number
+): { upgrades: number; days: number } {
+  const needed = recommendations.slice(
+    0,
+    recommendationsFor(recommendations, target, syncedCeiling)
+  )
+  return {
+    upgrades: needed.length,
+    days: Math.ceil(allReady(needed, nowMs)?.days ?? 0),
+  }
+}
+
+/** Whether a margin is tight (spec: tight margins): the target is reached, but one lost battle can
+ *  cost it, since every depth is a 50% estimate. */
+export function isTight(spare: number, lostBattle: number): boolean {
+  return spare >= 0 && spare < lostBattle
 }
 
 /** A step's verdict, or `checking` while run inputs settle or the upgrade search runs. Upgrades only

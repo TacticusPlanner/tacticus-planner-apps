@@ -1462,7 +1462,6 @@
       "horizonRun": "Durchlauf {{run}}",
       "horizonLive": "Läuft gerade · {{window}}",
       "horizonNote": "Plane einen Durchlauf nach dem anderen: Bis zu den späteren Durchläufen können sich Prioritäten stark ändern.",
-      "runEnds": "Durchlauf {{run}}: letzter Tag {{date}}",
       "runEndsGuessed": "Durchlauf {{run}} endet vielleicht um den {{date}} (geschätzt aus früheren Durchläufen)",
       "runDatesUnknown": "Die Termine von Durchlauf {{run}} sind noch unbekannt",
       "points": "{{points}} Punkte",
@@ -1470,8 +1469,9 @@
       "verdicts": {
         "reachableNow": "Jetzt erreichbar",
         "needsUpgrades": "Braucht Verbesserungen",
-        "tooAmbitious": "Zu ehrgeizig",
-        "checking": "Wird geprüft…"
+        "tooAmbitious": "Außer Reichweite",
+        "checking": "Wird geprüft…",
+        "close": "Knapp"
       },
       "estimating": "Verbesserungen werden geprüft…",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
@@ -1482,11 +1482,30 @@
       "card": {
         "spare": "{{points}} übrig",
         "short": "{{points}} zu wenig",
-        "spareWithUpgrades": "{{points}} übrig mit allen empfohlenen Upgrades",
-        "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
+        "spareWithUpgrades": "{{points}} übrig mit allen Verbesserungen",
+        "shortWithUpgrades": "{{points}} zu wenig mit allen Verbesserungen",
+        "noUpgrades": "Keine Verbesserungen nötig",
+        "noneFit": "Keine Verbesserung wird rechtzeitig fertig",
+        "upgrades_one": "{{count}} Verbesserung",
+        "upgrades_other": "{{count}} Verbesserungen",
+        "days_one": "etwa {{count}} Tag",
+        "days_other": "etwa {{count}} Tage",
+        "closeBelow": "Wie du die Lücke schließt, steht unten."
       },
       "now": "{{name}}: <stars/> · {{points}} Punkte",
-      "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte"
+      "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte",
+      "headingBy": "Was soll {{name}} bis {{date}} erreichen?",
+      "tight": "Eng",
+      "tightNote": "Ein verlorener Kampf kann es kosten.",
+      "close": {
+        "title": "Die letzten {{points}} Punkte bis {{step}}",
+        "missions_one": "{{count}} weitere Mission erledigen",
+        "missions_other": "{{count}} weitere Missionen erledigen",
+        "tokens_one": "{{count}} übrige Marke an einem Kampf über der Schätzung versuchen",
+        "tokens_other": "{{count}} übrige Marken an Kämpfen über der Schätzung versuchen",
+        "battle": "Kampf {{battle}} in {{lane}} gewinnen, einen über der Schätzung",
+        "gain": "etwa +{{points}}"
+      }
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
     "bannerLink": "Ziel ändern",
@@ -1509,7 +1528,8 @@
         "justEnough": "Gerade genug",
         "all": "Alle",
         "none": "Keine",
-        "label": "Auswählen"
+        "label": "Auswählen",
+        "toward": "Richtung {{step}}"
       },
       "newSuggestions_one": "{{count}} neuer Vorschlag nicht ausgewählt",
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
@@ -1558,7 +1578,11 @@
         "mythicShards_other": "Mythische Splitter"
       },
       "most": "Am meisten durch {{lane}} · {{objective}}: Kampf {{from}} bis {{to}}",
-      "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}"
+      "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}",
+      "headingDays_one": "Nutze den verbleibenden Tag",
+      "headingDays_other": "Nutze die verbleibenden {{count}} Tage",
+      "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
+      "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}."
     },
     "teams": {
       "yours": "Deins",
@@ -1666,7 +1690,9 @@
       "teamsRemoved_other": "{{count}} entfernt",
       "open": "Planübersicht: {{summary}}",
       "fromUpgrades_one": "+{{points}} durch {{count}} Verbesserung",
-      "fromUpgrades_other": "+{{points}} durch {{count}} Verbesserungen"
+      "fromUpgrades_other": "+{{points}} durch {{count}} Verbesserungen",
+      "shortOf": "{{points}} Punkte fehlen bis {{step}}",
+      "reachesToo": "Reicht auch für {{step}}"
     },
     "assumptions": {
       "title": "Annahmen",

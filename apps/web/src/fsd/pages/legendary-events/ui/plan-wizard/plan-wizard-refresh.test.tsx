@@ -70,8 +70,10 @@ describe("TargetCard", () => {
         checked
         currentKind="needsUpgrades"
         focusable
+        lostBattle={500}
         onKeyDown={() => undefined}
         onSelect={() => undefined}
+        price={{ upgrades: 8, days: 25 }}
         rechecking={false}
         syncedCeiling={6136}
         target={UNLOCK}
@@ -82,8 +84,13 @@ describe("TargetCard", () => {
     )
     expect(screen.getByRole("radio")).toBeChecked()
     expect(screen.getByTestId("plan-wizard-verdict-detail")).toHaveTextContent(
-      "3,864 short · 450 spare with every recommended upgrade"
+      "3,864 short · 450 spare with every upgrade"
     )
+    expect(screen.getByTestId("plan-wizard-price")).toHaveTextContent(
+      "8 upgrades · about 25 days"
+    )
+    // 450 spare with the upgrades is less than one lost battle's 500.
+    expect(screen.getByTestId("plan-wizard-tight")).toHaveTextContent("Tight")
     expect(screen.getByTestId("plan-wizard-target-bar-synced")).toHaveStyle({
       width: "61.36%",
     })

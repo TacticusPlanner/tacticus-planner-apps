@@ -1,7 +1,7 @@
 import type { AscensionStep } from "@/entities/legendary-event"
 
 import type { StepVerdict } from "./plan-ceiling"
-import { targetVerdict } from "./target-step.model"
+import { isTight, targetVerdict } from "./target-step.model"
 import type { PlanDraft } from "./use-plan-draft"
 
 export type PlanSummaryFacts = {
@@ -21,6 +21,11 @@ export type PlanSummaryFacts = {
       /** What the ticked upgrades add to today's roster on the draft's teams together, next to how many they are, so the
        *  figure names its basis (LE audit 2, W2). */
       fromUpgrades: number
+      /** The next step the ticked upgrades go toward, for a target the roster already reaches, and
+       *  how short they leave it (0: they reach it). */
+      toward: { step: AscensionStep; short: number } | null
+      /** One lost battle can cost the target. */
+      tight: boolean
       tickedCount: number
     }
 )
@@ -30,12 +35,14 @@ export function planSummaryFacts(
   draft: Pick<
     PlanDraft,
     | "chosenTarget"
+    | "beyond"
     | "options"
     | "evaluation"
     | "recommendations"
     | "settling"
     | "withoutUpgradesCeiling"
     | "planAnyway"
+    | "lostBattleCost"
     | "ticked"
   >
 ): PlanSummaryFacts | null {
@@ -68,6 +75,14 @@ export function planSummaryFacts(
           ceiling - (draft.withoutUpgradesCeiling ?? 0)
         ),
         tickedCount: draft.ticked.size,
+        toward:
+          draft.beyond && draft.ticked.size > 0
+            ? {
+                step: draft.beyond.step,
+                short: Math.max(0, draft.beyond.points - ceiling),
+              }
+            : null,
+        tight: isTight(ceiling - chosenTarget.points, draft.lostBattleCost),
       }
     : { ...base, kind: "unreachable" }
 }

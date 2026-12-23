@@ -994,10 +994,9 @@ describe("PlanWizard", () => {
     await userEvent.click(run2)
     expect(run2).toBeChecked()
     expect(
-      screen.getByRole("heading", { name: /by the end of run 2\?/ })
+      screen.getByRole("heading", { name: /reach by Oct 11\?/ })
     ).toBeInTheDocument()
-    expect(screen.getByTestId("plan-wizard-deadline")).toHaveTextContent(
-      /^Run 2: last day Oct 11$/
-    )
+    // The heading already names the announced date.
+    expect(screen.queryByTestId("plan-wizard-deadline")).not.toBeInTheDocument()
   })
 })

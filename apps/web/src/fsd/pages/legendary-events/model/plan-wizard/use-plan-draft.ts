@@ -13,9 +13,11 @@ import { stepGoal, stepInGoals } from "@/features/legendary-event-goals"
 import {
   draftTokenView,
   highestTargetPoints,
+  stepBeyond,
   stepTargets,
 } from "./plan-ceiling"
 import type { StepTarget } from "./plan-ceiling"
+import { lostBattleCost } from "./plan-closers"
 import {
   chainRequest,
   goalChains,
@@ -486,9 +488,17 @@ export function usePlanDraft(
         : createPlanEvaluator(inputs, planEconomy, adjustments, horizon),
     [evaluator, inputs, planEconomy, adjustments, horizon]
   )
-  const syncedCeiling = useMemo(
-    () => evaluator.evaluate([]).ceiling,
-    [evaluator]
+  const synced = useMemo(() => evaluator.evaluate([]), [evaluator])
+  const syncedCeiling = synced.ceiling
+  const lostBattle = useMemo(
+    () =>
+      lostBattleCost({
+        inputs,
+        economy: planEconomy,
+        horizon,
+        evaluation: synced,
+      }),
+    [inputs, planEconomy, horizon, synced]
   )
   const targets = useMemo(
     () => stepTargets(inputs, planEconomy, horizon),
@@ -535,6 +545,12 @@ export function usePlanDraft(
   const chosenTarget =
     targets.find((entry) => entry.step === (target ?? defaultStep)) ??
     targets[0]
+  // A target the roster already reaches: its upgrades go toward the next step (a plan with
+  // weeks left before the run still gives the player something to farm).
+  const beyond = useMemo(
+    () => stepBeyond(targets, chosenTarget, syncedCeiling ?? 0),
+    [targets, chosenTarget, syncedCeiling]
+  )
   const movedToBest =
     target === null &&
     defaultStep !== null &&
@@ -579,7 +595,7 @@ export function usePlanDraft(
   // Until the user ticks something, the target's prefix is ticked.
   const defaultCount = recommendationsFor(
     list,
-    chosenTarget,
+    beyond ?? chosenTarget,
     syncedCeiling ?? 0
   )
   const tickedSet = useMemo(
@@ -644,7 +660,7 @@ export function usePlanDraft(
   const targetSettled = isTargetSettled({
     settling,
     recommendations: shown,
-    target: chosenTarget,
+    target: beyond ?? chosenTarget,
     syncedCeiling,
   })
   // The rest of the search only settles the other steps' verdicts: it runs in idle time.
@@ -733,6 +749,10 @@ export function usePlanDraft(
     /** The verdicts as of the last search that ended on settled inputs. */
     lastSettledOptions: lastSettled,
     chosenTarget,
+    /** The next step the upgrades go toward when the roster already reaches the chosen one. */
+    beyond,
+    /** The most points one lost battle can cost: a margin below it is tight. */
+    lostBattleCost: lostBattle,
     /** The points without upgrades on teams generated for today's roster. Tick-independent, so
      *  the Target step's cards read it for both their badge and their "short"/"spare" line. */
     syncedCeiling,

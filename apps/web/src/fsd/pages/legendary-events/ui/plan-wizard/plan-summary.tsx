@@ -69,10 +69,25 @@ export function PlanSummary({
     ceiling = t("planWizard.target.unreachable")
   } else {
     const spare = facts.ceiling - facts.points
-    ceiling = [
+    const margin =
       spare >= 0
         ? t("planWizard.summary.spare", { points: number.format(spare) })
-        : t("planWizard.summary.short", { points: number.format(-spare) }),
+        : t("planWizard.summary.short", { points: number.format(-spare) })
+    // A target already reached with upgrades ticked: the step they go toward is the news.
+    const toward =
+      facts.toward &&
+      t(
+        facts.toward.short > 0
+          ? "planWizard.summary.shortOf"
+          : "planWizard.summary.reachesToo",
+        {
+          step: t(`outlook.steps.${facts.toward.step}`),
+          points: number.format(facts.toward.short),
+        }
+      )
+    ceiling = [
+      toward ?? margin,
+      facts.tight ? t("planWizard.target.tight") : null,
       facts.tickedCount > 0
         ? t("planWizard.summary.fromUpgrades", {
             points: number.format(facts.fromUpgrades),

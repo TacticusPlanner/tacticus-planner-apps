@@ -29,7 +29,12 @@ import { RunSyncLine } from "../legendary-event/run-sync-line"
 import { planPotentials } from "../../model/plan-wizard/plan-potential"
 import { TargetCard } from "./target-card"
 import { SearchProgressBar } from "./search-progress-bar"
-import { runAssumptions } from "../../model/plan-wizard/target-step.model"
+import {
+  runAssumptions,
+  targetPrice,
+} from "../../model/plan-wizard/target-step.model"
+import { useCloseTarget } from "../../model/plan-wizard/use-close-target"
+import { CloseTarget } from "./close-target"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 
@@ -142,26 +147,28 @@ export function TargetStep({
     return start ? legendaryEventRunWindow(start) : null
   }
   const horizonWindow = windowOf(horizon)
+  const close = useCloseTarget(draft)
+  // The last playable day of an announced run: one ending at 00:00 UTC on Dec 20 is last played on
+  // Dec 19 (LE audit 4, N8).
+  const announcedEnd =
+    horizonWindow === null || horizonWindow.guessed
+      ? null
+      : formatShortDate(
+          horizonWindow.endMs - 1,
+          dateLocale,
+          source.inputs.nowMs
+        )
   const deadline =
     horizonWindow === null
       ? t("planWizard.target.runDatesUnknown", { run: horizon })
-      : t(
-          horizonWindow.guessed
-            ? "planWizard.target.runEndsGuessed"
-            : "planWizard.target.runEnds",
-          {
-            run: horizon,
-            // The last playable day: a run ending at 00:00 UTC on Dec 20 is last played on
-            // Dec 19 (LE audit 4, N8).
-            date: formatShortDate(
-              horizonWindow.guessed
-                ? horizonWindow.endMs
-                : horizonWindow.endMs - 1,
-              dateLocale,
-              source.inputs.nowMs
-            ),
-          }
-        )
+      : t("planWizard.target.runEndsGuessed", {
+          run: horizon,
+          date: formatShortDate(
+            horizonWindow.endMs,
+            dateLocale,
+            source.inputs.nowMs
+          ),
+        })
   const runLabel = (run: number) => {
     const window = windowOf(run)
     if (window === null) return t("runDates.unknown")
@@ -182,14 +189,18 @@ export function TargetStep({
     <section className="flex flex-col gap-4" data-testid="plan-wizard-target">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">
-          {t("planWizard.target.heading", { name, run: horizon })}
+          {announcedEnd === null
+            ? t("planWizard.target.heading", { name, run: horizon })
+            : t("planWizard.target.headingBy", { name, date: announcedEnd })}
         </h2>
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="plan-wizard-deadline"
-        >
-          {deadline}
-        </p>
+        {announcedEnd === null ? (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="plan-wizard-deadline"
+          >
+            {deadline}
+          </p>
+        ) : null}
         {/* Where the unit stands now: its stars once unlocked, never "0 shards" for a unit
             already at 3 red stars (LE audit 4, N7). */}
         {eventUnit ? (
@@ -285,6 +296,20 @@ export function TargetStep({
                 onSelect={() => choose(target.step)}
                 rechecking={rechecking}
                 currentPoints={points}
+                closersBelow={close?.step === target.step}
+                lostBattle={draft.lostBattleCost}
+                price={
+                  rechecking ||
+                  current.kind === "tooAmbitious" ||
+                  draft.recommendations.status !== "done"
+                    ? null
+                    : targetPrice(
+                        draft.recommendations.recommendations,
+                        target,
+                        syncedCeiling,
+                        inputs.nowMs
+                      )
+                }
                 syncedCeiling={syncedCeiling}
                 target={target}
                 upgradedCeiling={upgradedCeiling}
@@ -298,6 +323,7 @@ export function TargetStep({
           })}
         </div>
       )}
+      <CloseTarget close={close} />
       <Disclosure
         preference={ASSUMPTIONS_OPEN}
         summary={assumptionsSummary}
