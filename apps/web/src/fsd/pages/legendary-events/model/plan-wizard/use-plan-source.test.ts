@@ -160,12 +160,15 @@ describe("usePlanSource", () => {
 
   it("says the roster never synced when no sync is on its way", () => {
     syncTimes = { ...syncTimes, syncedAtMs: null }
-    roster = undefined
-    for (const status of ["idle", "error"]) {
-      syncStatus = status
-      expect(
-        renderHook(() => usePlanSource(utharEvent.id)).result.current.status
-      ).toBe("notSynced")
+    // A sync that failed halfway stored the roster but not the event progress.
+    for (const synced of [undefined, ROSTER]) {
+      roster = synced
+      for (const status of ["idle", "error"]) {
+        syncStatus = status
+        expect(
+          renderHook(() => usePlanSource(utharEvent.id)).result.current.status
+        ).toBe("notSynced")
+      }
     }
   })
 

@@ -29,11 +29,11 @@ For signed-in users on an event that is active or upcoming, the event header row
 
 ### Requirement: Five steps with a preview before anything is written
 
-The wizard SHALL have five steps in order, each reachable by Next and Back and, once visited, from the desktop stepper: **Target**, **Upgrades**, **Teams**, **Runs and tokens**, **Review and create**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page with edits SHALL ask first. Each step's content is defined by its own requirement below.
+The wizard SHALL have five steps in order, each reachable by Next and Back and, once visited, from the desktop stepper: **Target**, **Upgrades**, **Teams**, **Runs and tokens**, **Review and create**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page SHALL NOT ask: the draft is kept (see "The draft survives leaving and reloading"). Each step's content is defined by its own requirement below.
 
 #### Scenario: Nothing written before Create
 
-- **WHEN** the user goes through every step and leaves from Review without pressing Create, confirming the prompt
+- **WHEN** the user goes through every step and leaves from Review without pressing Create
 - **THEN** no project, goal, team or run input was written
 
 #### Scenario: Too ambitious warning carries through
@@ -56,7 +56,7 @@ The wizard SHALL have five steps in order, each reachable by Next and Back and, 
 
 ### Requirement: Creation files goals in a project targeting the event
 
-Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; create each unit's goals with one combined goal creation; remove, update and create the teams through the plan's write queue; save the edited run inputs. Each item SHALL show pending, done or failed. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. While a failed item remains, leaving SHALL ask first. When every item is done, the app SHALL return to Overview with a pluralised toast linking to the project.
+Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; add the ticked upgrades' goals that already exist to it; create each unit's goals with one combined goal creation; remove, update and create the teams through the plan's write queue; save the edited run inputs. A plan with no goal to create or add SHALL create no project. A goal SHALL NOT be created when its project was not. Each item SHALL show pending, done or failed, a failed one with its reason. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. When every item is done, the app SHALL return to Overview with a pluralised toast linking to the project.
 
 #### Scenario: Existing event project
 
@@ -74,12 +74,30 @@ Review SHALL offer the destination project (`project-event-target`). Create SHAL
 
 - **GIVEN** one unit's goal creation fails with a slot conflict
 - **WHEN** creation finishes
-- **THEN** that row shows the conflict message, Retry failed is enabled at once, and leaving asks "Some items failed. Leave without retrying?"
+- **THEN** that row shows the conflict message and Retry failed is enabled at once
 
 #### Scenario: One goal
 
 - **WHEN** a plan with one goal and two teams is created
 - **THEN** the toast reads "Plan created: 1 goal, 2 teams"
+
+#### Scenario: Goals are counted, not units
+
+- **GIVEN** the only ticked upgrade unlocks a unit and ranks it to Gold I, which is an Unlock goal and a Rank goal
+- **WHEN** Review renders
+- **THEN** the Create button counts 2 goals
+
+#### Scenario: Nothing to file
+
+- **GIVEN** no upgrade is ticked, two teams are new and no project targets the event
+- **WHEN** the user presses Create
+- **THEN** the two teams are created and no project is
+
+#### Scenario: A goal that already exists
+
+- **GIVEN** a ticked upgrade is covered by an Active goal outside the destination project
+- **WHEN** the user presses Create
+- **THEN** that goal is added to the project and no second goal is created
 
 ### Requirement: Wizard layouts
 
@@ -107,7 +125,7 @@ The wizard SHALL NOT repeat the page title: "Plan <event>" heads the desktop ste
 
 ### Requirement: Wizard data states are distinct
 
-While the reads load, the page SHALL show its skeleton. Signed out, it SHALL ask the user to sign in; on an archived event it SHALL say there is nothing left to plan. When the event unit has no step left to reach, or the event has no reward ladder, it SHALL say which, with a link back to the event. When clear estimates are unavailable, it SHALL name the missing data with a link back. A failed catalog or progress read SHALL show Retry.
+While the reads load, the page SHALL say it is loading the plan. Until a first sync has finished, the page SHALL NOT plan, even when the roster is already stored: it SHALL say it waits for the roster while a sync runs, and otherwise that the roster isn't synced yet, with a sync button. Signed out, it SHALL ask the user to sign in; on an archived event it SHALL say there is nothing left to plan. When the event unit has no step left to reach, or the event has no reward ladder, it SHALL say which, with a link back to the event. When clear estimates are unavailable, it SHALL name the missing data with a link back. A failed catalog or progress read SHALL show Retry.
 
 #### Scenario: Nothing left to reach
 
@@ -119,11 +137,23 @@ While the reads load, the page SHALL show its skeleton. Signed out, it SHALL ask
 
 - **GIVEN** the `unit-power` dataset failed to load
 - **WHEN** the wizard opens
-- **THEN** the page says "The 1-click plan needs clear estimates", names unit power as missing, and links back to the event
+- **THEN** the page says "This plan needs clear estimates", names unit power as missing, and links back to the event
+
+#### Scenario: Opened during the first sync
+
+- **GIVEN** the user just signed in on a new browser and the first sync is running
+- **WHEN** the wizard opens
+- **THEN** it reads "Waiting for your roster to sync" and plans once the sync has stored both the roster and the event progress
+
+#### Scenario: The first sync failed halfway
+
+- **GIVEN** the first sync stored the roster and failed before the event progress
+- **WHEN** the wizard opens
+- **THEN** it reads "Your roster isn't synced yet" with a sync button, and shows no plan that starts from 0 points
 
 ### Requirement: Wizard tour and analytics
 
-The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (progress line, run picker, target cards, Assumptions panel, the summary in the bottom bar, the bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with its verdict), and creating a plan (with goal and team counts). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
+The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (progress line, run picker, target cards, Assumptions panel, the summary in the bottom bar, the bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with the verdict the upgrade search ended on, or `stillChecking` when the user leaves before it ends), and creating a plan (with the counts of goals created, existing goals added and teams, and, when a part failed, which parts and why, each from a fixed list). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
 
 #### Scenario: Tour on mobile
 
@@ -135,6 +165,12 @@ The wizard SHALL have a page tour on desktop (stepper, run picker, target cards,
 - **GIVEN** the plan plays only the event's last run, so the Target step shows no run picker
 - **WHEN** the tour runs
 - **THEN** it skips the run picker step and counts one step fewer
+
+#### Scenario: Target chosen while the search runs
+
+- **GIVEN** the search is running and Blue star reads as out of reach so far
+- **WHEN** the user picks Blue star and the search then brings it within reach
+- **THEN** one event is sent, after the search ended, with the verdict it ended on
 
 ### Requirement: Run-input edits settle before they are planned
 
@@ -153,7 +189,7 @@ Assumptions:
 
 ### Requirement: Verdicts being rechecked keep their last value
 
-While run inputs settle or the search runs again, each step that was not Reachable now SHALL keep its last verdict and points shown, dimmed, with the **Checking** badge, instead of dropping them. A Reachable now step SHALL show **Checking** too once new inputs lower the synced ceiling below its target.
+While run inputs settle or the search runs again, each step that was not Reachable now SHALL keep its last verdict and points shown, dimmed, with the **Checking** badge, instead of dropping them. While the search runs, one line above the cards SHALL show "Checking upgrades…" over a progress bar; the highest step within reach SHALL take that line's place when it ends, so the cards do not move. A Reachable now step SHALL show **Checking** too once new inputs lower the synced ceiling below its target.
 
 #### Scenario: Last verdict stays visible
 
@@ -180,7 +216,7 @@ Create on the Review step SHALL be enabled as soon as the chosen target's recomm
 
 ### Requirement: Target step leads with the choice
 
-The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then the horizon's end ("Run N ends <date>", "Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown). The horizon SHALL default to the first run that has not started, because upgrades only count for a run they are ready before; a run in progress is the default only when it is the last one. A run in progress SHALL stay in the picker, its dates led by "Live now". Choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step, points target, verdict, and a bar of the synced and fully upgraded ceilings against the target. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
+The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then the horizon's end ("Run N ends <date>", "Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown), where the unit stands now, and when the roster was last synced with **Sync now**. The horizon SHALL default to the first run that has not started, because upgrades only count for a run they are ready before; a run in progress is the default only when it is the last one. A run in progress SHALL stay in the picker, its dates led by "Live now". Choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step, points target, verdict, and a bar of the synced and fully upgraded ceilings against the target. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
 
 Assumptions:
 
@@ -277,7 +313,7 @@ Each removed team SHALL stay listed, struck through, with its own **Undo**; **Re
 
 ### Requirement: Runs and tokens step shows its content
 
-The token plan and the run forecast SHALL open expanded in the wizard, with their open state kept apart from the event page's. The leftover-tokens link SHALL open the Teams step on that lane.
+The token plan and the run forecast SHALL open expanded in the wizard, with their open state kept apart from the event page's. The forecast SHALL sum the finished runs up in one **So far** row (points, chests, shards) above the runs still to play. The leftover-tokens link SHALL open the Teams step on that lane.
 
 #### Scenario: Leftover link
 
@@ -285,9 +321,15 @@ The token plan and the run forecast SHALL open expanded in the wizard, with thei
 - **WHEN** the user presses that line
 - **THEN** the wizard shows the Teams step with Beta selected
 
+#### Scenario: Two finished runs
+
+- **GIVEN** runs 1 and 2 are over and the event stands at 12,530 points
+- **WHEN** the step opens
+- **THEN** the forecast shows one So far row with 12,530 points and a block for run 3 only
+
 ### Requirement: Review lists every write by name
 
-Review SHALL have a heading and three cards, Goals, Teams and Run inputs, each saying "Nothing to change" when empty. Team removals SHALL be listed by name in destructive styling, and updates and creations by name. The Create button SHALL carry the counts.
+Review SHALL have a heading and three cards, Goals, Teams and Run inputs, each saying "Nothing to change" when empty. Team removals SHALL be listed by name in destructive styling, and updates and creations by name. Each unit's goals SHALL show only its current and final rank and stars, and Unlock first for a unit not owned. Ticked upgrades that are already goals SHALL be listed as added to the project. The Create button SHALL carry the counts.
 
 #### Scenario: Named removal and counted Create
 
@@ -297,19 +339,19 @@ Review SHALL have a heading and three cards, Goals, Teams and Run inputs, each s
 
 ### Requirement: Wizard step is kept in the URL
 
-The current step SHALL be the `?step=` search parameter. Next, Back and the stepper SHALL add history entries, so the browser's Back and Forward move between steps without the leave prompt. A step after the furthest visited one SHALL show the furthest visited one instead.
+The current step SHALL be the `?step=` search parameter. Next, Back and the stepper SHALL add history entries, so the browser's Back and Forward move between steps. A step after the furthest visited one SHALL show the furthest visited one instead.
 
 #### Scenario: Browser Back moves one step
 
 - **GIVEN** the user is on Teams after Target and Upgrades
 - **WHEN** they press the browser's Back
-- **THEN** the wizard shows Upgrades with the draft unchanged, and no leave prompt appears
+- **THEN** the wizard shows Upgrades with the draft unchanged
 
-#### Scenario: Refresh starts from Target
+#### Scenario: Refresh keeps the step
 
 - **GIVEN** the user is on `?step=teams`
 - **WHEN** they reload the page
-- **THEN** the wizard opens on Target (the draft and visited steps are not saved), and `?step=` is rewritten to `target`
+- **THEN** the wizard shows Teams with the same draft
 
 ### Requirement: The Upgrades step says why the list stops short
 
@@ -356,7 +398,7 @@ The Teams step counts each team's depth per plan run on that run's projected ros
 
 ### Requirement: Spare and short figures name what they count
 
-The Target step's "with your roster" figures count the synced roster with the plan's teams: "N points spare with your roster and the plan's teams" and "N points short with your roster and the plan's teams". Its upgrade figures count every recommended upgrade: "+N spare with every recommended upgrade" and "N points short with every recommended upgrade". The plan summary's spare counts the ticked upgrades and SHALL say so while any is ticked: "+N spare with the ticked upgrades" (else "+N spare").
+The Target step's "with your roster" figures count the synced roster with the plan's teams: "N points spare with your roster and the plan's teams" and "N points short with your roster and the plan's teams". Its upgrade figures count every recommended upgrade: "+N spare with every recommended upgrade" and "N points short with every recommended upgrade". The plan summary's spare counts the ticked upgrades and SHALL say so while any is ticked: "+N spare with the ticked upgrades" (else "+N spare"). When the target is reachable without any upgrade, the Upgrades step SHALL call what the ticked ones add an extra cushion: "Extra cushion: +N points".
 
 #### Scenario: Ticked upgrades in the summary
 
@@ -441,3 +483,29 @@ The Upgrades step SHALL show a one-line note, with a link to the Onslaught page 
 - **GIVEN** the Xenos sector is not saved and a Xenos unit's shards come only from a shop
 - **WHEN** the Upgrades step shows
 - **THEN** the note reads "Onslaught shards not counted for 1 alliance" and names Xenos when opened
+
+### Requirement: The draft survives leaving and reloading
+
+The whole draft (target, run, ticked upgrades, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. One draft is kept at a time: opening another event's wizard and changing it replaces it.
+
+#### Scenario: Leave and come back
+
+- **GIVEN** the user picked Blue star, removed a team and is on Teams
+- **WHEN** they open the event page and then the wizard again
+- **THEN** no prompt appeared, and the wizard shows Teams with Blue star chosen and that team still removed
+
+#### Scenario: Start over
+
+- **GIVEN** a restored draft
+- **WHEN** the user presses Start over
+- **THEN** the wizard shows Target with the default target and no edits
+
+### Requirement: A newer sync offers to update the plan
+
+When a sync that ends while the wizard is open changes the roster or the event progress, the wizard SHALL say that a newer roster is available with **Update plan**. Until it is pressed the plan SHALL keep the roster it started from. Pressing it SHALL plan again on the new data and keep the draft.
+
+#### Scenario: Sync after an upgrade in game
+
+- **GIVEN** the wizard is open and the player ranks a unit up in the game
+- **WHEN** they press Sync now and the sync ends
+- **THEN** the figures stay as they were until they press Update plan, then every verdict is checked against the new roster

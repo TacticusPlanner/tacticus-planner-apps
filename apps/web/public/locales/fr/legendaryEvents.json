@@ -1454,7 +1454,7 @@
       },
       "syncing": "En attente de la synchronisation de votre effectif",
       "notSynced": "Votre effectif n'est pas encore synchronisé",
-      "notSyncedDescription": "Le plan est construit à partir de vos unités : synchronisez d'abord."
+      "notSyncedDescription": "Le plan est construit à partir de vos unités et de vos points d'événement : synchronisez d'abord."
     },
     "target": {
       "heading": "Que doit atteindre {{name}} d'ici la fin de la manche {{run}} ?",

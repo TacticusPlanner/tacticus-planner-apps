@@ -1454,7 +1454,7 @@
       },
       "syncing": "Waiting for your roster to sync",
       "notSynced": "Your roster isn't synced yet",
-      "notSyncedDescription": "The plan is built from your units: sync first."
+      "notSyncedDescription": "The plan is built from your units and event points: sync first."
     },
     "target": {
       "heading": "What should {{name}} reach by the end of run {{run}}?",

@@ -131,6 +131,7 @@ export function usePlanSource(eventId: string): PlanSource {
   const settled =
     reads.every((read) => read.status === "ready") &&
     config.status !== "loading" &&
+    syncTimes.status !== "loading" &&
     plan.status !== "pending" &&
     !paid.loading &&
     !paid.failed &&
@@ -147,8 +148,9 @@ export function usePlanSource(eventId: string): PlanSource {
   const progressData = progress.status === "ready" ? progress.data : undefined
   const syncedAtMs =
     syncTimes.status === "ready" ? syncTimes.data.syncedAtMs : null
-  // The first sync stores the roster before the event progress: wait for all of it.
-  const firstSyncRunning = syncedAtMs === null && sync.status === "syncing"
+  // A sync stores the roster before the event progress: until one finished, a roster alone would plan
+  // the event as if no point had been scored.
+  const neverSynced = syncTimes.status === "ready" && syncedAtMs === null
   const progressObservedAtMs =
     syncTimes.status === "ready" ? syncTimes.data.progressObservedAtMs : null
   // Re-derived every minute; kept while its window is unchanged so the draft does not restart.
@@ -265,7 +267,7 @@ export function usePlanSource(eventId: string): PlanSource {
     !frozen &&
     plannable &&
     ready &&
-    !firstSyncRunning &&
+    !neverSynced &&
     eventData &&
     goalTargets.status !== "loading"
   ) {
@@ -349,8 +351,7 @@ export function usePlanSource(eventId: string): PlanSource {
   if (config.status === "ready" && !config.config.unitPower) {
     return { status: "noEstimates", event: eventData, missing: ["unitPower"] }
   }
-  if (firstSyncRunning) return { status: "syncing" }
-  if (roster.status === "ready" && rosterData === undefined) {
+  if (neverSynced || (roster.status === "ready" && rosterData === undefined)) {
     // A finished sync's roster is read a moment after its status.
     return sync.status === "syncing" || sync.status === "ready"
       ? { status: "syncing" }

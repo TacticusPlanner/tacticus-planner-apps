@@ -1454,7 +1454,7 @@
       },
       "syncing": "Esperando a que se sincronice tu plantilla",
       "notSynced": "Tu plantilla aún no está sincronizada",
-      "notSyncedDescription": "El plan se crea con tus unidades: sincroniza primero."
+      "notSyncedDescription": "El plan se crea con tus unidades y tus puntos del evento: sincroniza primero."
     },
     "target": {
       "heading": "¿Qué debe alcanzar {{name}} al final de la ronda {{run}}?",

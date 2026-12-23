@@ -1454,7 +1454,7 @@
       },
       "syncing": "Warten auf die Synchronisierung deines Kaders",
       "notSynced": "Dein Kader ist noch nicht synchronisiert",
-      "notSyncedDescription": "Der Plan entsteht aus deinen Einheiten: Synchronisiere zuerst."
+      "notSyncedDescription": "Der Plan entsteht aus deinen Einheiten und Event-Punkten: Synchronisiere zuerst."
     },
     "target": {
       "heading": "Was soll {{name}} bis zum Ende von Durchlauf {{run}} erreichen?",
