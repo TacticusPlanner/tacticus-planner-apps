@@ -325,8 +325,8 @@ The days of the Edit goal estimate SHALL count the Mythic-material shop offers t
 
 #### Scenario: A Mythic material only shops sell
 
-- **GIVEN** an Upgrade goal still needs 6 Venerable Battle Marks and the Guild shop sells 2 every Tuesday
-- **WHEN** the user opens Edit goal with that offer ticked
+- **GIVEN** an Upgrade goal still needs 6 Venerable Battle Marks and a Guild shop offer sells 2 every Tuesday and none on other days
+- **WHEN** the user opens Edit goal with only that offer ticked
 - **THEN** the estimate says it takes three Tuesdays, so 15 to 21 days depending on today's weekday
 
 #### Scenario: The offer is unticked
