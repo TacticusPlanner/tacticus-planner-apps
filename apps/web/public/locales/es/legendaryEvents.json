@@ -1462,7 +1462,6 @@
       "horizonRun": "Ronda {{run}}",
       "horizonLive": "En curso · {{window}}",
       "horizonNote": "Planifica una ronda cada vez: las prioridades pueden cambiar mucho antes de las rondas siguientes.",
-      "runEnds": "La ronda {{run}}: último día el {{date}}",
       "runEndsGuessed": "La ronda {{run}} quizá termine hacia el {{date}} (estimado según rondas anteriores)",
       "runDatesUnknown": "Las fechas de la ronda {{run}} aún no se conocen",
       "points": "{{points}} puntos",
@@ -1470,8 +1469,9 @@
       "verdicts": {
         "reachableNow": "Alcanzable ya",
         "needsUpgrades": "Necesita mejoras",
-        "tooAmbitious": "Demasiado ambicioso",
-        "checking": "Comprobando…"
+        "tooAmbitious": "Fuera de alcance",
+        "checking": "Comprobando…",
+        "close": "Casi"
       },
       "estimating": "Comprobando mejoras…",
       "searchProgressLabel": "Progreso de la búsqueda de mejoras",
@@ -1482,11 +1482,32 @@
       "card": {
         "spare": "{{points}} de margen",
         "short": "faltan {{points}}",
-        "spareWithUpgrades": "{{points}} de margen con todas las mejoras recomendadas",
-        "shortWithUpgrades": "faltan {{points}} con mejoras"
+        "spareWithUpgrades": "{{points}} de margen con todas las mejoras",
+        "shortWithUpgrades": "faltan {{points}} con todas las mejoras",
+        "noUpgrades": "No hacen falta mejoras",
+        "noneFit": "No hay mejoras que sugerir",
+        "notEnough_one": "{{count}} mejora no basta",
+        "notEnough_other": "{{count}} mejoras no bastan",
+        "upgrades_one": "{{count}} mejora",
+        "upgrades_other": "{{count}} mejoras",
+        "days_one": "alrededor de {{count}} día",
+        "days_other": "alrededor de {{count}} días",
+        "closeBelow": "Abajo verás cómo conseguir los puntos que faltan."
       },
       "now": "{{name}}: <stars/> · {{points}} puntos",
-      "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos"
+      "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos",
+      "headingBy": "¿Qué debe alcanzar {{name}} para el {{date}}?",
+      "tight": "Justo",
+      "tightNote": "Una batalla perdida puede costarte este objetivo.",
+      "close": {
+        "title": "Los últimos {{points}} puntos hasta {{step}}",
+        "missions_one": "Haz {{count}} misión más",
+        "missions_other": "Haz {{count}} misiones más",
+        "tokens_one": "Prueba {{count}} ficha sobrante en una batalla más allá de la estimación",
+        "tokens_other": "Prueba {{count}} fichas sobrantes en batallas más allá de la estimación",
+        "battle": "Gana la batalla {{battle}} en {{lane}}, una más de lo estimado",
+        "gain": "unos +{{points}}"
+      }
     },
     "banner": "{{step}} parece fuera de alcance: {{best}}",
     "bannerLink": "Cambiar objetivo",
@@ -1509,7 +1530,8 @@
         "justEnough": "Lo justo",
         "all": "Todas",
         "none": "Ninguna",
-        "label": "Seleccionar"
+        "label": "Seleccionar",
+        "nextStep": "Siguiente paso"
       },
       "newSuggestions_one": "{{count}} sugerencia nueva sin seleccionar",
       "newSuggestions_other": "{{count}} sugerencias nuevas sin seleccionar",
@@ -1558,7 +1580,11 @@
         "mythicShards_other": "fragmentos míticos"
       },
       "most": "Sobre todo por {{lane}} · {{objective}}: batalla {{from}} a {{to}}",
-      "mostNew": "Sobre todo por {{lane}} · {{objective}}: hasta la batalla {{to}}"
+      "mostNew": "Sobre todo por {{lane}} · {{objective}}: hasta la batalla {{to}}",
+      "headingDays_one": "Aprovecha el {{count}} día que queda",
+      "headingDays_other": "Aprovecha los {{count}} días que quedan",
+      "beyondShort": "Tu plantilla ya alcanza el objetivo. Con estas mejoras quedas a {{points}} puntos de {{step}}.",
+      "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}."
     },
     "teams": {
       "yours": "Tuyo",
@@ -1666,7 +1692,9 @@
       "teamsRemoved_other": "{{count}} eliminados",
       "open": "Resumen del plan: {{summary}}",
       "fromUpgrades_one": "+{{points}} por {{count}} mejora",
-      "fromUpgrades_other": "+{{points}} por {{count}} mejoras"
+      "fromUpgrades_other": "+{{points}} por {{count}} mejoras",
+      "shortOf": "Faltan {{points}} puntos para {{step}}",
+      "reachesToo": "Alcanza también {{step}}"
     },
     "assumptions": {
       "title": "Supuestos",

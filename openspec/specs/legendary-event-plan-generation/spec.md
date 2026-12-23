@@ -34,9 +34,10 @@ The planner SHALL compute a roster's **ceiling** as the run forecast's ending po
 
 - **Reachable now** when its points target ≤ the ceiling of the synced roster (or "enough currency now");
 - **Needs upgrades** when it is not, and its points target ≤ the ceiling with every recommended upgrade;
-- **Too ambitious** otherwise, or when not reachable by the end of the horizon run.
+- **Close** when even those leave it short by at most 2% of its points target;
+- **Too ambitious** (labelled "Out of reach") otherwise, or when not reachable by the end of the horizon run.
 
-Each verdict SHALL carry the points short ("3,864 points short with your roster") and a Too ambitious step SHALL name the highest step that is not Too ambitious.
+Each verdict SHALL carry the points short ("3,864 points short with your roster") and a Too ambitious step SHALL name the highest step that is Reachable now or Needs upgrades. The default target is that step too, never a Close one.
 
 #### Scenario: Unlock needs upgrades
 
@@ -50,6 +51,12 @@ Each verdict SHALL carry the points short ("3,864 points short with your roster"
 - **GIVEN** Blue star's target exceeds the ceiling with every recommended upgrade and Five stars' does not
 - **WHEN** the verdicts are computed
 - **THEN** Blue star is Too ambitious with "Five stars is the highest step within reach"
+
+#### Scenario: A near miss is close
+
+- **GIVEN** Blue star needs 18,250 points, so 2% is 365, and every upgrade brings the ceiling to 17,989
+- **WHEN** the verdict is computed
+- **THEN** Blue star, 261 short, is Close, and a ceiling of 17,800 (450 short) would make it Too ambitious
 
 #### Scenario: Ceiling at an earlier horizon
 
@@ -160,7 +167,7 @@ The search SHALL restart only when the settled draft economy (see `legendary-eve
 
 ### Requirement: A step's recommendations are final once they reach it
 
-A step's recommendations (the prefix up to the first one whose ceiling reaches the step's target) SHALL be final as soon as that recommendation is found, and at once when the step is Reachable now, while the search carries on for the other steps. This holds because the search is greedy and a recommendation, once found, never changes.
+A step's recommendations (the prefix up to the first one whose ceiling reaches the step's target) SHALL be final as soon as that recommendation is found, and at once when the step is Reachable now (it has none; the wizard then ticks the next step's, `legendary-event-plan-wizard`), while the search carries on for the other steps. This holds because the search is greedy and a recommendation, once found, never changes.
 
 #### Scenario: The target's recommendations are final before the search ends
 

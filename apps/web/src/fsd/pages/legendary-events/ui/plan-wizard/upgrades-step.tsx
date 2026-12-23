@@ -2,12 +2,14 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { HowToRead, SegmentedControl } from "@/shared/ui"
 
 import type { LegendaryEventRun } from "@/entities/legendary-event"
 
 import {
+  daysLeft,
   shortfallReasons,
   upgradeGroups,
   upgradesVerdict,
@@ -40,6 +42,7 @@ const TICK_ACTION: Record<TickMode | "byHand", (draft: PlanDraft) => void> = {
 export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
+  const isMobile = useIsMobile()
   const lastRun = draft.runs.at(-1) ?? draft.horizon
   const {
     shownRecommendations: recommendations,
@@ -47,12 +50,26 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     evaluation,
     withoutUpgradesCeiling,
     planAnyway,
+    beyond,
   } = draft
+
+  // Days are only worth using on upgrades the list has.
+  const hasUpgrades =
+    "recommendations" in recommendations &&
+    recommendations.recommendations.length > 0
+  const left = daysLeft(
+    draft.inputs.runStarts,
+    draft.horizon,
+    draft.inputs.nowMs
+  )
+  const beyondStep = beyond ? t(`outlook.steps.${beyond.step}`) : null
 
   const header = (
     <div className="flex flex-col gap-1">
       <h2 className="text-lg font-semibold">
-        {t("planWizard.upgrades.heading")}
+        {left === null || !hasUpgrades
+          ? t("planWizard.upgrades.heading")
+          : t("planWizard.upgrades.headingDays", { count: left })}
       </h2>
       <HowToRead summary={t("planWizard.upgrades.howTo.summary")}>
         <ul className="flex list-disc flex-col gap-1 ps-4">
@@ -96,7 +113,12 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
-  const verdict = upgradesVerdict(targetPoints, withoutUpgradesCeiling, ceiling)
+  const verdict = upgradesVerdict(
+    targetPoints,
+    withoutUpgradesCeiling,
+    ceiling,
+    beyond?.points
+  )
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -150,8 +172,13 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
             onValueChange={(mode) => TICK_ACTION[mode](draft)}
             options={TICK_MODES.map((mode) => ({
               value: mode,
-              label: t(`planWizard.upgrades.quick.${mode}`),
+              label:
+                mode === "justEnough" && beyondStep
+                  ? // The line below the list names the step; its name here overflows phones.
+                    t("planWizard.upgrades.quick.nextStep")
+                  : t(`planWizard.upgrades.quick.${mode}`),
             }))}
+            stacked={isMobile}
             testId="plan-wizard-upgrades-actions"
             value={draft.tickMode ?? "byHand"}
           />
@@ -202,7 +229,11 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
         </p>
       ) : null}
       {verdict ? (
-        <VerdictLine anyway={planAnyway.active} verdict={verdict} />
+        <VerdictLine
+          anyway={planAnyway.active}
+          beyondStep={beyondStep}
+          verdict={verdict}
+        />
       ) : null}
       {planAnyway.ready ? (
         <p
@@ -235,9 +266,11 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
 /** Whether the ticked upgrades reach the target; Plan anyway's counts them all as done. */
 function VerdictLine({
   verdict,
+  beyondStep,
   anyway,
 }: {
   verdict: UpgradesVerdict
+  beyondStep: string | null
   anyway: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -251,6 +284,14 @@ function VerdictLine({
         return t("planWizard.upgrades.cushion", {
           points: number.format(verdict.extra),
         })
+      }
+      case "beyond": {
+        return verdict.short > 0
+          ? t("planWizard.upgrades.beyondShort", {
+              step: beyondStep,
+              points: number.format(verdict.short),
+            })
+          : t("planWizard.upgrades.beyondReached", { step: beyondStep })
       }
       case "reachable": {
         const points = number.format(verdict.spare)

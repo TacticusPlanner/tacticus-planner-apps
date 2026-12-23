@@ -1462,7 +1462,6 @@
       "horizonRun": "Run {{run}}",
       "horizonLive": "Live now · {{window}}",
       "horizonNote": "Plan one run at a time: priorities can change a lot before the later runs.",
-      "runEnds": "Run {{run}}: last day {{date}}",
       "runEndsGuessed": "Run {{run}} ends maybe around {{date}} (guessed from past runs)",
       "runDatesUnknown": "Run {{run}}'s dates are not known yet",
       "points": "{{points}} points",
@@ -1470,8 +1469,9 @@
       "verdicts": {
         "reachableNow": "Reachable now",
         "needsUpgrades": "Needs upgrades",
-        "tooAmbitious": "Too ambitious",
-        "checking": "Checking…"
+        "tooAmbitious": "Out of reach",
+        "checking": "Checking…",
+        "close": "Almost"
       },
       "estimating": "Checking upgrades…",
       "searchProgressLabel": "Upgrade search progress",
@@ -1482,11 +1482,32 @@
       "card": {
         "spare": "{{points}} spare",
         "short": "{{points}} short",
-        "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
-        "shortWithUpgrades": "{{points}} short with upgrades"
+        "spareWithUpgrades": "{{points}} spare with every upgrade",
+        "shortWithUpgrades": "{{points}} short with every upgrade",
+        "noUpgrades": "No upgrades needed",
+        "noneFit": "No upgrades to suggest",
+        "notEnough_one": "{{count}} upgrade isn't enough",
+        "notEnough_other": "{{count}} upgrades aren't enough",
+        "upgrades_one": "{{count}} upgrade",
+        "upgrades_other": "{{count}} upgrades",
+        "days_one": "about {{count}} day",
+        "days_other": "about {{count}} days",
+        "closeBelow": "See below how to get the missing points."
       },
       "now": "{{name}}: <stars/> · {{points}} points",
-      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points"
+      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points",
+      "headingBy": "What should {{name}} reach by {{date}}?",
+      "tight": "Tight",
+      "tightNote": "One lost battle can cost you this target.",
+      "close": {
+        "title": "Close the last {{points}} points to {{step}}",
+        "missions_one": "Do {{count}} more mission",
+        "missions_other": "Do {{count}} more missions",
+        "tokens_one": "Try {{count}} spare token on a battle past the estimate",
+        "tokens_other": "Try {{count}} spare tokens on battles past the estimate",
+        "battle": "Win battle {{battle}} in {{lane}}, one past the estimate",
+        "gain": "about +{{points}}"
+      }
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
@@ -1509,7 +1530,8 @@
         "justEnough": "Just enough",
         "all": "All",
         "none": "None",
-        "label": "Select"
+        "label": "Select",
+        "nextStep": "Next step"
       },
       "newSuggestions_one": "{{count}} new suggestion not selected",
       "newSuggestions_other": "{{count}} new suggestions not selected",
@@ -1558,7 +1580,11 @@
         "mythicShards_other": "mythic shards"
       },
       "most": "Most from {{lane}} · {{objective}}: battle {{from}} to {{to}}",
-      "mostNew": "Most from {{lane}} · {{objective}}: up to battle {{to}}"
+      "mostNew": "Most from {{lane}} · {{objective}}: up to battle {{to}}",
+      "headingDays_one": "Use the {{count}} day left",
+      "headingDays_other": "Use the {{count}} days left",
+      "beyondShort": "Your roster already reaches the target. These upgrades take you within {{points}} points of {{step}}.",
+      "beyondReached": "Your roster already reaches the target. These upgrades reach {{step}} too."
     },
     "teams": {
       "yours": "Yours",
@@ -1666,7 +1692,9 @@
       "teamsRemoved_other": "{{count}} removed",
       "open": "Plan summary: {{summary}}",
       "fromUpgrades_one": "+{{points}} from {{count}} upgrade",
-      "fromUpgrades_other": "+{{points}} from {{count}} upgrades"
+      "fromUpgrades_other": "+{{points}} from {{count}} upgrades",
+      "shortOf": "{{points}} points short of {{step}}",
+      "reachesToo": "Reaches {{step}} too"
     },
     "assumptions": {
       "title": "Assumptions",

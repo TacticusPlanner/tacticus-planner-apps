@@ -1,22 +1,31 @@
 import type { KeyboardEvent, Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
+import { progressionVisual, rarityIcon } from "@workspace/game-catalog"
+import { progressionRarity } from "@workspace/game-domain"
+
+import { ASCENSION_STEP_PROGRESSION } from "@/entities/legendary-event"
+import type { AscensionStep } from "@/entities/legendary-event"
 import type {
   StepTarget,
   StepVerdict,
 } from "../../model/plan-wizard/plan-ceiling"
-import { targetBar } from "../../model/plan-wizard/target-step.model"
+import { isTight, targetBar } from "../../model/plan-wizard/target-step.model"
+import type { TargetPrice } from "../../model/plan-wizard/target-step.model"
 import { numberFormat } from "@/shared/lib"
+import { EntityIcon } from "@/shared/ui"
 
 const VERDICT_CLASS: Record<StepVerdict["kind"], string> = {
   reachableNow: "border-transparent bg-success text-success-foreground",
   needsUpgrades: "border-transparent bg-info-bg",
-  // Warning, not the destructive red: an out-of-reach target is advice, not an error (ui-style-guide
-  // rule 12; LE audit 3, W6).
-  tooAmbitious: "border-transparent bg-warning text-warning-foreground",
+  close: "border-transparent bg-warning text-warning-foreground",
+  // Neutral, not the destructive red: an out-of-reach target is advice, not an error (ui-style-guide
+  // rule 12; LE audit 3, W6). The warning colour marks what the player can still act on.
+  tooAmbitious: "border-transparent bg-muted text-muted-foreground",
 }
 
 /**
@@ -35,6 +44,9 @@ export function TargetCard({
   syncedCeiling,
   upgradedCeiling,
   currentPoints,
+  price,
+  lostBattle,
+  closersBelow = false,
   onSelect,
   onKeyDown,
   buttonRef,
@@ -52,6 +64,13 @@ export function TargetCard({
   upgradedCeiling: number
   /** The synced points now, marked on the bar (LE audit 4, N7). */
   currentPoints?: number
+  /** The upgrades it takes, or for a target out of reach the ones that fall short of it; `searching`
+   *  until that is known, null when it can't be estimated. */
+  price: TargetPrice | "searching" | null
+  /** The most points one lost battle can cost, today or with the upgrades the step needs. */
+  lostBattle: number
+  /** Ways to finish this Close target are listed under the cards. */
+  closersBelow?: boolean
   onSelect: () => void
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
   buttonRef: Ref<HTMLButtonElement>
@@ -91,6 +110,14 @@ export function TargetCard({
   } else {
     details.push(t("planWizard.target.unreachable"))
   }
+  const tight =
+    target.kind === "points" &&
+    !rechecking &&
+    isTight(
+      (verdict.kind === "reachableNow" ? syncedCeiling : upgradedCeiling) -
+        target.points,
+      lostBattle
+    )
   const tooAmbitious = !rechecking && verdict.kind === "tooAmbitious"
   const verdictLabel = rechecking
     ? t("planWizard.target.verdicts.checking")
@@ -115,17 +142,20 @@ export function TargetCard({
     >
       {/* The step on its own line, so a long name ("Two blue stars") never wraps around the
           badge and every card in the row keeps the same height (audit W9). */}
-      <span className="font-medium">{t(`outlook.steps.${target.step}`)}</span>
-      <span className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <span className="flex w-full flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <span className="flex items-center gap-2 font-medium">
+          <StepIcon step={target.step} />
+          {t(`outlook.steps.${target.step}`)}
+        </span>
         {target.kind === "points" ? (
           <span className="text-sm text-muted-foreground tabular-nums">
             {t("planWizard.target.points", {
               points: number.format(target.points),
             })}
           </span>
-        ) : (
-          <span />
-        )}
+        ) : null}
+      </span>
+      <span className="flex w-full flex-wrap items-center gap-x-2 gap-y-1">
         <Badge
           className={rechecking ? undefined : VERDICT_CLASS[verdict.kind]}
           data-testid="plan-wizard-verdict"
@@ -133,6 +163,15 @@ export function TargetCard({
         >
           {verdictLabel}
         </Badge>
+        {tight ? (
+          <Badge
+            className="border-transparent bg-warning text-warning-foreground"
+            data-testid="plan-wizard-tight"
+            variant="outline"
+          >
+            {t("planWizard.target.tight")}
+          </Badge>
+        ) : null}
       </span>
       {bar ? (
         <span
@@ -154,7 +193,7 @@ export function TargetCard({
             style={{ width: `${bar.upgraded}%` }}
           />
           <span
-            // A target out of reach draws its bar in the neutral colour beside its warning badge,
+            // A target out of reach draws its bar in the neutral colour of its badge,
             // so a long bar can't read as nearly done (LE audit 3, W6).
             className={cn(
               "absolute inset-y-0 left-0",
@@ -173,6 +212,9 @@ export function TargetCard({
           )}
         </span>
       ) : null}
+      {price !== null && target.kind === "points" ? (
+        <PriceLine price={price} verdict={verdict.kind} />
+      ) : null}
       <span
         className={cn(
           "text-sm text-muted-foreground tabular-nums",
@@ -182,6 +224,60 @@ export function TargetCard({
       >
         {details.join(" · ")}
       </span>
+      {closersBelow ? (
+        <span className="text-sm">
+          {t("planWizard.target.card.closeBelow")}
+        </span>
+      ) : null}
+      {tight ? (
+        <span className="text-sm text-muted-foreground">
+          {t("planWizard.target.tightNote")}
+        </span>
+      ) : null}
     </Pressable>
   )
+}
+
+/** What the target takes, on one line that a skeleton holds while the search runs, so the cards keep
+ *  their height when it ends. */
+function PriceLine({
+  price,
+  verdict,
+}: {
+  price: TargetPrice | "searching"
+  verdict: StepVerdict["kind"]
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  if (price === "searching") {
+    return (
+      <Skeleton className="h-5 w-40" data-testid="plan-wizard-price-loading" />
+    )
+  }
+  const text = () => {
+    if (verdict === "reachableNow") {
+      return t("planWizard.target.card.noUpgrades")
+    }
+    if (price.upgrades === 0) return t("planWizard.target.card.noneFit")
+    if (verdict === "tooAmbitious") {
+      return t("planWizard.target.card.notEnough", { count: price.upgrades })
+    }
+    return `${t("planWizard.target.card.upgrades", { count: price.upgrades })} · ${t("planWizard.target.card.days", { count: price.days })}`
+  }
+  return (
+    <span className="text-sm tabular-nums" data-testid="plan-wizard-price">
+      {text()}
+    </span>
+  )
+}
+
+/** The step's own mark: the rarity it unlocks or ascends to, else its star. Decorative: the step's
+ *  name is beside it. */
+function StepIcon({ step }: { step: AscensionStep }) {
+  const progression = ASCENSION_STEP_PROGRESSION[step]
+  const visual = progressionVisual(progression)
+  const src =
+    step === "unlock" || step === "mythic" || visual.kind !== "stars"
+      ? rarityIcon(progressionRarity(progression))
+      : visual.icon
+  return <EntityIcon alt="" size="icon" src={src} />
 }

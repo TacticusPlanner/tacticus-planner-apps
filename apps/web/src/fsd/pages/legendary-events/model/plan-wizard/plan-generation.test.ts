@@ -5,6 +5,7 @@ import type { TokenPlanView } from "@/features/legendary-event-tokens"
 import {
   bestStepWithinReach,
   ceilingOf,
+  stepBeyond,
   stepTargets,
   stepVerdict,
 } from "./plan-ceiling"
@@ -712,13 +713,33 @@ describe("targets and verdicts", () => {
       kind: "tooAmbitious",
       short: 5864,
     })
+    // 200 short of 10,650 with every upgrade is within 2%; 230 short of 10,680 is not.
+    expect(stepVerdict(target(10_650), 6136, 10_450)).toEqual({
+      kind: "close",
+      short: 4514,
+    })
+    expect(stepVerdict(target(10_680), 6136, 10_450).kind).toBe("tooAmbitious")
     expect(
       bestStepWithinReach([
         { step: "fourStars", verdict: { kind: "needsUpgrades", short: 1 } },
         { step: "fiveStars", verdict: { kind: "needsUpgrades", short: 2 } },
-        { step: "blueStar", verdict: { kind: "tooAmbitious", short: 3 } },
+        { step: "blueStar", verdict: { kind: "close", short: 3 } },
+        { step: "mythic", verdict: { kind: "tooAmbitious", short: 4 } },
       ])
     ).toBe("fiveStars")
+  })
+
+  it("aims a target already reached at the next step", () => {
+    const four = { step: "fourStars", kind: "points", points: 5000 } as const
+    const five = { step: "fiveStars", kind: "points", points: 6000 } as const
+    const blue = { step: "blueStar", kind: "points", points: 9000 } as const
+    const targets = [four, five, blue]
+    expect(stepBeyond(targets, four, 7000)).toBe(blue)
+    expect(stepBeyond(targets, five, 5500)).toBeNull()
+    expect(stepBeyond(targets, blue, 9500)).toBeNull()
+    expect(
+      stepBeyond([five, { step: "mythic", kind: "unreachable" }], five, 7000)
+    ).toBeNull()
   })
 })
 

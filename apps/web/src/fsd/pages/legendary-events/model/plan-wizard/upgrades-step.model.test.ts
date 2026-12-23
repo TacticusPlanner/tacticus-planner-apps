@@ -4,6 +4,7 @@ import { rankUpSteps } from "@/entities/legendary-event"
 import type { LegendaryEventRosterUnit } from "@/entities/legendary-event"
 
 import {
+  daysLeft,
   rankBefore,
   recommendationParts,
   shortfallReasons,
@@ -55,6 +56,18 @@ describe("upgradesVerdict", () => {
       kind: "cushion",
       extra: 964,
     })
+    // With a next step to go for, they are measured against it.
+    expect(upgradesVerdict(5000, 6000, 6964, 7200)).toEqual({
+      kind: "beyond",
+      short: 236,
+    })
+    expect(upgradesVerdict(5000, 6000, 7300, 7200)).toEqual({
+      kind: "beyond",
+      short: 0,
+    })
+    expect(upgradesVerdict(5000, 6000, 6000, 7200)).toEqual({
+      kind: "notNeeded",
+    })
     expect(upgradesVerdict(8000, 6000, 9000)).toEqual({
       kind: "reachable",
       spare: 1000,
@@ -63,6 +76,28 @@ describe("upgradesVerdict", () => {
       kind: "short",
       short: 1000,
     })
+  })
+})
+
+describe("daysLeft", () => {
+  const day = 24 * 60 * 60 * 1000
+  const start = (startMs: number | null, estimated = false) => [
+    { run: 3 as const, startMs, guessMs: startMs, estimated },
+  ]
+
+  it("counts calendar days to an announced start still ahead, as the page header does", () => {
+    const noon = new Date(2026, 11, 23, 12).getTime()
+    const midnight = new Date(2027, 0, 17).getTime()
+    // 24 and a half days away, and 25 dates.
+    expect(daysLeft(start(midnight), 3, noon)).toBe(25)
+    expect(daysLeft(start(noon + 0.25 * day), 3, noon)).toBeNull()
+    expect(daysLeft(start(noon), 3, noon + day)).toBeNull()
+  })
+
+  it("has none for a guessed or unknown start", () => {
+    expect(daysLeft(start(25 * day, true), 3, 0)).toBeNull()
+    expect(daysLeft(start(null), 3, 0)).toBeNull()
+    expect(daysLeft(start(25 * day), 2, 0)).toBeNull()
   })
 })
 

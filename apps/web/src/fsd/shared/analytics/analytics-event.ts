@@ -262,7 +262,12 @@ type LegendaryEventPlanTargetChosenEvent = {
   type: "legendary_event_plan_target_chosen"
   eventId: string
   step: string
-  verdict: "reachableNow" | "needsUpgrades" | "tooAmbitious" | "stillChecking"
+  verdict:
+    | "reachableNow"
+    | "needsUpgrades"
+    | "close"
+    | "tooAmbitious"
+    | "stillChecking"
 }
 
 /** The 1-click plan wizard's Create finished (`ok` false when an item failed). `goals` counts the

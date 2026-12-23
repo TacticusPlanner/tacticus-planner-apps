@@ -1462,7 +1462,6 @@
       "horizonRun": "Manche {{run}}",
       "horizonLive": "En cours · {{window}}",
       "horizonNote": "Planifiez une manche à la fois : les priorités peuvent beaucoup changer avant les manches suivantes.",
-      "runEnds": "La manche {{run}} : dernier jour le {{date}}",
       "runEndsGuessed": "La manche {{run}} se termine peut-être vers le {{date}} (estimé d'après les manches passées)",
       "runDatesUnknown": "Les dates de la manche {{run}} ne sont pas encore connues",
       "points": "{{points}} points",
@@ -1470,8 +1469,9 @@
       "verdicts": {
         "reachableNow": "Atteignable maintenant",
         "needsUpgrades": "Améliorations nécessaires",
-        "tooAmbitious": "Trop ambitieux",
-        "checking": "Vérification…"
+        "tooAmbitious": "Hors de portée",
+        "checking": "Vérification…",
+        "close": "Presque"
       },
       "estimating": "Vérification des améliorations…",
       "searchProgressLabel": "Progression de la recherche d'améliorations",
@@ -1482,11 +1482,32 @@
       "card": {
         "spare": "{{points}} de marge",
         "short": "{{points}} manquants",
-        "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations recommandées",
-        "shortWithUpgrades": "{{points}} manquants avec améliorations"
+        "spareWithUpgrades": "{{points}} de marge avec toutes les améliorations",
+        "shortWithUpgrades": "{{points}} manquants avec toutes les améliorations",
+        "noUpgrades": "Aucune amélioration nécessaire",
+        "noneFit": "Aucune amélioration à suggérer",
+        "notEnough_one": "{{count}} amélioration ne suffit pas",
+        "notEnough_other": "{{count}} améliorations ne suffisent pas",
+        "upgrades_one": "{{count}} amélioration",
+        "upgrades_other": "{{count}} améliorations",
+        "days_one": "environ {{count}} jour",
+        "days_other": "environ {{count}} jours",
+        "closeBelow": "Voyez plus bas comment obtenir les points manquants."
       },
       "now": "{{name}} : <stars/> · {{points}} points",
-      "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points"
+      "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points",
+      "headingBy": "Que doit atteindre {{name}} d'ici le {{date}} ?",
+      "tight": "Serré",
+      "tightNote": "Un combat perdu peut vous coûter cet objectif.",
+      "close": {
+        "title": "Les {{points}} derniers points jusqu'à {{step}}",
+        "missions_one": "Faites {{count}} mission de plus",
+        "missions_other": "Faites {{count}} missions de plus",
+        "tokens_one": "Essayez {{count}} jeton restant sur un combat au-delà de l'estimation",
+        "tokens_other": "Essayez {{count}} jetons restants sur des combats au-delà de l'estimation",
+        "battle": "Gagnez le combat {{battle}} en {{lane}}, un de plus que l'estimation",
+        "gain": "environ +{{points}}"
+      }
     },
     "banner": "{{step}} semble hors de portée : {{best}}",
     "bannerLink": "Changer d'objectif",
@@ -1509,7 +1530,8 @@
         "justEnough": "Juste assez",
         "all": "Toutes",
         "none": "Aucune",
-        "label": "Sélectionner"
+        "label": "Sélectionner",
+        "nextStep": "Palier suivant"
       },
       "newSuggestions_one": "{{count}} nouvelle suggestion non sélectionnée",
       "newSuggestions_other": "{{count}} nouvelles suggestions non sélectionnées",
@@ -1558,7 +1580,11 @@
         "mythicShards_other": "fragments mythiques"
       },
       "most": "Surtout grâce à {{lane}} · {{objective}} : combat {{from}} à {{to}}",
-      "mostNew": "Surtout grâce à {{lane}} · {{objective}} : jusqu’au combat {{to}}"
+      "mostNew": "Surtout grâce à {{lane}} · {{objective}} : jusqu’au combat {{to}}",
+      "headingDays_one": "Profitez du {{count}} jour restant",
+      "headingDays_other": "Profitez des {{count}} jours restants",
+      "beyondShort": "Votre effectif atteint déjà l'objectif. Avec ces améliorations, il manque {{points}} points pour {{step}}.",
+      "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}."
     },
     "teams": {
       "yours": "La vôtre",
@@ -1666,7 +1692,9 @@
       "teamsRemoved_other": "{{count}} supprimées",
       "open": "Résumé du plan : {{summary}}",
       "fromUpgrades_one": "+{{points}} grâce à {{count}} amélioration",
-      "fromUpgrades_other": "+{{points}} grâce à {{count}} améliorations"
+      "fromUpgrades_other": "+{{points}} grâce à {{count}} améliorations",
+      "shortOf": "{{points}} points manquants pour {{step}}",
+      "reachesToo": "Atteint aussi {{step}}"
     },
     "assumptions": {
       "title": "Hypothèses",

@@ -3,8 +3,10 @@ import type { Progression, Rank } from "@workspace/game-domain"
 import type {
   LegendaryEventRosterUnit,
   LegendaryEventRun,
+  LegendaryEventRunStart,
   UpgradeStep,
 } from "@/entities/legendary-event"
+import { localDaysBetween } from "@/shared/lib"
 
 import type {
   RecommendUpgradesStop,
@@ -67,10 +69,26 @@ export function shortfallReasons(
   return reasons
 }
 
+/** Calendar days until the plan's run starts, for "Use the N days left", counted as the page header
+ *  counts them; null on the day it starts, after it, or while its start is only a guess. */
+export function daysLeft(
+  runStarts: readonly LegendaryEventRunStart[],
+  run: LegendaryEventRun,
+  nowMs: number
+): number | null {
+  const start = runStarts.find((entry) => entry.run === run)
+  if (!start || start.estimated || start.startMs === null) return null
+  const days = localDaysBetween(nowMs, start.startMs)
+  return days > 0 ? days : null
+}
+
 export type UpgradesVerdict =
   | { kind: "notNeeded" }
   /** The roster already reaches the target; the ticked upgrades only add spare points. */
   | { kind: "cushion"; extra: number }
+  /** The roster already reaches the target; the ticked upgrades go toward the next step and leave it
+   *  `short` (0: they reach it). */
+  | { kind: "beyond"; short: number }
   | { kind: "reachable"; spare: number }
   | { kind: "short"; short: number }
 
@@ -79,13 +97,16 @@ export type UpgradesVerdict =
 export function upgradesVerdict(
   targetPoints: number | null,
   withoutUpgrades: number | null,
-  ceiling: number
+  ceiling: number,
+  /** The next step's points, for a target already reached. */
+  beyondPoints: number | null = null
 ): UpgradesVerdict | null {
   if (targetPoints === null) return null
   if (withoutUpgrades !== null && targetPoints <= withoutUpgrades) {
-    return ceiling > withoutUpgrades
+    if (ceiling <= withoutUpgrades) return { kind: "notNeeded" }
+    return beyondPoints === null
       ? { kind: "cushion", extra: ceiling - withoutUpgrades }
-      : { kind: "notNeeded" }
+      : { kind: "beyond", short: Math.max(0, beyondPoints - ceiling) }
   }
   return ceiling >= targetPoints
     ? { kind: "reachable", spare: ceiling - targetPoints }
