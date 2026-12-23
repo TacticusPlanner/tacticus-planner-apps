@@ -28,6 +28,7 @@ import type { GoalDetail, ProgressionTarget } from "@/entities/goal"
 type Progression = ProgressionTarget["start"]
 
 import type { Battle } from "@/entities/goal-farming"
+import { upgradeNeedsBehind } from "./goal-materials"
 import { computePlanInsights } from "./plan-insights-calc"
 import { levelRules } from "@/test/fixtures/level-rules"
 
@@ -469,20 +470,23 @@ describe("computePlanInsights", () => {
         endAppliedUpgrades: 0,
       },
     }
+    const details = [
+      goalDetail({ goalId: "first", entityId: "hero-a", config }),
+      goalDetail({ goalId: "second", entityId: "hero-b", config }),
+    ] as const
+    const inventoryUpgrades = [{ upgradeId: upgrade.id, amount: 3 }]
+    const twoPieces = {
+      ...character,
+      rankUpUpgrades: [
+        { rank: Rank.Stone1, upgradeIds: [upgrade.id, upgrade.id] },
+      ],
+    }
     const result = computePlanInsights({
       levelRules,
       ...baseParams,
-      details: [
-        goalDetail({ goalId: "first", entityId: "hero-a", config }),
-        goalDetail({ goalId: "second", entityId: "hero-b", config }),
-      ],
-      getCharacter: () => ({
-        ...character,
-        rankUpUpgrades: [
-          { rank: Rank.Stone1, upgradeIds: [upgrade.id, upgrade.id] },
-        ],
-      }),
-      inventoryUpgrades: [{ upgradeId: upgrade.id, amount: 3 }],
+      details: [...details],
+      getCharacter: () => twoPieces,
+      inventoryUpgrades,
       priorityByGoalId: new Map([
         ["first", 2],
         ["second", 1],
@@ -495,6 +499,26 @@ describe("computePlanInsights", () => {
     expect(result.upgradeNeedsByGoalId.get("first")).toEqual([
       { id: upgrade.id, need: 2, short: 1 },
     ])
+    // The Edit goal dialog works out one goal without a plan run: the figures must be the same.
+    const needParams = (detail: GoalDetail) => ({
+      detail,
+      character: twoPieces,
+      characterView,
+      mow: undefined,
+      playerCharacter: undefined,
+      playerMow: undefined,
+      inventoryShard: undefined,
+      upgradesById: baseParams.upgradesById,
+      ascensionCostsById: baseParams.ascensionCostsById,
+      unlockShardCostsById: baseParams.unlockShardCostsById,
+    })
+    expect(
+      upgradeNeedsBehind(
+        [needParams(details[1])],
+        needParams(details[0]),
+        inventoryUpgrades
+      ).needs
+    ).toEqual(result.upgradeNeedsByGoalId.get("first"))
   })
 
   describe("ability materials against inventory (goal-remaining-resources)", () => {

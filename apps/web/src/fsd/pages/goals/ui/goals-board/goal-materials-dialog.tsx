@@ -45,6 +45,7 @@ import {
 
 import {
   goalMaterialsView,
+  predictedTargetReason,
   useGoalOtherResources,
   withPausedLevelNeed,
 } from "../../model/goals-board/goal-materials-view"
@@ -80,7 +81,7 @@ export function GoalMaterialsDialog({
   opener: HTMLElement | null
   onOpenChange: (open: boolean) => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t, i18n } = useTranslation(["common", "progression"])
   const catalog = useGoalCatalog()
   const name = catalog.getEntityName(row.entityType, row.entityId)
   const { state, retry } = useGoalMaterials(row.goalId, plan)
@@ -90,6 +91,8 @@ export function GoalMaterialsDialog({
     t,
     i18n.resolvedLanguage
   )
+
+  const predicted = predictedTargetReason(row.entityType, data.progress)
 
   return (
     <ResponsiveDialog
@@ -132,6 +135,12 @@ export function GoalMaterialsDialog({
             />
           )}
         </div>
+        {/* The target above carries the Unconfirmed chip; touch users can't hover it for the reason. */}
+        {predicted ? (
+          <p className="text-sm text-muted-foreground">
+            {t(`progression:unconfirmed.${predicted}`)}
+          </p>
+        ) : null}
         <GoalMaterialsContent
           data={data}
           onRetry={retry}

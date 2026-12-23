@@ -2680,6 +2680,7 @@
       "estimate": {
         "title": "Estimation pour cette cible",
         "days": "≈ {{days}} jours depuis le point de départ de cet objectif",
+        "disclaimer": "Le nombre de jours peut varier selon l'énergie utilisée par vos autres objectifs et la stratégie de farming choisie.",
         "loading": "Calcul de l'estimation…",
         "failed": "L'estimation n'a pas pu être calculée.",
         "nothing": "Il ne reste rien à farmer pour cette cible."

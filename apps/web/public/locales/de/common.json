@@ -2680,6 +2680,7 @@
       "estimate": {
         "title": "Schätzung für dieses Ziel",
         "days": "≈ {{days}} Tage ab dem Startpunkt dieses Ziels",
+        "disclaimer": "Die Tage können sich je nach Energie, die deine anderen Ziele verbrauchen, und der gewählten Farming-Strategie ändern.",
         "loading": "Schätzung wird berechnet…",
         "failed": "Die Schätzung konnte nicht berechnet werden.",
         "nothing": "Für dieses Ziel gibt es nichts mehr zu farmen."

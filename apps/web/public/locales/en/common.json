@@ -2680,6 +2680,7 @@
       "estimate": {
         "title": "Estimate for this target",
         "days": "≈ {{days}} days from where this goal started",
+        "disclaimer": "The days may change with the energy your other goals use and the farming strategy you pick.",
         "loading": "Calculating the estimate…",
         "failed": "The estimate couldn't be calculated.",
         "nothing": "Nothing left to farm for this target."
