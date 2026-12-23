@@ -309,7 +309,7 @@ describe("HSE tab states", () => {
       "energy="
     )
     expect(screen.getByTestId(`hse-raid-${offPlanBattle}`)).toHaveTextContent(
-      "points=12"
+      "hse.raids.points|points=12"
     )
     expect(screen.getByTestId("hse-raids-total")).toHaveTextContent("points=48")
     expect(screen.getByTestId("hse-raids-energy")).toHaveTextContent(
@@ -320,6 +320,45 @@ describe("HSE tab states", () => {
     )
     // Not bound to today's energy: no budget line.
     expect(screen.getByTestId("hse-raids-note")).not.toHaveTextContent("budget")
+  })
+
+  it("shows each farm row's points per raid and per energy, in both sorts", async () => {
+    const user = userEvent.setup()
+    // 20 points for 6 energy: rounded to two decimals.
+    mocks.raids = withFarm([row(battle, 3, 20, 6), row(offPlanBattle, 2, 6, 6)])
+    renderHse()
+
+    const expectPoints = () => {
+      const first = screen.getByTestId(`hse-raid-${battle}`)
+      expect(first).toHaveTextContent("hse.raids.perRaid|points=20")
+      expect(first).toHaveTextContent("hse.raids.perEnergy|value=3.33")
+      const second = screen.getByTestId(`hse-raid-${offPlanBattle}`)
+      expect(second).toHaveTextContent("hse.raids.perRaid|points=6")
+      expect(second).toHaveTextContent("hse.raids.perEnergy|value=1")
+    }
+    expectPoints()
+
+    await user.click(screen.getByTestId("hse-raids-order-energy"))
+    expectPoints()
+  })
+
+  it("puts the points per raid and per energy on a line of their own on a phone", () => {
+    const details = `hse-raid-${battle}-details`
+    const { unmount } = renderHse()
+    expect(screen.queryByTestId(details)).not.toBeInTheDocument()
+    unmount()
+
+    mocks.isMobile = true
+    renderHse()
+    expect(screen.getByTestId(details)).toHaveTextContent(
+      "hse.raids.perRaid|points=12"
+    )
+    expect(screen.getByTestId(details)).toHaveTextContent(
+      "hse.raids.perEnergy|value=2"
+    )
+    expect(screen.getByTestId(details)).not.toHaveTextContent(
+      "hse.raids.points|"
+    )
   })
 
   it("lists the farm rows in the order the plan gives them, with the drop icon", () => {
@@ -718,6 +757,8 @@ describe("HSE list controls", () => {
     // Rows leave out raid and energy counts: they only added noise.
     expect(first).not.toHaveTextContent("raidCount")
     expect(first).toHaveTextContent("hse.raids.points|points=36")
+    expect(first).toHaveTextContent("hse.raids.perRaid|points=12")
+    expect(first).toHaveTextContent("hse.raids.perEnergy|value=2")
     expect(screen.queryByTestId(`hse-raid-${battle}-goals`)).toBeNull()
     expect(screen.queryByTestId(`hse-raid-${battle}-stock`)).toBeNull()
     // The battle's name opens its enemies, as on the Raids tab.
