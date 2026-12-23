@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import type { KeyboardEvent, SyntheticEvent } from "react"
 import { useTranslation } from "react-i18next"
-import type { TFunction } from "i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 
@@ -9,6 +8,7 @@ import { fmtDecimal } from "@/entities/guild-raid/performance"
 import type { GuildRaidHistory } from "@/entities/guild-raid/performance"
 import { TruncatedText } from "@/shared/ui"
 
+import { detailsText } from "../../model/history-details-text"
 import {
   endLabels,
   labelledSeasons,
@@ -26,8 +26,11 @@ import type {
 } from "../../model/history-view"
 import { LINE_STYLE } from "./line-style"
 
-/** A name at a line's end needs about this many pixels of its own. */
-const END_LABEL_PX = 16
+/** The plot's height, and the share of it that a name at a line's end needs for itself: 1rem. */
+const PLOT = {
+  desktop: { height: "h-80", endLabel: 1 / 20 },
+  mobile: { height: "h-60", endLabel: 1 / 15 },
+}
 /** From this many seasons, a phone leaves out every other label. */
 const CROWDED_SEASONS = 9
 /** A run of unmatched seasons under this share of the plot is too narrow for its text to lie flat. */
@@ -51,7 +54,7 @@ export function HistoryChart({
 }) {
   const { t } = useTranslation("guildPerformance")
   const isMobile = useIsMobile()
-  const height = isMobile ? 240 : 320
+  const { height, endLabel } = isMobile ? PLOT.mobile : PLOT.desktop
   const chart = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<number | null>(null)
   const [pinned, setPinned] = useState<number | null>(null)
@@ -113,7 +116,7 @@ export function HistoryChart({
     event.preventDefault()
   }
 
-  const names = endLabels(view, END_LABEL_PX / height)
+  const names = endLabels(view, endLabel)
   const labelled = labelledSeasons(
     count,
     isMobile && count >= CROWDED_SEASONS ? 2 : 1
@@ -148,8 +151,10 @@ export function HistoryChart({
     >
       <div
         aria-hidden
-        className="relative w-9 shrink-0 text-xs text-muted-foreground tabular-nums"
-        style={{ height }}
+        className={cn(
+          "relative w-9 shrink-0 text-xs text-muted-foreground tabular-nums",
+          height
+        )}
       >
         {view.ticks.map((tick) => (
           <span
@@ -162,7 +167,7 @@ export function HistoryChart({
         ))}
       </div>
       <div className="min-w-0 flex-1">
-        <div aria-hidden className="relative" style={{ height }}>
+        <div aria-hidden className={cn("relative", height)}>
           <svg
             className="absolute inset-0 size-full overflow-visible"
             preserveAspectRatio="none"
@@ -255,8 +260,7 @@ export function HistoryChart({
       {names.length > 0 ? (
         <div
           aria-hidden
-          className="relative w-18 shrink-0 text-xs md:w-32"
-          style={{ height }}
+          className={cn("relative w-18 shrink-0 text-xs md:w-32", height)}
         >
           {names.map(({ key, label, style, y }) => (
             <span
@@ -340,6 +344,7 @@ export function LineSwatch({
       <line
         stroke="currentColor"
         strokeDasharray={drawn.dash}
+        strokeLinecap="round"
         strokeWidth={drawn.width}
         x1="0"
         x2="100%"
@@ -415,35 +420,4 @@ function SeasonTooltip({
       )}
     </div>
   )
-}
-
-/** The tooltip as one sentence, for assistive technology. */
-function detailsText(
-  t: TFunction<"guildPerformance">,
-  details: SeasonDetails,
-  locale: string
-): string {
-  const season = t("history.season", { season: details.season })
-  if (!details.matched) return `${season}: ${t("history.noMatch")}`
-  const parts = details.players.map((player) => {
-    const pi =
-      player.pi === null
-        ? t("history.noHits")
-        : fmtDecimal(player.pi, 2, locale)
-    const rank =
-      player.rank === null || details.ranked === null
-        ? ""
-        : `, ${t("history.rank", {
-            count: player.rank,
-            ordinal: true,
-            total: details.ranked,
-          })}`
-    return `${player.label} ${pi}${rank}`
-  })
-  if (details.median !== null) {
-    parts.push(
-      `${t("history.median")} ${fmtDecimal(details.median, 2, locale)}`
-    )
-  }
-  return `${season}: ${parts.join("; ")}`
 }

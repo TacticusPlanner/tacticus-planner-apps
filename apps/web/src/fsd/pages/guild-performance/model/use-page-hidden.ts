@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
+import { guildQueries } from "@/entities/guild"
 import {
   guildRaidSettingsKeys,
   guildRaidSettingsQueries,
@@ -8,8 +9,8 @@ import {
 import { apiIssue } from "@/shared/api"
 
 /**
- * A page's read answering 403 `guildRaidPageHidden`: a leader hid the page since the settings were read. It reads
- * them again, and the layout then sends the caller to their first visible page. `stuck` means that read failed too,
+ * A page's read answering 403 `guildRaidPageHidden`: a leader hid the page or changed the caller's role, since they were
+ * read. It reads both again, and the layout then sends the caller to their first visible page. `stuck` means that read failed too,
  * so nothing will send them on and the page offers `retrySettings`.
  */
 export function usePageHidden(error: unknown) {
@@ -20,6 +21,9 @@ export function usePageHidden(error: unknown) {
     if (hidden) {
       void queryClient.invalidateQueries({
         queryKey: guildRaidSettingsKeys.settings(),
+      })
+      void queryClient.invalidateQueries({
+        queryKey: guildQueries.current().queryKey,
       })
     }
   }, [hidden, queryClient])

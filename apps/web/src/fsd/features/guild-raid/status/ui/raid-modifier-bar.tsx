@@ -6,6 +6,7 @@ import { modifierIcon, useModifierText } from "@/entities/raid-boss"
 import { EntityIcon, HintLines, HintTrigger } from "@/shared/ui"
 
 import { nextModifierToActivate } from "../model/guild-raid-modifier-selection"
+import { modifierSegments } from "../model/modifier-segments"
 import type {
   GuildRaidModifierView,
   GuildRaidPrimeView,
@@ -27,14 +28,18 @@ export function RaidModifierBar({
   label: string
 }) {
   const modifierText = useModifierText()
-  const segments = hp.kind === "known" ? segmentsOf(modifiers, hp.max) : null
+  const segments =
+    hp.kind === "known" ? modifierSegments(modifiers, hp.max) : null
   const next = segments ? nextModifierToActivate(modifiers) : undefined
   return (
     <div className="flex w-full flex-col gap-1">
       {modifiers.length === 0 ? null : (
         <ul
           className={cn(
-            segments ? "relative h-7" : "flex flex-wrap justify-center"
+            // On touch, a hint's target is as wide as its segment and 48px tall.
+            segments
+              ? "relative h-7 pointer-coarse:h-12"
+              : "flex flex-wrap justify-center"
           )}
           data-testid="raid-modifier-bar"
         >
@@ -43,9 +48,11 @@ export function RaidModifierBar({
             return (
               <li
                 key={`${modifier.modifierId}-${index}`}
-                className={cn(
-                  segment && "absolute inset-y-0 flex justify-center"
-                )}
+                className={
+                  segment
+                    ? "absolute inset-y-0 flex justify-center"
+                    : "pointer-coarse:min-w-12"
+                }
                 style={
                   segment && {
                     left: `${segment.start}%`,
@@ -84,26 +91,6 @@ export function RaidModifierBar({
   )
 }
 
-/**
- * Each modifier's part of the bar in percent: from the HP where it activates up to where the one before it
- * did. Null when there are none or a threshold is unknown.
- */
-function segmentsOf(
-  modifiers: readonly GuildRaidModifierView[],
-  maximum: number
-) {
-  if (modifiers.length === 0 || maximum <= 0) return null
-  const segments: { start: number; end: number }[] = []
-  let end = 100
-  for (const { activation } of modifiers) {
-    if (activation.kind === "unknown") return null
-    const start = Math.min(end, (activation.remainingHp / maximum) * 100)
-    segments.push({ start, end })
-    end = start
-  }
-  return segments
-}
-
 function ModifierIcon({ modifier }: { modifier: GuildRaidModifierView }) {
   const { t } = useTranslation("dailies")
   const modifierText = useModifierText()
@@ -120,7 +107,7 @@ function ModifierIcon({ modifier }: { modifier: GuildRaidModifierView }) {
           })
   return (
     <HintTrigger
-      className="h-full min-w-5 justify-center"
+      className="h-full min-w-5 justify-center pointer-coarse:min-h-12 pointer-coarse:w-full pointer-coarse:items-end pointer-coarse:pb-0.5"
       hint={<HintLines lines={[text, status]} />}
       label={`${text}. ${status}`}
     >

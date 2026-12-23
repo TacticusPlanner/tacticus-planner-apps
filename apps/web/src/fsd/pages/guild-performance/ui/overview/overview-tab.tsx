@@ -18,7 +18,7 @@ import { CurrentBoss } from "./current-boss"
 export function OverviewTab() {
   const { t } = useTranslation("guildPerformance")
   const { flags, locale, view, base } = useSeasonlessContext()
-  const readiness = useReadiness()
+  const readiness = useReadiness(flags)
   const [picked, setPicked] = useState<string | null>(null)
 
   return (

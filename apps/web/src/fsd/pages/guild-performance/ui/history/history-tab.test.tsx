@@ -166,6 +166,15 @@ describe("History", () => {
     expect(setView).toHaveBeenCalledWith({ player: "id-Bo" })
   })
 
+  it("tells a Member without a hit in the filter why only the median shows", async () => {
+    api.history.mockResolvedValue(response(114, [0.96, 1], []))
+    renderTab("OwnAndAggregates")
+    expect(await screen.findByTestId("history-own-missing")).toHaveTextContent(
+      "None of your hits match these filters"
+    )
+    expect(lineStyles()).toEqual(["median"])
+  })
+
   it("gives a Member their own line and the median, without select, rank or others", async () => {
     api.history.mockResolvedValue(
       response(114, [0.96, 1], [["Abe", [1.17, 1.21], true]])

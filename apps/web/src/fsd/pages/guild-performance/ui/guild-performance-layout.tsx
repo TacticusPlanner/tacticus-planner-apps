@@ -83,6 +83,7 @@ import { AccessNotice } from "./access-notice"
 import { FilterSummary } from "./filters/filter-summary"
 import { PerformanceFiltersControl } from "./filters/performance-filters-control"
 import { PerformanceSettings } from "./performance-settings"
+import { RightNow } from "./your-overview/right-now"
 import {
   LoadFailure,
   NoAccess,
@@ -219,7 +220,11 @@ export function GuildPerformanceLayout() {
   }, [dropsOthers, view, base, setParams])
 
   const summaryQuery = useQuery({
-    ...guildRaidPerformanceQueries.summary(view.season, view.filter),
+    // A page that ignores the season must not lose its filters to one in the URL that isn't stored.
+    ...guildRaidPerformanceQueries.summary(
+      seasonless ? "latest" : view.season,
+      view.filter
+    ),
     enabled: flags !== null && !flags.noAccess && !settingsPending,
   })
   const summary = summaryQuery.data
@@ -278,6 +283,11 @@ export function GuildPerformanceLayout() {
       reset={() => setView({ filter: { ...view.filter, bosses: base.bosses } })}
     />
   )
+  // Your overview's cards of now, which don't depend on the season: they stay when its figures can't show.
+  const rightNow =
+    tab === "yourOverview" ? (
+      <RightNow flags={flags} locale={locale} view={view} />
+    ) : null
   if (flags.noAccess) {
     body = <NoAccess />
   } else if (seasonless && usesFilters && view.filter.bosses?.length === 0) {
@@ -294,13 +304,21 @@ export function GuildPerformanceLayout() {
   } else if (summaryQuery.isPending) {
     body = <PerformanceSkeleton />
   } else if (notFound && view.season === "latest") {
-    body = <NoSeasonYet guildName={`[${guild.tag}] ${guild.name}`} />
+    body = (
+      <>
+        <NoSeasonYet guildName={`[${guild.tag}] ${guild.name}`} />
+        {rightNow}
+      </>
+    )
   } else if (summaryQuery.isError || !summary) {
     body = (
-      <LoadFailure
-        retry={() => void summaryQuery.refetch()}
-        season={view.season === "latest" ? null : view.season}
-      />
+      <>
+        <LoadFailure
+          retry={() => void summaryQuery.refetch()}
+          season={view.season === "latest" ? null : view.season}
+        />
+        {rightNow}
+      </>
     )
   } else if (summary.availableBosses.length === 0) {
     // The API lists every boss the season has a hit on, whatever the filter: none means no hits yet.
@@ -308,10 +326,16 @@ export function GuildPerformanceLayout() {
       <>
         {flags.isUnconfirmed ? <UnconfirmedBanner /> : null}
         <NoHitsInSeason season={summary.season} />
+        {rightNow}
       </>
     )
   } else if (view.filter.bosses !== null && view.filter.bosses.length === 0) {
-    body = noBossPicked
+    body = (
+      <>
+        {noBossPicked}
+        {rightNow}
+      </>
+    )
   } else {
     const context: PerformanceContext = {
       view,
@@ -345,6 +369,7 @@ export function GuildPerformanceLayout() {
         flags={flags}
         setView={setView}
         summary={summary}
+        summaryFailed={summaryQuery.isError}
         view={view}
       />
       <AccessNotice
@@ -378,6 +403,7 @@ function PerformanceToolbar({
   view,
   setView,
   summary,
+  summaryFailed,
   flags,
   canRefresh,
 }: {
@@ -386,6 +412,7 @@ function PerformanceToolbar({
   view: PerformanceView
   setView: (update: Partial<PerformanceView>) => void
   summary: GuildRaidSummary | undefined
+  summaryFailed: boolean
   flags: RaidAccessFlags
   canRefresh: boolean
 }) {
@@ -396,14 +423,18 @@ function PerformanceToolbar({
   const raidStatus = useGuildRaidStatus()
   const locale = useDateLocale()
   const nowMs = useNow(60_000)
+  const status = raidStatus.query.data
+  // Undefined until the status is known, and null while the guild's raid was never read.
   const observed =
-    raidStatus.query.data?.kind === "observed"
-      ? raidStatus.query.data.status.observedAt
-      : null
+    status && (status.kind === "observed" ? status.status.observedAt : null)
   const lastObserved = useRef(observed)
   useEffect(() => {
-    // A refresh stored new hits: read the performance figures again.
-    if (observed && lastObserved.current && observed !== lastObserved.current) {
+    // A refresh stored new hits, maybe the guild's first: read the performance figures again.
+    if (
+      observed &&
+      lastObserved.current !== undefined &&
+      observed !== lastObserved.current
+    ) {
       void queryClient.invalidateQueries({
         queryKey: guildRaidPerformanceKeys.all,
       })
@@ -492,13 +523,17 @@ function PerformanceToolbar({
                 testId="gp-filters"
               />
             </DisabledReason>
-          ) : summary && !flags.noAccess ? (
+          ) : (summary || (seasonless && summaryFailed)) && !flags.noAccess ? (
             <PerformanceFiltersControl
-              appliedBosses={summary.filter.bosses}
               base={base}
-              available={summary.availableBosses}
+              bosses={
+                summary && {
+                  applied: summary.filter.bosses,
+                  available: summary.availableBosses,
+                }
+              }
               extra={
-                tab === "performance" && flags.seesOthers
+                summary && tab === "performance" && flags.seesOthers
                   ? {
                       count: view.excluded.length > 0 ? 1 : 0,
                       // One change, so the filters and the exclusions clear together.

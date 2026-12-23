@@ -9,7 +9,7 @@ export type TokensSummary = {
   /** Null for a final season the caller has no figure in. */
   spent: number | null
   of: number
-  /** The season before; null without one, or without a figure in it. */
+  /** The season just before; null when it isn't stored, or without a figure in it. */
   last: number | null
   average: number | null
 }
@@ -26,7 +26,10 @@ export function tokensSummary(response: GuildRaidTokens): TokensSummary | null {
     live,
     spent: own?.cells[index]?.tokens ?? (live ? 0 : null),
     of: newest.tokensPerSeason,
-    last: own?.cells[index - 1]?.tokens ?? null,
+    last:
+      response.seasons[index - 1]?.season === newest.season - 1
+        ? (own?.cells[index - 1]?.tokens ?? null)
+        : null,
     average: own?.averageTokens ?? null,
   }
 }
@@ -46,7 +49,7 @@ export function piTrend(response: GuildRaidHistory): PiTrend | null {
   const [newest, before] = response.seasons
     .flatMap(({ season }, index) => {
       const pi = own?.cells[index]?.pi
-      return pi == null ? [] : [{ season, index, pi }]
+      return pi == null ? [] : [{ season, pi }]
     })
     .toReversed()
   if (!newest) return null
@@ -55,7 +58,7 @@ export function piTrend(response: GuildRaidHistory): PiTrend | null {
     change: before
       ? {
           value: newest.pi - before.pi,
-          since: before.index === newest.index - 1 ? null : before.season,
+          since: before.season === newest.season - 1 ? null : before.season,
         }
       : null,
   }

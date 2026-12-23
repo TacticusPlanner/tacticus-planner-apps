@@ -13,7 +13,7 @@ import type { ReadinessRowView } from "../../model/readiness-view"
 import type { RaidComp } from "../../model/use-raid-comps"
 import { BombIcon, CompIcons, NoFigures, TokenPips } from "./readiness-parts"
 import { ShowMore } from "./show-more"
-import { useCountdownText } from "./use-countdown-text"
+import { useCountdownText } from "../../model/use-countdown-text"
 
 /** The roster on a phone: compact rows in the default order, whose details open in a sheet. */
 export function ReadinessList({

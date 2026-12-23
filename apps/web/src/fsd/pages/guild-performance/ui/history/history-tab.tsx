@@ -92,6 +92,14 @@ export function HistoryTab() {
               view={view}
             />
             <Legend lines={view.lines} />
+            {flags.seesOwnHits && !flags.seesOthers && !view.player ? (
+              <p
+                className="text-sm text-muted-foreground"
+                data-testid="history-own-missing"
+              >
+                {t("yourOverview.noHits")}
+              </p>
+            ) : null}
             {view.seasons.length === 1 ? (
               <p className="text-sm text-muted-foreground">
                 {t("history.buildsUp")}

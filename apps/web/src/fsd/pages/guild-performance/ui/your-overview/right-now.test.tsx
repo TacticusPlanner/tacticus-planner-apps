@@ -41,6 +41,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
   }
 })
 
+import { useSeasonlessContext } from "../../model/performance-context"
 import { RaidPageHarness } from "../raid-page-harness"
 import { RightNow } from "./right-now"
 
@@ -89,10 +90,14 @@ const history = (pis: (number | null)[]) => ({
   ],
 })
 
+function Cards() {
+  const { flags, locale, view } = useSeasonlessContext()
+  return <RightNow flags={flags} locale={locale} view={view} />
+}
 const renderCards = (access: GuildRaidAccess = "OwnAndAggregates") =>
   render(
     <RaidPageHarness access={access}>
-      <RightNow />
+      <Cards />
     </RaidPageHarness>
   )
 const card = async (page: string) => {

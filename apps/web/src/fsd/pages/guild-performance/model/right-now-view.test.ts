@@ -76,6 +76,12 @@ describe("tokensSummary", () => {
     })
   })
 
+  it("calls no other season the last one when the one before isn't stored", () => {
+    const response = tokens([true, false], [26, 18])
+    response.seasons[0]!.season = 113
+    expect(tokensSummary(response)?.last).toBeNull()
+  })
+
   it("shows the last final season when none is live, never a made-up 0", () => {
     expect(tokensSummary(tokens([true, true], [26, 24]))).toMatchObject({
       season: 115,
@@ -101,6 +107,12 @@ describe("piTrend", () => {
       pi: 1.1,
       change: { since: null },
     })
+  })
+
+  it("names the earlier season when the one between isn't stored", () => {
+    const response = history([1.0, 1.1])
+    response.seasons[1]!.season = 115
+    expect(piTrend(response)?.change?.since).toBe(113)
   })
 
   it("has no change with one PI and no trend with none", () => {

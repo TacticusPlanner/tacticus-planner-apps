@@ -6,14 +6,15 @@ import { apiIssue } from "@/shared/api"
 
 import { refreshGuildRaidStatus } from "../api/guild-raid-status.api"
 import type { GuildRaidStatusResult } from "../api/guild-raid-status.api"
-import {
-  guildRaidStatusQueries,
-  guildRaidStatusQueryKey,
-} from "../api/guild-raid-status.queries"
+import { guildRaidStatusQueries } from "../api/guild-raid-status.queries"
 import {
   guildRaidStatusRefreshKey,
   refreshedRecently,
 } from "../lib/refreshed-recently"
+import {
+  raidStatusGuild,
+  storeRefreshedStatus,
+} from "../lib/store-refreshed-status"
 
 // A persisted observation over an hour old is treated as due for a background refresh — the same
 // "sync at most hourly, but keep what's synced usable" gate `player-data-provider.tsx` uses, but
@@ -71,9 +72,9 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
   const mutation = useMutation({
     mutationKey: guildRaidStatusRefreshKey,
     mutationFn: () => refreshGuildRaidStatus(),
-    onSuccess: (status) => {
-      const observed: GuildRaidStatusResult = { kind: "observed", status }
-      queryClient.setQueryData(guildRaidStatusQueryKey, observed)
+    onMutate: () => raidStatusGuild(queryClient),
+    onSuccess: async (status, _variables, startedFor) => {
+      await storeRefreshedStatus(queryClient, status, startedFor)
       if (status.freshness === "fresh") {
         setKeyIssue(null)
       }

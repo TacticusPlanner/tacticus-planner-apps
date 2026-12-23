@@ -21,8 +21,7 @@ import { changedFilterCount } from "../../model/performance-filters"
 export function PerformanceFiltersControl({
   filter,
   base,
-  available,
-  appliedBosses,
+  bosses,
   onChange,
   extra,
 }: {
@@ -31,9 +30,14 @@ export function PerformanceFiltersControl({
   filter: GuildRaidFilterRequest
   /** The guild's default filters, which the count and Clear measure against. */
   base: GuildRaidFilterRequest
-  available: readonly GuildRaidAvailableBoss[]
-  /** The pick the API applied (the automatic one while `filter.bosses` is null). */
-  appliedBosses: readonly GuildRaidBossPick[]
+  /** The bosses to pick from; left out while their list couldn't be read, and the other filters still work. */
+  bosses:
+    | {
+        available: readonly GuildRaidAvailableBoss[]
+        /** The pick the API applied (the automatic one while `filter.bosses` is null). */
+        applied: readonly GuildRaidBossPick[]
+      }
+    | undefined
   onChange: (filter: GuildRaidFilterRequest) => void
 }) {
   const { t } = useTranslation("guildPerformance")
@@ -48,13 +52,15 @@ export function PerformanceFiltersControl({
       <p className="text-sm text-muted-foreground">{t("filters.everyTab")}</p>
       <GuildRaidFilterFields
         bosses={
-          <FilterField label={t("filters.bosses")}>
-            <BossSetPicker
-              available={available}
-              onChange={(bosses) => onChange({ ...filter, bosses })}
-              picked={filter.bosses ?? appliedBosses}
-            />
-          </FilterField>
+          bosses ? (
+            <FilterField label={t("filters.bosses")}>
+              <BossSetPicker
+                available={bosses.available}
+                onChange={(picked) => onChange({ ...filter, bosses: picked })}
+                picked={filter.bosses ?? bosses.applied}
+              />
+            </FilterField>
+          ) : null
         }
         filter={filter}
         onChange={onChange}

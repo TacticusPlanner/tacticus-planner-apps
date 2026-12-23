@@ -30,7 +30,7 @@ import type {
 import type { RaidComp } from "../../model/use-raid-comps"
 import { BombIcon, CompIcons, NoFigures, TokenPips } from "./readiness-parts"
 import { ShowMore } from "./show-more"
-import { useCountdownText } from "./use-countdown-text"
+import { useCountdownText } from "../../model/use-countdown-text"
 
 /** "Who can attack" on desktop: capped players first, every column but Teams sortable. */
 export function ReadinessTable({

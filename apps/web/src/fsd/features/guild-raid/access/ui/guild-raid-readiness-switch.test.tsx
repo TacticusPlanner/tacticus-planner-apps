@@ -67,17 +67,16 @@ describe("GuildRaidReadinessSwitch", () => {
     api.getSettings.mockResolvedValue(stored)
     const { unmount } = renderSwitch()
     expect(
-      await screen.findByTestId("guild-raid-readiness-open")
+      await screen.findByRole("link", { name: "guild.raidReadiness.open" })
     ).toHaveAttribute("href", "/guild/raid/overview")
     unmount()
 
     api.raidSettings.mockResolvedValue(raidSettingsResponse(["overview"]))
     renderSwitch()
     await waitFor(() =>
-      expect(screen.getByTestId("guild-raid-readiness-open")).toHaveAttribute(
-        "href",
-        "/guild/raid/your-overview"
-      )
+      expect(
+        screen.getByRole("link", { name: "guild.raidReadiness.open" })
+      ).toHaveAttribute("href", "/guild/raid/your-overview")
     )
   })
 

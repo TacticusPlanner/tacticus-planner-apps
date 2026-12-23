@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  playerRef,
   readinessResponse,
   readinessRowOf,
 } from "@/test/fixtures/guild-raid-pages"
+import { raidAccessFlags } from "@/entities/guild-raid/performance"
 
 import {
   burnedText,
+  readinessFor,
   nextReadinessSort,
   readinessRow,
   readinessTiles,
@@ -23,6 +26,26 @@ const totals = (overrides = {}) => {
   if (!response.totals) throw new Error("no totals")
   return response.totals
 }
+
+describe("readinessFor", () => {
+  it("leaves out what a lowered level no longer shows, whatever is still cached", () => {
+    const { players, totals: all } = readinessResponse([
+      readinessRowOf("Abe", 3),
+      readinessRowOf("Me", 2, { player: playerRef("Me", true) }),
+    ])
+    const at = (access: Parameters<typeof raidAccessFlags>[0]) => {
+      const shown = readinessFor(
+        { rows: players, totals: all },
+        raidAccessFlags(access)
+      )
+      return [shown.rows.map((item) => item.player.label), shown.totals]
+    }
+    expect(at("WholeGuild")).toEqual([["Abe", "Me"], all])
+    expect(at("OwnAndAggregates")).toEqual([["Me"], all])
+    expect(at("Own")).toEqual([["Me"], null])
+    expect(at("GuildAggregates")).toEqual([[], all])
+  })
+})
 
 describe("readinessTiles", () => {
   it("reads the worked example, naming the capped at Whole guild only", () => {

@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
   settings: vi.fn(),
   calls: [] as string[],
   observedAt: "2026-11-28T10:00:00Z",
+  neverObserved: false,
 }))
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 
@@ -55,9 +56,16 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
         if (call.method === "POST") {
+          api.neverObserved = false
           api.observedAt = new Date(
             Date.parse(api.observedAt) + 60_000
           ).toISOString()
+        }
+        if (api.neverObserved) {
+          throw new ApiError(
+            409,
+            "The linked guild has no Guild Raid status observation yet."
+          )
         }
         return {
           state: "noActiveSeason",
@@ -283,6 +291,7 @@ afterEach(() => {
 
 beforeEach(() => {
   api.calls.length = 0
+  api.neverObserved = false
   toasts.success.mockReset()
   toasts.error.mockReset()
   api.guild.mockReset()
@@ -409,6 +418,40 @@ describe("Guild Performance shell", () => {
 
     expect(await screen.findByTestId("gp-no-hits")).toBeInTheDocument()
     expect(screen.getByTestId("gp-unconfirmed")).toBeInTheDocument()
+  })
+
+  it("keeps Right now on Your overview when the season's figures can't show", async () => {
+    api.guild.mockResolvedValue(guild("OwnAndAggregates"))
+    api.summary.mockResolvedValue(summary({ availableBosses: [] }))
+    const empty = renderAt("/guild/raid/your-overview")
+    expect(await screen.findByTestId("gp-no-hits")).toBeInTheDocument()
+    expect(screen.getByTestId("your-right-now")).toBeInTheDocument()
+    empty.unmount()
+
+    api.summary.mockRejectedValue(
+      new ApiError(404, "none", { issueCode: "guildRaidSeasonNotFound" })
+    )
+    const none = renderAt("/guild/raid/your-overview")
+    expect(await screen.findByTestId("gp-no-season")).toBeInTheDocument()
+    expect(screen.getByTestId("your-right-now")).toBeInTheDocument()
+    none.unmount()
+
+    renderAt("/guild/raid/damage")
+    expect(await screen.findByTestId("gp-no-season")).toBeInTheDocument()
+    expect(screen.queryByTestId("your-right-now")).toBeNull()
+  })
+
+  it("keeps History's filters without the season summary, and ignores the URL's season", async () => {
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    api.summary.mockRejectedValue(new ApiError(500, "down"))
+    renderAt("/guild/raid/history?season=99")
+
+    expect(await screen.findByTestId("gp-filters")).toBeEnabled()
+    expect(api.summary).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: expect.objectContaining({ season: "latest" }) as unknown,
+      })
+    )
   })
 
   it("asks to reset when no boss is picked", async () => {
@@ -796,6 +839,18 @@ describe("Shell scenarios", () => {
     await waitFor(() =>
       expect(api.summary.mock.calls.length).toBeGreaterThan(before.reads)
     )
+  })
+
+  it("reads the figures again after the guild's first raid read", async () => {
+    api.neverObserved = true
+    api.guild.mockResolvedValue(guild("WholeGuild", true))
+    renderAt("/guild/raid/damage")
+
+    // The toolbar asks by itself, as the raid was never read.
+    await waitFor(() =>
+      expect(api.calls).toContain("POST /api/v1/guild/raid-status/refresh")
+    )
+    await waitFor(() => expect(api.summary).toHaveBeenCalledTimes(2))
   })
 
   it("filters the hit list from the URL, says how many show, and clears", async () => {

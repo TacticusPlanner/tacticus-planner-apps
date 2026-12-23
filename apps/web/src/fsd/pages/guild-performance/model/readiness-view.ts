@@ -2,10 +2,33 @@ import type {
   GuildRaidReadinessBucket,
   GuildRaidReadinessRow,
   GuildRaidReadinessTotals,
+  RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
 import { numberFormat } from "@/shared/lib"
 
 import { totalBombDamage } from "./kill-chance"
+
+/**
+ * What the caller's level shows of a readiness estimate. The API sends no more than that, but figures from before the
+ * level was lowered stay cached until the next read.
+ */
+export function readinessFor<
+  T extends {
+    rows: GuildRaidReadinessRow[]
+    totals: GuildRaidReadinessTotals | null
+  },
+>(
+  live: T,
+  flags: Pick<RaidAccessFlags, "seesOthers" | "seesTotals" | "seesOwnHits">
+): T {
+  return {
+    ...live,
+    totals: flags.seesTotals ? live.totals : null,
+    rows: live.rows.filter(
+      ({ player }) => flags.seesOthers || (flags.seesOwnHits && player.isCaller)
+    ),
+  }
+}
 
 type BombSum = ReturnType<typeof totalBombDamage>
 
@@ -77,8 +100,12 @@ export type ReadinessTiles = {
 }
 
 /** "2", or "1–2" while only a range is known. */
-export const countText = (least: number, most: number) =>
-  most > least ? `${least}–${most}` : String(least)
+export function countText(least: number, most: number, locale: string) {
+  const format = numberFormat(locale)
+  return most > least
+    ? `${format.format(least)}–${format.format(most)}`
+    : format.format(least)
+}
 
 /** "3.7", or "2.1–3.7" while only a range is known. */
 export function burnedText(

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import { formatEventCountdown } from "@/shared/lib"
 
-import type { ReadinessCountdown } from "../../model/readiness-view"
+import type { ReadinessCountdown } from "./readiness-view"
 
 /** A countdown in words at the estimate's `nowMs`: "in 4h 12m", "Full", or "—" when the time is unknown. */
 export function useCountdownText(nowMs: number, locale: string) {

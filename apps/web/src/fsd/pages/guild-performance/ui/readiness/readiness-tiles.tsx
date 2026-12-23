@@ -5,7 +5,7 @@ import { Progress } from "@workspace/ui/components/progress"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { fmtCompact } from "@/entities/guild-raid/performance"
-import { dateTimeFormat } from "@/shared/lib"
+import { dateTimeFormat, numberFormat } from "@/shared/lib"
 import { HintLines, HintTrigger } from "@/shared/ui"
 
 import { burnedText, countText } from "../../model/readiness-view"
@@ -25,7 +25,8 @@ export function ReadinessTiles({
   const { t } = useTranslation("guildPerformance")
   const isMobile = useIsMobile()
   const { tokens, bombs, capped } = tiles
-  const held = countText(tokens.held, tokens.heldAtMost)
+  const format = numberFormat(locale)
+  const held = countText(tokens.held, tokens.heldAtMost, locale)
   const everySlotShared = tokens.shared === tokens.slots
   const chips = (
     <>
@@ -54,7 +55,7 @@ export function ReadinessTiles({
               ? t("readiness.tiles.everySlot")
               : t("readiness.tiles.visibleSlots", {
                   held,
-                  shared: tokens.shared,
+                  shared: format.format(tokens.shared),
                 })
           }
           compact={isMobile}
@@ -63,7 +64,7 @@ export function ReadinessTiles({
           testId="readiness-tile-tokens"
           value={t("readiness.tiles.ofSlots", {
             held,
-            slots: tokens.slots,
+            slots: format.format(tokens.slots),
           })}
         >
           {hasChips && !isMobile ? (
@@ -77,7 +78,7 @@ export function ReadinessTiles({
           label={t("readiness.tiles.bombs")}
           share={bombs.players > 0 ? bombs.ready / bombs.players : 0}
           testId="readiness-tile-bombs"
-          value={String(bombs.ready)}
+          value={format.format(bombs.ready)}
           valueClassName="text-band-above"
           details={
             isMobile ? null : <BombDetails bombs={bombs} locale={locale} />
@@ -95,7 +96,7 @@ export function ReadinessTiles({
           compact={isMobile}
           label={t("readiness.tiles.capped")}
           testId="readiness-tile-capped"
-          value={String(capped.count)}
+          value={format.format(capped.count)}
           valueClassName={capped.count > 0 ? "text-destructive" : undefined}
           details={
             capped.burned ? (

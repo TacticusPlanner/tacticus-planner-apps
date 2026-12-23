@@ -2,7 +2,7 @@
 
 ### Requirement: Right now sums up the caller's tokens and trend
 
-After Your season, Your overview SHALL show "Right now": up to three cards that ignore the shell's season.
+After Your season, Your overview SHALL show "Right now": up to three cards that ignore the shell's season, so they SHALL also show when that season has no hits or can't be read.
 
 | Card               | Content                                                                                                                                         | Opens        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |

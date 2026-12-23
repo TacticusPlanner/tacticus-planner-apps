@@ -65,7 +65,6 @@ export function GuildRaidReadinessSwitch() {
         ) : null}
         <Link
           className="self-start text-sm font-medium text-primary underline-offset-2 hover:underline pointer-coarse:py-3"
-          data-testid="guild-raid-readiness-open"
           to={
             isVisible("overview")
               ? "/guild/raid/overview"

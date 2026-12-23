@@ -179,11 +179,7 @@ function BossCard({
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
-          <EntityIcon
-            alt=""
-            size="icon-md"
-            src={rarityIcon(season.difficulty)}
-          />
+          <EntityIcon alt="" size="icon" src={rarityIcon(season.difficulty)} />
           {t("guildPerformance:damage.raritySet", {
             rarity,
             set: season.setNumber,

@@ -15,37 +15,43 @@ import {
 import { pagePath } from "@/entities/guild-raid/setting"
 import type { BuiltGuildRaidPage } from "@/entities/guild-raid/setting"
 import { useRaidPageVisible } from "@/features/guild-raid/access"
+import { useNumberFormat } from "@/shared/lib"
 import { ErrorAlert } from "@/shared/ui"
 
-import { usePerformanceContext } from "../../model/performance-context"
+import type { SeasonlessContext } from "../../model/performance-context"
 import { readinessRow, readinessTiles } from "../../model/readiness-view"
 import { piTrend, tokensSummary } from "../../model/right-now-view"
 import { useReadiness } from "../../model/use-readiness"
 import type { Readiness } from "../../model/use-readiness"
+import { useCountdownText } from "../../model/use-countdown-text"
 import { ReadinessAsOf } from "../readiness/readiness-as-of"
 import { BombIcon, TokenPips } from "../readiness/readiness-parts"
 import { ReadinessShareLink } from "../readiness/readiness-share-link"
 import { ReadinessTiles } from "../readiness/readiness-tiles"
-import { useCountdownText } from "../readiness/use-countdown-text"
 
 /**
  * Right now (spec: guild-performance-your-overview): the caller's tokens, their spending this season and their PI
  * trend, each a link to its page. Spending and trend show only while their page is visible to the caller. Whoever
- * doesn't see the Overview gets the guild's totals here. It ignores the shell's season.
+ * doesn't see the Overview gets the guild's totals here. It ignores the shell's season, so the layout shows it for a
+ * season without figures too.
  */
-export function RightNow() {
+export function RightNow({
+  view,
+  locale,
+  flags,
+}: Pick<SeasonlessContext, "view" | "locale" | "flags">) {
   const { t } = useTranslation("guildPerformance")
-  const { view, locale, flags } = usePerformanceContext()
   const isVisible = useRaidPageVisible()
-  const readiness = useReadiness()
+  const readiness = useReadiness(flags)
+  // An empty boss pick has nothing to compare.
+  const seesTrend = isVisible("history") && view.filter.bosses?.length !== 0
   // Read here, as a caller without any PI has no trend card, and maybe no section.
   const history = useQuery({
     ...guildRaidPerformanceQueries.history(view.filter),
-    enabled: isVisible("history") && !flags.isUnconfirmed,
+    enabled: seesTrend && !flags.isUnconfirmed,
   })
   const trend = history.data ? piTrend(history.data) : null
-  const showsTrend =
-    isVisible("history") && (!history.isSuccess || trend !== null)
+  const showsTrend = seesTrend && (!history.isSuccess || trend !== null)
   const guildNow =
     flags.seesTotals && !isVisible("overview") ? (
       <GuildNow locale={locale} readiness={readiness} />
@@ -214,6 +220,9 @@ function ReadyCard({
 function TokensCard({ locale }: { locale: string }) {
   const { t } = useTranslation("guildPerformance")
   const query = useQuery(guildRaidPerformanceQueries.tokens())
+  const format = useNumberFormat()
+  const count = (value: number | null) =>
+    value === null ? "—" : format.format(value)
   const summary = query.data ? tokensSummary(query.data) : null
   return (
     <Card
@@ -233,17 +242,17 @@ function TokensCard({ locale }: { locale: string }) {
           <span className="text-lg font-semibold tabular-nums">
             {summary.live
               ? t("rightNow.tokens.soFar", {
-                  spent: summary.spent,
-                  max: summary.of,
+                  spent: count(summary.spent),
+                  max: count(summary.of),
                 })
               : t("rightNow.tokens.final", {
-                  spent: summary.spent ?? "—",
-                  max: summary.of,
+                  spent: count(summary.spent),
+                  max: count(summary.of),
                 })}
           </span>
           <span className="text-xs text-muted-foreground">
             {t("rightNow.tokens.compare", {
-              last: summary.last ?? "—",
+              last: count(summary.last),
               average: fmtDecimal(summary.average, 1, locale),
             })}
           </span>

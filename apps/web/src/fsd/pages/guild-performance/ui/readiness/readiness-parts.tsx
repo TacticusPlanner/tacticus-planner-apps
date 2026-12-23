@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { gameModeTokenIcon } from "@workspace/game-catalog"
 import { cn } from "@workspace/ui/lib/utils"
 
+import { useDateLocale } from "@/shared/lib"
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import { countText } from "../../model/readiness-view"
@@ -14,6 +15,7 @@ import type { RaidComp } from "../../model/use-raid-comps"
 /** One pip per token slot, filled to the count and pale up to the most it can be, with the count as text. */
 export function TokenPips({ tokens }: { tokens: ReadinessTokens }) {
   const { t } = useTranslation("guildPerformance")
+  const locale = useDateLocale()
   return (
     <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span aria-hidden className="inline-flex gap-1">
@@ -35,7 +37,7 @@ export function TokenPips({ tokens }: { tokens: ReadinessTokens }) {
       </span>
       <span className="tabular-nums">
         {t("readiness.count", {
-          current: countText(tokens.current, tokens.atMost),
+          current: countText(tokens.current, tokens.atMost, locale),
           max: tokens.max,
         })}
       </span>

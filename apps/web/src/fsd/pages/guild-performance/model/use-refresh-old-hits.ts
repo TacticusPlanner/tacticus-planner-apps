@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import {
-  guildRaidStatusQueryKey,
   guildRaidStatusRefreshKey,
+  raidStatusGuild,
   refreshedRecently,
   refreshGuildRaidStatus,
+  storeRefreshedStatus,
 } from "@/entities/guild-raid-status"
-import type { GuildRaidStatusResult } from "@/entities/guild-raid-status"
 import { guildRaidPerformanceKeys } from "@/entities/guild-raid/performance"
 import { HOUR_MS } from "@/shared/lib"
 
@@ -22,9 +22,9 @@ export function useRefreshOldHits(hitsObservedAt: string | null | undefined) {
   const { mutate } = useMutation({
     mutationKey: guildRaidStatusRefreshKey,
     mutationFn: () => refreshGuildRaidStatus(),
-    onSuccess: (status) => {
-      const observed: GuildRaidStatusResult = { kind: "observed", status }
-      queryClient.setQueryData(guildRaidStatusQueryKey, observed)
+    onMutate: () => raidStatusGuild(queryClient),
+    onSuccess: async (status, _variables, startedFor) => {
+      await storeRefreshedStatus(queryClient, status, startedFor)
       void queryClient.invalidateQueries({
         queryKey: guildRaidPerformanceKeys.readiness,
       })

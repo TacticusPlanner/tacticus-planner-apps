@@ -8,6 +8,7 @@ import {
   guildResponse,
   raidSettingsResponse,
   READY_AS_OF,
+  playerRef,
   readinessResponse,
   readinessRowOf,
 } from "@/test/fixtures/guild-raid-pages"
@@ -334,7 +335,12 @@ describe("Overview readiness", () => {
     unmount()
 
     api.readiness.mockResolvedValue(
-      readinessResponse([readinessRowOf("Bo", 1, { compIds: ["Neuro"] })])
+      readinessResponse([
+        readinessRowOf("Me", 1, {
+          player: playerRef("Me", true),
+          compIds: ["Neuro"],
+        }),
+      ])
     )
     renderTab("OwnAndAggregates")
     await screen.findByTestId("readiness-table")
