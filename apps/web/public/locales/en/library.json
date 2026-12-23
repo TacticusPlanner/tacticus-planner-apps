@@ -178,8 +178,6 @@
     "primeModifiers": "Prime modifiers",
     "modifiers": "Modifiers",
     "noPrimeModifiers": "No prime modifiers for this boss.",
-    "modifierReduces": "Reduces {{name}}",
-    "modifierIncreases": "Increases {{name}}",
     "stepHealth": "{{health}} HP",
     "abilityTextLevelCaption": "Values shown for ability level {{level}}",
     "adjustedStatsHeading": "Adjusted stats",

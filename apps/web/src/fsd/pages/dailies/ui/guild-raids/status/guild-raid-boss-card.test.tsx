@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 
-import type { GuildRaidSeasonView } from "../../../model/guild-raids/guild-raid-status-view-model"
+import type { GuildRaidSeasonView } from "@/features/guild-raid/status"
 import { GuildRaidBossCard } from "./guild-raid-boss-card"
 
 vi.mock("react-i18next", () => ({
@@ -22,6 +22,7 @@ function season(
     setCount: 3,
     difficulty: "Epic",
     endsAt: { kind: "unavailable" },
+    lastDefeated: null,
     boss: {
       unitSetId: "GuildBoss4Boss1OrksGhazghkull",
       name: "Ghazghkull",

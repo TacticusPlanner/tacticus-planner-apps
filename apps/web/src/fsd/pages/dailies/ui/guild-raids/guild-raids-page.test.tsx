@@ -87,6 +87,7 @@ function activeViewModel(): GuildRaidsViewModel {
         setCount: 1,
         difficulty: "Common",
         endsAt: { kind: "unavailable" },
+        lastDefeated: null,
         boss: {
           unitSetId: "boss",
           name: "Boss",

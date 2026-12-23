@@ -34,6 +34,7 @@ function activeViewModel(
         setCount: 3,
         difficulty: "Epic",
         endsAt: { kind: "unavailable" },
+        lastDefeated: null,
         boss: {
           unitSetId: "GuildBoss4Boss1OrksGhazghkull",
           name: "Ghazghkull",
@@ -53,15 +54,21 @@ function activeViewModel(
             modifiers: [
               {
                 modifierId: "mod-1",
-                description: { kind: "amount", text: "−15% damage" },
+                effect: {
+                  type: "bossStatPctDecrease",
+                  target: "dmg",
+                  amount: 15,
+                  bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+                },
                 activation: { kind: "known", remainingHp: 500, active: false },
               },
               {
                 modifierId: "mod-2",
-                description: {
-                  kind: "effect",
-                  direction: "reduces",
-                  label: "movement",
+                effect: {
+                  type: "bossStatPctDecrease",
+                  target: "movement",
+                  amount: 1,
+                  bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
                 },
                 activation: { kind: "unknown" },
               },
@@ -76,7 +83,12 @@ function activeViewModel(
             modifiers: [
               {
                 modifierId: "mod-3",
-                description: { kind: "amount", text: "−10% armor" },
+                effect: {
+                  type: "bossStatPctDecrease",
+                  target: "fixedArmor",
+                  amount: 10,
+                  bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+                },
                 activation: { kind: "known", remainingHp: 700, active: true },
               },
             ],

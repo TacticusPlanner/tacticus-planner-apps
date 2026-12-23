@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import type { GuildRaidPrimeView } from "../../../model/guild-raids/guild-raid-status-view-model"
+import type { GuildRaidPrimeView } from "@/features/guild-raid/status"
 import { GuildRaidPrimeCard } from "./guild-raid-prime-card"
 
 vi.mock("react-i18next", () => ({
@@ -25,17 +25,32 @@ function prime(
     modifiers: [
       {
         modifierId: "mod-1",
-        description: { kind: "amount", text: "−10% armor" },
+        effect: {
+          type: "bossStatPctDecrease",
+          target: "fixedArmor",
+          amount: 10,
+          bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+        },
         activation: { kind: "known", remainingHp: 10500, active: true },
       },
       {
         modifierId: "mod-2",
-        description: { kind: "amount", text: "−15% damage" },
+        effect: {
+          type: "bossStatPctDecrease",
+          target: "dmg",
+          amount: 15,
+          bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+        },
         activation: { kind: "known", remainingHp: 9000, active: false },
       },
       {
         modifierId: "mod-3",
-        description: { kind: "amount", text: "−25% damage" },
+        effect: {
+          type: "bossStatPctDecrease",
+          target: "dmg",
+          amount: 25,
+          bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+        },
         activation: { kind: "known", remainingHp: 3000, active: false },
       },
     ],
@@ -64,9 +79,9 @@ describe("GuildRaidPrimeCard", () => {
     )
 
     const trigger = screen.getByTestId("guild-raid-next-modifier-trigger")
-    expect(trigger).toHaveTextContent("−15% damage")
-    expect(trigger).not.toHaveTextContent("−10% armor")
-    expect(trigger).not.toHaveTextContent("−25% damage")
+    expect(trigger).toHaveTextContent('"amount":15,')
+    expect(trigger).not.toHaveTextContent('"amount":10,')
+    expect(trigger).not.toHaveTextContent('"amount":25,')
     expect(screen.getByTestId("guild-raid-modifiers-count")).toHaveTextContent(
       'guildRaids.status.modifiersHit:{"active":1,"total":3}'
     )
@@ -81,7 +96,12 @@ describe("GuildRaidPrimeCard", () => {
           modifiers: [
             {
               modifierId: "mod-1",
-              description: { kind: "amount", text: "−10% armor" },
+              effect: {
+                type: "bossStatPctDecrease",
+                target: "fixedArmor",
+                amount: 10,
+                bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+              },
               activation: { kind: "known", remainingHp: 10500, active: true },
             },
           ],
@@ -103,9 +123,9 @@ describe("GuildRaidPrimeCard", () => {
     await user.click(screen.getByTestId("guild-raid-next-modifier-trigger"))
 
     const dialog = await screen.findByTestId("guild-raid-modifiers-dialog")
-    expect(dialog).toHaveTextContent("−10% armor")
-    expect(dialog).toHaveTextContent("−15% damage")
-    expect(dialog).toHaveTextContent("−25% damage")
+    expect(dialog).toHaveTextContent('"amount":10,')
+    expect(dialog).toHaveTextContent('"amount":15,')
+    expect(dialog).toHaveTextContent('"amount":25,')
     expect(within(dialog).getAllByTestId("guild-raid-modifier")).toHaveLength(3)
   })
 

@@ -113,6 +113,10 @@ declare module "i18next" {
       raidBosses: Record<string, string>
       raidBossAbilities: Record<string, string>
       raidBossTraits: Record<string, string>
+      raidBossModifiers: {
+        texts: Record<string, string>
+        units: Record<string, string>
+      }
       // Structured trait rules text, keyed by trait id. Read via `i18n.getResource`, not `t()` — see
       // `entities/raid-boss` use-raid-boss-text (ability rules text is one `raidBossAbilityText/<id>`
       // namespace per ability, named as a plain string there).

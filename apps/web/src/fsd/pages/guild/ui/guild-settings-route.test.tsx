@@ -16,7 +16,7 @@ vi.mock("@/features/guild-players", () => ({
   GuildPlayersCard: () => <div data-testid="guild-players" />,
 }))
 
-vi.mock("@/features/guild-raid-access", () => ({
+vi.mock("@/features/guild-raid/access", () => ({
   GuildRaidAccessCard: () => <div data-testid="guild-raid-access" />,
   GuildRaidReadinessSwitch: () => <div data-testid="guild-raid-readiness" />,
 }))

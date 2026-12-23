@@ -8,14 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Progress } from "@workspace/ui/components/progress"
 
 import { RaidBossPortrait } from "@/entities/raid-boss"
+import { RaidHpBar } from "@/features/guild-raid/status"
 import { formatRelativeTime } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 import type { GuildRaidDifficulty } from "@/entities/guild-raid-status"
 
-import type { GuildRaidSeasonView } from "../../../model/guild-raids/guild-raid-status-view-model"
+import type { GuildRaidSeasonView } from "@/features/guild-raid/status"
 
 // `season.difficulty.toLowerCase()` would widen to plain `string`, which the strictly-typed `dailies`
 // i18next namespace rejects as a template-literal key — this keeps the lookup exhaustive and literal.
@@ -63,10 +63,6 @@ export function GuildRaidBossCard({
 }) {
   const { t } = useTranslation("dailies")
   const { boss } = season
-  const hpPercent =
-    boss.maximumHp > 0
-      ? Math.max(0, Math.min(100, (boss.remainingHp / boss.maximumHp) * 100))
-      : 0
 
   const difficultyBadge = (
     <Badge data-testid="guild-raid-difficulty-badge" variant="outline">
@@ -120,10 +116,10 @@ export function GuildRaidBossCard({
               className="flex flex-col gap-0.5"
               data-testid="guild-raid-boss-hp"
             >
-              <Progress
-                className="h-1.5"
-                indicatorClassName="bg-destructive"
-                value={hpPercent}
+              <RaidHpBar
+                maximum={boss.maximumHp}
+                remaining={boss.remainingHp}
+                size="sm"
               />
               <span className="text-xs text-muted-foreground">{hpText}</span>
             </div>
@@ -157,7 +153,7 @@ export function GuildRaidBossCard({
           {positionLabel}
         </div>
         <div className="flex flex-col gap-1" data-testid="guild-raid-boss-hp">
-          <Progress indicatorClassName="bg-destructive" value={hpPercent} />
+          <RaidHpBar maximum={boss.maximumHp} remaining={boss.remainingHp} />
           <span className="text-sm text-muted-foreground">{hpText}</span>
         </div>
         <SeasonEndsLabel season={season} />
