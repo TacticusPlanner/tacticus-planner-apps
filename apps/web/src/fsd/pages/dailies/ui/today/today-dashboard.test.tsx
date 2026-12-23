@@ -565,6 +565,19 @@ describe("TodayDashboard when a sync changes the plan", () => {
     expect(showAll()).toHaveTextContent("Show all 6")
   })
 
+  it("names no total for Bonus raids cut to its top 3 in the plan's place", () => {
+    const base = ready()
+    syncTo(1200, {
+      to: ready({ today: { ...base.today, entries: [] } }),
+    })
+
+    expect(held()).toBe("clip")
+    expect(showAll()).not.toBeInTheDocument()
+    expect(
+      within(planArea()).getByRole("button", { name: "Show more" })
+    ).toBeInTheDocument()
+  })
+
   it("lets the plan go once the cards below are off the screen", () => {
     layout.plan = 1000
     syncTo(800, { scroll: 400 })

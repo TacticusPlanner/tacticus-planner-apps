@@ -32,6 +32,7 @@ import {
   BONUS_LIMIT,
   BONUS_STEP,
   buildTodayView,
+  planAreaRaidCount,
 } from "../../model/today/today-view-model"
 import { TodaysAttemptsCard } from "./todays-attempts-card"
 import { usePlanAreaHold } from "./use-plan-area-hold"
@@ -91,6 +92,8 @@ export function TodayDashboard({
     raids.status === "ready"
       ? buildTodayView(raids, { bonusShownCount })
       : undefined
+
+  const planAreaCount = view && planAreaRaidCount(view)
 
   // Bonus raids take the plan's place once the energy limit is spent, and whenever the plan shows no
   // node (empty, or every node raided out) but bonus raids are left (as the old lanes showed only
@@ -173,11 +176,9 @@ export function TodayDashboard({
                   onClick={showAll}
                   variant="outline"
                 >
-                  {t("today.showAll", {
-                    count: bonusInPlanArea
-                      ? view.bonusShown.length
-                      : view?.planNodeCount,
-                  })}
+                  {planAreaCount === undefined
+                    ? t("today.showMore")
+                    : t("today.showAll", { count: planAreaCount })}
                 </Button>
               </div>
             ) : null}
