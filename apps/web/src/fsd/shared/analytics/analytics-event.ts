@@ -347,11 +347,11 @@ type LegendaryEventMasterTableViewedEvent = {
   pointsMode: "remaining" | "all" | "estimated"
 }
 
-/** A master table control changed: `value` is the new unit set, points mode or sort (an event id,
- *  or "total"); for the event picker `eventCount` carries the new selection size instead. */
+/** A master table control changed: `value` is the new unit set, points mode, sort (an event id,
+ *  or "total") or "on" / "off" for the new characters filter; for the event picker `eventCount` carries the new selection size instead. */
 type LegendaryEventMasterTableChangedEvent = {
   type: "legendary_event_master_table_changed"
-  control: "events" | "unitSet" | "pointsMode" | "sort"
+  control: "events" | "unitSet" | "pointsMode" | "sort" | "onlyNew"
   value: string | null
   eventCount: number | null
 }

@@ -1243,6 +1243,7 @@
       "trigger_other": "{{count}} events",
       "archived": "Archived"
     },
+    "onlyNew": "New in {{version}}",
     "unitSet": {
       "label": "Units",
       "all": "All",
@@ -1286,7 +1287,9 @@
       "objectives_one": "{{count}} objective",
       "objectives_other": "{{count}} objectives",
       "teams_one": "{{count}} team",
-      "teams_other": "{{count}} teams"
+      "teams_other": "{{count}} teams",
+      "laneObjectives": "{{lane}}: {{objectives}}",
+      "noObjectives": "no objectives"
     },
     "explanation": {
       "title": "How points work",

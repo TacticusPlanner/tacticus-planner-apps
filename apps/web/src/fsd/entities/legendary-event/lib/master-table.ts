@@ -75,6 +75,8 @@ interface MasterTableLaneCell {
   points: number
   /** The battle depth Estimated counted to; null outside Estimated or when there is none. */
   depth: number | null
+  /** Catalog `index` of each of the lane's objectives the unit satisfies, whatever the unit set. */
+  satisfied: number[]
 }
 
 export interface MasterTableCell {
@@ -203,7 +205,9 @@ function laneCell(
   const teams = completeTeams(entry)
   const inTeams = input.unitSet === "inTeams"
   const { holding, asMember } = laneMemberships(teams, laneId, unit.id)
-  if (inTeams && holding.length === 0) return { points: 0, depth: null }
+  const { satisfied } = potential
+  if (inTeams && holding.length === 0)
+    return { points: 0, depth: null, satisfied }
 
   // In teams: the union of each membership's stored ∩ derived coverage (reserve-only: none).
   const considered = inTeams
@@ -216,8 +220,8 @@ function laneCell(
             return team.objectiveIndexes.filter((index) => derived.has(index))
           })
         ),
-      ].filter((index) => potential.satisfied.includes(index))
-    : potential.satisfied
+      ].filter((index) => satisfied.includes(index))
+    : satisfied
   const counted = consideredPotential(lane, considered)
   const progress = progressByLane[laneId]
 
@@ -225,12 +229,14 @@ function laneCell(
     return {
       points: counted.pointsPerBattle * lane.battleIds.length,
       depth: null,
+      satisfied,
     }
   }
   if (input.pointsMode === "remaining") {
     return {
       points: remainingLanePoints(counted, progress, lane),
       depth: null,
+      satisfied,
     }
   }
 
@@ -239,6 +245,7 @@ function laneCell(
     points:
       depth === null ? 0 : remainingWithin(counted, progress, lane, depth),
     depth,
+    satisfied,
   }
 }
 
@@ -300,10 +307,7 @@ function eventCell(
     allowed = true
     lanes[laneId] = cell
     points += cell.points
-    objectivesCount += unitLanePotential(
-      unit,
-      entry.event[laneId]
-    ).objectivesCount
+    objectivesCount += cell.satisfied.length
   }
   if (!allowed) return undefined
   const teams = completeTeams(entry).filter(

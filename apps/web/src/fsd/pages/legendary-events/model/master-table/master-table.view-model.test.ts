@@ -10,6 +10,7 @@ import {
   eventsWithoutTeams,
   shownMasterTableSort,
   masterTableEventInputs,
+  newCharacters,
   nextMasterTableParams,
   parseMasterTableQuery,
   resolveMasterTableState,
@@ -33,10 +34,12 @@ function resolve(
     teams = [] as string[],
     unitSets = READY,
     estimated = "ready" as const,
+    hasNewCharacters = true,
   }: {
     teams?: string[]
     unitSets?: UnitSetAvailability
     estimated?: Parameters<typeof resolveMasterTableState>[0]["estimated"]
+    hasNewCharacters?: boolean
   } = {}
 ) {
   return resolveMasterTableState({
@@ -45,8 +48,29 @@ function resolve(
     hasTeams: (ids) => ids.some((id) => teams.includes(id)),
     unitSets,
     estimated,
+    hasNewCharacters,
   })
 }
+
+describe("newCharacters", () => {
+  const units = [
+    { id: "astarLibrarian", addedInVersion: "1.45" },
+    { id: "astarTerminator", addedInVersion: "1.44" },
+    { id: "ultraCalgar" },
+  ] as unknown as Parameters<typeof newCharacters>[0]
+
+  it("keeps the characters the installed version added, whatever its patch", () => {
+    expect(newCharacters(units, "1.45.68.3243")).toEqual({
+      version: "1.45",
+      unitIds: new Set(["astarLibrarian"]),
+    })
+  })
+
+  it("is null when the version added none or is unknown", () => {
+    expect(newCharacters(units, "1.46.1.1")).toBeNull()
+    expect(newCharacters(units, null)).toBeNull()
+  })
+})
 
 describe("resolveMasterTableState", () => {
   it("defaults to every active and upcoming event, All, Remaining and the total", () => {
@@ -58,7 +82,28 @@ describe("resolveMasterTableState", () => {
       pending: false,
       sort: null,
       q: "",
+      onlyNew: false,
     })
+  })
+
+  it("lists All by default with new characters only, and keeps a chosen set", () => {
+    const teams = ["votanUthar"]
+    expect(resolve("", { teams }).unitSet).toBe("inTeams")
+    expect(resolve("new=1", { teams })).toMatchObject({
+      onlyNew: true,
+      unitSet: "all",
+    })
+    expect(resolve("new=1&units=inTeams", { teams }).unitSet).toBe("inTeams")
+  })
+
+  it("doesn't wait for the teams with new characters only", () => {
+    const unitSets = { unlocked: "ready", inTeams: "loading" } as const
+    expect(resolve("", { unitSets }).pending).toBe(true)
+    expect(resolve("new=1", { unitSets }).pending).toBe(false)
+  })
+
+  it("ignores new=1 when the version added no character", () => {
+    expect(resolve("new=1", { hasNewCharacters: false }).onlyNew).toBe(false)
   })
 
   it("restores a shared link, in picker order", () => {
@@ -329,25 +374,35 @@ describe("masterTableFilterCount", () => {
     { id: "c", archived: true },
   ] as unknown as Parameters<typeof masterTableFilterCount>[1]
 
-  it("counts a unit set other than All and an event selection other than the default", () => {
+  it("counts new characters only, a unit set other than All and an event selection other than the default", () => {
     expect(
       masterTableFilterCount(
-        { unitSet: "all", selectedEventIds: ["a", "b"] },
+        { onlyNew: false, unitSet: "all", selectedEventIds: ["a", "b"] },
         picker
       )
     ).toBe(0)
     expect(
       masterTableFilterCount(
-        { unitSet: "all", selectedEventIds: ["a"] },
+        { onlyNew: false, unitSet: "all", selectedEventIds: ["a"] },
         picker
       )
     ).toBe(1)
     expect(
       masterTableFilterCount(
-        { unitSet: "unlocked", selectedEventIds: ["a", "b", "c"] },
+        {
+          onlyNew: false,
+          unitSet: "unlocked",
+          selectedEventIds: ["a", "b", "c"],
+        },
         picker
       )
     ).toBe(2)
+    expect(
+      masterTableFilterCount(
+        { onlyNew: true, unitSet: "all", selectedEventIds: ["a", "b"] },
+        picker
+      )
+    ).toBe(1)
   })
 })
 

@@ -1243,6 +1243,7 @@
       "trigger_other": "{{count}} Events",
       "archived": "Archiviert"
     },
+    "onlyNew": "Neu in {{version}}",
     "unitSet": {
       "label": "Einheiten",
       "all": "Alle",
@@ -1286,7 +1287,9 @@
       "objectives_one": "{{count}} Ziel",
       "objectives_other": "{{count}} Ziele",
       "teams_one": "{{count}} Team",
-      "teams_other": "{{count}} Teams"
+      "teams_other": "{{count}} Teams",
+      "laneObjectives": "{{lane}}: {{objectives}}",
+      "noObjectives": "keine Ziele"
     },
     "explanation": {
       "title": "So werden Punkte gezählt",

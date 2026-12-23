@@ -14,6 +14,7 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventPlan,
   LegendaryEventProgress,
+  LegendaryEventUnit,
   MasterTableEventInput,
   MasterTablePointsMode,
   MasterTableRow,
@@ -39,6 +40,7 @@ export interface MasterTableQuery {
   points: MasterTablePointsMode | null
   sort: string | null
   q: string
+  onlyNew: boolean
 }
 
 const oneOf = <T extends string>(values: readonly T[], value: string | null) =>
@@ -60,7 +62,30 @@ export function parseMasterTableQuery(
     points: oneOf(POINTS_MODES, params.get("points")),
     sort: params.get("sort") || null,
     q: params.get("q") ?? "",
+    onlyNew: params.get("new") === "1",
   }
+}
+
+/** The characters the installed game version added, and that version as players name it ("1.45").
+ *  Null when the version is unknown or added none: there is nothing to filter by. */
+export interface NewCharacters {
+  version: string
+  unitIds: ReadonlySet<string>
+}
+
+/** `gameVersion` is the catalog's full build ("1.45.68.3243"); a unit's version has no patch. */
+export function newCharacters(
+  units: readonly Pick<LegendaryEventUnit, "id" | "addedInVersion">[],
+  gameVersion: string | null | undefined
+): NewCharacters | null {
+  const version = gameVersion?.split(".").slice(0, 2).join(".")
+  if (!version) return null
+  const unitIds = new Set<string>(
+    units
+      .filter((unit) => unit.addedInVersion === version)
+      .map((unit) => unit.id)
+  )
+  return unitIds.size > 0 ? { version, unitIds } : null
 }
 
 /** One picker entry, in hub order; `archived` entries sit below the divider. */
@@ -96,13 +121,16 @@ export interface MasterTableState {
   /** An event id among the selected ones; null sorts by the total. */
   sort: string | null
   q: string
+  /** Only the current game version's new characters are listed. */
+  onlyNew: boolean
 }
 
 /**
  * The controls' effective values (design D2, D4): the URL query with defaults and fallbacks. The
  * default selection is every active and upcoming event in hub order; an unknown id is dropped (a
  * query left with no known id falls back to the default); the unit set defaults to In teams when a
- * selected event's plan has a team, else All, and an unavailable set falls back to All; the points
+ * selected event's plan has a team, else All, and an unavailable set falls back to All (All too
+ * while only new characters are listed: hardly any is in a team yet); the points
  * mode defaults to Remaining, and Estimated while it is unavailable shows Remaining. A requested
  * set or mode whose input is still loading is kept (with `pending`), never swapped for the fallback
  * until that input settled.
@@ -113,6 +141,7 @@ export function resolveMasterTableState({
   hasTeams,
   unitSets,
   estimated,
+  hasNewCharacters,
 }: {
   query: MasterTableQuery
   pickerEvents: readonly MasterTablePickerEvent[]
@@ -120,6 +149,8 @@ export function resolveMasterTableState({
   hasTeams: (eventIds: readonly string[]) => boolean
   unitSets: UnitSetAvailability
   estimated: EstimatedAvailability
+  /** Whether the game version added any character; the filter is ignored without one. */
+  hasNewCharacters: boolean
 }): MasterTableState {
   const known = new Set(pickerEvents.map((event) => event.id))
   const defaultSelection = defaultEventSelection(pickerEvents)
@@ -139,14 +170,15 @@ export function resolveMasterTableState({
       : set === "unlocked"
         ? unitSets.unlocked
         : unitSets.inTeams
+  const onlyNew = query.onlyNew && hasNewCharacters
   const derivedUnitSet: MasterTableUnitSet =
-    unitSets.inTeams === "ready" && hasTeams(selectedEventIds)
+    !onlyNew && unitSets.inTeams === "ready" && hasTeams(selectedEventIds)
       ? "inTeams"
       : "all"
   const unitSetLoading =
     query.units === null
       ? // The default depends on the plans: All now could turn into In teams.
-        unitSets.inTeams === "loading"
+        !onlyNew && unitSets.inTeams === "loading"
       : availability(query.units) === "loading"
   const unitSet =
     query.units === null
@@ -174,6 +206,7 @@ export function resolveMasterTableState({
         ? query.sort
         : null,
     q: query.q,
+    onlyNew,
   }
 }
 
@@ -181,7 +214,7 @@ export function resolveMasterTableState({
 export function nextMasterTableParams(
   params: URLSearchParams,
   changes: Partial<
-    Record<"events" | "units" | "points" | "sort" | "q", string | null>
+    Record<"events" | "units" | "points" | "sort" | "q" | "new", string | null>
   >
 ): URLSearchParams {
   const next = new URLSearchParams(params)
@@ -361,10 +394,10 @@ export function defaultEventSelection(
     .map((event) => event.id)
 }
 
-/** The Filters badge: one for a unit set other than All, one for an event selection other than
- *  the default (ui-style-guide rule 3: the badge counts every filter inside the panel). */
+/** The Filters badge: one for New in this version, one for a unit set other than All, one for an
+ *  event selection other than the default (ui-style-guide rule 3: the badge counts every filter inside the panel). */
 export function masterTableFilterCount(
-  state: Pick<MasterTableState, "unitSet" | "selectedEventIds">,
+  state: Pick<MasterTableState, "unitSet" | "selectedEventIds" | "onlyNew">,
   pickerEvents: readonly MasterTablePickerEvent[]
 ): number {
   const defaults = defaultEventSelection(pickerEvents)
@@ -372,7 +405,8 @@ export function masterTableFilterCount(
   const eventsChanged =
     defaults.length !== selected.size ||
     defaults.some((eventId) => !selected.has(eventId))
-  return (state.unitSet === "all" ? 0 : 1) + (eventsChanged ? 1 : 0)
+  return [state.onlyNew, state.unitSet !== "all", eventsChanged].filter(Boolean)
+    .length
 }
 
 /** The sort the table shows: an event collapsed to "No teams" has no figures to sort by and no
