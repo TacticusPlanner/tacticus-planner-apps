@@ -340,7 +340,8 @@ describe("PlanWizard", () => {
     expect(
       screen.queryByTestId("plan-wizard-run-inputs")
     ).not.toBeInTheDocument()
-    expect(screen.getByTestId("plan-wizard-project-name")).toHaveValue(
+    // The project is asked for once the search has found goals to put in it.
+    expect(await screen.findByTestId("plan-wizard-project-name")).toHaveValue(
       "votanUthar · Unlock"
     )
 
