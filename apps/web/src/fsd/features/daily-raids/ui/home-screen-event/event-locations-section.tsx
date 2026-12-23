@@ -1,10 +1,7 @@
 import { useTranslation } from "react-i18next"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
-import { energyIcon } from "@workspace/game-catalog"
-
-import { EntityIcon } from "@/shared/ui"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import type { EventFarmOrder } from "../../model/home-screen-event-farm"
 import type { HseRaidRule } from "../../model/home-screen-event-rules"
@@ -21,6 +18,7 @@ import type { RaidLocationTarget } from "../raid-location-name"
 import { ListPagingControls } from "../list-paging-controls"
 import { ResourceIconWithTooltip } from "../resource-icon"
 import { EventLocationRow } from "./event-location-row"
+import { EventPointsBadge, EventRateBadges } from "./event-point-badges"
 
 /**
  * The HSE list with "Ignore goals" on, in place of the farm list: every location that earns event
@@ -44,6 +42,7 @@ export function EventLocationsSection({
   onShowLocation?: (target: RaidLocationTarget) => void
 }) {
   const { t } = useTranslation("dailies")
+  const isMobile = useIsMobile()
   const state = useHomeScreenEventLocations(rule, { quickFilters, order })
   const [filters, setFilters] = useRaidsFilters()
   const filtered = countActiveFilterGroups(filters) > 0
@@ -75,8 +74,19 @@ export function EventLocationsSection({
             testId="hse-raids-list"
             renderRow={(location) => {
               const resource = state.resourceByBattleId.get(location.battleId)
+              const rates = (
+                <EventRateBadges
+                  energyPerItem={
+                    order === "energy" ? location.energyPerItem : null
+                  }
+                  pointsPerEnergy={location.pointsPerEnergy}
+                  pointsPerRaid={location.pointsPerRaid}
+                  testId={`hse-raid-${location.battleId}`}
+                />
+              )
               return (
                 <EventLocationRow
+                  details={isMobile ? rates : undefined}
                   key={location.battleId}
                   battleId={location.battleId}
                   onShowLocation={onShowLocation}
@@ -103,45 +113,12 @@ export function EventLocationsSection({
                     </span>
                   ) : null}
                   {location.points !== null ? (
-                    <Badge className="tabular-nums" variant="secondary">
-                      {pointsIcon ? (
-                        <EntityIcon
-                          size="icon"
-                          alt=""
-
-                          src={pointsIcon}
-                        />
-                      ) : null}
-                      {t("hse.raids.points", { points: location.points })}
-                    </Badge>
-                  ) : null}
-                  {order === "energy" && location.energyPerItem !== null ? (
-                    <Badge
-                      className="tabular-nums"
-                      data-testid={`hse-raid-${location.battleId}-per-item`}
-                      variant="outline"
-                    >
-                      {t("hse.raids.perItem", {
-                        value: Number(location.energyPerItem.toFixed(1)),
-                      })}
-                    </Badge>
-                  ) : null}
-                  <Badge className="tabular-nums" variant="outline">
-                    {t("hse.raids.perRaid", {
-                      points: location.pointsPerRaid,
-                    })}
-                  </Badge>
-                  <Badge className="tabular-nums" variant="outline">
-                    <EntityIcon
-                      size="icon"
-                      alt=""
-
-                      src={energyIcon()}
+                    <EventPointsBadge
+                      points={location.points}
+                      pointsIcon={pointsIcon}
                     />
-                    {t("hse.raids.perEnergy", {
-                      value: Number(location.pointsPerEnergy.toFixed(2)),
-                    })}
-                  </Badge>
+                  ) : null}
+                  {isMobile ? null : rates}
                 </EventLocationRow>
               )
             }}

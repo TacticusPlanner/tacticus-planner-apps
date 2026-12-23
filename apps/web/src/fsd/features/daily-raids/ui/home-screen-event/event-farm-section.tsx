@@ -1,6 +1,7 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { energyIcon } from "@workspace/game-catalog"
 
 import { EntityIcon } from "@/shared/ui"
@@ -24,6 +25,7 @@ import { ResourceIconWithTooltip } from "../resource-icon"
 import { ResourceStock } from "../resource-stock"
 import { EventGoalIcons } from "./event-goal-icons"
 import { EventLocationRow } from "./event-location-row"
+import { EventPointsBadge, EventRateBadges } from "./event-point-badges"
 
 const NO_ROWS: readonly EventFarm["rows"][number][] = []
 
@@ -36,12 +38,13 @@ const EMPTY_KEYS = {
 
 /**
  * The HSE farm list: the point-earning locations that feed the player's goals, chosen over the whole
- * schedule and filled to the energy left today (`planEventFarm`). Each row shows its goals, raids,
- * points, energy and drop. The toolbar's Sort picks points per energy (point-earning nodes even where
- * a cheaper node without points exists, so it can cost more energy per item than Today) or energy
- * per item (the cheapest locations for each material first, with their energy per item shown); the
- * note under it says which. Today's quick filters (`quickFilters`) apply as on Today. Memoised: the HSE page re-renders
- * on every projection keystroke, which changes none of its props.
+ * schedule and filled to the energy left today (`planEventFarm`). Each row shows its goals, points
+ * (in total, per raid and per energy) and drop. The toolbar's Sort picks points per energy
+ * (point-earning nodes even where a cheaper node without points exists, so it can cost more energy
+ * per item than Today) or energy per item (the cheapest locations for each material first, with
+ * their energy per item shown); the note under it says which. Today's quick filters
+ * (`quickFilters`) apply as on Today. Memoised: the HSE page re-renders on every projection
+ * keystroke, which changes none of its props.
  */
 export const EventFarmSection = memo(function EventFarmSection({
   rule,
@@ -63,6 +66,7 @@ export const EventFarmSection = memo(function EventFarmSection({
   onShowLocation?: (target: RaidLocationTarget) => void
 }) {
   const { t } = useTranslation("dailies")
+  const isMobile = useIsMobile()
   const raids = useDailyRaids(projectId, {
     homeScreenEventRule: rule,
     eventFarmOrder: order,
@@ -115,8 +119,17 @@ export const EventFarmSection = memo(function EventFarmSection({
               const goals = row.goalIds
                 .map((goalId) => view.goalsById.get(goalId))
                 .filter((goal): goal is DailyRaidGoalViewModel => !!goal)
+              const rates = (
+                <EventRateBadges
+                  energyPerItem={order === "energy" ? row.energyPerItem : null}
+                  pointsPerEnergy={row.ratio}
+                  pointsPerRaid={row.pointsPerRaid}
+                  testId={`hse-raid-${row.battleId}`}
+                />
+              )
               return (
                 <EventLocationRow
+                  details={isMobile ? rates : undefined}
                   key={row.battleId}
                   battleId={row.battleId}
                   onShowLocation={onShowLocation}
@@ -128,28 +141,11 @@ export const EventFarmSection = memo(function EventFarmSection({
                     goals={goals}
                     testId={`hse-raid-${row.battleId}-goals`}
                   />
-                  <Badge className="tabular-nums" variant="secondary">
-                    {pointsIcon ? (
-                      <EntityIcon
-                        size="icon"
-                        alt=""
-
-                        src={pointsIcon}
-                      />
-                    ) : null}
-                    {t("hse.raids.points", { points: row.points })}
-                  </Badge>
-                  {order === "energy" ? (
-                    <Badge
-                      className="tabular-nums"
-                      data-testid={`hse-raid-${row.battleId}-per-item`}
-                      variant="outline"
-                    >
-                      {t("hse.raids.perItem", {
-                        value: Number(row.energyPerItem.toFixed(1)),
-                      })}
-                    </Badge>
-                  ) : null}
+                  <EventPointsBadge
+                    points={row.points}
+                    pointsIcon={pointsIcon}
+                  />
+                  {isMobile ? null : rates}
                   <span className="flex items-center gap-1">
                     <ResourceIconWithTooltip
                       size="icon-lg"
