@@ -9,7 +9,7 @@ import {
 import userEvent from "@testing-library/user-event"
 import { lazy } from "react"
 import {
-  createMemoryRouter,
+  createBrowserRouter,
   Link,
   MemoryRouter,
   Route,
@@ -1164,6 +1164,7 @@ function tap(section: string) {
 
 describe("Tapping the bottom bar's open section", () => {
   const scrollTo = vi.fn()
+  const routers: { dispose: () => void }[] = []
 
   beforeEach(() => {
     analytics.captureEvent.mockClear()
@@ -1174,6 +1175,8 @@ describe("Tapping the bottom bar's open section", () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
+    for (const router of routers.splice(0)) router.dispose()
+    window.history.replaceState(null, "", "/")
   })
 
   function renderBar(
@@ -1181,25 +1184,29 @@ describe("Tapping the bottom bar's open section", () => {
     { items = navItems, scrollY = 0 } = {}
   ) {
     vi.stubGlobal("scrollY", scrollY)
-    const router = createMemoryRouter(
-      [
-        {
-          path: "*",
-          element: (
-            <MobileShell
-              activeSection={undefined}
-              isAuthenticated
-              navItems={items}
-              pageTitle="Page"
-              quickActions={noQuickActions}
-              visibleItems={items}
-            />
-          ),
-        },
-      ],
-      { initialEntries: [initialEntry] }
-    )
+    // A browser router: the tap reads the address bar, which is ahead of the page while one loads.
+    window.history.replaceState(null, "", initialEntry)
+    const router = createBrowserRouter([
+      {
+        path: "*",
+        element: (
+          <MobileShell
+            activeSection={undefined}
+            isAuthenticated
+            navItems={items}
+            pageTitle="Page"
+            quickActions={noQuickActions}
+            visibleItems={items}
+          />
+        ),
+        children: [
+          { path: "dailies", element: <NeverLoads /> },
+          { path: "*", element: null },
+        ],
+      },
+    ])
     render(<RouterProvider router={router} />, { wrapper: TooltipProvider })
+    routers.push(router)
     const navigated = vi.fn()
     router.subscribe(navigated)
     return { router, navigated }
@@ -1289,4 +1296,30 @@ describe("Tapping the bottom bar's open section", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/dailies"))
     expect(scrollTo).not.toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
   })
+
+  it("opens the plain first page from a filtered one", async () => {
+    const { router } = renderBar("/plan/goals?project=p1")
+
+    tap("plan")
+
+    await waitFor(() => expect(router.state.location.pathname).toBe("/plan"))
+    expect(router.state.location.search).toBe("")
+  })
+
+  it.each([0, 900])(
+    "goes back to the open section while another one loads (scrolled %i)",
+    async (scrollY) => {
+      const { router } = renderBar("/plan/goals", { scrollY })
+
+      tap("dailies")
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe("/dailies")
+      )
+      // Still Plan on screen: Dailies' code hasn't arrived.
+      expect(screen.getByTestId("mobile-nav-plan")).toHaveClass("text-primary")
+      tap("plan")
+
+      await waitFor(() => expect(router.state.location.pathname).toBe("/plan"))
+    }
+  )
 })

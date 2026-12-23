@@ -54,11 +54,15 @@ export function MobileNavLink({
     if (!isActive) return
     // Opening the link in a new tab or window stays the browser's.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    // The address changes before the page does: while another section loads, this one is still on
+    // screen, and the tap goes back to it instead.
+    if (window.location.pathname !== pathname) return
     if (window.scrollY > AT_TOP_PX) {
       event.preventDefault()
       scrollPageToTop()
-    } else if (pathname === firstPage) {
-      // Following the link would only add the same page to the history again.
+    } else if (pathname === firstPage && !window.location.search) {
+      // Following the link would only add the same page to the history again. With a query (Goals
+      // of one project), it opens the plain page.
       event.preventDefault()
     }
   }
