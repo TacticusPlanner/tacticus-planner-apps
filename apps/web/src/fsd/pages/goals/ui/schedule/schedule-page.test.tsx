@@ -25,7 +25,8 @@ vi.mock("@/features/daily-raids", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/features/daily-raids")>()
   return {
     ...actual,
-    useDailyRaids: (projectId?: string) => useDailyRaids(projectId),
+    useDailyRaids: (projectId?: string, options?: unknown) =>
+      useDailyRaids(projectId, options),
   }
 })
 vi.mock("@/entities/project", async (importOriginal) => {
@@ -104,12 +105,37 @@ describe("Schedule page", () => {
     const user = userEvent.setup()
     render(<SchedulePage />)
 
-    expect(useDailyRaids).toHaveBeenLastCalledWith(undefined)
+    expect(useDailyRaids.mock.lastCall?.[0]).toBeUndefined()
     await user.click(screen.getByTestId("schedule-project-select"))
     await user.click(
       await screen.findByRole("option", { name: /Active project/ })
     )
-    expect(useDailyRaids).toHaveBeenLastCalledWith("p1")
+    expect(useDailyRaids.mock.lastCall?.[0]).toBe("p1")
+  })
+
+  it("follows Raids' Combine goals, and none of its other plan options, with a note", () => {
+    const plan = { quickFilters: { fewerRaids: false, combineGoals: false } }
+    const { unmount } = render(<SchedulePage />)
+    expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, plan)
+    expect(screen.queryByText(/Combine goals is on/)).not.toBeInTheDocument()
+    unmount()
+
+    writePreference(
+      storedPreference("dailies", "quickFilters"),
+      "fewerRaids,combineGoals"
+    )
+    try {
+      render(<SchedulePage />, { route: "/plan/schedule" })
+      expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, {
+        quickFilters: { fewerRaids: false, combineGoals: true },
+      })
+      expect(screen.getByText(/Combine goals is on/)).toBeInTheDocument()
+      expect(
+        screen.getByRole("link", { name: "Change it in Raids" })
+      ).toHaveAttribute("href", "/dailies/raids")
+    } finally {
+      writePreference(storedPreference("dailies", "quickFilters"), undefined)
+    }
   })
 
   it("renders the account-wide plan when the project list fails or is empty", () => {

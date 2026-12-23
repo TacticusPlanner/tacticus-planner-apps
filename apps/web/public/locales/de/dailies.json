@@ -218,6 +218,8 @@
     "plan": "Heutiger Plan",
     "planMeta_one": "{{count}} Knoten · nach Zielpriorität",
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",
+    "planMetaCombined_one": "{{count}} Knoten · alle Ziele als eine Liste",
+    "planMetaCombined_other": "{{count}} Knoten · alle Ziele als eine Liste",
     "energyUsage": {
       "label": "Genutzte Tagesenergie",
       "value": "{{percent}}% der Tagesenergie genutzt"
@@ -286,6 +288,8 @@
     "shards": "{{unit}}-Splitter"
   },
   "plan": {
+    "combinedNote": "Ziele kombinieren ist an: Dieser Plan behandelt alle Ziele als eine Liste, genau wie Tägliches › Raids. Jede Anzahl umfasst alle Ziele. Die Daten in Ziele folgen weiter der Zielpriorität.",
+    "combinedChange": "In Raids ändern",
     "summary": {
       "days": "Tage gesamt",
       "energy": "Energie gesamt",
@@ -393,7 +397,7 @@
         },
         "quickFilters": {
           "title": "Planoptionen",
-          "content": "Ändere den heutigen Plan für einen Tag. Weniger Raids nutzt die Orte, die für dieselben Materialien weniger Raid-Tickets brauchen. Ziele kombinieren fasst die Materialien aller Ziele zusammen und farmt sie wie ein einziges Ziel. Daten in Plan und Ziele ändern sich nicht."
+          "content": "Ändere den heutigen Plan für einen Tag. Weniger Raids nutzt die Orte, die für dieselben Materialien weniger Raid-Tickets brauchen. Ziele kombinieren fasst die Materialien aller Ziele zusammen und farmt sie wie ein einziges Ziel. Plan › Zeitplan folgt Ziele kombinieren ebenfalls; die Daten in Ziele ändern sich nicht."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -701,13 +705,13 @@
     },
     "help": {
       "fewerRaids": "Wenn mehrere Orte gleich viel Energie pro Gegenstand kosten, nur die mit der meisten Energie pro Kampf raiden. Gleiche Materialien für gleiche Energie, mit weniger Raids. Praktisch, wenn Raid-Tickets knapp sind.",
-      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
+      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids und Plan › Zeitplan, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
       "raidableOnly": "Lässt Kämpfe weg, die du noch nicht raiden kannst (weniger als 3 Medaillen), und raidet andere Orte für dieselben Materialien. Ein Material ohne raidbaren Ort wird als blockiert angezeigt.",
       "ceNodesOnly": "Kurzbefehl für Filter › Orte › Typen: Standard und Extremis, die Schlachten des Kampagnen-Events. Ausschalten leert die Typen."
     },
     "note": {
       "fewerRaids": "Weniger Raids: Gleichwertige Orte mit mehr Energie pro Kampf werden genutzt, damit dieselben Materialien weniger Raids brauchen.",
-      "combineGoals": "Ziele kombinieren: Die heutigen Raids behandeln alle Ziele als eine Liste, die Materialien mit der längsten Restdauer zuerst. Daten in Plan und Ziele folgen weiter der Zielpriorität.",
+      "combineGoals": "Ziele kombinieren: Die heutigen Raids und Plan › Zeitplan behandeln alle Ziele als eine Liste, die Materialien mit der längsten Restdauer zuerst. Die Daten in Ziele folgen weiter der Zielpriorität.",
       "raidableOnly": "Nur raidbar: Kämpfe, die manuell gespielt werden müssen, werden durch raidbare Orte ersetzt.",
       "ceNodesOnly": "Nur Kampagnen-Event: Filter › Orte › Typen steht auf Standard und Extremis."
     }
