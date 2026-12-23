@@ -163,7 +163,12 @@
       "free": "≈ gratuits",
       "withBonus": "≈ avec livraison bonus",
       "left": "restants",
-      "over": "en trop"
+      "over": "en trop",
+      "byWeek": "Budget par semaine",
+      "week": "Semaine",
+      "list": "Liste",
+      "byWeekHow": "Comment les semaines s'additionnent",
+      "byWeekHint": "+ est le revenu estimé de la semaine. Ce qu'une semaine laisse ou dépense en trop passe à la suivante."
     },
     "view": {
       "label": "Afficher",
@@ -192,6 +197,8 @@
     "totalBar": "Total de la liste {{amount}}",
     "freeLeft": "≈ {{amount}} gratuits restants",
     "freeOver": "≈ {{amount}} de plus que les gratuits",
+    "freeOverInWeek": "≈ {{amount}} de plus que les gratuits en semaine {{week}}",
+    "freeOverByWeek": "≈ {{amount}} de plus que les gratuits à la fin de la semaine {{week}}",
     "missAll": "Marquer le reste comme manqué",
     "needsReviewCount": "À vérifier ({{count}})",
     "showAll": "Tout afficher ({{count}})",

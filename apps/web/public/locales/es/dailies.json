@@ -596,7 +596,7 @@
         },
         "listButton": {
           "title": "Lista de compras",
-          "content": "Abre tu lista de compras y la cobertura. El botón muestra el total de tu lista, cómo se compara con los ingresos gratis y cuántos elementos hay que revisar."
+          "content": "Abre tu lista de compras y la cobertura. El botón muestra el total de tu lista, cómo se compara con los ingresos gratis o la primera semana que los supera, y cuántos elementos hay que revisar."
         },
         "planTab": {
           "title": "Lista de compras",
@@ -604,7 +604,7 @@
         },
         "listTotal": {
           "title": "Total de la lista",
-          "content": "Lo que cuesta tu lista de compras, comprado más por comprar, frente a los ingresos gratis del evento. Toca para abrir tu lista de compras."
+          "content": "Lo que cuesta tu lista de compras, comprado más por comprar, frente a los ingresos gratis del evento, o la primera semana que los supera. Toca para abrir tu lista de compras."
         },
         "coverage": {
           "title": "Cobertura",

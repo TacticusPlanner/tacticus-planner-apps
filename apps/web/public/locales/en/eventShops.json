@@ -163,7 +163,12 @@
       "free": "≈ free income",
       "withBonus": "≈ with bonus shipment",
       "left": "left",
-      "over": "over"
+      "over": "over",
+      "byWeek": "Budget by week",
+      "week": "Week",
+      "list": "List",
+      "byWeekHow": "How the weeks add up",
+      "byWeekHint": "+ is the week's estimated income. What a week leaves or goes over carries into the next week."
     },
     "view": {
       "label": "Show",
@@ -192,6 +197,8 @@
     "totalBar": "List total {{amount}}",
     "freeLeft": "≈ {{amount}} left of free income",
     "freeOver": "≈ {{amount}} over free income",
+    "freeOverInWeek": "≈ {{amount}} over free income in week {{week}}",
+    "freeOverByWeek": "≈ {{amount}} over free income by the end of week {{week}}",
     "missAll": "Mark the rest missed",
     "needsReviewCount": "Needs review ({{count}})",
     "showAll": "Show all {{count}}",

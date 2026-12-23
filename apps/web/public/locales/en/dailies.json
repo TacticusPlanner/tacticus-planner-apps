@@ -596,7 +596,7 @@
         },
         "listButton": {
           "title": "Shopping list",
-          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income, and how many items need review."
+          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income or the first week that goes over it, and how many items need review."
         },
         "planTab": {
           "title": "Shopping list",
@@ -604,7 +604,7 @@
         },
         "listTotal": {
           "title": "List total",
-          "content": "What your shopping list costs, bought plus still to buy, against the event's free income. Tap to open your shopping list."
+          "content": "What your shopping list costs, bought plus still to buy, against the event's free income, or the first week that goes over it. Tap to open your shopping list."
         },
         "coverage": {
           "title": "Coverage",

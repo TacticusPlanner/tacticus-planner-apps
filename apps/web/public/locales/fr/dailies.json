@@ -596,7 +596,7 @@
         },
         "listButton": {
           "title": "Liste d'achats",
-          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits et combien d'éléments sont à vérifier."
+          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits ou la première semaine qui les dépasse, et combien d'éléments sont à vérifier."
         },
         "planTab": {
           "title": "Liste d'achats",
@@ -604,7 +604,7 @@
         },
         "listTotal": {
           "title": "Total de la liste",
-          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement. Touchez pour ouvrir votre liste d'achats."
+          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement, ou la première semaine qui les dépasse. Touchez pour ouvrir votre liste d'achats."
         },
         "coverage": {
           "title": "Couverture",

@@ -163,7 +163,12 @@
       "free": "≈ gratis",
       "withBonus": "≈ con envío extra",
       "left": "de sobra",
-      "over": "de más"
+      "over": "de más",
+      "byWeek": "Presupuesto por semana",
+      "week": "Semana",
+      "list": "Lista",
+      "byWeekHow": "Cómo se suman las semanas",
+      "byWeekHint": "+ es el ingreso estimado de la semana. Lo que una semana deja de sobra o gasta de más pasa a la siguiente."
     },
     "view": {
       "label": "Mostrar",
@@ -192,6 +197,8 @@
     "totalBar": "Total de la lista {{amount}}",
     "freeLeft": "≈ {{amount}} gratis de sobra",
     "freeOver": "≈ {{amount}} más que lo gratis",
+    "freeOverInWeek": "≈ {{amount}} más que lo gratis en la semana {{week}}",
+    "freeOverByWeek": "≈ {{amount}} más que lo gratis al final de la semana {{week}}",
     "missAll": "Marcar el resto como perdido",
     "needsReviewCount": "Por revisar ({{count}})",
     "showAll": "Mostrar los {{count}}",
