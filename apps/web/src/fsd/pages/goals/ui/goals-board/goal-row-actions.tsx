@@ -25,8 +25,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 
-import type { GoalStatus } from "@/entities/goal"
-
 import { AddToAnotherProjectDialog } from "@/features/goal-planning"
 import type {
   GoalMenuMoves,
@@ -100,13 +98,8 @@ export function GoalRowActions({
   const goalId = row.goalId
   const pending = actions.pendingIds.has(goalId)
 
-  const setStatus = (next: GoalStatus) => {
-    if (next === "Active" || next === "Paused") {
-      void toggleGoalStatus(actions, row, next, cascadeContext)
-    } else {
-      void actions.setStatus(goalId, next, row.status, [])
-    }
-  }
+  const setStatus = (next: "Active" | "Paused") =>
+    void toggleGoalStatus(actions, row, next, cascadeContext)
 
   const moveItems = onMove
     ? (
@@ -203,7 +196,9 @@ export function GoalRowActions({
             <DropdownMenuItem
               data-testid={`goal-row-mark-done-${goalId}`}
               disabled={pending}
-              onSelect={() => setStatus("Completed")}
+              onSelect={() =>
+                void actions.markDone([{ goalId, previousStatus: row.status }])
+              }
             >
               <CircleCheck />
               {t("goals.actions.markDone")}

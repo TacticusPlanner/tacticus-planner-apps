@@ -1658,6 +1658,8 @@
     "empty": {
       "title": "Aún no hay objetivos",
       "description": "Crea un objetivo para empezar a seguir el progreso hacia un personaje, una Máquina de Guerra o una mejora.",
+      "doneTitle": "Todos los objetivos completados",
+      "doneDescription": "Crea un objetivo para planificar lo siguiente.",
       "createButton": "Crea tu primer objetivo",
       "filtered": "No hay objetivos en esta vista."
     },
@@ -1763,16 +1765,7 @@
       "removeFromProject": "Quitar del proyecto",
       "clearSelection": "Borrar selección"
     },
-    "markAllDone": {
-      "button": "Marcar todos como completados",
-      "title_one": "¿Marcar este objetivo como completado?",
-      "title_other": "¿Marcar {{count}} objetivos como completados?",
-      "description_one": "Sale de tu lista de objetivos y no se puede reabrir. Sigue contando como alcanzado en sus proyectos.",
-      "description_other": "Salen de tu lista de objetivos y no se pueden reabrir. Siguen contando como alcanzados en sus proyectos.",
-      "confirm_one": "Marcar objetivo como completado",
-      "confirm_other": "Marcar {{count}} objetivos como completados",
-      "cancel": "Cancelar"
-    },
+    "markAllDone": "Marcar todos como completados",
     "delete": {
       "title_one": "¿Eliminar este objetivo?",
       "title_other": "¿Eliminar {{count}} objetivos?",
@@ -1859,6 +1852,7 @@
       "dashboardIntro": "Un proyecto es una selección de tus objetivos con nombre. Ten varios para agrupar cosas distintas (ampliar la plantilla, un evento, una mejora a largo plazo) y consulta cada uno por separado. La prioridad es un único orden para todos los objetivos y se gestiona en la página Objetivos.",
       "emptyProjectTitle": "Este proyecto aún no tiene objetivos",
       "emptyProjectDescription": "Usa «Gestionar objetivos» en la página de Proyectos para añadir objetivos existentes, o «Crear objetivo» para crear uno nuevo.",
+      "allDoneTitle": "Todos los objetivos de este proyecto están completados",
       "scopeAll": "Todos los objetivos",
       "reorderGoals": "Reordenar",
       "reorderDone": "Listo",
@@ -1931,6 +1925,11 @@
     "toasts": {
       "statusConflict": "No se pudo cambiar {{goal}}: {{reason}}",
       "deleted": "Objetivo eliminado.",
+      "markedDone_one": "Objetivo marcado como completado.",
+      "markedDone_other": "{{count}} objetivos marcados como completados.",
+      "markDoneUndone_one": "El objetivo vuelve a estar en tu lista.",
+      "markDoneUndone_other": "{{count}} objetivos vuelven a estar en tu lista.",
+      "undo": "Deshacer",
       "actionError": "Algo salió mal. Inténtalo de nuevo.",
       "projectCreated": "Proyecto creado.",
       "projectUpdated": "Proyecto actualizado.",
@@ -2663,8 +2662,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Ya tienes {{max}} objetivos de tipo {{type}} sin archivar. Archiva o elimina algunos primero.",
-      "goalLimitReachedGeneric": "Puedes tener como máximo {{max}} objetivos sin archivar de un mismo tipo. Archiva o elimina algunos primero.",
+      "goalLimitReached": "Ya tienes {{max}} objetivos de tipo {{type}}, incluidos los completados. Elimina algunos primero.",
+      "goalLimitReachedGeneric": "Puedes tener como máximo {{max}} objetivos de un mismo tipo, incluidos los completados. Elimina algunos primero.",
       "projectLimitReached": "Ya tienes {{max}} proyectos sin archivar. Archiva uno para hacer sitio."
     },
     "view": {
@@ -2859,7 +2858,7 @@
         },
         "select": {
           "title": "Seleccionar objetivos",
-          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, marca como completado, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
+          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, márcalos como completados, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
         },
         "selectDesktop": {
           "title": "Seleccionar objetivos",

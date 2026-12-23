@@ -9,6 +9,7 @@ import {
   Trash2,
 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import type { CascadeTarget, GoalRow } from "@/features/goal-planning"
 import { CountBadge } from "@/shared/ui"
@@ -128,7 +129,11 @@ export function GoalsBulkActions({
 
   return (
     <div
-      className="flex items-center gap-2"
+      // Six icon buttons fill a phone's bar, and wrap on a narrow one.
+      className={cn(
+        "flex items-center",
+        compact ? "flex-wrap gap-x-1 gap-y-2" : "gap-2"
+      )}
       data-testid="goals-bulk-actions"
       role="group"
     >

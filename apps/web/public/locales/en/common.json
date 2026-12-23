@@ -1658,6 +1658,8 @@
     "empty": {
       "title": "No goals yet",
       "description": "Create a goal to start tracking progress toward a character, Machine of War, or upgrade target.",
+      "doneTitle": "All goals done",
+      "doneDescription": "Create a goal to plan what's next.",
       "createButton": "Create your first goal",
       "filtered": "No goals in this view."
     },
@@ -1763,16 +1765,7 @@
       "removeFromProject": "Remove from project",
       "clearSelection": "Clear selection"
     },
-    "markAllDone": {
-      "button": "Mark all done",
-      "title_one": "Mark this goal done?",
-      "title_other": "Mark {{count}} goals done?",
-      "description_one": "It leaves your goals list and can't be reopened. It still counts as reached in its projects.",
-      "description_other": "They leave your goals list and can't be reopened. They still count as reached in their projects.",
-      "confirm_one": "Mark goal done",
-      "confirm_other": "Mark {{count}} goals done",
-      "cancel": "Cancel"
-    },
+    "markAllDone": "Mark all done",
     "delete": {
       "title_one": "Delete this goal?",
       "title_other": "Delete {{count}} goals?",
@@ -1859,6 +1852,7 @@
       "dashboardIntro": "A project is a named selection of your goals. Keep several to group different things — a roster push, an event, a long-term build — and browse each on its own. Priority is one order for all goals, managed on the Goals page.",
       "emptyProjectTitle": "This project has no goals yet",
       "emptyProjectDescription": "Use Manage goals on the Projects page to put existing goals into it, or Create goal to make a new one.",
+      "allDoneTitle": "All goals in this project are done",
       "scopeAll": "All goals",
       "reorderGoals": "Reorder",
       "reorderDone": "Done",
@@ -1931,6 +1925,11 @@
     "toasts": {
       "statusConflict": "{{goal}} could not change: {{reason}}",
       "deleted": "Goal deleted.",
+      "markedDone_one": "Goal marked done.",
+      "markedDone_other": "{{count}} goals marked done.",
+      "markDoneUndone_one": "Goal is back on your list.",
+      "markDoneUndone_other": "{{count}} goals are back on your list.",
+      "undo": "Undo",
       "actionError": "Something went wrong. Please try again.",
       "projectCreated": "Project created.",
       "projectUpdated": "Project updated.",
@@ -2663,8 +2662,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "You already have {{max}} {{type}} goals that are not archived. Archive or delete some first.",
-      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type that are not archived. Archive or delete some first.",
+      "goalLimitReached": "You already have {{max}} {{type}} goals, including done ones. Delete some first.",
+      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type, including done ones. Delete some first.",
       "projectLimitReached": "You already have {{max}} projects that are not archived. Archive one to make room."
     },
     "view": {

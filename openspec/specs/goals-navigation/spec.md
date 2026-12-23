@@ -61,7 +61,13 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 
 - **GIVEN** every non-archived goal has status `Completed`
 - **WHEN** the user opens Goals
-- **THEN** the page shows its "No goals yet" empty state
+- **THEN** the page's empty state says "All goals done", not "No goals yet"
+
+#### Scenario: Every goal of the scoped project is done
+
+- **GIVEN** the page is scoped to a project whose goals all have status `Completed`
+- **WHEN** Goals renders
+- **THEN** its empty state says "All goals in this project are done", not that the project has no goals yet
 
 ### Requirement: Reached-goal indicator on the status filter
 
@@ -454,18 +460,18 @@ A remembered project that the loaded project list no longer has, or that is arch
 
 ### Requirement: Mark all done on the Reached status
 
-While the status filter is "Reached", the toolbar's Find slot SHALL offer **Mark all done**, on desktop and mobile, with a count badge of the goals it would act on; no other status shows it. It SHALL act on every reached Active or Paused goal the current filters show, including those in collapsed groups, and SHALL be disabled when there is none, while goals load, and while its request runs. Activating it SHALL open one confirmation naming the number of goals, because nothing on the page brings a done goal back. Confirming SHALL set all of them to Completed in one request; cancelling SHALL change nothing.
+While the status filter is "Reached", the toolbar's Find slot SHALL offer **Mark all done**, on desktop and mobile, with a count badge of the goals it would act on; no other status shows it. It SHALL act on every reached Active or Paused goal the current filters show, including those in collapsed groups, and SHALL be disabled when there is none, while goals load, and while its request runs. Activating it SHALL set all of them to Completed in one request, with no confirmation, because its toast offers Undo (see `goal-status-actions`), and SHALL move keyboard focus to the goals list.
 
 #### Scenario: Marking every reached goal done
 
 - **GIVEN** the status filter is "Reached" and shows 2 goals
-- **WHEN** the user activates Mark all done and confirms "Mark 2 goals done?"
-- **THEN** one request sets both goals to Completed and the list shows its filtered-empty state
+- **WHEN** the user activates Mark all done
+- **THEN** one request sets both goals to Completed, the list shows its filtered-empty state, and a toast says 2 goals are marked done and offers Undo
 
 #### Scenario: Only the goals in view
 
 - **GIVEN** project A is selected, the status filter is "Reached", and another project holds a reached goal
-- **WHEN** the user confirms Mark all done
+- **WHEN** the user activates Mark all done
 - **THEN** only project A's reached goals are marked done
 
 #### Scenario: Not offered on other statuses

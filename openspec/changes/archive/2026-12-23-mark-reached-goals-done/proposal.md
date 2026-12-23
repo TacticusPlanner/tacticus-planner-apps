@@ -5,7 +5,8 @@ A reached goal can only be deleted. The plan loses the record that the player fi
 ## What Changes
 
 - **Mark done** in a reached goal's row menu and in the select bar. It sets the goal's status to Completed. Delete stays.
-- **Mark all done** in the toolbar while the status filter is Reached, after one confirmation.
+- **Mark all done** in the toolbar while the status filter is Reached.
+- **Undo** in the toast of all three, which restores each goal's status and place. None of them asks for a confirmation.
 - **Done goals leave the Goals page**, as archived ones do: no status lists them and no count includes them.
 
 ## Capabilities

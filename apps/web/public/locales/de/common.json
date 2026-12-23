@@ -1658,6 +1658,8 @@
     "empty": {
       "title": "Noch keine Ziele",
       "description": "Erstelle ein Ziel, um den Fortschritt zu einem Charakter-, Kriegsmaschinen- oder Upgrade-Ziel zu verfolgen.",
+      "doneTitle": "Alle Ziele erledigt",
+      "doneDescription": "Erstelle ein Ziel, um die nächsten Schritte zu planen.",
       "createButton": "Erstelle dein erstes Ziel",
       "filtered": "Keine Ziele in dieser Ansicht."
     },
@@ -1763,16 +1765,7 @@
       "removeFromProject": "Aus Projekt entfernen",
       "clearSelection": "Auswahl aufheben"
     },
-    "markAllDone": {
-      "button": "Alle als erledigt markieren",
-      "title_one": "Dieses Ziel als erledigt markieren?",
-      "title_other": "{{count}} Ziele als erledigt markieren?",
-      "description_one": "Es verschwindet aus deiner Zielliste und kann nicht wieder geöffnet werden. In seinen Projekten zählt es weiterhin als erreicht.",
-      "description_other": "Sie verschwinden aus deiner Zielliste und können nicht wieder geöffnet werden. In ihren Projekten zählen sie weiterhin als erreicht.",
-      "confirm_one": "Ziel als erledigt markieren",
-      "confirm_other": "{{count}} Ziele als erledigt markieren",
-      "cancel": "Abbrechen"
-    },
+    "markAllDone": "Alle als erledigt markieren",
     "delete": {
       "title_one": "Dieses Ziel löschen?",
       "title_other": "{{count}} Ziele löschen?",
@@ -1859,6 +1852,7 @@
       "dashboardIntro": "Ein Projekt ist eine benannte Auswahl deiner Ziele. Lege mehrere an, um Verschiedenes zu bündeln – einen Kaderausbau, ein Event, einen langfristigen Aufbau – und durchsuche jedes für sich. Die Priorität ist eine einzige Reihenfolge für alle Ziele und wird auf der Seite „Ziele“ verwaltet.",
       "emptyProjectTitle": "Dieses Projekt hat noch keine Ziele",
       "emptyProjectDescription": "Füge über „Ziele verwalten“ auf der Projektseite vorhandene Ziele hinzu oder erstelle mit „Ziel erstellen“ ein neues.",
+      "allDoneTitle": "Alle Ziele in diesem Projekt sind erledigt",
       "scopeAll": "Alle Ziele",
       "reorderGoals": "Neu anordnen",
       "reorderDone": "Fertig",
@@ -1931,6 +1925,11 @@
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",
       "deleted": "Ziel gelöscht.",
+      "markedDone_one": "Ziel als erledigt markiert.",
+      "markedDone_other": "{{count}} Ziele als erledigt markiert.",
+      "markDoneUndone_one": "Das Ziel ist wieder in deiner Liste.",
+      "markDoneUndone_other": "{{count}} Ziele sind wieder in deiner Liste.",
+      "undo": "Rückgängig",
       "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "projectCreated": "Projekt erstellt.",
       "projectUpdated": "Projekt aktualisiert.",
@@ -2663,8 +2662,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Du hast bereits {{max}} nicht archivierte Ziele vom Typ {{type}}. Archiviere oder lösche zuerst einige.",
-      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} nicht archivierte Ziele eines Typs haben. Archiviere oder lösche zuerst einige.",
+      "goalLimitReached": "Du hast bereits {{max}} Ziele vom Typ {{type}}, erledigte eingeschlossen. Lösche zuerst einige.",
+      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} Ziele eines Typs haben, erledigte eingeschlossen. Lösche zuerst einige.",
       "projectLimitReached": "Du hast bereits {{max}} nicht archivierte Projekte. Archiviere eines, um Platz zu schaffen."
     },
     "view": {

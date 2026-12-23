@@ -481,6 +481,7 @@ export function GoalsPage() {
   // combination has no rows, which can also happen when every goal has already been reached or the
   // type filter excludes everything.
   const showPristineEmptyState =
+    !scopeId &&
     (tab === "toReach" || tab === "all") &&
     !isLoading &&
     !fetchError &&
@@ -494,6 +495,8 @@ export function GoalsPage() {
     !fetchError &&
     nonArchivedGoals.fetchState.status === "success" &&
     (scopeCounts.get(scopeId) ?? 0) === 0
+
+  const allDone = (scopeId ? scopedRows : nonArchivedRows).length > 0
 
   // Always rendered (disabled when unavailable) so the toolbar keeps its shape while goals load
   // instead of shifting once the list arrives. Reorder is the mobile mode; desktop drags directly.
@@ -652,6 +655,7 @@ export function GoalsPage() {
       ) : null}
 
       <GoalsPageStates
+        allDone={allDone}
         fetchError={fetchError}
         isLoading={isLoading}
         onClearFilters={filtered ? clearFilters : undefined}

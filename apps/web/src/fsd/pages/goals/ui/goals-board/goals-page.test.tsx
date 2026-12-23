@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { toast } from "@workspace/ui/lib/toast"
 import { act, fireEvent, render, screen, within } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 
@@ -631,11 +632,13 @@ describe("GoalsPage", () => {
       ).toBeInTheDocument()
     })
 
-    it("shows the empty state once every goal is done", async () => {
+    it("says every goal is done, not that there are none", async () => {
       listGoals.mockResolvedValue({ goals: [completedGoal] })
       renderPage()
 
-      expect(await screen.findByTestId("goals-page-empty")).toBeInTheDocument()
+      expect(await screen.findByTestId("goals-page-empty")).toHaveTextContent(
+        "All goals done"
+      )
     })
 
     it("marks one goal done from its menu, which takes it off the board", async () => {
@@ -659,7 +662,7 @@ describe("GoalsPage", () => {
       })
     })
 
-    it("offers Mark all done on the Reached status only, asks once, then clears the list in one request", async () => {
+    it("offers Mark all done on the Reached status only, which clears the list in one request and offers Undo", async () => {
       serveStatusChanges([activeGoal, reachedGoal, reachedPaused])
       const user = userEvent.setup()
       renderPage()
@@ -678,14 +681,6 @@ describe("GoalsPage", () => {
       await user.click(
         await screen.findByRole("button", { name: /^Mark all done/ })
       )
-      const dialog = await screen.findByRole("dialog", {
-        name: "Mark 2 goals done?",
-      })
-      expect(updateGoalsStatus).not.toHaveBeenCalled()
-      await user.click(
-        within(dialog).getByRole("button", { name: "Mark 2 goals done" })
-      )
-
       await vi.waitFor(() => expect(rowIds()).toEqual([]))
       expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
         goalIds: ["goal-reached", "goal-reached-paused"],
@@ -695,6 +690,13 @@ describe("GoalsPage", () => {
       expect(
         screen.getByRole("button", { name: /^Mark all done/ })
       ).toBeDisabled()
+      expect(document.getElementById("goals-list")).toHaveFocus()
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "2 goals marked done.",
+        expect.objectContaining({
+          action: expect.objectContaining({ label: "Undo" }),
+        })
+      )
     })
   })
 
@@ -1422,6 +1424,18 @@ describe("GoalsPage", () => {
     expect(screen.queryByTestId("goals-page-filtered-empty")).toBeNull()
     expect(screen.queryByTestId("goals-page-empty")).toBeNull()
     view.unmount()
+
+    // A project whose goals are all done does have goals.
+    listGoals.mockResolvedValue({
+      goals: [{ ...activeGoal, status: "Completed" }],
+    })
+    const done = renderPage("/plan/goals?project=proj-1")
+    expect(
+      await screen.findByTestId("goals-page-empty-project")
+    ).toHaveTextContent("All goals in this project are done")
+    expect(screen.queryByTestId("goals-page-empty")).toBeNull()
+    done.unmount()
+    listGoals.mockResolvedValue({ goals: [activeGoal] })
 
     const user = userEvent.setup()
     renderPage("/plan/goals?project=proj-1")

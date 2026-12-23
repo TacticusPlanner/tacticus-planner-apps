@@ -14,6 +14,7 @@ export function GoalsPageStates({
   onRetry,
   showPristineEmptyState,
   showEmptyProjectState,
+  allDone,
   showFilteredEmpty,
   onClearFilters,
 }: {
@@ -22,6 +23,8 @@ export function GoalsPageStates({
   onRetry: () => void
   showPristineEmptyState: boolean
   showEmptyProjectState: boolean
+  /** The empty page or project does have goals, all marked done: its card says so instead. */
+  allDone: boolean
   showFilteredEmpty: boolean
   /** Shown as "Clear filters" on the filtered-empty line while a status or Type filter is set. */
   onClearFilters?: () => void
@@ -42,17 +45,27 @@ export function GoalsPageStates({
 
       {showPristineEmptyState ? (
         <EmptyState
-          description={t("goals.empty.description")}
+          description={t(
+            allDone ? "goals.empty.doneDescription" : "goals.empty.description"
+          )}
           testId="goals-page-empty"
-          title={t("goals.empty.title")}
+          title={t(allDone ? "goals.empty.doneTitle" : "goals.empty.title")}
         />
       ) : null}
 
       {showEmptyProjectState ? (
         <EmptyState
-          description={t("goals.project.emptyProjectDescription")}
+          description={t(
+            allDone
+              ? "goals.empty.doneDescription"
+              : "goals.project.emptyProjectDescription"
+          )}
           testId="goals-page-empty-project"
-          title={t("goals.project.emptyProjectTitle")}
+          title={t(
+            allDone
+              ? "goals.project.allDoneTitle"
+              : "goals.project.emptyProjectTitle"
+          )}
         />
       ) : null}
 

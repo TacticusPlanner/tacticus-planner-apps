@@ -186,7 +186,7 @@ Desktop **Cards** view and every view below the mobile breakpoint SHALL keep a s
 The select bar uses the shared floating bar surface (`bg-popover`, a `ring-primary` outline, a large shadow):
 
 - **Top (desktop, Table and Cards):** the number of selected goals, the bulk actions as labelled ghost buttons (Pause, Resume, Mark done, Add to project, Delete, and Remove from project while scoped) and **Clear selection**, each disabled while it has nothing to act on. In desktop Cards' select mode it SHALL show from the moment select mode starts, with a select-all checkbox first (Cards have no header to hold it) and **Done** last. In Table view it SHALL show only while something is selected, without a select-all checkbox (the header holds it). There is no select-all menu.
-- **Bottom (below the mobile breakpoint):** a pill pinned to the bottom of the viewport with the number of selected goals in the foreground colour, **Select all goals**, the bulk actions and **Done**; Table view's header SHALL show a select-all checkbox in select mode.
+- **Bottom (below the mobile breakpoint):** a pill pinned to the bottom of the viewport with the number of selected goals in the foreground colour, **Select all goals**, the bulk actions in a row of their own that wraps when the bar is too narrow for it, and **Done**; no action SHALL reach outside the pill; Table view's header SHALL show a select-all checkbox in select mode.
 
 Behaviour:
 
@@ -262,7 +262,7 @@ Behaviour:
 
 ### Requirement: Bulk Mark done closes the reached goals of the selection
 
-The select bar SHALL offer **Mark done** on both platforms, after Resume, following the same rules as the other bulk actions: disabled with nothing to act on, a count badge, and an accessible name that says the count in words. It SHALL be enabled only when at least one selected goal is Reached and Active or Paused, and SHALL set exactly those goals to Completed in one atomic request, skipping the rest of the selection and any goal whose own request is in flight. It SHALL ask no confirmation. When it finishes, the selection SHALL be cleared.
+The select bar SHALL offer **Mark done** on both platforms, after Resume, following the same rules as the other bulk actions: disabled with nothing to act on, a count badge, and an accessible name that says the count in words. It SHALL be enabled only when at least one selected goal is Reached and Active or Paused, and SHALL set exactly those goals to Completed in one atomic request, skipping the rest of the selection and any goal whose own request is in flight. It SHALL ask no confirmation: its toast offers Undo (see `goal-status-actions`). When it finishes, the selection SHALL be cleared.
 
 #### Scenario: Mixed selection
 

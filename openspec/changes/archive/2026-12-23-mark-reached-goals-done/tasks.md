@@ -2,9 +2,11 @@
 
 - [x] 1.1 Offer Mark done in a reached goal's row menu, with tests.
 - [x] 1.2 Offer Mark done in the select bar for the reached goals of a selection, with tests.
-- [x] 1.3 Offer Mark all done on the Reached status, with one confirmation and tests.
+- [x] 1.3 Offer Mark all done on the Reached status, with tests.
 - [x] 1.4 Leave Completed goals out of the Goals page's list and counts, with tests.
 - [x] 1.5 Add the copy and update the page tour in en/de/es/fr.
+- [x] 1.6 Offer Undo in the toast, and send order-changing requests one at a time, with tests.
+- [x] 1.7 Count done goals as reached on project cards, and say "all done" in the empty states, with tests.
 
 ## 2. Verification on the local stack
 

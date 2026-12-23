@@ -1658,6 +1658,8 @@
     "empty": {
       "title": "Pas encore d'objectifs",
       "description": "Créez un objectif pour commencer à suivre la progression vers un personnage, une machine de guerre ou une amélioration.",
+      "doneTitle": "Tous les objectifs sont terminés",
+      "doneDescription": "Créez un objectif pour planifier la suite.",
       "createButton": "Créez votre premier objectif",
       "filtered": "Aucun objectif dans cette vue."
     },
@@ -1763,16 +1765,7 @@
       "removeFromProject": "Retirer du projet",
       "clearSelection": "Effacer la sélection"
     },
-    "markAllDone": {
-      "button": "Tout marquer comme terminé",
-      "title_one": "Marquer cet objectif comme terminé ?",
-      "title_other": "Marquer {{count}} objectifs comme terminés ?",
-      "description_one": "Il quitte votre liste d'objectifs et ne peut pas être rouvert. Il compte toujours comme atteint dans ses projets.",
-      "description_other": "Ils quittent votre liste d'objectifs et ne peuvent pas être rouverts. Ils comptent toujours comme atteints dans leurs projets.",
-      "confirm_one": "Marquer l'objectif comme terminé",
-      "confirm_other": "Marquer {{count}} objectifs comme terminés",
-      "cancel": "Annuler"
-    },
+    "markAllDone": "Tout marquer comme terminé",
     "delete": {
       "title_one": "Supprimer cet objectif ?",
       "title_other": "Supprimer {{count}} objectifs ?",
@@ -1859,6 +1852,7 @@
       "dashboardIntro": "Un projet est une sélection nommée de vos objectifs. Gardez-en plusieurs pour regrouper des choses différentes (un renfort d'effectif, un événement, une progression de longue haleine) et parcourez chacun séparément. La priorité est un ordre unique pour tous les objectifs, géré sur la page Objectifs.",
       "emptyProjectTitle": "Ce projet n'a pas encore d'objectifs",
       "emptyProjectDescription": "Utilisez « Gérer les objectifs » sur la page Projets pour y ajouter des objectifs existants, ou « Créer un objectif » pour en créer un nouveau.",
+      "allDoneTitle": "Tous les objectifs de ce projet sont terminés",
       "scopeAll": "Tous les objectifs",
       "reorderGoals": "Réorganiser",
       "reorderDone": "Terminé",
@@ -1931,6 +1925,11 @@
     "toasts": {
       "statusConflict": "{{goal}} n'a pas pu être modifié : {{reason}}",
       "deleted": "Objectif supprimé.",
+      "markedDone_one": "Objectif marqué comme terminé.",
+      "markedDone_other": "{{count}} objectifs marqués comme terminés.",
+      "markDoneUndone_one": "L'objectif est de retour dans votre liste.",
+      "markDoneUndone_other": "{{count}} objectifs sont de retour dans votre liste.",
+      "undo": "Annuler",
       "actionError": "Une erreur s'est produite. Veuillez réessayer.",
       "projectCreated": "Projet créé.",
       "projectUpdated": "Projet mis à jour.",
@@ -2663,8 +2662,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}} non archivés. Archivez ou supprimez-en d'abord.",
-      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs non archivés d'un même type. Archivez ou supprimez-en d'abord.",
+      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}}, terminés compris. Supprimez-en d'abord.",
+      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs d'un même type, terminés compris. Supprimez-en d'abord.",
       "projectLimitReached": "Vous avez déjà {{max}} projets non archivés. Archivez-en un pour faire de la place."
     },
     "view": {
@@ -2859,7 +2858,7 @@
         },
         "select": {
           "title": "Sélectionner des objectifs",
-          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez comme terminé, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
+          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
         },
         "selectDesktop": {
           "title": "Sélectionner des objectifs",
