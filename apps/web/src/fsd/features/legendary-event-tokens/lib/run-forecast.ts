@@ -147,7 +147,7 @@ export function forecastRuns({
 
   let points = progress?.currentPoints ?? 0
   let currency = progress?.currentCurrency ?? 0
-  let claimed = syncedChestsClaimed(progress, rewards.shardsPerChest, fromStep)
+  let claimed = syncedChestsClaimed(progress, rewards, fromStep)
   let shards = progress?.currentShards ?? 0
   const lastThreshold = lastAscensionThreshold(rewards.progression, fromStep)
   let chestsPastLastStep = 0
