@@ -3,6 +3,8 @@ import { ArrowUp } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
+import { scrollPageToTop } from "./scroll-page-to-top"
+
 // A page only counts as "very long" once its scrollable distance is at least this many viewport
 // heights — short/medium pages never show the button, no matter how far you scroll.
 const LONG_PAGE_VIEWPORT_MULTIPLIER = 1.5
@@ -76,7 +78,7 @@ export function ScrollToTopButton() {
       data-testid="scroll-to-top-button"
       className="fixed right-5 bottom-[calc(var(--mobile-nav-height)+6rem)] z-40 size-12 rounded-full shadow-lg [&_svg]:size-icon-md"
       size="icon"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={scrollPageToTop}
     >
       <ArrowUp />
     </Button>
