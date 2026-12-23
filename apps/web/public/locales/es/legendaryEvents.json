@@ -1583,7 +1583,26 @@
       "beyondShort": "Tu plantilla ya alcanza el objetivo. Con estas mejoras quedas a {{points}} puntos de {{step}}.",
       "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}.",
       "skipTeams": "Usar los equipos sugeridos e ir a Revisar",
-      "goToReview": "Ir a Revisar"
+      "goToReview": "Ir a Revisar",
+      "own": {
+        "badge": "Tuya",
+        "remove": "Quitar a {{name}}",
+        "add": "Añadir una mejora",
+        "title": "Añade una mejora propia",
+        "description": "Mira cuánto suma una unidad antes de incluirla en el plan.",
+        "unit": "Unidad",
+        "pickUnit": "Elige una unidad",
+        "noMatch": "Ninguna unidad coincide.",
+        "rank": "Subir hasta el rango",
+        "confirm": "Añadir al plan",
+        "notEstimated": "No se puede estimar su tiempo de farmeo, así que no se puede añadir.",
+        "late": "Estará lista después de que empiece la ronda {{run}}, así que no suma puntos a este plan.",
+        "noGain": "Por sí sola no suma puntos. Aun así puede ayudar junto con otra mejora que añadas.",
+        "compare": "Mejor sugerencia: {{name}} · {{step}} · +{{points}} puntos · {{energy}} de energía"
+      },
+      "skip": "Esta unidad no: {{name}}",
+      "skipped": "Sin sugerir:",
+      "unskip": "Volver a sugerir a {{name}}"
     },
     "teams": {
       "yours": "Tuyo",
@@ -1608,7 +1627,16 @@
       "replace_one": "Reemplazar por generados",
       "replace_other": "Reemplazar por generados",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Cubre {{objectives}}"
+      "objectivesCovered": "Cubre {{objectives}}",
+      "upgraded": "Se muestran con el rango planificado: {{names}}",
+      "gap": {
+        "needUnits_one": "Falta {{count}} unidad más que encaje en {{lane}}.",
+        "needUnits_other": "Faltan {{count}} unidades más que encajen en {{lane}}.",
+        "tooWeak": "Tus unidades más fuertes que encajan en {{lane}} aún no pueden ganar la primera batalla.",
+        "nothingToGain": "Ningún equipo de tus unidades suma puntos en {{lane}}.",
+        "notEstimated": "Sus batallas aún no se pueden estimar.",
+        "link": "Ver las unidades de {{lane}}"
+      }
     },
     "runs": {
       "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que los objetivos de arriba los siguen. Se guardan con el plan al pulsar Crear."

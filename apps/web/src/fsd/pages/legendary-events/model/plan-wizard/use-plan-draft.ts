@@ -42,8 +42,12 @@ import type {
 } from "./plan-evaluator"
 import { PLAN_LANE_IDS, defaultPlanRun, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
+import { readCreatedPlan } from "./created-plan-storage"
+import type { CreatedPlanRecord } from "./created-plan-storage"
 import { readPlanDraft, savePlanDraft } from "./plan-draft-storage"
 import type { RemovedTeam } from "./plan-draft-storage"
+import { seedOf, upgradeSeeds } from "./plan-seeds"
+import type { SeedUpgrade, UpgradeSeed } from "./plan-seeds"
 import type { DraftTeam } from "./plan-teams"
 import {
   allReady,
@@ -51,12 +55,15 @@ import {
   chosenFrom,
   farmedTogether,
   runStartsOf,
+  previewUpgrade,
   recommendUpgrades,
 } from "./plan-upgrades"
 import type {
   FarmTogether,
+  RecommendUpgradesInput,
   RecommendUpgradesStop,
   UpgradeFarming,
+  UpgradePreview,
   UpgradeRecommendation,
 } from "./plan-upgrades"
 import { browserSliceClock, runSliced } from "./run-sliced"
@@ -119,7 +126,9 @@ function useRecommendations(
   evaluator: PlanEvaluator,
   syncedCeiling: number | null,
   horizon: LegendaryEventRun,
-  mode: SearchMode | null
+  mode: SearchMode | null,
+  seeds: readonly UpgradeSeed[],
+  skipped: ReadonlySet<string>
 ): {
   state: RecommendationsState
   /** Alliances with ascensions Onslaught would farm, but no saved Onslaught sector. */
@@ -128,6 +137,13 @@ function useRecommendations(
   shardSources: ((unitId: string) => ChainShardSources | undefined) | undefined
   /** Times upgrades farmed together; null until the farming inputs load. */
   farmTogether: FarmTogether | null
+  /** What an upgrade of the player's own would add; undefined until the farming inputs load. */
+  preview:
+    | ((
+        added: readonly UpgradeRecommendation[],
+        upgrade: UpgradeSeed
+      ) => UpgradePreview | null)
+    | undefined
   lowerPriority: () => void
   progress: SearchProgressStore
 } {
@@ -148,28 +164,32 @@ function useRecommendations(
     if (!estimate || !farmTogether || syncedCeiling === null || !mode) {
       return null
     }
+    const input: RecommendUpgradesInput = {
+      inputs,
+      evaluator,
+      targetPoints: mode.anyway ? mode.targetPoints : Number.POSITIVE_INFINITY,
+      enoughPoints: mode.anyway ? undefined : mode.enoughPoints,
+      farmingDays: (unitId, steps) =>
+        estimate(chainRequest(unitId, rosterById.get(unitId), steps))?.days ??
+        null,
+      farmTogether,
+      alreadyPlanned: (unitId: string, step: UpgradeStep) =>
+        stepInGoals(step, goalTargets.get(unitId)),
+      masterTotal,
+      hordeMultiplier,
+      horizon,
+      anyway: mode.anyway,
+      seeds,
+      skipped,
+    }
     return {
       syncedCeiling,
       missingOnslaught: estimate.missingOnslaughtAlliances,
-      start: () =>
-        recommendUpgrades({
-          inputs,
-          evaluator,
-          targetPoints: mode.anyway
-            ? mode.targetPoints
-            : Number.POSITIVE_INFINITY,
-          enoughPoints: mode.anyway ? undefined : mode.enoughPoints,
-          farmingDays: (unitId, steps) =>
-            estimate(chainRequest(unitId, rosterById.get(unitId), steps))
-              ?.days ?? null,
-          farmTogether,
-          alreadyPlanned: (unitId: string, step: UpgradeStep) =>
-            stepInGoals(step, goalTargets.get(unitId)),
-          masterTotal,
-          hordeMultiplier,
-          horizon,
-          anyway: mode.anyway,
-        }),
+      start: () => recommendUpgrades(input),
+      preview: (
+        added: readonly UpgradeRecommendation[],
+        upgrade: UpgradeSeed
+      ) => previewUpgrade(input, added, upgrade),
     }
   }, [
     mode,
@@ -183,6 +203,8 @@ function useRecommendations(
     goalTargets,
     masterTotal,
     hordeMultiplier,
+    seeds,
+    skipped,
   ])
   const [progress, setProgress] = useState<{
     job: object
@@ -260,6 +282,7 @@ function useRecommendations(
     missingOnslaughtAlliances,
     shardSources: estimate?.shardSources,
     farmTogether,
+    preview: job?.preview,
     lowerPriority,
     progress: tracker,
   }
@@ -403,6 +426,11 @@ export function usePlanDraft(
   const keptTarget =
     stored !== null &&
     (initialTarget === null || initialTarget === stored.target)
+  // Right after Create, the wizard opens on the plan it just wrote, not on a new search from its
+  // teams, which would find other upgrades and more teams.
+  const [created] = useState(() =>
+    readCreatedPlan(inputs.event.id, inputs.roster)
+  )
   const [economy, setEconomy] = useState(() =>
     stored?.economy
       ? { ...initialEconomy(source), runs: stored.economy.runs }
@@ -418,7 +446,7 @@ export function usePlanDraft(
   // The run the target is reached by (spec: targets are per run): the next run to start until the
   // user picks another, since upgrades can no longer help a run in progress.
   const [chosenHorizon, setHorizon] = useState<LegendaryEventRun | null>(
-    stored?.horizon ?? null
+    stored?.horizon ?? created?.horizon ?? null
   )
   const horizon =
     runs.find((run) => run === chosenHorizon) ??
@@ -429,7 +457,28 @@ export function usePlanDraft(
     [runs, horizon]
   )
   const [target, setTarget] = useState<AscensionStep | null>(
-    initialTarget ?? stored?.target ?? null
+    initialTarget ?? stored?.target ?? created?.target ?? null
+  )
+  // The upgrades the player added, by unit, and the units they asked to leave out.
+  const [own, setOwn] = useState<readonly SeedUpgrade[]>(
+    () =>
+      stored?.ownUpgrades ??
+      created?.upgrades.filter((upgrade) => upgrade.own) ??
+      []
+  )
+  const [skippedUnits, setSkippedUnits] = useState<readonly string[]>(
+    () => stored?.skippedUnits ?? []
+  )
+  const skipped = useMemo(() => new Set(skippedUnits), [skippedUnits])
+  const seeds = useMemo(
+    () =>
+      upgradeSeeds(
+        inputs,
+        own,
+        created?.upgrades.filter((upgrade) => !upgrade.own) ?? [],
+        skipped
+      ),
+    [inputs, own, created, skipped]
   )
   // The user's ticks by recommendation key, so they survive a re-exploration that finds the same
   // recommendations; null until they tick something.
@@ -472,6 +521,8 @@ export function usePlanDraft(
       adjustments,
       removedTeams,
       skippedSwaps,
+      ownUpgrades: own,
+      skippedUnits,
     })
   }, [
     inputs.event.id,
@@ -485,6 +536,8 @@ export function usePlanDraft(
     adjustments,
     removedTeams,
     skippedSwaps,
+    own,
+    skippedUnits,
   ])
 
   // The verdicts and the search plan on the run inputs once they settle; the form shows them live.
@@ -521,9 +574,18 @@ export function usePlanDraft(
     missingOnslaughtAlliances,
     shardSources,
     farmTogether,
+    preview: previewInTime,
     lowerPriority,
     progress: searchProgress,
-  } = useRecommendations(source, evaluator, syncedCeiling, horizon, explore)
+  } = useRecommendations(
+    source,
+    evaluator,
+    syncedCeiling,
+    horizon,
+    explore,
+    seeds,
+    skipped
+  )
   const upgradedCeiling =
     "upgradedCeiling" in recommendations
       ? recommendations.upgradedCeiling
@@ -581,7 +643,9 @@ export function usePlanDraft(
     evaluator,
     syncedCeiling,
     horizon,
-    anywayMode
+    anywayMode,
+    seeds,
+    skipped
   )
   const anywayActive = anywayMode !== null
   // The list the Upgrades step shows and ticks: Plan anyway's while it is on.
@@ -598,11 +662,20 @@ export function usePlanDraft(
         return key === undefined ? [] : [key]
       })
     )
-  // Until the user ticks something, the target's prefix is ticked.
-  const defaultCount = recommendationsFor(
-    list,
-    beyond ?? chosenTarget,
-    syncedCeiling ?? 0
+  // Until the user ticks something, the target's prefix is ticked, always with the upgrades the
+  // player added; for the plan created last, exactly its upgrades.
+  const isCreatedPlan =
+    created !== null &&
+    created.horizon === horizon &&
+    created.target === chosenTarget?.step
+  const defaultCount = Math.min(
+    list.length,
+    isCreatedPlan
+      ? seeds.length
+      : Math.max(
+          own.length,
+          recommendationsFor(list, beyond ?? chosenTarget, syncedCeiling ?? 0)
+        )
   )
   const tickedSet = useMemo(
     () =>
@@ -819,6 +892,61 @@ export function usePlanDraft(
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,
+    /** What a unit taken to a rank would add behind the upgrades the player already added, and the
+     *  best suggestion to compare it with; null when its farming cannot be estimated, undefined
+     *  while the farming inputs load. */
+    previewOwn: (upgrade: SeedUpgrade): UpgradePreview | null | undefined => {
+      const preview = anywayActive ? anyway.preview : previewInTime
+      const seed = upgradeSeeds(inputs, [upgrade], [], skipped)[0]
+      if (!preview) return undefined
+      if (!seed) return null
+      return preview(
+        list.filter((entry) => entry.own && entry.unitId !== upgrade.unitId),
+        seed
+      )
+    },
+    ownUpgrades: own,
+    addOwn: (upgrade: SeedUpgrade) => {
+      const { unitId } = upgrade
+      const seed = upgradeSeeds(inputs, [upgrade], [], skipped)[0]
+      if (!seed) return
+      setOwn((current) => [
+        ...current.filter((entry) => entry.unitId !== unitId),
+        upgrade,
+      ])
+      setSkippedUnits((current) => current.filter((entry) => entry !== unitId))
+      // Ticks set by hand stay; the new upgrade joins them.
+      setTicked(
+        (current) => current && new Set([...current, recommendationKey(seed)])
+      )
+      markDirty()
+    },
+    removeOwn: (unitId: string) => {
+      setOwn((current) => current.filter((entry) => entry.unitId !== unitId))
+      markDirty()
+    },
+    /** The units the player asked to leave out, in that order. */
+    skippedUnits,
+    skipUnit: (unitId: string) => {
+      setSkippedUnits((current) => [...current, unitId])
+      markDirty()
+    },
+    unskipUnit: (unitId: string) => {
+      setSkippedUnits((current) => current.filter((entry) => entry !== unitId))
+      markDirty()
+    },
+    /** What to remember of this plan once it is created. */
+    createdRecord: (): CreatedPlanRecord | null =>
+      chosenTarget
+        ? {
+            target: chosenTarget.step,
+            horizon,
+            upgrades: tickedRecommendations.map((entry) => ({
+              ...seedOf(entry),
+              own: entry.own,
+            })),
+          }
+        : null,
     /** Which quick action the ticks still match; null once the user ticked by hand. */
     tickMode: tickMode(userTicks, keys),
     /** When a listed upgrade is ready and what it takes: a ticked one with the other ticked ones

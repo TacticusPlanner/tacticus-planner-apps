@@ -30,10 +30,12 @@ import {
   allReady,
   chosenFrom,
   farmedTogether,
+  previewUpgrade,
   recommendUpgrades,
   recommendUpgradesNow,
 } from "./plan-upgrades"
 import { defaultPlanRun, projectedRosters } from "./plan-inputs"
+import { upgradeSeeds } from "./plan-seeds"
 import { runSliced } from "./run-sliced"
 import type { SliceClock } from "./run-sliced"
 import {
@@ -341,6 +343,85 @@ describe("upgrade recommendations", () => {
       kind: "ascension",
       progression: "Legendary:RedThreeStars",
     })
+  })
+
+  it("starts with the seeds, whatever they gain, and searches on behind them", () => {
+    const inputs = planInputs()
+    const seeds = upgradeSeeds(
+      inputs,
+      [{ unitId: "bloodMephiston", rank: "Gold2" }],
+      [],
+      new Set()
+    )
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((_, steps) => steps.length * 10),
+      cap: 4,
+      seeds,
+    }
+    const { recommendations } = recommendUpgradesNow(search)
+    expect(recommendations[0]).toMatchObject({
+      unitId: "bloodMephiston",
+      own: true,
+      readyMs: NOW_MS + seeds[0]!.steps.length * 10 * DAY_MS,
+    })
+    expect(recommendations.length).toBeGreaterThan(1)
+    expect(recommendations.slice(1).every((entry) => !entry.own)).toBe(true)
+    expect(recommendations[1]!.readyMs).toBeGreaterThan(
+      recommendations[0]!.readyMs
+    )
+    // The preview before adding it says what the list then shows.
+    expect(previewUpgrade(search, [], seeds[0]!)).toMatchObject({
+      gain: recommendations[0]!.gain,
+      readyMs: recommendations[0]!.readyMs,
+    })
+  })
+
+  it("keeps a seed that is ready too late, adding nothing, and drops one it cannot time", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      cap: 1,
+      seeds: upgradeSeeds(
+        inputs,
+        [{ unitId: "ultraCalgar", rank: "Gold2" }],
+        [],
+        new Set()
+      ),
+    }
+    expect(
+      recommendUpgradesNow({ ...search, ...farmOneByOne(() => 9999) })
+        .recommendations
+    ).toMatchObject([{ unitId: "ultraCalgar", gain: 0, firstRun: null }])
+    expect(
+      recommendUpgradesNow({ ...search, ...farmOneByOne(() => null) })
+        .recommendations
+    ).toEqual([])
+  })
+
+  it("never suggests a unit left out", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((_, steps) => steps.length * 10),
+      cap: 4,
+    }
+    const unitId = recommendUpgradesNow(search).recommendations[0]!.unitId
+    const { recommendations } = recommendUpgradesNow({
+      ...search,
+      skipped: new Set([unitId]),
+    })
+    expect(recommendations.length).toBeGreaterThan(0)
+    expect(recommendations.map((entry) => entry.unitId)).not.toContain(unitId)
   })
 
   it("gives the same result run in slices as in one go", () => {

@@ -1583,7 +1583,26 @@
       "beyondShort": "Your roster already reaches the target. These upgrades take you within {{points}} points of {{step}}.",
       "beyondReached": "Your roster already reaches the target. These upgrades reach {{step}} too.",
       "skipTeams": "Use the suggested teams and go to Review",
-      "goToReview": "Go to Review"
+      "goToReview": "Go to Review",
+      "own": {
+        "badge": "Yours",
+        "remove": "Remove {{name}}",
+        "add": "Add an upgrade",
+        "title": "Add an upgrade of your own",
+        "description": "See what a unit adds before you put it in the plan.",
+        "unit": "Unit",
+        "pickUnit": "Pick a unit",
+        "noMatch": "No unit matches.",
+        "rank": "Rank up to",
+        "confirm": "Add to plan",
+        "notEstimated": "Its farming time can't be estimated, so it can't be added.",
+        "late": "Ready after run {{run}} starts, so it adds no points to this plan.",
+        "noGain": "No points on its own. It can still help together with another upgrade you add.",
+        "compare": "Top suggestion: {{name}} · {{step}} · +{{points}} points · {{energy}} energy"
+      },
+      "skip": "Not this unit: {{name}}",
+      "skipped": "Not suggested:",
+      "unskip": "Suggest {{name}} again"
     },
     "teams": {
       "yours": "Yours",
@@ -1608,7 +1627,16 @@
       "replace_one": "Replace with generated",
       "replace_other": "Replace with generated",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Covers {{objectives}}"
+      "objectivesCovered": "Covers {{objectives}}",
+      "upgraded": "Shown at the planned rank: {{names}}",
+      "gap": {
+        "needUnits_one": "Needs {{count}} more unit that fits {{lane}}.",
+        "needUnits_other": "Needs {{count}} more units that fit {{lane}}.",
+        "tooWeak": "Your strongest units that fit {{lane}} can't win its first battle yet.",
+        "nothingToGain": "No team of your units adds points in {{lane}}.",
+        "notEstimated": "Its battles can't be estimated yet.",
+        "link": "See the units for {{lane}}"
+      }
     },
     "runs": {
       "description": "Missions and paid options change the points you can reach, so the targets above follow them. Saved with the plan when you press Create."

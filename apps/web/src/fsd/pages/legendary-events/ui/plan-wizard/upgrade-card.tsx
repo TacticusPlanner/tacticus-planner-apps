@@ -1,34 +1,24 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowRight } from "lucide-react"
-import { characterIcon, shardIcon } from "@workspace/game-catalog"
+import { X } from "lucide-react"
+import { characterIcon } from "@workspace/game-catalog"
 import { progressionRarity } from "@workspace/game-domain"
 import type { UnitId } from "@workspace/game-domain"
 import { Badge } from "@workspace/ui/components/badge"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { cn } from "@workspace/ui/lib/utils"
 
 import { useObjectiveLabel } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { UnitPortrait } from "@/entities/unit"
-import { useGoalLabels } from "@/features/legendary-event-goals"
-import type { ScarcestResource } from "@/features/upgrade-farming"
-import { formatShortDate, numberFormat, useDateLocale } from "@/shared/lib"
-import {
-  energyIconUrl,
-  EntityIcon,
-  HintTrigger,
-  ObjectiveIcon,
-  RankBadge,
-  UpgradeIcon,
-} from "@/shared/ui"
+import { numberFormat } from "@/shared/lib"
+import { HintTrigger, ObjectiveIcon } from "@/shared/ui"
 
-import {
-  rankBefore,
-  recommendationParts,
-} from "../../model/plan-wizard/upgrades-step.model"
+import { rankBefore } from "../../model/plan-wizard/upgrades-step.model"
 import type { UpgradeRecommendation } from "../../model/plan-wizard/plan-upgrades"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
+import { FarmingFacts, RankChange } from "./upgrade-facts"
 
 /**
  * One recommended upgrade: the unit, the points it adds, its rank now and after, what it takes and
@@ -44,7 +34,6 @@ export function UpgradeCard({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const id = useId()
-  const dateLocale = useDateLocale()
   const number = numberFormat(i18n.language)
   const { shownRecommendations: shown, inputs } = draft
   const list = "recommendations" in shown ? shown.recommendations : []
@@ -76,7 +65,7 @@ export function UpgradeCard({
         src={characterIcon(unitId as UnitId) ?? ""}
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
-        <div className="flex min-w-0 items-baseline gap-x-2">
+        <div className="flex min-w-0 items-center gap-x-2">
           <label
             className="min-w-0 cursor-pointer font-medium after:absolute after:inset-0"
             htmlFor={id}
@@ -88,133 +77,41 @@ export function UpgradeCard({
               points: number.format(recommendation.gain),
             })}
           </span>
+          {/* Above the card's stretched label, like the hints. */}
+          <IconButton
+            className="relative z-10 -my-1.5 -me-1.5"
+            data-testid="plan-wizard-upgrade-remove"
+            label={t(
+              recommendation.own
+                ? "planWizard.upgrades.own.remove"
+                : "planWizard.upgrades.skip",
+              { name: inputs.nameOf(unitId) }
+            )}
+            onClick={() =>
+              recommendation.own
+                ? draft.removeOwn(unitId)
+                : draft.skipUnit(unitId)
+            }
+            size="icon-sm"
+          >
+            <X aria-hidden="true" />
+          </IconButton>
         </div>
         <RankChange
           from={rankBefore(list, index, inputs.roster)}
-          recommendation={recommendation}
+          steps={recommendation.steps}
         />
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground tabular-nums">
-          {farming.energy > 0 ? (
-            <span className="flex items-center gap-1">
-              <EntityIcon alt="" size="icon" src={energyIconUrl} />
-              {t("planWizard.upgrades.energy", {
-                energy: number.format(farming.energy),
-              })}
-            </span>
-          ) : (
-            <span>
-              {farming.days > 0
-                ? t("planWizard.upgrades.noEnergy")
-                : t("planWizard.upgrades.inStock")}
-            </span>
-          )}
-          <span>
-            {t("planWizard.upgrades.ready", {
-              date: formatShortDate(farming.readyMs, dateLocale),
-            })}
-          </span>
-          {farming.scarcest ? <Scarcest resource={farming.scarcest} /> : null}
-        </div>
+        <FarmingFacts farming={farming} />
         <Help inputs={inputs} recommendation={recommendation} />
       </div>
     </li>
   )
 }
 
-/** "Diamond I → Diamond II" with the rank icons, then what comes first: Unlock and the ascension the
- *  rank needs (spec: recommendations rank units up). */
-function RankChange({
-  from,
-  recommendation,
-}: {
-  from: ReturnType<typeof rankBefore>
-  recommendation: UpgradeRecommendation
-}) {
-  const { t } = useTranslation("legendaryEvents")
-  const labels = useGoalLabels()
-  const parts = recommendationParts(recommendation.steps)
-  if (!parts) return null
-  const ascension = parts.ascendsTo ? labels.progression(parts.ascendsTo) : null
-  const first =
-    parts.unlocksFirst && ascension
-      ? t("planWizard.upgrades.unlocksAndAscendsFirst", { target: ascension })
-      : parts.unlocksFirst
-        ? t("planWizard.upgrades.unlocksFirst")
-        : ascension
-          ? t("planWizard.upgrades.ascendsFirst", { target: ascension })
-          : null
-  return (
-    <>
-      {parts.main.kind === "rank" ? (
-        <span
-          className="flex flex-wrap items-center gap-x-1.5"
-          data-testid="plan-wizard-upgrade-rank"
-        >
-          {from ? (
-            <>
-              <RankBadge rank={from} />
-              <ArrowRight
-                aria-label={t("planWizard.upgrades.rankTo")}
-                className="size-icon-sm text-muted-foreground"
-              />
-            </>
-          ) : null}
-          <RankBadge rank={parts.main.rank} />
-        </span>
-      ) : (
-        <span>{labels.step(parts.main)}</span>
-      )}
-      {first ? (
-        <span
-          className="text-muted-foreground"
-          data-testid="plan-wizard-upgrade-first"
-        >
-          {first}
-        </span>
-      ) : null}
-    </>
-  )
-}
-
-/** The resource most of the energy goes to, with how many are missing. */
-function Scarcest({ resource }: { resource: ScarcestResource }) {
-  const { t, i18n } = useTranslation(["legendaryEvents", "upgrades"])
-  const count = numberFormat(i18n.language).format(resource.missing)
-  return (
-    <span
-      className="flex min-w-0 items-center gap-1"
-      data-testid="plan-wizard-upgrade-scarcest"
-    >
-      {resource.kind === "upgrade" ? (
-        <UpgradeIcon id={resource.id} rarity={resource.rarity} size="icon" />
-      ) : (
-        <EntityIcon
-          alt=""
-          size="icon"
-          src={shardIcon(resource.kind === "shards" ? "Regular" : "Mythic")}
-        />
-      )}
-      {t("legendaryEvents:planWizard.upgrades.scarcest", {
-        count: resource.missing,
-        amount: count,
-        name:
-          resource.kind === "upgrade"
-            ? t(`upgrades:${resource.id}` as never, {
-                defaultValue: resource.name,
-              })
-            : t(
-                `legendaryEvents:planWizard.upgrades.resource.${resource.kind}`,
-                { count: resource.missing }
-              ),
-      })}
-    </span>
-  )
-}
-
 /** The objectives the upgrade helps, as icons by lane (REQ-342), then the largest gain in words. Also
  *  says when the player already has goals for it. */
 function Help({
-  recommendation: { help, alreadyPlanned },
+  recommendation: { help, alreadyPlanned, own },
   inputs,
 }: {
   recommendation: UpgradeRecommendation
@@ -228,7 +125,7 @@ function Help({
     )
     return objective ? { index, ...objectiveLabel(objective) } : null
   }
-  if (help.lanes.length === 0 && !alreadyPlanned) return null
+  if (help.lanes.length === 0 && !alreadyPlanned && !own) return null
   const { most } = help
   const lanes = help.lanes.map(({ laneId, objectiveIndexes }) => ({
     laneId,
@@ -297,6 +194,11 @@ function Help({
           </HintTrigger>
         ) : null}
         {/* On this row, so a goal the player already has costs the card no line of its own. */}
+        {own ? (
+          <Badge variant="secondary">
+            {t("planWizard.upgrades.own.badge")}
+          </Badge>
+        ) : null}
         {alreadyPlanned ? (
           <Badge variant="outline">
             {t("planWizard.upgrades.alreadyPlanned")}

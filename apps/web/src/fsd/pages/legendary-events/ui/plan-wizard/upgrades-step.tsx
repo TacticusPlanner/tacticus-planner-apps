@@ -1,4 +1,6 @@
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Plus, Undo2 } from "lucide-react"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
@@ -23,6 +25,7 @@ import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
 
+import { AddUpgradeDialog } from "./add-upgrade-dialog"
 import { UpgradeCard } from "./upgrade-card"
 
 const TICK_MODES = ["justEnough", "all", "none"] as const
@@ -51,6 +54,7 @@ export function UpgradesStep({
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
   const isMobile = useIsMobile()
+  const [adding, setAdding] = useState(false)
   const lastRun = draft.runs.at(-1) ?? draft.horizon
   const {
     shownRecommendations: recommendations,
@@ -231,6 +235,19 @@ export function UpgradesStep({
           ))}
         </>
       )}
+      {draft.skippedUnits.length > 0 ? <SkippedUnits draft={draft} /> : null}
+      <Button
+        className="self-start"
+        data-testid="plan-wizard-add-upgrade-open"
+        onClick={() => setAdding(true)}
+        variant="outline"
+      >
+        <Plus aria-hidden="true" />
+        {t("planWizard.upgrades.own.add")}
+      </Button>
+      {adding ? (
+        <AddUpgradeDialog draft={draft} onClose={() => setAdding(false)} />
+      ) : null}
       {recommendations.status === "running" && !draft.targetSettled ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t("planWizard.upgrades.running")}
@@ -278,6 +295,34 @@ export function UpgradesStep({
           : t("planWizard.upgrades.skipTeams")}
       </Button>
     </section>
+  )
+}
+
+/** The units the player asked to leave out, each one tap from being suggested again. */
+function SkippedUnits({ draft }: { draft: PlanDraft }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+      data-testid="plan-wizard-skipped-units"
+    >
+      {t("planWizard.upgrades.skipped")}
+      {draft.skippedUnits.map((unitId) => {
+        const name = draft.inputs.nameOf(unitId)
+        return (
+          <Button
+            aria-label={t("planWizard.upgrades.unskip", { name })}
+            key={unitId}
+            onClick={() => draft.unskipUnit(unitId)}
+            size="sm"
+            variant="outline"
+          >
+            <Undo2 aria-hidden="true" />
+            {name}
+          </Button>
+        )
+      })}
+    </div>
   )
 }
 

@@ -1075,6 +1075,113 @@ describe("PlanWizard", () => {
     expect(gain()).toBe(before)
   })
 
+  it("adds an upgrade of the player's own, compared with the top suggestion, and takes it out again", async () => {
+    renderWizard()
+    await searchOver()
+    await next()
+    await userEvent.click(screen.getByTestId("plan-wizard-add-upgrade-open"))
+    const dialog = screen.getByTestId("plan-wizard-add-upgrade")
+    expect(
+      within(dialog).getByTestId("plan-wizard-add-upgrade-confirm")
+    ).toBeDisabled()
+    await userEvent.click(
+      within(dialog).getByRole("combobox", { name: "Pick a unit" })
+    )
+    await userEvent.click(
+      await screen.findByRole("option", { name: "bloodDante" })
+    )
+    const preview = within(dialog).getByTestId(
+      "plan-wizard-add-upgrade-preview"
+    )
+    expect(preview).toHaveTextContent(/^\+[\d,]+ points/)
+    expect(
+      within(preview).getByTestId("plan-wizard-add-upgrade-compare")
+    ).toHaveTextContent(/^Top suggestion: .+ · \+[\d,]+ points · 310 energy$/)
+    const gain = /\+[\d,]+ points/.exec(preview.textContent)?.[0]
+    await userEvent.click(
+      within(dialog).getByTestId("plan-wizard-add-upgrade-confirm")
+    )
+    const first = () => screen.getAllByTestId("plan-wizard-upgrade")[0]!
+    await waitFor(() => expect(first()).toHaveTextContent("Yours"))
+    expect(first()).toHaveAttribute("data-unit", "bloodDante")
+    expect(first()).toHaveTextContent(gain!)
+    expect(within(first()).getByRole("checkbox")).toBeChecked()
+
+    await userEvent.click(
+      within(first()).getByTestId("plan-wizard-upgrade-remove")
+    )
+    await waitFor(() =>
+      expect(screen.queryByText("Yours")).not.toBeInTheDocument()
+    )
+  })
+
+  it("searches again without a unit the player does not want, until it is brought back", async () => {
+    renderWizard()
+    await searchOver()
+    await next()
+    const units = () =>
+      screen
+        .queryAllByTestId("plan-wizard-upgrade")
+        .map((card) => card.dataset.unit)
+    const unwanted = units()[0]
+    await userEvent.click(
+      screen.getAllByRole("button", { name: /^Not this unit: / })[0]!
+    )
+    await waitFor(() => expect(units().length).toBeGreaterThan(0))
+    expect(units()).not.toContain(unwanted)
+    await userEvent.click(
+      within(screen.getByTestId("plan-wizard-skipped-units")).getByRole(
+        "button"
+      )
+    )
+    await waitFor(() => expect(units()).toContain(unwanted))
+    expect(
+      screen.queryByTestId("plan-wizard-skipped-units")
+    ).not.toBeInTheDocument()
+  })
+
+  it("marks upgraded team members at their planned rank and says why a lane has no team", async () => {
+    renderWizard()
+    await searchOver()
+    await next()
+    await userEvent.click(screen.getByRole("radio", { name: "All" }))
+    await next()
+    const upgraded = screen.getAllByTestId("plan-wizard-team-upgraded")
+    expect(upgraded[0]).toHaveTextContent(/^Shown at the planned rank: ./)
+    const beta = screen
+      .getAllByTestId("plan-wizard-lane")
+      .find((lane) => lane.dataset.lane === "beta")!
+    const empty = within(beta).getByTestId("plan-wizard-lane-empty")
+    expect(empty).toHaveTextContent(
+      "No team for this lane. Its battles can't be estimated yet."
+    )
+    expect(
+      within(empty).getByRole("link", { name: "See the units for Beta" })
+    ).toHaveAttribute("href", `/legendary-events/${utharEvent.id}/teams`)
+  })
+
+  it("opens on the plan just created, not on a new search from its teams", async () => {
+    const first = renderWizard()
+    await searchOver()
+    await next()
+    // One of the suggestions, so the plan differs from what the search would pick.
+    await userEvent.click(screen.getByRole("radio", { name: "None" }))
+    await userEvent.click(screen.getAllByRole("checkbox")[0]!)
+    const chosen = screen.getAllByTestId("plan-wizard-upgrade")[0]!.dataset.unit
+    await userEvent.click(screen.getByTestId("plan-wizard-skip-teams"))
+    await userEvent.click(screen.getByTestId("plan-wizard-create"))
+    await screen.findByTestId("plan-wizard-created")
+    first.unmount()
+
+    renderWizard()
+    await searchOver()
+    await next()
+    const ticked = screen
+      .getAllByTestId("plan-wizard-upgrade")
+      .filter((card) => within(card).queryByRole("checkbox", { checked: true }))
+    expect(ticked.map((card) => card.dataset.unit)).toEqual([chosen])
+  })
+
   it("asks for the Onslaught sector when ascensions needed one", async () => {
     MISSING_ONSLAUGHT.add("Xenos")
     renderWizard()

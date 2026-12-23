@@ -1583,7 +1583,26 @@
       "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
       "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}.",
       "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen",
-      "goToReview": "Weiter zu Prüfen"
+      "goToReview": "Weiter zu Prüfen",
+      "own": {
+        "badge": "Deins",
+        "remove": "{{name}} entfernen",
+        "add": "Verbesserung hinzufügen",
+        "title": "Eigene Verbesserung hinzufügen",
+        "description": "Sieh, was eine Einheit bringt, bevor du sie einplanst.",
+        "unit": "Einheit",
+        "pickUnit": "Einheit wählen",
+        "noMatch": "Keine passende Einheit.",
+        "rank": "Aufwerten bis",
+        "confirm": "Zum Plan hinzufügen",
+        "notEstimated": "Die Farmzeit lässt sich nicht schätzen, daher kann sie nicht hinzugefügt werden.",
+        "late": "Erst nach dem Start von Durchlauf {{run}} fertig, daher bringt sie diesem Plan keine Punkte.",
+        "noGain": "Allein bringt sie keine Punkte. Zusammen mit einer weiteren Verbesserung, die du hinzufügst, kann sie trotzdem helfen.",
+        "compare": "Bester Vorschlag: {{name}} · {{step}} · +{{points}} Punkte · {{energy}} Energie"
+      },
+      "skip": "Nicht diese Einheit: {{name}}",
+      "skipped": "Nicht vorgeschlagen:",
+      "unskip": "{{name}} wieder vorschlagen"
     },
     "teams": {
       "yours": "Deins",
@@ -1608,7 +1627,16 @@
       "replace_one": "Durch generierte ersetzen",
       "replace_other": "Durch generierte ersetzen",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Deckt {{objectives}} ab"
+      "objectivesCovered": "Deckt {{objectives}} ab",
+      "upgraded": "Mit dem geplanten Rang gezeigt: {{names}}",
+      "gap": {
+        "needUnits_one": "Es fehlt {{count}} weitere Einheit, die zu {{lane}} passt.",
+        "needUnits_other": "Es fehlen {{count}} weitere Einheiten, die zu {{lane}} passen.",
+        "tooWeak": "Deine stärksten Einheiten, die zu {{lane}} passen, gewinnen den ersten Kampf noch nicht.",
+        "nothingToGain": "Kein Team aus deinen Einheiten bringt in {{lane}} Punkte.",
+        "notEstimated": "Die Kämpfe lassen sich noch nicht einschätzen.",
+        "link": "Einheiten für {{lane}} ansehen"
+      }
     },
     "runs": {
       "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Ziele oben ihnen. Werden beim Erstellen mit dem Plan gespeichert."

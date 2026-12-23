@@ -14,6 +14,7 @@ import type { PlanWizardStep } from "./plan-draft"
 import { NO_TEAM_ADJUSTMENTS } from "./plan-evaluator"
 import type { TeamAdjustments } from "./plan-evaluator"
 import type { PlanEconomy } from "./plan-inputs"
+import type { SeedUpgrade } from "./plan-seeds"
 import type { DraftTeam } from "./plan-teams"
 
 /** A team the user removed, with the name it had, so it can be undone. */
@@ -42,6 +43,10 @@ export interface StoredPlanDraft {
   adjustments: TeamAdjustments
   removedTeams: ReadonlyMap<string, RemovedTeam>
   skippedSwaps: ReadonlySet<string>
+  /** The upgrades the player added; null until the draft holds any choice of them. */
+  ownUpgrades: readonly SeedUpgrade[] | null
+  /** The units the player asked to leave out of the suggestions, in that order. */
+  skippedUnits: readonly string[]
   /** The step shown last, and the furthest one visited. */
   step: PlanWizardStep
   visited: number
@@ -141,6 +146,10 @@ export function readPlanDraft(eventId: string): StoredPlanDraft | null {
       adjustments: readAdjustments(stored.adjustments),
       removedTeams: new Map(list(stored.removedTeams)),
       skippedSwaps: new Set(list(stored.skippedSwaps)),
+      ownUpgrades: Array.isArray(stored.ownUpgrades)
+        ? stored.ownUpgrades
+        : null,
+      skippedUnits: list(stored.skippedUnits),
       step: step ?? PLAN_WIZARD_STEPS[0],
       visited: Math.min(
         Math.max(count(stored.visited), at),
