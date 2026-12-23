@@ -117,34 +117,44 @@ describe("RunForecastSection", () => {
     }
   )
 
-  it("shows a block per run, Done with no repeat word, and the leftover line linking to Alpha", () => {
+  it("says the leftover tokens as plain text where the teams can't be opened", () => {
+    render(
+      <RunForecastSection
+        eventId="votanUthar"
+        isMobile={false}
+        view={buildTokenPlanView(workedViewInput())}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    expand()
+    expect(screen.getByTestId("run-forecast-leftover").tagName).toBe("P")
+  })
+
+  it("sums finished runs up in one So far row, then a block per run ahead and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()
 
     const runs = screen.getAllByTestId("run-forecast-run")
-    expect(runs.map((run) => run.dataset.run)).toEqual(["1", "2", "3"])
-    expect(runs[0]).toHaveTextContent("Done")
-    expect(runs[0]).not.toHaveTextContent("Finished")
-    // The icon summary carries tokens used of the supply, points, chests and shards; the lines
-    // below say only what it does not.
+    expect(runs.map((run) => run.dataset.run)).toEqual(["2", "3"])
+    const soFar = screen.getByTestId("run-forecast-so-far")
+    expect(soFar).toHaveTextContent(/^So far/)
+    expect(soFar).toHaveTextContent("5,000")
+    // Each figure is said once: its tile holds where the run ends and what the run adds.
     expect(
-      within(runs[1]!).getByTestId("run-forecast-tokens")
+      within(runs[0]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("28 free + 4 ad · 26 left over")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-points")
-    ).toHaveTextContent("+1,136 points")
-    expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-currency")
+      within(runs[0]!).getByTestId("run-forecast-gain-currency")
     ).toHaveTextContent("+175 currency earned · 35 left after chests")
-    expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-chests")
-    ).toHaveTextContent("+1 chest")
-    expect(within(runs[1]!).getByTestId("run-forecast-step")).toHaveTextContent(
+    const figures = within(runs[0]!).getByTestId("run-forecast-summary")
+    expect(figures).toHaveTextContent("6,136+1,136points")
+    expect(figures).toHaveTextContent("+1chests")
+    expect(within(runs[0]!).getByTestId("run-forecast-step")).toHaveTextContent(
       "Next: Unlock · 125 shards short"
     )
-    expect(runs[1]).not.toHaveTextContent("6,136 points")
+    expect(runs[0]?.textContent.match(/6,136/g)).toHaveLength(1)
     expect(
-      within(runs[2]!).getByTestId("run-forecast-tokens")
+      within(runs[1]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("68 left over")
     fireEvent.click(
       screen.getByRole("button", {
@@ -156,16 +166,14 @@ describe("RunForecastSection", () => {
     expect(
       screen.getAllByTestId("run-inputs-slot").map((slot) => slot.textContent)
     ).toEqual(["2", "3"])
-    expect(
-      within(runs[1]!).getByTestId("run-forecast-summary")
-    ).toHaveTextContent("6/32")
+    expect(figures).toHaveTextContent("6of 32 tokens planned")
     expect(capture).toHaveBeenCalledWith({
       type: "legendary_event_run_forecast_expanded",
       eventId: "votanUthar",
     })
   })
 
-  it("marks runs 1 and 2 Done and run 3 Next for Uthar between runs", () => {
+  it("shows one So far row and run 3 Next for Uthar between runs", () => {
     renderForecast(buildTokenPlanView(betweenRunsInput(UTHAR_RUN_STARTS)))
     expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
       /^By the end of run 3:/
@@ -173,10 +181,11 @@ describe("RunForecastSection", () => {
     expand()
 
     const runs = screen.getAllByTestId("run-forecast-run")
-    expect(runs.map((run) => run.dataset.run)).toEqual(["1", "2", "3"])
+    expect(runs.map((run) => run.dataset.run)).toEqual(["3"])
+    expect(screen.getAllByTestId("run-forecast-so-far")).toHaveLength(1)
     expect(
       screen.getAllByTestId("run-forecast-state").map((s) => s.textContent)
-    ).toEqual(["Done", "Done", "Next"])
+    ).toEqual(["Next"])
   })
 
   it("heads an unknown run with the next run and shows one Next block without a run number", () => {
@@ -233,21 +242,40 @@ describe("RunForecastSection", () => {
     const steps = screen.getAllByTestId("run-forecast-step")
     // Reached exactly at the end of run 2: nothing past it yet.
     expect(steps[0]).toHaveTextContent(
-      /^Reached Two blue stars · Every reward step reached$/
+      /Two blue starsEvery reward step reached$/
     )
     expect(steps[1]).toHaveTextContent(
       "Every reward step reached · 2 chests past Two blue stars (+50 shards)"
     )
   })
 
-  it("stacks the runs on mobile with only the Now block open", () => {
+  it("shows one run at a time on mobile, the run in progress first", () => {
     renderForecast(buildTokenPlanView(workedViewInput()), true)
     expand()
 
-    const open = screen
-      .getAllByTestId("run-forecast-run")
-      .map((run) => run.querySelector("details")?.open)
-    expect(open).toEqual([undefined, true, false])
+    const shown = () =>
+      screen.getAllByTestId("run-forecast-run").map((run) => run.dataset.run)
+    expect(shown()).toEqual(["2"])
+    fireEvent.click(screen.getByRole("radio", { name: "Run 3" }))
+    expect(shown()).toEqual(["3"])
+  })
+
+  it("draws the event's own currency where the page has its icon", () => {
+    const view = buildTokenPlanView(workedViewInput())
+    const { container } = render(
+      <RunForecastSection
+        currencyIcon="/icons/oath.png"
+        eventId="votanUthar"
+        isMobile={false}
+        onOpenTeams={onOpenTeams}
+        view={view}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    expand()
+    expect(
+      container.querySelectorAll('img[src="/icons/oath.png"]')
+    ).toHaveLength(2)
   })
 
   it("is hidden without the event's reward ladder", () => {
@@ -280,10 +308,9 @@ describe("RunForecastSection on another page", () => {
     localStorage.clear()
   })
 
-  it("opens by default, keeps its own open state and reports no expand events", () => {
+  it("keeps its own open state and reports no expand events", () => {
     render(
       <RunForecastSection
-        defaultOpen
         eventId="votanUthar"
         isMobile={false}
         onOpenTeams={onOpenTeams}
@@ -296,9 +323,8 @@ describe("RunForecastSection on another page", () => {
       />,
       { wrapper: i18nWrapper(i18n) }
     )
+    fireEvent.click(screen.getByTestId("run-forecast-toggle"))
     expect(screen.getAllByTestId("run-forecast-run").length).toBeGreaterThan(0)
-    fireEvent.click(screen.getByTestId("run-forecast-toggle"))
-    fireEvent.click(screen.getByTestId("run-forecast-toggle"))
     expect(capture).not.toHaveBeenCalled()
     expect(
       readPreference(

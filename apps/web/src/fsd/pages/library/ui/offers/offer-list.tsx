@@ -6,7 +6,10 @@ import { Button } from "@workspace/ui/components/button"
 import { formatShortDate, useNumberFormat } from "@/shared/lib"
 import { CollapsibleSection, EntityIcon } from "@/shared/ui"
 
-import { LIBRARY_OFFERS_PAGE_SIZE } from "../../model/offers/library-offers"
+import {
+  LIBRARY_OFFERS_PAGE_SIZE,
+  eventChestStep,
+} from "../../model/offers/library-offers"
 import type {
   LibraryOffer,
   LibraryOfferSort,
@@ -16,6 +19,9 @@ import type { ForYouValues, OfferDeal } from "../../model/offers/offer-deals"
 import type { OfferEventDates } from "../../model/offers/offer-event-dates"
 import type { OfferEvent } from "../../model/offers/offer-events"
 import {
+  chainTotal,
+  chestTotals,
+  eventCount,
   freeToday,
   groupOfferDeals,
   offerSections,
@@ -23,12 +29,15 @@ import {
   splitToday,
 } from "../../model/offers/offer-groups"
 import type {
+  ChestTotals,
   OfferGroup,
   OfferSection,
   OfferSectionKind,
 } from "../../model/offers/offer-groups"
 import type { OfferOpenState } from "../../model/offers/use-offer-open-state"
 import type { OfferRewardFormat } from "../../model/offers/use-library-offers"
+import { ChestRow } from "./chest-row"
+import { ChestCurrency } from "./offer-price"
 import { OfferRow } from "./offer-row"
 
 /** Offers an event on now shows before "Show more": enough to see its best without the rest of the page. */
@@ -39,7 +48,7 @@ const OPEN_GROUPS = 3
 
 /** What every row of the list needs. */
 export type OfferRowsProps = {
-  format: OfferRewardFormat
+  formatOf: (offer: LibraryOffer) => OfferRewardFormat
   nameOf: (offer: LibraryOffer) => string
   categoryLabel: (category: string) => string
   forYou: ForYouValues
@@ -62,6 +71,7 @@ export function OfferList({
   openState,
   eventName,
   eventArt,
+  chestArt,
   ...rows
 }: OfferRowsProps & {
   /** The listed deals, in the sort's order. */
@@ -79,6 +89,7 @@ export function OfferList({
     src: string | undefined
     portrait: boolean
   }
+  chestArt: (event: OfferEvent) => string
 }) {
   const { t, i18n } = useTranslation("library")
   const count = useNumberFormat()
@@ -88,6 +99,7 @@ export function OfferList({
     () => offerStatuses(allDeals, dates, nowMs),
     [allDeals, dates, nowMs]
   )
+  const totals = useMemo(() => chestTotals(allDeals), [allDeals])
   const { groups, sections, free } = useMemo(() => {
     const grouped = groupOfferDeals(deals, statuses, nowMs)
     return {
@@ -105,7 +117,7 @@ export function OfferList({
     }
   }, [deals, statuses, nowMs, categoryLabel, eventName, language, sort, forYou])
   const freeIds = new Set(free.map((deal) => deal.id))
-  const openAll = narrowed && groups.length <= OPEN_GROUPS
+  const openAll = narrowed && eventCount(groups) <= OPEN_GROUPS
   return (
     <div className="flex flex-col gap-3">
       <p
@@ -132,15 +144,32 @@ export function OfferList({
             {section.groups.map((group) => (
               <EventGroup
                 {...rows}
-                art={group.event === null ? undefined : eventArt(group.event)}
-                defaultOpen={openAll || section.kind === "now"}
+                art={
+                  group.event === null
+                    ? undefined
+                    : group.chests
+                      ? { src: chestArt(group.event), portrait: false }
+                      : eventArt(group.event)
+                }
+                chestTotals={totals}
+                // A chain is long, so it opens on request even while its event is on.
+                defaultOpen={
+                  openAll || (section.kind === "now" && !group.chests)
+                }
                 group={group}
                 key={group.key}
                 nowMs={nowMs}
                 name={
                   group.event === null
                     ? categoryLabel(group.category ?? "")
-                    : eventName(group.event)
+                    : group.chests
+                      ? t(
+                          isCrates(group)
+                            ? "offers.chests.crates"
+                            : "offers.chests.chests",
+                          { event: eventName(group.event) }
+                        )
+                      : eventName(group.event)
                 }
                 openState={openState}
                 section={section.kind}
@@ -153,6 +182,10 @@ export function OfferList({
     </div>
   )
 }
+
+/** Whether the game calls the group's chests crates. */
+const isCrates = (group: OfferGroup) =>
+  group.deals.some((deal) => eventChestStep(deal.offer)?.crate)
 
 /** The sections that start closed: what a player can't buy today, or can at any time. */
 const FOLDED: ReadonlySet<OfferSectionKind> = new Set([
@@ -191,7 +224,7 @@ function SectionBlock({
           kind === "always"
             ? "offers.sections.categories"
             : "offers.sections.groups",
-          { count: groups.length }
+          { count: eventCount(groups) }
         )}
         testId="library-offers-section"
         title={<span className="text-lg">{title}</span>}
@@ -234,7 +267,10 @@ function FreeToday({
   )
 }
 
-/** One event's (or category's) deals, a page at a time, today's first for a running calendar. */
+/**
+ * One event's (or category's) deals, a page at a time, today's first for a running calendar; or its
+ * whole chain of chests.
+ */
 function EventGroup({
   group,
   name,
@@ -243,6 +279,7 @@ function EventGroup({
   defaultOpen,
   openState,
   shownElsewhere,
+  chestTotals: totals,
   nowMs,
   ...rows
 }: OfferRowsProps & {
@@ -255,6 +292,7 @@ function EventGroup({
   openState: OfferOpenState
   /** The deals already in Free today. */
   shownElsewhere: ReadonlySet<string>
+  chestTotals: ChestTotals
 }) {
   const { t } = useTranslation("library")
   const [shown, setShown] = useState(
@@ -266,7 +304,7 @@ function EventGroup({
   const deals = (allDays ? [...today, ...otherDays] : today).filter(
     (deal) => !shownElsewhere.has(deal.id)
   )
-  const visible = deals.slice(0, shown)
+  const visible = group.chests ? deals : deals.slice(0, shown)
   const more = Math.min(LIBRARY_OFFERS_PAGE_SIZE, deals.length - visible.length)
   if (deals.length === 0 && otherDays.length === 0) return null
   return (
@@ -277,13 +315,23 @@ function EventGroup({
       onOpenChange={(open) => openState.setOpen(group.key, open)}
       open={openState.isOpen(group.key, defaultOpen)}
       summary={
-        <GroupSummary forYou={rows.forYou} group={group} nowMs={nowMs} />
+        <GroupSummary
+          chestTotals={totals}
+          forYou={rows.forYou}
+          formatOf={rows.formatOf}
+          group={group}
+          nowMs={nowMs}
+        />
       }
       testId="library-offers-group-section"
       title={name}
     >
       <div className="flex flex-col gap-2">
-        {visible.length === 0 ? null : <OfferRows {...rows} deals={visible} />}
+        {group.chests ? (
+          <ChestRows {...rows} deals={visible} totals={totals} />
+        ) : visible.length === 0 ? null : (
+          <OfferRows {...rows} deals={visible} />
+        )}
         {more > 0 ? (
           <Button
             className="self-center"
@@ -326,7 +374,7 @@ const GroupArt = ({
 
 function OfferRows({
   deals,
-  format,
+  formatOf,
   nameOf,
   categoryLabel,
   forYou,
@@ -340,7 +388,7 @@ function OfferRows({
             category={categoryLabel(deal.offer.category)}
             deal={deal}
             forYou={forYou}
-            format={format}
+            format={formatOf(deal.offer)}
             name={nameOf(deal.offer)}
             onOpen={(button) => onOpen(button, deal)}
           />
@@ -350,24 +398,57 @@ function OfferRows({
   )
 }
 
-/** A group's dates, the day it is on, how many offers it has and its best value for money. */
+/** An event's chests, in the order they open. */
+const ChestRows = ({
+  deals,
+  totals,
+  formatOf,
+  nameOf,
+  onOpen,
+}: OfferRowsProps & { deals: readonly OfferDeal[]; totals: ChestTotals }) => (
+  <ol className="flex flex-col gap-1" data-testid="library-offers-chests">
+    {deals.map((deal) => (
+      <li key={deal.id}>
+        <ChestRow
+          deal={deal}
+          format={formatOf(deal.offer)}
+          name={nameOf(deal.offer)}
+          onOpen={(button) => onOpen(button, deal)}
+          total={totals.upTo.get(deal.id) ?? 0}
+        />
+      </li>
+    ))}
+  </ol>
+)
+
+/**
+ * A group's dates, the day it is on, how many offers it has and its best value for money; for an
+ * event's chests, how many there are and the currency the whole chain takes.
+ */
 function GroupSummary({
   group,
   forYou,
+  formatOf,
+  chestTotals: totals,
   nowMs,
 }: {
   group: OfferGroup
   forYou: ForYouValues
+  formatOf: OfferRowsProps["formatOf"]
+  chestTotals: ChestTotals
   nowMs: number
 }) {
   const { t, i18n } = useTranslation("library")
+  const count = useNumberFormat()
   const ratio = useNumberFormat({
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   })
-  const { status, today, deals } = group
+  const { status, today, deals, chests } = group
   const best = bestMultiple(deals, forYou)
-  return [
+  const total = chests ? chainTotal(group, totals) : null
+  const [first] = deals
+  const text = [
     status === null
       ? null
       : status.dated
@@ -380,11 +461,28 @@ function GroupSummary({
           })
         : t("offers.events.status.endedUndated"),
     today === null ? null : t("offers.events.day", today),
-    t("offers.events.offers", { count: deals.length }),
+    chests
+      ? t(
+          isCrates(group) ? "offers.chests.crateCount" : "offers.chests.count",
+          {
+            count: deals.length,
+          }
+        )
+      : t("offers.events.offers", { count: deals.length }),
     best === null
       ? null
       : t("offers.events.best", { multiple: ratio.format(best) }),
   ]
     .filter((part) => part !== null)
     .join(" · ")
+  if (total === null || first === undefined) return text
+  return (
+    <span className="flex flex-wrap items-center gap-x-1">
+      {`${text} ·`}
+      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+        <ChestCurrency format={formatOf(first.offer)} offer={first.offer} />
+        {t("offers.chests.total", { total: count.format(total) })}
+      </span>
+    </span>
+  )
 }

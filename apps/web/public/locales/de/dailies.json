@@ -216,6 +216,8 @@
   },
   "today": {
     "plan": "Heutiger Plan",
+    "showAll": "Alle {{count}} anzeigen",
+    "showMore": "Mehr anzeigen",
     "noRaidsLeft": "Für heute sind keine Raids mehr übrig.",
     "planMeta_one": "{{count}} Knoten · nach Zielpriorität",
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",
@@ -507,6 +509,14 @@
         "progress": {
           "title": "Mein Fortschritt",
           "content": "Erledigte Missionen, geöffnete Kisten und gehaltene Währung. Korrigiere sie hier, wenn ein Schritt fehlt."
+        },
+        "earnable": {
+          "title": "Punkte, die du verdienen kannst",
+          "content": "Was ein Tag mit Raids, Arena und Gilden-Raids etwa bringt und welche Stufe du damit am Ende erreichst. Wähle deine Auffüllungen zum Vergleichen."
+        },
+        "chains": {
+          "title": "Missionsketten",
+          "content": "Wo du mit und ohne die Ketten landest und was jede bringt. Öffne eine, um ihre Missionen zu sehen."
         }
       }
     },
@@ -586,7 +596,7 @@
         },
         "listButton": {
           "title": "Einkaufsliste",
-          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt und wie viele Einträge zu prüfen sind."
+          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt oder welche Woche zuerst darüber liegt, und wie viele Einträge zu prüfen sind."
         },
         "planTab": {
           "title": "Einkaufsliste",
@@ -594,7 +604,7 @@
         },
         "listTotal": {
           "title": "Listensumme",
-          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events. Tippe, um deine Einkaufsliste zu öffnen."
+          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events, oder die erste Woche, die darüber liegt. Tippe, um deine Einkaufsliste zu öffnen."
         },
         "coverage": {
           "title": "Abdeckung",

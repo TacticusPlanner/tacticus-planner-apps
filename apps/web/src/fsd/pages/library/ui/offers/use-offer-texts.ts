@@ -24,7 +24,7 @@ export function useOfferPriceText(
 /**
  * How many times its price an offer is worth: one figure, or the worst to the best of a deal's
  * sizes; "at least" when some of its rewards have no price. "Not valued" with nothing to go by, and
- * nothing at all for a free offer.
+ * nothing at all for a free offer or an event's chest.
  */
 export function useOfferMultipleText(): (value: DealValue) => string | null {
   const { t } = useTranslation("library")
@@ -33,7 +33,7 @@ export function useOfferMultipleText(): (value: DealValue) => string | null {
     maximumFractionDigits: 1,
   })
   return (value) => {
-    if (value.state === "free") return null
+    if (value.state === "free" || value.state === "eventChest") return null
     if (value.state === "unvalued") return t("offers.row.notValued")
     const [from, to] = [ratio.format(value.worst), ratio.format(value.best)]
     if (value.atLeast) return t("offers.row.atLeast", { multiple: from })

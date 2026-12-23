@@ -794,24 +794,21 @@ describe("LeaderboardSection", () => {
       ).not.toBeInTheDocument()
     })
 
-    it("disables the Goals Preview switch with the reason", () => {
-      renderLeaderboard({ goals: { ...noGoals, availability: "failed" } })
-      expect(filterSwitch("Goals preview")).toBeDisabled()
-      expect(filter("leaderboard-goals-preview-hint")).toHaveTextContent(
-        "Goals unavailable"
-      )
-      cleanupRender()
-      renderLeaderboard()
-      expect(filter("leaderboard-goals-preview-hint")).toHaveTextContent(
-        "No active goals for this event's units"
-      )
-      cleanupRender()
-      renderLeaderboard({ goals: { ...noGoals, availability: "noRoster" } })
-      expect(filterSwitch("Goals preview")).toBeDisabled()
-      expect(filter("leaderboard-goals-preview-hint")).toHaveTextContent(
-        "Sync your roster to preview goals"
-      )
-    })
+    // One render per test: three full leaderboards in one ran past the timeout under coverage.
+    it.each([
+      ["failed", "Goals unavailable"],
+      ["noGoals", "No active goals for this event's units"],
+      ["noRoster", "Sync your roster to preview goals"],
+    ] as const)(
+      "disables the Goals Preview switch with the reason: %s",
+      (availability, reason) => {
+        renderLeaderboard({ goals: { ...noGoals, availability } })
+        expect(filterSwitch("Goals preview")).toBeDisabled()
+        expect(filter("leaderboard-goals-preview-hint")).toHaveTextContent(
+          reason
+        )
+      }
+    )
 
     it("turns Goals Preview on through the page", () => {
       const onPreviewChange = vi.fn()

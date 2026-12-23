@@ -73,6 +73,7 @@ type GoalCardProps = Pick<
   | "metrics"
   | "potentialProgress"
   | "onEdit"
+  | "onShowMaterials"
   | "onJumpToGoal"
   | "levelPotentialProgress"
   | "levelChargedXp"
@@ -81,6 +82,7 @@ type GoalCardProps = Pick<
   | "onToggleSelected"
   | "onSelectRange"
   | "reachedByGoalId"
+  | "attainmentByGoalId"
   | "cascadeContext"
   | "projectRemoval"
   | "seasonFit"
@@ -108,11 +110,13 @@ export const GoalCard = memo(
     row,
     actions,
     onEdit = () => undefined,
+    onShowMaterials,
     onJumpToGoal,
     potentialProgress,
     levelPotentialProgress,
     estimates,
     cascadeContext,
+    attainmentByGoalId,
     projectRemoval,
     seasonFit,
     moves,
@@ -128,6 +132,7 @@ export const GoalCard = memo(
     const { t, i18n } = useTranslation()
     const catalog = useGoalCatalog()
     const { getEntityName } = catalog
+    const attainment = attainmentByGoalId?.get(row.goalId) ?? "Unknown"
     const name = getEntityName(row.entityType, row.entityId)
     const data = deriveGoalRowData(
       row,
@@ -215,9 +220,11 @@ export const GoalCard = memo(
           >
             <GoalRowActions
               actions={actions}
+              attainment={attainment}
               cascadeContext={cascadeContext}
               moves={moves}
               onEdit={onEdit}
+              onShowMaterials={onShowMaterials}
               onMove={(displacedGoalId) =>
                 onMenuMove?.(row.goalId, displacedGoalId)
               }
@@ -392,7 +399,10 @@ export const GoalCard = memo(
               disabled={actions.pendingIds.has(row.goalId)}
               onClick={(event) => {
                 stopRowNavigation(event)
-                void actions.remove(row.goalId)
+                void actions.remove(row.goalId, {
+                  attainment,
+                  source: "ReachedCard",
+                })
               }}
               size="sm"
               variant="ghost"

@@ -42,6 +42,7 @@ export function GoalsCards({
   metrics,
   potentialProgress,
   onEdit,
+  onShowMaterials,
   onReorder,
   reorderEnabled = false,
   reorderPending = false,
@@ -54,6 +55,7 @@ export function GoalsCards({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   selection = EMPTY_SELECTION,
@@ -127,12 +129,14 @@ export function GoalsCards({
             metrics={metrics}
             moves={menuMoves?.get(row.goalId)}
             onEdit={onEdit}
+            onShowMaterials={onShowMaterials}
             onJumpToGoal={onJumpToGoal}
             onMenuMove={onMenuMove}
             onToggleSelected={onToggleSelected}
             onSelectRange={onSelectRange}
             potentialProgress={potentialProgress}
             projectRemoval={projectRemoval}
+            attainmentByGoalId={attainmentByGoalId}
             reachedByGoalId={reachedByGoalId}
             row={row}
             seasonFit={seasonFit}

@@ -12,8 +12,10 @@ export {
 } from "./model/cart"
 export {
   eventShopBudget,
+  eventShopWeekBudgets,
   listTotal,
   type EventShopBudget,
+  type EventShopWeekBudget,
 } from "./model/budget"
 export { classifyCart, type ClassifiedEntry } from "./model/classify"
 export { entryKey } from "./model/entry"

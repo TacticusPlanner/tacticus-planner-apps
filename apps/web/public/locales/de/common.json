@@ -260,7 +260,7 @@
     "craftedUpgrades": "Benötigte hergestellte Upgrades",
     "energyEach": "Energie pro Stück",
     "energyTotal": "Energie gesamt",
-    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt die noch fehlenden. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
+    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt alle Exemplare, oder nur die fehlenden, wenn „Meine Verbesserungen einbeziehen“ an ist. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Keine Schlacht lässt seine Teile fallen",
     "alreadyApplied": "Bereits angewendet",
@@ -1049,6 +1049,14 @@
         "warHistory": "Kriegsverlauf"
       },
       "cappedCount": "{{count}} voll",
+      "tokenDue": "Bereit",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Raid",
+        "bombTokens": "Bomben",
+        "onslaught": "Ansturm",
+        "salvageRun": "Beute"
+      },
       "events": "Events",
       "calendar": "Kalender",
       "upcoming": "Demnächst",
@@ -1745,7 +1753,8 @@
       "moveToPriorityConfirm": "Ziel verschieben",
       "moveToPriorityCancel": "Abbrechen",
       "movedTo": "Auf Priorität {{position}} von {{total}} verschoben.",
-      "edit": "Bearbeiten"
+      "edit": "Bearbeiten",
+      "materials": "Materialien"
     },
     "bulk": {
       "pause": "Pausieren",
@@ -2282,9 +2291,12 @@
         "off": "Keine Saison-Passung",
         "battlePass": "Battle Pass",
         "guildRaid": "Gildenraid",
-        "guildWar": "Gildenkrieg"
+        "guildWar": "Gildenkrieg",
+        "legendaryEvent": "Nächstes LE"
       },
+      "nextEvent": "Nächstes LE · {{name}}",
       "unavailable": "Noch keine Saisondaten verfügbar",
+      "unavailableEvent": "Noch nicht angekündigt",
       "fit": {
         "thisSeason": "Diese Saison",
         "nextSeason": "Nächste Saison",
@@ -2530,6 +2542,32 @@
         "showFewer": "Weniger anzeigen"
       },
       "planEvents": "Kampagnen-Events planen"
+    },
+    "materials": {
+      "title": "Materialien für {{unit}}",
+      "description": "Was dieses Ziel braucht und was du dafür hast.",
+      "descriptionPaused": "Dieses Ziel ist pausiert, daher zählt dein ganzer Bestand dafür.",
+      "loadError": "Die Materialien dieses Ziels konnten nicht berechnet werden.",
+      "show": "Anzeigen",
+      "base": "Basis",
+      "crafted": "Hergestellt",
+      "missingOnly": "Nur fehlende",
+      "showAll": "Alle anzeigen",
+      "ready": "{{ready}} von {{total}} bereit",
+      "rowReady": "Bereit",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} fehlt",
+      "missing_other": "{{amount}} fehlen",
+      "takenAhead_one": "{{amount}} weiteres im Bestand, von Zielen mit höherer Priorität belegt",
+      "takenAhead_other": "{{amount}} weitere im Bestand, von Zielen mit höherer Priorität belegt",
+      "craftedCounted": "Bereits hergestellte Upgrades sind von diesen Mengen abgezogen.",
+      "partlyCovered": "Upgrades, die ein Ziel mit höherer Priorität schon abdeckt, sind nicht aufgeführt.",
+      "covered": "Ein Ziel mit höherer Priorität deckt bereits alles ab, was dieses braucht.",
+      "nothing": "Dieses Ziel braucht keine weiteren Upgrade-Materialien.",
+      "allCrafted": "Deine hergestellten Upgrades decken alles ab, was dieses Ziel braucht.",
+      "noneMissing": "Nichts fehlt: Du hast alles, was dieses Ziel braucht.",
+      "alsoNeeds": "Außerdem benötigt",
+      "acrossGoals": "Über alle deine Ziele"
     },
     "target": {
       "title": "Ziel",
@@ -2871,7 +2909,7 @@
         },
         "seasonFit": {
           "title": "Saison-Passung",
-          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele in die nächste Saison rutschen."
+          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison oder das nächste Legendäre Event, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele zu spät fertig werden."
         },
         "deadlineFit": {
           "title": "Projektfrist",

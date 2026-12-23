@@ -35,8 +35,10 @@ import type { NextTokenEmpty, TokenPlanView } from "../lib/token-plan-view"
 import { unknownChip } from "../lib/unit-chips"
 import { useTokenPlanOrder } from "../model/token-plan-order"
 import type { TokenPlanOrder } from "../model/token-plan-order"
+import { useNextTokenShape } from "../model/use-next-token-shape"
 import { useNextTokenShown } from "../model/use-next-token-shown"
 import { useTokenShown } from "../model/use-token-shown"
+import { NextTokenSkeleton } from "./next-token-skeleton"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
 import { OtherTries } from "./bonus-other-tries"
@@ -138,6 +140,7 @@ export function NextTokenCard({
   const { t } = useTranslation("legendaryEvents")
   const [order, setOrder] = useTokenPlanOrder()
   useNextTokenShown(eventId, view)
+  const shape = useNextTokenShape(eventId, view)
   const { ordered, listed, shown, order: shownAs } = shownOrder(view, order)
   const changed = useChangedFlag(
     shown ? `${shown.laneId}:${shown.battleIndex}:${shown.teamId}` : null
@@ -153,8 +156,8 @@ export function NextTokenCard({
 
   return (
     // The heading sits above the card, as every section's does (LE audit 2, X3). While loading,
-    // the Order switch's height, so the content doesn't move down when it appears (CLS audit
-    // 2026-11-15).
+    // the Order switch itself holds its place unseen: on a phone it wraps to a row of its own, so
+    // only its real width keeps the card from moving down when it appears.
     <PageSection
       actions={
         canOrder && view.next ? (
@@ -163,10 +166,24 @@ export function NextTokenCard({
               missions={view.missionOrder !== null}
               onChange={setOrder}
               order={shownAs}
+              safeFirst={view.safeFirstOrder !== null}
             />
           </span>
-        ) : view.kind === "loading" ? (
-          <span aria-hidden="true" className="h-9" />
+        ) : view.kind === "loading" && shape === "token" ? (
+          <Skeleton
+            aria-hidden="true"
+            className="rounded-lg"
+            data-testid="next-token-order-placeholder"
+          >
+            <div className="invisible">
+              <TokenPlanOrderSwitch
+                missions
+                onChange={setOrder}
+                order={order}
+                safeFirst
+              />
+            </div>
+          </Skeleton>
         ) : undefined
       }
       description={syncStatus}
@@ -177,9 +194,10 @@ export function NextTokenCard({
           battle doesn't pass unnoticed (LE audit 4, R3). */}
       <Card
         className={cn(
-          "py-4 transition-shadow duration-500",
-          // The token's lane colour along the top (feedback Dec 10, run tab A).
-          shownLane && ["border-t-4", LANE_TONE[shownLane].border],
+          // The token's lane colour along the top (feedback Dec 10, run tab A); always there, so
+          // the content doesn't move when a token shows.
+          "border-t-4 py-4 transition-shadow duration-500",
+          shownLane ? LANE_TONE[shownLane].border : "border-t-transparent",
           changed && "ring-2 ring-primary"
         )}
         data-changed={changed ? "true" : undefined}
@@ -195,10 +213,7 @@ export function NextTokenCard({
               <span className="sr-only">
                 {t("tokenPlan.nextToken.loading")}
               </span>
-              {/* About a planned token's height (the token and four Up next rows, which stack on a
-                phone), the common state on this card, so the cards below don't jump down when the
-                plan arrives (CLS audit 2026-11-15). */}
-              <Skeleton className="h-100 w-full rounded-lg @4xl/next-token:h-76" />
+              <NextTokenSkeleton isMobile={isMobile} shape={shape} />
             </div>
           ) : null}
           {view.kind === "unavailable" ? (

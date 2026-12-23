@@ -11,7 +11,6 @@ import {
 
 import type { HrePayoffEventProgress } from "@/features/hre-missions"
 import type { HreChain, HrePayoffRules } from "@/entities/hre-mission"
-import { useTaskText } from "@/widgets/event-rewards"
 import { useNumberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 
@@ -20,6 +19,7 @@ import {
   chainNextMission,
   nextCrate,
 } from "../../model/hre-payoff-view"
+import { useChainTaskText } from "../../model/use-chain-task-text"
 import { CurrencyAmount } from "./payoff-parts"
 
 /** The next crate and each playable chain's next mission, each with its button to tick it off. */
@@ -43,16 +43,8 @@ export function TodayCard({
 }) {
   const { t } = useTranslation("hre")
   const numbers = useNumberFormat()
-  const text = useTaskText()
+  const taskText = useChainTaskText(heroName)
   const crate = nextCrate(chests, progress.crates, progress.currency)
-  const taskText = (task: HreChain["missions"][number]["tasks"][number]) =>
-    text
-      .task({
-        taskId: task.name,
-        target: task.target,
-        parameters: task.parameters,
-      })
-      .replaceAll("{[HERO_NAME]}", heroName)
   return (
     <Card data-testid="hre-payoff-today">
       <CardHeader>

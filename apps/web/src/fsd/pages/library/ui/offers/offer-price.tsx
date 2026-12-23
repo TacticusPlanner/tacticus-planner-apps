@@ -65,7 +65,7 @@ export function DealPrice({
 }
 
 /** A shop product's currency icon and amount; the currency's name where it has no icon. */
-function CostAmount({
+export function CostAmount({
   offer,
   format,
 }: {
@@ -89,5 +89,22 @@ function CostAmount({
         </>
       )}
     </span>
+  )
+}
+
+/** The icon of the currency an event's chests cost, before an amount of it. */
+export function ChestCurrency({
+  offer,
+  format,
+}: {
+  offer: OfferPriced
+  format: OfferRewardFormat
+}) {
+  if (offer.cost == null) return null
+  const { iconUrl, label } = format.reward(offer.cost.type, 2)
+  return iconUrl === undefined ? (
+    label
+  ) : (
+    <EntityIcon alt={label} size="icon" src={iconUrl} />
   )
 }

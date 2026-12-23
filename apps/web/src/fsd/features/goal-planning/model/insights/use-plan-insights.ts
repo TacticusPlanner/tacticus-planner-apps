@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from "react"
+import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useIsAuthenticated } from "@azure/msal-react"
 import { unitIdSchema } from "@workspace/game-domain"
@@ -9,14 +9,16 @@ import {
 } from "@workspace/player-data/queries"
 
 import { useGlobalGoalPlan } from "@/entities/goal"
+import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
 import { usePlanningSettings } from "@/entities/planning-setting"
 import {
   hreShardReasons,
   toOnslaughtRunsPerDay,
-  useLevelRules,
+  useLevelRulesRead,
 } from "@/entities/goal-farming"
 import { useHreShardSources } from "@/entities/hre-mission"
+import { GameCatalogContext } from "@/shared/game-catalog-status"
 import { compareCodeUnits, readyData, useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
@@ -31,6 +33,13 @@ import {
   toOrbs,
   toXpBooks,
 } from "../shared/read-data"
+
+/** Another plan to run instead of the account's Active goals: the same goals in another order, or
+ *  with goals not created yet. `key` changes whenever the added goals do. */
+export interface PlanWhatIf {
+  entries: readonly { goal: GoalDetail }[]
+  key: string
+}
 
 type FetchState =
   | { status: "idle" }
@@ -59,9 +68,13 @@ type FetchState =
  * batch-fetch shape as `usePlanEstimate`, but covers every costable goal type (Rank, MoW Ability,
  * Ascension, Unlock, Shards) rather than Rank alone — Character Ability has no cost data anywhere and
  * contributes nothing. No-ops (the empty result) while no project is selected or it has no costable
- * members. The actual aggregation is pure and lives in `plan-insights-calc.ts` — this hook is only the batch-fetch + caching shell around it, mirroring `usePlanEstimate`.
+ * members. `whatIf` runs another plan through the same engine and inputs (what the dates become if goals
+ * are added or moved). The actual aggregation is pure and lives in `plan-insights-calc.ts` — this hook is only the batch-fetch + caching shell around it, mirroring `usePlanEstimate`.
  */
-export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
+export function usePlanInsights(
+  scopeGoalIds?: readonly string[] | null,
+  whatIf?: PlanWhatIf
+) {
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useGlobalGoalPlan()
   const {
@@ -97,15 +110,23 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
   const liveProgress = readyData(
     usePlayerChunk("live-progress", chunkOrUndefined)
   )
-  const onslaughtRewards = readyData(useCatalogDataset("onslaught-rewards"))
-  const onslaughtRunsPerDay = readyData(
-    useCatalogDataset("global-values", toOnslaughtRunsPerDay)
+  const onslaughtRewardsRead = useCatalogDataset("onslaught-rewards")
+  const onslaughtRewards = readyData(onslaughtRewardsRead)
+  const onslaughtRunsPerDayRead = useCatalogDataset(
+    "global-values",
+    toOnslaughtRunsPerDay
   )
-  const shops = readyData(useCatalogDataset("shops"))
+  const onslaughtRunsPerDay = readyData(onslaughtRunsPerDayRead)
+  const shopsRead = useCatalogDataset("shops")
+  const shops = readyData(shopsRead)
   // "Campaigns to push": who the player owns, their Power Level and the Elite threshold.
   const { ownedUnitIds, powerLevel, eliteCampaignMinPowerLevel } =
     useCampaignGateContext()
-  const levelRules = useLevelRules()
+  const levelRulesRead = useLevelRulesRead()
+  const levelRules = readyData(levelRulesRead)
+  // While the catalog itself syncs, an empty dataset is one that hasn't arrived yet.
+  const catalogStatus = useContext(GameCatalogContext)?.status
+  const catalogSyncing = catalogStatus === "idle" || catalogStatus === "syncing"
   const { settings: planningSettings } = usePlanningSettings()
   // A featured hero's shards come from their running or upcoming Hero Release Event.
   const hreSources = useHreShardSources()
@@ -120,7 +141,7 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
   const [fetchState, setFetchState] = useState<FetchState>({ status: "idle" })
   const [runAttempt, setRunAttempt] = useState(0)
 
-  const activeMembers = globalPlan.entries
+  const activeMembers = whatIf?.entries ?? globalPlan.entries
   const scopeIds = scopeGoalIds ? new Set(scopeGoalIds) : undefined
   const scopeKey = scopeGoalIds
     ? scopeGoalIds.toSorted(compareCodeUnits).join(",")
@@ -179,7 +200,7 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
     powerLevel,
     eliteCampaignMinPowerLevel,
   ].join("|")
-  const calculationKey = `${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}`
+  const calculationKey = `${whatIf?.key ?? ""}:${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}`
   // A project scope that holds none of the plan's Active goals has nothing to report.
   const hasQuery =
     isAuthenticated &&
@@ -199,6 +220,17 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
     !globalPlan.loading && onslaughtProgressQuery.isSuccess
   // A failed goals/progress or catalog read would otherwise leave `loading` true forever.
   // So does a run that threw: without this it would sit on "loading" with nothing to retry.
+  // An empty dataset the run needs is as final as a failed read once the catalog has synced.
+  const failedReads = [
+    { read: onslaughtRewardsRead, empty: onslaughtRewards?.length === 0 },
+    { read: onslaughtRunsPerDayRead, empty: onslaughtRunsPerDay === undefined },
+    { read: shopsRead, empty: false },
+    { read: levelRulesRead, empty: levelRules === undefined },
+  ].filter(
+    ({ read, empty }) =>
+      read.status === "error" ||
+      (read.status === "ready" && empty && !catalogSyncing)
+  )
   const runFailed =
     fetchState.status === "error" && fetchState.key === calculationKey
   const isError =
@@ -206,12 +238,14 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
     (globalPlan.isError ||
       onslaughtProgressQuery.isError ||
       catalogReadError ||
+      failedReads.length > 0 ||
       runFailed)
   const retry = () => {
     if (runFailed) setRunAttempt((attempt) => attempt + 1)
     if (globalPlan.isError) globalPlan.retry()
     if (onslaughtProgressQuery.isError) void onslaughtProgressQuery.refetch()
     if (catalogReadError) retryCatalogReads()
+    for (const { read } of failedReads) read.retry()
   }
   // Upgrades and the eligible battles load separately and start out as empty maps, so without
   // waiting on them a run can see every crafted material as unfarmable and never redo it.

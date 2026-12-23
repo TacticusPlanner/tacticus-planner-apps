@@ -21,6 +21,7 @@ import type {
 } from "@/entities/goal-farming"
 
 import type { CampaignLockReason } from "../unlock-paths/campaign-track-gate"
+import type { GoalUpgradeCoverage } from "./plan-upgrade-coverage"
 
 // Input/output shapes for the Insights view's plan-wide aggregation (plan-insights-calc.ts), kept
 // separate from the calc itself — mirrors estimate.domain.ts / estimate.ts.
@@ -73,6 +74,12 @@ export interface PlanResourceNeeds {
  *  once higher-tier stock is used, and how many of those the owned stock doesn't cover. */
 export interface PlanUpgradeNeed extends ItemNeed {
   goalIds: string[]
+}
+
+/** One upgrade material of one goal: how many the goal needs and how many of those the stock doesn't
+ *  cover (`short` <= `need`). Same rules as `PlanUpgradeNeed`, for a single goal. */
+export interface GoalUpgradeNeed extends ItemNeed {
+  id: UpgradeId
 }
 
 /** Every item's have / need over the scoped goals, keyed for a page that lists items one by one. */
@@ -315,6 +322,13 @@ export interface PlanInsightsResult {
   /** Every planned goal's base upgrade materials still to farm (the same count `totals.upgradesByRarity`
    *  sums for the scoped goals), scope or not. */
   upgradesToFarmByGoalId: ReadonlyMap<string, number>
+  /** Every planned goal's upgrade materials, base and crafted, scope or not: its own need and what is
+   *  still short once the goals ranked ahead of it have taken their share of the stock. A goal an
+   *  earlier one covers entirely, or that needs no upgrades, has no entry. */
+  upgradeNeedsByGoalId: ReadonlyMap<string, readonly GoalUpgradeNeed[]>
+  /** Goals whose upgrades goals ranked ahead for the same unit already cover, in part or in full; a
+   *  goal they cover nothing of has no entry. */
+  upgradeCoverageByGoalId: ReadonlyMap<string, GoalUpgradeCoverage>
   /** Every goal the run planned (Active, in priority order), scope or not; the ones missing from
    *  `goalDates` are what a scoped `unestimatedGoalCount` would count. */
   plannedGoalIds: readonly string[]
@@ -384,6 +398,8 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   unestimatedGoalCount: 0,
   goalDates: new Map(),
   upgradesToFarmByGoalId: new Map(),
+  upgradeNeedsByGoalId: new Map(),
+  upgradeCoverageByGoalId: new Map(),
   plannedGoalIds: [],
   onslaughtWaitDate: null,
   goalOutlook: [],

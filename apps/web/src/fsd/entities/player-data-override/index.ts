@@ -48,6 +48,7 @@ export {
   useEffectiveCampaignEventProgress,
   useEligibleCampaignBattles,
 } from "./model/use-eligible-campaign-battles"
+export { lastDailyResetAt } from "./model/todays-battle-attempts"
 export {
   onslaughtReward,
   rewardKeys,

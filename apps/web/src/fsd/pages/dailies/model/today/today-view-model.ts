@@ -163,6 +163,15 @@ export function buildTodayView(
 }
 
 /**
+ * How many raids the plan area lists: the plan's, or those of Bonus raids in its place. Undefined
+ * while Bonus raids is cut to its top entries there, so nothing calls a part of the list all of it.
+ */
+export function planAreaRaidCount(view: TodayView): number | undefined {
+  if (!view.selection.bonusReplacesPlan) return view.planNodeCount
+  return view.bonusMoreCount > 0 ? undefined : view.bonusShown.length
+}
+
+/**
  * The have/need a Today's attempts row shows for the resource its node drops: what the player holds
  * against the total every goal in the plan needs, so the figure stays visible after the node's plan
  * card is raided out of Today's plan. `done` once the holding covers the need. Undefined when no goal

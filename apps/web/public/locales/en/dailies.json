@@ -216,6 +216,8 @@
   },
   "today": {
     "plan": "Today's plan",
+    "showAll": "Show all {{count}}",
+    "showMore": "Show more",
     "noRaidsLeft": "No raids left for today.",
     "planMeta_one": "{{count}} node · goal priority order",
     "planMeta_other": "{{count}} nodes · goal priority order",
@@ -507,6 +509,14 @@
         "progress": {
           "title": "My progress",
           "content": "Missions done, crates opened and currency held. Correct them here if you missed a step."
+        },
+        "earnable": {
+          "title": "Points you can earn",
+          "content": "About what a day of raids, Arena and Guild Raids pays, and the tier that reaches by the end. Pick your refills to compare."
+        },
+        "chains": {
+          "title": "Mission chains",
+          "content": "Where you end with and without the chains, and what each one adds. Open one to see its missions."
         }
       }
     },
@@ -586,7 +596,7 @@
         },
         "listButton": {
           "title": "Shopping list",
-          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income, and how many items need review."
+          "content": "Open your shopping list and Coverage. The button shows your list total, how it compares with the free income or the first week that goes over it, and how many items need review."
         },
         "planTab": {
           "title": "Shopping list",
@@ -594,7 +604,7 @@
         },
         "listTotal": {
           "title": "List total",
-          "content": "What your shopping list costs, bought plus still to buy, against the event's free income. Tap to open your shopping list."
+          "content": "What your shopping list costs, bought plus still to buy, against the event's free income, or the first week that goes over it. Tap to open your shopping list."
         },
         "coverage": {
           "title": "Coverage",

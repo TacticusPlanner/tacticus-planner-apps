@@ -225,6 +225,78 @@ describe("buildTokenPlanView", () => {
     expect(view.plan.totalPoints).toBe(5 * 65 + 191)
   })
 
+  describe("Safe first order in the plan wizard", () => {
+    // The wizard's draft: every team has a depth per run, and its estimates are per run too.
+    const perRun = (
+      sureDepthsByRun?: TokenPlanViewInput["sureDepthsByRun"]
+    ) => {
+      const [five, melee] = workedTeams
+      const depth = (run: 2 | 3, clears: number) => ({
+        run,
+        expectedBattleClears: clears,
+        expectedBattleClearsSource: "estimate" as const,
+        recordedAt: "",
+      })
+      return ready(
+        buildTokenPlanView(
+          workedViewInput({
+            estimates: { kind: "hidden" },
+            perRunDepths: true,
+            sureDepthsByRun,
+            plan: {
+              enabled: true,
+              status: "success",
+              data: workedPlan([
+                { ...five!, runDepths: [depth(2, 6), depth(3, 8)] },
+                { ...melee!, runDepths: [depth(2, 5), depth(3, 5)] },
+              ]),
+            },
+          })
+        )
+      )
+    }
+    const played = (tokens: TokenPlanReady["plan"]["tokens"] | undefined) =>
+      tokens?.map((token) => `${token.teamId} ${token.battleIndex + 1}`)
+
+    it("reads each token's risk from its own run's estimate", () => {
+      const view = perRun(
+        new Map([
+          ["five", { 2: 5, 3: 7 }],
+          ["melee", { 2: 5, 3: 5 }],
+        ])
+      )
+
+      const [run2, run3] = view.byRun!.sections
+      const safe = view.safeFirstOrder!.tokens
+      // Run 2: Five's battle 6 is past its safe depth (5) there, so it is that run's last token.
+      expect(played(safe.slice(0, run2!.count))?.at(-1)).toBe("five 6")
+      expect(played(view.plan.tokens.slice(0, run2!.count))?.at(-1)).not.toBe(
+        "five 6"
+      )
+      // Run 3: battle 7 is safe by then, battle 8 is not.
+      expect(played(safe.slice(run3!.start))).toEqual(["five 7", "five 8"])
+      // The same tokens and points, in the same supply slots.
+      expect(safe.map((token) => token.slot)).toEqual(
+        view.plan.tokens.map((token) => token.slot)
+      )
+      expect(safe.at(-1)?.runningPoints).toBe(
+        view.plan.tokens.at(-1)?.runningPoints
+      )
+    })
+
+    it("counts a depth set by hand as safe", () => {
+      const view = perRun(new Map([["five", { 2: null, 3: null }]]))
+
+      expect(played(view.safeFirstOrder?.tokens)).toEqual(
+        played(view.plan.tokens)
+      )
+    })
+
+    it("is not built without the runs' safe depths", () => {
+      expect(perRun().safeFirstOrder).toBeNull()
+    })
+  })
+
   it("names run 3 as next for Uthar between runs, with runs 1 and 2 Done", () => {
     const view = ready(buildTokenPlanView(betweenRunsInput(UTHAR_RUN_STARTS)))
 

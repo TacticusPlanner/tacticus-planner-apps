@@ -34,45 +34,37 @@ export function heroReleaseEventResourceIcon(
 }
 
 // Each Hero Release Event pays in its featured faction's own currency (Oaths, Motive Force Charges…);
-// the game ships a glyph for only these factions.
-const heroReleaseCurrencyKeys: Record<string, string> = {
-  Aeldari: "Aeldari",
-  DarkAngels: "DarkAngels",
-  EmperorsChildren: "EmpChi",
-  Genestealers: "Genestealers",
-  LeaguesOfVotann: "LeaguesOfVotann",
-  Necrons: "Necrons",
-  Orks: "Orks",
-  Sisterhood: "Sisterhood",
-  SpaceWolves: "SpaceWolves",
-  Tau: "Tau",
-  TheLostAndTheDamned: "TheLostAndTheDamned",
+// the game ships a glyph for only these factions. It has none named after the Adeptus Astartes, so
+// the Oath uses the May 2026 seasonal event's currency icon, the same red Oath seal.
+const heroReleaseCurrencyFiles: Record<string, string> = {
+  AdeptusAstartes: "liveevents/ui_icon_resource_event_currency_may_2026",
+  Aeldari: "fonts/Hre_Currency_Aeldari",
+  DarkAngels: "fonts/Hre_Currency_DarkAngels",
+  EmperorsChildren: "fonts/Hre_Currency_EmpChi",
+  Genestealers: "fonts/Hre_Currency_Genestealers",
+  LeaguesOfVotann: "fonts/Hre_Currency_LeaguesOfVotann",
+  Necrons: "fonts/Hre_Currency_Necrons",
+  Orks: "fonts/Hre_Currency_Orks",
+  Sisterhood: "fonts/Hre_Currency_Sisterhood",
+  SpaceWolves: "fonts/Hre_Currency_SpaceWolves",
+  Tau: "fonts/Hre_Currency_Tau",
+  TheLostAndTheDamned: "fonts/Hre_Currency_TheLostAndTheDamned",
 }
 
 /** The featured faction's event currency, or `undefined` for a faction the game has no glyph for. */
 export function heroReleaseCurrencyIcon(factionId: string): string | undefined {
-  const key = heroReleaseCurrencyKeys[factionId]
-  return key ? datamineAssetUrl(`fonts/Hre_Currency_${key}.webp`) : undefined
+  const file = heroReleaseCurrencyFiles[factionId]
+  return file ? datamineAssetUrl(`${file}.webp`) : undefined
 }
 
-// The Legendary Event pays in its featured faction's event currency, the one that faction's Hero
-// Release Events use (the game's G_HRE_CURRENCY terms: Teaching Engrams for Tau, Oaths for the
-// Adeptus Astartes). The game ships no `Hre_Currency_AdeptusAstartes` glyph, so the Oath uses the
-// May 2026 seasonal event's currency icon, the same red Oath seal.
-const legendaryEventCurrencyFiles: Record<string, string> = {
-  AdeptusAstartes: "liveevents/ui_icon_resource_event_currency_may_2026",
-}
-
-/** The event currency of a Legendary Event featuring `factionId`, or `undefined` when the
- *  datamine has no icon for that faction's currency. */
+/**
+ * The event currency of a Legendary Event featuring `factionId`: the one that faction's Hero Release
+ * Events use (the game's G_HRE_CURRENCY terms). `undefined` when the datamine has no icon for it.
+ */
 export function legendaryEventCurrencyIcon(
   factionId: string | undefined
 ): string | undefined {
-  if (!factionId) return undefined
-  const own = legendaryEventCurrencyFiles[factionId]
-  return own
-    ? datamineAssetUrl(`${own}.webp`)
-    : heroReleaseCurrencyIcon(factionId)
+  return factionId ? heroReleaseCurrencyIcon(factionId) : undefined
 }
 
 const heroReleaseChestKeys: Record<string, string> = {

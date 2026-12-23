@@ -215,6 +215,10 @@ describe("RightNowTokenChips (phone Home)", () => {
     expect(arena).toHaveAttribute("data-capped", "true")
     expect(arena).toHaveTextContent("15/15Capped")
     expect(arena.tagName).toBe("DIV")
+    // A short name to fit the tile, the full one for screen readers.
+    const bombs = screen.getByTestId("token-chip-bombTokens")
+    expect(screen.getByText("Bombs")).toHaveAttribute("aria-hidden", "true")
+    expect(bombs).toHaveTextContent("Bomb tokens")
     expect(screen.getByTestId("token-chip-guildRaid")).toHaveAttribute(
       "href",
       "/dailies/guild-raids"
@@ -231,6 +235,59 @@ describe("RightNowTokenChips (phone Home)", () => {
     ])
     expect(screen.getByTestId("home-right-now-capped")).toHaveTextContent(
       "2 capped"
+    )
+  })
+
+  it("holds as many tiles as last time while loading, and one full-width row when there were none", () => {
+    writePreference(storedPreference("home", "tokenCount"), 4)
+    const { unmount } = render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+    const tiles = screen.getByTestId("token-availability-loading")
+    expect(tiles).toHaveClass("grid-cols-5")
+    expect(tiles.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4)
+    unmount()
+
+    writePreference(storedPreference("home", "tokenCount"), 0)
+    render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+    const row = screen.getByTestId("token-availability-loading")
+    expect(row).toHaveTextContent("Loading token status…")
+    expect(row).not.toHaveClass("grid")
+    expect(row.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1)
+  })
+
+  it("lays all five tokens out in one row of equal columns, without a carousel", async () => {
+    await seedLiveProgress(
+      {
+        gameModeTokens: {
+          arena: bucket({ nextTokenInSeconds: 60 }),
+          guildRaid: { tokens: bucket(), bombTokens: bucket() },
+          onslaught: bucket(),
+          salvageRun: bucket(),
+        },
+      },
+      Date.now() - 120_000
+    )
+
+    render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+
+    const row = await screen.findByRole("list", { name: "Token availability" })
+    expect(row).toHaveClass("grid", "grid-cols-5")
+    expect(row).not.toHaveClass("overflow-x-auto")
+    expect(row.children).toHaveLength(5)
+    // The next token came since the sync: the short "Ready", not a countdown.
+    expect(screen.getByTestId("token-chip-arena")).toHaveTextContent(
+      /3\/5Ready$/
     )
   })
 })

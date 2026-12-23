@@ -14,7 +14,8 @@ import { UnitTileSettingsProvider } from "@/features/legendary-event-plan"
 export function LegendaryEventsLayout() {
   return (
     <PageContainer
-      className="max-w-none"
+      // As tall as the page area, so the plan wizard can keep its footer at the bottom.
+      className="max-w-none flex-1"
       data-wide="true"
       data-testid="legendary-events-layout"
     >

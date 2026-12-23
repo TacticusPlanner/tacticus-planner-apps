@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
@@ -16,6 +16,7 @@ import {
   MobileReorderBar,
   OrderConflictBanner,
   useGoalAttainmentState,
+  goalDeleteAttainments,
   useGoalsOverviewMetrics,
   usePlanInsights,
   orderRowsByGlobalPriority,
@@ -41,6 +42,7 @@ import {
   deadlineCutoffGoalId,
   eventEndCutoffGoalId,
   seasonCutoffGoalId,
+  useNextEventFit,
   useProjectDeadlineFit,
   useSeasonFit,
   GoalEditDialog,
@@ -58,6 +60,7 @@ import type { GoalRow } from "@/features/goal-planning"
 import { GoalsLateNotices } from "./goals-estimates-error"
 import { GoalsPageStates } from "./goals-page-states"
 import { ProjectSelect, useProjects } from "@/entities/project"
+import { GoalMaterialsDialog } from "./goal-materials-dialog"
 import { GoalsList } from "./goals-list"
 import { useHoldForFirstPlan } from "../../model/goals-board/use-hold-for-first-plan"
 import { jumpToGoalRow } from "./jump-to-goal"
@@ -76,7 +79,7 @@ import {
   isTargetedFitChoice,
 } from "../../model/goals-board/targeted-fit-choice"
 import { DeadlineFitHeader } from "./deadline-fit-header"
-import type { GoalFitView } from "../../model/goals-board/season-fit-copy"
+import { goalFitView } from "../../model/goals-board/goal-fit-view"
 import {
   orderDefaultFirst,
   useEventTargetName,
@@ -141,6 +144,15 @@ export function GoalsPage() {
     "priority"
   )
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [materialsOf, setMaterialsOf] = useState<{
+    goalId: string
+    opener: HTMLElement | null
+  } | null>(null)
+  const showMaterials = useCallback(
+    (goalId: string, opener: HTMLElement | null) =>
+      setMaterialsOf({ goalId, opener }),
+    []
+  )
   const { getEntityName } = useGoalCatalog()
   const insightsRun = usePlanInsights(null)
   const insights = insightsRun.result
@@ -186,8 +198,10 @@ export function GoalsPage() {
   // Drives the "Unfulfilled" / "Reached" split (plan §3) — computed from synced player
   // progression, not the goal's lifecycle `status`. Archived goals are excluded: attainment isn't
   // meaningful once a goal has been taken out of active planning.
+  const attainmentState = useGoalAttainmentState(nonArchivedGoalIds)
   const { byGoalId: attainmentByGoalId, pending: attainmentPending } =
-    useGoalAttainmentState(nonArchivedGoalIds)
+    attainmentState
+  const deleteAttainmentByGoalId = goalDeleteAttainments(attainmentState)
   const isReached = (goalId: string) =>
     attainmentByGoalId.get(goalId)?.reached ?? false
   const reachedByGoalId = useMemo(
@@ -321,8 +335,13 @@ export function GoalsPage() {
   )
   const targeted = scopedProject?.target != null
   const deadlineChosen = targeted && targetedFitChoice === "projectDeadline"
+  const fitMode = effectiveSeasonFitMode(
+    targeted,
+    seasonFitMode,
+    targetedFitChoice
+  )
   const seasonFit = useSeasonFit(
-    effectiveSeasonFitMode(targeted, seasonFitMode, targetedFitChoice),
+    fitMode,
     nonArchivedRows,
     stableEstimates,
     reachedByGoalId
@@ -348,20 +367,22 @@ export function GoalsPage() {
     reachedByGoalId
   )
   const targetName = useEventTargetName(scopedProject?.target?.eventId ?? "")
-  const fitView: GoalFitView | null =
-    deadlineFit.status === "off"
-      ? activeSeasonFit
-      : deadlineFit.status === "ready"
-        ? {
-            kind: "deadline",
-            chip: t("goals.project.targetChip", {
-              name: targetName ?? deadlineFit.target.eventId,
-            }),
-            deadlineMs: deadlineFit.deadline.deadlineMs,
-            endMs: deadlineFit.deadline.endMs,
-            fits: deadlineFit.byGoalId,
-          }
-        : null
+  const nextEvent = useNextEventFit(
+    fitMode === "legendaryEvent",
+    nonArchivedRows,
+    estimatesPending ? undefined : stableEstimates,
+    reachedByGoalId
+  )
+  const nextEventId = nextEvent.run?.eventId ?? null
+  const nextEventName = useEventTargetName(nextEventId ?? "") ?? nextEventId
+  const eventChip = (name: string) => t("goals.project.targetChip", { name })
+  const fitView = goalFitView({
+    seasonFit: activeSeasonFit,
+    deadlineFit,
+    deadlineChip: eventChip(targetName ?? scopedProject?.target?.eventId ?? ""),
+    nextEvent,
+    nextEventChip: eventChip(nextEventName ?? ""),
+  })
   useGoalsOverviewTutorial(deadlineChosen)
   // The divider follows the one account-wide priority order, which only an ungrouped list shows.
   const orderedIds = rows.map((row) => row.goalId)
@@ -523,6 +544,7 @@ export function GoalsPage() {
         compact={isMobile}
         projectRemoval={projectRemoval}
         projects={projects.projects}
+        attainmentByGoalId={deleteAttainmentByGoalId}
         reachedByGoalId={reachedByGoalId}
         selectedRows={selectedRows}
       />
@@ -536,6 +558,10 @@ export function GoalsPage() {
       value={tab}
     />
   )
+
+  const materialsRow = materialsOf
+    ? nonArchivedRows.find((row) => row.goalId === materialsOf.goalId)
+    : undefined
 
   // In a targeted scope Move goals sits in the deadline header, otherwise beside the scope chips.
   const moveGoalsButton =
@@ -580,12 +606,16 @@ export function GoalsPage() {
             <SeasonFitSelect
               onValueChange={setTargetedFitChoice}
               projectDeadline
+              nextEvent={nextEvent}
+              nextEventName={nextEventName}
               state={seasonFit}
               value={targetedFitChoice}
             />
           ) : (
             <SeasonFitSelect
               onValueChange={setSeasonFitMode}
+              nextEvent={nextEvent}
+              nextEventName={nextEventName}
               state={seasonFit}
               value={seasonFitMode}
             />
@@ -687,6 +717,7 @@ export function GoalsPage() {
               onMenuMove={handleMenuMove}
               onReorder={handleReorder}
               onEdit={openEditGoal}
+              onShowMaterials={showMaterials}
               onJumpToGoal={jumpToGoal}
               onSelectAllVisible={selectAllVisible}
               onSelectRange={selectRange}
@@ -697,6 +728,7 @@ export function GoalsPage() {
                 insights.potentialProgressByGoalId.size === 0
               }
               projectRemoval={projectRemoval}
+              attainmentByGoalId={deleteAttainmentByGoalId}
               reachedByGoalId={reachedByGoalId}
               reorderEnabled={reorderAvailable}
               reorderPending={orderActions.pending}
@@ -763,6 +795,22 @@ export function GoalsPage() {
         onOpenGoal={openEditGoal}
         headerAction={<PageTourButton />}
       />
+      {materialsRow ? (
+        <GoalMaterialsDialog
+          onOpenChange={(open) => !open && setMaterialsOf(null)}
+          opener={materialsOf?.opener ?? null}
+          plan={insightsRun}
+          row={materialsRow}
+          sources={{
+            estimates: stableEstimates,
+            metrics: overviewMetrics,
+            levelChargedXp: insights.levelChargedXpByGoalId,
+            levelPoolXpAvailable: insights.levelPoolXpAvailableByGoalId,
+            xpBook,
+            reachedByGoalId,
+          }}
+        />
+      ) : null}
       {settingsOpen ? (
         <PlanningSettingsDialog open onOpenChange={setSettingsOpen} />
       ) : null}

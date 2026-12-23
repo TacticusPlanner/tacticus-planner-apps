@@ -17,22 +17,6 @@ vi.mock("@/entities/account", () => ({
   importFromProduction: (code: string) => importFromProduction(code),
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {
-    readonly status: number
-    readonly traceId?: string
-    constructor(
-      status: number,
-      message: string,
-      problem: { traceId?: string } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.traceId = problem.traceId
-    }
-  },
-}))
-
 import { StagingTransferTab } from "./staging-transfer-tab"
 
 describe("StagingTransferTab", () => {

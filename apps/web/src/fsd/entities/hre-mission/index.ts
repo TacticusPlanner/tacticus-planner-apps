@@ -74,10 +74,12 @@ export {
   HRE_PRESETS,
   HRE_RANK_PICKS,
   type HreChain,
+  type HreChainEffects,
   type HrePayoff,
   type HrePayoffRules,
   type HrePreset,
   type HreRankPick,
+  hreChainEffects,
   hrePayoff,
   hrePointsNeeded,
   ohSoCloseCost,
@@ -85,12 +87,12 @@ export {
   weeksBought,
 } from "./model/hre-payoff"
 export { hrePresetCosts } from "./model/hre-preset-cost"
+export { type HreDailyPoints, hreDailyPoints } from "./model/hre-daily-points"
 export {
   type HrePrep,
   type HrePrepBucket,
   type HrePrepTokens,
   bankedEnergy,
-  energyForPoints,
   hrePrep,
   pointsForEnergy,
   prepTokens,

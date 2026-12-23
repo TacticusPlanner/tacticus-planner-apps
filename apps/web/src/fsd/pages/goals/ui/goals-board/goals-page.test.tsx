@@ -1463,6 +1463,98 @@ describe("GoalsPage", () => {
       expect(cutoff.nextElementSibling).toHaveAttribute("data-season-fit", "1")
     })
 
+    describe("on the next Legendary Event", () => {
+      const event = (id: string, name: string, starts: string[]) => ({
+        id,
+        name,
+        eventStageStartDatesUtc: starts,
+      })
+      // Bile's run 1 is announced for Nov 8 to 15 and Uthar's run 3 for Nov 27 to Dec 4.
+      const bile = event("lostaBile", "Fabius Bile", ["2026-11-08T00:00:00Z"])
+      const uthar = event("votanUthar", "Ûthar", [
+        "2026-03-08T00:00:00Z",
+        "2026-10-04T00:00:00Z",
+        "2026-11-27T00:00:00Z",
+      ])
+      const seedEvents = (lres: (typeof bile)[]) =>
+        seedGameCatalog({
+          "event-definitions": seasonDefinitions,
+          "events-calendar": {},
+          lres,
+          characters: lres.map(({ id, name }) => ({ id, name })),
+        })
+
+      it("measures every goal against the earliest announced run and names it", async () => {
+        await seedEvents([uthar, bile])
+        const user = userEvent.setup()
+        renderPage()
+        await user.click(screen.getByTestId("goals-season-fit"))
+        await user.click(
+          await screen.findByRole("option", { name: "Next LE · Fabius Bile" })
+        )
+
+        // Done Nov 9 is during Bile's run; done Nov 30 is 16 days after it ends on Nov 15.
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("1"))
+        expect(fitOf(goalB.goalId)).toBe("2")
+        expect(
+          screen
+            .getAllByTestId("goal-deadline-fit")
+            .map((label) => label.textContent)
+            .toSorted(compareCodeUnits)
+        ).toEqual(["During event", "Misses by 16 d"])
+        expect(screen.getByTestId("goals-season-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile starts Nov 8. The next goal finishes during the event."
+        )
+        expect(screen.getByTestId("goals-event-end-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile ends Nov 15. The next goal finishes after it."
+        )
+        const trigger = screen.getByTestId("goals-season-fit")
+        expect(trigger).toHaveTextContent("Next LE · Fabius Bile")
+        // The unit's portrait (decorative, so it has no role) shows in the trigger too.
+        expect(within(trigger).getByAltText("")).toBeInTheDocument()
+        expect(screen.queryByTestId("goals-deadline-fit")).toBeNull()
+      })
+
+      it("measures against the run after a live one", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile, uthar])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        renderPage()
+
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("0"))
+        expect(fitOf(goalB.goalId)).toBe("1")
+        expect(screen.getByTestId("goals-season-fit")).toHaveTextContent(
+          "Next LE · Ûthar"
+        )
+      })
+
+      it("is disabled, and shows no fits when stored, while no later run is announced", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        const user = userEvent.setup()
+        renderPage()
+        await vi.waitFor(() =>
+          expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+        )
+
+        await user.click(screen.getByTestId("goals-season-fit"))
+        const option = await screen.findByRole("option", {
+          name: /Next Legendary Event/,
+        })
+        expect(option).toHaveAttribute("aria-disabled", "true")
+        expect(option).toHaveTextContent("Not announced yet")
+        expect(fitOf(goalB.goalId)).toBeNull()
+        expect(screen.queryByTestId("goals-season-cutoff")).toBeNull()
+      })
+    })
+
     describe("in a project targeting a Legendary Event", () => {
       // Uthar's run 3 runs Nov 27 to Dec 4; goal-b is done Nov 30, so it finishes during the run.
       const uthar = {
@@ -1988,7 +2080,39 @@ describe("GoalsPage bulk actions", () => {
     await vi.waitFor(() =>
       expect(screen.queryAllByTestId("goal-row")).toHaveLength(0)
     )
-    expect(deleteGoal).toHaveBeenCalledWith("goal-1")
+    // No roster was ever synced, so the page can't say whether the goal was reached.
+    expect(deleteGoal).toHaveBeenCalledWith("goal-1", {
+      attainment: "Unknown",
+      source: "Bulk",
+    })
+  })
+
+  it("reports each goal's own attainment when a bulk delete mixes reached and unreached goals", async () => {
+    await seedPlayerData({ characters: [ownedHero()] })
+    const reachedGoal = {
+      ...activeGoal,
+      goalId: "goal-reached",
+      globalPriority: 2,
+      config: { rank: { ...activeGoal.config.rank, end: 0 } },
+    }
+    listGoals.mockResolvedValue({
+      goals: [{ ...activeGoal, globalPriority: 1 }, reachedGoal],
+    })
+    const user = userEvent.setup()
+    renderPage("/plan/goals?status=all")
+    await vi.waitFor(() =>
+      expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+    )
+    await selectAll(user)
+
+    await user.click(screen.getByTestId("goals-bulk-delete"))
+    await user.click(await screen.findByTestId("delete-goal-confirm"))
+
+    await vi.waitFor(() => expect(deleteGoal).toHaveBeenCalledTimes(2))
+    expect(deleteGoal.mock.calls).toEqual([
+      ["goal-1", { attainment: "NotReached", source: "Bulk" }],
+      ["goal-reached", { attainment: "Reached", source: "Bulk" }],
+    ])
   })
 
   it("adds the selection to the chosen project keeping existing memberships", async () => {

@@ -1,6 +1,12 @@
-import type { Progression } from "@workspace/game-domain"
+import type { Progression, Rank } from "@workspace/game-domain"
 
-import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
+import type {
+  LegendaryEventRosterUnit,
+  LegendaryEventRun,
+  LegendaryEventRunStart,
+  UpgradeStep,
+} from "@/entities/legendary-event"
+import { localDaysBetween } from "@/shared/lib"
 
 import type {
   RecommendUpgradesStop,
@@ -14,17 +20,14 @@ export interface UpgradeGroup {
   indexes: number[]
 }
 
-/** The recommendations grouped by the first run they help ("Ready for run N"), in run order, then
- *  those ready after every run has started; the list order is kept within a group. */
+/** The recommendations grouped by the first run they help ("Ready for run N") as of the ready date
+ *  their card shows, in run order, then those ready after every run has started; the list order is kept within a group. */
 export function upgradeGroups(
-  recommendations: readonly Pick<UpgradeRecommendation, "firstRun">[]
+  farming: readonly Pick<UpgradeRecommendation, "firstRun">[]
 ): UpgradeGroup[] {
   const byRun = new Map<LegendaryEventRun | null, number[]>()
-  recommendations.forEach((recommendation, index) => {
-    byRun.set(recommendation.firstRun, [
-      ...(byRun.get(recommendation.firstRun) ?? []),
-      index,
-    ])
+  farming.forEach(({ firstRun }, index) => {
+    byRun.set(firstRun, [...(byRun.get(firstRun) ?? []), index])
   })
   return [...byRun]
     .toSorted(
@@ -66,39 +69,66 @@ export function shortfallReasons(
   return reasons
 }
 
+/** Calendar days until the plan's run starts, for "Use the N days left", counted as the page header
+ *  counts them; null on the day it starts, after it, or while its start is only a guess. */
+export function daysLeft(
+  runStarts: readonly LegendaryEventRunStart[],
+  run: LegendaryEventRun,
+  nowMs: number
+): number | null {
+  const start = runStarts.find((entry) => entry.run === run)
+  if (!start || start.estimated || start.startMs === null) return null
+  const days = localDaysBetween(nowMs, start.startMs)
+  return days > 0 ? days : null
+}
+
 export type UpgradesVerdict =
   | { kind: "notNeeded" }
+  /** The roster already reaches the target; the ticked upgrades only add spare points. */
+  | { kind: "cushion"; extra: number }
+  /** The roster already reaches the target; the ticked upgrades go toward the next step and leave it
+   *  `short` (0: they reach it). */
+  | { kind: "beyond"; short: number }
   | { kind: "reachable"; spare: number }
   | { kind: "short"; short: number }
 
-/** Whether the ticked upgrades' ceiling reaches the points target; `notNeeded` when the synced
- *  roster already does, null without a points target. */
+/** Whether the ticked upgrades' ceiling reaches the points target; `notNeeded` when today's roster
+ *  already does on the same teams (`cushion` once upgrades add to it), null without a points target. */
 export function upgradesVerdict(
   targetPoints: number | null,
-  syncedCeiling: number | null,
-  ceiling: number
+  withoutUpgrades: number | null,
+  ceiling: number,
+  /** The next step's points, for a target already reached. */
+  beyondPoints: number | null = null
 ): UpgradesVerdict | null {
   if (targetPoints === null) return null
-  if (syncedCeiling !== null && targetPoints <= syncedCeiling) {
-    return { kind: "notNeeded" }
+  if (withoutUpgrades !== null && targetPoints <= withoutUpgrades) {
+    if (ceiling <= withoutUpgrades) return { kind: "notNeeded" }
+    return beyondPoints === null
+      ? { kind: "cushion", extra: ceiling - withoutUpgrades }
+      : { kind: "beyond", short: Math.max(0, beyondPoints - ceiling) }
   }
   return ceiling >= targetPoints
     ? { kind: "reachable", spare: ceiling - targetPoints }
     : { kind: "short", short: targetPoints - ceiling }
 }
 
-/** The "+N" a recommendation row shows: the first row counts from the plan's points without
- *  upgrades on the teams it stores (the event page's figure, LE audit 4, N1), each later row from
- *  the row before it, as the search found them. */
-export function shownGain(
-  recommendations: readonly { gain: number; ceilingAfter: number }[],
+/** The rank a recommendation starts from: the one the unit's earlier recommendation reaches, else its
+ *  synced rank; null for a unit not owned yet. */
+export function rankBefore(
+  recommendations: readonly Pick<UpgradeRecommendation, "unitId" | "steps">[],
   index: number,
-  baseCeiling: number | null
-): number {
-  const recommendation = recommendations[index]
-  if (!recommendation) return 0
-  if (index > 0 || baseCeiling === null) return recommendation.gain
-  return Math.max(0, recommendation.ceilingAfter - baseCeiling)
+  roster: readonly Pick<LegendaryEventRosterUnit, "unitId" | "rank">[]
+): Rank | null {
+  const unitId = recommendations[index]?.unitId
+  const earlier = recommendations
+    .slice(0, index)
+    .findLast((entry) => entry.unitId === unitId)
+  return (
+    earlier?.steps.at(-1)?.unit.rank ??
+    roster.find((unit) => unit.unitId === unitId)?.rank ??
+    null
+  )
 }
 
 /** How a recommendation reads (spec: recommendations rank units up): the step it ends on ("Rank to

@@ -4,7 +4,7 @@ import { useIsAuthenticated } from "@azure/msal-react"
 
 import { goalQueries } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 export type GoalsFetchState =
   | { status: "idle" }
@@ -24,10 +24,7 @@ export function useGoals(options?: { archived?: boolean }) {
   if (query.isError) {
     fetchState = {
       status: "error",
-      message:
-        query.error instanceof ApiError
-          ? query.error.message
-          : t("goals.loadError"),
+      message: apiErrorText(query.error, t("goals.loadError")),
     }
   } else if (query.data) {
     fetchState = { status: "success", goals: query.data.goals }

@@ -216,6 +216,8 @@
   },
   "today": {
     "plan": "Plan de hoy",
+    "showAll": "Mostrar los {{count}}",
+    "showMore": "Mostrar más",
     "noRaidsLeft": "No quedan incursiones para hoy.",
     "planMeta_one": "{{count}} nodo · por prioridad de objetivo",
     "planMeta_other": "{{count}} nodos · por prioridad de objetivo",
@@ -507,6 +509,14 @@
         "progress": {
           "title": "Mi progreso",
           "content": "Misiones hechas, cajas abiertas y moneda en posesión. Corrígelas aquí si te saltaste algún paso."
+        },
+        "earnable": {
+          "title": "Puntos que puedes ganar",
+          "content": "Lo que da más o menos un día de incursiones, Arena e incursiones de gremio, y el nivel que alcanzas al final. Elige tus recargas para comparar."
+        },
+        "chains": {
+          "title": "Cadenas de misiones",
+          "content": "Dónde acabas con y sin las cadenas, y qué añade cada una. Abre una para ver sus misiones."
         }
       }
     },
@@ -586,7 +596,7 @@
         },
         "listButton": {
           "title": "Lista de compras",
-          "content": "Abre tu lista de compras y la cobertura. El botón muestra el total de tu lista, cómo se compara con los ingresos gratis y cuántos elementos hay que revisar."
+          "content": "Abre tu lista de compras y la cobertura. El botón muestra el total de tu lista, cómo se compara con los ingresos gratis o la primera semana que los supera, y cuántos elementos hay que revisar."
         },
         "planTab": {
           "title": "Lista de compras",
@@ -594,7 +604,7 @@
         },
         "listTotal": {
           "title": "Total de la lista",
-          "content": "Lo que cuesta tu lista de compras, comprado más por comprar, frente a los ingresos gratis del evento. Toca para abrir tu lista de compras."
+          "content": "Lo que cuesta tu lista de compras, comprado más por comprar, frente a los ingresos gratis del evento, o la primera semana que los supera. Toca para abrir tu lista de compras."
         },
         "coverage": {
           "title": "Cobertura",

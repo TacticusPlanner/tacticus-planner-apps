@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { getPlayerDataMetadata } from "@workspace/player-data"
+import type { GlobalValuesStorageModel } from "@workspace/game-catalog"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import { useReadState } from "@/shared/lib"
@@ -23,6 +24,28 @@ async function readSyncedAt() {
   return (await getPlayerDataMetadata()).get("live-progress")?.updatedAt ?? null
 }
 
+const toRecords = (records: readonly GlobalValuesStorageModel[]) => records
+
+const toPowerLevel = (details: PlayerDataChunkDto<"player-details"> | null) =>
+  details?.powerLevel ?? null
+
+/** The player's energy rules: the cap at their Power Level, the regeneration and the refills. Null
+ *  until both reads are in, so the cap doesn't jump. */
+export function useEnergyRules(): EnergyRules | null {
+  const values = useCatalogDataset("global-values", toRecords)
+  const powerLevel = usePlayerChunk("player-details", toPowerLevel)
+  return useMemo(
+    () =>
+      values.status === "ready" && powerLevel.status !== "loading"
+        ? toEnergyRules(
+            values.data,
+            powerLevel.status === "ready" ? powerLevel.data : null
+          )
+        : null,
+    [values, powerLevel]
+  )
+}
+
 /** The Get ready card's data: the energy cap and refills, and each scoring mode's synced tokens on
  *  the way to the event's start. `synced` is false once the read shows that no tokens are synced, and
  *  true while it still loads, so the card doesn't ask for a sync too early. */
@@ -34,7 +57,7 @@ export function useHreGetReady(
   tokens: readonly HreTokenRow[]
   synced: boolean
 } {
-  const energy = useCatalogDataset("global-values", toEnergyRules)
+  const energy = useEnergyRules()
   const buckets = usePlayerChunk("live-progress", toBuckets)
   // When the buckets were synced: the chunk's metadata, not its payload.
   const syncedAt = useReadState("live-progress-synced-at", readSyncedAt, [])
@@ -46,7 +69,7 @@ export function useHreGetReady(
     return toTokenRows(held, { syncedAtMs, nowMs, eventStartMs })
   }, [held, syncedAtText, nowMs, eventStartMs])
   return {
-    energy: energy.status === "ready" ? energy.data : null,
+    energy,
     tokens,
     synced: buckets.status !== "ready" || buckets.data !== null,
   }

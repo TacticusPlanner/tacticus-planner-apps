@@ -10,7 +10,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 
 import { purgeGuild } from "@/entities/guild"
-import { ApiError } from "@/shared/api"
+import { ApiError, apiErrorText } from "@/shared/api"
 import { ConfirmationDialog } from "@/shared/ui"
 
 const PURGE_CONFIRMATION_WORD = "Confirm"
@@ -63,9 +63,7 @@ export function GuildPurgeDialog({ open, onOpenChange, onPurged }: Props) {
     ? null
     : errorKey
       ? t(errorKey)
-      : purge.error instanceof ApiError
-        ? purge.error.message
-        : t("guild.purge.genericError")
+      : apiErrorText(purge.error, t("guild.purge.genericError"))
 
   const canPurge = confirmation === PURGE_CONFIRMATION_WORD
 

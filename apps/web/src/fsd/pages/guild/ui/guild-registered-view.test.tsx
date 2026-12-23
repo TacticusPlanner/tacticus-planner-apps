@@ -36,25 +36,8 @@ vi.mock("@/entities/guild/api/guild.api", () => ({
   syncMyGuild: (...args: unknown[]) => syncMyGuild(...args),
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {
-    status: number
-    issueCode?: string
-    retryAfterSeconds?: number
-    constructor(
-      status: number,
-      message: string,
-      problem: { issueCode?: string; retryAfterSeconds?: number } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-      this.retryAfterSeconds = problem.retryAfterSeconds
-    }
-  },
-}))
-
-vi.mock("@/shared/lib", () => ({
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
   formatRelativeTime: () => "3 hours ago",
 }))
 

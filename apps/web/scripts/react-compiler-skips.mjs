@@ -24,10 +24,6 @@ const allowed = new Map([
     "manual memo kept: compiling it would cache reads of i18next's mutable store",
   ],
   [
-    "src/fsd/pages/legendary-events/model/plan-wizard/use-plan-draft.ts",
-    "manual memo over a dependency that is mutated later",
-  ],
-  [
     "src/fsd/pages/guild-performance/ui/damage/hit-table.tsx",
     "useVirtualizer (@tanstack/react-virtual) returns functions memos must not cache, so the compiler leaves HitGrid alone",
   ],

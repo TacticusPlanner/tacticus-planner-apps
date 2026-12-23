@@ -11,10 +11,10 @@ export type LibraryOffer = OfferStorageModel
 export type LibraryOfferReward = LibraryOffer["rewards"][number]
 
 /**
- * Blackstone per US dollar: the $19.99 Blackstone pack's rate (2,600 BS). Larger packs pay more per
- * dollar, so this is the conservative rate a player gets for a typical purchase.
+ * Blackstone per US dollar: the $9.99 Blackstone pack's rate (1,250 BS). Larger packs pay up to 145
+ * per dollar, so this is the conservative rate a player gets for a typical purchase.
  */
-export const BLACKSTONE_PER_USD = 130
+export const BLACKSTONE_PER_USD = 125
 
 /** Offers "Show more" adds with each press, and a group opened by hand starts with. */
 export const LIBRARY_OFFERS_PAGE_SIZE = 50
@@ -502,6 +502,28 @@ function shopNameParts(core: string): OfferNameParts | undefined {
 /** The id without its prefix and size. */
 const offerIdCore = (id: string) =>
   id.replace(/^(?:realMoneyProduct|product)_/, "").replace(SIZE_SUFFIX, "")
+
+/** An event chest's place in its event's chain: chests open in order, a week's own from 1. */
+export type ChestStep = {
+  week: number
+  number: number
+  /** The game calls the Hero Release Event's chests crates. */
+  crate: boolean
+}
+
+/**
+ * The place in its chain of an event's progress chest, bought with the currency the event pays; null
+ * for any other offer. A player earns that currency by playing, so these are rewards of the event
+ * more than offers to judge.
+ */
+export function eventChestStep(
+  offer: Pick<LibraryOffer, "id">
+): ChestStep | null {
+  const parts = shopNameParts(offerIdCore(offer.id))
+  return parts?.kind === "progressChest"
+    ? { week: parts.week ?? 1, number: parts.number, crate: parts.crate }
+    : null
+}
 
 /** What the offer's name is built from (see {@link OfferNameParts}); `isUnit` tells unit ids apart. */
 export function offerNameParts(

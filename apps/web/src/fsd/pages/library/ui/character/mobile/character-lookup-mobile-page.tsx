@@ -121,7 +121,7 @@ export function CharacterLookupMobilePage({
           campaignInsights={campaignInsights}
           eventInsights={eventInsights}
           isMobile={true}
-          showOwned={!includeOwnedDisabled}
+          showOwned={includeOwned}
         />
       </div>
     </div>

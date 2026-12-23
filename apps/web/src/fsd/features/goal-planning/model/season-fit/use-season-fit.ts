@@ -35,7 +35,7 @@ export type SeasonFitState =
       status: "ready"
       /** Which modes the catalog can measure right now (the select disables the rest). */
       available: Readonly<Record<SeasonFitSeason, boolean>>
-      /** Null while Off, or when the chosen mode has no season dates. */
+      /** Null while Off or on the next Legendary Event, or when the chosen mode has no season dates. */
       active: ActiveSeasonFit | null
     }
 
@@ -80,7 +80,8 @@ export function useSeasonFit(
         : null,
     [read, nowMs]
   )
-  const chosen = mode === "off" || !windows ? null : windows[mode]
+  const season = mode === "off" || mode === "legendaryEvent" ? null : mode
+  const chosen = season && windows ? windows[season] : null
   const fits = useMemo(
     () =>
       chosen
@@ -100,9 +101,9 @@ export function useSeasonFit(
       guildWar: windows.guildWar !== null,
     },
     active:
-      mode !== "off" && chosen && fits && deadlineMs !== undefined
+      season && chosen && fits && deadlineMs !== undefined
         ? {
-            season: mode,
+            season,
             seasonNumber: chosen.seasonNumber,
             deadlineMs,
             fits,

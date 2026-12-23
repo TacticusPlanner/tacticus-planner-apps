@@ -242,7 +242,7 @@ type LegendaryEventPlanWizardOpenedEvent = {
 type LegendaryEventPlanWizardStepEvent = {
   type: "legendary_event_plan_wizard_step_viewed"
   eventId: string
-  step: "target" | "upgrades" | "teams" | "runs" | "review"
+  step: "target" | "upgrades" | "teams" | "review"
 }
 
 /** An event page tab was shown: on opening the page and on each tab change, which page views
@@ -255,21 +255,37 @@ type LegendaryEventTabViewedEvent = {
   isDefault: boolean
 }
 
-/** A target step was chosen in the 1-click plan wizard, with its verdict at that moment. */
+/** A target step was chosen in the 1-click plan wizard, with its verdict once the upgrade search was
+ *  over; `stillChecking` when the player left the wizard before that. Only the last choice made while
+ *  the search runs is sent. */
 type LegendaryEventPlanTargetChosenEvent = {
   type: "legendary_event_plan_target_chosen"
   eventId: string
   step: string
-  verdict: "reachableNow" | "needsUpgrades" | "tooAmbitious"
+  verdict:
+    | "reachableNow"
+    | "needsUpgrades"
+    | "close"
+    | "tooAmbitious"
+    | "stillChecking"
 }
 
-/** The 1-click plan wizard's Create finished (`ok` false when an item failed). */
+/** The 1-click plan wizard's Create finished (`ok` false when an item failed). `goals` counts the
+ *  goals created and `existingGoals` those that already existed and joined the project. The failed
+ *  parts and the reasons are in the same order, one per failed item, to say what stops a plan. */
 type LegendaryEventPlanCreatedEvent = {
   type: "legendary_event_plan_created"
   eventId: string
   goals: number
+  existingGoals: number
   teams: number
   ok: boolean
+  /** The goals were put before the player's other goals, after them, or there were none. */
+  goalPlacement: "first" | "after" | "none"
+  failedParts: (
+    "project" | "existingGoals" | "goals" | "goalOrder" | "teams" | "runs"
+  )[]
+  failureReasons: string[]
 }
 
 /** The account's Show paid options (Legendary Event settings) was turned on or off. */
@@ -746,7 +762,7 @@ type HomeItemTappedEvent = {
 /** A phone Home carousel was swiped, once per carousel per Home visit. */
 type HomeCarouselScrolledEvent = {
   type: "home_carousel_scrolled"
-  carousel: "quickLinks" | "rightNow" | "events"
+  carousel: "quickLinks" | "events"
 }
 
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
@@ -786,12 +802,16 @@ type RageTapEvent = {
 }
 
 /** An API call failed and left a query with nothing to show, or a mutation in its error state (see
- *  `shared/api/api-error-watch.ts`). The API route template, never the URL. */
+ *  `shared/api/api-error-watch.ts`). The API route template, never the URL, and the paths of the
+ *  fields a validation failure names, never their values or messages. `networkCause` says why a
+ *  status 0 got no response. */
 type ApiErrorShownEvent = {
   type: "api_error_shown"
   apiRoute: string
   status: number
   issueCode: string | null
+  invalidFields: string[]
+  networkCause: "offline" | "timeout" | "network" | null
   kind: "query" | "mutation"
   routePattern: string | null
   routeGroup: string

@@ -10,8 +10,8 @@ import type {
   SeasonFitSeason,
 } from "@/features/goal-planning"
 
-/** A project deadline's fits as the list shows them (project-deadline-fit), in place of Season fit
- *  in a targeted scope. `chip` is the target's chip text ("LE · Uthar"); `deadlineMs` and `endMs`
+/** A Legendary Event run's fits as the list shows them: a targeted project's deadline
+ *  (project-deadline-fit), or the next announced run (goal-season-fit). `chip` is the event's chip text ("LE · Uthar"); `deadlineMs` and `endMs`
  *  are the run's start and end. */
 export type DeadlineFitView = {
   kind: "deadline"
@@ -21,7 +21,7 @@ export type DeadlineFitView = {
   fits: ReadonlyMap<string, DeadlineGoalFit>
 }
 
-/** What the list measures goals against: a Season fit, or the scoped project's deadline. Both share
+/** What the list measures goals against: a season, or a Legendary Event run. Both share
  *  the labels' slot, the accents and the divider. */
 export type GoalFitView = ActiveSeasonFit | DeadlineFitView
 

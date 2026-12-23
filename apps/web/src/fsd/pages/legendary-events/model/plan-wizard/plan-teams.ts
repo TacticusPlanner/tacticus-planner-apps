@@ -38,11 +38,17 @@ export interface DraftTeam {
   objectiveIndexes: number[]
   /** The depth each plan run reaches (the estimate on that run's roster, or a deeper stored one). */
   depthByRun: Partial<Record<LegendaryEventRun, number>>
+  /** The battles each plan run clears for sure (Safe first order): the estimate's, or a kept team's
+   *  stored depth when deeper; null where the depth itself was set by hand or stored, which counts
+   *  as safe throughout. */
+  sureDepthByRun?: Partial<Record<LegendaryEventRun, number | null>>
   /** The depth the user set in the wizard's team editor: every plan run uses it instead of the
    *  estimate, and Create saves it as the manual depth of each plan run. */
   depthOverride?: number | null
   /** The members, reserve or name differ from the stored team. */
   edited: boolean
+  /** The stored team as it was when this draft was made from it (`storedTeamBase`). */
+  base?: string
 }
 
 /** The member set of a team, order-free (equal teams share it). */
@@ -53,6 +59,20 @@ const generatedTeamKey = (
   laneId: LegendaryEventLaneId,
   memberUnitIds: readonly string[]
 ) => `${laneId}:${memberKey(memberUnitIds)}`
+
+/** What the player set on a stored team. An edit kept from an earlier visit applies only while it is
+ *  unchanged: the team may have been changed on the event page since. */
+const storedTeamBase = (team: LegendaryEventTeam) =>
+  JSON.stringify([
+    team.name,
+    memberKey(team.memberUnitIds),
+    team.reserveUnitId,
+    team.objectiveIndexes.toSorted((a, b) => a - b),
+    team.runDepths
+      .filter((entry) => entry.expectedBattleClearsSource === "manual")
+      .map((entry) => [entry.run, entry.expectedBattleClears])
+      .toSorted(([a], [b]) => Number(a) - Number(b)),
+  ])
 
 /** The stored complete teams of a lane as drafts, coverage narrowed to what members derive. */
 export function storedDrafts(
@@ -82,8 +102,15 @@ export function storedDrafts(
           team.runDepths.map((entry) => [entry.run, entry.expectedBattleClears])
         ),
         edited: false,
+        base: storedTeamBase(team),
       }
     })
+}
+
+interface RunDepth {
+  depth: number
+  /** The battles that clear for sure; null when the depth isn't the estimate's. */
+  sureDepth: number | null
 }
 
 /** A team's depth on one run: the depth the user set in the wizard, else its estimate on that run's
@@ -96,22 +123,30 @@ function depthOn(
   planLane: PlanLane,
   roster: ReadonlyMap<string, LegendaryEventRosterUnit>,
   inputs: Pick<PlanInputs, "config">
-): number {
-  if (team.depthOverride != null) return team.depthOverride
+): RunDepth {
+  if (team.depthOverride != null)
+    return { depth: team.depthOverride, sureDepth: null }
   const storedTeam =
     team.storedId && !team.edited ? stored.get(team.storedId) : undefined
   const storedDepth = storedTeam
     ? (teamDepthForRun(storedTeam, run)?.expectedBattleClears ?? 0)
     : 0
-  if (planLane.battlePowers.length === 0) return storedDepth
   const estimate =
-    teamClearEstimate(
-      team.memberUnitIds,
-      planLane.battlePowers,
-      roster,
-      inputs.config
-    )?.depth ?? 0
-  return Math.max(storedDepth, estimate)
+    planLane.battlePowers.length === 0
+      ? null
+      : teamClearEstimate(
+          team.memberUnitIds,
+          planLane.battlePowers,
+          roster,
+          inputs.config
+        )
+  return estimate && estimate.depth > storedDepth
+    ? {
+        depth: estimate.depth,
+        // The battles the player recorded stay safe when an upgrade deepens the team.
+        sureDepth: Math.max(estimate.sureDepth, storedDepth),
+      }
+    : { depth: storedDepth, sureDepth: null }
 }
 
 /**
@@ -134,7 +169,7 @@ export function syncedDepthBelowPlan(
     inputs.roster.map((unit) => [unit.unitId as string, unit])
   )
   for (const run of runs) {
-    const synced = depthOn(team, run, stored, planLane, roster, inputs)
+    const synced = depthOn(team, run, stored, planLane, roster, inputs).depth
     if (synced < (team.depthByRun[run] ?? 0)) return synced
   }
   return null
@@ -160,7 +195,7 @@ export function onSyncedRoster(
     depthByRun: Object.fromEntries(
       runs.map((run) => [
         run,
-        depthOn(team, run, stored, planLane, roster, inputs),
+        depthOn(team, run, stored, planLane, roster, inputs).depth,
       ])
     ),
   }
@@ -231,13 +266,14 @@ export function generateLaneTeams(input: LaneGenerationInput): DraftTeam[] {
   const teams: DraftTeam[] = input.start.map((team) => ({
     ...team,
     depthByRun: {},
+    sureDepthByRun: {},
   }))
   const estimateAll = (
     run: LegendaryEventRun,
     roster: ReadonlyMap<string, LegendaryEventRosterUnit>
   ) => {
     for (const team of teams) {
-      team.depthByRun[run] = depthOn(
+      const { depth, sureDepth } = depthOn(
         team,
         run,
         stored,
@@ -245,6 +281,8 @@ export function generateLaneTeams(input: LaneGenerationInput): DraftTeam[] {
         roster,
         input.inputs
       )
+      team.depthByRun[run] = depth
+      team.sureDepthByRun = { ...team.sureDepthByRun, [run]: sureDepth }
     }
   }
   for (const run of runs) {

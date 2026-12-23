@@ -1,6 +1,7 @@
 import { firstDifference } from "@/shared/lib"
 
 import {
+  eventChestStep,
   isFreeOffer,
   offerDealId,
   offerMultiple,
@@ -57,6 +58,8 @@ export type ForYouValues = ReadonlyMap<string, ForYouOffer> | undefined
 
 /** An offer's value beside its price. */
 export type OfferValue =
+  /** An event's chest, bought with currency the event pays: not judged ({@link eventChestStep}). */
+  | { state: "eventChest"; valueBs: number }
   /** It costs nothing. */
   | { state: "free"; valueBs: number }
   /** None of its rewards has a price, or what it costs has none. */
@@ -71,10 +74,11 @@ export type OfferValue =
 
 /** The offer's value at list prices, or the player's own (`mine`). */
 export function offerValue(
-  offer: Pick<LibraryOffer, "rewards" | "valueBs"> & OfferPrice,
+  offer: Pick<LibraryOffer, "id" | "rewards" | "valueBs"> & OfferPrice,
   mine?: ForYouOffer
 ): OfferValue {
   const valueBs = mine?.valueBs ?? offer.valueBs
+  if (eventChestStep(offer) !== null) return { state: "eventChest", valueBs }
   if (isFreeOffer(offer)) return { state: "free", valueBs }
   const priced = mine
     ? mine.rewards.map((reward) => reward.valueBs !== null)
@@ -110,6 +114,7 @@ export function offerVerdict(value: OfferValue): OfferVerdict | null {
 
 /** A deal's value over its sizes. */
 export type DealValue =
+  | { state: "eventChest" }
   | { state: "free" }
   | { state: "unvalued" }
   | {
@@ -126,6 +131,8 @@ export function dealValue(deal: OfferDeal, forYou?: ForYouValues): DealValue {
   const values = deal.sizes.map((size) =>
     offerValue(size, forYou?.get(size.id))
   )
+  if (values.every((value) => value.state === "eventChest"))
+    return { state: "eventChest" }
   if (values.every((value) => value.state === "free")) return { state: "free" }
   const valued = values.filter((value) => value.state === "valued")
   if (valued.length === 0) return { state: "unvalued" }
@@ -180,6 +187,17 @@ export function dealRewards(deal: OfferDeal): DealReward[] {
     .map(({ type, min, max }) => ({ type, min, max }))
 }
 
+/**
+ * What an event's chest pays, in one order for the whole chain: the game lists its small rewards
+ * (gold) first, so the last comes first here.
+ */
+export function chestRewards(deal: OfferDeal): DealReward[] {
+  const types = deal.offer.rewards.map((reward) => reward.type)
+  return dealRewards(deal).toSorted(
+    (a, b) => types.lastIndexOf(b.type) - types.lastIndexOf(a.type)
+  )
+}
+
 /** The deal's value in days of the player's daily energy, over its sizes; null at list prices. */
 export function dealDays(
   deal: OfferDeal,
@@ -204,13 +222,13 @@ export const ownedRewards = (
     )
   )
 
-/** True when the offer is bought with money or Blackstone, not an event's own currency. */
+/** True when the offer is bought with money or Blackstone, not another shop's currency. */
 const boughtWithMoneyOrBlackstone = (offer: OfferPrice) =>
   !isFreeOffer(offer) && (offer.cost == null || offer.cost.type === "gems")
 
 /**
- * The best multiple among the deals bought with money or Blackstone ("up to 6.6×"): an event's
- * chests cost a currency the player can't buy, so they don't count. Null when none has one.
+ * The best multiple among the deals bought with money or Blackstone ("up to 6.6×"): those bought with
+ * a currency the player can't buy don't count. Null when none has one.
  */
 export function bestMultiple(
   deals: readonly OfferDeal[],
