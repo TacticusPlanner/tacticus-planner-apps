@@ -29,6 +29,7 @@ vi.mock("../api/guild-raid-status.api", async (importOriginal) => {
   }
 })
 
+import { guildRaidStatusQueryKey } from "../api/guild-raid-status.queries"
 import {
   guildRaidAutoRefreshAfterMs,
   useGuildRaidStatus,
@@ -55,13 +56,16 @@ function observedStatus(
   return { kind: "observed", status: statusResponse(overrides) }
 }
 
-function createWrapper() {
+function createWrapper(cached?: GuildRaidStatusResult) {
   const queryClient = new QueryClient({
     defaultOptions: {
       mutations: { gcTime: Infinity, retry: false },
       queries: { gcTime: Infinity, retry: false },
     },
   })
+  if (cached) {
+    queryClient.setQueryData(guildRaidStatusQueryKey, cached)
+  }
   return function TestWrapper({ children }: { children: ReactNode }) {
     return createElement(QueryClientProvider, { client: queryClient }, children)
   }
@@ -119,6 +123,44 @@ describe("useGuildRaidStatus", () => {
     await waitFor(() =>
       expect(refreshGuildRaidStatusMock).toHaveBeenCalledTimes(1)
     )
+  })
+
+  it("refreshes when the background read replaces a recent cached status with never observed", async () => {
+    let resolveRead!: (value: GuildRaidStatusResult) => void
+    getGuildRaidStatusMock.mockReturnValue(
+      new Promise<GuildRaidStatusResult>((resolve) => {
+        resolveRead = resolve
+      })
+    )
+    refreshGuildRaidStatusMock.mockResolvedValue(statusResponse())
+
+    const { result } = renderHook(() => useGuildRaidStatus(), {
+      wrapper: createWrapper(observedStatus()),
+    })
+    expect(result.current.query.data?.kind).toBe("observed")
+    expect(refreshGuildRaidStatusMock).not.toHaveBeenCalled()
+
+    await act(async () => resolveRead({ kind: "neverObserved" }))
+
+    await waitFor(() =>
+      expect(result.current.query.data?.kind).toBe("observed")
+    )
+    expect(refreshGuildRaidStatusMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not repeat a failed automatic refresh while the status stays never observed", async () => {
+    getGuildRaidStatusMock.mockResolvedValue({ kind: "neverObserved" })
+    refreshGuildRaidStatusMock.mockRejectedValue(new Error("bad gateway"))
+
+    const { result } = renderHook(() => useGuildRaidStatus(), {
+      wrapper: createWrapper(),
+    })
+    await waitFor(() => expect(result.current.refreshError).not.toBeNull())
+    await act(async () => {
+      await result.current.query.refetch()
+    })
+
+    expect(refreshGuildRaidStatusMock).toHaveBeenCalledTimes(1)
   })
 
   it("does not check again on this mount even if the status re-fetches later", async () => {
