@@ -415,8 +415,9 @@
       "perDay_other": "{{points}} points a day for {{days}} days.",
       "openRaids": "Open today's raids",
       "openGuildRaids": "Open Guild Raids",
-      "withinReach": "You can earn about {{points}} from now on, so it's within reach.",
-      "beyondReach": "You can earn about {{points}} from now on, {{missing}} short. More refills or spend help, or pick a lower tier."
+      "withinReach": "Within reach: about {{points}} points with all your energy and tokens spent on the event.",
+      "beyondReach": "{{missing}} points short: about {{points}} with all your energy and tokens spent on the event. Add refills, raise your spend or pick a lower tier.",
+      "sinceEntry": "Counted from when you entered your points."
     },
     "ready": {
       "title": "Get ready",
@@ -473,7 +474,13 @@
       },
       "sources": {
         "energy": "Campaign raids"
-      }
+      },
+      "planned": "Planned with these points",
+      "plannedToast": "Planning with {{points}} points",
+      "toCome": "About {{points}} points still to earn",
+      "enterPoints": "Enter the points you have now to see where that ends.",
+      "daysSinceEntry_one": "For {{days}} day since your points were entered",
+      "daysSinceEntry_other": "For {{days}} days since your points were entered"
     },
     "chainsCard": {
       "title": "Mission chains",
@@ -484,7 +491,7 @@
       "shards_other": "+{{shards}} shards",
       "missions_one": "{{missions}} mission",
       "missions_other": "{{missions}} missions",
-      "locked": "needs the event pass",
+      "locked": "needs the week {{week}} event pass",
       "needsHero": "counts once you unlock the hero",
       "without": "Without any chain",
       "note": "Shards are what each chain adds at your points, rank and spend. Crates open one at a time, so the chains don't add up exactly.",

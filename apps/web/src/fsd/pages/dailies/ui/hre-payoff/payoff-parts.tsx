@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { heroReleaseCurrencyIcon } from "@workspace/game-catalog"
+import {
+  heroReleaseCurrencyIcon,
+  heroReleaseEventResourceIcon,
+} from "@workspace/game-catalog"
 import type { Progression } from "@workspace/game-domain"
 
 import { hreStepProgression } from "@/entities/hre-mission"
@@ -48,6 +51,22 @@ export function CurrencyAmount({
       ) : (
         words
       )}
+    </span>
+  )
+}
+
+/** An amount of the hero's shards: the shard icon and the number (`text`), with the words for a
+ *  screen reader. */
+export function ShardsAmount({ text, words }: { text: string; words: string }) {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums">
+      <EntityIcon
+        alt=""
+        size="icon"
+        src={heroReleaseEventResourceIcon("shards")}
+      />
+      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{words}</span>
     </span>
   )
 }

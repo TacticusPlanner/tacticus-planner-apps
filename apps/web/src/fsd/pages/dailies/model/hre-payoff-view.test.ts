@@ -133,6 +133,7 @@ describe("earnablePoints", () => {
     ...event,
     status: "upcoming",
     points: null,
+    pointsAt: null,
     energyPerDay: 538,
     savedEnergy: 1000,
     nowMs: Date.parse(event.startUtc) - DAY,
@@ -148,19 +149,46 @@ describe("earnablePoints", () => {
     })
   })
 
-  it("adds the days left to the points earned while it runs", () => {
-    const running = {
-      ...upcoming,
-      status: "running",
-      points: 25_050,
-      nowMs: Date.parse(event.endUtc) - 1.5 * DAY,
-    } as const
-    // 2 × 2,502 = 5,004; the saved energy is spent already.
+  const running = {
+    ...upcoming,
+    status: "running",
+    points: 25_050,
+    nowMs: Date.parse(event.endUtc) - 1.5 * DAY,
+  } as const
+
+  it("adds the part of the days left to the points earned while it runs", () => {
+    // 1.5 × 2,502 = 3,753; the saved energy is spent already.
     expect(earnablePoints(running)).toMatchObject({
       days: 2,
       saved: 0,
-      left: 5000,
-      end: 30_050,
+      left: 3800,
+      end: 28_850,
+      sinceEntry: false,
+    })
+    const lastHour = Date.parse(event.endUtc) - DAY / 24
+    expect(earnablePoints({ ...running, nowMs: lastHour }).left).toBe(100)
+  })
+
+  it("counts from the day the points were entered", () => {
+    // 12,500 on day 5 and nothing since: the 9 days after it still count on day 10.
+    const startMs = Date.parse(event.startUtc)
+    const old = earnablePoints({
+      ...running,
+      points: 12_500,
+      pointsAt: startMs + 5 * DAY,
+      nowMs: startMs + 10 * DAY,
+    })
+    expect(old).toMatchObject({ days: 9, end: 35_000, sinceEntry: true })
+  })
+
+  it("has no end total while the points of a running event are unknown", () => {
+    const unknown = { ...running, points: null }
+    expect(earnablePoints(unknown)).toMatchObject({ saved: 0, end: null })
+    // On day 1 the saved energy is still there.
+    const dayOne = Date.parse(event.startUtc) + DAY / 2
+    expect(earnablePoints({ ...unknown, nowMs: dayOne })).toMatchObject({
+      saved: 4000,
+      end: null,
     })
   })
 })

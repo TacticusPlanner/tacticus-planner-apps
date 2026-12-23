@@ -151,6 +151,7 @@ export function HrePayoffSection({
           nowMs,
           status,
           points: deferred.event.points,
+          pointsAt: deferred.event.pointsAt,
           energyPerDay: energy.regenerated + refill.energy,
           // Saving energy starts with the Get ready window, not weeks ahead.
           savedEnergy: bankedEnergy({
@@ -313,26 +314,41 @@ export function HrePayoffSection({
       />
     ) : null
   const onEstimatePlanned = (planned: number) => {
-    // The estimate replaces the target tier's need as the plan.
+    // The estimate replaces the points typed, or the target tier's need, as the plan.
+    const previous = progress.event.target
     actions.setTarget(planned)
     reportedPoints.current = planned
+    toast.success(
+      t("payoff.earnable.plannedToast", { points: numbers.format(planned) }),
+      {
+        action: {
+          label: t("payoff.today.undo"),
+          onClick: () => {
+            actions.setTarget(previous)
+            reportedPoints.current = previous
+          },
+        },
+      }
+    )
     captureEvent({ type: "hre_payoff_points_set", points: "planned" })
   }
+  const estimate = earnable?.end ?? null
   const earnableCard =
     earnable && energy && refill ? (
       <EarnableCard
         earnable={earnable}
         onPlan={
-          status === "upcoming" && progress.event.target !== earnable.end
-            ? () => onEstimatePlanned(earnable.end)
+          status === "upcoming" && estimate !== null
+            ? () => onEstimatePlanned(estimate)
             : null
         }
         onRefillsChange={actions.setRefills}
+        planned={estimate !== null && progress.event.target === estimate}
         reached={
           hrePayoff(
             rules,
             {
-              points: earnable.end,
+              points: estimate ?? 0,
               rank: deferred.rank,
               preset: deferred.preset,
               done,

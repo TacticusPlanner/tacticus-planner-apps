@@ -122,38 +122,56 @@ export function targetPlan(
 /** What the player can still earn, as an estimate. */
 export type EarnablePoints = {
   daily: HreDailyPoints
-  /** The days left to score: the whole event before it starts. */
+  /** The days counted, rounded up: the whole event before it starts, else those since the points were
+   *  entered. */
   days: number
-  /** The points of the energy saved for day 1; 0 once the event runs. */
+  /** The points of the energy saved for day 1; 0 once it is spent. */
   saved: number
-  /** The points from now on, to the hundred. */
+  /** The points to come over those days, to the hundred. */
   left: number
-  /** The points at the end, with those entered so far. */
-  end: number
+  /** The points at the end; null while a running event's points aren't entered. */
+  end: number | null
+  /** The points were entered over a day ago, so the days count from then. */
+  sinceEntry: boolean
 }
 
-/** About the points the days left bring when all their energy and tokens go into the event, with the
- *  energy saved before the start. */
+/**
+ * About the points to come when all energy and tokens go into the event, with the energy saved before
+ * the start. A running event counts from the moment its points were entered, so what was scored since
+ * isn't lost, and only the part of a day that is left. The saved energy stays in until points are
+ * entered or day 1 is over.
+ */
 export function earnablePoints(
   input: EventWindow & {
     status: "running" | "upcoming"
     points: number | null
+    /** When the points were entered; null (an older save) counts as now. */
+    pointsAt: number | null
     energyPerDay: number
-    /** The energy ready for day 1; unused once the event runs. */
+    /** The energy ready for day 1. */
     savedEnergy: number
   }
 ): EarnablePoints {
-  const running = input.status === "running"
+  const { nowMs } = input
   const daily = hreDailyPoints(input.energyPerDay)
-  const days = scoringDays(input)
-  const saved = running ? 0 : pointsForEnergy(input.savedEnergy)
+  const points = input.status === "running" ? input.points : 0
+  const startMs = Date.parse(input.startUtc)
+  const fromMs =
+    input.status === "running" && points !== null
+      ? Math.max(startMs, Math.min(input.pointsAt ?? nowMs, nowMs))
+      : Math.max(startMs, nowMs)
+  const days = Math.max(0, (Date.parse(input.endUtc) - fromMs) / DAY_MS)
+  const unspent =
+    input.status === "upcoming" || (points === null && nowMs < startMs + DAY_MS)
+  const saved = unspent ? pointsForEnergy(input.savedEnergy) : 0
   const left = Math.round((saved + days * daily.total) / 100) * 100
   return {
     daily,
-    days,
+    days: Math.ceil(days),
     saved,
     left,
-    end: left + (running ? (input.points ?? 0) : 0),
+    end: points === null ? null : left + points,
+    sinceEntry: nowMs - fromMs >= DAY_MS,
   }
 }
 

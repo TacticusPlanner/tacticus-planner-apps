@@ -4,20 +4,29 @@
 
 A running or upcoming event SHALL show about how many points a day brings when all its energy and tokens go into the
 event: the regenerated energy plus the picked daily refills at about 4 points per energy, 9 Arena tokens at about 30 and 2
-Guild Raid tokens at about 40. It SHALL add them up over the days left, plus the energy ready for day 1 before the start
-or the points entered while the event runs, and show the tier that total reaches at the picked rank and spend. The refills
-SHALL be the ones picked in Get ready. An upcoming event SHALL offer to plan with the total. The game's own point rules
-SHALL be readable in the card, closed by default. The numbers SHALL be worded as estimates.
+Guild Raid tokens at about 40. Before the start it SHALL add them up over the whole event, plus the energy ready for day
+
+1. While the event runs it SHALL add them to the points entered, over the time since that entry with parts of a day
+   counted as parts. It SHALL show the tier that total reaches at the picked rank and spend. A running event without points
+   entered SHALL show only the points still to earn, with the saved energy on day 1, and ask for the points. The refills
+   SHALL be the ones picked in Get ready. An upcoming event SHALL offer to plan with the total. The game's own point rules
+   SHALL be readable in the card, closed by default. The numbers SHALL be worded as estimates.
 
 #### Scenario: Four days before a 14-day event
 
 - **GIVEN** 288 regenerated energy, 250 from refills and 1,147 energy ready for day 1
 - **THEN** a day shows 2,152 points from raids, 270 from Arena and 80 from Guild Raids, and the total is about 39,600
 
+#### Scenario: Points entered five days ago
+
+- **GIVEN** 12,500 points entered on day 5 of a 14-day event and 2,502 points a day
+- **WHEN** the player opens the page on day 10
+- **THEN** the total counts the 9 days since the entry, about 35,000, and says from when it counts
+
 #### Scenario: Plan with the estimate
 
 - **WHEN** the player presses "Plan with these points" on an upcoming event
-- **THEN** the planned points become the estimate
+- **THEN** the planned points become the estimate, and a message offers Undo
 
 ### Requirement: The mission chains show what they are worth before the start
 

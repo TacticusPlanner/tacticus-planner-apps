@@ -415,8 +415,9 @@
       "perDay_other": "{{points}} Punkte pro Tag über {{days}} Tage.",
       "openRaids": "Heutige Raids öffnen",
       "openGuildRaids": "Gilden-Raids öffnen",
-      "withinReach": "Du kannst ab jetzt etwa {{points}} verdienen, das ist also erreichbar.",
-      "beyondReach": "Du kannst ab jetzt etwa {{points}} verdienen, es fehlen {{missing}}. Mehr Auffüllungen oder Ausgaben helfen, oder wähle eine niedrigere Stufe."
+      "withinReach": "Erreichbar: etwa {{points}} Punkte, wenn alle Energie und Marken ins Event gehen.",
+      "beyondReach": "Es fehlen {{missing}} Punkte: etwa {{points}}, wenn alle Energie und Marken ins Event gehen. Kaufe mehr Auffüllungen, erhöhe deine Ausgaben oder wähle eine niedrigere Stufe.",
+      "sinceEntry": "Gezählt ab der Eingabe deiner Punkte."
     },
     "ready": {
       "title": "Vorbereiten",
@@ -473,7 +474,13 @@
       },
       "sources": {
         "energy": "Kampagnen-Raids"
-      }
+      },
+      "planned": "Mit diesen Punkten geplant",
+      "plannedToast": "Geplant mit {{points}} Punkten",
+      "toCome": "Noch etwa {{points}} Punkte zu verdienen",
+      "enterPoints": "Gib deine aktuellen Punkte ein, um zu sehen, wo du damit landest.",
+      "daysSinceEntry_one": "Für {{days}} Tag seit der Eingabe deiner Punkte",
+      "daysSinceEntry_other": "Für {{days}} Tage seit der Eingabe deiner Punkte"
     },
     "chainsCard": {
       "title": "Missionsketten",
@@ -484,7 +491,7 @@
       "shards_other": "+{{shards}} Splitter",
       "missions_one": "{{missions}} Mission",
       "missions_other": "{{missions}} Missionen",
-      "locked": "braucht den Eventpass",
+      "locked": "braucht den Eventpass für Woche {{week}}",
       "needsHero": "zählt, sobald du den Helden freischaltest",
       "without": "Ganz ohne Ketten",
       "note": "Die Splitter zeigen, was jede Kette bei deinen Punkten, deinem Rang und deinen Ausgaben bringt. Kisten öffnen sich einzeln, daher ergibt die Summe nicht genau das Gesamtergebnis.",

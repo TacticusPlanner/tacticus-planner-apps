@@ -178,7 +178,7 @@ function TargetDetails({
           days: numbers.format(plan.days),
         })}
       </p>
-      {earnable ? (
+      {earnable && earnable.end !== null ? (
         <p
           className="text-muted-foreground"
           data-testid="hre-payoff-target-earnable"
@@ -191,6 +191,7 @@ function TargetDetails({
                 points: numbers.format(earnable.left),
                 missing: numbers.format(plan.left - earnable.left),
               })}
+          {earnable.sinceEntry ? ` ${t("payoff.target.sinceEntry")}` : null}
         </p>
       ) : null}
       <div className="flex flex-wrap gap-x-4">

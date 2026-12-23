@@ -415,8 +415,9 @@
       "perDay_other": "{{points}} puntos al día durante {{days}} días.",
       "openRaids": "Abrir las incursiones de hoy",
       "openGuildRaids": "Abrir las incursiones de gremio",
-      "withinReach": "Aún puedes ganar unos {{points}} puntos, así que está a tu alcance.",
-      "beyondReach": "Aún puedes ganar unos {{points}} puntos, faltan {{missing}}. Más recargas o gasto ayudan, o elige un nivel más bajo."
+      "withinReach": "A tu alcance: unos {{points}} puntos si toda tu energía y tus fichas van al evento.",
+      "beyondReach": "Faltan {{missing}} puntos: unos {{points}} si toda tu energía y tus fichas van al evento. Añade recargas, sube tu gasto o elige un nivel más bajo.",
+      "sinceEntry": "Contado desde que introdujiste tus puntos."
     },
     "ready": {
       "title": "Prepárate",
@@ -473,7 +474,13 @@
       },
       "sources": {
         "energy": "Incursiones de campaña"
-      }
+      },
+      "planned": "Planificado con estos puntos",
+      "plannedToast": "Planificado con {{points}} puntos",
+      "toCome": "Unos {{points}} puntos aún por ganar",
+      "enterPoints": "Introduce los puntos que tienes ahora para ver dónde acabas.",
+      "daysSinceEntry_one": "Durante {{days}} día desde que introdujiste tus puntos",
+      "daysSinceEntry_other": "Durante {{days}} días desde que introdujiste tus puntos"
     },
     "chainsCard": {
       "title": "Cadenas de misiones",
@@ -484,7 +491,7 @@
       "shards_other": "+{{shards}} fragmentos",
       "missions_one": "{{missions}} misión",
       "missions_other": "{{missions}} misiones",
-      "locked": "necesita el pase del evento",
+      "locked": "necesita el pase del evento de la semana {{week}}",
       "needsHero": "cuenta cuando desbloquees al héroe",
       "without": "Sin ninguna cadena",
       "note": "Los fragmentos son lo que añade cada cadena con tus puntos, rango y gasto. Las cajas se abren de una en una, así que la suma no cuadra exactamente.",

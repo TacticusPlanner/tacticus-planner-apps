@@ -32,20 +32,23 @@ export function EarnableCard({
   refills,
   refill,
   onRefillsChange,
+  planned,
   onPlan,
 }: {
   earnable: EarnablePoints
-  /** The tier the estimate ends at, or null before the unlock. */
+  /** The tier the estimate ends at, or null before the unlock; unused without an end total. */
   reached: HreStep | null
   refills: readonly RefillOption[]
   refill: RefillOption
   onRefillsChange: (refills: string) => void
-  /** Makes the estimate the planned points; null when it is already, or once the event runs. */
+  /** The estimate is the planned points already. */
+  planned: boolean
+  /** Makes the estimate the planned points; null once the event runs. */
   onPlan: (() => void) | null
 }) {
   const { t } = useTranslation("hre")
   const numbers = useNumberFormat()
-  const { daily, days, saved, end } = earnable
+  const { daily, days, saved, left, end, sinceEntry } = earnable
   return (
     <Card data-testid="hre-earnable">
       <CardHeader>
@@ -55,23 +58,33 @@ export function EarnableCard({
       <CardContent className="space-y-4 text-sm">
         <div className="space-y-1" data-testid="hre-earnable-total">
           <p className="text-base font-semibold">
-            {t("payoff.earnable.total", { points: numbers.format(end) })}
+            {end === null
+              ? t("payoff.earnable.toCome", { points: numbers.format(left) })
+              : t("payoff.earnable.total", { points: numbers.format(end) })}
           </p>
-          <p className="flex flex-wrap items-center gap-x-1.5">
-            <span className="text-muted-foreground">
-              {t("payoff.earnable.reaches")}
-            </span>
-            {reached ? <StepLabel step={reached} /> : t("payoff.notUnlocked")}
-          </p>
+          {end === null ? (
+            <p className="text-muted-foreground">
+              {t("payoff.earnable.enterPoints")}
+            </p>
+          ) : (
+            <p className="flex flex-wrap items-center gap-x-1.5">
+              <span className="text-muted-foreground">
+                {t("payoff.earnable.reaches")}
+              </span>
+              {reached ? <StepLabel step={reached} /> : t("payoff.notUnlocked")}
+            </p>
+          )}
           {onPlan ? (
+            // Stays in place once pressed, so the focus does too.
             <Button
-              className="mt-1"
+              aria-disabled={planned || undefined}
+              className="mt-1 aria-disabled:cursor-default aria-disabled:opacity-60"
               data-testid="hre-earnable-plan"
-              onClick={onPlan}
+              onClick={planned ? undefined : onPlan}
               size="sm"
               variant="outline"
             >
-              {t("payoff.earnable.plan")}
+              {t(planned ? "payoff.earnable.planned" : "payoff.earnable.plan")}
             </Button>
           ) : null}
         </div>
@@ -111,10 +124,12 @@ export function EarnableCard({
           <PointsRow
             icon={heroReleaseEventResourceIcon("points")}
             label={t("payoff.earnable.day")}
-            note={t("payoff.earnable.days", {
-              count: days,
-              days: numbers.format(days),
-            })}
+            note={t(
+              sinceEntry
+                ? "payoff.earnable.daysSinceEntry"
+                : "payoff.earnable.days",
+              { count: days, days: numbers.format(days) }
+            )}
             points={daily.total}
             strong
             testId="hre-earnable-day"

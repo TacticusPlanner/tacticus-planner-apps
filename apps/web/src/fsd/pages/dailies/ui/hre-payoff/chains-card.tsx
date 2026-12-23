@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next"
+import { ChevronRight } from "lucide-react"
 import {
   Card,
   CardContent,
@@ -6,7 +7,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { cn } from "@workspace/ui/lib/utils"
 
 import type {
   HreChainEffects,
@@ -14,10 +14,11 @@ import type {
   HreStep,
 } from "@/entities/hre-mission"
 import { useNumberFormat } from "@/shared/lib"
+import { HowToRead } from "@/shared/ui"
 
 import { chainName } from "../../model/hre-payoff-view"
 import { useChainTaskText } from "../../model/use-chain-task-text"
-import { CurrencyAmount, StepLabel } from "./payoff-parts"
+import { CurrencyAmount, ShardsAmount, StepLabel } from "./payoff-parts"
 
 /**
  * The event's mission chains before it starts: where the plan ends with and without them, and each
@@ -68,43 +69,51 @@ export function ChainsCard({
               data-testid={`hre-payoff-chain-plan-${chain.id}`}
               key={chain.id}
             >
-              <details>
-                <summary className="cursor-pointer pointer-coarse:py-1.5">
-                  <span className="inline-flex w-[calc(100%-1.25rem)] items-start justify-between gap-3 align-top">
-                    <span className="min-w-0">
-                      <span className="font-medium">
-                        {chainName(t, chain.id)}
-                      </span>
-                      <span className="block text-muted-foreground">
-                        {t("payoff.chainsCard.missions", {
-                          count: chain.missions.length,
-                          missions: numbers.format(chain.missions.length),
-                        })}
-                        {state === "counted"
-                          ? null
-                          : ` · ${t(`payoff.chainsCard.${state}`)}`}
-                      </span>
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-start gap-1.5 rounded-md interactive-surface pointer-coarse:py-1.5 [&::-webkit-details-marker]:hidden">
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="mt-0.5 size-icon-sm shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">
+                      {chainName(t, chain.id)}
                     </span>
-                    <span className="shrink-0 text-right">
-                      <CurrencyAmount amount={currency} factionId={factionId} />
-                      {state === "needsHero" ? null : (
-                        <span
-                          className={cn(
-                            "block tabular-nums",
-                            state === "locked" || shards <= 0
-                              ? "text-muted-foreground"
-                              : "font-medium"
-                          )}
-                        >
-                          {shards > 0
-                            ? t("payoff.chainsCard.shards", {
-                                count: shards,
-                                shards: numbers.format(shards),
-                              })
-                            : t("payoff.chainsCard.noCrate")}
-                        </span>
-                      )}
+                    <span className="block text-muted-foreground">
+                      {t("payoff.chainsCard.missions", {
+                        count: chain.missions.length,
+                        missions: numbers.format(chain.missions.length),
+                      })}
+                      {state === "counted"
+                        ? null
+                        : ` · ${t(`payoff.chainsCard.${state}`, {
+                            week: numbers.format(chain.week ?? 1),
+                          })}`}
                     </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end">
+                    <CurrencyAmount amount={currency} factionId={factionId} />
+                    {state === "needsHero" ? null : (
+                      <span
+                        className={
+                          state === "locked" || shards <= 0
+                            ? "text-muted-foreground"
+                            : "font-medium"
+                        }
+                      >
+                        {shards > 0 ? (
+                          <ShardsAmount
+                            text={`+${numbers.format(shards)}`}
+                            words={t("payoff.chainsCard.shards", {
+                              count: shards,
+                              shards: numbers.format(shards),
+                            })}
+                          />
+                        ) : (
+                          t("payoff.chainsCard.noCrate")
+                        )}
+                      </span>
+                    )}
                   </span>
                 </summary>
                 <ol className="mt-2 space-y-1.5">
@@ -133,7 +142,12 @@ export function ChainsCard({
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground">{t("payoff.chainsCard.note")}</p>
+        <HowToRead
+          data-testid="hre-payoff-chains-how"
+          summary={t("payoff.howTitle")}
+        >
+          <p>{t("payoff.chainsCard.note")}</p>
+        </HowToRead>
       </CardContent>
     </Card>
   )
@@ -158,11 +172,14 @@ function Outcome({
       <dd className="font-medium">
         {reached ? <StepLabel step={reached} /> : t("payoff.notUnlocked")}
       </dd>
-      <dd className="text-muted-foreground tabular-nums">
-        {t("payoff.chainsCard.total", {
-          count: shards,
-          shards: numbers.format(shards),
-        })}
+      <dd className="text-muted-foreground">
+        <ShardsAmount
+          text={numbers.format(shards)}
+          words={t("payoff.chainsCard.total", {
+            count: shards,
+            shards: numbers.format(shards),
+          })}
+        />
       </dd>
     </div>
   )
