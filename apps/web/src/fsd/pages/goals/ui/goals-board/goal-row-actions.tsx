@@ -9,6 +9,7 @@ import {
   FolderPlus,
   ListOrdered,
   MoreHorizontal,
+  Package,
   Pause,
   Pencil,
   Play,
@@ -34,6 +35,7 @@ import type {
 } from "@/features/goal-planning"
 import { DeleteGoalDialog } from "./delete-goal-dialog"
 import { MoveToPriorityDialog } from "./move-to-priority-dialog"
+import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
 import { toggleGoalStatus } from "../../model/goals-board/goal-row-utils"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { canRemoveFromProject, removalMovesRow } from "./project-removal-flow"
@@ -59,6 +61,8 @@ type Props = {
   actions: ReturnType<typeof useGoalActions>
   /** Opens the Edit goal dialog for this goal. */
   onEdit: (goalId: string) => void
+  /** Opens this goal's materials list; offered only for a goal that has one (`hasMaterialsList`). */
+  onShowMaterials?: (goalId: string) => void
   /** Whether this goal's target has been reached — hides pause/resume (`goal-status-actions`: "A
    *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
    *  not-reached. */
@@ -74,7 +78,8 @@ type Props = {
   onMove?: (displacedGoalId: string) => void
 }
 
-/** A goal row's single "…" menu, on both platforms: Edit, Add to another project…, the priority moves (Move to top / up / down,
+/** A goal row's single "…" menu, on both platforms: Edit, Materials (its
+ * materials list), Add to another project…, the priority moves (Move to top / up / down,
  * each only where it has a target, then "Move to priority…", which asks for the number in a small
  * dialog), Pause or Resume, the scoped project's
  * removal (only while the page is scoped to a project), then a destructive Delete gated behind
@@ -84,6 +89,7 @@ export function GoalRowActions({
   row,
   actions,
   onEdit,
+  onShowMaterials,
   reached = false,
   cascadeContext,
   projectRemoval,
@@ -143,6 +149,12 @@ export function GoalRowActions({
             <Pencil />
             {t("goals.actions.edit")}
           </DropdownMenuItem>
+          {onShowMaterials && hasMaterialsList(row, reached) ? (
+            <DropdownMenuItem onSelect={() => onShowMaterials(goalId)}>
+              <Package />
+              {t("goals.actions.materials")}
+            </DropdownMenuItem>
+          ) : null}
           {/* Memberships are known once the goal and project lists have loaded. */}
           <DropdownMenuItem
             data-testid={`goal-row-add-to-project-${goalId}`}

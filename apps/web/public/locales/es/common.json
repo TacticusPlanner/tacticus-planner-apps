@@ -1745,7 +1745,8 @@
       "moveToPriorityConfirm": "Mover objetivo",
       "moveToPriorityCancel": "Cancelar",
       "movedTo": "Movido a la prioridad {{position}} de {{total}}.",
-      "edit": "Editar"
+      "edit": "Editar",
+      "materials": "Materiales"
     },
     "bulk": {
       "pause": "Pausar",
@@ -2530,6 +2531,29 @@
         "showFewer": "Mostrar menos"
       },
       "planEvents": "Planificar eventos de campaña"
+    },
+    "materials": {
+      "title": "Materiales para {{unit}}",
+      "description": "Todo lo que necesita este objetivo y lo que tienes para él. Los objetivos con más prioridad gastan antes tu inventario.",
+      "descriptionPaused": "Este objetivo está en pausa, así que todo tu inventario cuenta para él.",
+      "loadError": "No se pudieron calcular los materiales de este objetivo.",
+      "show": "Mostrar",
+      "base": "Básicos",
+      "crafted": "Fabricados",
+      "missingOnly": "Solo faltantes",
+      "ready": "{{ready}} de {{total}} listos",
+      "rowReady": "Listo",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing": "faltan {{amount}}",
+      "takenAhead": "{{amount}} más en inventario, usados por objetivos con más prioridad",
+      "craftedCounted": "Las mejoras que ya fabricaste están descontadas de estas cantidades.",
+      "partlyCovered": "Las mejoras que ya cubre un objetivo con más prioridad no aparecen.",
+      "covered": "Un objetivo con más prioridad ya cubre todo lo que necesita este.",
+      "nothing": "Este objetivo no necesita más materiales de mejora.",
+      "allCrafted": "Tus mejoras fabricadas cubren todo lo que necesita este objetivo.",
+      "noneMissing": "No falta nada: tienes todo lo que necesita este objetivo.",
+      "alsoNeeds": "También necesita",
+      "acrossGoals": "En todos tus objetivos"
     },
     "target": {
       "title": "Objetivo",

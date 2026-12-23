@@ -1745,7 +1745,8 @@
       "moveToPriorityConfirm": "Déplacer l'objectif",
       "moveToPriorityCancel": "Annuler",
       "movedTo": "Déplacé en priorité {{position}} sur {{total}}.",
-      "edit": "Modifier"
+      "edit": "Modifier",
+      "materials": "Matériaux"
     },
     "bulk": {
       "pause": "Mettre en pause",
@@ -2530,6 +2531,29 @@
         "showFewer": "Afficher moins"
       },
       "planEvents": "Planifier les événements de campagne"
+    },
+    "materials": {
+      "title": "Matériaux pour {{unit}}",
+      "description": "Tout ce dont cet objectif a besoin et ce que vous avez pour lui. Les objectifs mieux classés puisent d'abord dans votre stock.",
+      "descriptionPaused": "Cet objectif est en pause : tout votre stock compte pour lui.",
+      "loadError": "Impossible de calculer les matériaux de cet objectif.",
+      "show": "Afficher",
+      "base": "De base",
+      "crafted": "Fabriquées",
+      "missingOnly": "Manquants seulement",
+      "ready": "{{ready}} sur {{total}} prêts",
+      "rowReady": "Prêt",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing": "{{amount}} manquants",
+      "takenAhead": "{{amount}} de plus en stock, utilisés par des objectifs mieux classés",
+      "craftedCounted": "Les améliorations déjà fabriquées sont déduites de ces quantités.",
+      "partlyCovered": "Les améliorations déjà couvertes par un objectif mieux classé ne sont pas listées.",
+      "covered": "Un objectif mieux classé couvre déjà tout ce dont celui-ci a besoin.",
+      "nothing": "Cet objectif n'a plus besoin de matériaux d'amélioration.",
+      "allCrafted": "Vos améliorations fabriquées couvrent tout ce dont cet objectif a besoin.",
+      "noneMissing": "Rien ne manque : vous avez tout ce dont cet objectif a besoin.",
+      "alsoNeeds": "Également nécessaire",
+      "acrossGoals": "Pour tous vos objectifs"
     },
     "target": {
       "title": "Objectif",

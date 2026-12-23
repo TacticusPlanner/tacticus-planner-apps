@@ -1,6 +1,6 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { Trash2 } from "lucide-react"
+import { Package, Trash2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { GoalTypeBadge } from "@/entities/goal"
@@ -31,6 +31,7 @@ import { BlockedIndicator, StatusBadge } from "../shared/status-badge"
 import { HreSourceIndicator } from "../shared/hre-source-indicator"
 import { GoalDragHandle } from "./goal-drag-handle"
 import { GoalRowActions } from "./goal-row-actions"
+import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
 import { deriveGoalRowData } from "../../model/goals-board/goal-row-data"
 import {
   EstimateCell,
@@ -73,6 +74,7 @@ type GoalCardProps = Pick<
   | "metrics"
   | "potentialProgress"
   | "onEdit"
+  | "onShowMaterials"
   | "onJumpToGoal"
   | "levelPotentialProgress"
   | "levelChargedXp"
@@ -108,6 +110,7 @@ export const GoalCard = memo(
     row,
     actions,
     onEdit = () => undefined,
+    onShowMaterials,
     onJumpToGoal,
     potentialProgress,
     levelPotentialProgress,
@@ -218,6 +221,7 @@ export const GoalCard = memo(
               cascadeContext={cascadeContext}
               moves={moves}
               onEdit={onEdit}
+              onShowMaterials={onShowMaterials}
               onMove={(displacedGoalId) =>
                 onMenuMove?.(row.goalId, displacedGoalId)
               }
@@ -399,6 +403,20 @@ export const GoalCard = memo(
             >
               <Trash2 data-icon="inline-start" />
               {t("goals.actions.delete")}
+            </Button>
+          ) : onShowMaterials && hasMaterialsList(row, data.reached) ? (
+            <Button
+              aria-label={t("goals.materials.title", { unit: name })}
+              className="ml-auto"
+              onClick={(event) => {
+                stopRowNavigation(event)
+                onShowMaterials(row.goalId)
+              }}
+              size="sm"
+              variant="ghost"
+            >
+              <Package data-icon="inline-start" />
+              {t("goals.actions.materials")}
             </Button>
           ) : null}
         </div>

@@ -81,6 +81,7 @@ function GoalsTable({
   metrics,
   potentialProgress,
   onEdit = () => undefined,
+  onShowMaterials,
   onReorder,
   reorderEnabled = false,
   reorderPending = false,
@@ -257,6 +258,7 @@ function GoalsTable({
                     metrics={metrics}
                     moves={menuMoves?.get(row.goalId)}
                     onEdit={onEdit}
+                    onShowMaterials={onShowMaterials}
                     onJumpToGoal={onJumpToGoal}
                     onMenuMove={onMenuMove}
                     potentialProgress={potentialProgress}

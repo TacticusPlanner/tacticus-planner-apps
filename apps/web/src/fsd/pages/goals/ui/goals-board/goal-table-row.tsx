@@ -48,6 +48,7 @@ type GoalRowCellsProps = Pick<
   | "metrics"
   | "potentialProgress"
   | "onEdit"
+  | "onShowMaterials"
   | "onJumpToGoal"
   | "levelPotentialProgress"
   | "levelChargedXp"
@@ -81,6 +82,7 @@ export const GoalRowCells = memo(function GoalRowCells({
   metrics,
   potentialProgress,
   onEdit = () => undefined,
+  onShowMaterials,
   onJumpToGoal,
   levelPotentialProgress,
   levelChargedXp,
@@ -196,6 +198,7 @@ export const GoalRowCells = memo(function GoalRowCells({
               actions={actions}
               cascadeContext={cascadeContext}
               onEdit={onEdit}
+              onShowMaterials={onShowMaterials}
               projectRemoval={projectRemoval}
               moves={moves}
               onMove={(displacedGoalId) =>

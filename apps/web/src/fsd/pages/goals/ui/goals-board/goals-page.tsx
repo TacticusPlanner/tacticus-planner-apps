@@ -58,6 +58,7 @@ import type { GoalRow } from "@/features/goal-planning"
 import { GoalsLateNotices } from "./goals-estimates-error"
 import { GoalsPageStates } from "./goals-page-states"
 import { ProjectSelect, useProjects } from "@/entities/project"
+import { GoalMaterialsDialog } from "./goal-materials-dialog"
 import { GoalsList } from "./goals-list"
 import { useHoldForFirstPlan } from "../../model/goals-board/use-hold-for-first-plan"
 import { jumpToGoalRow } from "./jump-to-goal"
@@ -141,6 +142,7 @@ export function GoalsPage() {
     "priority"
   )
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [materialsGoalId, setMaterialsGoalId] = useState<string | null>(null)
   const { getEntityName } = useGoalCatalog()
   const insightsRun = usePlanInsights(null)
   const insights = insightsRun.result
@@ -537,6 +539,10 @@ export function GoalsPage() {
     />
   )
 
+  const materialsRow = materialsGoalId
+    ? nonArchivedRows.find((row) => row.goalId === materialsGoalId)
+    : undefined
+
   // In a targeted scope Move goals sits in the deadline header, otherwise beside the scope chips.
   const moveGoalsButton =
     scopedProject && nonArchivedGoals.fetchState.status === "success" ? (
@@ -687,6 +693,7 @@ export function GoalsPage() {
               onMenuMove={handleMenuMove}
               onReorder={handleReorder}
               onEdit={openEditGoal}
+              onShowMaterials={setMaterialsGoalId}
               onJumpToGoal={jumpToGoal}
               onSelectAllVisible={selectAllVisible}
               onSelectRange={selectRange}
@@ -763,6 +770,21 @@ export function GoalsPage() {
         onOpenGoal={openEditGoal}
         headerAction={<PageTourButton />}
       />
+      {materialsRow ? (
+        <GoalMaterialsDialog
+          onOpenChange={(open) => !open && setMaterialsGoalId(null)}
+          plan={insightsRun}
+          row={materialsRow}
+          sources={{
+            estimates: stableEstimates,
+            metrics: overviewMetrics,
+            levelChargedXp: insights.levelChargedXpByGoalId,
+            levelPoolXpAvailable: insights.levelPoolXpAvailableByGoalId,
+            xpBook,
+            reachedByGoalId,
+          }}
+        />
+      ) : null}
       {settingsOpen ? (
         <PlanningSettingsDialog open onOpenChange={setSettingsOpen} />
       ) : null}

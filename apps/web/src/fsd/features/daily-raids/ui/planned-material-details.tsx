@@ -59,7 +59,9 @@ export function PlannedMaterialDetails({
   )
 }
 
-function PlannedMaterialDetailsBody({
+/** The details on their own, for a page that shows them in place (a goal's materials list opens them
+ *  under the row) rather than in an overlay. */
+export function PlannedMaterialDetailsBody({
   projectId,
   resourceId,
   LockedNodes,

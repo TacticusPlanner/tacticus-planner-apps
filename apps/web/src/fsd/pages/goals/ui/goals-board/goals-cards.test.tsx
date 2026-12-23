@@ -136,6 +136,28 @@ describe("Goal cards", () => {
     }
   })
 
+  it("opens the materials list from the card, unless the goal is reached", async () => {
+    const onShowMaterials = vi.fn()
+    render(
+      <GoalsList
+        actions={stubActions}
+        estimates={new Map()}
+        onShowMaterials={onShowMaterials}
+        reachedByGoalId={new Map([["g2", true]])}
+        reorderEnabled
+        rows={[row("g1", 1), row("g2", 2)]}
+        view="Cards"
+      />
+    )
+
+    const buttons = await screen.findAllByRole("button", {
+      name: /^Materials for/,
+    })
+    expect(buttons).toHaveLength(1)
+    fireEvent.click(buttons[0]!)
+    expect(onShowMaterials).toHaveBeenCalledExactlyOnceWith("g1")
+  })
+
   it("omits the notes section and empty meta items", async () => {
     render(
       <GoalsList actions={stubActions} rows={[row("g1", 1)]} view="Cards" />

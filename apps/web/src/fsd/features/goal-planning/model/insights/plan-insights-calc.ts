@@ -68,10 +68,15 @@ import {
 } from "./plan-farming-insights"
 import { createPlanMissingResources } from "./plan-missing-resources"
 import { createPlanNetResources } from "./plan-net-resources"
-import { buildUpgradeNeeds, createCraftedNeedTracker } from "./plan-item-needs"
+import {
+  buildUpgradeNeeds,
+  createCraftedNeedTracker,
+  goalUpgradeNeeds,
+} from "./plan-item-needs"
 import { computePlanUpgradeMaterials } from "./plan-upgrade-materials"
 import { createStandaloneEstimates } from "./plan-standalone-estimates"
 import type {
+  GoalUpgradeNeed,
   PlanInsightsExcludedGoal,
   PlanInsightsGoalOutlook,
   PlanInsightsResult,
@@ -428,8 +433,21 @@ export function computePlanInsights(params: {
   const campaignNeeds: { id: EstimateResourceId; count: number }[] = []
   const missingById = new Map<EstimateResourceId, number>()
   const upgradesToFarmByGoalId = new Map<string, number>()
+  // Starts from the crafted items: a goal whose owned crafted upgrades cover everything has no
+  // `goalNeeds` entry, but still has materials to list.
+  const upgradeNeedsByGoalId = new Map<string, readonly GoalUpgradeNeed[]>(
+    craftedNeeds.byGoalId()
+  )
   for (const goal of goalNeeds) {
     const allocation = allocations.get(goal.goalId)
+    const goalUpgrades = goalUpgradeNeeds(
+      goal,
+      allocation,
+      craftedNeeds.byGoalId().get(goal.goalId) ?? [],
+      params.upgradesById
+    )
+    if (goalUpgrades.length > 0)
+      upgradeNeedsByGoalId.set(goal.goalId, goalUpgrades)
     const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     upgradesToFarmByGoalId.set(
       goal.goalId,
@@ -654,6 +672,7 @@ export function computePlanInsights(params: {
     unestimatedGoalCount,
     goalDates,
     upgradesToFarmByGoalId,
+    upgradeNeedsByGoalId,
     plannedGoalIds: [...new Set(params.details.map((d) => d.goalId))],
     onslaughtWaitDate,
     goalOutlook,

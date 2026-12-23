@@ -49,6 +49,11 @@ export {
 } from "./model/blockers/goal-blockers"
 export { computePlanInsights } from "./model/insights/plan-insights-calc"
 export { usePlanInsights } from "./model/insights/use-plan-insights"
+export {
+  useGoalMaterials,
+  type GoalMaterialsState,
+} from "./model/insights/use-goal-materials"
+export { type GoalMaterial } from "./model/insights/goal-materials"
 export { usePlanItemNeeds } from "./model/insights/use-plan-item-needs"
 export {
   type ItemNeed,
