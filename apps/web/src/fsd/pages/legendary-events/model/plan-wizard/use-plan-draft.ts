@@ -20,7 +20,9 @@ import {
   chainRequest,
   goalChains,
   newSuggestionKeys,
+  partRequests,
   recommendationKey,
+  tickMode,
   recommendationsFor,
   targetOptions,
   toggleRecommendation,
@@ -41,10 +43,13 @@ import {
   allReady,
   chosenAsDone,
   chosenFrom,
+  farmedTogether,
   recommendUpgrades,
 } from "./plan-upgrades"
 import type {
+  FarmTogether,
   RecommendUpgradesStop,
+  UpgradeFarming,
   UpgradeRecommendation,
 } from "./plan-upgrades"
 import { browserSliceClock, runSliced } from "./run-sliced"
@@ -114,21 +119,31 @@ function useRecommendations(
   missingOnslaughtAlliances: readonly string[]
   /** The shard sources a unit's farming estimate counted, for the goals Create makes. */
   shardSources: ((unitId: string) => ChainShardSources | undefined) | undefined
+  /** Times upgrades farmed together; null until the farming inputs load. */
+  farmTogether: FarmTogether | null
   lowerPriority: () => void
   progress: SearchProgressStore
 } {
   const farming = useUpgradeFarmingDays()
   const { inputs, goalTargets, masterTotal, hordeMultiplier } = source
+  const estimate = farming.status === "ready" ? farming.estimate : null
+  const rosterById = useMemo(
+    () => new Map(inputs.roster.map((unit) => [unit.unitId as string, unit])),
+    [inputs.roster]
+  )
+  const farmTogether = useMemo(
+    (): FarmTogether | null =>
+      estimate &&
+      ((parts) => estimate.together(partRequests(parts, rosterById))),
+    [estimate, rosterById]
+  )
   const job = useMemo(() => {
-    if (farming.status !== "ready" || syncedCeiling === null || !mode) {
+    if (!estimate || !farmTogether || syncedCeiling === null || !mode) {
       return null
     }
-    const rosterById = new Map(
-      inputs.roster.map((unit) => [unit.unitId as string, unit])
-    )
     return {
       syncedCeiling,
-      missingOnslaught: farming.estimate.missingOnslaughtAlliances,
+      missingOnslaught: estimate.missingOnslaughtAlliances,
       start: () =>
         recommendUpgrades({
           inputs,
@@ -138,9 +153,9 @@ function useRecommendations(
             : Number.POSITIVE_INFINITY,
           enoughPoints: mode.anyway ? undefined : mode.enoughPoints,
           farmingDays: (unitId, steps) =>
-            farming.estimate(
-              chainRequest(unitId, rosterById.get(unitId), steps)
-            )?.days ?? null,
+            estimate(chainRequest(unitId, rosterById.get(unitId), steps))
+              ?.days ?? null,
+          farmTogether,
           alreadyPlanned: (unitId: string, step: UpgradeStep) =>
             stepInGoals(step, goalTargets.get(unitId)),
           masterTotal,
@@ -151,7 +166,9 @@ function useRecommendations(
     }
   }, [
     mode,
-    farming,
+    estimate,
+    farmTogether,
+    rosterById,
     inputs,
     evaluator,
     horizon,
@@ -234,8 +251,8 @@ function useRecommendations(
   return {
     state,
     missingOnslaughtAlliances,
-    shardSources:
-      farming.status === "ready" ? farming.estimate.shardSources : undefined,
+    shardSources: estimate?.shardSources,
+    farmTogether,
     lowerPriority,
     progress: tracker,
   }
@@ -486,6 +503,7 @@ export function usePlanDraft(
     state: recommendations,
     missingOnslaughtAlliances,
     shardSources,
+    farmTogether,
     lowerPriority,
     progress: searchProgress,
   } = useRecommendations(source, evaluator, syncedCeiling, horizon, explore)
@@ -576,10 +594,14 @@ export function usePlanDraft(
     () => list.filter((_, index) => tickedSet.has(index)),
     [list, tickedSet]
   )
+  const tickedFarming = useMemo(
+    () => farmedTogether(tickedRecommendations, farmTogether, inputs.nowMs),
+    [tickedRecommendations, farmTogether, inputs.nowMs]
+  )
   const evaluation = useMemo(
     () =>
-      draftEvaluator.evaluate(chosenFrom(tickedRecommendations, inputs.nowMs)),
-    [draftEvaluator, inputs.nowMs, tickedRecommendations]
+      draftEvaluator.evaluate(chosenFrom(tickedRecommendations, tickedFarming)),
+    [draftEvaluator, tickedRecommendations, tickedFarming]
   )
   // The points without the upgrades on the teams Create stores, which is what the event page reads
   // (LE audit 4, N1). With nothing ticked these are the generated teams, so it equals the search's
@@ -716,9 +738,7 @@ export function usePlanDraft(
       offered: offersPlanAnyway(recommendations, chosenTarget, syncedCeiling),
       active: anywayActive,
       ceiling: anywayCeiling,
-      ready: anywayActive
-        ? allReady(tickedRecommendations, inputs.nowMs)
-        : null,
+      ready: anywayActive ? allReady(tickedFarming, inputs.nowMs) : null,
     },
     setPlanAnyway: (on: boolean) => {
       setPlanAnyway(on)
@@ -731,6 +751,16 @@ export function usePlanDraft(
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,
+    /** Which quick action the ticks still match; null once the user ticked by hand. */
+    tickMode: tickMode(userTicks, keys),
+    /** When a listed upgrade is ready and what it takes: a ticked one with the other ticked ones
+     *  farmed in order, an unticked one as the search found it, after every upgrade above it. */
+    farmingOf: (index: number): UpgradeFarming | undefined => {
+      const recommendation = list[index]
+      if (!recommendation) return undefined
+      const at = tickedRecommendations.indexOf(recommendation)
+      return tickedFarming[at] ?? recommendation
+    },
     chains,
     adjustments,
     evaluation,

@@ -62,9 +62,10 @@ Each verdict SHALL carry the points short ("3,864 points short with your roster"
 The planner SHALL recommend upgrade goals greedily, once per draft economy, until nothing adds ceiling in time for the horizon run, 40 recommendations are chosen, or at least 12 are chosen and the ceiling reaches the highest points target on offer:
 
 1. candidates are rank-ups of one to three ranks of a unit, applied on top of the unit's recommendations already chosen (at most six ranks per unit across them), for the lanes' current team members, the four strongest owned units per objective and the two locked units per objective with the most points per battle (a single rank rarely moves a team a battle). A rank-up above what the unit's rarity allows starts with one Ascension to the lowest progression that allows it; a locked unit's starts with Unlock, and Unlock alone is also a candidate. Star promotions are never a candidate on their own: a rank adds far more power than a star;
-2. a candidate's farming days are the goal farming estimate of the unit's chain from its synced state; its ready date is the previous recommendation's ready date plus those days (recommendations are farmed in order), and it counts only for runs starting after that date. A candidate that helps no run is dropped;
+2. a candidate's farming days are the goal farming estimate of the unit's chain from its synced state on its own. To score it, its ready date is the previous recommendation's plus those days, and it counts only for runs starting after that date. A candidate that helps no run is dropped;
 3. each candidate's score is the ceiling gain over the current selection divided by its farming days (at least 1);
-4. the highest score is chosen; ties prefer the higher master table total across all served events, then the higher horde-mode multiplier, then the localized name.
+4. the highest score wins the round; ties prefer the higher master table total across all served events, then the higher horde-mode multiplier, then the localized name;
+5. the winner's real ready date, energy and scarcest resource are the estimate of every recommendation farmed together, in order, from one stock and one day's energy, so nothing in the inventory counts twice. When that makes it miss the horizon run it is dropped and the next best is tried; when it moves it to a later run it is scored again.
 
 A step's recommendations SHALL be the list's prefix up to the first one whose ceiling reaches the step's target (all of them when none does; none when Reachable now). A unit's Active goal that already covers a candidate SHALL be reused (shown as "already planned") instead of creating a new one. Each recommendation SHALL report its unit, steps, the ceiling gain, its ready date and the first run it helps.
 
@@ -73,6 +74,12 @@ A step's recommendations SHALL be the list's prefix up to the first one whose ce
 - **GIVEN** run 3 starts on 15 April 2027 (estimated) and a candidate Rank goal is estimated to finish on 1 May 2027
 - **WHEN** recommendations are computed
 - **THEN** the candidate is not recommended
+
+#### Scenario: Two upgrades need the same material
+
+- **GIVEN** the stock holds enough of a material for one of two rank-ups, and each alone would be ready today
+- **WHEN** both are recommended
+- **THEN** the first is ready today and the second after farming the material again
 
 #### Scenario: More than 12 upgrades fit before the run
 

@@ -22,6 +22,13 @@ import {
 const FARMING = vi.hoisted(() => ({
   status: "ready",
   estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
+    together: (requests: readonly unknown[]) =>
+      requests.map((_, index) => ({
+        days: (index + 1) * 10,
+        date: "2026-10-16",
+        energy: 310,
+        scarcest: null,
+      })),
     missingOnslaughtAlliances: new Set<string>(),
     shardSources: () => undefined,
   }),

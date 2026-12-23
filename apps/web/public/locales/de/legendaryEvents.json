@@ -1492,18 +1492,15 @@
     "bannerLink": "Ziel ändern",
     "upgrades": {
       "heading": "Empfohlene Verbesserungen",
-      "description": "Ausgewählt nach Punkten pro Farmtag, bereit vor dem Durchlauf, dem sie helfen. Die Termine gehen davon aus, dass diese Ziele in dieser Reihenfolge gefarmt werden.",
       "estimating": "Farmzeit wird geschätzt…",
       "unavailable": "Die Farmzeit kann nicht geschätzt werden, daher werden keine Verbesserungen empfohlen.",
       "none": "Keine Verbesserung bringt vor dem Ende dieses Durchlaufs Punkte.",
       "running": "Verbesserungen werden geprüft…",
       "gain": "+{{points}} Punkte",
-      "readyAfter_one": "{{count}} Farmtag · bereit etwa {{date}}",
-      "readyAfter_other": "{{count}} Farmtage · bereit etwa {{date}}",
       "ascendsFirst": "Zuerst Aufstieg zu {{target}}",
       "unlocksFirst": "Zuerst freischalten",
       "unlocksAndAscendsFirst": "Zuerst freischalten und Aufstieg zu {{target}}",
-      "helps": "Hilft ab Durchlauf {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Bereits geplant",
       "verdictReachable": "Mit diesen Verbesserungen: erreichbar · {{points}} Punkte Reserve",
       "verdictShort": "Mit diesen Verbesserungen: {{points}} Punkte fehlen",
@@ -1540,11 +1537,26 @@
       },
       "onslaughtSummary_one": "Onslaught-Splitter für {{count}} Allianz nicht eingerechnet",
       "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet",
-      "total": "Gesamt {{total}}",
-      "totalOver": "Gesamt {{total}} · {{points}} über dem Ziel",
-      "totalShort": "Gesamt {{total}} · {{points}} zu wenig",
-      "totalNote": "Jede Summe zählt alle Verbesserungen darüber als ausgewählt.",
-      "cushion": "Dein Kader erreicht das Ziel bereits. Zusätzliche Reserve: +{{points}} Punkte."
+      "cushion": "Dein Kader erreicht das Ziel bereits. Zusätzliche Reserve: +{{points}} Punkte.",
+      "howTo": {
+        "summary": "So liest du diese Liste",
+        "picked": "Ausgewählt nach Punkten pro Farmtag. Jede ist vor dem Durchlauf bereit, dem sie hilft.",
+        "points": "Die Punkte einer Verbesserung setzen die darüber als erledigt voraus und ändern sich nicht, wenn du andere aus- oder abwählst. Die Summe deiner Auswahl steht in der Planübersicht.",
+        "dates": "Ausgewählte Verbesserungen werden in dieser Reihenfolge gefarmt und teilen sich deinen Vorrat und deine tägliche Energie. Wenn du eine abwählst, können die anderen früher fertig werden. Deine anderen Ziele sind nicht eingerechnet."
+      },
+      "energy": "{{energy}} Energie",
+      "noEnergy": "Keine Kampagnenenergie",
+      "inStock": "Dein Vorrat reicht",
+      "ready": "Bereit etwa {{date}}",
+      "rankTo": "zu",
+      "scarcest_one": "Noch {{amount}} {{name}}",
+      "scarcest_other": "Noch {{amount}} {{name}}",
+      "resource": {
+        "shards": "Splitter",
+        "mythicShards": "Mythische Splitter"
+      },
+      "most": "Am meisten durch {{lane}} · {{objective}}: Kampf {{from}} bis {{to}}",
+      "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}"
     },
     "teams": {
       "yours": "Deins",
@@ -1651,8 +1663,8 @@
       "teamsRemoved_one": "{{count}} entfernt",
       "teamsRemoved_other": "{{count}} entfernt",
       "open": "Planübersicht: {{summary}}",
-      "spareWithTicked_one": "{{points}} Punkte übrig mit dem Upgrade, das du behältst",
-      "spareWithTicked_other": "{{points}} Punkte übrig mit den {{count}} Upgrades, die du behältst"
+      "fromUpgrades_one": "+{{points}} durch {{count}} Verbesserung",
+      "fromUpgrades_other": "+{{points}} durch {{count}} Verbesserungen"
     },
     "assumptions": {
       "title": "Annahmen",
@@ -1669,7 +1681,8 @@
       "cancel": "Abbrechen",
       "startOverTitle": "Diesen Plan neu beginnen?",
       "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
-    }
+    },
+    "leave": "Assistent verlassen"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

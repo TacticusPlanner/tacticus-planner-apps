@@ -1492,18 +1492,15 @@
     "bannerLink": "Change target",
     "upgrades": {
       "heading": "Recommended upgrades",
-      "description": "Picked by points gained per farming day, ready before the run they help. Ready dates assume these goals are farmed in this order.",
       "estimating": "Estimating farming time…",
       "unavailable": "Farming time can't be estimated, so no upgrades are recommended.",
       "none": "No upgrade adds points before this run ends.",
       "running": "Checking upgrades…",
       "gain": "+{{points}} points",
-      "readyAfter_one": "{{count}} farming day · ready about {{date}}",
-      "readyAfter_other": "{{count}} farming days · ready about {{date}}",
       "ascendsFirst": "Ascends to {{target}} first",
       "unlocksFirst": "Unlocks first",
       "unlocksAndAscendsFirst": "Unlocks and ascends to {{target}} first",
-      "helps": "Helps from run {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Already planned",
       "verdictReachable": "With these upgrades: reachable · {{points}} points spare",
       "verdictShort": "With these upgrades: {{points}} points short",
@@ -1540,11 +1537,26 @@
       },
       "onslaughtSummary_one": "Onslaught shards not counted for {{count}} alliance",
       "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances",
-      "total": "Total {{total}}",
-      "totalOver": "Total {{total}} · {{points}} over target",
-      "totalShort": "Total {{total}} · {{points}} short",
-      "totalNote": "Each total counts every upgrade above it as selected.",
-      "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points."
+      "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points.",
+      "howTo": {
+        "summary": "How to read this list",
+        "picked": "Picked by points gained per farming day. Each one is ready before the run it helps.",
+        "points": "An upgrade's points assume the ones above it are done, and don't change when you select or clear others. The plan summary has the total for your selection.",
+        "dates": "Selected upgrades are farmed in this order and share your stock and daily energy, so clearing one can bring the others forward. Your other goals aren't counted."
+      },
+      "energy": "{{energy}} energy",
+      "noEnergy": "No campaign energy",
+      "inStock": "Your stock covers it",
+      "ready": "Ready about {{date}}",
+      "rankTo": "to",
+      "scarcest_one": "{{amount}} more {{name}}",
+      "scarcest_other": "{{amount}} more {{name}}",
+      "resource": {
+        "shards": "shards",
+        "mythicShards": "mythic shards"
+      },
+      "most": "Most from {{lane}} · {{objective}}: battle {{from}} to {{to}}",
+      "mostNew": "Most from {{lane}} · {{objective}}: up to battle {{to}}"
     },
     "teams": {
       "yours": "Yours",
@@ -1651,8 +1663,8 @@
       "teamsRemoved_one": "{{count}} removed",
       "teamsRemoved_other": "{{count}} removed",
       "open": "Plan summary: {{summary}}",
-      "spareWithTicked_one": "{{points}} points spare with the upgrade you keep",
-      "spareWithTicked_other": "{{points}} points spare with the {{count}} upgrades you keep"
+      "fromUpgrades_one": "+{{points}} from {{count}} upgrade",
+      "fromUpgrades_other": "+{{points}} from {{count}} upgrades"
     },
     "assumptions": {
       "title": "Assumptions",
@@ -1669,7 +1681,8 @@
       "cancel": "Cancel",
       "startOverTitle": "Start this plan over?",
       "startOverLost": "Your target, upgrades and team changes will be lost."
-    }
+    },
+    "leave": "Leave the wizard"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

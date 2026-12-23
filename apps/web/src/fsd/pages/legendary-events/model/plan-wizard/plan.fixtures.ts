@@ -9,12 +9,14 @@ import type {
   LegendaryEventPlan,
   LegendaryEventProgress,
   LegendaryEventRosterUnit,
+  UpgradeStep,
 } from "@/entities/legendary-event"
 import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 import { unitPowerContextFixture } from "@/test/fixtures/unit-power"
 
 import type { PlanInputs, PlanLane } from "./plan-inputs"
+import type { RecommendUpgradesInput } from "./plan-upgrades"
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -142,5 +144,30 @@ export function planInputs(overrides: Partial<PlanInputs> = {}): PlanInputs {
     initialRarityOf: () => "Epic",
     nameOf: (unitId) => unitId,
     ...overrides,
+  }
+}
+
+/** Farming where nothing is shared: each upgrade takes `farmingDays` of its own after the ones
+ *  before it. */
+export function farmOneByOne(
+  farmingDays: RecommendUpgradesInput["farmingDays"]
+): Pick<RecommendUpgradesInput, "farmingDays" | "farmTogether"> {
+  return {
+    farmingDays,
+    farmTogether: (parts) => {
+      const done = new Map<string, UpgradeStep[]>()
+      let days = 0
+      return parts.map(({ unitId, steps }) => {
+        const before = done.get(unitId) ?? []
+        const all = [...before, ...steps]
+        done.set(unitId, all)
+        const total = farmingDays(unitId, all)
+        if (total === null) return null
+        const earlier =
+          before.length === 0 ? 0 : (farmingDays(unitId, before) ?? 0)
+        days += Math.max(0, total - earlier)
+        return { days, energy: 0, scarcest: null }
+      })
+    },
   }
 }

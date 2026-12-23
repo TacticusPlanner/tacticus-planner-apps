@@ -18,10 +18,9 @@ export type PlanSummaryFacts = {
       points: number
       /** The ceiling of the ticked upgrades. */
       ceiling: number
-      /** Upgrades are ticked, so the ceiling is not the roster's alone: the spare says so, next to
-       *  the target card's spare with every recommended upgrade (row 15: "+224" vs "+394"). */
-      withTicked: boolean
-      /** How many upgrades are ticked, so the spare names its basis (LE audit 2, W2). */
+      /** What the ticked upgrades add to today's roster together, next to how many they are, so the
+       *  figure names its basis (LE audit 2, W2). */
+      fromUpgrades: number
       tickedCount: number
     }
 )
@@ -35,6 +34,7 @@ export function planSummaryFacts(
     | "evaluation"
     | "recommendations"
     | "settling"
+    | "syncedCeiling"
     | "ticked"
   >
 ): PlanSummaryFacts | null {
@@ -57,7 +57,10 @@ export function planSummaryFacts(
         kind: "points",
         points: chosenTarget.points,
         ceiling: draft.evaluation.ceiling ?? 0,
-        withTicked: draft.ticked.size > 0,
+        fromUpgrades: Math.max(
+          0,
+          (draft.evaluation.ceiling ?? 0) - (draft.syncedCeiling ?? 0)
+        ),
         tickedCount: draft.ticked.size,
       }
     : { ...base, kind: "unreachable" }

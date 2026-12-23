@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
@@ -326,27 +327,44 @@ export function PlanWizard({
           bar takes that place (audit W1, mobile-layout.css). */}
       {isMobile ? <span data-hides-mobile-nav="" hidden /> : null}
       {/* No second title under the page header (audit W4): the step's heading is the first h2. */}
-      <Link
-        className="flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground pointer-fine:min-h-0"
-        data-testid="plan-wizard-back"
-        to={eventPath}
-      >
-        <ArrowLeft aria-hidden="true" className="size-icon" />
-        {t("planWizard.states.backToEvent")}
-      </Link>
+      {isMobile ? null : (
+        <Link
+          className="flex min-h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground pointer-fine:min-h-0"
+          data-testid="plan-wizard-back"
+          to={eventPath}
+        >
+          <ArrowLeft aria-hidden="true" className="size-icon" />
+          {t("planWizard.leave")}
+        </Link>
+      )}
       <div
         className="flex flex-col gap-1.5 md:hidden"
         data-testid="plan-wizard-progress"
       >
-        {/* One line and a thin bar on phones (audit W1, W2); the desktop stepper is the only
-            step list. */}
-        <p className="text-sm text-muted-foreground">
-          {t("planWizard.progress", {
-            step: index + 1,
-            count: PLAN_WIZARD_STEPS.length,
-            name: t(`planWizard.steps.${step}`),
-          })}
-        </p>
+        {/* One line and a thin bar on phones (audit W1, W2), with the way out as an icon at its
+            start; the desktop stepper is the only step list. */}
+        <div className="flex items-center gap-1">
+          {isMobile ? (
+            <IconButton
+              asChild
+              className="-ms-2"
+              data-testid="plan-wizard-back"
+              label={t("planWizard.leave")}
+              variant="ghost"
+            >
+              <Link to={eventPath}>
+                <ArrowLeft aria-hidden="true" />
+              </Link>
+            </IconButton>
+          ) : null}
+          <p className="text-sm text-muted-foreground">
+            {t("planWizard.progress", {
+              step: index + 1,
+              count: PLAN_WIZARD_STEPS.length,
+              name: t(`planWizard.steps.${step}`),
+            })}
+          </p>
+        </div>
         <Progress
           aria-label={t("planWizard.stepsLabel")}
           className="h-1"

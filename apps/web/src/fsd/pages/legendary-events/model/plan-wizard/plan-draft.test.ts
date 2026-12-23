@@ -12,6 +12,7 @@ import {
   recommendationKey,
   recommendationsFor,
   targetOptions,
+  tickMode,
   toggleRecommendation,
 } from "./plan-draft"
 import type { UpgradeRecommendation } from "./plan-upgrades"
@@ -42,6 +43,9 @@ const recommendation = (
   steps,
   farmingDays: 5,
   readyMs: 0,
+  energy: 0,
+  scarcest: null,
+  help: { lanes: [], most: null },
   firstRun: 3,
   gain: 100,
   ceilingAfter,
@@ -167,5 +171,16 @@ describe("newSuggestionKeys", () => {
 
   it("has none while the default ticks follow the search", () => {
     expect(newSuggestionKeys(["a", "b"], new Set(), null)).toEqual([])
+  })
+})
+
+describe("tickMode", () => {
+  it("names the quick action the ticks match, and none after a tick by hand", () => {
+    const keys = ["a", "b"]
+    expect(tickMode(null, keys)).toBe("justEnough")
+    expect(tickMode(new Set(keys), keys)).toBe("all")
+    // A key from an earlier search that is no longer listed counts for nothing.
+    expect(tickMode(new Set(["gone"]), keys)).toBe("none")
+    expect(tickMode(new Set(["b"]), keys)).toBeNull()
   })
 })

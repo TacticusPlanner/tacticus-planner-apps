@@ -197,6 +197,7 @@ function summaryDraft(
     },
     settling: false,
     movedToBest: false,
+    syncedCeiling: 9000,
     ticked: new Set([0]),
   } as unknown as PlanDraft
 }
@@ -217,7 +218,7 @@ describe("PlanSummary", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "450 points spare with the upgrade you keep"
+      "450 points spare · +1,450 from 1 upgrade"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
       "2 goals"
@@ -235,7 +236,7 @@ describe("PlanSummary", () => {
       />
     )
     expect(screen.getByTestId("plan-wizard-summary-ceiling")).toHaveTextContent(
-      "900 points short"
+      "900 points short · +100 from 1 upgrade"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
       "0 goals"
