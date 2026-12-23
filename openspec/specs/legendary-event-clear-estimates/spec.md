@@ -22,7 +22,7 @@ Battle power SHALL be the battle's catalog `power` (the game's own figure), not 
 Assumptions:
 
 - Battles on a lane are played in order and get harder with their number; a team that cannot clear battle k does not clear later ones.
-- Unit power and battle power are both the game's power score, so the web app's power ratio is 1 until calibrated (still labelled uncalibrated). Synergy and objective difficulty are not modelled; equipment is, through unit power.
+- Unit power and battle power are both the game's power score, so the web app's power ratio is 1 until calibrated (still labelled uncalibrated). Synergy is not modelled, and objective difficulty only through the objective factors; equipment is, through unit power.
 - MoWs are not team members.
 - `disallowedFactions` of a battle never excludes a member already allowed on the lane (true for every current event).
 

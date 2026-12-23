@@ -863,10 +863,10 @@
     }
   },
   "estimates": {
-    "disclaimer": "Todas las estimaciones comparan solo el poder bruto. Los resultados reales de las batallas pueden variar.",
+    "disclaimer": "Todas las estimaciones comparan el poder. Los resultados reales de las batallas pueden variar.",
     "estimated": "estimado",
     "uncalibrated": "Guía aproximada: esta estimación aún no se ha comparado con resultados reales.",
-    "howItWorks": "Estimado a partir del poder de tu plantilla sincronizada, equipo incluido, frente al poder de cada batalla, ajustado a superaciones reportadas: las batallas tardías necesitan más que su poder y las tempranas, menos. El rango va de lo que se supera seguro a lo que se supera en el mejor caso. La sinergia y los objetivos difíciles no se cuentan; fija una profundidad para sustituir la estimación.",
+    "howItWorks": "Estimado a partir del poder de tu plantilla sincronizada, equipo incluido, frente al poder de cada batalla, ajustado a superaciones reportadas: en relación con su poder, las primeras batallas necesitan más y las últimas, menos. El rango va de lo que se supera seguro a lo que se supera en el mejor caso. La sinergia no se cuenta, y un objetivo difícil solo donde lo muestran las batallas registradas (cinco psíquicos en Lysander Beta). Fija una profundidad para sustituir la estimación.",
     "marginAbove": "{{percent}} % por encima de la batalla {{battle}}",
     "shortfallNext": "{{percent}} % por debajo de la batalla {{battle}}",
     "range": "seguro hasta {{sure}}, como mucho {{stretch}}",

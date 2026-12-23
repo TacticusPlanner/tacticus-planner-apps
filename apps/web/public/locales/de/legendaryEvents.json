@@ -863,10 +863,10 @@
     }
   },
   "estimates": {
-    "disclaimer": "Alle Schätzungen vergleichen nur die reine Stärke. Echte Kampfergebnisse können abweichen.",
+    "disclaimer": "Alle Schätzungen vergleichen die Stärke. Echte Kampfergebnisse können abweichen.",
     "estimated": "geschätzt",
     "uncalibrated": "Grobe Orientierung: Diese Schätzung wurde noch nicht mit echten Ergebnissen abgeglichen.",
-    "howItWorks": "Geschätzt aus der Stärke deines synchronisierten Kaders, Ausrüstung eingeschlossen, gegen die Stärke jedes Kampfes, abgeglichen mit gemeldeten Abschlüssen: Spätere Kämpfe brauchen mehr als ihre Stärke, frühere weniger. Der Bereich reicht von dem, was sicher klappt, bis zum bestmöglichen Ergebnis. Synergien und schwere Ziele werden nicht berücksichtigt; lege eine Tiefe fest, um die Schätzung zu überschreiben.",
+    "howItWorks": "Geschätzt aus der Stärke deines synchronisierten Kaders, Ausrüstung eingeschlossen, gegen die Stärke jedes Kampfes, abgeglichen mit gemeldeten Abschlüssen: Gemessen an ihrer Stärke brauchen frühe Kämpfe mehr und späte weniger. Der Bereich reicht von dem, was sicher klappt, bis zum bestmöglichen Ergebnis. Synergien werden nicht berücksichtigt, schwere Ziele nur dort, wo erfasste Kämpfe es zeigen (fünf Psioniker auf Lysander Beta). Lege eine Tiefe fest, um die Schätzung zu überschreiben.",
     "marginAbove": "{{percent}} % über Kampf {{battle}}",
     "shortfallNext": "{{percent}} % unter Kampf {{battle}}",
     "range": "sicher bis {{sure}}, höchstens {{stretch}}",

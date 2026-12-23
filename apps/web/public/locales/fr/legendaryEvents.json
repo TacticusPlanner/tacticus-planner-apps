@@ -863,10 +863,10 @@
     }
   },
   "estimates": {
-    "disclaimer": "Toutes les estimations comparent uniquement la puissance brute. Les résultats réels des combats peuvent différer.",
+    "disclaimer": "Toutes les estimations comparent la puissance. Les résultats réels des combats peuvent différer.",
     "estimated": "estimé",
     "uncalibrated": "Indication approximative : cette estimation n'a pas encore été comparée à de vrais résultats.",
-    "howItWorks": "Estimé à partir de la puissance de votre effectif synchronisé, équipement compris, face à la puissance de chaque combat, ajustée aux résultats signalés : les derniers combats demandent plus que leur puissance, les premiers moins. La plage va de ce qui passe sans risque à ce qui passe au mieux. Les synergies et les objectifs difficiles ne sont pas pris en compte ; fixez une profondeur pour remplacer l'estimation.",
+    "howItWorks": "Estimé à partir de la puissance de votre effectif synchronisé, équipement compris, face à la puissance de chaque combat, ajustée aux résultats signalés : par rapport à leur puissance, les premiers combats demandent plus et les derniers moins. La plage va de ce qui passe sans risque à ce qui passe au mieux. Les synergies ne sont pas prises en compte, et un objectif difficile seulement là où les combats enregistrés le montrent (cinq Psykers sur Lysander Bêta). Fixez une profondeur pour remplacer l'estimation.",
     "marginAbove": "{{percent}} % au-dessus du combat {{battle}}",
     "shortfallNext": "{{percent}} % en dessous du combat {{battle}}",
     "range": "sans risque jusqu’à {{sure}}, au mieux {{stretch}}",
