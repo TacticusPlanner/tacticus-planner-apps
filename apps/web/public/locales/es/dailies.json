@@ -492,7 +492,7 @@
           "content": "El nivel que alcanza tu héroe y los fragmentos que aún faltan. Debajo ajustas gasto, rango y puntos. Cuando el evento esté en curso, introduce tus puntos y verás la proyección."
         },
         "needed": {
-          "title": "Puntos por nivel",
+          "title": "Puntos necesarios por nivel",
           "content": "Los puntos que necesita cada nivel. Toca uno para convertirlo en tu objetivo y ver qué pide al día."
         },
         "getReady": {

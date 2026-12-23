@@ -22,7 +22,6 @@
     "empty": "No hay eventos en el calendario",
     "previous": "Evento anterior",
     "next": "Evento siguiente",
-    "option": "{{name}} · {{dates}}",
     "groups": {
       "running": "En curso",
       "upcoming": "Próximos",
@@ -344,7 +343,7 @@
     "shardsValue": "{{crates}} de cajas + {{chests}} de cofres de la clasificación = {{total}}",
     "notUnlocked": "Sin desbloquear",
     "next": "Faltan {{shards}} fragmentos para {{step}}.",
-    "assumes": "Cuenta cada misión de las cadenas gratis y cada diaria del Battle Pass del evento. En los 2 últimos días, solo las misiones que marcaste como hechas. La cadena que empieza desbloqueando al héroe cuenta cuando alcanzas ese desbloqueo.",
+    "assumes": "Cuenta cada misión de las cadenas gratis y cada diaria del Battle Pass del evento. En los 2 últimos días, solo las misiones que marcaste como hechas, si has marcado alguna. La cadena que empieza desbloqueando al héroe cuenta cuando alcanzas ese desbloqueo.",
     "assumesPaid": "Los extras de pago usan la moneda habitual de las ofertas; revisa las ofertas del evento en el juego. La Entrega extra cuenta 5 de moneda por pago.",
     "needed": {
       "title": "Puntos necesarios por nivel",
@@ -399,7 +398,7 @@
     "fromTarget": "Cuenta los {{points}} puntos que necesita {{step}}.",
     "enteredAt": "Introducidos {{when}}.",
     "currencyAmount": "{{currency}} de moneda",
-    "onlyFinished": "Ahora solo cuentan las misiones que marcaste como hechas.",
+    "onlyFinished": "Cuenta solo las misiones que marcaste como hechas.",
     "howTitle": "Cómo se calcula",
     "assumesPace": "Se supone que tu rango y tu ritmo se mantienen hasta el final.",
     "createGoal": "Crear objetivo",
@@ -434,7 +433,8 @@
         "free": "Úsalas sin límite hasta {{when}} y luego guárdalas.",
         "spend": "Aún puedes usar {{spendable}} y empezar al máximo.",
         "keep": "Guárdalas para empezar al máximo.",
-        "short": "Empezarás con {{tokens}} de {{max}}."
+        "short": "Empezarás con {{tokens}} de {{max}}.",
+        "notSynced": "Sincroniza tu cuenta para ver qué fichas guardar."
       },
       "steps": {
         "hold": "No gastes energía hasta el {{date}}.",

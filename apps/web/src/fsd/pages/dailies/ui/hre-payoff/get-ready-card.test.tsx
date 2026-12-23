@@ -7,7 +7,7 @@ import type { HrePrepTokens } from "@/entities/hre-mission"
 import { GetReadyCard } from "./get-ready-card"
 
 const { mocks } = vi.hoisted(() => ({
-  mocks: { data: { energy: null, tokens: [] } as unknown },
+  mocks: { data: { energy: null, tokens: [], synced: true } as unknown },
 }))
 vi.mock("../../model/use-hre-get-ready", () => ({
   useHreGetReady: () => mocks.data,
@@ -61,7 +61,7 @@ function renderCard(saved: { held?: number; refills?: string } = {}) {
 
 describe("GetReadyCard", () => {
   beforeEach(() => {
-    mocks.data = { energy, tokens: [] }
+    mocks.data = { energy, tokens: [], synced: true }
   })
 
   it("banks a full bar and the usual refills until the start", () => {
@@ -84,6 +84,19 @@ describe("GetReadyCard", () => {
     expect(onEnergyChange).toHaveBeenLastCalledWith(4005)
   })
 
+  it("asks to buy refills only when some are picked", () => {
+    renderCard({ refills: "none" })
+    expect(screen.getByTestId("hre-get-ready-steps")).not.toHaveTextContent(
+      "payoff.ready.steps.refill"
+    )
+  })
+
+  it("asks for a sync when no tokens are synced", () => {
+    mocks.data = { energy, tokens: [], synced: false }
+    renderCard()
+    expect(screen.getByTestId("hre-get-ready-not-synced")).toBeInTheDocument()
+  })
+
   it.each([
     ["free", { freeUntilMs: NOW + 3_600_000 }],
     ["spend", { spendable: 2 }],
@@ -93,6 +106,7 @@ describe("GetReadyCard", () => {
     mocks.data = {
       energy: null,
       tokens: [{ mode: "arena", tokens: tokens(overrides) }],
+      synced: true,
     }
     renderCard()
     expect(screen.getByTestId("hre-get-ready-arena")).toHaveTextContent(

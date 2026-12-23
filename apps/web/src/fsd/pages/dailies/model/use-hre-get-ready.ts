@@ -34,11 +34,16 @@ async function readSyncedAt() {
 export type HreTokenRow = { mode: HreScoringMode; tokens: HrePrepTokens }
 
 /** The Get ready card's data: the energy cap and refills, and each scoring mode's synced tokens on
- *  the way to the event's start (empty when nothing is synced). */
+ *  the way to the event's start. `synced` is false once the read shows that no tokens are synced, and
+ *  true while it still loads, so the card doesn't ask for a sync too early. */
 export function useHreGetReady(
   eventStartMs: number,
   nowMs: number
-): { energy: EnergyRules | null; tokens: readonly HreTokenRow[] } {
+): {
+  energy: EnergyRules | null
+  tokens: readonly HreTokenRow[]
+  synced: boolean
+} {
   const energy = useCatalogDataset("global-values", toEnergyRules)
   const buckets = usePlayerChunk("live-progress", toBuckets)
   // When the buckets were synced: the chunk's metadata, not its payload.
@@ -53,5 +58,9 @@ export function useHreGetReady(
       return bucket ? [{ mode, tokens: prepTokens(bucket, times) }] : []
     })
   }, [held, syncedAtText, nowMs, eventStartMs])
-  return { energy: energy.status === "ready" ? energy.data : null, tokens }
+  return {
+    energy: energy.status === "ready" ? energy.data : null,
+    tokens,
+    synced: buckets.status !== "ready" || buckets.data !== null,
+  }
 }

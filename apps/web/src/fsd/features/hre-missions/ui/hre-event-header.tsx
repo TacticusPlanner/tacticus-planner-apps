@@ -79,7 +79,8 @@ export function HreEventHeader({ state }: { state: HreInstanceState }) {
           <p className="font-semibold" data-testid="hre-header-hero">
             {hero ? (
               <Link
-                className="hover:underline"
+                // The tap area grows on touch without changing the title's height.
+                className="relative hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3"
                 to={unitLibraryPath("character", hero.id)}
               >
                 {name}

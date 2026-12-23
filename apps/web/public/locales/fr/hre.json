@@ -22,7 +22,6 @@
     "empty": "Aucun événement dans le calendrier",
     "previous": "Événement précédent",
     "next": "Événement suivant",
-    "option": "{{name}} · {{dates}}",
     "groups": {
       "running": "En cours",
       "upcoming": "À venir",
@@ -344,7 +343,7 @@
     "shardsValue": "{{crates}} des caisses + {{chests}} des coffres du classement = {{total}}",
     "notUnlocked": "Non débloqué",
     "next": "Il manque {{shards}} fragments pour {{step}}.",
-    "assumes": "Compte chaque mission des chaînes gratuites et chaque quotidienne du Battle Pass de l'événement. Les 2 derniers jours, seules les missions marquées comme faites comptent. La chaîne qui commence par le déblocage du héros compte une fois ce déblocage atteint.",
+    "assumes": "Compte chaque mission des chaînes gratuites et chaque quotidienne du Battle Pass de l'événement. Les 2 derniers jours, seules les missions marquées comme faites comptent, dès que tu en as marqué une. La chaîne qui commence par le déblocage du héros compte une fois ce déblocage atteint.",
     "assumesPaid": "Les extras payants utilisent la monnaie habituelle des offres ; vérifie les offres de l'événement en jeu. La Livraison bonus compte pour 5 de monnaie par gain.",
     "needed": {
       "title": "Points nécessaires par palier",
@@ -399,7 +398,7 @@
     "fromTarget": "Compte les {{points}} points que demande {{step}}.",
     "enteredAt": "Saisis {{when}}.",
     "currencyAmount": "{{currency}} de monnaie",
-    "onlyFinished": "Seules les missions que tu as marquées comme faites comptent désormais.",
+    "onlyFinished": "Ne compte que les missions que tu as marquées comme faites.",
     "howTitle": "Comment c'est calculé",
     "assumesPace": "Ton rang et ton rythme sont supposés tenir jusqu'à la fin.",
     "createGoal": "Créer un objectif",
@@ -434,7 +433,8 @@
         "free": "Utilise-les librement jusqu'au {{when}}, puis garde-les.",
         "spend": "Tu peux encore en utiliser {{spendable}} et démarrer au maximum.",
         "keep": "Garde-les pour démarrer au maximum.",
-        "short": "Tu démarreras avec {{tokens}} sur {{max}}."
+        "short": "Tu démarreras avec {{tokens}} sur {{max}}.",
+        "notSynced": "Synchronise ton compte pour voir quels jetons garder."
       },
       "steps": {
         "hold": "Ne dépense pas d'énergie avant le {{date}}.",

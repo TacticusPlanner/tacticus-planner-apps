@@ -185,7 +185,7 @@ Assumptions: refills default to the ad, 25 and 50 Blackstone; regeneration adds 
 #### Scenario: Nothing synced
 
 - **GIVEN** no synced tokens
-- **THEN** the card shows the energy and what to hold back, without token rows
+- **THEN** the card shows the energy and what to hold back, and asks for a sync instead of token rows
 
 ### Requirement: The payoff leads to offers and a goal
 

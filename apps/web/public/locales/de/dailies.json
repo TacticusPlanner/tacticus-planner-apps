@@ -492,7 +492,7 @@
           "content": "Die Stufe, die dein Held erreicht, und die noch fehlenden Splitter. Darunter stellst du Ausgaben, Rang und Punkte ein. Läuft das Event, trägst du deine Punkte ein und siehst die Hochrechnung."
         },
         "needed": {
-          "title": "Punkte pro Stufe",
+          "title": "Benötigte Punkte pro Stufe",
           "content": "Die Punkte, die jede Stufe braucht. Tippe eine an, um sie als Ziel zu setzen und zu sehen, was sie pro Tag verlangt."
         },
         "getReady": {

@@ -22,7 +22,6 @@
     "empty": "Keine Events im Kalender",
     "previous": "Vorheriges Event",
     "next": "Nächstes Event",
-    "option": "{{name}} · {{dates}}",
     "groups": {
       "running": "Läuft",
       "upcoming": "Demnächst",
@@ -344,7 +343,7 @@
     "shardsValue": "{{crates}} aus Kisten + {{chests}} aus Ranglistentruhen = {{total}}",
     "notUnlocked": "Nicht freigeschaltet",
     "next": "{{shards}} Splitter fehlen bis {{step}}.",
-    "assumes": "Zählt jede Mission der kostenlosen Ketten und jede Battle-Pass-Tagesmission des Events. In den letzten 2 Tagen zählen nur die Missionen, die du als erledigt markiert hast. Die Kette, die mit dem Freischalten des Helden beginnt, zählt erst, wenn du die Freischaltung erreichst.",
+    "assumes": "Zählt jede Mission der kostenlosen Ketten und jede Battle-Pass-Tagesmission des Events. In den letzten 2 Tagen zählen nur die Missionen, die du als erledigt markiert hast, sobald du welche markiert hast. Die Kette, die mit dem Freischalten des Helden beginnt, zählt erst, wenn du die Freischaltung erreichst.",
     "assumesPaid": "Bezahlte Extras nutzen die übliche Währung der Angebote; prüfe die Angebote des Events im Spiel. Die Bonuslieferung zählt mit 5 Währung pro Auszahlung.",
     "needed": {
       "title": "Benötigte Punkte pro Stufe",
@@ -399,7 +398,7 @@
     "fromTarget": "Zählt die {{points}} Punkte, die {{step}} braucht.",
     "enteredAt": "Eingetragen: {{when}}.",
     "currencyAmount": "{{currency}} Währung",
-    "onlyFinished": "Jetzt zählen nur die Missionen, die du als erledigt markiert hast.",
+    "onlyFinished": "Zählt nur die Missionen, die du als erledigt markiert hast.",
     "howTitle": "So wird gerechnet",
     "assumesPace": "Rang und Tempo bleiben laut Annahme bis zum Ende gleich.",
     "createGoal": "Ziel erstellen",
@@ -434,7 +433,8 @@
         "free": "Bis {{when}} frei einsetzbar, danach aufheben.",
         "spend": "Du kannst noch {{spendable}} einsetzen und startest trotzdem voll.",
         "keep": "Aufheben, um voll zu starten.",
-        "short": "Du startest mit {{tokens}} von {{max}}."
+        "short": "Du startest mit {{tokens}} von {{max}}.",
+        "notSynced": "Synchronisiere dein Konto, um zu sehen, welche Marken du aufheben solltest."
       },
       "steps": {
         "hold": "Gib bis zum {{date}} keine Energie aus.",

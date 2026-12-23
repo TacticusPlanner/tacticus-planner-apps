@@ -61,7 +61,7 @@ export function GetReadyCard({
   const dateLocale = useDateLocale()
   const numbers = useNumberFormat()
   const eventStartMs = Date.parse(startUtc)
-  const { energy, tokens } = useHreGetReady(eventStartMs, nowMs)
+  const { energy, tokens, synced } = useHreGetReady(eventStartMs, nowMs)
 
   if (nowMs < prep.startMs) {
     return (
@@ -160,6 +160,14 @@ export function GetReadyCard({
             ))}
           </ul>
         ) : null}
+        {synced ? null : (
+          <p
+            className="text-muted-foreground"
+            data-testid="hre-get-ready-not-synced"
+          >
+            {t("payoff.ready.tokens.notSynced")}
+          </p>
+        )}
         <ul
           className="list-disc space-y-1 pl-4"
           data-testid="hre-get-ready-steps"
@@ -169,7 +177,7 @@ export function GetReadyCard({
               date: formatShortDate(startUtc, dateLocale),
             })}
           </li>
-          {energy ? (
+          {energy && refill && refill.energy > 0 ? (
             <li>
               {t("payoff.ready.steps.refill", {
                 cap: numbers.format(energy.cap),

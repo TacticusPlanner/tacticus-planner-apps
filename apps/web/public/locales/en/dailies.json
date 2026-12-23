@@ -492,7 +492,7 @@
           "content": "The tier your hero reaches and the shards still missing. Set your spend, rank and points below it. Once the event runs, enter the points you have and it projects your pace."
         },
         "needed": {
-          "title": "Points per tier",
+          "title": "Points needed per tier",
           "content": "The points each tier needs. Tap one to make it your target and see what it takes a day."
         },
         "getReady": {

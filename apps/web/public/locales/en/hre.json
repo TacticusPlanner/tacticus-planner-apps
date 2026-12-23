@@ -22,7 +22,6 @@
     "empty": "No events in the calendar",
     "previous": "Previous event",
     "next": "Next event",
-    "option": "{{name}} · {{dates}}",
     "groups": {
       "running": "Running",
       "upcoming": "Upcoming",
@@ -344,7 +343,7 @@
     "shardsValue": "{{crates}} from crates + {{chests}} from leaderboard chests = {{total}}",
     "notUnlocked": "Not unlocked",
     "next": "{{shards}} shards short of {{step}}.",
-    "assumes": "Counts every free chain mission and Battle Pass daily of the event. In the last 2 days, only the missions you marked done. The chain that starts with unlocking the hero counts once you reach the unlock.",
+    "assumes": "Counts every free chain mission and Battle Pass daily of the event. In the last 2 days, only the missions you marked done, once you've marked any. The chain that starts with unlocking the hero counts once you reach the unlock.",
     "assumesPaid": "Paid extras use the offers' usual currency; check the event's offers in game. Bonus Delivery is counted at 5 currency per payout.",
     "needed": {
       "title": "Points needed per tier",
@@ -399,7 +398,7 @@
     "fromTarget": "Counts the {{points}} points {{step}} needs.",
     "enteredAt": "Entered {{when}}.",
     "currencyAmount": "{{currency}} currency",
-    "onlyFinished": "Only the missions you marked done count now.",
+    "onlyFinished": "Counts only the missions you marked done.",
     "howTitle": "How this is worked out",
     "assumesPace": "Your rank and pace are assumed to hold until the end.",
     "createGoal": "Create goal",
@@ -434,7 +433,8 @@
         "free": "Spend freely until {{when}}, then keep them.",
         "spend": "You can still spend {{spendable}} and start full.",
         "keep": "Keep them to start full.",
-        "short": "You'll start with {{tokens}} of {{max}}."
+        "short": "You'll start with {{tokens}} of {{max}}.",
+        "notSynced": "Sync your account to see which tokens to save."
       },
       "steps": {
         "hold": "Don't spend energy until {{date}}.",
