@@ -4,14 +4,16 @@ import type { GoalRow } from "../shared/types"
 import type { SeasonFitSeason, SeasonWindows } from "./season-windows"
 import { DAY_MS } from "@/shared/lib"
 
-/** The Season fit select's value: off, or the season type goals are measured against. */
-export type SeasonFitMode = "off" | SeasonFitSeason
+/** The Season fit select's value: off, the season type goals are measured against, or the next
+ *  Legendary Event run (measured by `useNextEventFit`). */
+export type SeasonFitMode = "off" | SeasonFitSeason | "legendaryEvent"
 
 export const SEASON_FIT_MODES: readonly SeasonFitMode[] = [
   "off",
   "battlePass",
   "guildRaid",
   "guildWar",
+  "legendaryEvent",
 ]
 
 /** Type guard for a value read back from browser storage. */

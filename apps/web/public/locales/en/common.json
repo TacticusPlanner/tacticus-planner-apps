@@ -1049,6 +1049,14 @@
         "warHistory": "War history"
       },
       "cappedCount": "{{count}} capped",
+      "tokenDue": "Ready",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombs",
+        "onslaught": "Onslaught",
+        "salvageRun": "Salvage"
+      },
       "events": "Events",
       "calendar": "Calendar",
       "upcoming": "Upcoming",
@@ -1748,7 +1756,8 @@
       "moveToPriorityConfirm": "Move goal",
       "moveToPriorityCancel": "Cancel",
       "movedTo": "Moved to priority {{position}} of {{total}}.",
-      "edit": "Edit"
+      "edit": "Edit",
+      "materials": "Materials"
     },
     "bulk": {
       "pause": "Pause",
@@ -2293,9 +2302,12 @@
         "off": "No season fit",
         "battlePass": "Battle Pass",
         "guildRaid": "Guild Raid",
-        "guildWar": "Guild War"
+        "guildWar": "Guild War",
+        "legendaryEvent": "Next Legendary Event"
       },
+      "nextEvent": "Next LE · {{name}}",
       "unavailable": "No season dates available yet",
+      "unavailableEvent": "Not announced yet",
       "fit": {
         "thisSeason": "This season",
         "nextSeason": "Next season",
@@ -2541,6 +2553,32 @@
         "showFewer": "Show fewer"
       },
       "planEvents": "Plan campaign events"
+    },
+    "materials": {
+      "title": "Materials for {{unit}}",
+      "description": "What this goal needs and what you hold for it.",
+      "descriptionPaused": "This goal is paused, so your whole stock counts toward it.",
+      "loadError": "Couldn't work out this goal's materials.",
+      "show": "Show",
+      "base": "Base",
+      "crafted": "Crafted",
+      "missingOnly": "Missing only",
+      "showAll": "Show all",
+      "ready": "{{ready}} of {{total}} ready",
+      "rowReady": "Ready",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} missing",
+      "missing_other": "{{amount}} missing",
+      "takenAhead_one": "{{amount}} more in stock, used by goals ranked ahead",
+      "takenAhead_other": "{{amount}} more in stock, used by goals ranked ahead",
+      "craftedCounted": "Upgrades you have already crafted are taken off these amounts.",
+      "partlyCovered": "Upgrades a goal ranked ahead already covers are not listed.",
+      "covered": "A goal ranked ahead already covers everything this one needs.",
+      "nothing": "This goal needs no more upgrade materials.",
+      "allCrafted": "Your crafted upgrades cover everything this goal needs.",
+      "noneMissing": "Nothing missing: you hold everything this goal needs.",
+      "alsoNeeds": "Also needed",
+      "acrossGoals": "Across all your goals"
     },
     "target": {
       "title": "Target",
@@ -2882,7 +2920,7 @@
         },
         "seasonFit": {
           "title": "Season fit",
-          "content": "Pick a Battle Pass, Guild Raid or Guild War season to see which goals finish in time. A line marks where goals start spilling into the next season."
+          "content": "Pick a Battle Pass, Guild Raid or Guild War season, or the next Legendary Event, to see which goals finish in time. A line marks where goals start finishing late."
         },
         "deadlineFit": {
           "title": "Project deadline",

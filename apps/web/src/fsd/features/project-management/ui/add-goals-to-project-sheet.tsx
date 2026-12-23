@@ -25,7 +25,7 @@ import {
   updateProjectGoals,
 } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import {
   GroupByControl,
   RankBadge,
@@ -293,11 +293,7 @@ export function AddGoalsToProjectSheet({
           goalIds: lastMembership.blockedGoalIds,
         })
       } else {
-        toast.error(
-          error instanceof ApiError
-            ? error.message
-            : t("goals.toasts.actionError")
-        )
+        toast.error(apiErrorText(error, t("goals.toasts.actionError")))
       }
     },
   })

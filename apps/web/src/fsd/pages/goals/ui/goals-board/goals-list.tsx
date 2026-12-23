@@ -81,6 +81,7 @@ function GoalsTable({
   metrics,
   potentialProgress,
   onEdit = () => undefined,
+  onShowMaterials,
   onReorder,
   reorderEnabled = false,
   reorderPending = false,
@@ -93,6 +94,7 @@ function GoalsTable({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   selection = EMPTY_SELECTION,
@@ -257,12 +259,14 @@ function GoalsTable({
                     metrics={metrics}
                     moves={menuMoves?.get(row.goalId)}
                     onEdit={onEdit}
+                    onShowMaterials={onShowMaterials}
                     onJumpToGoal={onJumpToGoal}
                     onMenuMove={onMenuMove}
                     potentialProgress={potentialProgress}
                     onToggleSelected={onToggleSelected}
                     onSelectRange={onSelectRange}
                     selected={selection.has(row.goalId)}
+                    attainmentByGoalId={attainmentByGoalId}
                     reachedByGoalId={reachedByGoalId}
                     reorderEnabled={reorderEnabled && !isMobile}
                     row={row}

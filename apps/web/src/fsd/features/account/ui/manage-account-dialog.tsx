@@ -32,7 +32,7 @@ import {
   useCurrentUser,
 } from "@/entities/account"
 import type { CurrentUser } from "@/entities/account"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import {
   getAccountEmail,
   getPlannerAccountId,
@@ -222,9 +222,10 @@ function TacticusIntegrationTab({
     : tacticusUserIdProblem(updateIntegration.error)
   const errorMessage =
     updateIntegration.error && !userIdProblem
-      ? updateIntegration.error instanceof ApiError
-        ? updateIntegration.error.message
-        : t("manageAccount.integration.genericError")
+      ? apiErrorText(
+          updateIntegration.error,
+          t("manageAccount.integration.genericError")
+        )
       : null
 
   const handleSubmit = (event: SubmitEvent) => {
@@ -478,9 +479,7 @@ function AccountTab({
     },
   })
   const errorMessage = purge.error
-    ? purge.error instanceof ApiError
-      ? purge.error.message
-      : t("manageAccount.account.purgeGenericError")
+    ? apiErrorText(purge.error, t("manageAccount.account.purgeGenericError"))
     : null
 
   const canPurge = confirmation === PURGE_CONFIRMATION_WORD

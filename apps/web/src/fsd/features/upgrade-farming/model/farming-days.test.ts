@@ -238,6 +238,133 @@ describe("createFarmingDaysEstimator", () => {
     })
   })
 
+  it("farms chains together in order, so shared stock and raids count once", () => {
+    const hero2 = { ...character, id: unitId("hero2") }
+    const estimate = createFarmingDaysEstimator(
+      inputs({
+        charactersById: new Map([
+          ["hero1", characterView],
+          ["hero2", { ...characterView, id: unitId("hero2") }],
+        ]),
+        getCharacter: (id: UnitId) => (id === hero2.id ? hero2 : character),
+        inventoryUpgrades: [{ upgradeId: "mat1", amount: 6 }],
+      })
+    )
+    const second = {
+      unitId: "hero2",
+      from: owned({ unitId: unitId("hero2") }),
+      rankEnd: "Stone2",
+    } as const
+
+    // Alone each is covered by the stock; together only the first one is.
+    expect(estimate(rankUp)?.days).toBe(0)
+    expect(estimate(second)?.days).toBe(0)
+    expect(estimate.together([rankUp, second])).toEqual([
+      { days: 0, date: "2026-01-01", energy: 0, scarcest: null },
+      {
+        days: 6,
+        date: "2026-01-06",
+        energy: 60,
+        scarcest: expect.objectContaining({
+          kind: "upgrade",
+          id: "mat1",
+          missing: 6,
+        }),
+      },
+    ])
+    expect(
+      estimate.together([second, rankUp]).map((chain) => chain?.days)
+    ).toEqual([0, 6])
+  })
+
+  it("never has a unit's later upgrade ready before the one it builds on", () => {
+    // The unlock is farmed; the rank behind it is covered by the stock.
+    const estimate = createFarmingDaysEstimator(
+      inputs({ inventoryUpgrades: [{ upgradeId: "mat1", amount: 6 }] })
+    )
+    const [unlocked, ranked] = estimate.together([
+      { unitId: "hero1", from: undefined },
+      rankUp,
+    ])
+    expect(unlocked?.days).toBeGreaterThan(0)
+    expect(ranked).toMatchObject({
+      days: unlocked?.days,
+      date: unlocked?.date,
+      energy: 0,
+    })
+    // Nor at all when the first one cannot be farmed.
+    const noNodes = createFarmingDaysEstimator(
+      inputs({
+        battlesById: new Map(),
+        inventoryUpgrades: [{ upgradeId: "mat1", amount: 6 }],
+      })
+    )
+    expect(
+      noNodes.together([{ unitId: "hero1", from: undefined }, rankUp])
+    ).toEqual([null, null])
+  })
+
+  it("leaves a unit's second ascension the shards the first one did not need", () => {
+    const step = (id: string, orbRarity: string) =>
+      [
+        id,
+        { id, shards: 5, mythicShards: 0, orbs: 0, orbRarity },
+      ] as unknown as [string, AscensionCostStorageModel]
+    const synced = (shards: number) =>
+      createFarmingDaysEstimator(
+        inputs({
+          ascensionCostsById: new Map([
+            step("Common:TwoStars", "Common"),
+            step("Uncommon:TwoStars", "Uncommon"),
+          ]),
+          playerCharacterById: new Map([
+            [
+              "hero1",
+              {
+                unitId: "hero1",
+                rank: "Stone1",
+                progressionIndex: "Common:OneStar",
+                shards,
+                mythicShards: 0,
+              } as unknown as FarmingDaysInputs["playerCharacterById"] extends ReadonlyMap<
+                string,
+                infer T
+              >
+                ? T
+                : never,
+            ],
+          ]),
+        })
+      )
+    const chains = [
+      {
+        unitId: "hero1",
+        from: owned(),
+        progressionEnd: "Common:TwoStars",
+      },
+      {
+        unitId: "hero1",
+        from: owned({ progressionIndex: "Common:TwoStars" }),
+        progressionEnd: "Uncommon:TwoStars",
+      },
+    ] as const
+    expect(synced(10).together(chains)).toMatchObject([
+      { days: 0, energy: 0 },
+      { days: 0, energy: 0 },
+    ])
+    // Seven cover the first and leave two for the second.
+    expect(synced(7).together(chains)[1]?.days).toBe(3)
+  })
+
+  it("keeps the other chains' figures when one cannot be farmed", () => {
+    const estimate = createFarmingDaysEstimator(inputs())
+    expect(
+      estimate
+        .together([{ ...rankUp, unitId: "nobody" }, rankUp])
+        .map((chain) => chain?.days ?? null)
+    ).toEqual([null, 6])
+  })
+
   it("returns null when a need has no farmable node or the unit is unknown", () => {
     const estimate = createFarmingDaysEstimator(
       inputs({ battlesById: new Map() })

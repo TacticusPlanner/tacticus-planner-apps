@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import { ApiError, apiIssue } from "@/shared/api"
+import { apiErrorText, apiIssue } from "@/shared/api"
 
 /**
  * What a failed key confirmation says: a rejected claim is explained in the app language, other API errors keep
@@ -14,7 +14,5 @@ export function confirmWithKeyErrorMessage(
   if (apiIssue(error, "guildClaimRejected")) {
     return t("guild.settings.confirmWithKey.rejected")
   }
-  return error instanceof ApiError
-    ? error.message
-    : t("guild.settings.apiKey.genericError")
+  return apiErrorText(error, t("guild.settings.apiKey.genericError"))
 }

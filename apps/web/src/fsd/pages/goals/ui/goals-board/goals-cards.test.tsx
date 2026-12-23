@@ -175,6 +175,7 @@ describe("Goal cards", () => {
     render(
       <GoalsList
         actions={{ ...stubActions, remove }}
+        attainmentByGoalId={new Map([["g1", "Reached"]])}
         reachedByGoalId={new Map([["g1", true]])}
         rows={[row("g1", 1)]}
         view="Cards"
@@ -184,7 +185,10 @@ describe("Goal cards", () => {
     const footer = await screen.findByTestId("goal-card-footer")
     await user.click(within(footer).getByRole("button", { name: /Delete/ }))
 
-    expect(remove).toHaveBeenCalledExactlyOnceWith("g1")
+    expect(remove).toHaveBeenCalledExactlyOnceWith("g1", {
+      attainment: "Reached",
+      source: "ReachedCard",
+    })
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 

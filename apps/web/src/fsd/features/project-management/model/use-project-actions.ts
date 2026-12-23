@@ -15,7 +15,7 @@ import {
 } from "@/entities/project"
 import type { ProjectSummary, ProjectTarget } from "@/entities/project"
 import { goalQueries } from "@/entities/goal"
-import { ApiError, apiIssue } from "@/shared/api"
+import { ApiError, apiErrorText, apiIssue } from "@/shared/api"
 import { runCatching, runWithCleanup } from "@/shared/lib"
 
 /**
@@ -82,9 +82,7 @@ export function useProjectActions() {
             toast.error(
               isProjectLimitError(error)
                 ? t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
-                : error instanceof ApiError
-                  ? error.message
-                  : t("goals.toasts.actionError")
+                : apiErrorText(error, t("goals.toasts.actionError"))
             )
             return false
           }
@@ -170,11 +168,7 @@ export function useProjectActions() {
             return true
           },
           (error) => {
-            toast.error(
-              error instanceof ApiError
-                ? error.message
-                : t("goals.toasts.actionError")
-            )
+            toast.error(apiErrorText(error, t("goals.toasts.actionError")))
             return false
           }
         )
