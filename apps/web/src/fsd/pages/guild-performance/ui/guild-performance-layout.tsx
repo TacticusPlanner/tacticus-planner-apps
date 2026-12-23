@@ -373,16 +373,24 @@ function PerformanceToolbar({
     raidStatus.query.data?.kind === "observed"
       ? raidStatus.query.data.status.observedAt
       : null
-  const lastObserved = useRef(observed)
+  // Undefined until the first read answers, null while the guild has no usable status.
+  const statusLoaded = raidStatus.query.data !== undefined
+  const lastObserved = useRef<string | null | undefined>(undefined)
   useEffect(() => {
-    // A refresh stored new hits: read the performance figures again.
-    if (observed && lastObserved.current && observed !== lastObserved.current) {
+    if (!statusLoaded) return
+    // A refresh stored new hits: read the performance figures again. Also after "never observed", which can
+    // replace a saved status, so the figures may already be on screen.
+    if (
+      observed &&
+      lastObserved.current !== undefined &&
+      observed !== lastObserved.current
+    ) {
       void queryClient.invalidateQueries({
         queryKey: guildRaidPerformanceKeys.all,
       })
     }
     lastObserved.current = observed
-  }, [observed, queryClient])
+  }, [observed, statusLoaded, queryClient])
 
   const isMobile = useIsMobile()
   const seasonValue = summary ? String(summary.season) : undefined
