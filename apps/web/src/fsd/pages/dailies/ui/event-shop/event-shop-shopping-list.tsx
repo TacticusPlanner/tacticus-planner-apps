@@ -18,13 +18,25 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { cn } from "@workspace/ui/lib/utils"
 
-import { eventShopBudget } from "@/features/shops/event-planner"
+import {
+  eventShopBudget,
+  eventShopWeekBudgets,
+} from "@/features/shops/event-planner"
 import type {
   ClassifiedEntry,
   DayGroup,
   EventShopBudget,
+  EventShopWeekBudget,
 } from "@/features/shops/event-planner"
 import { EntityIcon, SegmentedControl } from "@/shared/ui"
 
@@ -32,6 +44,7 @@ import { DESTRUCTIVE_TEXT, TOUCH_ICON, TOUCH_SM } from "./day-state-style"
 import { Cost } from "./event-shop-slots"
 import type { EventShopController } from "../../model/event-shop/use-event-shop-controller"
 import type { EventShopFormat } from "../../model/event-shop/use-event-shop-format"
+import { weeksOverFree } from "../../model/event-shop/week-budget.view-model"
 import { hasNode } from "@/shared/lib"
 
 type View = "upcoming" | "all"
@@ -77,6 +90,7 @@ export function ShoppingList({
   const dayHeading = (group: DayGroup) =>
     format.date(eventDay(event, group.dayIndex).date)
   const empty = controller.entries.length === 0
+  const weeksOver = weeksOverFree(event, list, todayIndex)
   // "{range}: nothing left to buy" when the event runs past today and no later day has packs to buy.
   const lastDay = event.dayCount - 1
   const nothingLeft =
@@ -116,7 +130,12 @@ export function ShoppingList({
           </div>
         ))}
       </dl>
-      <Budget budget={eventShopBudget(event, list.totals)} cost={cost} />
+      <Budget
+        budget={eventShopBudget(event, list.totals)}
+        cost={cost}
+        format={format}
+        weeks={eventShopWeekBudgets(event, list.all)}
+      />
       {list.ended ? (
         <div
           className="flex flex-wrap items-center gap-x-2 rounded-md bg-muted p-2 text-sm"
@@ -269,9 +288,25 @@ export function ShoppingList({
             <div className="flex flex-col gap-4" data-testid="event-shop-all">
               {list.all.map((week) => (
                 <div key={week.week} className="flex flex-col gap-3">
-                  <h3 className="text-sm font-semibold">
-                    {t("days.week", { week: week.week })}
-                  </h3>
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-x-2"
+                    data-testid={`event-shop-all-week-${week.week}`}
+                  >
+                    <h3 className="text-sm font-semibold">
+                      {t("days.week", { week: week.week })}
+                    </h3>
+                    {event.weeks.length > 1 ? (
+                      <span className="inline-flex flex-wrap items-center gap-x-2 text-xs">
+                        <WeekOver
+                          amount={weeksOver.get(week.week)}
+                          format={format}
+                        />
+                        <span className="font-semibold">
+                          {cost(week.spend)}
+                        </span>
+                      </span>
+                    ) : null}
+                  </div>
                   {week.days.map((group) => (
                     <Group
                       key={group.dayIndex}
@@ -311,14 +346,19 @@ export function ShoppingList({
 
 /**
  * What the plan spends (bought + still to buy) against the event's estimated income, free and with the
- * bonus shipment, each with what is left or how far over. Absent when the event has no income estimate.
+ * bonus shipment, each with what is left or how far over; then the same week by week for an event of
+ * several weeks. Absent when the event has no income estimate.
  */
 function Budget({
   budget,
+  weeks,
   cost,
+  format,
 }: {
   budget: EventShopBudget | null
+  weeks: EventShopWeekBudget[] | null
   cost: (amount: number) => ReactNode
+  format: EventShopFormat
 }) {
   const { t } = useTranslation("eventShops")
   if (!budget) return null
@@ -357,7 +397,93 @@ function Budget({
         {line("free")}
         {line("withBonus")}
       </dl>
+      {weeks ? <WeekBudgets format={format} weeks={weeks} /> : null}
     </section>
+  )
+}
+
+/** Each week's list, its estimated income, and what is left at its end after the weeks before it. */
+function WeekBudgets({
+  weeks,
+  format,
+}: {
+  weeks: EventShopWeekBudget[]
+  format: EventShopFormat
+}) {
+  const { t } = useTranslation("eventShops")
+  const income = (left: number, earned: number) => (
+    <TableCell className="px-1 py-1.5 text-right">
+      <span
+        className={cn(
+          "block font-semibold",
+          left < 0 && "text-warning-foreground"
+        )}
+      >
+        {format.number(Math.abs(left))}{" "}
+        {left < 0 ? t("list.budget.over") : t("list.budget.left")}
+      </span>
+      <span className="block text-muted-foreground">
+        +{format.number(earned)}
+      </span>
+    </TableCell>
+  )
+  const head = "h-auto px-1 py-1.5 align-bottom whitespace-normal"
+  return (
+    <div className="mt-1 flex flex-col gap-1 border-t pt-1">
+      <Table
+        aria-label={t("list.budget.byWeek")}
+        className="text-xs tabular-nums"
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead className={head} scope="col">
+              {t("list.budget.week")}
+            </TableHead>
+            <TableHead className={cn(head, "text-right")} scope="col">
+              {t("list.budget.list")}
+            </TableHead>
+            <TableHead className={cn(head, "text-right")} scope="col">
+              {t("list.budget.free")}
+            </TableHead>
+            <TableHead className={cn(head, "text-right")} scope="col">
+              {t("list.budget.withBonus")}
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {weeks.map((week) => (
+            <TableRow key={week.week}>
+              <TableHead className="h-auto px-1 py-1.5" scope="row">
+                {week.week}
+              </TableHead>
+              <TableCell className="px-1 py-1.5 text-right font-semibold">
+                {format.number(week.spend)}
+              </TableCell>
+              {income(week.freeLeft, week.free)}
+              {income(week.withBonusLeft, week.withBonus)}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="text-muted-foreground">{t("list.budget.byWeekHint")}</p>
+    </div>
+  )
+}
+
+/** "≈ 50 over free income" on a week's heading; nothing for a week that fits. */
+function WeekOver({
+  amount,
+  format,
+}: {
+  amount: number | undefined
+  format: EventShopFormat
+}) {
+  const { t } = useTranslation("eventShops")
+  if (amount === undefined) return null
+  return (
+    <span className="text-warning-foreground">
+      {t("list.freeOver", { amount: format.number(amount) })}
+    </span>
   )
 }
 
