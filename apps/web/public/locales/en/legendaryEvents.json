@@ -1552,8 +1552,10 @@
       "scarcest_one": "{{amount}} more {{name}}",
       "scarcest_other": "{{amount}} more {{name}}",
       "resource": {
-        "shards": "shards",
-        "mythicShards": "mythic shards"
+        "shards_one": "shard",
+        "shards_other": "shards",
+        "mythicShards_one": "mythic shard",
+        "mythicShards_other": "mythic shards"
       },
       "most": "Most from {{lane}} · {{objective}}: battle {{from}} to {{to}}",
       "mostNew": "Most from {{lane}} · {{objective}}: up to battle {{to}}"
@@ -1682,7 +1684,7 @@
       "startOverTitle": "Start this plan over?",
       "startOverLost": "Your target, upgrades and team changes will be lost."
     },
-    "leave": "Leave the wizard"
+    "leave": "Leave the plan"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

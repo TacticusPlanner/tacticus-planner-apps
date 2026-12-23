@@ -1549,11 +1549,13 @@
       "inStock": "Tus reservas lo cubren",
       "ready": "Lista hacia el {{date}}",
       "rankTo": "a",
-      "scarcest_one": "{{amount}} más de {{name}}",
-      "scarcest_other": "{{amount}} más de {{name}}",
+      "scarcest_one": "Falta {{amount}} {{name}}",
+      "scarcest_other": "Faltan {{amount}} {{name}}",
       "resource": {
-        "shards": "fragmentos",
-        "mythicShards": "fragmentos míticos"
+        "shards_one": "fragmento",
+        "shards_other": "fragmentos",
+        "mythicShards_one": "fragmento mítico",
+        "mythicShards_other": "fragmentos míticos"
       },
       "most": "Sobre todo por {{lane}} · {{objective}}: batalla {{from}} a {{to}}",
       "mostNew": "Sobre todo por {{lane}} · {{objective}}: hasta la batalla {{to}}"
@@ -1682,7 +1684,7 @@
       "startOverTitle": "¿Empezar este plan de nuevo?",
       "startOverLost": "Se perderán tu objetivo, tus mejoras y los cambios de equipos."
     },
-    "leave": "Salir del asistente"
+    "leave": "Salir del plan"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

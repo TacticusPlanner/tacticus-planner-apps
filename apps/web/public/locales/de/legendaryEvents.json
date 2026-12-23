@@ -1552,8 +1552,10 @@
       "scarcest_one": "Noch {{amount}} {{name}}",
       "scarcest_other": "Noch {{amount}} {{name}}",
       "resource": {
-        "shards": "Splitter",
-        "mythicShards": "Mythische Splitter"
+        "shards_one": "Splitter",
+        "shards_other": "Splitter",
+        "mythicShards_one": "Mythischer Splitter",
+        "mythicShards_other": "Mythische Splitter"
       },
       "most": "Am meisten durch {{lane}} · {{objective}}: Kampf {{from}} bis {{to}}",
       "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}"
@@ -1682,7 +1684,7 @@
       "startOverTitle": "Diesen Plan neu beginnen?",
       "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
     },
-    "leave": "Assistent verlassen"
+    "leave": "Plan verlassen"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

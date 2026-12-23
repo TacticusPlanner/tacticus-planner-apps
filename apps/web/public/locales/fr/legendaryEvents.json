@@ -1552,8 +1552,10 @@
       "scarcest_one": "Encore {{amount}} {{name}}",
       "scarcest_other": "Encore {{amount}} {{name}}",
       "resource": {
-        "shards": "fragments",
-        "mythicShards": "fragments mythiques"
+        "shards_one": "fragment",
+        "shards_other": "fragments",
+        "mythicShards_one": "fragment mythique",
+        "mythicShards_other": "fragments mythiques"
       },
       "most": "Surtout grâce à {{lane}} · {{objective}} : combat {{from}} à {{to}}",
       "mostNew": "Surtout grâce à {{lane}} · {{objective}} : jusqu’au combat {{to}}"
@@ -1682,7 +1684,7 @@
       "startOverTitle": "Recommencer ce plan ?",
       "startOverLost": "Votre objectif, vos améliorations et vos changements d'équipes seront perdus."
     },
-    "leave": "Quitter l’assistant"
+    "leave": "Quitter le plan"
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

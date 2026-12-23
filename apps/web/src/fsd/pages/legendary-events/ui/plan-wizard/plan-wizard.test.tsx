@@ -888,6 +888,10 @@ describe("PlanWizard", () => {
     expect(
       within(card()).getByTestId("plan-wizard-upgrade-helps")
     ).toHaveTextContent(/Alpha|Beta|Gamma/)
+    // One control for every lane: wrapped rows of icons are too close for a tap target each.
+    expect(
+      within(card()).getByRole("button", { name: /^(Alpha|Beta|Gamma): / })
+    ).toBeInTheDocument()
     const before = gain()
     expect(before).toBeDefined()
     await userEvent.click(screen.getByRole("radio", { name: "All" }))

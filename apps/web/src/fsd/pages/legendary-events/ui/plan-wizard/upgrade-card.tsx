@@ -203,7 +203,8 @@ function Scarcest({ resource }: { resource: ScarcestResource }) {
                 defaultValue: resource.name,
               })
             : t(
-                `legendaryEvents:planWizard.upgrades.resource.${resource.kind}`
+                `legendaryEvents:planWizard.upgrades.resource.${resource.kind}`,
+                { count: resource.missing }
               ),
       })}
     </span>
@@ -229,6 +230,17 @@ function Help({
   }
   if (help.lanes.length === 0 && !alreadyPlanned) return null
   const { most } = help
+  const lanes = help.lanes.map(({ laneId, objectiveIndexes }) => ({
+    laneId,
+    name: t(`lanes.${laneId}`),
+    objectives: objectiveIndexes.flatMap(
+      (index) => describe(laneId, index) ?? []
+    ),
+  }))
+  const labelList = new Intl.ListFormat(i18n.language, {
+    style: "short",
+    type: "unit",
+  })
   const mostLabel = most && describe(most.laneId, most.objectiveIndex)?.label
   return (
     <>
@@ -236,46 +248,54 @@ function Help({
         className="flex flex-wrap items-center gap-x-3 gap-y-1"
         data-testid="plan-wizard-upgrade-helps"
       >
-        {help.lanes.map(({ laneId, objectiveIndexes }) => {
-          const objectives = objectiveIndexes.flatMap(
-            (index) => describe(laneId, index) ?? []
-          )
-          const lane = t(`lanes.${laneId}`)
-          return (
-            // Above the card's stretched label, so a tap names the objectives instead of ticking.
-            <HintTrigger
-              className="relative z-10 gap-1.5"
-              hint={
-                <ul className="flex flex-col gap-1">
-                  {objectives.map(({ index, label, icon }) => (
-                    <li className="flex items-center gap-2" key={index}>
-                      <ObjectiveIcon icon={icon} />
-                      {label}
-                    </li>
-                  ))}
-                </ul>
-              }
-              key={laneId}
-              touchTarget
-              label={t("planWizard.upgrades.helps", {
-                lane,
-                objectives: new Intl.ListFormat(i18n.language, {
-                  style: "short",
-                  type: "unit",
-                }).format(objectives.map(({ label }) => label)),
-              })}
-            >
-              <span aria-hidden="true" className="text-muted-foreground">
-                {lane}
-              </span>
-              <span aria-hidden="true" className="flex items-center gap-1.5">
+        {lanes.length > 0 ? (
+          // One target for every lane: wrapped rows sit too close together for one each. Above the
+          // card's stretched label, so a tap names the objectives instead of ticking.
+          <HintTrigger
+            className="relative z-10 flex-wrap gap-x-3 gap-y-1"
+            hint={
+              <ul className="flex flex-col gap-2">
+                {lanes.map(({ laneId, name, objectives }) => (
+                  <li className="flex flex-col gap-1" key={laneId}>
+                    <span className="font-medium">{name}</span>
+                    <ul className="flex flex-col gap-1">
+                      {objectives.map(({ index, label, icon }) => (
+                        <li className="flex items-center gap-2" key={index}>
+                          <ObjectiveIcon icon={icon} />
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            }
+            label={lanes
+              .map(({ name, objectives }) =>
+                t("planWizard.upgrades.helps", {
+                  lane: name,
+                  objectives: labelList.format(
+                    objectives.map(({ label }) => label)
+                  ),
+                })
+              )
+              .join("; ")}
+            touchTarget
+          >
+            {lanes.map(({ laneId, name, objectives }) => (
+              <span
+                aria-hidden="true"
+                className="flex items-center gap-1.5"
+                key={laneId}
+              >
+                <span className="text-muted-foreground">{name}</span>
                 {objectives.map(({ index, icon }) => (
                   <ObjectiveIcon icon={icon} key={index} />
                 ))}
               </span>
-            </HintTrigger>
-          )
-        })}
+            ))}
+          </HintTrigger>
+        ) : null}
         {/* On this row, so a goal the player already has costs the card no line of its own. */}
         {alreadyPlanned ? (
           <Badge variant="outline">

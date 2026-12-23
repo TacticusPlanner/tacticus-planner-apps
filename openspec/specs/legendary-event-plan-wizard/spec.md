@@ -544,7 +544,7 @@ When a sync that ends while the wizard is open changes the roster or the event p
 
 ### Requirement: Upgrade cards name the objectives they help
 
-Each upgrade card SHALL show, by lane, the icons of the objectives whose deepest team reaches a further battle by the end of the horizon run with the upgrade than without it, with the upgrades above it done. Pressing or hovering a lane's icons SHALL name them without ticking the card. The card SHALL say where most of its points come from: the objective with the largest points per battle times battles gained ("Most from Beta · Max 2 hits: battle 11 to 13", or "Most from Beta · Max 2 hits: up to battle 13" when no team played it). When no objective reaches further, it SHALL show the objectives of the teams the unit plays in and leave that line out.
+Each upgrade card SHALL show, by lane, the icons of the objectives whose deepest team reaches a further battle by the end of the horizon run with the upgrade than without it, with the upgrades above it done. Pressing or hovering the icons SHALL name the objectives under each lane without ticking the card. The card SHALL say where most of its points come from: the objective with the largest points per battle times battles gained ("Most from Beta · Max 2 hits: battle 11 to 13", or "Most from Beta · Max 2 hits: up to battle 13" when no team played it). When no objective reaches further, it SHALL show the objectives of the teams the unit plays in and leave that line out.
 
 #### Scenario: Two lanes helped
 
