@@ -8,7 +8,7 @@ import type {
   LegendaryEventRunInputValues,
   UpgradeStep,
 } from "@/entities/legendary-event"
-import { stepInGoals } from "@/features/legendary-event-goals"
+import { stepGoal, stepInGoals } from "@/features/legendary-event-goals"
 
 import {
   draftTokenView,
@@ -33,7 +33,8 @@ import {
 import type { PlanEvaluator, TeamAdjustments } from "./plan-evaluator"
 import { PLAN_LANE_IDS, defaultPlanRun, planRuns } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
-import { readPlanDraft, writePlanDraft } from "./plan-draft-storage"
+import { readPlanDraft, savePlanDraft } from "./plan-draft-storage"
+import type { RemovedTeam } from "./plan-draft-storage"
 import type { DraftTeam } from "./plan-teams"
 import {
   allReady,
@@ -66,11 +67,6 @@ export type TeamValues = Pick<
   | "objectiveIndexes"
   | "depthOverride"
 >
-
-export interface RemovedTeam {
-  team: DraftTeam
-  name: string
-}
 
 export type RecommendationsState =
   | { status: "estimating" }
@@ -346,6 +342,12 @@ function initialEconomy(source: ReadySource): PlanEconomy {
   }
 }
 
+/** The number in an added team's key ("added:3"), so a restored draft never reuses one. */
+const addedNumber = (team: DraftTeam) => {
+  const number = Number(team.key.slice(team.key.indexOf(":") + 1))
+  return Number.isFinite(number) ? number : 0
+}
+
 /**
  * The wizard's draft (spec: five steps with a preview before anything is written): the target,
  * the ticked upgrades, the team adjustments and the edited run inputs, and everything derived from
@@ -358,8 +360,12 @@ export function usePlanDraft(
   showPaidOptions?: boolean
 ) {
   const { inputs } = source
-  // The choices a reload or an app switch would otherwise drop (LE audit 4, W1).
+  // The draft a reload, an app switch or leaving the wizard would otherwise drop.
   const [stored] = useState(() => readPlanDraft(inputs.event.id))
+  // A link that names another target starts from that target's own recommendations.
+  const keptTarget =
+    stored !== null &&
+    (initialTarget === null || initialTarget === stored.target)
   const [economy, setEconomy] = useState(() =>
     stored?.economy
       ? { ...initialEconomy(source), runs: stored.economy.runs }
@@ -391,36 +397,56 @@ export function usePlanDraft(
   // The user's ticks by recommendation key, so they survive a re-exploration that finds the same
   // recommendations; null until they tick something.
   const [userTicks, setTicked] = useState<ReadonlySet<string> | null>(() =>
-    stored?.ticks ? new Set(stored.ticks) : null
+    keptTarget && stored.ticks ? new Set(stored.ticks) : null
   )
-  useEffect(() => {
-    writePlanDraft({
-      eventId: inputs.event.id,
-      target,
-      horizon: chosenHorizon,
-      ticks: userTicks ? [...userTicks] : null,
-      economy,
-    })
-  }, [inputs.event.id, target, chosenHorizon, userTicks, economy])
   // The recommendations the user had seen at their last manual tick: later finds are "new".
-  const [seenKeys, setSeenKeys] = useState<ReadonlySet<string>>(() => new Set())
+  const [seenKeys, setSeenKeys] = useState<ReadonlySet<string>>(
+    () => stored?.seen ?? new Set()
+  )
   // The target the draft moved to once the search ended, while the user had not chosen one.
   const [defaultStep, setDefaultStep] = useState<AscensionStep | null>(null)
   // Removed teams by draft key, with the name they had, so each can be undone.
   const [removedTeams, setRemovedTeams] = useState<
     ReadonlyMap<string, RemovedTeam>
-  >(() => new Map())
-  const addedCount = useRef(0)
-  const [adjustments, setAdjustments] =
-    useState<TeamAdjustments>(NO_TEAM_ADJUSTMENTS)
-  const [dirty, setDirty] = useState(false)
+  >(() => stored?.removedTeams ?? new Map())
+  const [adjustments, setAdjustments] = useState<TeamAdjustments>(
+    stored?.adjustments ?? NO_TEAM_ADJUSTMENTS
+  )
+  const addedCount = useRef(Math.max(0, ...adjustments.added.map(addedNumber)))
+  const [dirty, setDirty] = useState(stored?.dirty ?? false)
   // Kept teams whose swap offer the user declined (Keep).
   const [skippedSwaps, setSkippedSwaps] = useState<ReadonlySet<string>>(
-    () => new Set()
+    () => stored?.skippedSwaps ?? new Set()
   )
   // Plan anyway for the chosen target (spec: Plan anyway past this event's runs); off again when the
   // target or the horizon changes.
-  const [planAnyway, setPlanAnyway] = useState(false)
+  const [planAnyway, setPlanAnyway] = useState(keptTarget && stored.planAnyway)
+  useEffect(() => {
+    savePlanDraft(inputs.event.id, {
+      dirty,
+      target,
+      horizon: chosenHorizon,
+      ticks: userTicks ? [...userTicks] : null,
+      seen: seenKeys,
+      economy,
+      planAnyway,
+      adjustments,
+      removedTeams,
+      skippedSwaps,
+    })
+  }, [
+    inputs.event.id,
+    dirty,
+    target,
+    chosenHorizon,
+    userTicks,
+    seenKeys,
+    economy,
+    planAnyway,
+    adjustments,
+    removedTeams,
+    skippedSwaps,
+  ])
 
   // The verdicts and the search plan on the run inputs once they settle; the form shows them live.
   const planEconomy = useDebouncedValue(economy, ECONOMY_SETTLE_MS)
@@ -612,8 +638,11 @@ export function usePlanDraft(
   )
   const chains = useMemo(
     () =>
-      goalChains(list, tickedSet, inputs.roster, (unitId, step) =>
-        stepInGoals(step, source.goalTargets.get(unitId))
+      goalChains(
+        list,
+        tickedSet,
+        inputs.roster,
+        (unitId, step) => stepGoal(step, source.goalTargets.get(unitId))?.goalId
       ).map((chain) => ({
         ...chain,
         shardSources: shardSources?.(chain.unitId),
@@ -704,7 +733,8 @@ export function usePlanDraft(
     evaluation,
     tokenView,
     teamName,
-    dirty,
+    /** The draft was started before this visit (a reload, an app switch or coming back). */
+    restored: stored?.dirty ?? false,
     chooseTarget: (step: AscensionStep) => {
       setTarget(step)
       setTicked(null)

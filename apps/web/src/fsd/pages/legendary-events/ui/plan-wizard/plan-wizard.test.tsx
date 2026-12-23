@@ -37,6 +37,15 @@ vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
   useUpgradeFarmingDays: () => FARMING,
 }))
 
+vi.mock("@/features/player-data-sync", () => ({
+  usePlayerDataSyncStatus: () => ({
+    isSyncing: false,
+    statusText: "Last synced 2 hours ago",
+    syncDisabled: false,
+    syncNow: vi.fn(),
+  }),
+}))
+
 const run = vi.fn()
 const createState: { items: { key: string; status: string }[] } = {
   items: [],
@@ -88,7 +97,7 @@ beforeEach(() => {
   MISSING_ONSLAUGHT.clear()
   createState.items = []
   capture.mockReset()
-  run.mockResolvedValue({ ok: true, projectId: "project-1" })
+  run.mockResolvedValue({ ok: true, projectId: "project-1", failures: [] })
 })
 
 afterEach(() => {
@@ -96,12 +105,20 @@ afterEach(() => {
   clearPlanDraft()
 })
 
+const onStartOver = vi.fn()
+
 function renderWizard(source = SOURCE, search = "") {
   const router = createMemoryRouter(
     [
       {
         path: "/legendary-events/:eventId/plan/edit",
-        element: <PlanWizard initialTarget={null} source={source} />,
+        element: (
+          <PlanWizard
+            initialTarget={null}
+            onStartOver={onStartOver}
+            source={source}
+          />
+        ),
       },
       {
         path: "/legendary-events/:eventId",
@@ -112,8 +129,10 @@ function renderWizard(source = SOURCE, search = "") {
       initialEntries: [`/legendary-events/${utharEvent.id}/plan/edit${search}`],
     }
   )
-  render(<RouterProvider router={router} />, { wrapper: i18nWrapper(i18n) })
-  return router
+  const view = render(<RouterProvider router={router} />, {
+    wrapper: i18nWrapper(i18n),
+  })
+  return Object.assign(router, { unmount: view.unmount })
 }
 
 const next = () => userEvent.click(screen.getByTestId("plan-wizard-next"))
@@ -302,12 +321,35 @@ describe("PlanWizard", () => {
     )
   })
 
-  it("asks before leaving once the draft changed", async () => {
+  it("leaves without asking and continues the draft, step and team edits included, on return", async () => {
+    FARMING.status = "unavailable"
     const router = renderWizard()
-    const options = screen.getAllByTestId("plan-wizard-target-option")
-    await userEvent.click(options[1]!)
-    void router.navigate(`/legendary-events/${utharEvent.id}`)
-    expect(await screen.findByText("Leave the plan?")).toBeInTheDocument()
+    await next()
+    await next()
+    await userEvent.click(screen.getAllByTestId("plan-wizard-team-remove")[0]!)
+    const removed = screen.getByTestId("plan-wizard-removed-team").textContent
+    await router.navigate(`/legendary-events/${utharEvent.id}`)
+    expect(await screen.findByTestId("event-page")).toBeInTheDocument()
+    router.unmount()
+
+    renderWizard()
+    expect(screen.getByTestId("plan-wizard-teams")).toBeInTheDocument()
+    expect(screen.getByTestId("plan-wizard-removed-team")).toHaveTextContent(
+      removed
+    )
+    await userEvent.click(
+      within(screen.getByTestId("plan-wizard-restored")).getByRole("button", {
+        name: "Start over",
+      })
+    )
+    expect(onStartOver).toHaveBeenCalledOnce()
+  })
+
+  it("offers Update plan once a newer roster has synced", async () => {
+    const update = vi.fn()
+    renderWizard({ ...SOURCE, update })
+    await userEvent.click(screen.getByRole("button", { name: "Update plan" }))
+    expect(update).toHaveBeenCalledOnce()
   })
 
   it("retries the first attempt's items, not a re-derived draft", async () => {
@@ -318,7 +360,7 @@ describe("PlanWizard", () => {
     )
     run.mockImplementationOnce(async () => {
       createState.items = [{ key: "project", status: "failed" }]
-      return { ok: false, projectId: null }
+      return { ok: false, projectId: null, failures: [] }
     })
     await userEvent.click(screen.getByTestId("plan-wizard-create"))
     expect(screen.getByTestId("plan-wizard-create")).toHaveTextContent(
@@ -332,7 +374,7 @@ describe("PlanWizard", () => {
     expect(second.destination).toBe(first.destination)
     expect(second.onlyFailed).toBe(true)
   })
-  it("keeps the step in the URL, so the browser's Back moves one step without asking", async () => {
+  it("keeps the step in the URL, so the browser's Back moves one step", async () => {
     const router = renderWizard()
     await userEvent.click(
       screen.getAllByTestId("plan-wizard-target-option")[1]!
@@ -345,7 +387,6 @@ describe("PlanWizard", () => {
     expect(
       await screen.findByTestId("plan-wizard-upgrades")
     ).toBeInTheDocument()
-    expect(screen.queryByText("Leave the plan?")).not.toBeInTheDocument()
     // Visited steps stay reachable from the stepper; later ones do not.
     expect(screen.getByTestId("plan-wizard-step-teams")).toBeEnabled()
     expect(screen.getByTestId("plan-wizard-step-runs")).toBeDisabled()
@@ -363,7 +404,7 @@ describe("PlanWizard", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 })
   })
 
-  it("opens a reload or a deep link to a later step on Target", async () => {
+  it("opens a deep link to a step not visited yet on Target", async () => {
     const router = renderWizard(SOURCE, "?step=teams")
     expect(screen.getByTestId("plan-wizard-target")).toBeInTheDocument()
     await waitFor(() =>
@@ -401,7 +442,13 @@ describe("PlanWizard", () => {
             [
               {
                 path: "/plan",
-                element: <PlanWizard initialTarget={null} source={SOURCE} />,
+                element: (
+                  <PlanWizard
+                    initialTarget={null}
+                    onStartOver={onStartOver}
+                    source={SOURCE}
+                  />
+                ),
               },
             ],
             { initialEntries: ["/plan"] }
@@ -432,8 +479,34 @@ describe("PlanWizard", () => {
     await userEvent.keyboard("{ArrowDown}")
     expect(options[1]).toBeChecked()
     expect(options[1]).toHaveFocus()
+  })
+
+  it("reports the chosen target once, with the verdict the search ended on", async () => {
+    renderWizard()
+    const chosen = () =>
+      capture.mock.calls
+        .map(([event]) => event as { type: string; verdict?: string })
+        .filter((event) => event.type === "legendary_event_plan_target_chosen")
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option").at(-1)!
+    )
+    expect(chosen()).toEqual([])
+    await searchOver()
+    expect(chosen()).toHaveLength(1)
+    expect(chosen()[0]!.verdict).toBe("tooAmbitious")
+  })
+
+  it("reports a target chosen just before leaving as still checking", async () => {
+    const view = renderWizard()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option").at(-1)!
+    )
+    view.unmount()
     expect(capture).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "legendary_event_plan_target_chosen" })
+      expect.objectContaining({
+        type: "legendary_event_plan_target_chosen",
+        verdict: "stillChecking",
+      })
     )
   })
 
@@ -694,25 +767,21 @@ describe("PlanWizard", () => {
     )
   })
 
-  it("offers Retry failed at once after a partial failure and asks before leaving", async () => {
-    const router = renderWizard()
+  it("offers Retry failed at once after a partial failure", async () => {
+    renderWizard()
     for (let step = 0; step < 4; step += 1) await next()
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
     )
     run.mockImplementationOnce(async () => {
       createState.items = [{ key: "goals:calgar", status: "failed" }]
-      return { ok: false, projectId: null }
+      return { ok: false, projectId: null, failures: [] }
     })
     await userEvent.click(screen.getByTestId("plan-wizard-create"))
     expect(screen.getByTestId("plan-wizard-create")).toHaveTextContent(
       "Retry failed"
     )
     expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
-    void router.navigate(`/legendary-events/${utharEvent.id}`)
-    expect(
-      await screen.findByText("Some items failed. Leave without retrying?")
-    ).toBeInTheDocument()
   })
   it("groups upgrades by run and sets the ticks with All, None and Just enough", async () => {
     renderWizard()

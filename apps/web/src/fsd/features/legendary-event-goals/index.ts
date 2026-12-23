@@ -2,6 +2,7 @@ export { useLegendaryEventGoalTargets } from "./model/use-legendary-event-goal-t
 export {
   leaderboardRowPrefill,
   prefillGoalType,
+  stepGoal,
   stepInGoals,
 } from "./model/create-goal-prefill"
 export { useGoalLabels, type GoalLabels } from "./model/use-goal-labels"

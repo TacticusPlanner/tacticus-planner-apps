@@ -68,11 +68,13 @@ export function shortfallReasons(
 
 export type UpgradesVerdict =
   | { kind: "notNeeded" }
+  /** The roster already reaches the target; the ticked upgrades only add spare points. */
+  | { kind: "cushion"; extra: number }
   | { kind: "reachable"; spare: number }
   | { kind: "short"; short: number }
 
 /** Whether the ticked upgrades' ceiling reaches the points target; `notNeeded` when the synced
- *  roster already does, null without a points target. */
+ *  roster already does (`cushion` once upgrades add to it), null without a points target. */
 export function upgradesVerdict(
   targetPoints: number | null,
   syncedCeiling: number | null,
@@ -80,7 +82,9 @@ export function upgradesVerdict(
 ): UpgradesVerdict | null {
   if (targetPoints === null) return null
   if (syncedCeiling !== null && targetPoints <= syncedCeiling) {
-    return { kind: "notNeeded" }
+    return ceiling > syncedCeiling
+      ? { kind: "cushion", extra: ceiling - syncedCeiling }
+      : { kind: "notNeeded" }
   }
   return ceiling >= targetPoints
     ? { kind: "reachable", spare: ceiling - targetPoints }

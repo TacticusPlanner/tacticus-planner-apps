@@ -1187,7 +1187,8 @@
       "gain": "+{{value}}",
       "tokensPlanned_one": "of {{total}} token planned",
       "tokensPlanned_other": "of {{total}} tokens planned",
-      "goToTeams": "Go to Teams"
+      "goToTeams": "Go to Teams",
+      "soFar": "So far"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1434,16 +1435,15 @@
       "review": "Review and create"
     },
     "states": {
-      "loading": "Loading the plan…",
+      "loading": "Loading the plan",
       "error": "The event could not be loaded.",
-      "retry": "Retry",
       "signedOut": "Sign in to plan this event.",
       "finished": "This event is over, so there is nothing left to plan.",
-      "noEstimates": "The 1-click plan needs clear estimates, which are not available right now.",
+      "noEstimates": "This plan needs clear estimates, which are not available right now.",
       "backToEvent": "Back to the event",
       "missing": "This event was not found.",
       "backToEvents": "All legendary events",
-      "noEstimatesMissing": "The 1-click plan needs clear estimates. Missing: {{missing}}.",
+      "noEstimatesMissing": "This plan needs clear estimates. Missing: {{missing}}.",
       "datasets": {
         "unitPower": "unit power",
         "hordeModeTiers": "horde-mode tiers"
@@ -1451,14 +1451,10 @@
       "nothingToReach": {
         "fullyAscended": "{{name}} has no step left to reach in this event.",
         "noLadder": "This event has no reward ladder, so there is no step to plan."
-      }
-    },
-    "leave": {
-      "title": "Leave the plan?",
-      "description": "Nothing has been created yet. Your choices in this plan will be lost.",
-      "stay": "Stay",
-      "leave": "Leave",
-      "failedDescription": "Some items failed. Leave without retrying?"
+      },
+      "syncing": "Waiting for your roster to sync",
+      "notSynced": "Your roster isn't synced yet",
+      "notSyncedDescription": "The plan is built from your units: sync first."
     },
     "target": {
       "heading": "What should {{name}} reach by the end of run {{run}}?",
@@ -1477,8 +1473,7 @@
         "tooAmbitious": "Too ambitious",
         "checking": "Checking…"
       },
-      "estimating": "Checking what upgrades can add…",
-      "searchProgress": "Looking for upgrade {{round}}",
+      "estimating": "Checking upgrades…",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
@@ -1501,7 +1496,7 @@
       "estimating": "Estimating farming time…",
       "unavailable": "Farming time can't be estimated, so no upgrades are recommended.",
       "none": "No upgrade adds points before this run ends.",
-      "running": "Still looking for upgrades…",
+      "running": "Checking upgrades…",
       "gain": "+{{points}} points",
       "readyAfter_one": "{{count}} farming day · ready about {{date}}",
       "readyAfter_other": "{{count}} farming days · ready about {{date}}",
@@ -1524,9 +1519,6 @@
       "tickNew": "Select them",
       "group": "Ready for run {{run}}",
       "groupLater": "Ready after run {{run}} starts",
-      "ceilingAfter": "Reaches {{ceiling}}",
-      "ceilingAfterTarget": "Reaches {{ceiling}} of {{points}}",
-      "ceilingNote": "Each row's ceiling assumes every row above it is selected.",
       "onslaughtMissing_one": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sector so the planner can count Onslaught shards.",
       "onslaughtMissing_other": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sectors so the planner can count Onslaught shards.",
       "onslaughtLink": "Set Onslaught progress",
@@ -1547,7 +1539,12 @@
         "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
       },
       "onslaughtSummary_one": "Onslaught shards not counted for {{count}} alliance",
-      "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances"
+      "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances",
+      "total": "Total {{total}}",
+      "totalOver": "Total {{total}} · {{points}} over target",
+      "totalShort": "Total {{total}} · {{points}} short",
+      "totalNote": "Each total counts every upgrade above it as selected.",
+      "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points."
     },
     "teams": {
       "yours": "Yours",
@@ -1575,7 +1572,7 @@
       "objectivesCovered": "Covers {{objectives}}"
     },
     "runs": {
-      "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
+      "description": "Missions and paid options change the points you can reach, so the targets above follow them. Saved with the plan when you press Create."
     },
     "review": {
       "project": "Project",
@@ -1590,7 +1587,8 @@
         "project": "Create the project",
         "goals": "Goals for {{name}}",
         "teams": "{{lane}} teams",
-        "runs": "Run inputs"
+        "runs": "Run inputs",
+        "existingGoals": "Add existing goals to the project"
       },
       "status": {
         "pending": "Pending",
@@ -1611,7 +1609,16 @@
       "finalOnceDone": "Once the upgrades are done, by the end of run {{run}}: {{step}} reached · {{points}} points spare",
       "today": "With today's roster: {{step}} · {{points}} points",
       "todayNone": "With today's roster: no new step · {{points}} points",
-      "upgradesCaveat": "This counts the upgrades you kept as done. Until they are, the event page counts your synced roster, so its figures start lower."
+      "upgradesCaveat": "This counts the upgrades you kept as done. Until they are, the event page counts your synced roster, so its figures start lower.",
+      "existingGoals": "Already planned, added to the project",
+      "noProject": "No goals to create, so no project is made.",
+      "unlock": "Unlock",
+      "failures": {
+        "planChanged": "The plan changed on another device. Retry to add this to the new version.",
+        "noProject": "The project could not be created.",
+        "network": "No connection. Check it and retry.",
+        "server": "The server had a problem. Retry in a moment."
+      }
     },
     "toast": {
       "created": "Plan created: {{goals}}, {{teams}}",
@@ -1648,7 +1655,13 @@
       "bundle": "bundle",
       "paidOn": "paid options on"
     },
-    "done": "Done"
+    "done": "Done",
+    "draft": {
+      "newer": "Your roster has synced since you started this plan.",
+      "update": "Update plan",
+      "restored": "This is the plan you started earlier.",
+      "startOver": "Start over"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

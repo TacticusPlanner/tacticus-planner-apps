@@ -4,6 +4,7 @@ import type { UnitId } from "@workspace/game-domain"
 import type { CreateGoalPrefill } from "@/entities/goal"
 import type {
   LeaderboardOwnership,
+  LegendaryEventGoalRef,
   LegendaryEventGoalTarget,
   UpgradeStep,
 } from "@/entities/legendary-event"
@@ -54,30 +55,50 @@ export function prefillGoalType(prefill: CreateGoalPrefill): PrefillGoalType {
     : null
 }
 
+/** The unit's Active goal that covers the step (its target is at or beyond it), or undefined: the one
+ *  that ends closest to the step when several do. */
+export function stepGoal(
+  step: UpgradeStep,
+  target: LegendaryEventGoalTarget | undefined
+): LegendaryEventGoalRef | undefined {
+  const goals = target?.goals ?? []
+  switch (step.kind) {
+    case "unlock":
+      // Any preview goal of a locked unit unlocks it first.
+      return goals.find((goal) => goal.kind === "Unlock") ?? goals[0]
+    case "ascension":
+      return closest(goals, progressionIndex(step.progression), (goal) =>
+        goal.kind === "Ascension" && goal.progressionEnd !== undefined
+          ? progressionIndex(goal.progressionEnd)
+          : null
+      )
+    case "rank":
+      return closest(goals, rankIndex(step.rank), (goal) =>
+        goal.kind === "Rank" && goal.rankEnd !== undefined
+          ? rankIndex(goal.rankEnd)
+          : null
+      )
+  }
+}
+
+/** The goal with the lowest end at or beyond `from`. */
+function closest(
+  goals: readonly LegendaryEventGoalRef[],
+  from: number,
+  endOf: (goal: LegendaryEventGoalRef) => number | null
+): LegendaryEventGoalRef | undefined {
+  return goals
+    .flatMap((goal) => {
+      const end = endOf(goal)
+      return end !== null && end >= from ? [{ goal, end }] : []
+    })
+    .toSorted((a, b) => a.end - b.end)[0]?.goal
+}
+
 /** Whether the unit already has an Active goal whose target is at or beyond the step ("In goals"). */
 export function stepInGoals(
   step: UpgradeStep,
   target: LegendaryEventGoalTarget | undefined
 ): boolean {
-  const goals = target?.goals ?? []
-  switch (step.kind) {
-    case "unlock":
-      // Any preview goal of a locked unit unlocks it first.
-      return goals.length > 0
-    case "ascension":
-      return goals.some(
-        (goal) =>
-          goal.kind === "Ascension" &&
-          goal.progressionEnd !== undefined &&
-          progressionIndex(goal.progressionEnd) >=
-            progressionIndex(step.progression)
-      )
-    case "rank":
-      return goals.some(
-        (goal) =>
-          goal.kind === "Rank" &&
-          goal.rankEnd !== undefined &&
-          rankIndex(goal.rankEnd) >= rankIndex(step.rank)
-      )
-  }
+  return stepGoal(step, target) !== undefined
 }

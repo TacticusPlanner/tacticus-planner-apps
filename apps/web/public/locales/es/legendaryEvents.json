@@ -1187,7 +1187,8 @@
       "gain": "+{{value}}",
       "tokensPlanned_one": "de {{total}} ficha planificada",
       "tokensPlanned_other": "de {{total}} fichas planificadas",
-      "goToTeams": "Ir a Equipos"
+      "goToTeams": "Ir a Equipos",
+      "soFar": "Hasta ahora"
     },
     "closeGap": {
       "title": "Cerrar la brecha: +{{points}} puntos para {{step}}",
@@ -1434,16 +1435,15 @@
       "review": "Revisar y crear"
     },
     "states": {
-      "loading": "Cargando el plan…",
+      "loading": "Cargando el plan",
       "error": "No se pudo cargar el evento.",
-      "retry": "Reintentar",
       "signedOut": "Inicia sesión para planificar este evento.",
       "finished": "Este evento ha terminado, no queda nada por planificar.",
-      "noEstimates": "El plan en 1 clic necesita estimaciones de batallas, que no están disponibles ahora.",
+      "noEstimates": "Este plan necesita estimaciones de batallas, que no están disponibles ahora.",
       "backToEvent": "Volver al evento",
       "missing": "No se encontró este evento.",
       "backToEvents": "Todos los eventos legendarios",
-      "noEstimatesMissing": "El plan en 1 clic necesita estimaciones de batallas. Falta: {{missing}}.",
+      "noEstimatesMissing": "Este plan necesita estimaciones de batallas. Falta: {{missing}}.",
       "datasets": {
         "unitPower": "poder de las unidades",
         "hordeModeTiers": "niveles del modo horda"
@@ -1451,14 +1451,10 @@
       "nothingToReach": {
         "fullyAscended": "A {{name}} no le queda ningún paso por alcanzar en este evento.",
         "noLadder": "Este evento no tiene escala de recompensas, así que no hay ningún paso que planificar."
-      }
-    },
-    "leave": {
-      "title": "¿Salir del plan?",
-      "description": "Todavía no se ha creado nada. Perderás tus elecciones en este plan.",
-      "stay": "Quedarse",
-      "leave": "Salir",
-      "failedDescription": "Algunos elementos han fallado. ¿Salir sin reintentar?"
+      },
+      "syncing": "Esperando a que se sincronice tu plantilla",
+      "notSynced": "Tu plantilla aún no está sincronizada",
+      "notSyncedDescription": "El plan se crea con tus unidades: sincroniza primero."
     },
     "target": {
       "heading": "¿Qué debe alcanzar {{name}} al final de la ronda {{run}}?",
@@ -1477,8 +1473,7 @@
         "tooAmbitious": "Demasiado ambicioso",
         "checking": "Comprobando…"
       },
-      "estimating": "Comprobando lo que pueden aportar las mejoras…",
-      "searchProgress": "Buscando la mejora {{round}}",
+      "estimating": "Comprobando mejoras…",
       "searchProgressLabel": "Progreso de la búsqueda de mejoras",
       "bestStep": "{{step}} es el paso más alto a tu alcance",
       "noStep": "Ningún paso está a tu alcance",
@@ -1501,7 +1496,7 @@
       "estimating": "Estimando el tiempo de farmeo…",
       "unavailable": "No se puede estimar el tiempo de farmeo, así que no se recomiendan mejoras.",
       "none": "Ninguna mejora suma puntos antes de que termine esta ronda.",
-      "running": "Sigue buscando mejoras…",
+      "running": "Comprobando mejoras…",
       "gain": "+{{points}} puntos",
       "readyAfter_one": "{{count}} día de farmeo · lista hacia el {{date}}",
       "readyAfter_other": "{{count}} días de farmeo · lista hacia el {{date}}",
@@ -1524,9 +1519,6 @@
       "tickNew": "Seleccionarlas",
       "group": "Lista para la ronda {{run}}",
       "groupLater": "Listas después del inicio de la ronda {{run}}",
-      "ceilingAfter": "Alcanza {{ceiling}}",
-      "ceilingAfterTarget": "Alcanza {{ceiling}} de {{points}}",
-      "ceilingNote": "El techo de cada fila supone que todas las filas anteriores están seleccionadas.",
       "onslaughtMissing_one": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tu sector de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtMissing_other": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tus sectores de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtLink": "Indicar progreso de Onslaught",
@@ -1547,7 +1539,12 @@
         "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
       },
       "onslaughtSummary_one": "Fragmentos de Onslaught sin contar para {{count}} alianza",
-      "onslaughtSummary_other": "Fragmentos de Onslaught sin contar para {{count}} alianzas"
+      "onslaughtSummary_other": "Fragmentos de Onslaught sin contar para {{count}} alianzas",
+      "total": "Total {{total}}",
+      "totalOver": "Total {{total}} · {{points}} por encima del objetivo",
+      "totalShort": "Total {{total}} · faltan {{points}}",
+      "totalNote": "Cada total cuenta como seleccionadas todas las mejoras anteriores.",
+      "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos."
     },
     "teams": {
       "yours": "Tuyo",
@@ -1575,7 +1572,7 @@
       "objectivesCovered": "Cubre {{objectives}}"
     },
     "runs": {
-      "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que las valoraciones de abajo los siguen. Se guardan con el plan al pulsar Crear."
+      "description": "Las misiones y las opciones de pago cambian los puntos alcanzables, así que los objetivos de arriba los siguen. Se guardan con el plan al pulsar Crear."
     },
     "review": {
       "project": "Proyecto",
@@ -1590,7 +1587,8 @@
         "project": "Crear el proyecto",
         "goals": "Objetivos de {{name}}",
         "teams": "Equipos de {{lane}}",
-        "runs": "Datos de las rondas"
+        "runs": "Datos de las rondas",
+        "existingGoals": "Añadir objetivos existentes al proyecto"
       },
       "status": {
         "pending": "Pendiente",
@@ -1611,7 +1609,16 @@
       "finalOnceDone": "Cuando termines las mejoras, al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
       "today": "Con tu plantilla actual: {{step}} · {{points}} puntos",
       "todayNone": "Con tu plantilla actual: ningún paso nuevo · {{points}} puntos",
-      "upgradesCaveat": "Aquí las mejoras que mantuviste cuentan como hechas. Hasta entonces, la página del evento cuenta tu plantilla sincronizada, así que sus cifras empiezan más bajas."
+      "upgradesCaveat": "Aquí las mejoras que mantuviste cuentan como hechas. Hasta entonces, la página del evento cuenta tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
+      "existingGoals": "Ya planificados, se añaden al proyecto",
+      "noProject": "No hay objetivos que crear, así que no se crea un proyecto.",
+      "unlock": "Desbloquear",
+      "failures": {
+        "planChanged": "El plan cambió en otro dispositivo. Reintenta para añadir esto a la versión nueva.",
+        "noProject": "No se pudo crear el proyecto.",
+        "network": "Sin conexión. Compruébala y reintenta.",
+        "server": "El servidor tuvo un problema. Reintenta en un momento."
+      }
     },
     "toast": {
       "created": "Plan creado: {{goals}}, {{teams}}",
@@ -1648,7 +1655,13 @@
       "bundle": "paquete",
       "paidOn": "opciones de pago activadas"
     },
-    "done": "Listo"
+    "done": "Listo",
+    "draft": {
+      "newer": "Tu plantilla se ha sincronizado desde que empezaste este plan.",
+      "update": "Actualizar el plan",
+      "restored": "Este es el plan que empezaste antes.",
+      "startOver": "Empezar de nuevo"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

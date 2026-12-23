@@ -196,6 +196,18 @@ describe("usePlanDraft", () => {
     expect(result.current.horizon).toBe(later)
   })
 
+  it("drops the kept ticks when the wizard opens on another target", () => {
+    const first = renderHook(() => usePlanDraft(SOURCE, null))
+    act(() => first.result.current.chooseTarget("fiveStars"))
+    first.unmount()
+
+    const same = renderHook(() => usePlanDraft(SOURCE, "fiveStars"))
+    expect(same.result.current.restored).toBe(true)
+    same.unmount()
+    const other = renderHook(() => usePlanDraft(SOURCE, "unlock"))
+    expect(other.result.current.target).toBe("unlock")
+  })
+
   it("restarts the search once, 400 ms after the last of several run-input clicks", () => {
     const { result } = renderHook(() => usePlanDraft(SOURCE, null))
     const run = result.current.runs[0]!
@@ -257,6 +269,8 @@ describe("usePlanDraft", () => {
 })
 
 describe("usePlanDraft team edits", () => {
+  afterEach(() => clearPlanDraft())
+
   const stored = {
     id: "melee",
     laneId: "alpha" as const,
@@ -345,6 +359,33 @@ describe("usePlanDraft team edits", () => {
       (lane) => lane.laneId === "beta"
     )!
     expect(beta.create.some((entry) => entry.name === "Mine")).toBe(true)
+  })
+
+  it("keeps team edits across a remount, and a new team never reuses a restored key", () => {
+    const values = {
+      name: "Mine",
+      memberUnitIds: ["a", "b", "c"],
+      reserveUnitId: null,
+      objectiveIndexes: [0],
+      depthOverride: null,
+    }
+    const first = renderHook(() => usePlanDraft(source, null))
+    act(() => first.result.current.addTeam("beta", values))
+    const team = first.result.current.evaluation.teams.find(
+      (entry) => entry.storedId === "melee"
+    )!
+    act(() => first.result.current.removeTeam(team))
+    first.unmount()
+
+    const { result } = renderHook(() => usePlanDraft(source, null))
+    expect(result.current.restored).toBe(true)
+    expect(result.current.removedTeams.get("melee")?.name).toBe("Melee")
+    act(() => result.current.addTeam("gamma", { ...values, name: "Mine 2" }))
+    const mine = result.current.evaluation.teams.filter((entry) =>
+      entry.name.startsWith("Mine")
+    )
+    expect(mine).toHaveLength(2)
+    expect(new Set(mine.map((entry) => entry.key)).size).toBe(2)
   })
 
   it("keeps a removed team removed until its own Undo", () => {

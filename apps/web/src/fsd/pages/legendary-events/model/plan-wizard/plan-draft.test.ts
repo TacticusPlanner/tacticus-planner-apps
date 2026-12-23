@@ -54,7 +54,7 @@ const points = (value: number): StepTarget => ({
   points: value,
 })
 
-const never = () => false
+const never = () => undefined
 
 const LIST = [
   recommendation("calgar", 1100),
@@ -106,7 +106,7 @@ describe("goalChains", () => {
 
   it("starts a chain after the steps an Active goal already covers", () => {
     const covered = (_unitId: string, step: UpgradeStep) =>
-      step.kind === "rank" && step.rank === "Gold2"
+      step.kind === "rank" && step.rank === "Gold2" ? "goal-1" : undefined
     const [calgar] = goalChains(
       LIST,
       new Set([0, 2]),
@@ -117,6 +117,7 @@ describe("goalChains", () => {
     expect(calgar!.from?.rank).toBe("Gold2")
     expect(calgar!.request).toMatchObject({ rankEnd: "Gold3" })
     expect(calgar!.alreadyPlanned).toBe(false)
+    expect(calgar!.plannedGoalIds).toEqual(["goal-1"])
     expect(goalChains(LIST, new Set([0]), [], covered)[0]!.alreadyPlanned).toBe(
       true
     )

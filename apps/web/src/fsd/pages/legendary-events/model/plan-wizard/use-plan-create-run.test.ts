@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import { createElement } from "react"
+import type { ReactNode } from "react"
+import { act, renderHook } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { ApiError } from "@/shared/api"
+
+import type { PlanDestination, PlanWrites } from "./plan-create"
+import { usePlanCreate } from "./use-plan-create"
+
+const api = vi.hoisted(() => ({
+  createCombinedGoals: vi.fn(),
+  createProject: vi.fn(),
+  changeProjectMembership: vi.fn(),
+  enqueue: vi.fn(),
+}))
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}))
+vi.mock("@/entities/goal", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/goal")>()),
+  createCombinedGoals: api.createCombinedGoals,
+}))
+vi.mock("@/entities/project", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/project")>()),
+  createProject: api.createProject,
+  changeProjectMembership: api.changeProjectMembership,
+}))
+vi.mock("@/entities/legendary-event", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/legendary-event")>()),
+  usePlanWriteQueue: () => ({ enqueue: api.enqueue }),
+}))
+
+const WRITES: PlanWrites = {
+  goals: [
+    {
+      unitId: "calgar",
+      from: undefined,
+      steps: [],
+      request: { unitId: "calgar", from: undefined, rankEnd: "Gold1" },
+      alreadyPlanned: false,
+      plannedGoalIds: [],
+    },
+  ],
+  existingGoals: [{ unitId: "dante", goalIds: ["goal-dante"] }],
+  lanes: [{ laneId: "alpha", remove: ["melee"], update: [], create: [] }],
+  runs: [],
+}
+
+function setup() {
+  const client = new QueryClient()
+  const { result } = renderHook(() => usePlanCreate("uthar"), {
+    wrapper: ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client }, children),
+  })
+  const run = async (
+    destination: PlanDestination | null,
+    { writes = WRITES, onlyFailed = false } = {}
+  ) => {
+    let outcome: Awaited<ReturnType<typeof result.current.run>> | undefined
+    await act(async () => {
+      outcome = await result.current.run({
+        writes,
+        destination,
+        targetEventId: "uthar",
+        projectTarget: { run: 3, points: 1000 },
+        runs: [3],
+        teamName: (team) => team.name,
+        onlyFailed,
+      })
+    })
+    return outcome!
+  }
+  return { result, run }
+}
+
+describe("usePlanCreate", () => {
+  beforeEach(() => {
+    for (const mock of Object.values(api)) mock.mockReset()
+    api.createProject.mockResolvedValue({ projectId: "project-1" })
+    api.createCombinedGoals.mockResolvedValue({})
+    api.changeProjectMembership.mockResolvedValue({})
+    api.enqueue.mockResolvedValue("saved")
+  })
+
+  it("adds the goals that already exist to the new project", async () => {
+    const { run } = setup()
+    const outcome = await run({ kind: "new", name: "Uthar" })
+    expect(outcome).toEqual({ ok: true, projectId: "project-1", failures: [] })
+    const [projectId, current, change] = api.changeProjectMembership.mock
+      .calls[0] as [string, string[], (ids: string[]) => string[]]
+    expect(projectId).toBe("project-1")
+    expect(current).toEqual([])
+    expect(change(["kept"])).toEqual(["kept", "goal-dante"])
+  })
+
+  it("makes no project when there are no goals to file", async () => {
+    const { run } = setup()
+    const outcome = await run(null, {
+      writes: { ...WRITES, goals: [], existingGoals: [] },
+    })
+    expect(outcome.ok).toBe(true)
+    expect(api.createProject).not.toHaveBeenCalled()
+    expect(api.enqueue).toHaveBeenCalledOnce()
+  })
+
+  it("creates no goal without its project, and says so apart from the project's own reason", async () => {
+    api.createProject.mockRejectedValue(new ApiError(503, "Down"))
+    const { run } = setup()
+    const outcome = await run({ kind: "new", name: "Uthar" })
+    expect(api.createCombinedGoals).not.toHaveBeenCalled()
+    expect(outcome.failures).toEqual([
+      { part: "project", reason: "server" },
+      { part: "existingGoals", reason: "noProject" },
+      { part: "goals", reason: "noProject" },
+    ])
+  })
+
+  it("reports why a team write failed, and Retry sends only what failed", async () => {
+    api.enqueue.mockResolvedValueOnce("conflict")
+    const { result, run } = setup()
+    const destination = { kind: "new", name: "Uthar" } as const
+    expect((await run(destination)).failures).toEqual([
+      { part: "teams", reason: "planChanged" },
+    ])
+    expect(
+      result.current.items.find((item) => item.kind === "teams")
+    ).toMatchObject({
+      status: "failed",
+      error: "legendaryEvents:planWizard.review.failures.planChanged",
+    })
+    const retried = await run(destination, { onlyFailed: true })
+    expect(retried).toEqual({ ok: true, projectId: "project-1", failures: [] })
+    expect(api.createProject).toHaveBeenCalledOnce()
+    expect(api.createCombinedGoals).toHaveBeenCalledOnce()
+    expect(api.enqueue).toHaveBeenCalledTimes(2)
+  })
+})

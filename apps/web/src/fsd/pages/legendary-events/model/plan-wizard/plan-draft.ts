@@ -105,6 +105,8 @@ export interface UnitGoalChain {
   /** The shard sources its farming estimate counted, saved on the goals Create makes. */
   shardSources?: ChainShardSources
   alreadyPlanned: boolean
+  /** The Active goals that already cover its first steps: they join the plan's project. */
+  plannedGoalIds: readonly string[]
 }
 
 /** The farming estimate request for a unit's steps from its synced state. */
@@ -148,7 +150,8 @@ export function goalChains(
   recommendations: readonly UpgradeRecommendation[],
   ticked: ReadonlySet<number>,
   roster: readonly LegendaryEventRosterUnit[],
-  isPlanned: (unitId: string, step: UpgradeStep) => boolean
+  /** The Active goal that covers a step, if any. */
+  plannedGoalId: (unitId: string, step: UpgradeStep) => string | undefined
 ): UnitGoalChain[] {
   const byUnit = new Map<string, UpgradeRecommendation[]>()
   recommendations.forEach((recommendation, index) => {
@@ -160,8 +163,14 @@ export function goalChains(
   })
   return [...byUnit].map(([unitId, entries]) => {
     const all = entries.flatMap((entry) => entry.steps)
-    const planned = all.findIndex((step) => !isPlanned(unitId, step))
-    const done = planned === -1 ? all.length : planned
+    const plannedGoalIds = new Set<string>()
+    let done = 0
+    for (const step of all) {
+      const goalId = plannedGoalId(unitId, step)
+      if (goalId === undefined) break
+      plannedGoalIds.add(goalId)
+      done += 1
+    }
     const from =
       all[done - 1]?.unit ?? roster.find((unit) => unit.unitId === unitId)
     const steps = all.slice(done)
@@ -171,6 +180,7 @@ export function goalChains(
       steps,
       request: chainRequest(unitId, from, steps),
       alreadyPlanned: steps.length === 0,
+      plannedGoalIds: [...plannedGoalIds],
     }
   })
 }

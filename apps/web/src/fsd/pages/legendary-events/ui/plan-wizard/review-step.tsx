@@ -1,7 +1,15 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Check, CircleDashed, Minus, Pencil, Plus, X } from "lucide-react"
+import {
+  ArrowRight,
+  Check,
+  CircleDashed,
+  Minus,
+  Pencil,
+  Plus,
+  X,
+} from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 import { Input } from "@workspace/ui/components/input"
@@ -17,13 +25,17 @@ import { cn } from "@workspace/ui/lib/utils"
 
 import { useTeamDisplayName } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
-import { useGoalLabels } from "@/features/legendary-event-goals"
 import { numberFormat } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { CompactProgression, EntityIcon, RankBadge } from "@/shared/ui"
 
 import { stepAt } from "../../model/plan-wizard/plan-ceiling"
+import { needsProject, writeCounts } from "../../model/plan-wizard/plan-create"
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
-import { teamNameSaysLane } from "../../model/plan-wizard/review-step.model"
+import type { UnitGoalChain } from "../../model/plan-wizard/plan-draft"
+import {
+  chainChange,
+  teamNameSaysLane,
+} from "../../model/plan-wizard/review-step.model"
 import { runAssumptions } from "../../model/plan-wizard/target-step.model"
 import type {
   CreateItem,
@@ -60,7 +72,6 @@ export function ReviewStep({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
-  const labels = useGoalLabels()
   const selectId = useId()
   const nameId = useId()
   const { chosenTarget, evaluation } = draft
@@ -96,6 +107,8 @@ export function ReviewStep({
     switch (item.kind) {
       case "project":
         return t("planWizard.review.items.project")
+      case "existingGoals":
+        return t("planWizard.review.items.existingGoals")
       case "goals":
         return t("planWizard.review.items.goals", {
           name: nameOf(item.subject ?? ""),
@@ -114,56 +127,65 @@ export function ReviewStep({
       <h2 className="text-lg font-semibold">
         {t("planWizard.review.heading")}
       </h2>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={selectId}>{t("planWizard.review.project")}</Label>
-        {/* The shared Select (audit W3), with New project as its last item. */}
-        <Select
-          disabled={destination.loading || locked}
-          onValueChange={destination.select}
-          value={destination.selected}
-        >
-          <SelectTrigger
-            className="w-full sm:w-80"
-            data-testid="plan-wizard-destination"
-            id={selectId}
+      {needsProject(writes) || destination.selected !== NEW_PROJECT ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={selectId}>{t("planWizard.review.project")}</Label>
+          {/* The shared Select (audit W3), with New project as its last item. */}
+          <Select
+            disabled={destination.loading || locked}
+            onValueChange={destination.select}
+            value={destination.selected}
           >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {destination.linked.map((project) => (
-              <SelectItem key={project.projectId} value={project.projectId}>
-                {project.name}
-              </SelectItem>
-            ))}
-            <SelectItem value={NEW_PROJECT}>
-              {t("planWizard.review.newProject")}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        {destination.selected === NEW_PROJECT ? (
-          // A visible label and the select's width (LE audit 2, W8).
-          <div className="mt-2 flex flex-col gap-2">
-            <Label htmlFor={nameId}>
-              {t("planWizard.review.newProjectNameLabel")}
-            </Label>
-            <Input
+            <SelectTrigger
               className="w-full sm:w-80"
-              data-testid="plan-wizard-project-name"
-              disabled={locked}
-              id={nameId}
-              onChange={(event) => destination.rename(event.target.value)}
-              value={destination.newName}
-            />
-          </div>
-        ) : null}
-      </div>
+              data-testid="plan-wizard-destination"
+              id={selectId}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {destination.linked.map((project) => (
+                <SelectItem key={project.projectId} value={project.projectId}>
+                  {project.name}
+                </SelectItem>
+              ))}
+              <SelectItem value={NEW_PROJECT}>
+                {t("planWizard.review.newProject")}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          {destination.selected === NEW_PROJECT ? (
+            // A visible label and the select's width (LE audit 2, W8).
+            <div className="mt-2 flex flex-col gap-2">
+              <Label htmlFor={nameId}>
+                {t("planWizard.review.newProjectNameLabel")}
+              </Label>
+              <Input
+                className="w-full sm:w-80"
+                data-testid="plan-wizard-project-name"
+                disabled={locked}
+                id={nameId}
+                onChange={(event) => destination.rename(event.target.value)}
+                value={destination.newName}
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <p
+          className="text-sm text-muted-foreground"
+          data-testid="plan-wizard-no-project"
+        >
+          {t("planWizard.review.noProject")}
+        </p>
+      )}
 
       <div className="grid gap-3 md:grid-cols-3">
         <Group
           testId="plan-wizard-review-goals"
           title={t("planWizard.review.goals")}
         >
-          {writes.goals.length === 0 ? (
+          {!needsProject(writes) ? (
             <Empty text={t("planWizard.review.nothing")} />
           ) : (
             writes.goals.map((chain) => (
@@ -176,11 +198,25 @@ export function ReviewStep({
                   src={characterIcon(chain.unitId as UnitId)}
                 />
                 <span className="font-medium">{nameOf(chain.unitId)}</span>
-                {": "}
-                {chain.steps.map((step) => labels.step(step)).join(" → ")}
+                <ChainChangeLine chain={chain} />
               </li>
             ))
           )}
+          {writes.existingGoals.length > 0 ? (
+            <li
+              className="flex flex-col gap-1 text-muted-foreground"
+              data-testid="plan-wizard-review-existing-goals"
+            >
+              {t("planWizard.review.existingGoals")}
+              <span className="text-foreground">
+                {new Intl.ListFormat(i18n.language, {
+                  type: "conjunction",
+                }).format(
+                  writes.existingGoals.map((entry) => nameOf(entry.unitId))
+                )}
+              </span>
+            </li>
+          ) : null}
         </Group>
 
         <Group
@@ -302,7 +338,7 @@ export function ReviewStep({
             >
               {writes.goals.length > 0
                 ? t("planWizard.review.goalsCaveat", {
-                    count: writes.goals.length,
+                    count: writeCounts(writes).goals,
                   })
                 : t("planWizard.review.upgradesCaveat")}
             </p>
@@ -355,6 +391,37 @@ export function ReviewStep({
         </ul>
       ) : null}
     </section>
+  )
+}
+
+/** The unit's goals as where it is now and where it ends: "Diamond I → Diamond III". */
+function ChainChangeLine({ chain }: { chain: UnitGoalChain }) {
+  const { t } = useTranslation("legendaryEvents")
+  const { unlocks, stars, rank } = chainChange(chain)
+  const arrow = (
+    <ArrowRight
+      aria-hidden="true"
+      className="size-icon-sm shrink-0 text-muted-foreground"
+    />
+  )
+  return (
+    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      {unlocks ? <span>{t("planWizard.review.unlock")}</span> : null}
+      {stars ? (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          {stars.from ? <CompactProgression value={stars.from} /> : null}
+          {arrow}
+          <CompactProgression value={stars.to} />
+        </span>
+      ) : null}
+      {rank ? (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          {rank.from ? <RankBadge rank={rank.from} /> : null}
+          {arrow}
+          <RankBadge rank={rank.to} />
+        </span>
+      ) : null}
+    </span>
   )
 }
 

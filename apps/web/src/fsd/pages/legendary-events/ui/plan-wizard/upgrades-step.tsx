@@ -31,7 +31,7 @@ import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
 
 /**
  * Step 2 (spec: upgrades step groups by run with quick actions): the recommendations grouped by the
- * first run they help, each with a tick, the points it adds, the ceiling after it against the
+ * first run they help, each with a tick, the points it adds, the total after it against the
  * target and when it is ready. Just enough, All and None set the ticks; the target's
  * recommendations start ticked and new finds are ticked until the user ticks by hand. The line
  * below says whether the ticked ones reach the target.
@@ -95,6 +95,20 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
   const verdict = upgradesVerdict(targetPoints, baseCeiling, ceiling)
+
+  const totalText = (points: number) => {
+    const total = number.format(points)
+    if (targetPoints === null) return t("planWizard.upgrades.total", { total })
+    return points >= targetPoints
+      ? t("planWizard.upgrades.totalOver", {
+          total,
+          points: number.format(points - targetPoints),
+        })
+      : t("planWizard.upgrades.totalShort", {
+          total,
+          points: number.format(targetPoints - points),
+        })
+  }
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -181,7 +195,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
           ) : null}
           {targetPoints !== null ? (
             <p className="text-sm text-muted-foreground">
-              {t("planWizard.upgrades.ceilingNote")}
+              {t("planWizard.upgrades.totalNote")}
             </p>
           ) : null}
           {upgradeGroups(list).map((group) => (
@@ -257,18 +271,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
                             className="tabular-nums"
                             data-testid="plan-wizard-upgrade-ceiling"
                           >
-                            {targetPoints === null
-                              ? t("planWizard.upgrades.ceilingAfter", {
-                                  ceiling: number.format(
-                                    recommendation.ceilingAfter
-                                  ),
-                                })
-                              : t("planWizard.upgrades.ceilingAfterTarget", {
-                                  ceiling: number.format(
-                                    recommendation.ceilingAfter
-                                  ),
-                                  points: number.format(targetPoints),
-                                })}
+                            {totalText(recommendation.ceilingAfter)}
                           </span>
                         </div>
                         {recommendation.alreadyPlanned ? (
@@ -335,6 +338,11 @@ function VerdictLine({
     switch (verdict.kind) {
       case "notNeeded": {
         return t("planWizard.upgrades.notNeeded")
+      }
+      case "cushion": {
+        return t("planWizard.upgrades.cushion", {
+          points: number.format(verdict.extra),
+        })
       }
       case "reachable": {
         const points = number.format(verdict.spare)

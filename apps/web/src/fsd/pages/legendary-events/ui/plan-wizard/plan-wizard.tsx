@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { ArrowLeft } from "lucide-react"
@@ -17,17 +17,21 @@ import type {
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
 import { useTourPageSteps } from "@/shared/tour"
-import { UnsavedChangesGuard } from "@/shared/ui"
 
 import { useShowPaidOptions } from "@/features/legendary-event-plan"
 
 import { PLAN_WIZARD_STEPS } from "../../model/plan-wizard/plan-draft"
-import type { PlanWizardStep } from "../../model/plan-wizard/plan-draft"
-import { planWrites, writeCounts } from "../../model/plan-wizard/plan-create"
+import {
+  fileInto,
+  needsProject,
+  planWrites,
+  writeCounts,
+} from "../../model/plan-wizard/plan-create"
 import type {
   PlanDestination,
   PlanWrites,
 } from "../../model/plan-wizard/plan-create"
+import { DraftNotice } from "./draft-notice"
 import { PlanSummary } from "./plan-summary"
 import {
   planSummaryFacts,
@@ -46,10 +50,12 @@ import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
 import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
+import { usePlanSteps } from "../../model/plan-wizard/use-plan-steps"
+import { useTargetChosenEvent } from "../../model/plan-wizard/use-target-chosen-event"
 
 interface CreateSnapshot {
   writes: PlanWrites
-  destination: PlanDestination
+  destination: PlanDestination | null
   projectTarget: PlanProjectTarget
   runs: readonly LegendaryEventRun[]
   teamName: (team: DraftTeam) => string
@@ -61,26 +67,26 @@ export type PlanWizardEntry =
 /** New teams are named by their display name, within the API's 60-character limit. */
 const TEAM_NAME_MAX_LENGTH = 60
 
-const stepIndex = (value: string | null) =>
-  PLAN_WIZARD_STEPS.indexOf(value as PlanWizardStep)
-
 /**
  * The 1-click plan wizard (spec: five steps with a preview before anything is written): Target,
  * Upgrades, Teams, Runs and tokens, Review and create. A stepper on the left from 768px, a
  * "Step N of 5" header with chips for visited steps and a progress bar below it, the plan summary,
  * and a sticky Back / Next footer. The step is the `?step=` parameter, so the browser's Back and
- * Forward move between steps (spec: wizard step is kept in the URL). Leaving with changes asks
- * first; nothing is written until Create.
+ * Forward move between steps (spec: wizard step is kept in the URL). The draft is kept in the tab, so
+ * leaving and coming back continues it; nothing is written until Create.
  */
 export function PlanWizard({
   source,
   initialTarget,
   openedFrom = "link",
+  onStartOver,
 }: {
   source: Extract<PlanSource, { status: "ready" }>
   initialTarget: AscensionStep | null
   /** The entry point, for analytics. */
   openedFrom?: PlanWizardEntry
+  /** Drops the draft and opens an empty one. */
+  onStartOver: () => void
 }) {
   const { t } = useTranslation("legendaryEvents")
   const navigate = useNavigate()
@@ -94,38 +100,15 @@ export function PlanWizard({
   const create = usePlanCreate(source.event.id)
   const destination = usePlanDestination(source, draft.target)
   const isMobile = useIsMobile()
-  const [params, setParams] = useSearchParams()
-  // The furthest step visited; a step after it (a reload or a deep link) shows it instead. The
-  // draft is not saved, so a reload starts at Target.
-  const [visited, setVisited] = useState(0)
-  const index = Math.min(Math.max(stepIndex(params.get("step")), 0), visited)
-  const step = PLAN_WIZARD_STEPS[index] ?? PLAN_WIZARD_STEPS[0]
-  useEffect(() => {
-    if (params.get("step") === step) return
-    setParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.set("step", step)
-        return next
-      },
-      { replace: true }
-    )
-  }, [params, step, setParams])
-  // A new step opens at the top, not at the previous step's scroll position.
-  const shownStep = useRef(step)
-  useEffect(() => {
-    if (shownStep.current === step) return
-    shownStep.current = step
-    window.scrollTo({ top: 0 })
-  }, [step])
-  const setStep = (next: PlanWizardStep) => {
-    setVisited((current) => Math.max(current, stepIndex(next)))
-    setParams((current) => {
-      const updated = new URLSearchParams(current)
-      updated.set("step", next)
-      return updated
-    })
-  }
+  const {
+    step,
+    index,
+    visited,
+    setStep,
+    previous: previousStep,
+    next: nextStep,
+  } = usePlanSteps(source.event.id)
+  const reportTarget = useTargetChosenEvent(source.event.id, draft)
   // The Teams step's lane (tabs on mobile), also set by the leftover-tokens link.
   const [lane, setLane] = useState<LegendaryEventLaneId>("alpha")
   const openTeams = (laneId: LegendaryEventLaneId) => {
@@ -168,6 +151,10 @@ export function PlanWizard({
         chains: draft.chains,
         runs: draft.runs,
         economy: draft.economy,
+        projectGoalIds:
+          destination.value?.kind === "existing"
+            ? destination.value.goalIds
+            : undefined,
       }),
     [
       source.inputs.plan,
@@ -175,11 +162,12 @@ export function PlanWizard({
       draft.chains,
       draft.runs,
       draft.economy,
+      destination.value,
     ]
   )
 
-  // Navigate once the guard has re-rendered without the draft's changes, and open the event page
-  // at its top: the wizard's scroll position would hide its title and countdown (LE audit 3, O4).
+  // The event page opens at its top: the wizard's scroll position would hide its title and countdown
+  // (LE audit 3, O4).
   useEffect(() => {
     if (!created) return
     void navigate(eventPath)
@@ -193,7 +181,7 @@ export function PlanWizard({
   const runCreate = async () => {
     let frozen = snapshot
     if (!frozen) {
-      if (!destination.value) return
+      if (needsProject(writes) && !destination.value) return
       const names = new Map(
         writes.lanes.flatMap((lane) =>
           [...lane.update, ...lane.create].map((team) => [
@@ -204,7 +192,7 @@ export function PlanWizard({
       )
       frozen = {
         writes,
-        destination: destination.value,
+        destination: fileInto(writes, destination.value),
         projectTarget: {
           run: draft.horizon,
           points:
@@ -224,13 +212,16 @@ export function PlanWizard({
       targetEventId: source.event.id,
       onlyFailed: create.items.length > 0,
     })
-    const { goals, teams } = writeCounts(sent)
+    const { goals, existingGoals, teams } = writeCounts(sent)
     captureEvent({
       type: "legendary_event_plan_created",
       eventId: source.event.id,
       goals,
+      existingGoals,
       teams,
       ok: result.ok,
+      failedParts: result.failures.map((failure) => failure.part),
+      failureReasons: result.failures.map((failure) => failure.reason),
     })
     if (!result.ok) return
     // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
@@ -239,6 +230,7 @@ export function PlanWizard({
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
     if (
       sent.goals.length === 0 &&
+      sent.existingGoals.length === 0 &&
       sent.lanes.length === 0 &&
       sent.runs.length === 0
     ) {
@@ -267,8 +259,6 @@ export function PlanWizard({
   const locked = create.running || snapshot !== null
   // Create waits until the chosen target's recommendations are final, or it would file a partial list.
   const exploring = !draft.targetSettled
-  const previousStep = PLAN_WIZARD_STEPS[index - 1]
-  const nextStep = PLAN_WIZARD_STEPS[index + 1]
   const shownWrites = snapshot?.writes ?? writes
   const counts = writeCounts(shownWrites)
   let createLabel: string
@@ -287,10 +277,7 @@ export function PlanWizard({
         : t("planWizard.createOne", { what: parts[0] })
   } else if (counts.runs) {
     createLabel = t("planWizard.saveRunInputs")
-  } else if (
-    shownWrites.lanes.length === 0 &&
-    destination.value?.kind === "existing"
-  ) {
+  } else if (shownWrites.lanes.length === 0 && counts.existingGoals === 0) {
     // Refine plan with nothing to change (LE audit 4, N3): no "Create plan" that creates nothing.
     createLabel = t("planWizard.done")
   } else {
@@ -389,8 +376,19 @@ export function PlanWizard({
         <div className="flex min-w-0 flex-1 flex-col gap-4 2xl:flex-row 2xl:items-start 2xl:gap-6">
           {isMobile ? null : summary}
           <div className="flex min-w-0 flex-1 flex-col gap-4">
+            {locked ? null : (
+              <DraftNotice
+                onStartOver={onStartOver}
+                onUpdate={source.update}
+                restored={draft.restored}
+              />
+            )}
             {step === "target" ? (
-              <TargetStep draft={draft} source={source} />
+              <TargetStep
+                draft={draft}
+                onChosen={reportTarget}
+                source={source}
+              />
             ) : null}
             {step === "upgrades" ? <UpgradesStep draft={draft} /> : null}
             {step === "teams" ? (
@@ -449,7 +447,8 @@ export function PlanWizard({
               created ||
               // Retry failed resends the frozen snapshot: it needs neither the search nor a
               // destination.
-              (!snapshot && (exploring || !destination.value))
+              (!snapshot &&
+                (exploring || (needsProject(writes) && !destination.value)))
             }
             onClick={() => void runCreate()}
           >
@@ -470,21 +469,6 @@ export function PlanWizard({
           </Button>
         )}
       </div>
-      <UnsavedChangesGuard
-        description={
-          failed
-            ? t("planWizard.leave.failedDescription")
-            : t("planWizard.leave.description")
-        }
-        leaveLabel={t("planWizard.leave.leave")}
-        stayLabel={t("planWizard.leave.stay")}
-        title={t("planWizard.leave.title")}
-        when={
-          !created &&
-          ((draft.dirty && create.items.length === 0) ||
-            (failed && !create.running))
-        }
-      />
     </div>
   )
 }

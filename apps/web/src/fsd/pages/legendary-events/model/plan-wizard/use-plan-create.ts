@@ -5,7 +5,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import {
   createCombinedGoals,
   goalQueries,
-  isGoalLimitError,
   MAX_GOALS_PER_TYPE,
 } from "@/entities/goal"
 import {
@@ -23,8 +22,8 @@ import type {
   LegendaryEventTeam,
 } from "@/entities/legendary-event"
 import {
+  changeProjectMembership,
   createProject,
-  isProjectLimitError,
   MAX_PROJECTS,
   newProjectColorFromCache,
   projectQueries,
@@ -34,7 +33,13 @@ import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
 import { ApiError } from "@/shared/api"
 
-import { upgradeChainGoalSpecs } from "@/features/upgrade-farming"
+import {
+  NoProjectError,
+  PlanChangedError,
+  createFailureReason,
+} from "./create-failure"
+import type { CreateFailureReason } from "./create-failure"
+import { chainGoalSpecs } from "./plan-create"
 import type { PlanDestination, PlanWrites } from "./plan-create"
 import { memberKey } from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"
@@ -44,11 +49,17 @@ export type CreateItemStatus = "pending" | "done" | "failed"
 /** One line of the creation checklist (spec: each item shows pending, done or failed). */
 export interface CreateItem {
   key: string
-  kind: "project" | "goals" | "teams" | "runs"
+  kind: "project" | "existingGoals" | "goals" | "teams" | "runs"
   /** The unit (goals) or lane (teams) the item is about. */
   subject?: string
   status: CreateItemStatus
   error?: string
+}
+
+/** The parts of Create that failed and why, as the analytics event reports them. */
+export interface CreateFailure {
+  part: CreateItem["kind"]
+  reason: CreateFailureReason
 }
 
 const errorText = (error: unknown) =>
@@ -216,7 +227,7 @@ async function aimExistingProject(
  * failed ones. Nothing is rolled back.
  */
 export function usePlanCreate(eventId: string) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(["common", "legendaryEvents"])
   const queryClient = useQueryClient()
   const { enqueue } = usePlanWriteQueue(eventId)
   const [items, setItems] = useState<CreateItem[]>([])
@@ -230,6 +241,46 @@ export function usePlanCreate(eventId: string) {
       )
     )
 
+  // The causes with a fixed name read as translated copy; the rest keep the server's text.
+  const failureText = (error: unknown, reason: CreateFailureReason) => {
+    switch (reason) {
+      case "goalLimit":
+        return t("goals.limits.goalLimitReachedGeneric", {
+          max: MAX_GOALS_PER_TYPE,
+        })
+      case "projectLimit":
+        return t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
+      case "planChanged":
+      case "noProject":
+      case "network":
+      case "server":
+        return t(`legendaryEvents:planWizard.review.failures.${reason}`)
+      default:
+        return errorText(error)
+    }
+  }
+
+  /** One write through the plan's queue. The queue reports only an outcome, so the error behind it is
+   *  kept for the failure's reason. */
+  const saved = async (
+    send: (base: LegendaryEventPlan) => Promise<LegendaryEventPlan>
+  ) => {
+    let cause: unknown
+    const outcome = await enqueue({
+      send: async (base) => {
+        try {
+          return await send(base)
+        } catch (error) {
+          cause = error
+          throw error
+        }
+      },
+    })
+    if (outcome === "saved") return
+    if (outcome === "conflict") throw new PlanChangedError()
+    throw cause instanceof Error ? cause : new Error(outcome)
+  }
+
   const run = async ({
     writes,
     destination,
@@ -240,19 +291,36 @@ export function usePlanCreate(eventId: string) {
     onlyFailed,
   }: {
     writes: PlanWrites
-    destination: PlanDestination
+    /** Null when there is no goal to file: no project is made. */
+    destination: PlanDestination | null
     targetEventId: string
     projectTarget: PlanProjectTarget
     runs: readonly LegendaryEventRun[]
     teamName: (team: DraftTeam) => string
     onlyFailed: boolean
-  }): Promise<{ ok: boolean; projectId: string | null }> => {
+  }): Promise<{
+    ok: boolean
+    projectId: string | null
+    failures: CreateFailure[]
+  }> => {
+    const existingGoalIds = writes.existingGoals.flatMap(
+      (entry) => entry.goalIds
+    )
     const planned: CreateItem[] = [
-      ...(destination.kind === "new"
+      ...(destination?.kind === "new"
         ? [
             {
               key: "project",
               kind: "project" as const,
+              status: "pending" as const,
+            },
+          ]
+        : []),
+      ...(existingGoalIds.length > 0
+        ? [
+            {
+              key: "existingGoals",
+              kind: "existingGoals" as const,
               status: "pending" as const,
             },
           ]
@@ -285,27 +353,19 @@ export function usePlanCreate(eventId: string) {
       )
     )
     setRunning(true)
-    let ok = true
+    const failures: CreateFailure[] = []
+    const kindOf = new Map(planned.map((item) => [item.key, item.kind]))
     const attempt = async (key: string, send: () => Promise<unknown>) => {
-      if (!todo.has(key)) return true
+      const part = kindOf.get(key)
+      if (!part || !todo.has(key)) return true
       try {
         await send()
         setStatus(key, "done")
         return true
       } catch (error) {
-        // The account caps read as translated copy; other failures keep the server's text.
-        setStatus(
-          key,
-          "failed",
-          isGoalLimitError(error)
-            ? t("goals.limits.goalLimitReachedGeneric", {
-                max: MAX_GOALS_PER_TYPE,
-              })
-            : isProjectLimitError(error)
-              ? t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
-              : errorText(error)
-        )
-        ok = false
+        const reason = createFailureReason(error)
+        setStatus(key, "failed", failureText(error, reason))
+        failures.push({ part, reason })
         return false
       }
     }
@@ -316,47 +376,49 @@ export function usePlanCreate(eventId: string) {
       run: projectTarget.run,
       points: projectTarget.points,
     }
-    if (destination.kind === "existing") {
+    if (destination?.kind === "existing") {
       projectId.current = destination.projectId
       if (!onlyFailed) {
         await aimExistingProject(queryClient, destination.projectId, target)
       }
     }
-    const projectOk = await attempt("project", async () => {
+    await attempt("project", async () => {
       const project = await createProject({
-        name: destination.kind === "new" ? destination.name : "",
+        name: destination?.kind === "new" ? destination.name : "",
         description: null,
         color: newProjectColorFromCache(queryClient),
         target,
       })
       projectId.current = project.projectId
     })
-    const createdProjectId = projectId.current
-    if (projectOk && createdProjectId) {
-      for (const chain of writes.goals) {
-        const first = chain.steps[0]
-        await attempt(`goals:${chain.unitId}`, () =>
+    // Without its project a goal is not created: it would land in the default one.
+    const intoProject =
+      (send: (projectId: string) => Promise<unknown>) => () =>
+        projectId.current === null
+          ? Promise.reject(new NoProjectError())
+          : send(projectId.current)
+    await attempt(
+      "existingGoals",
+      intoProject((id) =>
+        changeProjectMembership(
+          id,
+          destination?.kind === "existing" ? destination.goalIds : [],
+          (current) => [...current, ...existingGoalIds]
+        )
+      )
+    )
+    for (const chain of writes.goals) {
+      await attempt(
+        `goals:${chain.unitId}`,
+        intoProject((id) =>
           createCombinedGoals({
             entityType: "Character",
             entityId: chain.unitId,
-            projects: [{ projectId: createdProjectId }],
-            goals: upgradeChainGoalSpecs(
-              chain.request,
-              first?.kind === "unlock"
-                ? first.unit.progressionIndex
-                : undefined,
-              chain.shardSources
-            ),
+            projects: [{ projectId: id }],
+            goals: chainGoalSpecs(chain),
           })
         )
-      }
-    } else {
-      for (const chain of writes.goals) {
-        if (todo.has(`goals:${chain.unitId}`)) {
-          setStatus(`goals:${chain.unitId}`, "failed")
-        }
-      }
-      ok = false
+      )
     }
     void queryClient.invalidateQueries({ queryKey: goalQueries.lists() })
     // The wizard's project gained the new goals (its `goalIds`).
@@ -366,28 +428,21 @@ export function usePlanCreate(eventId: string) {
 
     for (const lane of writes.lanes) {
       await attempt(`teams:${lane.laneId}`, async () => {
-        const outcome = await enqueue({
-          send: (base) => writeLane(eventId, base, lane, runs, teamName),
-        })
-        if (outcome !== "saved") throw new Error(outcome)
+        await saved((base) => writeLane(eventId, base, lane, runs, teamName))
       })
     }
     await attempt("runs", async () => {
       for (const entry of writes.runs) {
-        const outcome = await enqueue({
-          send: (base) =>
-            updateLegendaryEventRunInputs(eventId, entry.run, {
-              expectedRevision: base.revision,
-              ...entry.values,
-            }),
-        })
-        if (outcome !== "saved" && outcome !== "skipped") {
-          throw new Error(outcome)
-        }
+        await saved((base) =>
+          updateLegendaryEventRunInputs(eventId, entry.run, {
+            expectedRevision: base.revision,
+            ...entry.values,
+          })
+        )
       }
     })
     setRunning(false)
-    return { ok, projectId: projectId.current }
+    return { ok: failures.length === 0, projectId: projectId.current, failures }
   }
 
   return { items, running, run }
