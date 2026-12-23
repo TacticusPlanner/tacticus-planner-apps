@@ -37,7 +37,23 @@ function reachByObjective(
   return reach
 }
 
-/** Compares the plan's teams before and after one upgrade at the run the points are counted at. */
+/** The battles after `from` up to `to` where the objective in that column still has points to win. */
+function battlesLeft(
+  progress: PlanInputs["lanes"][number]["progress"],
+  column: number,
+  from: number,
+  to: number
+): number {
+  let left = 0
+  for (let battle = from; battle < to; battle++) {
+    // The first cleared mark is the battle itself, then one per objective.
+    if (!progress?.battles[battle]?.cleared[column + 1]) left += 1
+  }
+  return left
+}
+
+/** Compares the plan's teams before and after one upgrade at the run the points are counted at. An
+ *  objective already cleared in every battle it now reaches is no help: it has no points left there. */
 export function upgradeHelp({
   lanes,
   before,
@@ -45,27 +61,31 @@ export function upgradeHelp({
   unitId,
   run,
 }: {
-  lanes: readonly Pick<PlanInputs["lanes"][number], "laneId" | "model">[]
+  lanes: readonly Pick<
+    PlanInputs["lanes"][number],
+    "laneId" | "model" | "progress"
+  >[]
   before: readonly DraftTeam[]
   after: readonly DraftTeam[]
   unitId: string
   run: LegendaryEventRun
 }): UpgradeHelp {
-  const gains = lanes.flatMap(({ laneId, model }) => {
+  const gains = lanes.flatMap(({ laneId, model, progress }) => {
     const inLane = (team: DraftTeam) => team.laneId === laneId
     const from = reachByObjective(before.filter(inLane), run)
     const to = reachByObjective(after.filter(inLane), run)
-    return model.objectives.flatMap((objective) => {
+    return model.objectives.flatMap((objective, column) => {
       const fromBattle = from.get(objective.index) ?? 0
       const toBattle = to.get(objective.index) ?? 0
-      return toBattle > fromBattle
+      const left = battlesLeft(progress, column, fromBattle, toBattle)
+      return left > 0
         ? [
             {
               laneId,
               objectiveIndex: objective.index,
               fromBattle,
               toBattle,
-              points: (toBattle - fromBattle) * objective.points,
+              points: left * objective.points,
             },
           ]
         : []
@@ -95,18 +115,19 @@ export function upgradeHelp({
   }
   // No objective reaches further: name what its teams play.
   return {
-    lanes: lanes.flatMap(({ laneId, model }) => {
-      const played = new Set(
-        after
-          .filter(
-            (team) =>
-              team.laneId === laneId && team.memberUnitIds.includes(unitId)
-          )
-          .flatMap((team) => team.objectiveIndexes)
+    lanes: lanes.flatMap(({ laneId, model, progress }) => {
+      const reach = reachByObjective(
+        after.filter(
+          (team) =>
+            team.laneId === laneId && team.memberUnitIds.includes(unitId)
+        ),
+        run
       )
-      const objectiveIndexes = model.objectives
-        .map((objective) => objective.index)
-        .filter((index) => played.has(index))
+      const objectiveIndexes = model.objectives.flatMap(({ index }, column) =>
+        battlesLeft(progress, column, 0, reach.get(index) ?? 0) > 0
+          ? [index]
+          : []
+      )
       return objectiveIndexes.length > 0 ? [{ laneId, objectiveIndexes }] : []
     }),
     most: null,

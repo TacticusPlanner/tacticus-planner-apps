@@ -11,6 +11,12 @@ const lane = (laneId: "alpha" | "beta", points: number[]) =>
       objectives: points.map((value, index) => ({ index, points: value })),
     },
   }) as unknown as PlanInputs["lanes"][number]
+/** Every objective cleared in the first `battles` battles for `columns`. */
+const cleared = (battles: number, columns: number[]) => ({
+  battles: Array.from({ length: battles }, () => ({
+    cleared: [true, ...[0, 1].map((column) => columns.includes(column))],
+  })),
+})
 const LANES = [lane("alpha", [50, 100]), lane("beta", [60, 30])]
 
 const team = (
@@ -57,6 +63,29 @@ describe("upgradeHelp", () => {
     ).toEqual({
       lanes: [{ laneId: "beta", objectiveIndexes: [1] }],
       most: { laneId: "beta", objectiveIndex: 1, fromBattle: 5, toBattle: 7 },
+    })
+  })
+
+  it("leaves out an objective already cleared in the battles it now reaches", () => {
+    const lanes = [
+      { ...LANES[0]!, progress: cleared(18, [1]) },
+    ] as unknown as PlanInputs["lanes"]
+    const run = (before: number, after: number) =>
+      upgradeHelp({
+        lanes,
+        before: [team("alpha", [0, 1], before)],
+        after: [team("alpha", [0, 1], after)],
+        unitId: "dante",
+        run: 3,
+      })
+    // The second objective is worth more, but it is cleared everywhere.
+    expect(run(5, 6)).toEqual({
+      lanes: [{ laneId: "alpha", objectiveIndexes: [0] }],
+      most: { laneId: "alpha", objectiveIndex: 0, fromBattle: 5, toBattle: 6 },
+    })
+    expect(run(6, 6)).toEqual({
+      lanes: [{ laneId: "alpha", objectiveIndexes: [0] }],
+      most: null,
     })
   })
 

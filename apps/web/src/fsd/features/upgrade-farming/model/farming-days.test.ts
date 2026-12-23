@@ -277,6 +277,85 @@ describe("createFarmingDaysEstimator", () => {
     ).toEqual([0, 6])
   })
 
+  it("never has a unit's later upgrade ready before the one it builds on", () => {
+    // The unlock is farmed; the rank behind it is covered by the stock.
+    const estimate = createFarmingDaysEstimator(
+      inputs({ inventoryUpgrades: [{ upgradeId: "mat1", amount: 6 }] })
+    )
+    const [unlocked, ranked] = estimate.together([
+      { unitId: "hero1", from: undefined },
+      rankUp,
+    ])
+    expect(unlocked?.days).toBeGreaterThan(0)
+    expect(ranked).toMatchObject({
+      days: unlocked?.days,
+      date: unlocked?.date,
+      energy: 0,
+    })
+    // Nor at all when the first one cannot be farmed.
+    const noNodes = createFarmingDaysEstimator(
+      inputs({
+        battlesById: new Map(),
+        inventoryUpgrades: [{ upgradeId: "mat1", amount: 6 }],
+      })
+    )
+    expect(
+      noNodes.together([{ unitId: "hero1", from: undefined }, rankUp])
+    ).toEqual([null, null])
+  })
+
+  it("leaves a unit's second ascension the shards the first one did not need", () => {
+    const step = (id: string, orbRarity: string) =>
+      [
+        id,
+        { id, shards: 5, mythicShards: 0, orbs: 0, orbRarity },
+      ] as unknown as [string, AscensionCostStorageModel]
+    const synced = (shards: number) =>
+      createFarmingDaysEstimator(
+        inputs({
+          ascensionCostsById: new Map([
+            step("Common:TwoStars", "Common"),
+            step("Uncommon:TwoStars", "Uncommon"),
+          ]),
+          playerCharacterById: new Map([
+            [
+              "hero1",
+              {
+                unitId: "hero1",
+                rank: "Stone1",
+                progressionIndex: "Common:OneStar",
+                shards,
+                mythicShards: 0,
+              } as unknown as FarmingDaysInputs["playerCharacterById"] extends ReadonlyMap<
+                string,
+                infer T
+              >
+                ? T
+                : never,
+            ],
+          ]),
+        })
+      )
+    const chains = [
+      {
+        unitId: "hero1",
+        from: owned(),
+        progressionEnd: "Common:TwoStars",
+      },
+      {
+        unitId: "hero1",
+        from: owned({ progressionIndex: "Common:TwoStars" }),
+        progressionEnd: "Uncommon:TwoStars",
+      },
+    ] as const
+    expect(synced(10).together(chains)).toMatchObject([
+      { days: 0, energy: 0 },
+      { days: 0, energy: 0 },
+    ])
+    // Seven cover the first and leave two for the second.
+    expect(synced(7).together(chains)[1]?.days).toBe(3)
+  })
+
   it("keeps the other chains' figures when one cannot be farmed", () => {
     const estimate = createFarmingDaysEstimator(inputs())
     expect(

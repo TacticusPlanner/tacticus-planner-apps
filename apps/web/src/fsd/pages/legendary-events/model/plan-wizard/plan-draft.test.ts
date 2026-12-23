@@ -42,6 +42,7 @@ const recommendation = (
   unitId,
   steps,
   farmingDays: 5,
+  days: 5,
   readyMs: 0,
   energy: 0,
   scarcest: null,

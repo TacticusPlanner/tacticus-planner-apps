@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import { planWrites } from "./plan-create"
+import { planSummaryFacts } from "./plan-summary.model"
 import { EMPTY_PLAN, RUN_3_START_MS, planInputs } from "./plan.fixtures"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanSource } from "./use-plan-source"
@@ -458,6 +459,34 @@ describe("usePlanDraft team edits", () => {
         edit.memberUnitIds.every((id) => team.memberUnitIds.includes(id))
     )
     expect(same.map((team) => team.storedId)).toEqual(["saved"])
+  })
+
+  it("measures what the upgrades add on the same team changes, and as done in Plan anyway", () => {
+    const { result } = renderHook(() => usePlanDraft(source, null))
+    const facts = () => {
+      const summary = planSummaryFacts(result.current)
+      return summary?.kind === "points" ? summary : undefined
+    }
+    act(() => result.current.tickNone())
+    const team = result.current.evaluation.teams.find(
+      (entry) => entry.storedId === "melee"
+    )!
+    act(() => result.current.removeTeam(team))
+    // Without upgrades there is nothing to add, whatever the teams.
+    expect(facts()?.fromUpgrades).toBe(0)
+    expect(result.current.withoutUpgradesCeiling).toBe(
+      result.current.evaluation.ceiling
+    )
+    expect(
+      planSummaryFacts({
+        ...result.current,
+        planAnyway: {
+          ...result.current.planAnyway,
+          active: true,
+          ceiling: result.current.withoutUpgradesCeiling! + 170,
+        },
+      })
+    ).toMatchObject({ fromUpgrades: 170 })
   })
 
   it("keeps a removed team removed until its own Undo", () => {

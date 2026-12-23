@@ -211,10 +211,12 @@ export function upgradeChainGoalSpecs(
  *  calculations (trimmed from the goals page's `buildPreviewGoalDetails`). */
 function previewDetails(
   unitId: string,
+  chain: number,
   specs: readonly CombinedGoalSpec[]
 ): GoalDetail[] {
   return specs.map((spec, index) => ({
-    goalId: `chain-${index}`,
+    // Unique across the chains farmed together: the shared stock keeps each goal's draws by id.
+    goalId: `${chain}:chain-${index}`,
     entityType: "Character",
     entityId: unitId,
     goalType: spec.goalType,
@@ -242,14 +244,18 @@ function previewDetails(
 }
 
 /** The synced record the need calculations read, with the chain's starting rank and progression.
- *  Applied slots and shards carry over only while they still describe that starting point. */
+ *  Applied slots and shards carry over only while they still describe that starting point; behind an
+ *  earlier chain of the unit (`continues`) the synced shards stay, since the shared coverage takes off
+ *  what that chain drew. */
 function chainStartRecord(
   from: LegendaryEventRosterUnit | undefined,
-  synced: PlayerCharacter | undefined
+  synced: PlayerCharacter | undefined,
+  continues: boolean
 ): PlayerCharacter | undefined {
   if (!from) return undefined
   const sameRank = synced?.rank === from.rank
-  const sameProgression = synced?.progressionIndex === from.progressionIndex
+  const keepsShards =
+    continues || synced?.progressionIndex === from.progressionIndex
   return {
     xp: 0,
     xpLevel: 1,
@@ -261,8 +267,8 @@ function chainStartRecord(
     progressionIndex: from.progressionIndex,
     appliedUpgradeSlots:
       from.appliedUpgradeSlots ?? (sameRank ? synced.appliedUpgradeSlots : []),
-    shards: sameProgression ? synced.shards : 0,
-    mythicShards: sameProgression ? synced.mythicShards : 0,
+    shards: keepsShards ? (synced?.shards ?? 0) : 0,
+    mythicShards: keepsShards ? (synced?.mythicShards ?? 0) : 0,
   }
 }
 
@@ -394,11 +400,14 @@ function estimateChains(
   const shardEntries = new Map<EstimateResourceId, EstimateUpgrade>()
   let priority = 0
   const needs = chains.map(({ request, sources }, chain) => {
-    const coverage = coverageByUnit.get(request.unitId) ?? createUnitCoverage()
+    const known = coverageByUnit.get(request.unitId)
+    const coverage = known ?? createUnitCoverage()
     coverageByUnit.set(request.unitId, coverage)
     const { blocked, goals } = chainNeeds({
       inputs,
       request,
+      chain,
+      continues: known !== undefined,
       sources,
       coverage,
       craftedInventory,
@@ -410,7 +419,6 @@ function estimateChains(
       blocked,
       goals: goals.map((goal) => ({
         ...goal,
-        goalId: `${chain}:${goal.goalId}`,
         priority: priority++,
       })),
     }
@@ -428,7 +436,7 @@ function estimateChains(
           inventory: shared.inventory,
           referenceDate,
         })
-  return needs.map((chain) => {
+  const farmChain = (chain: ChainNeeds): ChainFarming | null => {
     if (chain.blocked) return null
     const farming: ChainFarming = {
       days: 0,
@@ -449,6 +457,18 @@ function estimateChains(
       new Set(chain.goals.map((goal) => goal.goalId)),
       inputs.upgradesById
     )
+    return farming
+  }
+  // A unit's later chain builds on its earlier one: never ready before it, nor without it.
+  const latestByUnit = new Map<string, ChainFarming | null>()
+  return chains.map(({ request: { unitId } }, index) => {
+    const earlier = latestByUnit.get(unitId)
+    const chain = needs[index]
+    let farming = chain && earlier !== null ? farmChain(chain) : null
+    if (farming && earlier && earlier.days > farming.days) {
+      farming = { ...farming, days: earlier.days, date: earlier.date }
+    }
+    latestByUnit.set(unitId, farming)
     return farming
   })
 }
@@ -507,6 +527,8 @@ function scarcestResource(
 function chainNeeds({
   inputs,
   request,
+  chain,
+  continues,
   sources,
   coverage,
   craftedInventory,
@@ -516,6 +538,10 @@ function chainNeeds({
 }: {
   inputs: FarmingDaysInputs
   request: UpgradeChainRequest
+  /** Its place among the chains farmed together. */
+  chain: number
+  /** An earlier one of them is the same unit's. */
+  continues: boolean
   sources: ChainShardSources | undefined
   coverage: UnitCoverage
   craftedInventory: CraftedInventoryPool
@@ -530,11 +556,13 @@ function chainNeeds({
   const unlockProgression = firstOfRarity(characterView.initialRarity)
   const details = previewDetails(
     request.unitId,
+    chain,
     upgradeChainGoalSpecs(request, unlockProgression, sources)
   )
   const playerCharacter = chainStartRecord(
     request.from,
-    inputs.playerCharacterById.get(request.unitId)
+    inputs.playerCharacterById.get(request.unitId),
+    continues
   )
   const playerCharacterById = new Map([[request.unitId, playerCharacter]])
   const hasNode = hasReachableShardNode(characterView, inputs.battlesById)

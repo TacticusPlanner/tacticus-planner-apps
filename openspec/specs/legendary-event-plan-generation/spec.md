@@ -129,7 +129,7 @@ For each lane and each run that is not Done, the planner SHALL build a team set 
 
 ### Requirement: The upgrade recommendation search runs in slices
 
-The planner SHALL run the upgrade recommendation search in slices: after 8 ms a slice SHALL yield to the browser once its current candidate evaluation ends, and resume in a later task. The result SHALL equal an unsliced run's.
+The planner SHALL run the upgrade recommendation search in slices: after 8 ms a slice SHALL yield to the browser once its current candidate evaluation, or its current timing of the list farmed together, ends, and resume in a later task. The result SHALL equal an unsliced run's.
 
 Assumptions:
 

@@ -198,6 +198,8 @@ function summaryDraft(
     settling: false,
     movedToBest: false,
     syncedCeiling: 9000,
+    withoutUpgradesCeiling: 9000,
+    planAnyway: { active: false },
     ticked: new Set([0]),
   } as unknown as PlanDraft
 }

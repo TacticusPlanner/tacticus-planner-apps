@@ -18,7 +18,7 @@ export type PlanSummaryFacts = {
       points: number
       /** The ceiling of the ticked upgrades. */
       ceiling: number
-      /** What the ticked upgrades add to today's roster together, next to how many they are, so the
+      /** What the ticked upgrades add to today's roster on the draft's teams together, next to how many they are, so the
        *  figure names its basis (LE audit 2, W2). */
       fromUpgrades: number
       tickedCount: number
@@ -34,7 +34,8 @@ export function planSummaryFacts(
     | "evaluation"
     | "recommendations"
     | "settling"
-    | "syncedCeiling"
+    | "withoutUpgradesCeiling"
+    | "planAnyway"
     | "ticked"
   >
 ): PlanSummaryFacts | null {
@@ -51,15 +52,20 @@ export function planSummaryFacts(
     checking,
     tooAmbitious: !checking && verdict === "tooAmbitious",
   }
+  // Plan anyway counts every ticked upgrade as done, like its cards and the Upgrades step's verdict.
+  const ceiling =
+    (draft.planAnyway.active
+      ? draft.planAnyway.ceiling
+      : draft.evaluation.ceiling) ?? 0
   return chosenTarget.kind === "points"
     ? {
         ...base,
         kind: "points",
         points: chosenTarget.points,
-        ceiling: draft.evaluation.ceiling ?? 0,
+        ceiling,
         fromUpgrades: Math.max(
           0,
-          (draft.evaluation.ceiling ?? 0) - (draft.syncedCeiling ?? 0)
+          ceiling - (draft.withoutUpgradesCeiling ?? 0)
         ),
         tickedCount: draft.ticked.size,
       }

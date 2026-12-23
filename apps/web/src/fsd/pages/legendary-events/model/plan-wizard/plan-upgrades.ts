@@ -72,7 +72,10 @@ export interface UpgradeRecommendation {
   steps: UpgradeStep[]
   /** Farming days these steps take on their own: what the search weighs the points against. */
   farmingDays: number
-  /** When it is ready with every earlier recommendation farmed first. */
+  /** The farming day it is ready on with every earlier recommendation farmed first; 0 when the stock
+   *  covers it. */
+  days: number
+  /** When that is. */
   readyMs: number
   /** Energy it takes behind the earlier recommendations. */
   energy: number
@@ -317,6 +320,13 @@ export function* recommendUpgrades(
         current,
         runStarts,
       })
+      // Timing the whole list is the slowest step, and a late winner is followed by the next one.
+      yield {
+        kind: "progress",
+        fraction: (recommendations.length + 1) / cap,
+        round: recommendations.length + 1,
+        cap,
+      }
       if (typeof settled === "string") drop(winner.unitId, settled)
       // Worth less than it scored: it may no longer be the best.
       else if (
@@ -352,6 +362,7 @@ export function* recommendUpgrades(
       unitId: best.unitId,
       steps: best.steps,
       farmingDays: best.farmingDays,
+      days: best.days,
       readyMs: best.readyMs,
       energy: best.energy,
       scarcest: best.scarcest,
@@ -370,10 +381,10 @@ export function* recommendUpgrades(
 
 /** The planned starts of the runs a step can be ready for (every plan run in Plan anyway), leaving
  *  out runs without one. */
-function runStartsOf(
+export function runStartsOf(
   { inputs, anyway }: Pick<RecommendUpgradesInput, "inputs" | "anyway">,
   horizonRuns: readonly LegendaryEventRun[]
-): { run: LegendaryEventRun; startMs: number }[] {
+): RunStart[] {
   const runs = anyway ? planRuns(inputs.resolution) : horizonRuns
   return runs.flatMap((run) => {
     const startMs =
@@ -381,6 +392,15 @@ function runStartsOf(
     return startMs === null ? [] : [{ run, startMs }]
   })
 }
+
+interface RunStart {
+  run: LegendaryEventRun
+  startMs: number
+}
+
+/** The first run that starts once an upgrade is ready; null when every one starts before. */
+const firstRunFor = (readyMs: number, runStarts: readonly RunStart[]) =>
+  runStarts.find((entry) => entry.startMs >= readyMs)?.run ?? null
 
 /** When the evaluator counts a step as ready: Plan anyway counts it done for every run. */
 function evaluatedReadyMs(
@@ -453,14 +473,14 @@ function scoreChain({
   chosen: readonly ChosenUpgrade[]
   current: PlanEvaluation
   queueDays: number
-  runStarts: readonly { run: LegendaryEventRun; startMs: number }[]
+  runStarts: readonly RunStart[]
 }): Scored | DropReason {
   const total = input.farmingDays(unitId, [...earlier, ...steps])
   if (total === null) return "unestimated"
   const farmingDays = Math.max(0, total - before)
   const readyMs = input.inputs.nowMs + (queueDays + farmingDays) * DAY_MS
-  const firstRun = runStarts.find((entry) => entry.startMs >= readyMs)
-  if (!firstRun && !input.anyway) return "late"
+  const firstRun = firstRunFor(readyMs, runStarts)
+  if (firstRun === null && !input.anyway) return "late"
   const evaluation = input.evaluator.evaluate([
     ...chosen,
     {
@@ -476,7 +496,7 @@ function scoreChain({
     steps,
     farmingDays,
     readyMs,
-    firstRun: firstRun?.run ?? null,
+    firstRun,
     evaluation,
     gain,
     score: gain / Math.max(1, farmingDays),
@@ -507,15 +527,14 @@ function settle(
     parts: readonly UpgradePart[]
     chosen: readonly ChosenUpgrade[]
     current: PlanEvaluation
-    runStarts: readonly { run: LegendaryEventRun; startMs: number }[]
+    runStarts: readonly RunStart[]
   }
 ): Settled | DropReason {
   const farming = input.farmTogether([...parts, winner]).at(-1)
   if (!farming) return "unestimated"
   const { days, energy, scarcest } = farming
   const readyMs = input.inputs.nowMs + days * DAY_MS
-  const firstRun =
-    runStarts.find((entry) => entry.startMs >= readyMs)?.run ?? null
+  const firstRun = firstRunFor(readyMs, runStarts)
   if (firstRun === null && !input.anyway) return "late"
   const settled = { ...winner, readyMs, firstRun, days, energy, scarcest }
   if (input.anyway || firstRun === winner.firstRun) return settled
@@ -605,26 +624,29 @@ export function recommendUpgradesNow(
 /** When an upgrade is ready and what it takes, behind the ones farmed before it. */
 export type UpgradeFarming = Pick<
   UpgradeRecommendation,
-  "readyMs" | "energy" | "scarcest"
+  "days" | "readyMs" | "firstRun" | "energy" | "scarcest"
 >
 
 /** A subset of recommendations farmed together in order: without the others' needs, some are ready
- *  sooner or take less than the search found. */
+ *  sooner, help an earlier run or take less than the search found. */
 export function farmedTogether(
   recommendations: readonly UpgradeRecommendation[],
   farmTogether: FarmTogether | null,
-  nowMs: number
+  nowMs: number,
+  runStarts: readonly RunStart[]
 ): UpgradeFarming[] {
   const farming = farmTogether?.(recommendations) ?? []
   return recommendations.map((recommendation, index) => {
     const own = farming[index]
-    return own
-      ? {
-          readyMs: nowMs + own.days * DAY_MS,
-          energy: own.energy,
-          scarcest: own.scarcest,
-        }
-      : recommendation
+    if (!own) return recommendation
+    const readyMs = nowMs + own.days * DAY_MS
+    return {
+      days: own.days,
+      readyMs,
+      firstRun: firstRunFor(readyMs, runStarts),
+      energy: own.energy,
+      scarcest: own.scarcest,
+    }
   })
 }
 

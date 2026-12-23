@@ -306,7 +306,8 @@ describe("upgrade recommendations", () => {
       farmedTogether(
         result.recommendations,
         farmOneByOne((_, steps) => steps.length * 10).farmTogether,
-        NOW_MS
+        NOW_MS,
+        [{ run: 3, startMs: RUN_3_START_MS }]
       )
     ).map((entry) => entry.readyMs)
     expect(ready).toEqual(result.recommendations.map((entry) => entry.readyMs))
@@ -586,6 +587,48 @@ describe("upgrade recommendations", () => {
     expect(
       result.stop.kind === "exhausted" ? result.stop.lateUnits : 0
     ).toBeGreaterThan(0)
+  })
+
+  it("pauses between the late winners of one round, so the page can answer in between", () => {
+    const inputs = planInputs()
+    let timed = 0
+    const search = recommendUpgrades({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      farmTogether: (parts) => {
+        timed += 1
+        return parts.map(() => ({ days: 365, energy: 0, scarcest: null }))
+      },
+    })
+    let mostInOneStep = 0
+    for (;;) {
+      const before = timed
+      const { done } = search.next()
+      mostInOneStep = Math.max(mostInOneStep, timed - before)
+      if (done) break
+    }
+    expect(timed).toBeGreaterThan(1)
+    expect(mostInOneStep).toBe(1)
+  })
+
+  it("moves an upgrade to an earlier run when fewer are farmed before it", () => {
+    const upgrade = (unitId: string) =>
+      ({ unitId, steps: [], firstRun: 3, days: 32 }) as unknown as Parameters<
+        typeof farmedTogether
+      >[0][number]
+    const [farming] = farmedTogether(
+      [upgrade("ultraTitus")],
+      () => [{ days: 8, energy: 0, scarcest: null }],
+      NOW_MS,
+      [
+        { run: 2, startMs: NOW_MS + 12 * DAY_MS },
+        { run: 3, startMs: NOW_MS + 40 * DAY_MS },
+      ]
+    )
+    expect(farming).toMatchObject({ days: 8, firstRun: 2 })
   })
 
   it("plans anyway past the horizon, grouping steps by the run they are ready for", () => {

@@ -2,7 +2,7 @@
 
 ### Requirement: Upgrade cards name the objectives they help
 
-Each upgrade card SHALL show, by lane, the icons of the objectives whose deepest team reaches a further battle by the end of the horizon run with the upgrade than without it, with the upgrades above it done. Pressing or hovering the icons SHALL name the objectives under each lane without ticking the card. The card SHALL say where most of its points come from: the objective with the largest points per battle times battles gained ("Most from Beta · Max 2 hits: battle 11 to 13", or "Most from Beta · Max 2 hits: up to battle 13" when no team played it). When no objective reaches further, it SHALL show the objectives of the teams the unit plays in and leave that line out.
+Each upgrade card SHALL show, by lane, the icons of the objectives whose deepest team reaches a further battle by the end of the horizon run with the upgrade than without it, with the upgrades above it done. Pressing or hovering the icons SHALL name the objectives under each lane without ticking the card. The card SHALL say where most of its points come from: the objective with the largest points per battle times battles gained ("Most from Beta · Max 2 hits: battle 11 to 13", or "Most from Beta · Max 2 hits: up to battle 13" when no team played it). When no objective reaches further, it SHALL show the objectives of the teams the unit plays in and leave that line out. An objective already cleared in every battle it now reaches SHALL be left out, and only battles where it is not cleared SHALL count toward the largest gain.
 
 #### Scenario: Two lanes helped
 
@@ -18,7 +18,7 @@ Each upgrade card SHALL show, by lane, the icons of the objectives whose deepest
 
 ### Requirement: Ready dates follow the ticked upgrades
 
-A ticked upgrade's energy, scarcest resource and ready date SHALL be those of the ticked upgrades farmed together in list order, sharing one stock and one day's energy; an unticked one SHALL keep the search's, with every upgrade above it farmed first. The plan's points SHALL use the ticked dates.
+A ticked upgrade's energy, scarcest resource and ready date SHALL be those of the ticked upgrades farmed together in list order, sharing one stock and one day's energy; an unticked one SHALL keep the search's, with every upgrade above it farmed first. The plan's points SHALL use the ticked dates. An upgrade of a unit SHALL NOT be ready before the unit's earlier one, nor be farmable when that one is not, and SHALL use the shards the earlier one left. The points the summary says the upgrades add SHALL be measured against the same teams, with the user's changes, without upgrades; while Plan anyway is on they SHALL count every ticked upgrade as done.
 
 #### Scenario: Unticking brings the others forward
 
@@ -48,7 +48,7 @@ The points SHALL be the gain the search found with every upgrade above it done, 
 
 ### Requirement: Upgrades step groups by run with quick actions
 
-Recommendations SHALL be grouped by the first run they help ("Ready for run N"), in that order. **Just enough**, **All** and **None** SHALL be one segmented control that sets the ticks and shows which of the three they match; after a tick by hand that matches none, no segment is active. How the list is picked, what its points assume and how its dates work SHALL sit behind a closed "How to read this list". New finds SHALL be auto-ticked until the user ticks by hand; afterwards the step SHALL say how many new suggestions are not ticked, with **Tick them**.
+Recommendations SHALL be grouped by the first run that starts after the ready date on their card ("Ready for run N"), in that order. **Just enough**, **All** and **None** SHALL be one segmented control that sets the ticks and shows which of the three they match; after a tick by hand that matches none, no segment is active. How the list is picked, what its points assume and how its dates work SHALL sit behind a closed "How to read this list". New finds SHALL be auto-ticked until the user ticks by hand; afterwards the step SHALL say how many new suggestions are not ticked, with **Tick them**.
 
 #### Scenario: Manual ticks keep later finds visible
 

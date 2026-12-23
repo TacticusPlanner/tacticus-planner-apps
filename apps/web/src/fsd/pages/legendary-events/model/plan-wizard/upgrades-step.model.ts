@@ -18,17 +18,14 @@ export interface UpgradeGroup {
   indexes: number[]
 }
 
-/** The recommendations grouped by the first run they help ("Ready for run N"), in run order, then
- *  those ready after every run has started; the list order is kept within a group. */
+/** The recommendations grouped by the first run they help ("Ready for run N") as of the ready date
+ *  their card shows, in run order, then those ready after every run has started; the list order is kept within a group. */
 export function upgradeGroups(
-  recommendations: readonly Pick<UpgradeRecommendation, "firstRun">[]
+  farming: readonly Pick<UpgradeRecommendation, "firstRun">[]
 ): UpgradeGroup[] {
   const byRun = new Map<LegendaryEventRun | null, number[]>()
-  recommendations.forEach((recommendation, index) => {
-    byRun.set(recommendation.firstRun, [
-      ...(byRun.get(recommendation.firstRun) ?? []),
-      index,
-    ])
+  farming.forEach(({ firstRun }, index) => {
+    byRun.set(firstRun, [...(byRun.get(firstRun) ?? []), index])
   })
   return [...byRun]
     .toSorted(
@@ -77,17 +74,17 @@ export type UpgradesVerdict =
   | { kind: "reachable"; spare: number }
   | { kind: "short"; short: number }
 
-/** Whether the ticked upgrades' ceiling reaches the points target; `notNeeded` when the synced
- *  roster already does (`cushion` once upgrades add to it), null without a points target. */
+/** Whether the ticked upgrades' ceiling reaches the points target; `notNeeded` when today's roster
+ *  already does on the same teams (`cushion` once upgrades add to it), null without a points target. */
 export function upgradesVerdict(
   targetPoints: number | null,
-  syncedCeiling: number | null,
+  withoutUpgrades: number | null,
   ceiling: number
 ): UpgradesVerdict | null {
   if (targetPoints === null) return null
-  if (syncedCeiling !== null && targetPoints <= syncedCeiling) {
-    return ceiling > syncedCeiling
-      ? { kind: "cushion", extra: ceiling - syncedCeiling }
+  if (withoutUpgrades !== null && targetPoints <= withoutUpgrades) {
+    return ceiling > withoutUpgrades
+      ? { kind: "cushion", extra: ceiling - withoutUpgrades }
       : { kind: "notNeeded" }
   }
   return ceiling >= targetPoints

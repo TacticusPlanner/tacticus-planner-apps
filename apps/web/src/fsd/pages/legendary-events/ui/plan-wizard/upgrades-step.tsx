@@ -45,7 +45,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     shownRecommendations: recommendations,
     chosenTarget,
     evaluation,
-    syncedCeiling,
+    withoutUpgradesCeiling,
     planAnyway,
   } = draft
 
@@ -96,7 +96,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
-  const verdict = upgradesVerdict(targetPoints, syncedCeiling, ceiling)
+  const verdict = upgradesVerdict(targetPoints, withoutUpgradesCeiling, ceiling)
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -173,7 +173,9 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
               </Button>
             </p>
           ) : null}
-          {upgradeGroups(list).map((group) => (
+          {upgradeGroups(
+            list.map((entry, index) => draft.farmingOf(index) ?? entry)
+          ).map((group) => (
             <section
               className="flex flex-col gap-2"
               data-run={group.run ?? "later"}

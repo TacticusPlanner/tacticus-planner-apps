@@ -44,6 +44,7 @@ import {
   chosenAsDone,
   chosenFrom,
   farmedTogether,
+  runStartsOf,
   recommendUpgrades,
 } from "./plan-upgrades"
 import type {
@@ -595,13 +596,25 @@ export function usePlanDraft(
     [list, tickedSet]
   )
   const tickedFarming = useMemo(
-    () => farmedTogether(tickedRecommendations, farmTogether, inputs.nowMs),
-    [tickedRecommendations, farmTogether, inputs.nowMs]
+    () =>
+      farmedTogether(
+        tickedRecommendations,
+        farmTogether,
+        inputs.nowMs,
+        runStartsOf({ inputs, anyway: anywayActive }, horizonRuns)
+      ),
+    [tickedRecommendations, farmTogether, inputs, anywayActive, horizonRuns]
   )
   const evaluation = useMemo(
     () =>
       draftEvaluator.evaluate(chosenFrom(tickedRecommendations, tickedFarming)),
     [draftEvaluator, tickedRecommendations, tickedFarming]
+  )
+  // The points without upgrades on the draft's own teams, so what the upgrades add is measured on the
+  // same team changes as the points with them.
+  const withoutUpgradesCeiling = useMemo(
+    () => draftEvaluator.evaluate([]).ceiling,
+    [draftEvaluator]
   )
   // The points without the upgrades on the teams Create stores, which is what the event page reads
   // (LE audit 4, N1). With nothing ticked these are the generated teams, so it equals the search's
@@ -723,6 +736,8 @@ export function usePlanDraft(
     /** The points without upgrades on teams generated for today's roster. Tick-independent, so
      *  the Target step's cards read it for both their badge and their "short"/"spare" line. */
     syncedCeiling,
+    /** The same with the user's team changes: what the ticked upgrades' points are compared with. */
+    withoutUpgradesCeiling,
     /** The plan's points without its upgrades, on the teams Create stores: what the event page reads
      *  after Create (LE audit 4, N1). The Upgrades and Review steps' "now", "short" and "+N" use it;
      *  it follows the ticks, since ticked upgrades change the teams Create stores. */

@@ -103,7 +103,7 @@ export function UpgradeCard({
             </span>
           ) : (
             <span>
-              {recommendation.farmingDays > 0
+              {farming.days > 0
                 ? t("planWizard.upgrades.noEnergy")
                 : t("planWizard.upgrades.inStock")}
             </span>
