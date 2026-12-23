@@ -14,4 +14,5 @@ The API is about to answer "never observed" (409) for a saved Guild Raid status 
 
 ## Impact
 
-- `useGuildRaidStatus` in `entities/guild-raid-status`. No API or UI change.
+- `useGuildRaidStatus` in `entities/guild-raid-status`.
+- `PerformanceToolbar` in `pages/guild-performance`: reads the figures again after such a refresh too. No API or UI change.
