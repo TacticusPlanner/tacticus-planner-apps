@@ -1029,8 +1029,9 @@ describe("useAnalyticsActions", () => {
     result.current.captureEvent({
       type: "api_error_shown",
       apiRoute: "/goals/{goalId}",
-      status: 409,
-      issueCode: "goalRevisionStale",
+      status: 400,
+      issueCode: "validation",
+      invalidFields: ["goals[0].config.rank.start"],
       kind: "mutation",
       routePattern: "/plan/goals",
       routeGroup: "plan",
@@ -1047,8 +1048,9 @@ describe("useAnalyticsActions", () => {
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("api_error_shown", {
       api_route: "/goals/{goalId}",
-      status: 409,
-      issue_code: "goalRevisionStale",
+      status: 400,
+      issue_code: "validation",
+      invalid_fields: ["goals[0].config.rank.start"],
       kind: "mutation",
       route_pattern: "/plan/goals",
       route_group: "plan",

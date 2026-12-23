@@ -721,6 +721,7 @@ export function useAnalyticsActions() {
             api_route: event.apiRoute,
             status: event.status,
             issue_code: event.issueCode,
+            invalid_fields: event.invalidFields,
             kind: event.kind,
             route_pattern: event.routePattern,
             route_group: event.routeGroup,

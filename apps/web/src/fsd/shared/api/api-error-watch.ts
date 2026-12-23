@@ -1,5 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query"
 
+import { compareCodeUnits } from "../lib/compare"
+
 import { ApiError } from "./api-client"
 
 /** A failed API call that left a query or mutation in its error state, as analytics reports it. */
@@ -11,6 +13,9 @@ export type ShownApiError = {
   status: number
   /** The API's machine-readable failure kind, when it sent one. */
   issueCode: string | null
+  /** The field paths a validation failure names (`goals[0].config.rank.start`), sorted. Paths only,
+   *  never the values or messages. Empty when the API named none. */
+  invalidFields: string[]
   kind: "query" | "mutation"
 }
 
@@ -47,12 +52,19 @@ export function toShownApiError(
       apiRoute: error.route?.replace(/^\/api\/v1/, "") || "unknown",
       status: error.status,
       issueCode: error.issueCode ?? null,
+      invalidFields: Object.keys(error.errors ?? {}).toSorted(compareCodeUnits),
       kind,
     }
   }
   // fetch rejects with a TypeError when the request gets no response at all.
   if (error instanceof TypeError) {
-    return { apiRoute: "unknown", status: 0, issueCode: null, kind }
+    return {
+      apiRoute: "unknown",
+      status: 0,
+      issueCode: null,
+      invalidFields: [],
+      kind,
+    }
   }
   return null
 }
