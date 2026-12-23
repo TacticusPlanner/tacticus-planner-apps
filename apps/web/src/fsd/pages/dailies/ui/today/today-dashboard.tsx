@@ -138,13 +138,19 @@ export function TodayDashboard({
               </div>
             ) : null}
           </div>
-          {/* The two stacks have no box of their own on one track: every card is then a row of the
-            grid, so a card leaving a stack is not a move of the cards after it. */}
-          <div className="contents min-w-0 flex-col gap-3.5 @2xl:flex">
+          {/* The two columns have no box of their own on one track: every card is then a row of the
+              grid, so a card leaving a column is not a move of the cards after it. Web vitals
+              attribution names what moved by its id, so the columns (from two tracks) and the cards
+              (on one) carry ids; without one it reports a class list. */}
+          <div
+            className="contents min-w-0 flex-col gap-3.5 @2xl:flex"
+            id="today-col-bonus-shops"
+          >
             {bonusBeside ? (
               <div
                 className="min-w-0"
                 data-testid="today-bonus-slot"
+                id="today-bonus-slot"
                 ref={bonusRef}
               >
                 {bonusCard(false)}
@@ -157,13 +163,17 @@ export function TodayDashboard({
             <div
               className={cn("min-w-0", raids.status === "loading" && "hidden")}
               data-testid="today-shops-slot"
+              id="today-shops-slot"
               ref={shopsRef}
             >
               <TodayShops recommendations={shopRecommendations} />
             </div>
           </div>
           {raids.status === "ready" && view ? (
-            <div className="contents min-w-0 flex-col gap-3.5 @2xl:flex">
+            <div
+              className="contents min-w-0 flex-col gap-3.5 @2xl:flex"
+              id="today-col-onslaught"
+            >
               {view.onslaughtRuns.length > 0 ? (
                 <TodayOnslaughtCard view={view} />
               ) : null}

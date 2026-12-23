@@ -330,19 +330,31 @@ Assumptions this requirement depends on:
 
 ### Requirement: Today groups raids by campaign
 
-Today's plan and Bonus Raids SHALL group their battles by campaign instead of by upgrade, within each goal group (or the one combined list with Combine goals), so the player can raid one campaign's battles in a row. Groups and rows SHALL keep the schedule's priority order ("Today orders upgrades by urgency", with same-campaign upgrades of similar energy already pulled together): going down that order, a run of consecutive upgrades forms a cluster while each next upgrade has a planned location in a campaign the cluster already holds; within a cluster, every planned location SHALL join its campaign's group, groups in the order their campaign first appears and rows in the upgrades' order. A location of a later cluster SHALL NOT be pulled up into an earlier group; it starts a group of its own, which joins the group right before it only when that is the same campaign. A location listed more than once for one upgrade shows once, and a location with no real attempts left today is left out as before. At or above the 768px breakpoint the campaign groups fill the plan card's width in 20rem columns.
+Today's plan and Bonus Raids SHALL group their battles by campaign instead of by upgrade, within each goal group (or the one combined list with Combine goals), so the player can raid one campaign's battles in a row. Each campaign (with its difficulty) SHALL show as one group holding every planned location in it, however far apart its upgrades are in the schedule's order: groups SHALL go in the order their campaign first appears in that order ("Today orders upgrades by urgency") and rows in the upgrades' order. Today's plan and Bonus Raids SHALL stay separate lists, and entries revealed by Bonus Raids' "Show more" SHALL join their campaign's group already on screen. With Sort: Rarity, a location SHALL only join a group when that puts it above no higher-rarity row, so a campaign can show again for a lower rarity. A location listed more than once for one upgrade shows once, and a location with no real attempts left today is left out as before. At or above the 768px breakpoint the campaign groups fill the plan card's width in 20rem columns.
 
 #### Scenario: One header per campaign, one row per battle
 
 - **GIVEN** today's top upgrades are farmed at Saim-Hann Elite 38 and Saim-Hann Mirror Elite 4, Saim-Hann Elite 37 and Saim-Hann Mirror Elite 3, Saim-Hann Elite 36 and Saim-Hann Mirror Elite 2, then Saim-Hann Elite 22, then Indomitus Elite 15 and Indomitus Elite 25, then much later Saim-Hann Mirror Elite 27
 - **WHEN** Today renders
-- **THEN** a "Saim-Hann Elite" group lists Battle 38, 37, 36 and 22, then a "Saim-Hann Mirror Elite" group lists Battle 4, 3 and 2, then an "Indomitus Elite" group lists Battle 15 and 25, and Saim-Hann Mirror Elite 27 comes after them in a group of its own, each row ending with its upgrade's icon and owned/target count
+- **THEN** a "Saim-Hann Elite" group lists Battle 38, 37, 36 and 22, then a "Saim-Hann Mirror Elite" group lists Battle 4, 3, 2 and 27, then an "Indomitus Elite" group lists Battle 15 and 25, each row ending with its upgrade's icon and owned/target count
 
 #### Scenario: A later upgrade's battle joins its campaign's group
 
 - **GIVEN** today's top upgrade is farmed at Saim-Hann Elite 33, the next at Indomitus Mirror Elite 12 and Saim-Hann Elite 11, then one at Indomitus 19
 - **WHEN** Today renders
 - **THEN** a "Saim-Hann Elite" group lists Battle 33 and 11, followed by Indomitus Mirror Elite 12 and Indomitus 19, each alone in its group as one row naming the location in full
+
+#### Scenario: An upgrade farmed elsewhere does not split a campaign
+
+- **GIVEN** Combine goals is on and today's upgrades, in order, are farmed at Indomitus Mirror Elite 11 and Octarius Elite 12, then Saim-Hann Mirror Elite 28 and Indomitus Elite 9, then Octarius Elite 25 and Indomitus Mirror Elite 23, then Indomitus Elite 34
+- **WHEN** Today renders
+- **THEN** it shows four groups: Indomitus Mirror Elite with Battle 11 and 23, Octarius Elite with Battle 12 and 25, Saim-Hann Mirror Elite 28, and Indomitus Elite with Battle 9 and 34
+
+#### Scenario: Sort by rarity keeps lower rarities below
+
+- **GIVEN** Sort is Rarity and today's upgrades are a Mythic one at Indomitus Elite 1 and Fall of Cadia Elite 2, a Legendary one at Fall of Cadia Elite 4 and a Common one at Indomitus Elite 3
+- **WHEN** Today renders
+- **THEN** it shows Indomitus Elite 1, then Fall of Cadia Elite with Battle 2 and 4, then Indomitus Elite 3
 
 ### Requirement: Raid grouping is picked once and remembered per device
 
@@ -1034,7 +1046,7 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 
 ### Requirement: Today lists today's Onslaught runs
 
-The Raids tab SHALL show an "Onslaught" card in the dashboard (see "Today lays out its sections as a dashboard"), listing one row per unit that today's plan spends Onslaught tokens on, with its expected runs and shards, in goal-priority order. The runs SHALL come from the same plan run as Today's raids, so tokens are shared across goals in priority order exactly as Plan > Schedule's day 1 shows them. The card header SHALL show the whole tokens to spend today: the sum of the rows' expected runs, rounded up. The Onslaught glance tile SHALL show the same whole-token total. When no goal needs an Onslaught run today, neither the card nor the tile SHALL be shown. Raids Filters SHALL NOT affect it.
+The Raids tab SHALL show an "Onslaught" card in the dashboard (see "Today lays out its sections as a dashboard"), listing one row per unit that today's plan spends Onslaught tokens on, with its expected runs and shards, in goal-priority order. The runs SHALL come from the same plan run as Today's raids, so tokens are shared across goals in priority order exactly as Plan > Schedule's day 1 shows them. The card header SHALL show the whole tokens to spend today: the sum of the rows' expected runs, rounded up. The Onslaught glance tile SHALL show the same whole-token total. When no goal needs an Onslaught run today, neither the card nor the tile SHALL be shown. Raids Filters SHALL NOT affect it. The card and the tile SHALL NOT depend on raids: they SHALL be shown whenever today has an Onslaught run, also when no goal needs a raid or every node the goals farm is raided out today.
 
 Assumptions:
 
@@ -1058,6 +1070,18 @@ Worked example: goal g1 (priority 1, Bellator) is planned 1.2 runs for 6 expecte
 
 - **WHEN** the user runs the Today tour with the Onslaught card shown
 - **THEN** a localized step explains the card, on desktop and mobile
+
+#### Scenario: Only Onslaught is left to farm
+
+- **GIVEN** the only in-scope goal is an Ascension goal whose only selected source is Onslaught
+- **WHEN** the user opens Raids
+- **THEN** the Onslaught card and tile show today's runs, and Today's plan says the active goals have no farmable campaign needs
+
+#### Scenario: Every node is raided out today
+
+- **GIVEN** one goal needs Onslaught runs, another needs raids, and every node the second farms has no attempts left today
+- **WHEN** the user opens Raids
+- **THEN** the Onslaught card and tile still show today's runs, and Today's plan says no raids are left for today
 
 ### Requirement: Today lays out its sections as a dashboard
 

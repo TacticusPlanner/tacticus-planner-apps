@@ -575,6 +575,39 @@ describe("Goal cards grid", () => {
     expect(screen.queryByTestId("goals-list-table")).not.toBeInTheDocument()
   })
 
+  it("ids each card by its position, unique across a grouped page's lists", async () => {
+    const list = (idSuffix?: string) => (
+      <GoalsList
+        actions={stubActions}
+        idSuffix={idSuffix}
+        rows={rows}
+        view="Cards"
+      />
+    )
+    const cardIds = () => screen.getAllByTestId("goal-row").map(({ id }) => id)
+
+    const { unmount } = render(list())
+    await screen.findByTestId("goals-list-cards")
+    expect(cardIds()).toEqual(["goal-card-1", "goal-card-2", "goal-card-3"])
+    unmount()
+
+    render(
+      <>
+        {list("-1")}
+        {list("-2")}
+      </>
+    )
+    await screen.findAllByTestId("goals-list-cards")
+    expect(cardIds()).toEqual([
+      "goal-card-1-1",
+      "goal-card-1-2",
+      "goal-card-1-3",
+      "goal-card-2-1",
+      "goal-card-2-2",
+      "goal-card-2-3",
+    ])
+  })
+
   it("renders the table instead when Table view is selected", async () => {
     render(<GoalsList actions={stubActions} rows={rows} view="Table" />)
 

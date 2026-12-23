@@ -63,6 +63,7 @@ export function HomePage() {
         <div
           className="flex min-w-0 flex-col gap-4 lg:order-3"
           data-testid="home-events-column"
+          id="home-events-column"
         >
           <LegendaryEventWidget />
           <UpcomingEvents events={events} />

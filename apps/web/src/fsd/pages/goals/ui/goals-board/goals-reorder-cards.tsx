@@ -66,6 +66,7 @@ const ReorderCardBody = memo(function ReorderCardBody({
 /** Mobile reorder mode's collapsed drag-only cards (global-goal-priority). */
 export function GoalsReorderCards({
   rows,
+  idSuffix = "",
   metrics,
   onReorder,
   reorderPending = false,
@@ -84,7 +85,11 @@ export function GoalsReorderCards({
   // reorder and would just be inert clutter in a screen whose only purpose is dragging.
   const reorderableRows = rows.filter((row) => isInFlightStatus(row.status))
   return (
-    <ul className="flex flex-col gap-2" data-testid="goals-list-reorder-cards">
+    <ul
+      className="flex flex-col gap-2"
+      data-testid="goals-list-reorder-cards"
+      id={`goals-list-reorder-cards${idSuffix}`}
+    >
       <SortableList
         disabled={reorderPending}
         getId={(row) => row.goalId}

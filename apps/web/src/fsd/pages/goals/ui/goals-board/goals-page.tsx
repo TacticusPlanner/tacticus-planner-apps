@@ -663,10 +663,11 @@ export function GoalsPage() {
 
       <div
         className="flex flex-col gap-6 outline-none"
+        id="goals-list"
         ref={listRef}
         tabIndex={-1}
       >
-        {(isLoading ? [] : rowGroups).map((rowGroup) => {
+        {(isLoading ? [] : rowGroups).map((rowGroup, index) => {
           if (rowGroup.rows.length === 0) return null
           const list = (
             <GoalsList
@@ -677,6 +678,9 @@ export function GoalsPage() {
               levelPoolXpAvailable={insights.levelPoolXpAvailableByGoalId}
               levelPotentialProgress={insights.levelPotentialProgressByGoalId}
               highlightedGoalId={highlightedGoalId}
+              // By position, not the group's key: the ids reach analytics, and a unit's key would
+              // say which units the player plans.
+              idSuffix={rowGroup.dimension === "none" ? "" : `-${index + 1}`}
               menuMoves={menuMoves}
               metrics={overviewMetrics}
               mobileReorderActive={reorderActive}

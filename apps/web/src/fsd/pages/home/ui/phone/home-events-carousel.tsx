@@ -97,6 +97,7 @@ export function HomeEventsCarousel({ events }: { events: HomeEventsState }) {
       aria-labelledby="home-events-heading"
       className="flex flex-col gap-2"
       data-testid="home-events"
+      id="home-events"
     >
       <HomeSectionHeading
         action={

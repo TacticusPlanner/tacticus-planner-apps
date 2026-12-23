@@ -79,6 +79,9 @@ export function toggleGoalStatus(
 
 export type GoalsListProps = {
   rows: GoalRow[]
+  /** Ends the list container's DOM id, which names it in web vitals attribution. Each list of a
+   *  grouped page needs its own, so the ids stay unique. */
+  idSuffix?: string
   /** The plan's progress estimates are still on their way (nothing computed yet). */
   progressPending?: boolean
   /** The Season fit being shown (goal-season-fit), or in a targeted scope the project deadline fit
