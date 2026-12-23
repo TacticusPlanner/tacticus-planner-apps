@@ -414,6 +414,46 @@ describe("Library Offers", () => {
     }
   })
 
+  it("keeps today's offers on top when the other days are shown", async () => {
+    vi.useFakeTimers({
+      now: Date.parse("2026-12-22T12:00:00Z"),
+      toFake: ["Date"],
+    })
+    try {
+      const days = Array.from({ length: 12 }, (_, index) => index + 11)
+      await renderPage(
+        "/library/offers",
+        days.map((day) =>
+          saleWith(`product_calendar_advent_2026_day_${day}_M1`, 499, [
+            reward("gems", 1300, 1, "market"),
+          ])
+        )
+      )
+      await userEvent.click(
+        await screen.findByRole("button", {
+          name: "Show 11 offers from other days",
+        })
+      )
+      expect(rowIds()).toHaveLength(12)
+      expect(rowIds()[0]).toBe("product_calendar_advent_2026_day_22_M1")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("finds an offer by the plural name its rewards show", async () => {
+    await renderPage("/library/offers?q=Random+Legendary+items", [
+      saleWith("product_items", 499, [
+        reward("itemsLegendary", 4, 100, "market"),
+      ]),
+      saleWith("product_gems", 499, [reward("gems", 1300, 1, "market")]),
+    ])
+    expect(await screen.findByTestId("library-offer-row")).toHaveAttribute(
+      "data-offer-id",
+      "product_items"
+    )
+  })
+
   it("shows the year of a date outside the current one", async () => {
     vi.useFakeTimers({
       now: Date.parse("2027-01-05T12:00:00Z"),

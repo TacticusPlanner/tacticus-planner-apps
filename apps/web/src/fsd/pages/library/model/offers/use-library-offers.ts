@@ -619,7 +619,9 @@ export function useLibraryOffers() {
           eventNameOf(offer),
           ...offer.rewards.flatMap((reward) => [
             reward.type,
+            // The names of one and of the amount, as either can be on the page.
             format.reward(reward.type).label,
+            format.reward(reward.type, reward.max).label,
           ]),
         ].join(" "),
       ])

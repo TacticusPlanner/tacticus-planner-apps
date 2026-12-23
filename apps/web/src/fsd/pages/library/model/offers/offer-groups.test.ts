@@ -7,6 +7,7 @@ import {
   freeToday,
   groupOfferDeals,
   offerSections,
+  offerStatuses,
   splitToday,
 } from "./offer-groups"
 
@@ -61,23 +62,20 @@ const dates: OfferEventDates = {
   hreHeroes: new Map(),
 }
 
-const groups = groupOfferDeals(
-  offerDeals([
-    offer("realMoneyProduct_gems_004"),
-    offer("product_seasonal_event_july_2026_pass"),
-    offer("product_homescreen_event_warp_surge_bundle"),
-    offer("product_seasonal_event_holidays_2026_pass"),
-    offer("product_homescreen_event_xenos_hunt_bundle"),
-    offer("product_calendar_advent_2026_day_23_M1", 2),
-    offer("product_calendar_advent_2026_day_22_M1", 1),
-    offer("product_calendar_advent_2026_day_22_free", 1, { priceUsdCents: 0 }),
-    offer("product_calendar_advent_2026_day_21_free", 1, { priceUsdCents: 0 }),
-    offer("product_seasonal_event_crescendo_01_pass", 3),
-    offer("product_homescreen_event_squig_smash_bundle"),
-  ]),
-  dates,
-  NOW
-)
+const deals = offerDeals([
+  offer("realMoneyProduct_gems_004"),
+  offer("product_seasonal_event_july_2026_pass"),
+  offer("product_homescreen_event_warp_surge_bundle"),
+  offer("product_seasonal_event_holidays_2026_pass"),
+  offer("product_homescreen_event_xenos_hunt_bundle"),
+  offer("product_calendar_advent_2026_day_23_M1", 2),
+  offer("product_calendar_advent_2026_day_22_M1", 1),
+  offer("product_calendar_advent_2026_day_22_free", 1, { priceUsdCents: 0 }),
+  offer("product_calendar_advent_2026_day_21_free", 1, { priceUsdCents: 0 }),
+  offer("product_seasonal_event_crescendo_01_pass", 3),
+  offer("product_homescreen_event_squig_smash_bundle"),
+])
+const groups = groupOfferDeals(deals, offerStatuses(deals, dates, NOW), NOW)
 
 const sectionsBy = (sort: "multiple" | "price") =>
   offerSections(groups, { nameOf: (group) => group.key, locale: "en", sort })
@@ -96,6 +94,56 @@ describe("offerSections", () => {
       ["undated", ["hse:squig_smash"]],
       ["past", ["hse:warp_surge", "season:july_2026"]],
     ])
+  })
+})
+
+describe("offerStatuses with a search or filter on", () => {
+  const shards = (unit: string) => ({
+    type: `shards_${unit}`,
+    min: 70,
+    max: 70,
+    bs: 35,
+    basis: "market" as const,
+    via: null,
+  })
+  const pass = (number: number, name: string, unit: string) =>
+    offer(`product_bp_${number}${name}`, 1, {
+      eventKind: "battlePass",
+      eventNumber: number,
+      rewards: [shards(unit)],
+    })
+  const all = offerDeals([
+    pass(44, "", "spaceWolfPriest"),
+    pass(44, "_extra", "spaceWolfPriest"),
+    pass(44, "_other", "thousAhriman"),
+    pass(42, "", "darkaCompanion"),
+  ])
+  const statuses = offerStatuses(
+    all,
+    {
+      windows: new Map([
+        [
+          "battle-pass/spaceWolfPriest",
+          [{ startMs: at("2026-12-20"), endMs: at("2027-01-24") }],
+        ],
+      ]),
+      hreHeroes: new Map(),
+    },
+    NOW
+  )
+  const phasesOf = (part: string) =>
+    groupOfferDeals(
+      all.filter((deal) => deal.offer.id.includes(part)),
+      statuses,
+      NOW
+    ).map((group) => [group.key, group.status?.phase])
+
+  it("keeps an old pass ended when the pass that dates it is filtered out", () => {
+    expect(phasesOf("bp_42")).toEqual([["battlePass:42", "ended"]])
+  })
+
+  it("keeps a pass on now when only another hero's offer is left of it", () => {
+    expect(phasesOf("_other")).toEqual([["battlePass:44", "running"]])
   })
 })
 

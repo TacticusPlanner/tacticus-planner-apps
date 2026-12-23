@@ -19,6 +19,7 @@ import {
   freeToday,
   groupOfferDeals,
   offerSections,
+  offerStatuses,
   splitToday,
 } from "../../model/offers/offer-groups"
 import type {
@@ -53,7 +54,7 @@ export type OfferRowsProps = {
  */
 export function OfferList({
   deals,
-  total,
+  allDeals,
   narrowed,
   sort,
   dates,
@@ -65,8 +66,8 @@ export function OfferList({
 }: OfferRowsProps & {
   /** The listed deals, in the sort's order. */
   deals: OfferDeal[]
-  /** How many deals there are before the search and filters. */
-  total: number
+  /** Every deal, before the search and filters. */
+  allDeals: OfferDeal[]
   /** Whether a search or a filter is set. */
   narrowed: boolean
   sort: LibraryOfferSort
@@ -83,8 +84,12 @@ export function OfferList({
   const count = useNumberFormat()
   const { categoryLabel, forYou } = rows
   const language = i18n.language
+  const statuses = useMemo(
+    () => offerStatuses(allDeals, dates, nowMs),
+    [allDeals, dates, nowMs]
+  )
   const { groups, sections, free } = useMemo(() => {
-    const grouped = groupOfferDeals(deals, dates, nowMs)
+    const grouped = groupOfferDeals(deals, statuses, nowMs)
     return {
       groups: grouped,
       free: freeToday(grouped),
@@ -98,7 +103,7 @@ export function OfferList({
         forYou,
       }),
     }
-  }, [deals, dates, nowMs, categoryLabel, eventName, language, sort, forYou])
+  }, [deals, statuses, nowMs, categoryLabel, eventName, language, sort, forYou])
   const freeIds = new Set(free.map((deal) => deal.id))
   const openAll = narrowed && groups.length <= OPEN_GROUPS
   return (
@@ -110,7 +115,7 @@ export function OfferList({
         {t("offers.events.shown", {
           count: groups.length,
           shown: count.format(deals.length),
-          total: count.format(total),
+          total: count.format(allDeals.length),
         })}
       </p>
       <div className="flex flex-col gap-6" data-testid="library-offers-groups">
@@ -257,7 +262,8 @@ function EventGroup({
   )
   const [allDays, setAllDays] = useState(false)
   const { shown: today, otherDays } = splitToday(group)
-  const deals = (allDays ? group.deals : today).filter(
+  // Today's stay on top when the other days join them.
+  const deals = (allDays ? [...today, ...otherDays] : today).filter(
     (deal) => !shownElsewhere.has(deal.id)
   )
   const visible = deals.slice(0, shown)
@@ -291,7 +297,10 @@ function EventGroup({
         ) : otherDays.length > 0 && !allDays ? (
           <Button
             className="self-center"
-            onClick={() => setAllDays(true)}
+            onClick={() => {
+              setAllDays(true)
+              setShown((value) => value + otherDays.length)
+            }}
             variant="outline"
           >
             {t("offers.days.showOther", { count: otherDays.length })}

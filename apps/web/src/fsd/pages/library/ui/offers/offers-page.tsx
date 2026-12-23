@@ -354,6 +354,7 @@ function OfferResults({
         />
       ) : (
         <OfferList
+          allDeals={deals}
           categoryLabel={data.categoryLabel}
           dates={dates}
           deals={listed}
@@ -367,7 +368,6 @@ function OfferResults({
           onOpen={open}
           openState={openState}
           sort={sort}
-          total={deals.length}
         />
       )}
       <OfferDetailsDialog
