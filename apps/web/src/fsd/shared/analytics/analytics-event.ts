@@ -762,7 +762,7 @@ type HomeItemTappedEvent = {
 /** A phone Home carousel was swiped, once per carousel per Home visit. */
 type HomeCarouselScrolledEvent = {
   type: "home_carousel_scrolled"
-  carousel: "quickLinks" | "rightNow" | "events"
+  carousel: "quickLinks" | "events"
 }
 
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
@@ -803,13 +803,15 @@ type RageTapEvent = {
 
 /** An API call failed and left a query with nothing to show, or a mutation in its error state (see
  *  `shared/api/api-error-watch.ts`). The API route template, never the URL, and the paths of the
- *  fields a validation failure names, never their values or messages. */
+ *  fields a validation failure names, never their values or messages. `networkCause` says why a
+ *  status 0 got no response. */
 type ApiErrorShownEvent = {
   type: "api_error_shown"
   apiRoute: string
   status: number
   issueCode: string | null
   invalidFields: string[]
+  networkCause: "offline" | "timeout" | "network" | null
   kind: "query" | "mutation"
   routePattern: string | null
   routeGroup: string

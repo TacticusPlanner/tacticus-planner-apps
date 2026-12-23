@@ -142,38 +142,6 @@ vi.mock("./goal-edit-dialog.tutorial", () => ({
   GoalEditDialogTourRegistration: () => null,
 }))
 
-vi.mock("@/shared/api", () => {
-  class ApiError extends Error {
-    readonly status: number
-    readonly issueCode?: string
-    readonly current?: unknown
-    readonly errors?: Record<string, string[]>
-
-    constructor(
-      status: number,
-      message: string,
-      problem: {
-        issueCode?: string
-        current?: unknown
-        errors?: Record<string, string[]>
-      } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-      this.current = problem.current
-      this.errors = problem.errors
-    }
-  }
-  return {
-    ApiError,
-    apiIssue: (error: unknown, ...codes: string[]) =>
-      error instanceof ApiError && codes.includes(error.issueCode ?? "")
-        ? error
-        : null,
-  }
-})
-
 import { ApiError } from "@/shared/api"
 import type { GoalDetail } from "@/entities/goal"
 

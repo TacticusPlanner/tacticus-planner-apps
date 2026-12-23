@@ -11,7 +11,7 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import {
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -70,11 +70,7 @@ function useNameEditor({
       close()
       saved = true
     } catch (failure) {
-      setError(
-        failure instanceof ApiError
-          ? failure.message
-          : t("guild.players.name.saveError")
-      )
+      setError(apiErrorText(failure, t("guild.players.name.saveError")))
     }
     setSaving(false)
     return saved

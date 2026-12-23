@@ -18,27 +18,6 @@ vi.mock("@/entities/guild/api/guild.api", () => ({
   registerGuild: (...args: unknown[]) => registerGuild(...args),
 }))
 
-vi.mock("@/shared/api", () => ({
-  apiIssue: (error: unknown, ...codes: string[]) =>
-    error instanceof Error &&
-    codes.includes((error as { issueCode?: string }).issueCode ?? "")
-      ? error
-      : null,
-  ApiError: class ApiError extends Error {
-    status: number
-    issueCode?: string
-    constructor(
-      status: number,
-      message: string,
-      problem: { issueCode?: string } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-    }
-  },
-}))
-
 import { ApiError } from "@/shared/api"
 
 import { ReplaceGuildApiKeyCard } from "./replace-guild-api-key-card"

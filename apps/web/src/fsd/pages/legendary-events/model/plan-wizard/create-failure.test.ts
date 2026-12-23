@@ -24,6 +24,7 @@ describe("createFailureReason", () => {
     [new ApiError(401, ""), "signedOut"],
     [new ApiError(429, ""), "rateLimited"],
     [new ApiError(503, ""), "server"],
+    [new ApiError(0, "Failed to fetch"), "network"],
     [new TypeError("Failed to fetch"), "network"],
     [new NoProjectError(), "noProject"],
     [new PlanChangedError(), "planChanged"],

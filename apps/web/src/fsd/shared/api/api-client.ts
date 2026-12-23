@@ -9,6 +9,12 @@ import type { components, paths } from "./schema"
 /** The API's request/response schemas, generated from its OpenAPI document (`pnpm api:types`). */
 export type ApiSchemas = components["schemas"]
 
+/**
+ * Why a request got no response: the browser was offline, the request's own time limit ran out, or
+ * anything else that makes fetch reject (DNS, a dropped connection, a blocker, CORS).
+ */
+export type NetworkCause = "offline" | "timeout" | "network"
+
 /** The parts of an RFC 7807 problem body the client acts on (spec: api-error-handling). */
 export type ApiProblem = {
   /** Machine-readable failure kind (`slotOccupied`, `goalRevisionStale`, …); features key on it. */
@@ -25,9 +31,12 @@ export type ApiProblem = {
   traceId?: string
   /** The route template the request was made to (`/api/v1/goals/{goalId}`): never the concrete URL. */
   route?: string
+  /** Set only when no response came back (status 0). */
+  networkCause?: NetworkCause
 }
 
 export class ApiError extends Error {
+  /** The HTTP status, or 0 when no response came back (see `networkCause`). */
   readonly status: number
   readonly issueCode?: string
   readonly current?: unknown
@@ -36,6 +45,7 @@ export class ApiError extends Error {
   readonly retryAfterSeconds?: number
   readonly traceId?: string
   readonly route?: string
+  readonly networkCause?: NetworkCause
 
   constructor(status: number, message: string, problem: ApiProblem = {}) {
     super(message)
@@ -48,6 +58,7 @@ export class ApiError extends Error {
     this.retryAfterSeconds = problem.retryAfterSeconds
     this.traceId = problem.traceId
     this.route = problem.route
+    this.networkCause = problem.networkCause
   }
 }
 
@@ -65,14 +76,14 @@ export function apiIssue(
 }
 
 /**
- * A failure worth retrying automatically: the request never reached the API (fetch rejects with a
- * TypeError on network/DNS/CORS failure) or the API answered with a rate limit or a server error —
+ * A failure worth retrying automatically: the request got no response (status 0, or a bare
+ * TypeError from a fetch outside this client) or the API answered with a rate limit or a server error —
  * the shape of a rollout or a brief outage. Everything else (4xx, auth errors from the token step,
  * aborts) is a definitive answer and is not retried.
  */
 export function isTransientApiError(error: unknown) {
   if (error instanceof ApiError) {
-    return error.status === 429 || error.status >= 500
+    return error.status === 0 || error.status === 429 || error.status >= 500
   }
   return error instanceof TypeError
 }
@@ -97,7 +108,22 @@ function fallbackErrorText(status: number): string {
 
 /** Whether the error's text came from the API's problem body rather than the client's fallback. */
 export function hasProblemText(error: ApiError): boolean {
-  return !!error.message && error.message !== fallbackErrorText(error.status)
+  return (
+    error.status !== 0 &&
+    !!error.message &&
+    error.message !== fallbackErrorText(error.status)
+  )
+}
+
+/**
+ * The text to show for a failed call: the API's own, or `fallback` when the API sent none. That
+ * covers a response without a problem body (a proxy's error page) and a request that got no response,
+ * whose errors carry only untranslated text ("API request failed with status 502", "Failed to fetch").
+ */
+export function apiErrorText<T>(error: unknown, fallback: T): string | T {
+  return error instanceof ApiError && hasProblemText(error)
+    ? error.message
+    : fallback
 }
 
 /**
@@ -158,14 +184,47 @@ async function readError(
   )
 }
 
-// Any non-2xx becomes the same ApiError as above, so callers never see openapi-fetch's `{ error }`
-// branch.
+const isNamed = (error: unknown, name: string) =>
+  (error instanceof DOMException || error instanceof Error) &&
+  error.name === name
+
+/** Why fetch rejected, or null when the caller cancelled the request (an unmounted query). */
+function networkCauseOf(
+  error: unknown,
+  signal: AbortSignal
+): NetworkCause | null {
+  // `AbortSignal.timeout()` rejects with a TimeoutError; some engines report a plain AbortError and
+  // keep the TimeoutError as the signal's reason.
+  if (
+    isNamed(error, "TimeoutError") ||
+    (isNamed(error, "AbortError") && isNamed(signal.reason, "TimeoutError"))
+  ) {
+    return "timeout"
+  }
+  if (signal.aborted || isNamed(error, "AbortError")) return null
+  return navigator.onLine === false ? "offline" : "network"
+}
+
+// Any non-2xx, and any request that got no response, becomes the same ApiError as above, so callers
+// never see openapi-fetch's `{ error }` branch or a bare fetch rejection. A cancelled request keeps
+// its AbortError: it means "no longer needed", never a failure.
 const errors: Middleware = {
   async onResponse({ response, schemaPath }) {
     if (!response.ok) {
       throw await readError(response, schemaPath)
     }
     return response
+  },
+  onError({ error, request, schemaPath }) {
+    const networkCause = networkCauseOf(error, request.signal)
+    if (!networkCause) return
+    const failure = new ApiError(
+      0,
+      error instanceof Error ? error.message : fallbackErrorText(0),
+      { route: schemaPath, networkCause }
+    )
+    failure.cause = error
+    return failure
   },
 }
 

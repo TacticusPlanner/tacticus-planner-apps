@@ -1049,6 +1049,14 @@
         "warHistory": "Historique des guerres"
       },
       "cappedCount": "{{count}} au max",
+      "tokenDue": "Prêt",
+      "tokenLabels": {
+        "arena": "Arène",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombes",
+        "onslaught": "Assaut",
+        "salvageRun": "Pillage"
+      },
       "events": "Événements",
       "calendar": "Calendrier",
       "upcoming": "À venir",
@@ -1745,7 +1753,8 @@
       "moveToPriorityConfirm": "Déplacer l'objectif",
       "moveToPriorityCancel": "Annuler",
       "movedTo": "Déplacé en priorité {{position}} sur {{total}}.",
-      "edit": "Modifier"
+      "edit": "Modifier",
+      "materials": "Matériaux"
     },
     "bulk": {
       "pause": "Mettre en pause",
@@ -2282,9 +2291,12 @@
         "off": "Aucun calage",
         "battlePass": "Passe de combat",
         "guildRaid": "Raid de guilde",
-        "guildWar": "Guerre de guilde"
+        "guildWar": "Guerre de guilde",
+        "legendaryEvent": "Prochain LE"
       },
+      "nextEvent": "Prochain LE · {{name}}",
       "unavailable": "Pas encore de dates de saison",
+      "unavailableEvent": "Pas encore annoncé",
       "fit": {
         "thisSeason": "Cette saison",
         "nextSeason": "Saison suivante",
@@ -2530,6 +2542,32 @@
         "showFewer": "Afficher moins"
       },
       "planEvents": "Planifier les événements de campagne"
+    },
+    "materials": {
+      "title": "Matériaux pour {{unit}}",
+      "description": "Ce dont cet objectif a besoin et ce que vous avez pour lui.",
+      "descriptionPaused": "Cet objectif est en pause : tout votre stock compte pour lui.",
+      "loadError": "Impossible de calculer les matériaux de cet objectif.",
+      "show": "Afficher",
+      "base": "De base",
+      "crafted": "Fabriquées",
+      "missingOnly": "Manquants seulement",
+      "showAll": "Tout afficher",
+      "ready": "{{ready}} sur {{total}} prêts",
+      "rowReady": "Prêt",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} manquant",
+      "missing_other": "{{amount}} manquants",
+      "takenAhead_one": "{{amount}} de plus en stock, utilisé par des objectifs mieux classés",
+      "takenAhead_other": "{{amount}} de plus en stock, utilisés par des objectifs mieux classés",
+      "craftedCounted": "Les améliorations déjà fabriquées sont déduites de ces quantités.",
+      "partlyCovered": "Les améliorations déjà couvertes par un objectif mieux classé ne sont pas listées.",
+      "covered": "Un objectif mieux classé couvre déjà tout ce dont celui-ci a besoin.",
+      "nothing": "Cet objectif n'a plus besoin de matériaux d'amélioration.",
+      "allCrafted": "Vos améliorations fabriquées couvrent tout ce dont cet objectif a besoin.",
+      "noneMissing": "Rien ne manque : vous avez tout ce dont cet objectif a besoin.",
+      "alsoNeeds": "Également nécessaire",
+      "acrossGoals": "Pour tous vos objectifs"
     },
     "target": {
       "title": "Objectif",
@@ -2871,7 +2909,7 @@
         },
         "seasonFit": {
           "title": "Calage sur la saison",
-          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs débordent sur la saison suivante."
+          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde, ou le prochain Événement légendaire, pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs commencent à finir trop tard."
         },
         "deadlineFit": {
           "title": "Échéance du projet",

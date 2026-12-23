@@ -457,6 +457,46 @@ describe("computePlanInsights", () => {
     })
   })
 
+  it("gives each goal its own share of a base material's stock, in priority order", () => {
+    const config = {
+      ...goalDetail({}).config,
+      rank: {
+        start: rankIndex(Rank.Stone1),
+        startPointFive: false,
+        startAppliedUpgrades: 0,
+        end: rankIndex(Rank.Stone2),
+        endPointFive: false,
+        endAppliedUpgrades: 0,
+      },
+    }
+    const result = computePlanInsights({
+      levelRules,
+      ...baseParams,
+      details: [
+        goalDetail({ goalId: "first", entityId: "hero-a", config }),
+        goalDetail({ goalId: "second", entityId: "hero-b", config }),
+      ],
+      getCharacter: () => ({
+        ...character,
+        rankUpUpgrades: [
+          { rank: Rank.Stone1, upgradeIds: [upgrade.id, upgrade.id] },
+        ],
+      }),
+      inventoryUpgrades: [{ upgradeId: upgrade.id, amount: 3 }],
+      priorityByGoalId: new Map([
+        ["first", 2],
+        ["second", 1],
+      ]),
+    })
+
+    expect(result.upgradeNeedsByGoalId.get("second")).toEqual([
+      { id: upgrade.id, need: 2, short: 0 },
+    ])
+    expect(result.upgradeNeedsByGoalId.get("first")).toEqual([
+      { id: upgrade.id, need: 2, short: 1 },
+    ])
+  })
+
   describe("ability materials against inventory (goal-remaining-resources)", () => {
     const abilityGoal = (goalId: string, start: number, end: number) =>
       goalDetail({
@@ -627,6 +667,14 @@ describe("computePlanInsights", () => {
       short: 2,
       goalIds: ["second"],
     })
+    // The same split goal by goal: the first goal takes the crafted item, the second farms.
+    expect(result.upgradeNeedsByGoalId.get("first")).toEqual([
+      { id: craftedId, need: 1, short: 0 },
+    ])
+    expect(result.upgradeNeedsByGoalId.get("second")).toEqual([
+      { id: baseId, need: 2, short: 2 },
+      { id: craftedId, need: 1, short: 1 },
+    ])
   })
 
   describe("overlapping Rank milestones for one character", () => {
@@ -688,6 +736,23 @@ describe("computePlanInsights", () => {
         status: "Estimated",
         energyTotal: 0,
       })
+    })
+
+    it("tells how much of a goal's upgrades goals ranked ahead cover", () => {
+      const nearFirst = plan(
+        [milestone("near", 1), milestone("far", 2)],
+        ["near", "far"]
+      )
+      expect(nearFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["far", "partial"]])
+      )
+      const farFirst = plan(
+        [milestone("far", 2), milestone("near", 1)],
+        ["far", "near"]
+      )
+      expect(farFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["near", "full"]])
+      )
     })
 
     it("counts one canonical goal once even when several projects list it", () => {

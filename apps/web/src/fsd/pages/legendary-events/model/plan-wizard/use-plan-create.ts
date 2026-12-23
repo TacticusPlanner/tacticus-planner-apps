@@ -34,7 +34,7 @@ import {
 } from "@/entities/project"
 import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 import {
   NoProjectError,
@@ -64,9 +64,6 @@ export interface CreateFailure {
   part: CreateItem["kind"]
   reason: CreateFailureReason
 }
-
-const errorText = (error: unknown) =>
-  error instanceof ApiError || error instanceof Error ? error.message : ""
 
 const sortedObjectives = (indexes: readonly number[]) =>
   indexes.toSorted((a, b) => a - b)
@@ -307,7 +304,7 @@ export function usePlanCreate(eventId: string) {
       case "server":
         return t(`legendaryEvents:planWizard.review.failures.${reason}`)
       default:
-        return errorText(error)
+        return apiErrorText(error, t("goals.toasts.actionError"))
     }
   }
 

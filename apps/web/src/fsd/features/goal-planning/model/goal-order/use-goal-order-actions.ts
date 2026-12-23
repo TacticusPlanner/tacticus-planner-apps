@@ -15,7 +15,8 @@ import {
 } from "@/entities/goal"
 import type { GoalListResponse, GoalOrderResponse } from "@/entities/goal"
 import { moveProjectGoal } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
+import type { ApiError } from "@/shared/api"
 import { runCatching, runWithCleanup } from "@/shared/lib"
 
 /** One reorder gesture: `goalId` takes the global position `displacedGoalId` holds. With a
@@ -201,11 +202,7 @@ export function useGoalOrderActions() {
                 adoptOrder(queryClient, stale.current)
                 setConflict({ move, message: (error as ApiError).message })
               } else {
-                toast.error(
-                  error instanceof ApiError
-                    ? error.message
-                    : t("goals.toasts.actionError")
-                )
+                toast.error(apiErrorText(error, t("goals.toasts.actionError")))
               }
               return false
             }

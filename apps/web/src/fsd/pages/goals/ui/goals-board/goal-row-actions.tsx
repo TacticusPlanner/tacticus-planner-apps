@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ArrowDown,
@@ -9,6 +9,7 @@ import {
   FolderPlus,
   ListOrdered,
   MoreHorizontal,
+  Package,
   Pause,
   Pencil,
   Play,
@@ -28,12 +29,14 @@ import type { GoalStatus } from "@/entities/goal"
 
 import { AddToAnotherProjectDialog } from "@/features/goal-planning"
 import type {
+  GoalDeleteAttainment,
   GoalMenuMoves,
   GoalRow,
   useGoalActions,
 } from "@/features/goal-planning"
 import { DeleteGoalDialog } from "./delete-goal-dialog"
 import { MoveToPriorityDialog } from "./move-to-priority-dialog"
+import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
 import { toggleGoalStatus } from "../../model/goals-board/goal-row-utils"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { canRemoveFromProject, removalMovesRow } from "./project-removal-flow"
@@ -59,10 +62,15 @@ type Props = {
   actions: ReturnType<typeof useGoalActions>
   /** Opens the Edit goal dialog for this goal. */
   onEdit: (goalId: string) => void
+  /** Opens this goal's materials list; offered only for a goal that has one (`hasMaterialsList`).
+   *  `opener` is the menu button, for the list to hand focus back to. */
+  onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
   /** Whether this goal's target has been reached — hides pause/resume (`goal-status-actions`: "A
    *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
    *  not-reached. */
   reached?: boolean
+  /** What Delete reports about the goal (analytics only). Absent reports `Unknown`. */
+  attainment?: GoalDeleteAttainment
   /** Enables the menu's Pause/Resume prerequisite cascade. Absent pauses/resumes this goal alone. */
   cascadeContext?: CascadeContext
   /** Present while the Goals page is scoped to a project: adds "Remove from this project" (or "Move to
@@ -74,7 +82,8 @@ type Props = {
   onMove?: (displacedGoalId: string) => void
 }
 
-/** A goal row's single "…" menu, on both platforms: Edit, Add to another project…, the priority moves (Move to top / up / down,
+/** A goal row's single "…" menu, on both platforms: Edit, Materials (its
+ * materials list), Add to another project…, the priority moves (Move to top / up / down,
  * each only where it has a target, then "Move to priority…", which asks for the number in a small
  * dialog), Pause or Resume, the scoped project's
  * removal (only while the page is scoped to a project), then a destructive Delete gated behind
@@ -84,7 +93,9 @@ export function GoalRowActions({
   row,
   actions,
   onEdit,
+  onShowMaterials,
   reached = false,
+  attainment = "Unknown",
   cascadeContext,
   projectRemoval,
   moves,
@@ -96,6 +107,8 @@ export function GoalRowActions({
   const [projectsOpen, setProjectsOpen] = useState(false)
   const goalId = row.goalId
   const pending = actions.pendingIds.has(goalId)
+
+  const remove = () => actions.remove(goalId, { attainment, source: "RowMenu" })
 
   const setStatus = (next: GoalStatus) => {
     if (next === "Active" || next === "Paused") {
@@ -115,6 +128,7 @@ export function GoalRowActions({
       ).filter((item): item is readonly [MoveDirection, string] => !!item[1])
     : []
 
+  const trigger = useRef<HTMLButtonElement>(null)
   const priorityOrder = onMove ? moves?.priorityOrder : undefined
   const hasMoves = moveItems.length > 0 || !!priorityOrder
 
@@ -128,6 +142,7 @@ export function GoalRowActions({
           <Button
             aria-label={t("goals.actions.openMenu")}
             data-testid={`goal-row-actions-trigger-${goalId}`}
+            ref={trigger}
             size="icon-sm"
             variant="ghost"
           >
@@ -143,6 +158,14 @@ export function GoalRowActions({
             <Pencil />
             {t("goals.actions.edit")}
           </DropdownMenuItem>
+          {onShowMaterials && hasMaterialsList(row, reached) ? (
+            <DropdownMenuItem
+              onSelect={() => onShowMaterials(goalId, trigger.current)}
+            >
+              <Package />
+              {t("goals.actions.materials")}
+            </DropdownMenuItem>
+          ) : null}
           {/* Memberships are known once the goal and project lists have loaded. */}
           <DropdownMenuItem
             data-testid={`goal-row-add-to-project-${goalId}`}
@@ -214,7 +237,7 @@ export function GoalRowActions({
             variant="destructive"
             onSelect={() =>
               // A Reached goal is done, so deleting it is routine cleanup: no confirmation.
-              reached ? void actions.remove(goalId) : setConfirmOpen(true)
+              reached ? void remove() : setConfirmOpen(true)
             }
           >
             <Trash2 />
@@ -246,7 +269,7 @@ export function GoalRowActions({
       <DeleteGoalDialog
         count={1}
         onConfirm={() =>
-          void actions.remove(goalId).then((ok) => {
+          void remove().then((ok) => {
             if (ok) {
               setConfirmOpen(false)
             }

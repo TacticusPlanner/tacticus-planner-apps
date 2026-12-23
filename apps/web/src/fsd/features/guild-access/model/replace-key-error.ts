@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next"
 
-import { ApiError, apiIssue } from "@/shared/api"
+import { apiErrorText, apiIssue } from "@/shared/api"
 
 /**
  * What a failed key replacement says: a refusal for an unconfirmed caller names the confirmed leaders who can
@@ -19,7 +19,5 @@ export function replaceKeyErrorMessage(
         })
       : t("guild.settings.apiKey.verificationRequired")
   }
-  return error instanceof ApiError
-    ? error.message
-    : t("guild.settings.apiKey.genericError")
+  return apiErrorText(error, t("guild.settings.apiKey.genericError"))
 }

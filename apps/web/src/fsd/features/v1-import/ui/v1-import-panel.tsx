@@ -18,7 +18,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 
 import { accountQueries, importV1Profile } from "@/entities/account"
 import type { ImportV1ProfileResult } from "@/entities/account"
-import { ApiError } from "@/shared/api"
+import { ApiError, apiErrorText } from "@/shared/api"
 import { goalQueries } from "@/entities/goal"
 import { projectQueries } from "@/entities/project"
 import {
@@ -382,5 +382,8 @@ function importErrors(
   )?.[1][0]
   return passwordMessage
     ? { passwordError: passwordMessage, formError: null }
-    : { passwordError: null, formError: error.message }
+    : {
+        passwordError: null,
+        formError: apiErrorText(error, t("goals.v1Import.error")),
+      }
 }

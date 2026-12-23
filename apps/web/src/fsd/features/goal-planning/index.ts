@@ -35,6 +35,10 @@ export {
 } from "./model/attainment/goal-progress"
 export { type LevelRequirementProgress } from "./model/attainment/level-requirement-progress"
 export {
+  goalDeleteAttainments,
+  type GoalDeleteAttainment,
+} from "./model/attainment/goal-delete-attainment"
+export {
   useGoalAttainment,
   useGoalAttainmentState,
 } from "./model/attainment/use-goal-attainment"
@@ -49,6 +53,12 @@ export {
 } from "./model/blockers/goal-blockers"
 export { computePlanInsights } from "./model/insights/plan-insights-calc"
 export { usePlanInsights } from "./model/insights/use-plan-insights"
+export {
+  useGoalMaterials,
+  type GoalMaterialsState,
+} from "./model/insights/use-goal-materials"
+export { type GoalMaterial } from "./model/insights/goal-materials"
+export { type GoalUpgradeCoverage } from "./model/insights/plan-upgrade-coverage"
 export { usePlanItemNeeds } from "./model/insights/use-plan-item-needs"
 export {
   type ItemNeed,
@@ -115,6 +125,10 @@ export {
   type ProjectDeadlineFit,
   type ProjectFitCount,
 } from "./model/deadline-fit/use-project-deadline-fit"
+export {
+  useNextEventFit,
+  type NextEventFit,
+} from "./model/deadline-fit/use-next-event-fit"
 export {
   orderRowsByGlobalPriority,
   orderRowsBySort,

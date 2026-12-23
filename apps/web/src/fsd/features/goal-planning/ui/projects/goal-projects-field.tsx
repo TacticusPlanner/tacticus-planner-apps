@@ -25,7 +25,7 @@ import {
   MAX_PROJECTS,
   ProjectColorDot,
 } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import { useInlineProjectCreate } from "../../model/projects/use-inline-project-create"
 import type { ProjectRemovalUnavailableReason } from "../../model/projects/project-removal"
 
@@ -103,9 +103,7 @@ export function GoalProjectsField({
       setCreateError(
         isProjectLimitError(error)
           ? t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
-          : error instanceof ApiError && error.message
-            ? error.message
-            : t("goals.project.createFailed")
+          : apiErrorText(error, t("goals.project.createFailed"))
       )
     }
   }

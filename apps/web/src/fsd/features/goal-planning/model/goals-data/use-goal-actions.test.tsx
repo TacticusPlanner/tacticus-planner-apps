@@ -230,15 +230,37 @@ describe("useGoalActions", () => {
   })
 
   describe("delete", () => {
+    it("sends what the caller reports about a single goal", async () => {
+      const { result } = renderHook(() => useGoalActions(), { wrapper })
+      const report = { attainment: "Reached", source: "ReachedCard" } as const
+
+      await act(() => result.current.remove("a", report))
+
+      expect(api.deleteGoal).toHaveBeenCalledExactlyOnceWith("a", report)
+      expect(listGoal("a")).toBeUndefined()
+    })
+
     it("drops the rows and refetches the goal lists once; a failure reports once", async () => {
       api.deleteGoal.mockImplementation((id: string) =>
         id === "b" ? Promise.reject(new Error("x")) : Promise.resolve()
       )
       const { result } = renderHook(() => useGoalActions(), { wrapper })
 
-      await act(() => result.current.removeMany(["a", "b"]))
+      await act(() =>
+        result.current.removeMany(
+          [
+            { goalId: "a", attainment: "Reached" },
+            { goalId: "b", attainment: "NotReached" },
+          ],
+          "Bulk"
+        )
+      )
 
-      expect(api.deleteGoal).toHaveBeenCalledTimes(2)
+      // Each goal reports its own attainment, not one value for the batch.
+      expect(api.deleteGoal.mock.calls).toEqual([
+        ["a", { attainment: "Reached", source: "Bulk" }],
+        ["b", { attainment: "NotReached", source: "Bulk" }],
+      ])
       expect(listGoal("a")).toBeUndefined()
       expect(invalidated).toEqual([["goals", "list"]])
       expect(toast.error).toHaveBeenCalledTimes(1)

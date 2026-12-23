@@ -316,7 +316,7 @@ The client SHALL report `local_data_reset` when the user confirms Reset local da
 
 ### Requirement: Phone Home taps and carousel scrolls are declared events
 
-The client SHALL report `home_item_tapped` when a user taps an item on the phone Home, with its section (`search`, `quickLink`, `rightNow`, `event`, `guild`, `legendaryEvent` or `nextLegendaryEvent`), its target (the opened page's route pattern, or the item's kind such as a token's mode or an event's type; never ids, names or free text) and its zero-based position in its section. It SHALL report `home_carousel_scrolled` once per Home visit for each carousel (`quickLinks`, `rightNow`, `events`) the user scrolls sideways. Neither SHALL carry anything else.
+The client SHALL report `home_item_tapped` when a user taps an item on the phone Home, with its section (`search`, `quickLink`, `rightNow`, `event`, `guild`, `legendaryEvent` or `nextLegendaryEvent`), its target (the opened page's route pattern, or the item's kind such as a token's mode or an event's type; never ids, names or free text) and its zero-based position in its section. It SHALL report `home_carousel_scrolled` once per Home visit for each carousel (`quickLinks`, `events`) the user scrolls sideways. Neither SHALL carry anything else.
 
 #### Scenario: Tapping a quick link
 
@@ -353,7 +353,7 @@ The client SHALL report `rage_tap` once per burst when an identified user taps t
 
 ### Requirement: Shown API errors are a declared event
 
-The client SHALL report `api_error_shown` when an API call fails and leaves a query with no data to show, or a mutation in its error state. The event SHALL carry the API route template (never the URL), the HTTP status (0 when no response came back), the API's issue code when it sent one, the sorted paths of the fields a validation failure names (`invalid_fields`, empty when it names none; never their values or messages), whether it was a query or a mutation, and the page's route pattern and group. A 401 SHALL NOT be reported, and the same kind, route and status SHALL be reported at most once a minute.
+The client SHALL report `api_error_shown` when an API call fails and leaves a query with no data to show, or a mutation in its error state. The event SHALL carry the API route template (never the URL), the HTTP status (0 when no response came back), the API's issue code when it sent one, the sorted paths of the fields a validation failure names (`invalid_fields`, empty when it names none; never their values or messages), the cause when no response came back (`network_cause`: `offline`, `timeout` or `network`, else null), whether it was a query or a mutation, and the page's route pattern and group. A 401 SHALL NOT be reported, and the same kind, route and status SHALL be reported at most once a minute.
 
 #### Scenario: A background refetch fails
 
@@ -369,6 +369,16 @@ The client SHALL report `api_error_shown` when an API call fails and leaves a qu
 
 - **WHEN** an identified user saves goals and the API answers 400 with a message for `goals[0].config.rank.start`
 - **THEN** `api_error_shown` is reported with issue code `validation` and `invalid_fields` holding only that field path, and none of the message or the value sent
+
+#### Scenario: The connection drops while a page loads
+
+- **WHEN** an identified user opens Goals and the goals request is rejected by fetch while the browser is offline
+- **THEN** `api_error_shown` is reported with `api_route` `/goals`, status 0 and `network_cause` `offline`
+
+#### Scenario: A failure that isn't the API client's
+
+- **WHEN** a query with no data fails with a `TypeError` that didn't come from the API client
+- **THEN** `api_error_shown` is reported with `api_route` `unknown`, status 0 and a null `network_cause`
 
 ### Requirement: Library offers usage is a declared event
 
