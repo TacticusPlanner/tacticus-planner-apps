@@ -9,7 +9,7 @@ import {
   UpgradeIcons,
 } from "@workspace/game-catalog"
 import type { GameIcon } from "@workspace/game-catalog"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   Select,
   SelectContent,
@@ -103,23 +103,24 @@ export function OfferFilterFields({
           className="flex items-center gap-1"
           data-testid="library-offers-unit"
         >
-          <UnitCombobox
-            emptyText={t("offers.toolbar.unitEmpty")}
-            groups={unitGroups}
-            icon={unitIcon}
-            onChange={(unit) => update({ unit })}
-            placeholder={t("offers.toolbar.allUnits")}
-            value={query.unit === "" ? undefined : (query.unit as UnitId)}
-          />
+          {/* The combobox fills its box, so the box shrinks to leave room for the clear button. */}
+          <div className="flex min-w-0 flex-1">
+            <UnitCombobox
+              emptyText={t("offers.toolbar.unitEmpty")}
+              groups={unitGroups}
+              icon={unitIcon}
+              onChange={(unit) => update({ unit })}
+              placeholder={t("offers.toolbar.allUnits")}
+              value={query.unit === "" ? undefined : (query.unit as UnitId)}
+            />
+          </div>
           {query.unit === "" ? null : (
-            <Button
-              aria-label={t("offers.toolbar.clearUnit")}
+            <IconButton
+              label={t("offers.toolbar.clearUnit")}
               onClick={() => update({ unit: "" })}
-              size="icon"
-              variant="ghost"
             >
               <X aria-hidden />
-            </Button>
+            </IconButton>
           )}
         </div>
       </FilterField>

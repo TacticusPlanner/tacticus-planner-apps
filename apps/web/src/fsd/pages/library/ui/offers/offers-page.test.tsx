@@ -414,6 +414,23 @@ describe("Library Offers", () => {
     }
   })
 
+  it("shows the year of a date outside the current one", async () => {
+    vi.useFakeTimers({
+      now: Date.parse("2027-01-05T12:00:00Z"),
+      toFake: ["Date"],
+    })
+    try {
+      await renderPage("/library/offers?q=advent", [
+        saleWith("product_calendar_advent_2026_day_22_M1", 499, [
+          reward("gems", 1300, 1, "market"),
+        ]),
+      ])
+      expect(await screen.findByText(/Ended Dec \d+, 2026/)).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it("explains an offer's value reward by reward", async () => {
     const user = userEvent.setup()
     await renderPage(ALL)
@@ -560,7 +577,7 @@ describe("Library Offers", () => {
     )
     expect(shards).toHaveTextContent("40 × 20 + 62 × 8.75")
     expect(
-      within(details).getByRole("link", { name: "Open Quest event" })
+      within(details).getByRole("link", { name: "Open Quests" })
     ).toHaveAttribute("href", "/dailies/quest")
     await user.keyboard("{Escape}")
 

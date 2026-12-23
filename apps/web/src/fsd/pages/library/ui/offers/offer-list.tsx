@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
-import { dateTimeFormat, useNumberFormat } from "@/shared/lib"
+import { formatShortDate, useNumberFormat } from "@/shared/lib"
 import { CollapsibleSection, EntityIcon } from "@/shared/ui"
 
 import { LIBRARY_OFFERS_PAGE_SIZE } from "../../model/offers/library-offers"
@@ -131,6 +131,7 @@ export function OfferList({
                 defaultOpen={openAll || section.kind === "now"}
                 group={group}
                 key={group.key}
+                nowMs={nowMs}
                 name={
                   group.event === null
                     ? categoryLabel(group.category ?? "")
@@ -188,7 +189,7 @@ function SectionBlock({
           { count: groups.length }
         )}
         testId="library-offers-section"
-        title={title}
+        title={<span className="text-lg">{title}</span>}
       >
         {body}
       </CollapsibleSection>
@@ -237,10 +238,12 @@ function EventGroup({
   defaultOpen,
   openState,
   shownElsewhere,
+  nowMs,
   ...rows
 }: OfferRowsProps & {
   group: OfferGroup
   name: string
+  nowMs: number
   art: { src: string | undefined; portrait: boolean } | undefined
   section: OfferSectionKind
   defaultOpen: boolean
@@ -267,7 +270,9 @@ function EventGroup({
       icon={art === undefined ? undefined : <GroupArt {...art} />}
       onOpenChange={(open) => openState.setOpen(group.key, open)}
       open={openState.isOpen(group.key, defaultOpen)}
-      summary={<GroupSummary forYou={rows.forYou} group={group} />}
+      summary={
+        <GroupSummary forYou={rows.forYou} group={group} nowMs={nowMs} />
+      }
       testId="library-offers-group-section"
       title={name}
     >
@@ -340,12 +345,13 @@ function OfferRows({
 function GroupSummary({
   group,
   forYou,
+  nowMs,
 }: {
   group: OfferGroup
   forYou: ForYouValues
+  nowMs: number
 }) {
   const { t, i18n } = useTranslation("library")
-  const date = dateTimeFormat(i18n.language, { month: "short", day: "numeric" })
   const ratio = useNumberFormat({
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -357,8 +363,10 @@ function GroupSummary({
       ? null
       : status.dated
         ? t(`offers.events.status.${status.phase}`, {
-            date: date.format(
-              status.phase === "upcoming" ? status.startMs : status.endMs
+            date: formatShortDate(
+              status.phase === "upcoming" ? status.startMs : status.endMs,
+              i18n.language,
+              nowMs
             ),
           })
         : t("offers.events.status.endedUndated"),

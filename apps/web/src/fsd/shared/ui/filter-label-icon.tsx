@@ -1,5 +1,6 @@
 import {
   abilityBadgeIcon,
+  allianceOrbIcon,
   battleGlyphIcon,
   campaignIcon,
   countdownIcon,
@@ -74,7 +75,10 @@ const FILTER_LABEL_ICONS = {
   // Library › Offers: what sells an offer, its shop section, what it pays and for whom.
   event: [gameMenuIcon("homeScreenEvent")],
   offerCategory: [gameMenuIcon("shop")],
-  reward: [abilityBadgeIcon("Legendary", "Imperial"), statIcon("health")],
+  reward: [
+    allianceOrbIcon("Legendary", "Imperial"),
+    abilityBadgeIcon("Legendary", "Imperial"),
+  ],
   unit: [gameMenuIcon("heroes")],
 } satisfies Record<string, (GameIcon | undefined)[]>
 

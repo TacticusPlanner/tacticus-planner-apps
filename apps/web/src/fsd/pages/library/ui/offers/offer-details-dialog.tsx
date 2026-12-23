@@ -42,6 +42,7 @@ import { forYouRewardsByValue } from "../../model/offers/offer-for-you"
 import type { ForYouReward } from "../../model/offers/offer-for-you"
 import { offerEventPage } from "../../model/offers/offer-links"
 import { offerRewardUnit } from "../../model/offers/offer-reward-kinds"
+import { offerEventKindIcon } from "../../model/offers/use-library-offers"
 import type {
   OfferRewardFormat,
   useLibraryOffers,
@@ -285,7 +286,7 @@ function OfferLinks({
   data: DetailsProps["data"]
   offer: LibraryOffer
 }) {
-  const { t } = useTranslation("library")
+  const { t } = useTranslation(["library", "common", "dailies"])
   const isAuthenticated = useIsAuthenticated()
   const { eventHero, unitName, unitPath, unitIcon } = data
   const event = offerEvent(offer)
@@ -311,10 +312,13 @@ function OfferLinks({
       ))}
       {event !== null && eventPage !== undefined ? (
         <Button asChild variant="outline">
-          <Link to={eventPage}>
-            {t("offers.details.openEvent", {
-              event: t(`offers.events.kinds.${event.kind}`),
-            })}
+          <Link to={eventPage.path}>
+            <EntityIcon
+              alt=""
+              size="icon"
+              src={offerEventKindIcon(event.kind)}
+            />
+            {t("offers.details.openEvent", { event: t(eventPage.labelKey) })}
           </Link>
         </Button>
       ) : null}
@@ -339,10 +343,7 @@ function RewardLine({
   const whole = useNumberFormat({ maximumFractionDigits: 0 })
   const price = useNumberFormat({ maximumFractionDigits: 2 })
   const display = format.reward(reward.type, reward.max)
-  const amount =
-    reward.min === reward.max
-      ? format.number(reward.min)
-      : `${format.number(reward.min)}–${format.number(reward.max)}`
+  const amount = format.amount(reward)
   const total = mine ? mine.valueBs : rewardValueBs(reward)
   const viaKey = VIA_KEYS.find((key) => key === reward.via)
   // A subscription's daily delivery: the amount is the total over its days.
@@ -389,7 +390,7 @@ function RewardLine({
           restPrice: price.format(mine.surplusBs ?? 0),
         })
       : t("offers.details.each", {
-          amount,
+          amount: amount ?? format.number(rewardAmount(reward)),
           price: price.format(unitPrice ?? 0),
         })
   return (
@@ -404,7 +405,7 @@ function RewardLine({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm">
-          {amount} {display.label}
+          {amount === null ? display.label : `${amount} ${display.label}`}
         </span>
         <span className="text-xs text-muted-foreground">
           {via === undefined ? basis : `${basis} · ${via}`}

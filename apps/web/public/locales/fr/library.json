@@ -867,7 +867,7 @@
       "summary": "Comment les offres sont estimées",
       "rate": "Chaque récompense est estimée en Blackstone, puis le total est converti en dollars à {{rate}} Blackstone par dollar, le taux du pack de Blackstone à 19,99 $. « × » est cette valeur divisée par le prix de l'offre. Une offre achetée en Blackstone ou en devise d'événement est comparée à son coût en Blackstone ; un abonnement compte la livraison de chaque jour.",
       "prices": "Les prix viennent des boutiques Blackstone du jeu quand il vend l'objet, sinon d'un objet similaire, et du contenu moyen d'un coffre ou d'un tirage. Les récompenses sans prix juste (points d'événement, jetons de mode) ne comptent pas dans la valeur.",
-      "forYou": "Les prix « Pour vous » suivent vos objectifs. Ce dont ils ont besoin compte au prix catalogue (les éclats à votre meilleur prix : l'énergie d'un nœud de campagne que vous pouvez raider, ou le prix catalogue). Ce dont ils n'ont pas besoin compte pour un quart (pour les éclats, les {{surplus}} Blackstone que paie le Rogue Trader), et un héros que vous avez ne compte pour rien. L'énergie coûte ce que coûte la dernière recharge de votre réglage d'énergie quotidienne, et les jours sont la valeur en jours de votre énergie quotidienne.",
+      "forYou": "Les prix « Pour vous » suivent vos objectifs. Ce dont ils ont besoin compte au prix catalogue (les fragments à votre meilleur prix : l'énergie d'un nœud de campagne que vous pouvez raider, ou le prix catalogue). Ce dont ils n'ont pas besoin compte pour un quart (pour les fragments, les {{surplus}} Blackstone que paie le Rogue Trader), et un héros que vous avez ne compte pour rien. L'énergie coûte ce que coûte la dernière recharge de votre réglage d'énergie quotidienne, et les jours sont la valeur en jours de votre énergie quotidienne.",
       "sizes": "Le jeu choisit quelles offres, et quelle taille de chaque offre, chaque joueur voit : la vôtre peut coûter plus ou moins qu'ici, ou ne pas apparaître.",
       "verdicts": "« Excellente » vaut au moins {{great}}× son prix, « Correcte » au moins son prix, « Mauvaise » moins que ce qu'elle coûte. « Au moins » veut dire que certaines récompenses n'ont pas de prix."
     },
@@ -947,7 +947,7 @@
     "tour": {
       "find": {
         "title": "Trouver une offre",
-        "content": "Cherchez par nom, événement ou récompense, et ouvrez Filtres pour un type d'événement, une catégorie, un type de récompense ou une unité dont vous voulez les éclats. Triez par rapport qualité-prix, valeur en Blackstone ou prix."
+        "content": "Cherchez par nom, événement ou récompense, et ouvrez Filtres pour un type d'événement, une catégorie, un type de récompense ou une unité dont vous voulez les fragments. Triez par rapport qualité-prix, valeur en Blackstone ou prix."
       },
       "event": {
         "title": "Ouvrir un événement",
@@ -963,11 +963,16 @@
       "randomItem_other": "Objets aléatoires ({{rarity}})",
       "randomItemOfType": "{{type}} ({{rarity}})",
       "itemType": {
-        "I_Crit": "Objet de critique aléatoire",
-        "I_Block": "Objet de blocage aléatoire",
-        "I_Booster_Crit": "Booster de critique aléatoire",
-        "I_Booster_Block": "Booster de blocage aléatoire",
-        "I_Defensive": "Objet défensif aléatoire"
+        "I_Crit_one": "Objet de critique aléatoire",
+        "I_Crit_other": "Objets de critique aléatoires",
+        "I_Block_one": "Objet de blocage aléatoire",
+        "I_Block_other": "Objets de blocage aléatoires",
+        "I_Booster_Crit_one": "Booster de critique aléatoire",
+        "I_Booster_Crit_other": "Boosters de critique aléatoires",
+        "I_Booster_Block_one": "Booster de blocage aléatoire",
+        "I_Booster_Block_other": "Boosters de blocage aléatoires",
+        "I_Defensive_one": "Objet défensif aléatoire",
+        "I_Defensive_other": "Objets défensifs aléatoires"
       },
       "range": "{{from}} à {{to}}",
       "randomBadge_one": "Insigne de compétence aléatoire ({{of}})",
@@ -984,9 +989,12 @@
       "spaceMarines": "Space Marines",
       "forGuild": "{{reward}} pour votre guilde",
       "fixed": {
-        "avatar": "Avatar",
-        "avatarFrame": "Cadre d'avatar",
-        "profileOrnament": "Ornement de profil",
+        "avatar_one": "Avatar",
+        "avatar_other": "Avatars",
+        "avatarFrame_one": "Cadre d'avatar",
+        "avatarFrame_other": "Cadres d'avatar",
+        "profileOrnament_one": "Ornement de profil",
+        "profileOrnament_other": "Ornements de profil",
         "eventCurrencyBonus": "Bonus de monnaie d'événement",
         "guildWarBonus": "Bonus de monnaie de Guerre de guilde",
         "eventCurrencyPerObjective": "Monnaie d'événement par objectif",
@@ -996,18 +1004,24 @@
         "starterPass": "Passe de combat de départ",
         "tokenRefresh": "Recharge de jetons",
         "pickResources": "Ressources au choix",
-        "legendaryEventToken": "Jeton d'événement légendaire",
-        "arenaToken": "Jeton d'Arène",
-        "mowEventToken": "Jeton d'événement de machine de guerre",
-        "redemptionToken": "Jeton d'échange",
+        "legendaryEventToken_one": "Jeton d'événement légendaire",
+        "legendaryEventToken_other": "Jetons d'événement légendaire",
+        "arenaToken_one": "Jeton d'Arène",
+        "arenaToken_other": "Jetons d'Arène",
+        "mowEventToken_one": "Jeton d'événement de machine de guerre",
+        "mowEventToken_other": "Jetons d'événement de machine de guerre",
+        "redemptionToken_one": "Jeton d'échange",
+        "redemptionToken_other": "Jetons d'échange",
         "loyaltyCurrency": "Monnaie de fidélité",
-        "crusadeBomb": "Bombe de croisade",
+        "crusadeBomb_one": "Bombe de croisade",
+        "crusadeBomb_other": "Bombes de croisade",
         "heroShards": "Fragments du héros de l'événement",
         "hreCurrency": "Monnaie HRE",
         "legendaryEventCurrency": "Monnaie de l'événement légendaire",
         "gold": "Or",
         "intel": "Renseignements",
-        "xpBooks": "Manuels d'XP aléatoires",
+        "xpBooks_one": "Manuel d'XP aléatoire",
+        "xpBooks_other": "Manuels d'XP aléatoires",
         "mowTokenPick": "Jetons de machine de guerre, alliance au choix"
       },
       "randomHero_one": "Héros {{rarity}} aléatoire",
@@ -1087,7 +1101,7 @@
         "heroUnlock": "{{campaign}} : déblocage de héros : {{heroes}}",
         "pass": "Pass d'événement {{campaign}}",
         "armaments": "Armement {{campaign}}",
-        "shards": "Éclats de héros {{campaign}}",
+        "shards": "Fragments de héros {{campaign}}",
         "upgrades": "Améliorations {{campaign}}",
         "rareToEpic": "Rare et Épique",
         "size": {
@@ -1189,8 +1203,7 @@
       "groups_one": "{{count}} événement",
       "groups_other": "{{count}} événements",
       "categories_one": "{{count}} catégorie",
-      "categories_other": "{{count}} catégories",
-      "nothingNow": "Rien n'est daté d'aujourd'hui. Les offres ci-dessous peuvent quand même être en vente."
+      "categories_other": "{{count}} catégories"
     },
     "freeToday": {
       "title": "Gratuit aujourd'hui"

@@ -101,7 +101,9 @@ export function OfferRow({
                 {t("offers.row.hiddenRewards", {
                   rewards: [
                     ...new Set(
-                      hidden.map((reward) => format.reward(reward.type).label)
+                      hidden.map(
+                        ({ type, max }) => format.reward(type, max).label
+                      )
                     ),
                   ].join(", "),
                 })}
@@ -176,20 +178,22 @@ function RewardAmount({
 }) {
   const { t } = useTranslation("library")
   const { iconUrl, label } = format.reward(reward.type, reward.max)
-  const amount =
-    reward.min === reward.max
-      ? format.number(reward.min)
-      : `${format.number(reward.min)}–${format.number(reward.max)}`
+  const amount = format.amount(reward)
   return (
     <span className="flex items-center gap-1 text-xs">
       {iconUrl === undefined ? (
         <span>
-          <span className="tabular-nums">{amount}</span> {label}
+          {amount === null ? null : (
+            <span className="tabular-nums">{amount} </span>
+          )}
+          {label}
         </span>
       ) : (
         <>
           <EntityIcon alt={label} size="icon-lg" src={iconUrl} />
-          <span className="tabular-nums">{amount}</span>
+          {amount === null ? null : (
+            <span className="tabular-nums">{amount}</span>
+          )}
         </>
       )}
       {owned ? (

@@ -12,7 +12,11 @@ import {
 import { campaignIdSchema, groupByFaction } from "@workspace/game-domain"
 import type { FactionGroup, FactionId, UnitId } from "@workspace/game-domain"
 
-import { dateTimeFormat, useCampaignDisplay } from "@/shared/lib"
+import {
+  dateTimeFormat,
+  useCampaignDisplay,
+  useNumberFormat,
+} from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 import { useEventRewardFormat } from "@/widgets/event-rewards"
 import type { EventRewardFormat, RewardDisplay } from "@/widgets/event-rewards"
@@ -22,14 +26,18 @@ import {
   offerCategoryKey,
   offerNameParts,
 } from "./library-offers"
-import type { LibraryOffer, OfferNameParts } from "./library-offers"
+import type {
+  LibraryOffer,
+  LibraryOfferReward,
+  OfferNameParts,
+} from "./library-offers"
 import { offerDeals } from "./offer-deals"
 import { featuredHero } from "./offer-event-dates"
 import { offerEvent, offerEventKey, seasonMonth } from "./offer-events"
 import type { OfferEvent } from "./offer-events"
 import { hseOccurrences } from "./offer-hse"
 import { offerRewardIcon } from "./offer-reward-icons"
-import { offerRewardName } from "./offer-reward-names"
+import { offerRewardAmountKind, offerRewardName } from "./offer-reward-names"
 import { offerRewardUnit } from "./offer-reward-kinds"
 
 /** The game's rank names in order: a faction upgrade's `Rank<N>` is the N-th (1 = Stone I). */
@@ -80,6 +88,10 @@ const capitalize = (text: string) =>
 /** The reward labels and icons of the offers; a name fits its amount (`count`) when given. */
 export type OfferRewardFormat = Omit<EventRewardFormat, "reward"> & {
   reward: (rewardType: string, count?: number) => RewardDisplay
+  /** The amount before a reward's name ("50", "2–4", "+10%"); null for one that has none. */
+  amount: (
+    reward: Pick<LibraryOfferReward, "type" | "min" | "max">
+  ) => string | null
 }
 
 /**
@@ -107,6 +119,7 @@ export function useLibraryOffers() {
   const mowsById = mows.status === "ready" ? mows.data : undefined
   const hres = useCatalogDataset("hre")
   const eventFormat = useEventRewardFormat()
+  const percent = useNumberFormat({ style: "percent", signDisplay: "always" })
   const offers = read.status === "ready" ? read.data : undefined
   const deals = useMemo(() => offerDeals(offers ?? []), [offers])
   // The game's drop-table icon for a reward type, as the API serves it on the rewards.
@@ -178,8 +191,17 @@ export function useLibraryOffers() {
         ...(name === undefined && display.unnamed ? { unnamed: true } : {}),
       }
     }
-    return { ...eventFormat, reward }
-  }, [eventFormat, iconByType, charactersById, t])
+    const amount: OfferRewardFormat["amount"] = ({ type, min, max }) => {
+      const kind = offerRewardAmountKind(type)
+      if (kind === "none") return null
+      const text = (value: number) =>
+        kind === "percent"
+          ? percent.format(value / 100)
+          : eventFormat.number(value)
+      return min === max ? text(min) : `${text(min)}–${text(max)}`
+    }
+    return { ...eventFormat, reward, amount }
+  }, [eventFormat, iconByType, charactersById, percent, t])
   const language = i18n.language
   const categoryLabel = useCallback(
     (category: string) =>

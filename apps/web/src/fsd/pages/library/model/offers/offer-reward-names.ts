@@ -79,6 +79,31 @@ const FIXED: readonly (readonly [RegExp, FixedRewardKey])[] = [
   [/^draft_machinesOfWarTokens$/, "mowTokenPick"],
 ]
 
+const fixedKey = (type: string) =>
+  FIXED.find(([pattern]) => pattern.test(type))?.[1]
+
+/** Rewards that are one thing to have or a pool to roll, so "1" in front of them says nothing. */
+const UNCOUNTED: ReadonlySet<FixedRewardKey> = new Set([
+  "premiumMissions",
+  "starterPass",
+  "tokenRefresh",
+  "pickResources",
+  "gold",
+])
+
+/**
+ * How a reward's amount reads before its name: a count, a percentage added to what an event pays
+ * ("+10%"), or nothing for an unlock.
+ */
+export function offerRewardAmountKind(
+  type: string
+): "count" | "percent" | "none" {
+  if (type.startsWith("hero_")) return "none"
+  const key = fixedKey(type)
+  if (key === "eventCurrencyBonus") return "percent"
+  return key !== undefined && UNCOUNTED.has(key) ? "none" : "count"
+}
+
 /**
  * The name of a reward only offers pay (a random roll, a pass's bonus, a profile item), for `count`
  * of it. Undefined for the rewards the planner names everywhere, and for one nobody has named yet:
@@ -103,7 +128,9 @@ export function offerRewardName(
         })
       : t("library:offers.reward.randomItemOfType", {
           rarity: rarity(item[1]),
-          type: t(`library:offers.reward.itemType.${item[2]}` as never),
+          type: t(`library:offers.reward.itemType.${item[2]}` as never, {
+            count,
+          }),
         })
 
   const heroRarity = RANDOM_HERO.exec(type)?.[1]
@@ -170,7 +197,7 @@ export function offerRewardName(
       `library:offers.names.shopChest.${shopChest.toLowerCase()}` as never
     )
 
-  const fixed = FIXED.find(([pattern]) => pattern.test(type))?.[1]
+  const fixed = fixedKey(type)
   return fixed === undefined
     ? undefined
     : t(`library:offers.reward.fixed.${fixed}`, { count })

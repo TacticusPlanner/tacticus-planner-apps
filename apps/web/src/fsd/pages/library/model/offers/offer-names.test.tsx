@@ -196,6 +196,20 @@ it("fits a reward's name to its amount", async () => {
   expect(reward("draft_abilityTokensRare", 4).label).toBe("Rare ability badges")
 })
 
+it("puts an amount before a reward only where it says something", async () => {
+  const result = await renderOffers()
+  const { amount, reward } = result.current.format
+  const once = (type: string) => amount({ type, min: 1, max: 1 })
+  expect(amount({ type: "gems", min: 50, max: 200 })).toBe("50–200")
+  expect(amount({ type: "seasonalEcBonus", min: 10, max: 10 })).toBe("+10%")
+  expect(once("seasonalPremium")).toBeNull()
+  expect(once("hero_ultraTigurius")).toBeNull()
+  expect(once("stamina_pvp")).toBe("1")
+  expect(reward("stamina_pvp", 1).label).toBe("Arena token")
+  expect(reward("stamina_leg", 6).label).toBe("Legendary Event tokens")
+  expect(reward("itemsEpic_I_Crit", 3).label).toBe("Random crit items (Epic)")
+})
+
 it("names every home screen event as the events calendar does", async () => {
   const result = await renderOffers()
   expect(
