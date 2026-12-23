@@ -455,6 +455,46 @@
     "tokensCards": {
       "title": "Una tarjeta por jugador",
       "content": "Las últimas seis temporadas como barras, con el último valor, la media y la media de bombas. Ordena por media o por nombre."
+    },
+    "readinessTiles": {
+      "title": "Listos para golpear",
+      "content": "Las fichas y bombas que tiene ahora el gremio, y cuántos jugadores están al máximo y desperdician regeneración."
+    },
+    "readinessTable": {
+      "title": "Quién puede atacar",
+      "content": "Primero van los jugadores al máximo y luego los que tienen más fichas. Las cuentas atrás avanzan mientras la página está abierta."
+    },
+    "readinessHide": {
+      "title": "Tu preparación, tu decisión",
+      "content": "En los Ajustes del gremio puedes ocultar tus fichas y tu bomba al gremio, o volver a compartirlas."
+    },
+    "overviewBoss": {
+      "title": "Jefe actual",
+      "content": "El jefe y sus dos primes, con sus PV y los modificadores de los primes."
+    },
+    "overviewComps": {
+      "title": "Quién ha usado",
+      "content": "Elige una composición de incursión para ver solo a quienes la han usado hace poco. Elígela otra vez para ver a todos."
+    },
+    "historyChart": {
+      "title": "PI por temporada",
+      "content": "La línea discontinua es la mediana del gremio. Señala o toca una temporada para ver sus cifras."
+    },
+    "historyPlayer": {
+      "title": "Elige un jugador",
+      "content": "Sigue la línea de un jugador. Rendimiento mantiene la misma elección."
+    },
+    "historyTable": {
+      "title": "Temporada a temporada",
+      "content": "El PI, el cambio respecto a la temporada anterior y los golpes, de la más reciente a la más antigua."
+    },
+    "yourRightNow": {
+      "title": "Ahora mismo",
+      "content": "Tus fichas y tu bomba, tu gasto de esta temporada y la tendencia de tu PI. Cada tarjeta abre su página."
+    },
+    "yourGuildNow": {
+      "title": "Tu gremio ahora mismo",
+      "content": "Las fichas y bombas que tiene ahora el gremio, y cuántos jugadores están al máximo y desperdician regeneración."
     }
   },
   "performance": {
@@ -628,8 +668,13 @@
     }
   },
   "seasonless": {
-    "season": "Últimas 12 temporadas",
-    "reason": "Fichas abarca las últimas 12 temporadas e ignora los filtros"
+    "last12": "Últimas 12 temporadas",
+    "live": "Ahora mismo",
+    "reason": {
+      "tokens": "Fichas abarca las últimas 12 temporadas e ignora los filtros",
+      "overview": "Resumen muestra la incursión tal como está ahora e ignora los filtros",
+      "history": "Historial abarca las últimas 12 temporadas"
+    }
   },
   "tokens": {
     "settingsLabel": "Vista de fichas",
@@ -686,5 +731,159 @@
     "sparkLabel_other": "Últimas {{count}} temporadas: {{values}}",
     "empty": "ninguno",
     "saveFailed": "No se pudo guardar tu vista de fichas"
+  },
+  "readiness": {
+    "title": "Quién puede atacar",
+    "full": "Completo",
+    "in": "en {{time}}",
+    "count": "{{current}}/{{max}}",
+    "capped": "al máximo",
+    "bombReady": "Lista",
+    "bombNotReady": "No lista",
+    "bombLabel": "Bomba: {{state}}",
+    "onlyYou": "Solo tú ves esto",
+    "notSharedRow": "No compartido · no cuenta en ningún recuadro",
+    "noDataRow": "Sin datos de fichas · sin sincronización reciente ni golpes de incursión leídos",
+    "synced": "Sincronizado {{time}}",
+    "neverSynced": "Sin sincronización reciente",
+    "fromHits": "Sin sincronización reciente, calculado con los golpes de incursión",
+    "asOf": "Estimado con la última sincronización de cada jugador y los golpes de incursión hasta: {{time}}",
+    "asOfSync": "Estimado con la última sincronización de cada jugador",
+    "hide": "Ocultar mi preparación",
+    "share": "Compartir mi preparación",
+    "noRow": "Tu gremio aún no tiene tu preparación",
+    "showMore_one": "Mostrar {{count}} jugador más",
+    "showMore_other": "Mostrar {{count}} jugadores más",
+    "estimate": {
+      "title": "Sobre esta estimación",
+      "regeneration": "Las fichas y bombas se regeneran con el tiempo, así que contamos desde la última sincronización de cada jugador. Sin una sincronización en los últimos 14 días, repasamos los golpes de incursión del jugador.",
+      "hits": "Se restan los golpes de incursión guardados desde entonces. Los golpes posteriores a la hora indicada aún no cuentan.",
+      "bombs": "Las bombas no necesitan sincronización: hay una lista 18 horas después del último golpe con bomba del jugador.",
+      "range": "Un número como 1–2 significa que los golpes aún no lo aclaran, sobre todo en jugadores recién llegados.",
+      "burned": "Las fichas perdidas son regeneración desperdiciada: una por cada 12 horas que un jugador pasa con 3 de 3 durante la temporada."
+    },
+    "columns": {
+      "player": "Jugador",
+      "tokens": "Fichas",
+      "nextToken": "Próxima ficha",
+      "burned": "Perdidas",
+      "bomb": "Bomba",
+      "bombReady": "Bomba lista",
+      "teams": "Equipos"
+    },
+    "tiles": {
+      "tokens": "Fichas listas",
+      "bombs": "Bombas disponibles",
+      "capped": "Al máximo",
+      "ofSlots": "{{held}} / {{slots}}",
+      "visibleSlots": "{{held}} de los {{shared}} espacios que vemos",
+      "everySlot": "Entre todo el gremio",
+      "notShared": "−{{slots}} sin compartir",
+      "notSharedHint": "Espacios de fichas de jugadores que ocultan su preparación",
+      "noData": "−{{slots}} sin datos",
+      "noDataHint": "Espacios de fichas de jugadores sin sincronización en los últimos 14 días, mientras no se hayan leído los golpes de incursión del gremio",
+      "ofPlayers_one": "de {{count}} jugador",
+      "ofPlayers_other": "de {{count}} jugadores",
+      "nobodyCapped": "Nadie al máximo",
+      "wasting": "Desperdician regeneración",
+      "burned": "{{tokens}} perdidas en la temporada {{season}}"
+    },
+    "bombs": {
+      "ready_one": "{{count}} bomba",
+      "ready_other": "{{count}} bombas",
+      "damage": "{{min}}–{{max}} de daño, {{average}} de media",
+      "active_one": "{{count}} suele estar activo ahora",
+      "active_other": "{{count}} suelen estar activos ahora",
+      "activeHint": "Jugadores que dieron un golpe de incursión en esta hora al menos 2 días en las dos últimas temporadas",
+      "assumed_one": "{{count}} supuesta",
+      "assumed_other": "{{count}} supuestas",
+      "assumedHint": "Estos jugadores no usaron ninguna bomba en las dos últimas temporadas, así que suponemos que aún la tienen"
+    }
+  },
+  "overview": {
+    "boss": {
+      "title": "Jefe actual",
+      "next": "Próximo jefe",
+      "none": "Aún no hay datos del jefe",
+      "failed": "No se pudo cargar el jefe actual",
+      "finalSummary": "Ver el resumen final de la temporada {{season}}",
+      "season": "Temporada {{season}}",
+      "hits_one": "{{count}} golpe registrado",
+      "hits_other": "{{count}} golpes registrados",
+      "hp": "{{hp}} PV",
+      "killedAt": "{{name}} derrotado: {{time}}",
+      "prime": {
+        "left": "Prime izquierdo",
+        "right": "Prime derecho"
+      },
+      "state": {
+        "killed": "Derrotado",
+        "notStarted": "Sin empezar",
+        "unknown": "PV desconocidos"
+      }
+    },
+    "bombs": {
+      "chance": "Probabilidad de matar con bombas: {{chance}}",
+      "chanceActive": "Suelen estar activos ahora: {{chance}}",
+      "needed_one": "Hace falta {{bombs}} bomba",
+      "needed_other": "Hacen falta {{bombs}} bombas",
+      "neededRange": "Hacen falta de {{least}} a {{most}} bombas",
+      "each": "Una bomba hace de {{lowest}} a {{highest}} de daño en los golpes recientes de tu gremio"
+    },
+    "comps": {
+      "label": "Quién ha usado",
+      "hint": "Según los golpes de incursión de las dos temporadas más recientes",
+      "noMatch": "Ningún jugador ha usado esta composición",
+      "clear": "Borrar"
+    }
+  },
+  "history": {
+    "title": "Índice de rendimiento por temporada",
+    "season": "Temporada {{season}}",
+    "median": "Mediana del gremio",
+    "others": "Otros miembros",
+    "noHits": "Sin golpes",
+    "noMatch": "Ningún golpe coincide con este filtro",
+    "automatic": "No hay ningún jefe elegido, así que cada temporada usa su propia selección automática.",
+    "buildsUp": "El historial crece a medida que terminan las temporadas",
+    "rank_ordinal_one": "{{count}}.º de {{total}}",
+    "rank_ordinal_two": "{{count}}.º de {{total}}",
+    "rank_ordinal_few": "{{count}}.º de {{total}}",
+    "rank_ordinal_other": "{{count}}.º de {{total}}",
+    "chart": {
+      "label": "Índice de rendimiento por temporada, gráfico",
+      "average": "{{value}} = media del gremio"
+    },
+    "table": {
+      "medianTitle": "Mediana del gremio por temporada",
+      "playerTitle": "{{name}} por temporada",
+      "season": "Temporada",
+      "pi": "PI",
+      "change": "Cambio",
+      "hits": "Golpes",
+      "rank": "Puesto"
+    }
+  },
+  "rightNow": {
+    "title": "Ahora mismo",
+    "failed": "No se pudo cargar",
+    "ready": {
+      "title": "Fichas y bomba",
+      "sync": "Sincroniza tus datos de jugador para ver tus fichas"
+    },
+    "tokens": {
+      "title": "Fichas de esta temporada",
+      "titleSeason": "Fichas de la temporada {{season}}",
+      "soFar": "{{spent}} hasta ahora de {{max}}",
+      "final": "{{spent}} de {{max}}",
+      "compare": "Temporada anterior {{last}} · media {{average}}",
+      "none": "Aún no hay ninguna temporada guardada"
+    },
+    "trend": {
+      "title": "Tendencia del PI",
+      "sinceLast": "{{change}} desde la temporada anterior",
+      "sinceSeason": "{{change}} desde la temporada {{season}}"
+    },
+    "guild": "Tu gremio ahora mismo"
   }
 }

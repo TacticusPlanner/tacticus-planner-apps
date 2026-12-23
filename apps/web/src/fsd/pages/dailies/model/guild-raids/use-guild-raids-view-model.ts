@@ -2,15 +2,15 @@ import { getPlayerDataMetadata } from "@workspace/player-data"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
+import {
+  buildGuildRaidStatusView,
+  useGuildRaidCatalog,
+} from "@/features/guild-raid/status"
 import { useNow, useReadState } from "@/shared/lib"
 import { usePlayerChunk } from "@/shared/local-data"
 
-import {
-  buildGuildRaidResourcesView,
-  buildGuildRaidStatusView,
-} from "./guild-raid-status-view-model"
+import { buildGuildRaidResourcesView } from "./guild-raid-status-view-model"
 import type { GuildRaidsViewModel } from "./guild-raid-status-view-model"
-import { useGuildRaidCatalog } from "./use-guild-raid-catalog"
 
 // Re-renders live "in 2 hours" / "3 hours ago" style copy without polling any data source — matches
 // the sidebar sync button's relative-time refresh cadence (see player-data-sync-button.tsx). The

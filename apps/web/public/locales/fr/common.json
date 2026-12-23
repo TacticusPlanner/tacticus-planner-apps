@@ -1196,7 +1196,11 @@
       "warHistory": "Historique",
       "warHistoryDescription": "Vos Guerres de guilde passées, leurs attaques et taux de victoire.",
       "raidTokens": "Jetons",
-      "raidTokensDescription": "Qui a dépensé ses jetons et ses bombes à chaque saison, et qui les a laissés inutilisés."
+      "raidTokensDescription": "Qui a dépensé ses jetons et ses bombes à chaque saison, et qui les a laissés inutilisés.",
+      "raidOverview": "Vue d'ensemble",
+      "raidOverviewDescription": "Où en est le raid, et qui devrait frapper ensuite.",
+      "raidHistory": "Historique",
+      "raidHistoryDescription": "Le PI saison par saison, face à la médiane de la guilde."
     },
     "settingsTabs": {
       "label": "Catégories de paramètres",
@@ -1361,11 +1365,12 @@
     },
     "raidReadiness": {
       "title": "Préparation au raid",
-      "description": "Si votre guilde voit vos jetons de raid et vos bombes.",
+      "description": "Si votre guilde voit vos jetons de raid et votre bombe.",
       "label": "Partager mes jetons de raid et ma préparation des bombes avec ma guilde",
-      "hint": "Votre guilde le verra dans une prochaine mise à jour de Performance de guilde.",
+      "hint": "Votre guilde voit une estimation sur la page Vue d'ensemble, calculée à partir de votre dernière synchronisation et des coups de raid de la guilde. Désactivé, vous apparaissez comme « Non partagé ».",
       "loadFailed": "Impossible de charger vos paramètres.",
-      "saveFailed": "Impossible d'enregistrer la modification"
+      "saveFailed": "Impossible d'enregistrer la modification",
+      "open": "Voir dans le raid de guilde"
     },
     "raidDefaults": {
       "title": "Réglages par défaut du raid",

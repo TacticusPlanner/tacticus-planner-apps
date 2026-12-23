@@ -10,6 +10,10 @@ import {
   guildRaidStatusQueries,
   guildRaidStatusQueryKey,
 } from "../api/guild-raid-status.queries"
+import {
+  guildRaidStatusRefreshKey,
+  refreshedRecently,
+} from "../lib/refreshed-recently"
 
 // A persisted observation over an hour old is treated as due for a background refresh — the same
 // "sync at most hourly, but keep what's synced usable" gate `player-data-provider.tsx` uses, but
@@ -65,6 +69,7 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
   const [keyIssue, setKeyIssue] = useState<GuildRaidKeyIssue | null>(null)
 
   const mutation = useMutation({
+    mutationKey: guildRaidStatusRefreshKey,
     mutationFn: () => refreshGuildRaidStatus(),
     onSuccess: (status) => {
       const observed: GuildRaidStatusResult = { kind: "observed", status }
@@ -100,10 +105,11 @@ export function useGuildRaidStatus(): UseGuildRaidStatusResult {
 
     hasCheckedMountRef.current = true
 
-    if (isDue(query.data, Date.now())) {
+    // A page with its own old-hits check may have asked already.
+    if (isDue(query.data, Date.now()) && !refreshedRecently(queryClient)) {
       startRefresh()
     }
-  }, [query.isSuccess, query.data, startRefresh])
+  }, [query.isSuccess, query.data, queryClient, startRefresh])
 
   return {
     query,

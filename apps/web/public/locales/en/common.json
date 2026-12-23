@@ -1196,7 +1196,11 @@
       "warHistory": "History",
       "warHistoryDescription": "Your past Guild Wars, their attacks and win rates.",
       "raidTokens": "Tokens",
-      "raidTokensDescription": "Who spent their tokens and bombs each season, and who left them unused."
+      "raidTokensDescription": "Who spent their tokens and bombs each season, and who left them unused.",
+      "raidOverview": "Overview",
+      "raidOverviewDescription": "Where the raid stands now, and who should hit next.",
+      "raidHistory": "History",
+      "raidHistoryDescription": "PI season by season, against the guild median."
     },
     "settingsTabs": {
       "label": "Settings categories",
@@ -1361,11 +1365,12 @@
     },
     "raidReadiness": {
       "title": "Raid readiness",
-      "description": "Whether your guild sees your raid tokens and bombs.",
+      "description": "Whether your guild sees your raid tokens and bomb.",
       "label": "Share my raid tokens and bomb readiness with my guild",
-      "hint": "Your guild will see this in a later Guild Performance update.",
+      "hint": "Your guild sees an estimate on the Overview page, worked out from your last sync and the guild's raid hits. Turned off, you show as \"Not shared\".",
       "loadFailed": "Couldn't load your settings.",
-      "saveFailed": "Couldn't save the change"
+      "saveFailed": "Couldn't save the change",
+      "open": "See it in Guild Raid"
     },
     "raidDefaults": {
       "title": "Raid defaults",

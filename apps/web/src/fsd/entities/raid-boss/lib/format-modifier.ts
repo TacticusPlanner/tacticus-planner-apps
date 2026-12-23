@@ -1,5 +1,5 @@
 import type { RaidBossEncounterModifier } from "../model/types"
-import { unitDisplayName } from "./unit-name"
+import { parseSubtargets } from "./modifier-math"
 
 /** Splits a camelCase / PascalCase identifier into space-separated words. */
 export function humanizeToken(token: string): string {
@@ -10,60 +10,20 @@ export function humanizeToken(token: string): string {
     .trim()
 }
 
-// Modifier `type` values seen in the datamine (see V1 guild-boss-modifiers.ts). Only two express a
-// plain percentage of a game stat (`amount` is a whole-number percent, e.g. 15 -> "−15%"); one is a
-// flat stat delta (`amount` is the literal value, e.g. 1 -> "−1 movement"). Every other type scales an
-// ability's internal variables/constants by an `amount` that is meaningless without the full modifier
-// math (tracked separately) — those render as a direction + target only.
-const STAT_PERCENT_TYPES = new Set([
-  "bossStatPctDecrease",
-  "unitStatPctDecrease",
-])
-const FLAT_STAT_TYPES = new Set(["bossStatDecrease"])
+/** What a modifier does, and to which boss: enough to put it into words (`useModifierText`). */
+export type ModifierEffect = Pick<
+  RaidBossEncounterModifier,
+  "type" | "target" | "subtarget" | "amount"
+> & { bossUnitSetId: string }
 
-const DIRECTION: Record<string, "up" | "down"> = {
-  bossStatDecrease: "down",
-  bossStatPctDecrease: "down",
-  bossAbilityAllStatsPctDecrease: "down",
-  bossAbilityConstantDecrease: "down",
-  unitStatPctDecrease: "down",
-  bossAbilityConstantIncrease: "up",
-  unitAmountDecrease: "down",
-  bossAbilityVariableIncrease: "up",
-  bossAbilityVariableDecrease: "down",
-  bossAbilityVariablePctDecrease: "down",
-}
-
-/** The thing a modifier acts on, as a readable label — a raw `GuildBoss…` unit id is name-resolved. */
-function targetLabel(modifier: RaidBossEncounterModifier): string {
-  const raw = modifier.subtarget ?? modifier.target
-  return /^GuildBoss\d+/.test(raw) ? unitDisplayName(raw) : humanizeToken(raw)
-}
-
-/**
- * A modifier rendered for display. `amount` variants carry a fully-formed magnitude string; `effect`
- * variants only know a direction + target and are wrapped in UI copy by the caller (so "reduces" /
- * "increases" stay translatable).
- */
-export type ModifierDescription =
-  | { kind: "amount"; text: string }
-  | { kind: "effect"; direction: "reduces" | "increases"; label: string }
-
-export function describeModifier(
-  modifier: RaidBossEncounterModifier
-): ModifierDescription {
-  const label = targetLabel(modifier)
-  const magnitude = Math.abs(modifier.amount)
-
-  if (STAT_PERCENT_TYPES.has(modifier.type)) {
-    return { kind: "amount", text: `−${magnitude}% ${label}` }
-  }
-  if (FLAT_STAT_TYPES.has(modifier.type)) {
-    return { kind: "amount", text: `−${magnitude} ${label}` }
-  }
-  return {
-    kind: "effect",
-    direction: DIRECTION[modifier.type] === "up" ? "increases" : "reduces",
-    label,
-  }
+/** The modifier's key in `raidBossModifiers:texts`, the game's own texts (see generate-raid-boss-i18n). */
+export function modifierTextKey(
+  modifier: Pick<ModifierEffect, "type" | "target" | "subtarget">
+): string {
+  // The game has one text for the variables that change together, under the first of them.
+  const [variable] = parseSubtargets(modifier)
+  if (modifier.type === "unitAmountDecrease") return "Unit_Amount"
+  if (modifier.type.startsWith("unitStat")) return `Unit_${variable}`
+  if (!modifier.type.startsWith("bossAbility")) return modifier.target
+  return ["Ability", modifier.target, variable].filter(Boolean).join("_")
 }

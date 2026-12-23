@@ -4,6 +4,8 @@
 //   public/locales/{en,de,es,fr}/raidBossTraits.json        traitId   -> trait name (referenced ids only)
 //   public/locales/{en,de,es,fr}/raidBossAbilityText/<abilityId>.json
 //     { <abilityId>: { description, variables, constants, scaled } }
+//   public/locales/{en,de,es,fr}/raidBossModifiers.json
+//     { texts: what each prime modifier does, units: unitSetId -> the game's short unit name }
 //   public/locales/en/raidBossAbilityTextGaps.json          sorted referenced ability ids with no rules text
 //   public/locales/{en,de,es,fr}/raidBossTraitText.json     traitId   -> { description, styledName, variables }
 //   public/locales/{en,de,es,fr}/npcTraitText.json          traitId   -> { description, variables } (traits NPCs carry)
@@ -296,6 +298,53 @@ for (const locale of LOCALES) {
   }
 }
 
+// Prime modifiers: the game's own short text per effect, falling back to its longer one, as i18next
+// templates. Keyed as the client derives it from a modifier (`modifierTextKey` in entities/raid-boss): the
+// game's key without the `Increase_` marker.
+const MODIFIER_KEY_RE =
+  /^UI\/GuildBossSupportingBattle_Modification_(.+)_(?:short|detailed)$/
+const MODIFIER_VARIABLES = {
+  TARGET_AMOUNT: "amount",
+  ABILITY_NAME: "ability",
+  UNIT_NAME: "unit",
+  BOSS_NAME: "boss",
+}
+const modifierNames = new Set(
+  Object.keys(languages.en)
+    .map((key) => MODIFIER_KEY_RE.exec(key)?.[1])
+    .filter(Boolean)
+)
+const modifierTemplate = (text) =>
+  text
+    .replace(/<[^>]*>/g, "")
+    .replace(/\{\[(\w+)\]\}/g, (token, name) => {
+      if (!MODIFIER_VARIABLES[name])
+        throw new Error(`unknown modifier variable: ${token}`)
+      return `{{${MODIFIER_VARIABLES[name]}}}`
+    })
+    .trim()
+    .replace(/\.$/, "")
+const raidBossModifiers = {}
+for (const locale of LOCALES) {
+  const texts = {}
+  for (const name of [...modifierNames].sort()) {
+    const key = `UI/GuildBossSupportingBattle_Modification_${name}`
+    const id = name.replace(/^Ability_Increase_/, "Ability_")
+    if (texts[id]) throw new Error(`two modifier texts for ${id}`)
+    const length = languages.en[`${key}_short`] ? "short" : "detailed"
+    texts[id] = modifierTemplate(term(locale, `${key}_${length}`))
+  }
+  // Field enemies go by the name of the regular unit they look like.
+  const units = {}
+  for (const [id, unitSet] of unitSetEntries) {
+    const name =
+      term(locale, `Units/${id}_ShortName`) ??
+      term(locale, `Units/${unitSet.visualId}_ShortName`)
+    if (name) units[id] = name
+  }
+  raidBossModifiers[locale] = { texts, units }
+}
+
 const sortObject = (obj) =>
   Object.fromEntries(Object.entries(obj).sort(([a], [b]) => a.localeCompare(b)))
 
@@ -331,6 +380,10 @@ for (const locale of LOCALES) {
     `${outDir}/raidBossTraitText.json`,
     sortObject(raidBossTraitText[locale])
   )
+  await writeJson(`${outDir}/raidBossModifiers.json`, {
+    texts: raidBossModifiers[locale].texts,
+    units: sortObject(raidBossModifiers[locale].units),
+  })
   await writeJson(
     `${outDir}/npcTraitText.json`,
     sortObject(npcTraitText[locale])
@@ -359,3 +412,7 @@ console.log("raidBossTraits:", Object.keys(raidBossTraits.en).length)
 console.log("raidBossAbilityText:", Object.keys(raidBossAbilityText.en).length)
 console.log("raidBossTraitText:", Object.keys(raidBossTraitText.en).length)
 console.log("npcTraitText:", Object.keys(npcTraitText.en).length)
+console.log(
+  "raidBossModifiers:",
+  Object.keys(raidBossModifiers.en.texts).length
+)

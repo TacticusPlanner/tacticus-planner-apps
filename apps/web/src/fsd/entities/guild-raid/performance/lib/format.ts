@@ -46,6 +46,17 @@ export function fmtSignedPct(ratio: number | null | undefined, locale: string) {
       : `${digits}%`
 }
 
+/** A difference with its sign and two decimals, e.g. 0.04 → "+0.04", −0.1 → "−0.10"; no sign when it rounds to 0. */
+export function fmtSignedDecimal(
+  value: number | null | undefined,
+  locale: string
+) {
+  if (value == null || !Number.isFinite(value)) return MISSING
+  const hundredths = Math.round(value * 100)
+  const digits = fmtDecimal(Math.abs(hundredths) / 100, 2, locale)
+  return hundredths > 0 ? `+${digits}` : hundredths < 0 ? `−${digits}` : digits
+}
+
 /** A fraction as an unsigned whole percent in the viewer's locale, e.g. 0.86 → "86%" ("86 %" in French). */
 export function fmtPct(fraction: number | null | undefined, locale: string) {
   if (fraction == null || !Number.isFinite(fraction)) return MISSING

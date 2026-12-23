@@ -48,6 +48,7 @@ import {
   ownHits,
   yourSeason,
 } from "../../model/your-overview-view"
+import { RightNow } from "./right-now"
 
 /**
  * Your overview (spec: guild-performance-your-overview): the caller's season against the guild, per
@@ -95,6 +96,7 @@ export function YourOverviewTab() {
       ) : (
         <SeasonCard season={season} summary={summary} />
       )}
+      <RightNow />
       <Comparison comparison={comparison} />
       {season !== null ? (
         <BestHits

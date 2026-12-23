@@ -17,7 +17,7 @@ import { GuildPlayersCard } from "@/features/guild-players"
 import {
   GuildRaidAccessCard,
   GuildRaidReadinessSwitch,
-} from "@/features/guild-raid-access"
+} from "@/features/guild-raid/access"
 import {
   GuildRaidDefaultsCard,
   GuildRaidTokensCard,

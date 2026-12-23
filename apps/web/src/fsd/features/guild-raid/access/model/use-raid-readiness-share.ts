@@ -1,5 +1,7 @@
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 
+import { guildRaidPerformanceKeys } from "@/entities/guild-raid/performance"
 import {
   hasPreference,
   usePlanningSettings,
@@ -14,6 +16,7 @@ const FLAG = "GuildRaidHideReadiness" as const
  * value back and sets `saveFailed`.
  */
 export function useRaidReadinessShare() {
+  const queryClient = useQueryClient()
   const { settings, loading, failed, retry, save } = usePlanningSettings()
   const [saving, setSaving] = useState<boolean | null>(null)
   const [saveFailed, setSaveFailed] = useState(false)
@@ -30,6 +33,12 @@ export function useRaidReadinessShare() {
       setSaveFailed(false)
       setSaving(on)
       return save(withPreference(settings, FLAG, !on))
+        .then(() => {
+          // The guild's readiness now shows, or withholds, this player.
+          void queryClient.invalidateQueries({
+            queryKey: guildRaidPerformanceKeys.readiness,
+          })
+        })
         .catch(() => setSaveFailed(true))
         .finally(() => setSaving(null))
     },

@@ -39,6 +39,7 @@ import {
   isSeasonlessPage,
   pageOfPath,
   pagePath,
+  seasonlessControls,
 } from "@/entities/guild-raid/setting"
 import { useGuildRaidStatus } from "@/entities/guild-raid-status"
 import { apiIssue } from "@/shared/api"
@@ -114,8 +115,10 @@ export function GuildPerformanceLayout() {
   const location = useLocation()
   const segment = location.pathname.split("/").filter(Boolean).at(2)
   const tab = pageOfPath(segment)
-  // Tokens reads every season and no filter: the toolbar greys them out and the URL keeps them untouched.
+  // A page with its own read ignores the season, and the filters unless its controls keep them: the toolbar
+  // greys those out and the URL keeps them untouched.
   const seasonless = isSeasonlessPage(tab)
+  const usesFilters = !seasonless || seasonlessControls(tab).filters
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
 
@@ -270,11 +273,18 @@ export function GuildPerformanceLayout() {
   const notFound =
     apiIssue(summaryQuery.error, "guildRaidSeasonNotFound") !== null
   let body
+  const noBossPicked = (
+    <NoBossPicked
+      reset={() => setView({ filter: { ...view.filter, bosses: base.bosses } })}
+    />
+  )
   if (flags.noAccess) {
     body = <NoAccess />
+  } else if (seasonless && usesFilters && view.filter.bosses?.length === 0) {
+    body = noBossPicked
   } else if (seasonless) {
     // The page reads its own data, so the URL's season (not stored, no hits yet) can't get in its way.
-    const context: SeasonlessContext = { flags, locale }
+    const context: SeasonlessContext = { view, setView, base, flags, locale }
     body = (
       <>
         {flags.isUnconfirmed ? <UnconfirmedBanner /> : null}
@@ -301,13 +311,7 @@ export function GuildPerformanceLayout() {
       </>
     )
   } else if (view.filter.bosses !== null && view.filter.bosses.length === 0) {
-    body = (
-      <NoBossPicked
-        reset={() =>
-          setView({ filter: { ...view.filter, bosses: base.bosses } })
-        }
-      />
-    )
+    body = noBossPicked
   } else {
     const context: PerformanceContext = {
       view,
@@ -348,7 +352,7 @@ export function GuildPerformanceLayout() {
         isLeader={guild.canManageMembers}
         privacy={settingsQuery.data?.privacy ?? DEFAULT_PRIVACY}
       />
-      {summary && !flags.noAccess && !seasonless ? (
+      {summary && !flags.noAccess && usesFilters ? (
         <FilterSummary
           appliedBosses={summary.filter.bosses}
           base={base}
@@ -386,7 +390,8 @@ function PerformanceToolbar({
   canRefresh: boolean
 }) {
   const { t } = useTranslation("guildPerformance")
-  const seasonless = isSeasonlessPage(tab)
+  const seasonless = isSeasonlessPage(tab) ? tab : null
+  const controls = seasonless && seasonlessControls(seasonless)
   const queryClient = useQueryClient()
   const raidStatus = useGuildRaidStatus()
   const locale = useDateLocale()
@@ -444,7 +449,7 @@ function PerformanceToolbar({
         <>
           <ToolbarField label={t("toolbar.season")} testId="gp-season">
             <Select
-              disabled={!summary && !seasonless}
+              disabled={!summary && !controls}
               onValueChange={(value) =>
                 setView({
                   season:
@@ -453,13 +458,15 @@ function PerformanceToolbar({
                       : Number(value),
                 })
               }
-              open={seasonless ? false : undefined}
-              value={seasonless ? "" : seasonValue}
+              open={controls ? false : undefined}
+              value={controls ? "" : seasonValue}
             >
-              {seasonless ? (
-                <DisabledReason reason={t("seasonless.reason")}>
+              {seasonless && controls ? (
+                <DisabledReason reason={t(`seasonless.reason.${seasonless}`)}>
                   <SelectTrigger aria-label={t("toolbar.season")}>
-                    <SelectValue placeholder={t("seasonless.season")} />
+                    <SelectValue
+                      placeholder={t(`seasonless.${controls.season}`)}
+                    />
                   </SelectTrigger>
                 </DisabledReason>
               ) : (
@@ -478,8 +485,8 @@ function PerformanceToolbar({
               </SelectContent>
             </Select>
           </ToolbarField>
-          {seasonless && !flags.noAccess ? (
-            <DisabledReason reason={t("seasonless.reason")}>
+          {seasonless && !controls?.filters && !flags.noAccess ? (
+            <DisabledReason reason={t(`seasonless.reason.${seasonless}`)}>
               <FiltersButton
                 count={changedFilterCount(view.filter, base)}
                 testId="gp-filters"

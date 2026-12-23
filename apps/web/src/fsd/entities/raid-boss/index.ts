@@ -24,11 +24,9 @@ export {
 } from "./lib/use-raid-boss-text"
 export { RaidBossPortrait } from "./ui/raid-boss-portrait"
 export { EncounterIcon } from "./ui/encounter-icon"
-export {
-  describeModifier,
-  humanizeToken,
-  type ModifierDescription,
-} from "./lib/format-modifier"
+export { humanizeToken, type ModifierEffect } from "./lib/format-modifier"
+export { modifierIcon } from "./lib/modifier-icon"
+export { useModifierText } from "./lib/use-modifier-text"
 export {
   unitDisplayName,
   resolvePrimeName,

@@ -44,6 +44,14 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.endsWith("/summary")) return api.summary(call.params)
       if (call.path.endsWith("/hits")) return api.hits(call.params)
       if (call.path === "/api/v1/guild/raid/settings") return api.settings()
+      // Right now's cards have their own tests (right-now.test.tsx); here they only load.
+      if (
+        call.path.endsWith("/readiness") ||
+        call.path.endsWith("/tokens") ||
+        call.path.endsWith("/history")
+      ) {
+        return new Promise(() => {})
+      }
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
         if (call.method === "POST") {
@@ -953,7 +961,7 @@ describe("Guild default filters", () => {
 })
 
 describe("First page", () => {
-  it("opens Your overview by default, for a Member by their setting and for a Leader until Overview is built", async () => {
+  it("opens Your overview by default, for a Member by their setting, and Overview for a Leader", async () => {
     api.guild.mockResolvedValue(guild("OwnAndAggregates"))
     const { unmount } = renderAt("/guild/raid")
 
@@ -968,7 +976,7 @@ describe("First page", () => {
     renderAt("/guild/raid")
     await waitFor(() =>
       expect(screen.getByTestId("location").textContent).toBe(
-        "/guild/raid/your-overview"
+        "/guild/raid/overview"
       )
     )
   })
@@ -1006,7 +1014,7 @@ describe("First page", () => {
     api.settings.mockResolvedValue(
       settings({
         firstPage: { leaders: "leaderboard", members: "loops" },
-        hiddenPages: { officers: [], members: ["damage", "loops"] },
+        hiddenPages: { officers: [], members: ["overview", "damage", "loops"] },
       })
     )
     renderAt("/guild/raid")
@@ -1021,7 +1029,9 @@ describe("First page", () => {
   it("sends a page hidden from the caller's role to the first visible one, keeping the query", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild", false, "Officer"))
     api.settings.mockResolvedValue(
-      settings({ hiddenPages: { officers: ["damage"], members: [] } })
+      settings({
+        hiddenPages: { officers: ["overview", "damage"], members: [] },
+      })
     )
     renderAt("/guild/raid/damage?season=113")
 

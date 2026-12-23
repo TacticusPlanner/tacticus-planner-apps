@@ -6,10 +6,9 @@ import type {
 } from "@workspace/game-catalog"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import { seasonEndCountdown } from "@/features/guild-raid/status"
 import { useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
-
-import { seasonEndCountdown } from "./guild-raids/guild-raid-countdowns"
 
 // The calendar's own definition id for a campaign-event window. The calendar carries no campaign
 // identity at all, so it only ever supplies the end time — which event is running comes from

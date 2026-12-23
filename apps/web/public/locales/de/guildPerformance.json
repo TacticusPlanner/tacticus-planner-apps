@@ -455,6 +455,46 @@
     "tokensCards": {
       "title": "Eine Karte pro Spieler",
       "content": "Die letzten sechs Saisons als Balken, mit dem neuesten Wert, dem Durchschnitt und den Bomben im Durchschnitt. Sortiere nach Durchschnitt oder Name."
+    },
+    "readinessTiles": {
+      "title": "Bereit zum Angriff",
+      "content": "Marken und Bomben, die die Gilde jetzt hat, und wie viele Spieler am Limit sind und Regeneration verschwenden."
+    },
+    "readinessTable": {
+      "title": "Wer angreifen kann",
+      "content": "Spieler am Limit stehen oben, dann die mit den meisten Marken. Die Countdowns laufen, solange die Seite offen ist."
+    },
+    "readinessHide": {
+      "title": "Deine Bereitschaft, deine Entscheidung",
+      "content": "In den Gildeneinstellungen verbirgst du deine Marken und deine Bombe vor der Gilde oder teilst sie wieder."
+    },
+    "overviewBoss": {
+      "title": "Aktueller Boss",
+      "content": "Der Boss und seine zwei Primes mit ihren LP und den Modifikatoren der Primes."
+    },
+    "overviewComps": {
+      "title": "Wer genutzt hat",
+      "content": "Wähle ein Raid-Team, um nur Spieler zu sehen, die es zuletzt eingesetzt haben. Wähle es erneut, um alle zu sehen."
+    },
+    "historyChart": {
+      "title": "PI pro Saison",
+      "content": "Die gestrichelte Linie ist der Gildenmedian. Zeige oder tippe auf eine Saison, um ihre Werte zu sehen."
+    },
+    "historyPlayer": {
+      "title": "Spieler wählen",
+      "content": "Folge der Linie eines Spielers. Leistung behält dieselbe Auswahl."
+    },
+    "historyTable": {
+      "title": "Saison für Saison",
+      "content": "PI, die Änderung zur Saison davor und Treffer, neueste zuerst."
+    },
+    "yourRightNow": {
+      "title": "Gerade jetzt",
+      "content": "Deine Marken und deine Bombe, dein Verbrauch in dieser Saison und dein PI-Trend. Jede Karte öffnet ihre Seite."
+    },
+    "yourGuildNow": {
+      "title": "Deine Gilde gerade jetzt",
+      "content": "Marken und Bomben, die die Gilde jetzt hat, und wie viele Spieler am Limit sind und Regeneration verschwenden."
     }
   },
   "performance": {
@@ -628,8 +668,13 @@
     }
   },
   "seasonless": {
-    "season": "Letzte 12 Saisons",
-    "reason": "Tokens umfasst die letzten 12 Saisons und ignoriert Filter"
+    "last12": "Letzte 12 Saisons",
+    "live": "Aktueller Stand",
+    "reason": {
+      "tokens": "Tokens umfasst die letzten 12 Saisons und ignoriert Filter",
+      "overview": "Die Übersicht zeigt den Raid, wie er jetzt ist, und ignoriert Filter",
+      "history": "Der Verlauf umfasst die letzten 12 Saisons"
+    }
   },
   "tokens": {
     "settingsLabel": "Tokens-Ansicht",
@@ -686,5 +731,159 @@
     "sparkLabel_other": "Letzte {{count}} Saisons: {{values}}",
     "empty": "keine",
     "saveFailed": "Deine Tokens-Ansicht konnte nicht gespeichert werden"
+  },
+  "readiness": {
+    "title": "Wer angreifen kann",
+    "full": "Voll",
+    "in": "in {{time}}",
+    "count": "{{current}}/{{max}}",
+    "capped": "am Limit",
+    "bombReady": "Bereit",
+    "bombNotReady": "Nicht bereit",
+    "bombLabel": "Bombe: {{state}}",
+    "onlyYou": "Nur du siehst das",
+    "notSharedRow": "Nicht geteilt · zählt in keiner Kachel",
+    "noDataRow": "Keine Markendaten · keine aktuelle Synchronisierung und keine Raid-Treffer gelesen",
+    "synced": "Synchronisiert {{time}}",
+    "neverSynced": "Keine aktuelle Synchronisierung",
+    "fromHits": "Keine aktuelle Synchronisierung, aus Raid-Treffern berechnet",
+    "asOf": "Geschätzt aus der letzten Synchronisierung jedes Spielers und den Raid-Treffern, Stand {{time}}",
+    "asOfSync": "Geschätzt aus der letzten Synchronisierung jedes Spielers",
+    "hide": "Meine Bereitschaft verbergen",
+    "share": "Meine Bereitschaft teilen",
+    "noRow": "Deine Gilde hat noch keine Bereitschaft für dich",
+    "showMore_one": "{{count}} weiteren Spieler anzeigen",
+    "showMore_other": "{{count}} weitere Spieler anzeigen",
+    "estimate": {
+      "title": "Über diese Schätzung",
+      "regeneration": "Marken und Bomben regenerieren mit der Zeit, daher zählen wir ab der letzten Synchronisierung jedes Spielers hoch. Ohne Synchronisierung in den letzten 14 Tagen spielen wir stattdessen die Raid-Treffer des Spielers nach.",
+      "hits": "Seitdem gespeicherte Raid-Treffer werden abgezogen. Treffer nach der hier gezeigten Zeit sind noch nicht mitgezählt.",
+      "bombs": "Für Bomben braucht es keine Synchronisierung: 18 Stunden nach dem letzten Bombentreffer des Spielers ist wieder eine bereit.",
+      "range": "Eine Angabe wie 1–2 heißt, dass die Treffer es noch nicht genau zeigen, meist bei gerade beigetretenen Spielern.",
+      "burned": "Verfallene Marken sind verlorene Regeneration: eine für je 12 Stunden, die ein Spieler während der Saison bei 3 von 3 steht."
+    },
+    "columns": {
+      "player": "Spieler",
+      "tokens": "Marken",
+      "nextToken": "Nächste Marke",
+      "burned": "Verfallen",
+      "bomb": "Bombe",
+      "bombReady": "Bombe bereit",
+      "teams": "Teams"
+    },
+    "tiles": {
+      "tokens": "Marken bereit",
+      "bombs": "Bomben verfügbar",
+      "capped": "Am Limit",
+      "ofSlots": "{{held}} / {{slots}}",
+      "visibleSlots": "{{held}} der {{shared}} Plätze, die wir sehen",
+      "everySlot": "In der ganzen Gilde",
+      "notShared": "−{{slots}} nicht geteilt",
+      "notSharedHint": "Markenplätze von Spielern, die ihre Bereitschaft verbergen",
+      "noData": "−{{slots}} ohne Daten",
+      "noDataHint": "Markenplätze von Spielern ohne Synchronisierung in den letzten 14 Tagen, solange die Raid-Treffer der Gilde nie gelesen wurden",
+      "ofPlayers_one": "von {{count}} Spieler",
+      "ofPlayers_other": "von {{count}} Spielern",
+      "nobodyCapped": "Niemand am Limit",
+      "wasting": "Regeneration geht verloren",
+      "burned": "{{tokens}} verfallen in Saison {{season}}"
+    },
+    "bombs": {
+      "ready_one": "{{count}} Bombe",
+      "ready_other": "{{count}} Bomben",
+      "damage": "{{min}}–{{max}} Schaden, im Schnitt {{average}}",
+      "active_one": "{{count}} jetzt meist aktiv",
+      "active_other": "{{count}} jetzt meist aktiv",
+      "activeHint": "Spieler, die in den letzten zwei Saisons an mindestens 2 Tagen in dieser Stunde einen Raid-Treffer gemacht haben",
+      "assumed_one": "{{count}} angenommen",
+      "assumed_other": "{{count}} angenommen",
+      "assumedHint": "Diese Spieler haben in den letzten zwei Saisons keine Bombe eingesetzt, daher nehmen wir an, dass sie ihre noch haben"
+    }
+  },
+  "overview": {
+    "boss": {
+      "title": "Aktueller Boss",
+      "next": "Nächster Boss",
+      "none": "Noch keine Bossdaten",
+      "failed": "Der aktuelle Boss konnte nicht geladen werden",
+      "finalSummary": "Endstand von Saison {{season}} ansehen",
+      "season": "Saison {{season}}",
+      "hits_one": "{{count}} Treffer erfasst",
+      "hits_other": "{{count}} Treffer erfasst",
+      "hp": "{{hp}} LP",
+      "killedAt": "{{name}} besiegt: {{time}}",
+      "prime": {
+        "left": "Linker Prime",
+        "right": "Rechter Prime"
+      },
+      "state": {
+        "killed": "Besiegt",
+        "notStarted": "Nicht begonnen",
+        "unknown": "LP unbekannt"
+      }
+    },
+    "bombs": {
+      "chance": "Tötungschance mit Bomben: {{chance}}",
+      "chanceActive": "Jetzt meist aktive: {{chance}}",
+      "needed_one": "Braucht {{bombs}} Bombe",
+      "needed_other": "Braucht {{bombs}} Bomben",
+      "neededRange": "Braucht {{least}} bis {{most}} Bomben",
+      "each": "Eine Bombe richtet in den letzten Treffern deiner Gilde {{lowest}} bis {{highest}} Schaden an"
+    },
+    "comps": {
+      "label": "Wer genutzt hat",
+      "hint": "Aus Raid-Treffern der zwei neuesten Saisons",
+      "noMatch": "Kein Spieler hat dieses Team genutzt",
+      "clear": "Zurücksetzen"
+    }
+  },
+  "history": {
+    "title": "Leistungsindex pro Saison",
+    "season": "Saison {{season}}",
+    "median": "Gildenmedian",
+    "others": "Andere Mitglieder",
+    "noHits": "Keine Treffer",
+    "noMatch": "Keine Treffer für diesen Filter",
+    "automatic": "Es ist kein Boss gewählt, daher nutzt jede Saison ihre eigene automatische Auswahl.",
+    "buildsUp": "Der Verlauf wächst mit jeder beendeten Saison",
+    "rank_ordinal_one": "{{count}}. von {{total}}",
+    "rank_ordinal_two": "{{count}}. von {{total}}",
+    "rank_ordinal_few": "{{count}}. von {{total}}",
+    "rank_ordinal_other": "{{count}}. von {{total}}",
+    "chart": {
+      "label": "Leistungsindex pro Saison, Diagramm",
+      "average": "{{value}} = Gildendurchschnitt"
+    },
+    "table": {
+      "medianTitle": "Gildenmedian pro Saison",
+      "playerTitle": "{{name}} pro Saison",
+      "season": "Saison",
+      "pi": "PI",
+      "change": "Änderung",
+      "hits": "Treffer",
+      "rank": "Platz"
+    }
+  },
+  "rightNow": {
+    "title": "Gerade jetzt",
+    "failed": "Das konnte nicht geladen werden",
+    "ready": {
+      "title": "Marken und Bombe",
+      "sync": "Synchronisiere deine Spielerdaten, um deine Marken zu sehen"
+    },
+    "tokens": {
+      "title": "Marken in dieser Saison",
+      "titleSeason": "Marken in Saison {{season}}",
+      "soFar": "Bisher {{spent}} von {{max}}",
+      "final": "{{spent}} von {{max}}",
+      "compare": "Letzte Saison {{last}} · Durchschnitt {{average}}",
+      "none": "Noch keine Saison gespeichert"
+    },
+    "trend": {
+      "title": "PI-Trend",
+      "sinceLast": "{{change}} seit der letzten Saison",
+      "sinceSeason": "{{change}} seit Saison {{season}}"
+    },
+    "guild": "Deine Gilde gerade jetzt"
   }
 }

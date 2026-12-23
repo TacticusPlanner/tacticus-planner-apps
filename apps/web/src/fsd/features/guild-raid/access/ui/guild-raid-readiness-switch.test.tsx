@@ -1,9 +1,13 @@
+import {
+  guildResponse,
+  raidSettingsResponse,
+} from "@/test/fixtures/guild-raid-pages"
 import { render, screen, waitFor } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const { api } = vi.hoisted(() => ({
-  api: { getSettings: vi.fn(), putSettings: vi.fn() },
+  api: { getSettings: vi.fn(), putSettings: vi.fn(), raidSettings: vi.fn() },
 }))
 
 vi.mock("react-i18next", () => ({
@@ -22,11 +26,14 @@ vi.mock("@/shared/api", async (importOriginal) => {
         return call.method === "GET"
           ? api.getSettings()
           : api.putSettings(call.body)
+      if (call.path === "/api/v1/guild") return guildResponse("Own")
+      if (call.path === "/api/v1/guild/raid/settings") return api.raidSettings()
       throw new Error(`Unexpected call ${call.method} ${call.path}`)
     }),
   }
 })
 
+import { guildRaidPerformanceKeys } from "@/entities/guild-raid/performance"
 import { ApiError } from "@/shared/api"
 
 import { GuildRaidReadinessSwitch } from "./guild-raid-readiness-switch"
@@ -44,12 +51,34 @@ const stored = {
 }
 
 const renderSwitch = () =>
-  render(<GuildRaidReadinessSwitch />, { auth: { authenticated: true } })
+  render(<GuildRaidReadinessSwitch />, {
+    auth: { authenticated: true },
+    route: "/guild/settings",
+  })
 
 describe("GuildRaidReadinessSwitch", () => {
   beforeEach(() => {
     api.getSettings.mockReset()
     api.putSettings.mockReset()
+    api.raidSettings.mockReset().mockResolvedValue(raidSettingsResponse())
+  })
+
+  it("links to the Overview, or to Your overview for a role that doesn't see it", async () => {
+    api.getSettings.mockResolvedValue(stored)
+    const { unmount } = renderSwitch()
+    expect(
+      await screen.findByTestId("guild-raid-readiness-open")
+    ).toHaveAttribute("href", "/guild/raid/overview")
+    unmount()
+
+    api.raidSettings.mockResolvedValue(raidSettingsResponse(["overview"]))
+    renderSwitch()
+    await waitFor(() =>
+      expect(screen.getByTestId("guild-raid-readiness-open")).toHaveAttribute(
+        "href",
+        "/guild/raid/your-overview"
+      )
+    )
   })
 
   it("is on for an account that never changed it", async () => {
@@ -68,7 +97,9 @@ describe("GuildRaidReadinessSwitch", () => {
     api.putSettings.mockImplementation((body: typeof stored) =>
       Promise.resolve({ ...body, revision: 4 })
     )
-    renderSwitch()
+    const { queryClient } = renderSwitch()
+    // Readiness was opened before, in this session.
+    queryClient.setQueryData(guildRaidPerformanceKeys.readiness, {})
     const toggle = screen.getByTestId("guild-raid-readiness-switch")
     await waitFor(() => expect(toggle).toBeEnabled())
 
@@ -85,6 +116,11 @@ describe("GuildRaidReadinessSwitch", () => {
     )
     await waitFor(() => expect(toggle).toBeEnabled())
     expect(toggle).not.toBeChecked()
+    // Its next view reads the new choice.
+    expect(
+      queryClient.getQueryState(guildRaidPerformanceKeys.readiness)
+        ?.isInvalidated
+    ).toBe(true)
   })
 
   it("puts the switch back and shows an error when the save fails", async () => {

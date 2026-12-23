@@ -24,7 +24,7 @@ vi.mock("../../../model/guild-raids/damage/use-guild-raid-damage", () => ({
   useGuildRaidDamage: (season: unknown, key: string) =>
     useGuildRaidDamage(season, key),
 }))
-vi.mock("../../../model/guild-raids/use-guild-raid-catalog", () => ({
+vi.mock("@/features/guild-raid/status", () => ({
   useGuildRaidCatalog: () => ({
     resolveName: (id: string) => `name:${id}`,
     hasName: () => true,

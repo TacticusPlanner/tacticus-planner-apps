@@ -37,6 +37,11 @@ const commonPerformance = (locale: typeof enCommon) => ({
   loopsDescription: locale.guild.tabs.raidLoopsDescription,
   performance: locale.guild.tabs.raidPerformance,
   performanceDescription: locale.guild.tabs.raidPerformanceDescription,
+  overview: locale.guild.tabs.raidOverview,
+  overviewDescription: locale.guild.tabs.raidOverviewDescription,
+  history: locale.guild.tabs.raidHistory,
+  historyDescription: locale.guild.tabs.raidHistoryDescription,
+  readinessCard: locale.guild.raidReadiness,
   captureFailed: locale.capture.failed,
   raidDefaults: locale.guild.raidDefaults,
   tourRaidDefaults: locale.tour.guild.steps.raidDefaults,
@@ -74,6 +79,7 @@ const SAME_AS_ENGLISH = new Set([
   "filters.code.Rare",
   "filters.code.Uncommon",
   "filters.setPick",
+  "history.table.pi",
   "hitFilters.chip.between",
   "hitFilters.chip.two",
   "hitFilters.chip.more",
@@ -94,6 +100,8 @@ const SAME_AS_ENGLISH = new Set([
   "placement.label",
   "raidDefaults.pages.tokens",
   "raidDefaults.visibility.page",
+  "readiness.count",
+  "readiness.tiles.ofSlots",
   "summary.parts.encounters.Boss",
   "summary.parts.encounters.Primes",
   "summary.pick",
@@ -103,9 +111,9 @@ const SAME_AS_ENGLISH = new Set([
   "tokens.legend.around",
 ])
 
-// Words that read the same in one language only: Name (de).
+// Words that read the same in one language only: Name, "in 4h" and Teams (de).
 const SAME_AS_ENGLISH_IN: Partial<Record<string, ReadonlySet<string>>> = {
-  de: new Set(["tokens.sort.name"]),
+  de: new Set(["readiness.columns.teams", "readiness.in", "tokens.sort.name"]),
 }
 
 describe.each(Object.entries(sources))(

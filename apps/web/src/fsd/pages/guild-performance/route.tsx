@@ -45,6 +45,14 @@ const PerformanceTab = lazy(loadPerformance)
 const loadTokens = () =>
   import("./ui/tokens/tokens-tab").then((m) => ({ default: m.TokensTab }))
 const TokensTab = lazy(loadTokens)
+const loadOverview = () =>
+  import("./ui/overview/overview-tab").then((m) => ({
+    default: m.OverviewTab,
+  }))
+const OverviewTab = lazy(loadOverview)
+const loadHistory = () =>
+  import("./ui/history/history-tab").then((m) => ({ default: m.HistoryTab }))
+const HistoryTab = lazy(loadHistory)
 
 // Nested under "/guild/raid" — see app/routes.tsx, which owns the path, the layout element and the
 // ProtectedRoute wrapping, and splices this array in as `children`. An unknown tab renders nothing here:
@@ -56,6 +64,11 @@ export const routes: RouteObject[] = [
     loader: preloadOnMatch(loadLanding),
     // Only redirects: no page view of its own.
     handle: redirectOnlyHandle,
+  },
+  {
+    path: "overview",
+    element: <OverviewTab />,
+    loader: preloadOnMatch(loadOverview),
   },
   {
     path: "your-overview",
@@ -77,6 +90,11 @@ export const routes: RouteObject[] = [
     path: "performance",
     element: <PerformanceTab />,
     loader: preloadOnMatch(loadPerformance),
+  },
+  {
+    path: "history",
+    element: <HistoryTab />,
+    loader: preloadOnMatch(loadHistory),
   },
   {
     path: "tokens",

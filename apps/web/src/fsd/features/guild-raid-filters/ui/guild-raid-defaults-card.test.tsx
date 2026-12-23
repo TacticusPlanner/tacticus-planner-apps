@@ -117,12 +117,17 @@ async function pickPage(group: "leaders" | "members", page: string) {
 
 describe("GuildRaidDefaultsCard", () => {
   it("shows a stored page the app has not built as coming soon, and Not changed yet", async () => {
+    // A page a newer API knows and this app doesn't.
+    api.settings.mockResolvedValue({
+      ...stored(),
+      firstPage: { leaders: "scores", members: "yourOverview" },
+    })
     render(<GuildRaidDefaultsCard />)
 
     expect(
       await screen.findByTestId("guild-raid-first-page-leaders")
     ).toHaveTextContent(
-      'guild.raidDefaults.firstPage.comingSoon {"page":"guild.raidDefaults.pages.overview"}'
+      'guild.raidDefaults.firstPage.comingSoon {"page":"guild.raidDefaults.pages.scores"}'
     )
     // The whole label: the old "coming soon" wording contains this key too.
     expect(

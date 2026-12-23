@@ -181,6 +181,7 @@ describe("buildModifierContext", () => {
     )
     expect(ctx).toEqual({
       kind: "prime",
+      bossUnitSetId: "the-boss",
       modifiers: [mod({ modifierId: "a" })],
     })
   })

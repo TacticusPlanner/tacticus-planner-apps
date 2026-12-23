@@ -6,6 +6,7 @@ import {
   fmtDecimal,
   fmtFull,
   fmtHp,
+  fmtSignedDecimal,
   fmtSignedPct,
   ratioTo,
   tokensPer10M,
@@ -32,6 +33,14 @@ describe("guild performance formats", () => {
     expect(fmtSignedPct(ratioTo(2_104_000, 1_420_000), "en")).toBe("+48%")
     expect(fmtSignedPct(0.92, "en")).toBe("−8%")
     expect(fmtSignedPct(null, "en")).toBe("—")
+  })
+
+  it("signs a difference by its rounded value, never as −0.00", () => {
+    expect(fmtSignedDecimal(0.0399, "en")).toBe("+0.04")
+    expect(fmtSignedDecimal(-0.1, "en")).toBe("−0.10")
+    expect(fmtSignedDecimal(-0.004, "en")).toBe("0.00")
+    expect(fmtSignedDecimal(0.04, "de")).toBe("+0,04")
+    expect(fmtSignedDecimal(null, "en")).toBe("—")
   })
 
   it("puts the band edges at ±20%", () => {

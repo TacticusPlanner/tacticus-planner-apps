@@ -7,67 +7,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
-import { Badge } from "@workspace/ui/components/badge"
-import { Progress } from "@workspace/ui/components/progress"
 import { Pressable } from "@workspace/ui/components/pressable"
 
 import { RaidBossPortrait } from "@/entities/raid-boss"
-import { DetailsOverlay } from "@/shared/ui"
-
 import {
   countActivatedModifiers,
   nextModifierToActivate,
-} from "../../../model/guild-raids/guild-raid-modifier-selection"
-import type {
-  GuildRaidModifierView,
-  GuildRaidPrimeView,
-} from "../../../model/guild-raids/guild-raid-status-view-model"
-
-function ModifierRow({ modifier }: { modifier: GuildRaidModifierView }) {
-  const { t } = useTranslation("dailies")
-  const { description } = modifier
-  const descriptionText =
-    description.kind === "amount"
-      ? description.text
-      : t(
-          description.direction === "increases"
-            ? "guildRaids.status.modifierIncreases"
-            : "guildRaids.status.modifierReduces",
-          { label: description.label }
-        )
-
-  return (
-    <div
-      className="flex flex-wrap items-center justify-between gap-2 border-t py-2 first:border-t-0 first:pt-0"
-      data-testid="guild-raid-modifier"
-    >
-      <span className="text-sm">{descriptionText}</span>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        {modifier.activation.kind === "known" ? (
-          <>
-            <Badge variant={modifier.activation.active ? "default" : "outline"}>
-              {modifier.activation.active
-                ? t("guildRaids.status.modifierActive")
-                : t("guildRaids.status.modifierPending")}
-            </Badge>
-            <span>
-              {t("guildRaids.status.modifierThreshold", {
-                hp: modifier.activation.remainingHp,
-              })}
-            </span>
-          </>
-        ) : (
-          <>
-            <Badge variant="outline">
-              {t("guildRaids.status.modifierUnknown")}
-            </Badge>
-            <span>{t("guildRaids.status.modifierThresholdUnavailable")}</span>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
+  RaidHpBar,
+  RaidModifierList,
+  RaidModifierRow,
+} from "@/features/guild-raid/status"
+import type { GuildRaidPrimeView } from "@/features/guild-raid/status"
+import { DetailsOverlay } from "@/shared/ui"
 
 function ModifiersSection({ prime }: { prime: GuildRaidPrimeView }) {
   const { t } = useTranslation("dailies")
@@ -108,7 +59,7 @@ function ModifiersSection({ prime }: { prime: GuildRaidPrimeView }) {
             data-testid="guild-raid-next-modifier-trigger"
           >
             {next ? (
-              <ModifierRow modifier={next} />
+              <RaidModifierRow modifier={next} />
             ) : (
               <span className="text-sm text-muted-foreground">
                 {t("guildRaids.status.modifiersAllActive")}
@@ -121,14 +72,7 @@ function ModifiersSection({ prime }: { prime: GuildRaidPrimeView }) {
           </Pressable>
         }
       >
-        <div className="flex flex-col gap-2">
-          {modifiers.map((modifier, index) => (
-            <ModifierRow
-              key={`${modifier.modifierId}-${index}`}
-              modifier={modifier}
-            />
-          ))}
-        </div>
+        <RaidModifierList modifiers={modifiers} />
       </DetailsOverlay>
     </div>
   )
@@ -144,10 +88,10 @@ export function GuildRaidPrimeCard({
   position: "left" | "right"
 }) {
   const { t } = useTranslation("dailies")
-  const hpPercent =
-    prime.hp.kind === "known" && prime.hp.max > 0
-      ? Math.max(0, Math.min(100, (prime.hp.remaining / prime.hp.max) * 100))
-      : 0
+  const hp =
+    prime.hp.kind === "known"
+      ? { remaining: prime.hp.remaining, maximum: prime.hp.max }
+      : { remaining: 0, maximum: 0 }
   const positionLabel = t(
     position === "left"
       ? "guildRaids.status.primeLeftLabel"
@@ -185,11 +129,7 @@ export function GuildRaidPrimeCard({
                 className="flex flex-col gap-0.5"
                 data-testid="guild-raid-prime-hp"
               >
-                <Progress
-                  className="h-1.5"
-                  indicatorClassName="bg-destructive"
-                  value={hpPercent}
-                />
+                <RaidHpBar {...hp} size="sm" />
                 <span className="text-xs text-muted-foreground">{hpText}</span>
               </div>
             </div>
@@ -215,7 +155,7 @@ export function GuildRaidPrimeCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="flex flex-col gap-1" data-testid="guild-raid-prime-hp">
-          <Progress indicatorClassName="bg-destructive" value={hpPercent} />
+          <RaidHpBar {...hp} />
           <span className="text-sm text-muted-foreground">{hpText}</span>
         </div>
         <ModifiersSection prime={prime} />

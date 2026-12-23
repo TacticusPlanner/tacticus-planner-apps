@@ -26,6 +26,12 @@ export type GuildRaidTokens = S["GuildRaidTokensResponse"]
 export type GuildRaidTokensSeason = S["GuildRaidTokensSeason"]
 export type GuildRaidTokensRow = S["GuildRaidTokensRow"]
 
+export type GuildRaidReadiness = S["GuildRaidReadinessResponse"]
+export type GuildRaidReadinessRow = S["GuildRaidReadinessRow"]
+export type GuildRaidReadinessBucket = S["GuildRaidReadinessBucket"]
+export type GuildRaidReadinessTotals = S["GuildRaidReadinessTotals"]
+export type GuildRaidHistory = S["GuildRaidHistoryResponse"]
+
 /** A stored season number, or the newest stored season. */
 export type GuildRaidSeasonRef = number | "latest"
 
@@ -93,4 +99,24 @@ export function getGuildRaidHits(
  *  allows (spec: guild-performance-tokens). */
 export function getGuildRaidTokens(signal?: AbortSignal) {
   return unwrap(apiClient().GET("/api/v1/guild/raid/tokens", { signal }))
+}
+
+/** Each player's raid tokens and bomb as the API estimates them now, as the caller's access allows
+ *  (spec: guild-performance-readiness). Stored data only: it never asks the game. */
+export function getGuildRaidReadiness(signal?: AbortSignal) {
+  return unwrap(apiClient().GET("/api/v1/guild/raid/readiness", { signal }))
+}
+
+/** Each player's PI in the guild's newest 12 stored seasons, oldest first (spec: guild-performance-history). */
+export function getGuildRaidHistory(
+  filter: GuildRaidFilterRequest,
+  signal?: AbortSignal
+) {
+  const { bosses, encounters, damage, kills } = query(filter, [])
+  return unwrap(
+    apiClient().GET("/api/v1/guild/raid/history", {
+      params: { query: { bosses, encounters, damage, kills } },
+      signal,
+    })
+  )
 }

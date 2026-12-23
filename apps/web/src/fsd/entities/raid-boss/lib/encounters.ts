@@ -118,7 +118,14 @@ export function buildModifierContext(
   if (!slot) return { kind: "none" }
 
   if (unit.kind === "prime") {
-    return { kind: "prime", modifiers: slot.encounter.modifiers }
+    const boss = slot.setEncounters.find(
+      (encounter) => encounter.encounterType !== "Crystal"
+    )
+    return {
+      kind: "prime",
+      modifiers: slot.encounter.modifiers,
+      bossUnitSetId: boss?.unitSetId ?? unit.unitSetId,
+    }
   }
 
   const primes = slot.setEncounters

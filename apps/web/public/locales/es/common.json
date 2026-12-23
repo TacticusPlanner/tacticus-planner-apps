@@ -1196,7 +1196,11 @@
       "warHistory": "Historial",
       "warHistoryDescription": "Tus Guerras de gremios pasadas, sus ataques y porcentajes de victoria.",
       "raidTokens": "Fichas",
-      "raidTokensDescription": "Quién gastó sus fichas y bombas en cada temporada, y quién las dejó sin usar."
+      "raidTokensDescription": "Quién gastó sus fichas y bombas en cada temporada, y quién las dejó sin usar.",
+      "raidOverview": "Resumen",
+      "raidOverviewDescription": "Cómo va la incursión ahora y quién debería golpear después.",
+      "raidHistory": "Historial",
+      "raidHistoryDescription": "El PI temporada a temporada, frente a la mediana del gremio."
     },
     "settingsTabs": {
       "label": "Categorías de ajustes",
@@ -1361,11 +1365,12 @@
     },
     "raidReadiness": {
       "title": "Preparación para la incursión",
-      "description": "Si tu gremio ve tus fichas de incursión y tus bombas.",
+      "description": "Si tu gremio ve tus fichas de incursión y tu bomba.",
       "label": "Compartir mis fichas de incursión y mi preparación de bombas con mi gremio",
-      "hint": "Tu gremio lo verá en una próxima actualización de Rendimiento del gremio.",
+      "hint": "Tu gremio ve una estimación en la página Resumen, calculada con tu última sincronización y los golpes de incursión del gremio. Si lo desactivas, apareces como «No compartido».",
       "loadFailed": "No se pudieron cargar tus ajustes.",
-      "saveFailed": "No se pudo guardar el cambio"
+      "saveFailed": "No se pudo guardar el cambio",
+      "open": "Verlo en la incursión del gremio"
     },
     "raidDefaults": {
       "title": "Valores predeterminados de la incursión",
