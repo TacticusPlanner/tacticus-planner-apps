@@ -36,6 +36,7 @@ const GRID_CLASS =
 export function GoalsCards({
   isMobile,
   rows,
+  idSuffix = "",
   actions,
   estimates,
   metrics,
@@ -73,6 +74,10 @@ export function GoalsCards({
     progressPending,
   })
 
+  const positions = new Map(
+    rows.map((row, index) => [row.goalId, index + 1] as const)
+  )
+
   const renderCard = (
     row: (typeof rows)[number],
     sortable?: SortableRenderProps
@@ -104,6 +109,9 @@ export function GoalsCards({
           data-reached={reached || undefined}
           data-season-fit={fitOffset}
           data-testid="goal-row"
+          // Web vitals attribution stops at a card's long class list before it reaches the list's
+          // id, so each card needs its own; by position, as a goal's id must not reach analytics.
+          id={`goal-card${idSuffix}-${positions.get(row.goalId)}`}
           tabIndex={-1}
           ref={sortable?.setNodeRef}
           style={sortable?.style}
@@ -154,7 +162,11 @@ export function GoalsCards({
           {isMobile ? null : <ProgressExplainer />}
         </div>
       ) : null}
-      <ul className={GRID_CLASS} data-testid="goals-list-cards">
+      <ul
+        className={GRID_CLASS}
+        data-testid="goals-list-cards"
+        id={`goals-list-cards${idSuffix}`}
+      >
         {/* Phones reorder in their own mode, so nothing here could start a drag. */}
         {isMobile ? (
           rows.map((row) => renderCard(row))

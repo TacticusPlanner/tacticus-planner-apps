@@ -865,6 +865,28 @@ describe("GoalsPage", () => {
     ).toBeInTheDocument()
   })
 
+  it("gives the goals list one id, and each grouped list its own", async () => {
+    listGoals.mockResolvedValue({
+      goals: [
+        activeGoal,
+        { ...activeGoal, goalId: "goal-2", goalType: "Ability" },
+      ],
+    })
+    renderPage()
+    const listIds = () =>
+      screen.getAllByTestId("goals-list-table").map((list) => list.id)
+
+    await screen.findByTestId("goals-list-table")
+    expect(listIds()).toEqual(["goals-list-table"])
+    expect(document.getElementById("goals-list")).toContainElement(
+      screen.getByTestId("goals-list-table")
+    )
+
+    fireEvent.click(screen.getByTestId("goals-group-by-type"))
+    await screen.findByRole("heading", { name: /^Ability/ })
+    expect(listIds()).toEqual(["goals-list-table-1", "goals-list-table-2"])
+  })
+
   it("leads with the type holding the top-priority goal under Group by type", async () => {
     writePreference(storedPreference("goals", "group"), "type")
     listGoals.mockResolvedValue({
