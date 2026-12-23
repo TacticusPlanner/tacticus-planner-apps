@@ -828,11 +828,11 @@
     "planWizard": {
       "steps": {
         "stepper": {
-          "title": "Fünf Schritte",
-          "content": "Ziel, Verbesserungen, Teams, Durchläufe und Tokens, dann Prüfen und erstellen. Gespeichert wird erst beim Erstellen."
+          "title": "Vier Schritte",
+          "content": "Ziel, Verbesserungen, Teams, dann Prüfen. Gespeichert wird erst beim Erstellen."
         },
         "progress": {
-          "title": "Fünf Schritte",
+          "title": "Vier Schritte",
           "content": "Die Zeile oben zeigt, wo du gerade bist. Mit Zurück kehrst du zu einem früheren Schritt zurück. Gespeichert wird erst beim Erstellen."
         },
         "horizon": {
@@ -1163,15 +1163,10 @@
       "splitBonus": "{{free}} gratis + {{ad}} Werbung + {{bonus}} Bonuslieferung",
       "leftOver_one": "{{count}} übrig",
       "leftOver_other": "{{count}} übrig",
-      "reachedThen": "Erreicht: {{steps}} · {{next}}",
       "headerReached": "Am Ende von Durchlauf {{run}}: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
       "headerReachedUnknown": "Am Ende des nächsten Durchlaufs: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
-      "gainPoints": "+{{points}} Punkte",
       "gainCurrency": "+{{earned}} Währung verdient · {{currency}} übrig nach Truhen",
-      "gainChests_one": "+{{chests}} Truhe",
-      "gainChests_other": "+{{chests}} Truhen",
       "summaryShort": {
-        "tokens": "Tokens",
         "points": "Punkte",
         "chests": "Truhen",
         "shards": "Splitter"
@@ -1422,7 +1417,6 @@
     "openFromSuggestions": "Alle Lanes für ein Ziel planen",
     "title": "{{name}} planen",
     "back": "Zurück",
-    "next": "Weiter",
     "create": "Plan erstellen",
     "creating": "Wird erstellt…",
     "retryFailed": "Fehlgeschlagene wiederholen",
@@ -1431,8 +1425,7 @@
       "target": "Ziel",
       "upgrades": "Verbesserungen",
       "teams": "Teams",
-      "runs": "Durchläufe und Tokens",
-      "review": "Prüfen und erstellen"
+      "review": "Prüfen"
     },
     "states": {
       "loading": "Plan wird geladen",
@@ -1564,7 +1557,7 @@
         "summary": "So liest du diese Liste",
         "picked": "Ausgewählt nach Punkten pro Farmtag. Jede ist vor dem Durchlauf bereit, dem sie hilft.",
         "points": "Die Punkte einer Verbesserung setzen die darüber als erledigt voraus und ändern sich nicht, wenn du andere aus- oder abwählst. Die Summe deiner Auswahl steht in der Planübersicht.",
-        "dates": "Ausgewählte Verbesserungen werden in dieser Reihenfolge gefarmt und teilen sich deinen Vorrat und deine tägliche Energie. Wenn du eine abwählst, können die anderen früher fertig werden. Deine anderen Ziele sind nicht eingerechnet."
+        "dates": "Ausgewählte Verbesserungen werden in dieser Reihenfolge gefarmt und teilen sich deinen Vorrat und deine tägliche Energie. Wenn du eine abwählst, können die anderen früher fertig werden. Deine anderen Ziele sind hier nicht eingerechnet; unter Prüfen siehst du die Termine mit ihnen."
       },
       "energy": "{{energy}} Energie",
       "noEnergy": "Keine Kampagnenenergie",
@@ -1584,7 +1577,8 @@
       "headingDays_one": "Nutze den {{count}} verbleibenden Tag",
       "headingDays_other": "Nutze die verbleibenden {{count}} Tage",
       "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
-      "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}."
+      "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}.",
+      "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen"
     },
     "teams": {
       "yours": "Deins",
@@ -1618,17 +1612,15 @@
       "project": "Projekt",
       "newProject": "Neues Projekt",
       "newProjectName": "{{name}} · {{step}}",
-      "goals": "Zu erstellende Ziele",
-      "teams": "Teams",
-      "runs": "Durchlauf-Eingaben",
-      "final": "Am Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte Reserve",
-      "finalShort": "Am Ende von Durchlauf {{run}}: für {{step}} fehlen {{points}} Punkte",
+      "final": "Erreicht mit {{points}} Punkten Reserve",
+      "finalShort": "{{points}} Punkte fehlen",
       "items": {
         "project": "Projekt erstellen",
         "goals": "Ziele für {{name}}",
         "teams": "{{lane}}-Teams",
         "runs": "Durchlauf-Eingaben",
-        "existingGoals": "Vorhandene Ziele zum Projekt hinzufügen"
+        "existingGoals": "Vorhandene Ziele zum Projekt hinzufügen",
+        "goalOrder": "Diese Ziele zuerst farmen"
       },
       "status": {
         "pending": "Ausstehend",
@@ -1636,20 +1628,16 @@
         "failed": "Fehlgeschlagen"
       },
       "newProjectNameLabel": "Name des neuen Projekts",
-      "heading": "Prüfen und erstellen",
-      "nothing": "Nichts zu ändern",
+      "heading": "Bereit zum Erstellen",
       "removeTeam": "{{name}} aus {{lane}} entfernen",
       "updateTeam": "{{name}} in {{lane}} aktualisieren",
       "createTeam": "{{name}} in {{lane}} erstellen",
       "createTeamNamed": "{{name}} erstellen",
       "updateTeamNamed": "{{name}} aktualisieren",
       "removeTeamNamed": "{{name}} entfernen",
-      "goalsCaveat_one": "Hier zählt das Ziel oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
-      "goalsCaveat_other": "Hier zählen die {{count}} Ziele oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
-      "finalOnceDone": "Sobald die Upgrades erledigt sind, bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
-      "today": "Mit dem heutigen Kader: {{step}} · {{points}} Punkte",
-      "todayNone": "Mit dem heutigen Kader: keine neue Stufe · {{points}} Punkte",
-      "upgradesCaveat": "Hier zählen die behaltenen Upgrades als erledigt. Bis dahin zählt die Event-Seite deinen synchronisierten Kader, ihre Werte starten also niedriger.",
+      "finalOnceDone": "Erreicht mit {{points}} Punkten Reserve, sobald die Verbesserungen fertig sind",
+      "today": "Bis dahin zählt die Eventseite deinen heutigen Kader: {{step}}, {{points}} Punkte",
+      "todayNone": "Bis dahin zählt die Eventseite deinen heutigen Kader: keine neue Stufe, {{points}} Punkte",
       "existingGoals": "Bereits geplant, kommen ins Projekt",
       "noProject": "Keine Ziele zu erstellen, daher entsteht kein Projekt.",
       "unlock": "Freischalten",
@@ -1658,14 +1646,22 @@
         "noProject": "Das Projekt konnte nicht erstellt werden.",
         "network": "Keine Verbindung. Prüfe sie und versuche es erneut.",
         "server": "Der Server hatte ein Problem. Versuche es gleich erneut."
-      }
-    },
-    "toast": {
-      "created": "Plan erstellt: {{what}}",
-      "openProject": "Projekt öffnen",
-      "saved": "Plan gespeichert",
-      "goalsAdded_one": "{{count}} Ziel zum Projekt hinzugefügt",
-      "goalsAdded_other": "{{count}} Ziele zum Projekt hinzugefügt"
+      },
+      "stepBy": "{{step}} bis {{date}}",
+      "alreadyPlanned_one": "{{count}} schon geplant",
+      "alreadyPlanned_other": "{{count}} schon geplant",
+      "noGoals": "Keine Ziele zu erstellen",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "teamsInLanes_one": "{{teams}} in {{count}} Bahn",
+      "teamsInLanes_other": "{{teams}} in {{count}} Bahnen",
+      "noTeams": "Keine Teams zu erstellen",
+      "removesTeams_one": "Entfernt {{count}} Team",
+      "removesTeams_other": "Entfernt {{count}} Teams",
+      "tokens_one": "{{count}} Token",
+      "tokens_other": "{{count}} Tokens",
+      "runWithInputs": "Durchlauf {{run}}, mit geänderten Annahmen",
+      "afterCreate": "Öffne nach dem Erstellen die heutigen Raids und beginne mit {{name}}."
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",
@@ -1712,7 +1708,53 @@
       "startOverTitle": "Diesen Plan neu beginnen?",
       "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
     },
-    "leave": "Plan verlassen"
+    "leave": "Plan verlassen",
+    "nextStep": {
+      "upgrades": "Weiter: Verbesserungen",
+      "teams": "Weiter: Teams",
+      "review": "Weiter: Prüfen"
+    },
+    "placement": {
+      "heading": "Wann sollen diese Ziele gefarmt werden?",
+      "loading": "Termine mit deinen anderen Zielen werden berechnet",
+      "failed": "Die Termine konnten nicht berechnet werden. Du kannst trotzdem wählen und den Plan erstellen.",
+      "first": {
+        "label": "Zuerst, vor meinen anderen Zielen",
+        "others": "Deine anderen Ziele warten, bis diese fertig sind."
+      },
+      "after": {
+        "label": "Nach meinen anderen Zielen",
+        "others": "Deine anderen Ziele behalten ihre Termine."
+      },
+      "ready": "Alle fertig bis {{date}}.",
+      "readyInTime": "Alle fertig bis {{date}}, rechtzeitig für Durchlauf {{run}}.",
+      "readyDuring": "Fertig bis {{date}}, während Durchlauf {{run}}.",
+      "readyLate": "Fertig bis {{date}}, nach Durchlauf {{run}}.",
+      "undated_one": "{{count}} Ziel hat keinen Termin: etwas dafür ist noch nicht farmbar.",
+      "undated_other": "{{count}} Ziele haben keinen Termin: etwas dafür ist noch nicht farmbar.",
+      "nothingToFarm": "Für diese Ziele gibt es nichts mehr zu farmen.",
+      "moves_one": "Das verschiebt {{count}} anderen Plan für ein Legendäres Event:",
+      "moves_other": "Das verschiebt {{count}} andere Pläne für Legendäre Events:",
+      "movesTo": "verschiebt sich auf",
+      "around": "um den {{date}}",
+      "on": "{{date}}",
+      "movedLate": {
+        "no": "Weiter rechtzeitig für Durchlauf {{run}}, {{date}}",
+        "now": "Verpasst Durchlauf {{run}}, {{date}}",
+        "already": "War schon zu spät für Durchlauf {{run}}, {{date}}",
+        "fewer": "{{to}} von {{of}} Zielen fertig für Durchlauf {{run}}, {{date}}, statt {{from}}"
+      }
+    },
+    "created": {
+      "heading": "Plan erstellt",
+      "startWith": "Seine Ziele kommen jetzt zuerst. Öffne die heutigen Raids und beginne mit {{name}}.",
+      "readyBy": "Seine Ziele kommen nach deinen anderen Zielen: alle fertig bis {{date}}.",
+      "openRaids": "Heutige Raids öffnen",
+      "openEvent": "Eventseite öffnen",
+      "openProject": "Projekt öffnen",
+      "goalsAdded_one": "{{count}} Ziel zum Projekt hinzugefügt",
+      "goalsAdded_other": "{{count}} Ziele zum Projekt hinzugefügt"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

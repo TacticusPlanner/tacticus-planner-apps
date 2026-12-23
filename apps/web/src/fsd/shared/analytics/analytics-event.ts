@@ -242,7 +242,7 @@ type LegendaryEventPlanWizardOpenedEvent = {
 type LegendaryEventPlanWizardStepEvent = {
   type: "legendary_event_plan_wizard_step_viewed"
   eventId: string
-  step: "target" | "upgrades" | "teams" | "runs" | "review"
+  step: "target" | "upgrades" | "teams" | "review"
 }
 
 /** An event page tab was shown: on opening the page and on each tab change, which page views
@@ -280,7 +280,11 @@ type LegendaryEventPlanCreatedEvent = {
   existingGoals: number
   teams: number
   ok: boolean
-  failedParts: ("project" | "existingGoals" | "goals" | "teams" | "runs")[]
+  /** The goals were put before the player's other goals, after them, or there were none. */
+  goalPlacement: "first" | "after" | "none"
+  failedParts: (
+    "project" | "existingGoals" | "goals" | "goalOrder" | "teams" | "runs"
+  )[]
   failureReasons: string[]
 }
 

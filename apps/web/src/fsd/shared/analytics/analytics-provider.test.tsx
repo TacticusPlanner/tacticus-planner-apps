@@ -634,6 +634,7 @@ describe("useAnalyticsActions", () => {
       existingGoals: 1,
       teams: 3,
       ok: false,
+      goalPlacement: "after",
       failedParts: ["goals", "teams"],
       failureReasons: ["goalLimit", "network"],
     })

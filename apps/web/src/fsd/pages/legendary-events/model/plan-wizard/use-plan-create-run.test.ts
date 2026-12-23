@@ -16,6 +16,7 @@ const api = vi.hoisted(() => ({
   changeProjectMembership: vi.fn(),
   enqueue: vi.fn(),
   listGoals: vi.fn(),
+  updateGoalOrder: vi.fn(),
 }))
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -23,6 +24,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/entities/goal", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/goal")>()),
   createCombinedGoals: api.createCombinedGoals,
+  updateGoalOrder: api.updateGoalOrder,
   goalQueries: {
     lists: () => ["goals", "list"],
     list: () => ({ queryKey: ["goals", "list"], queryFn: api.listGoals }),
@@ -62,7 +64,15 @@ function setup() {
   })
   const run = async (
     destination: PlanDestination | null,
-    { writes = WRITES, onlyFailed = false } = {}
+    {
+      writes = WRITES,
+      onlyFailed = false,
+      farmFirst = null,
+    }: {
+      writes?: PlanWrites
+      onlyFailed?: boolean
+      farmFirst?: { unitId: string; goalIds: string[] }[] | null
+    } = {}
   ) => {
     let outcome: Awaited<ReturnType<typeof result.current.run>> | undefined
     await act(async () => {
@@ -73,6 +83,7 @@ function setup() {
         projectTarget: { run: 3, points: 1000 },
         runs: [3],
         teamName: (team) => team.name,
+        farmFirst,
         onlyFailed,
       })
     })
@@ -85,10 +96,20 @@ describe("usePlanCreate", () => {
   beforeEach(() => {
     for (const mock of Object.values(api)) mock.mockReset()
     api.createProject.mockResolvedValue({ projectId: "project-1" })
-    api.createCombinedGoals.mockResolvedValue({})
+    api.createCombinedGoals.mockResolvedValue({
+      goals: [{ goalId: "new-calgar" }],
+    })
+    api.updateGoalOrder.mockResolvedValue({})
+    api.listGoals.mockResolvedValue({
+      orderRevision: 7,
+      goals: ["other", "goal-dante", "new-calgar"].map((goalId, index) => ({
+        goalId,
+        globalPriority: index + 1,
+        status: "Active",
+      })),
+    })
     api.changeProjectMembership.mockResolvedValue({})
     api.enqueue.mockResolvedValue("saved")
-    api.listGoals.mockResolvedValue({ goals: [{ goalId: "goal-dante" }] })
   })
 
   it("adds the goals that already exist to the new project", async () => {
@@ -162,5 +183,56 @@ describe("usePlanCreate", () => {
     expect(api.createProject).toHaveBeenCalledOnce()
     expect(api.createCombinedGoals).toHaveBeenCalledOnce()
     expect(api.enqueue).toHaveBeenCalledTimes(2)
+  })
+
+  const FIRST = [
+    { unitId: "calgar", goalIds: [] },
+    { unitId: "dante", goalIds: ["goal-dante"] },
+  ]
+
+  it("moves the plan's goals to the top in the plan's order when they are farmed first", async () => {
+    const { run } = setup()
+    const outcome = await run(
+      { kind: "new", name: "Uthar" },
+      { farmFirst: FIRST }
+    )
+    expect(outcome.ok).toBe(true)
+    expect(api.updateGoalOrder).toHaveBeenCalledExactlyOnceWith(
+      ["new-calgar", "goal-dante", "other"],
+      7
+    )
+  })
+
+  it("leaves the order alone when the goals come after the others", async () => {
+    const { run } = setup()
+    await run({ kind: "new", name: "Uthar" })
+    expect(api.updateGoalOrder).not.toHaveBeenCalled()
+  })
+
+  it("reads the order again once when it changed meanwhile, and sets it again on every retry", async () => {
+    api.updateGoalOrder.mockRejectedValueOnce(
+      new ApiError(409, "Changed", {
+        issueCode: "goalOrderStale",
+        current: { revision: 8, goalIds: [] },
+      })
+    )
+    api.enqueue.mockResolvedValueOnce("conflict")
+    const { result, run } = setup()
+    const destination = { kind: "new", name: "Uthar" } as const
+    const outcome = await run(destination, { farmFirst: FIRST })
+    expect(outcome.failures).toEqual([{ part: "teams", reason: "planChanged" }])
+    // Once for the goals that already exist, twice for the order.
+    expect(api.listGoals).toHaveBeenCalledTimes(3)
+    expect(api.updateGoalOrder).toHaveBeenCalledTimes(2)
+    await run(destination, { farmFirst: FIRST, onlyFailed: true })
+    expect(api.updateGoalOrder).toHaveBeenCalledTimes(3)
+    expect(api.updateGoalOrder.mock.lastCall?.[0]).toEqual([
+      "new-calgar",
+      "goal-dante",
+      "other",
+    ])
+    expect(result.current.items.every((item) => item.status === "done")).toBe(
+      true
+    )
   })
 })

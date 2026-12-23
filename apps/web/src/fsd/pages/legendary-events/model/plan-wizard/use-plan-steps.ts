@@ -5,6 +5,14 @@ import { PLAN_WIZARD_STEPS } from "./plan-draft"
 import type { PlanWizardStep } from "./plan-draft"
 import { readPlanDraft, savePlanDraft } from "./plan-draft-storage"
 
+/** Links and history from before the token plan moved into Review. */
+const FORMER_RUNS_STEP = "runs"
+
+const requestedStep = (value: string | null) =>
+  value === FORMER_RUNS_STEP ? "review" : value
+
+const [, ...LATER_STEPS] = PLAN_WIZARD_STEPS
+
 const stepIndex = (value: string | null) =>
   PLAN_WIZARD_STEPS.indexOf(value as PlanWizardStep)
 
@@ -18,7 +26,7 @@ export function usePlanSteps(eventId: string) {
   const [params, setParams] = useSearchParams()
   const [stored] = useState(() => readPlanDraft(eventId))
   const [visited, setVisited] = useState(stored?.visited ?? 0)
-  const requested = params.get("step") ?? stored?.step ?? null
+  const requested = requestedStep(params.get("step")) ?? stored?.step ?? null
   const index = Math.min(Math.max(stepIndex(requested), 0), visited)
   const step = PLAN_WIZARD_STEPS[index] ?? PLAN_WIZARD_STEPS[0]
   useEffect(() => {
@@ -57,6 +65,6 @@ export function usePlanSteps(eventId: string) {
     visited,
     setStep,
     previous: PLAN_WIZARD_STEPS[index - 1],
-    next: PLAN_WIZARD_STEPS[index + 1],
+    next: LATER_STEPS[index],
   }
 }

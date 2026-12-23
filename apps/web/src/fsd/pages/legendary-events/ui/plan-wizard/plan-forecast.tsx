@@ -1,5 +1,4 @@
 import { useMemo } from "react"
-import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
@@ -11,6 +10,7 @@ import { eventUnitChipData } from "@/entities/legendary-event"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { storedPreference } from "@/shared/lib"
 
+import { useEventCurrencyIcon } from "../../model/legendary-event/use-event-currency-icon"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
@@ -27,11 +27,12 @@ const RUN_FORECAST_OPEN_KEY = storedPreference(
 )
 
 /**
- * Step 4 (spec: runs and tokens step shows its content): the token plan and run forecast of the
- * draft teams on the run inputs chosen on the Target step, open by default and not reported as the
- * event page's expand events. The leftover-tokens line opens the Teams step on that lane.
+ * The runs on Review (spec: review shows the forecast and the token plan): the run forecast and token
+ * plan of the draft teams on the run inputs chosen on the Target step, closed until opened and not
+ * reported as the event page's expand events. The leftover-tokens line opens the Teams step on that
+ * lane.
  */
-export function RunsStep({
+export function PlanForecast({
   draft,
   source,
   onOpenTeams,
@@ -40,8 +41,8 @@ export function RunsStep({
   source: Extract<PlanSource, { status: "ready" }>
   onOpenTeams: (laneId: LegendaryEventLaneId) => void
 }) {
-  const { t } = useTranslation("legendaryEvents")
   const isMobile = useIsMobile()
+  const currencyIcon = useEventCurrencyIcon(source.event.id)
   const { event } = source
   const roster = source.inputs.roster
   // The team popovers' chips show rank, rarity and abilities from the synced roster.
@@ -51,11 +52,10 @@ export function RunsStep({
     return (unitId: string) => eventUnitChipData(unitId, rosterById)
   }, [roster])
   return (
-    <section className="flex flex-col gap-6" data-testid="plan-wizard-runs">
-      <h2 className="text-lg font-semibold">{t("planWizard.steps.runs")}</h2>
+    <div className="flex min-w-0 flex-col gap-3" data-testid="plan-wizard-runs">
       {/* The forecast leads, as on the Plan tab (audit X2, W12). */}
       <RunForecastSection
-        defaultOpen
+        currencyIcon={currencyIcon}
         eventId={event.id}
         headlineRun={draft.horizon}
         isMobile={isMobile}
@@ -79,12 +79,11 @@ export function RunsStep({
         chipOf={chipOf}
         event={event}
         eventId={event.id}
-        defaultOpen
         isMobile={isMobile}
         openPreference={TOKEN_PLAN_OPEN_KEY}
         trackExpand={false}
         view={draft.tokenView}
       />
-    </section>
+    </div>
   )
 }

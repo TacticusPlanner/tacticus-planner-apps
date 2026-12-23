@@ -82,6 +82,38 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   useProjects: () => PROJECTS,
 }))
 
+const placements = vi.hoisted(() => ({ units: [] as { length: number }[] }))
+/** When each placement's goals are done: undefined while it is worked out. */
+const PLACED: Record<"first" | "after", string | undefined> = {
+  first: undefined,
+  after: undefined,
+}
+const cleanupPlaced = () => {
+  PLACED.first = "2026-10-20"
+  PLACED.after = "2026-10-20"
+}
+vi.mock("@/features/goal-planning", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/features/goal-planning")>()
+  return {
+    ...actual,
+    useGoalPlacements: (
+      units: Parameters<typeof actual.useGoalPlacements>[0]
+    ) => {
+      placements.units.push(units)
+      const done = (date: string | undefined) =>
+        date === undefined
+          ? undefined
+          : new Map(
+              actual
+                .placedGoalIds(units)
+                .map((goalId) => [goalId, { days: 10, date }])
+            )
+      return { first: done(PLACED.first), after: done(PLACED.after) }
+    },
+  }
+})
+
 const SOURCE: Extract<PlanSource, { status: "ready" }> = {
   status: "ready",
   event: utharEvent,
@@ -104,6 +136,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   run.mockReset()
+  cleanupPlaced()
   FARMING.status = "ready"
   MISSING_ONSLAUGHT.clear()
   createState.items = []
@@ -276,8 +309,11 @@ describe("PlanWizard", () => {
     ).toBe(false)
   })
 
-  it("walks the five steps and creates the plan in a new project", async () => {
-    const router = renderWizard()
+  it("walks the four steps, creates the plan in a new project and says what to do next", async () => {
+    renderWizard()
+    expect(screen.getByTestId("plan-wizard-next")).toHaveTextContent(
+      "Next: upgrades"
+    )
     await next()
     expect(
       await screen.findByTestId("plan-wizard-upgrades")
@@ -292,12 +328,11 @@ describe("PlanWizard", () => {
       ).getAllByTestId("plan-wizard-team").length
     ).toBeGreaterThan(0)
     await next()
+    expect(screen.getByTestId("plan-wizard-review")).toBeInTheDocument()
     expect(screen.getByTestId("plan-wizard-runs")).toBeInTheDocument()
     expect(
       screen.queryByTestId("plan-wizard-run-inputs")
     ).not.toBeInTheDocument()
-    await next()
-    expect(screen.getByTestId("plan-wizard-review")).toBeInTheDocument()
     expect(screen.getByTestId("plan-wizard-project-name")).toHaveValue(
       "votanUthar · Unlock"
     )
@@ -327,10 +362,96 @@ describe("PlanWizard", () => {
         ok: true,
       })
     )
+    expect(await screen.findByTestId("plan-wizard-created")).toHaveTextContent(
+      "Plan created"
+    )
+    expect(screen.getByTestId("plan-wizard-created-event")).toHaveAttribute(
+      "href",
+      `/legendary-events/${utharEvent.id}`
+    )
+    expect(screen.getByTestId("plan-wizard-created-project")).toHaveAttribute(
+      "href",
+      "/plan/goals?project=project-1"
+    )
+    expect(screen.queryByTestId("plan-wizard-footer")).not.toBeInTheDocument()
+  })
+
+  it("asks when to farm the goals, starts on First when only that is in time, and sends the order", async () => {
+    renderWizard()
+    const calls = placements.units
+    PLACED.first = "2026-10-20"
+    PLACED.after = "2027-05-01"
+    await searchOver()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option")[2]!
+    )
+    await next()
+    // Straight to Review, with the teams as suggested.
+    await userEvent.click(screen.getByTestId("plan-wizard-skip-teams"))
+    const first = screen.getByTestId("plan-wizard-placement-first")
+    const after = screen.getByTestId("plan-wizard-placement-after")
+    expect(calls.at(-1)?.length).toBeGreaterThan(0)
+    expect(within(first).getByRole("radio")).toBeChecked()
+    expect(first).toHaveTextContent("All ready by Oct 20, in time for run 3.")
+    expect(after).toHaveTextContent("Ready by May 1, after run 3.")
+    await userEvent.click(within(after).getByRole("radio"))
+    await userEvent.click(within(first).getByRole("radio"))
+    // Pressing the picked one again keeps it.
+    await userEvent.click(within(first).getByRole("radio"))
+    expect(within(first).getByRole("radio")).toBeChecked()
+
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe(
-        `/legendary-events/${utharEvent.id}`
-      )
+      expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
+    )
+    await userEvent.click(screen.getByTestId("plan-wizard-create"))
+    const units = run.mock.calls[0]![0].farmFirst
+    expect(units.length).toBeGreaterThan(0)
+    expect(capture).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "legendary_event_plan_created",
+        goalPlacement: "first",
+      })
+    )
+    expect(
+      await screen.findByTestId("plan-wizard-created-next")
+    ).toHaveTextContent(/^Its goals come first now\./)
+    expect(screen.getByTestId("plan-wizard-created-raids")).toHaveAttribute(
+      "href",
+      "/dailies/raids"
+    )
+  })
+
+  it("waits for the dates before Create, and leaves the order alone when the goals come after", async () => {
+    PLACED.first = undefined
+    PLACED.after = undefined
+    renderWizard()
+    await searchOver()
+    await userEvent.click(
+      screen.getAllByTestId("plan-wizard-target-option")[2]!
+    )
+    await next()
+    await userEvent.click(screen.getByTestId("plan-wizard-skip-teams"))
+    expect(screen.getByTestId("plan-wizard-create")).toBeDisabled()
+    cleanupPlaced()
+    await userEvent.click(screen.getByRole("button", { name: "Back" }))
+    await next()
+    // No other goals to farm: one date, nothing to choose.
+    expect(
+      screen.queryByTestId("plan-wizard-placement-first")
+    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("plan-wizard-placement")).toHaveTextContent(
+      "All ready by Oct 20, in time for run 3."
+    )
+    await userEvent.click(screen.getByTestId("plan-wizard-create"))
+    expect(run.mock.calls[0]![0].farmFirst).toBeNull()
+  })
+
+  it("opens Review for a link to the former runs step", async () => {
+    const router = renderWizard()
+    for (let step = 0; step < 3; step += 1) await next()
+    await router.navigate("?step=runs")
+    await waitFor(() =>
+      expect(router.state.location.search).toBe("?step=review")
     )
   })
 
@@ -381,7 +502,7 @@ describe("PlanWizard", () => {
     const toReview = async () => {
       FARMING.status = "unavailable"
       renderWizard()
-      for (let step = 0; step < 4; step += 1) await next()
+      for (let step = 0; step < 3; step += 1) await next()
     }
 
     it("waits for the projects, so the event's own one gets the plan's run and points", async () => {
@@ -418,7 +539,7 @@ describe("PlanWizard", () => {
 
   it("retries the first attempt's items, not a re-derived draft", async () => {
     renderWizard()
-    for (let step = 0; step < 4; step += 1) await next()
+    for (let step = 0; step < 3; step += 1) await next()
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
     )
@@ -453,7 +574,6 @@ describe("PlanWizard", () => {
     ).toBeInTheDocument()
     // Visited steps stay reachable from the stepper; later ones do not.
     expect(screen.getByTestId("plan-wizard-step-teams")).toBeEnabled()
-    expect(screen.getByTestId("plan-wizard-step-runs")).toBeDisabled()
     expect(screen.getByTestId("plan-wizard-step-review")).toBeDisabled()
     await userEvent.click(screen.getByTestId("plan-wizard-step-target"))
     expect(screen.getByTestId("plan-wizard-target")).toBeInTheDocument()
@@ -490,7 +610,7 @@ describe("PlanWizard", () => {
     expect(footer).toHaveClass("bottom-0")
     expect(document.querySelector("[data-hides-mobile-nav]")).not.toBeNull()
     expect(screen.getByTestId("plan-wizard-progress")).toHaveTextContent(
-      "Step 1 of 5 · Target"
+      "Step 1 of 4 · Target"
     )
     expect(
       within(footer).getByTestId("plan-wizard-summary")
@@ -711,7 +831,6 @@ describe("PlanWizard", () => {
     await userEvent.type(name, "Renamed")
     await userEvent.click(screen.getByTestId("team-editor-save"))
     await next()
-    await next()
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
     )
@@ -755,7 +874,6 @@ describe("PlanWizard", () => {
     )
     await userEvent.click(screen.getByTestId("team-editor-save"))
     await next()
-    await next()
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
     )
@@ -777,7 +895,6 @@ describe("PlanWizard", () => {
     )
     await userEvent.click(screen.getByTestId("plan-wizard-teams-replace"))
     await next()
-    await next()
     const removal = screen.getByTestId("plan-wizard-review-remove")
     expect(removal).toHaveTextContent("Remove Mine from Alpha")
     expect(removal).toHaveClass("text-destructive")
@@ -786,10 +903,14 @@ describe("PlanWizard", () => {
       created === 1 ? "Create 1 team" : `Create ${created} teams`
     )
     expect(
-      within(screen.getByTestId("plan-wizard-review-runs")).getByText(
-        "Nothing to change"
+      screen.getByRole("button", { name: /^\d+ teams? in .+Removes 1 team/ })
+    ).toHaveAttribute("aria-expanded", "false")
+    // No run input changed: the line has nothing to open.
+    expect(
+      within(screen.getByTestId("plan-wizard-review-runs")).queryByRole(
+        "button"
       )
-    ).toBeInTheDocument()
+    ).not.toBeInTheDocument()
   })
 
   it("names a removed lane-default team on Review as the Teams step shows it", async () => {
@@ -816,7 +937,6 @@ describe("PlanWizard", () => {
     expect(name).toBeTruthy()
     expect(name).not.toBe("alpha")
     await next()
-    await next()
     // The name already starts with its lane, so Review adds no "from Alpha" (audit W6).
     expect(screen.getByTestId("plan-wizard-review-remove")).toHaveTextContent(
       `Remove ${name}`
@@ -833,7 +953,7 @@ describe("PlanWizard", () => {
 
   it("offers Retry failed at once after a partial failure", async () => {
     renderWizard()
-    for (let step = 0; step < 4; step += 1) await next()
+    for (let step = 0; step < 3; step += 1) await next()
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
     )

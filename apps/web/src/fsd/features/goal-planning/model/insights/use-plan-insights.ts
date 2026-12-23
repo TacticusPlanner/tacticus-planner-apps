@@ -9,6 +9,7 @@ import {
 } from "@workspace/player-data/queries"
 
 import { useGlobalGoalPlan } from "@/entities/goal"
+import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
 import { usePlanningSettings } from "@/entities/planning-setting"
 import {
@@ -31,6 +32,13 @@ import {
   toOrbs,
   toXpBooks,
 } from "../shared/read-data"
+
+/** Another plan to run instead of the account's Active goals: the same goals in another order, or
+ *  with goals not created yet. `key` changes whenever the added goals do. */
+export interface PlanWhatIf {
+  entries: readonly { goal: GoalDetail }[]
+  key: string
+}
 
 type FetchState =
   | { status: "idle" }
@@ -59,9 +67,13 @@ type FetchState =
  * batch-fetch shape as `usePlanEstimate`, but covers every costable goal type (Rank, MoW Ability,
  * Ascension, Unlock, Shards) rather than Rank alone — Character Ability has no cost data anywhere and
  * contributes nothing. No-ops (the empty result) while no project is selected or it has no costable
- * members. The actual aggregation is pure and lives in `plan-insights-calc.ts` — this hook is only the batch-fetch + caching shell around it, mirroring `usePlanEstimate`.
+ * members. `whatIf` runs another plan through the same engine and inputs (what the dates become if goals
+ * are added or moved). The actual aggregation is pure and lives in `plan-insights-calc.ts` — this hook is only the batch-fetch + caching shell around it, mirroring `usePlanEstimate`.
  */
-export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
+export function usePlanInsights(
+  scopeGoalIds?: readonly string[] | null,
+  whatIf?: PlanWhatIf
+) {
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useGlobalGoalPlan()
   const {
@@ -120,7 +132,7 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
   const [fetchState, setFetchState] = useState<FetchState>({ status: "idle" })
   const [runAttempt, setRunAttempt] = useState(0)
 
-  const activeMembers = globalPlan.entries
+  const activeMembers = whatIf?.entries ?? globalPlan.entries
   const scopeIds = scopeGoalIds ? new Set(scopeGoalIds) : undefined
   const scopeKey = scopeGoalIds
     ? scopeGoalIds.toSorted(compareCodeUnits).join(",")
@@ -179,7 +191,7 @@ export function usePlanInsights(scopeGoalIds?: readonly string[] | null) {
     powerLevel,
     eliteCampaignMinPowerLevel,
   ].join("|")
-  const calculationKey = `${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}`
+  const calculationKey = `${whatIf?.key ?? ""}:${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}`
   // A project scope that holds none of the plan's Active goals has nothing to report.
   const hasQuery =
     isAuthenticated &&

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
-import { toast } from "@workspace/ui/lib/toast"
 import { ArrowLeft } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
@@ -41,11 +40,14 @@ import {
 } from "../../model/plan-wizard/plan-summary.model"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import { usePlanWizardTutorial } from "./plan-wizard.tutorial"
+import { PlanCreated } from "./plan-created"
 import { ReviewStep } from "./review-step"
-import { RunsStep } from "./runs-step"
 import { TargetStep } from "./target-step"
 import { TeamsStep } from "./teams-step"
 import { UpgradesStep } from "./upgrades-step"
+import type { CreatedPlan } from "../../model/plan-wizard/plan-placement"
+import { useGoalPlacement } from "../../model/plan-wizard/use-goal-placement"
+import type { GoalPlacementState } from "../../model/plan-wizard/use-goal-placement"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
 import {
   clearPlanDraft,
@@ -64,6 +66,9 @@ interface CreateSnapshot {
   projectTarget: PlanProjectTarget
   runs: readonly LegendaryEventRun[]
   teamName: (team: DraftTeam) => string
+  placement: GoalPlacementState
+  /** Each unit's goals that existed, in the plan's order. */
+  units: { unitId: string; goalIds: readonly string[] }[]
 }
 
 export type PlanWizardEntry =
@@ -73,10 +78,10 @@ export type PlanWizardEntry =
 const TEAM_NAME_MAX_LENGTH = 60
 
 /**
- * The 1-click plan wizard (spec: five steps with a preview before anything is written): Target,
- * Upgrades, Teams, Runs and tokens, Review and create. A stepper on the left from 768px, a
- * "Step N of 5" header with chips for visited steps and a progress bar below it, the plan summary,
- * and a sticky Back / Next footer. The step is the `?step=` parameter, so the browser's Back and
+ * The 1-click plan wizard (spec: four steps with a preview before anything is written): Target,
+ * Upgrades, Teams, Review, then a finish screen. A stepper on the left from 768px, a "Step N of 4"
+ * header and a progress bar below it, the plan summary, and a Back / Next footer at the bottom of
+ * the window. The step is the `?step=` parameter, so the browser's Back and
  * Forward move between steps (spec: wizard step is kept in the URL). The draft is kept in the tab, so
  * leaving and coming back continues it; nothing is written until Create.
  */
@@ -120,7 +125,7 @@ export function PlanWizard({
     setLane(laneId)
     setStep("teams")
   }
-  const [created, setCreated] = useState(false)
+  const [created, setCreated] = useState<CreatedPlan | null>(null)
   useTourPageSteps(usePlanWizardTutorial())
   const { captureEvent } = useAnalyticsActions()
   const reported = useRef(false)
@@ -171,28 +176,15 @@ export function PlanWizard({
     ]
   )
 
-  // The event page opens at its top: the wizard's scroll position would hide its title and countdown
-  // (LE audit 3, O4).
-  useEffect(() => {
-    if (!created) return
-    void navigate(eventPath)
-    // Not cancelled on cleanup: leaving the route unmounts the wizard before the frame runs.
-    requestAnimationFrame(() => window.scrollTo({ top: 0 }))
-  }, [created, navigate, eventPath])
-
-  const countLabels = (made: { goals: number; teams: number }) =>
-    [
-      made.goals > 0
-        ? t("planWizard.counts.goals", { count: made.goals })
-        : null,
-      made.teams > 0
-        ? t("planWizard.counts.teams", { count: made.teams })
-        : null,
-    ].filter((part) => part !== null)
-
   // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
   // built from, so Retry failed resends exactly the first attempt's items.
   const [snapshot, setSnapshot] = useState<CreateSnapshot | null>(null)
+  const { choose: onPlace, ...placement } = useGoalPlacement(
+    draft,
+    destination.value?.kind === "existing" ? destination.value.projectId : null,
+    step === "review" && snapshot === null
+  )
+  const shownPlacement = snapshot?.placement ?? placement
   // Also without goals to file: the event's own project still gets the planned run and points.
   const destinationReady =
     !destination.loading &&
@@ -221,14 +213,21 @@ export function PlanWizard({
         },
         runs: draft.runs,
         teamName: (team) => names.get(team.key) ?? "",
+        placement,
+        units: draft.chains.map((chain) => ({
+          unitId: chain.unitId,
+          goalIds: chain.plannedGoalIds,
+        })),
       }
       setSnapshot(frozen)
     }
-    const { writes: sent, ...rest } = frozen
+    const { writes: sent, placement: placed, units, ...rest } = frozen
+    const place = placed.status === "none" ? null : placed.placement
     const result = await create.run({
       ...rest,
       writes: sent,
       targetEventId: source.event.id,
+      farmFirst: place === "first" ? units : null,
       onlyFailed: create.items.length > 0,
     })
     const { goals, existingGoals, teams } = writeCounts(sent)
@@ -239,6 +238,7 @@ export function PlanWizard({
       existingGoals,
       teams,
       ok: result.ok,
+      goalPlacement: place ?? "none",
       failedParts: result.failures.map((failure) => failure.part),
       failureReasons: result.failures.map((failure) => failure.reason),
     })
@@ -250,7 +250,6 @@ export function PlanWizard({
     }
     // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
     clearPlanDraft(source.event.id)
-    const projectId = result.projectId
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
     if (
       sent.goals.length === 0 &&
@@ -258,28 +257,26 @@ export function PlanWizard({
       sent.lanes.length === 0 &&
       sent.runs.length === 0
     ) {
-      setCreated(true)
+      void navigate(eventPath)
+      // The event page opens at its top: the wizard's scroll position would hide its title and
+      // countdown (LE audit 3, O4).
+      requestAnimationFrame(() => window.scrollTo({ top: 0 }))
       return
     }
-    const made = countLabels({ goals, teams })
-    let message = t("planWizard.toast.saved")
-    if (made.length > 0) {
-      message = t("planWizard.toast.created", { what: made.join(", ") })
-    } else if (existingGoals > 0) {
-      message = t("planWizard.toast.goalsAdded", { count: existingGoals })
-    }
-    toast.success(
-      message,
-      projectId
-        ? {
-            action: {
-              label: t("planWizard.toast.openProject"),
-              onClick: () => void navigate(`/plan/goals?project=${projectId}`),
-            },
-          }
-        : undefined
-    )
-    setCreated(true)
+    const startUnit = units[0]
+    setCreated({
+      goals,
+      existingGoals,
+      teams,
+      placement: place,
+      startWith:
+        place === "first" && startUnit
+          ? source.inputs.nameOf(startUnit.unitId)
+          : null,
+      readyDate:
+        placed.status === "ready" ? placed[placed.placement].date : null,
+      projectId: result.projectId,
+    })
   }
 
   const failed = create.items.some((item) => item.status === "failed")
@@ -292,7 +289,14 @@ export function PlanWizard({
   const createLabel = () => {
     switch (createAction(shownWrites)) {
       case "create": {
-        const parts = countLabels(counts)
+        const parts = [
+          counts.goals > 0
+            ? t("planWizard.counts.goals", { count: counts.goals })
+            : null,
+          counts.teams > 0
+            ? t("planWizard.counts.teams", { count: counts.teams })
+            : null,
+        ].filter((part) => part !== null)
         return parts.length === 2
           ? t("planWizard.createBoth", { goals: parts[0], teams: parts[1] })
           : t("planWizard.createOne", { what: parts[0] })
@@ -321,8 +325,13 @@ export function PlanWizard({
     />
   )
 
+  if (created) return <PlanCreated eventPath={eventPath} plan={created} />
   return (
-    <div className="flex min-w-0 flex-col gap-4" data-testid="plan-wizard">
+    // As tall as the page area, so the footer sits at the bottom of the window on a short step too.
+    <div
+      className="flex min-w-0 flex-1 flex-col gap-4"
+      data-testid="plan-wizard"
+    >
       {/* Phones hide the app's bottom navigation while the wizard is open: its own Back / Next
           bar takes that place (audit W1, mobile-layout.css). */}
       {isMobile ? <span data-hides-mobile-nav="" hidden /> : null}
@@ -431,12 +440,14 @@ export function PlanWizard({
                 source={source}
               />
             ) : null}
-            {step === "upgrades" ? <UpgradesStep draft={draft} /> : null}
+            {step === "upgrades" ? (
+              <UpgradesStep
+                draft={draft}
+                onSkipTeams={() => setStep("review")}
+              />
+            ) : null}
             {step === "teams" ? (
               <TeamsStep draft={draft} lane={lane} onLaneChange={setLane} />
-            ) : null}
-            {step === "runs" ? (
-              <RunsStep draft={draft} onOpenTeams={openTeams} source={source} />
             ) : null}
             {step === "review" ? (
               <ReviewStep
@@ -445,6 +456,10 @@ export function PlanWizard({
                 draft={draft}
                 exploring={exploring}
                 locked={locked}
+                onOpenTeams={openTeams}
+                onPlace={onPlace}
+                placement={shownPlacement}
+                source={source}
                 writes={shownWrites}
               />
             ) : null}
@@ -453,7 +468,7 @@ export function PlanWizard({
       </div>
       <div
         className={cn(
-          "sticky z-10 -mx-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:px-6",
+          "sticky z-10 -mx-4 mt-auto -mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t bg-background px-4 py-3 sm:-mx-6 sm:-mb-6 sm:px-6",
           // The bottom navigation is hidden while the wizard is open (audit W1).
           "bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         )}
@@ -485,10 +500,12 @@ export function PlanWizard({
             data-testid="plan-wizard-create"
             disabled={
               create.running ||
-              created ||
               // Retry failed resends the frozen snapshot: it needs neither the search nor a
               // destination.
-              (!snapshot && (exploring || !destinationReady))
+              (!snapshot &&
+                (exploring ||
+                  placement.status === "loading" ||
+                  !destinationReady))
             }
             onClick={() => void runCreate()}
           >
@@ -505,7 +522,7 @@ export function PlanWizard({
             disabled={draft.target === null}
             onClick={() => setStep(nextStep)}
           >
-            {t("planWizard.next")}
+            {t(`planWizard.nextStep.${nextStep}`)}
           </Button>
         )}
       </div>

@@ -102,6 +102,7 @@ vi.mock("../unlock-paths/use-campaign-gate-context", () => ({
 vi.mock("./plan-insights-calc", () => ({ computePlanInsights: compute }))
 
 import { EMPTY_PLAN_INSIGHTS_RESULT } from "./use-plan-insights.domain"
+import type { GoalDetail } from "@/entities/goal"
 import { usePlanInsights } from "./use-plan-insights"
 
 describe("usePlanInsights", () => {
@@ -149,6 +150,34 @@ describe("usePlanInsights", () => {
     rerender()
     await waitFor(() => expect(result.current.result.energyTotal).toBe(1))
   })
+  it("runs another plan than the account's, again when its goals change, and none for an empty scope", async () => {
+    catalog.upgradesReady = true
+    catalog.battlesReady = true
+    const entries = [
+      {
+        goal: {
+          ...stable.plan.entries[0]?.goal,
+          goalId: "preview:calgar:0",
+        } as GoalDetail,
+      },
+    ]
+    const { result, rerender } = renderHook(
+      ({ key, scope }: { key: string; scope: string[] | null }) =>
+        usePlanInsights(scope, { entries, key }),
+      { initialProps: { key: "first", scope: [] as string[] | null } }
+    )
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(compute).not.toHaveBeenCalled()
+
+    rerender({ key: "first", scope: null })
+    await waitFor(() => expect(compute).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(result.current.loading).toBe(false))
+    expect(JSON.stringify(compute.mock.lastCall)).toContain("preview:calgar:0")
+
+    rerender({ key: "after", scope: null })
+    await waitFor(() => expect(compute).toHaveBeenCalledTimes(2))
+  })
+
   it("reports a failed catalog read instead of loading forever, and retries it", async () => {
     catalog.upgradesReady = true
     catalog.catalogReadError = true

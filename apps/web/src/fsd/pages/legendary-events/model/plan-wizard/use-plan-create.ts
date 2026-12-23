@@ -4,8 +4,11 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import {
   createCombinedGoals,
+  goalOrderConflict,
   goalQueries,
+  inFlightInGlobalOrder,
   MAX_GOALS_PER_TYPE,
+  updateGoalOrder,
 } from "@/entities/goal"
 import {
   createLegendaryEventTeam,
@@ -49,7 +52,7 @@ export type CreateItemStatus = "pending" | "done" | "failed"
 /** One line of the creation checklist (spec: each item shows pending, done or failed). */
 export interface CreateItem {
   key: string
-  kind: "project" | "existingGoals" | "goals" | "teams" | "runs"
+  kind: "project" | "existingGoals" | "goals" | "goalOrder" | "teams" | "runs"
   /** The unit (goals) or lane (teams) the item is about. */
   subject?: string
   status: CreateItemStatus
@@ -235,8 +238,40 @@ async function aimExistingProject(
 }
 
 /**
+ * Moves the plan's goals to the top of the account's order, in `goalIds`' order. Each try reads the
+ * order afresh, since the goals were just created; one that changed meanwhile is read once more.
+ */
+async function farmGoalsFirst(
+  queryClient: ReturnType<typeof useQueryClient>,
+  goalIds: readonly string[]
+) {
+  const move = async () => {
+    const list = await queryClient.query({
+      ...goalQueries.list(false),
+      staleTime: 0,
+    })
+    const order = inFlightInGlobalOrder(list.goals).map((goal) => goal.goalId)
+    const inPlan = goalIds.filter((goalId) => order.includes(goalId))
+    // The plan's own order, not the one its goals had among the others.
+    const block = [
+      ...inPlan,
+      ...order.filter((goalId) => !inPlan.includes(goalId)),
+    ]
+    if (block.every((goalId, at) => goalId === order[at])) return
+    await updateGoalOrder(block, list.orderRevision)
+  }
+  try {
+    await move()
+  } catch (error) {
+    if (!goalOrderConflict(error)) throw error
+    await move()
+  }
+}
+
+/**
  * Create (spec: creation files goals in a project targeting the event): the project when new, each
- * unit's goals in one combined creation into it, each lane's team writes through the plan's write
+ * unit's goals in one combined creation into it, the goals moved to the top when they are farmed
+ * first, each lane's team writes through the plan's write
  * queue, then the edited run inputs. Every item reports its own result; Retry resends only the
  * failed ones. Nothing is rolled back.
  */
@@ -247,6 +282,8 @@ export function usePlanCreate(eventId: string) {
   const [items, setItems] = useState<CreateItem[]>([])
   const [running, setRunning] = useState(false)
   const projectId = useRef<string | null>(null)
+  /** The goals made for each unit, kept for a retry's order. */
+  const createdGoalIds = useRef(new Map<string, string[]>())
 
   const setStatus = (key: string, status: CreateItemStatus, error?: string) =>
     setItems((current) =>
@@ -302,6 +339,7 @@ export function usePlanCreate(eventId: string) {
     projectTarget,
     runs,
     teamName,
+    farmFirst,
     onlyFailed,
   }: {
     writes: PlanWrites
@@ -311,6 +349,9 @@ export function usePlanCreate(eventId: string) {
     projectTarget: PlanProjectTarget
     runs: readonly LegendaryEventRun[]
     teamName: (team: DraftTeam) => string
+    /** Each unit's existing goals, in the order the plan farms them, when they go before the
+     *  player's other goals; null leaves the order as it is. */
+    farmFirst: readonly { unitId: string; goalIds: readonly string[] }[] | null
     onlyFailed: boolean
   }): Promise<{
     ok: boolean
@@ -345,6 +386,15 @@ export function usePlanCreate(eventId: string) {
         subject: chain.unitId,
         status: "pending" as const,
       })),
+      ...(farmFirst
+        ? [
+            {
+              key: "goalOrder",
+              kind: "goalOrder" as const,
+              status: "pending" as const,
+            },
+          ]
+        : []),
       ...writes.lanes.map((lane) => ({
         key: `teams:${lane.laneId}`,
         kind: "teams" as const,
@@ -358,7 +408,13 @@ export function usePlanCreate(eventId: string) {
     const previous = new Map(items.map((item) => [item.key, item.status]))
     const todo = new Set(
       planned
-        .filter((item) => !onlyFailed || previous.get(item.key) !== "done")
+        // The order is set again with every retry: a goal it brings goes to the end.
+        .filter(
+          (item) =>
+            !onlyFailed ||
+            item.kind === "goalOrder" ||
+            previous.get(item.key) !== "done"
+        )
         .map((item) => item.key)
     )
     setItems(
@@ -425,16 +481,29 @@ export function usePlanCreate(eventId: string) {
     for (const chain of writes.goals) {
       await attempt(
         `goals:${chain.unitId}`,
-        intoProject((id) =>
-          createCombinedGoals({
+        intoProject(async (id) => {
+          const { goals } = await createCombinedGoals({
             entityType: "Character",
             entityId: chain.unitId,
             projects: [{ projectId: id }],
             goals: chainGoalSpecs(chain),
           })
-        )
+          createdGoalIds.current.set(
+            chain.unitId,
+            goals.map((goal) => goal.goalId)
+          )
+        })
       )
     }
+    await attempt("goalOrder", () =>
+      farmGoalsFirst(
+        queryClient,
+        (farmFirst ?? []).flatMap(({ unitId, goalIds }) => [
+          ...goalIds,
+          ...(createdGoalIds.current.get(unitId) ?? []),
+        ])
+      )
+    )
     void queryClient.invalidateQueries({ queryKey: goalQueries.lists() })
     // The wizard's project gained the new goals (its `goalIds`).
     void queryClient.invalidateQueries({

@@ -289,6 +289,7 @@ function LegendaryEventPageBody({
           ) : (
             <>
               <RunForecastSection
+                currencyIcon={currencyIcon}
                 runInputs={
                   props.runInputs.enabled
                     ? (run) => (
