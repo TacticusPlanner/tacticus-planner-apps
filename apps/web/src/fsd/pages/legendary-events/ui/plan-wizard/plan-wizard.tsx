@@ -109,10 +109,14 @@ export function PlanWizard({
   const navigate = useNavigate()
   // Show paid options can change from the Legendary Event settings while the wizard is open.
   const paid = useShowPaidOptions()
+  // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
+  // built from, so Retry failed resends exactly the first attempt's items.
+  const [snapshot, setSnapshot] = useState<CreateSnapshot | null>(null)
   const draft = usePlanDraft(
     source,
     initialTarget,
-    paid.loading ? undefined : paid.showPaidOptions
+    paid.loading ? undefined : paid.showPaidOptions,
+    snapshot !== null
   )
   const create = usePlanCreate(source.event.id)
   const destination = usePlanDestination(source, draft.target)
@@ -186,13 +190,9 @@ export function PlanWizard({
     ]
   )
 
-  // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
-  // built from, so Retry failed resends exactly the first attempt's items.
-  const [snapshot, setSnapshot] = useState<CreateSnapshot | null>(null)
-  const { choose: onPlace, ...placement } = useGoalPlacement(
-    draft,
-    destination.value?.kind === "existing" ? destination.value.projectId : null,
-    step === "review" && snapshot === null
+  const placement = useGoalPlacement(
+    draft.goals,
+    destination.value?.kind === "existing" ? destination.value.projectId : null
   )
   const shownPlacement = snapshot?.placement ?? placement
   // Also without goals to file: the event's own project still gets the planned run and points.
@@ -473,7 +473,7 @@ export function PlanWizard({
                 exploring={exploring}
                 locked={locked}
                 onOpenTeams={openTeams}
-                onPlace={onPlace}
+                onPlace={draft.goals.choose}
                 placement={shownPlacement}
                 source={source}
                 writes={shownWrites}

@@ -22,10 +22,8 @@ import type {
   GoalPlacement,
   MovedPlan,
 } from "../../model/plan-wizard/plan-placement"
-import type {
-  GoalPlacementState,
-  PlacementOutcome,
-} from "../../model/plan-wizard/use-goal-placement"
+import type { GoalPlacementState } from "../../model/plan-wizard/use-goal-placement"
+import type { PlacementOutcome } from "../../model/plan-wizard/use-placed-goals"
 
 const PLACEMENTS = ["first", "after"] as const
 

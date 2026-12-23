@@ -1559,14 +1559,17 @@
       "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos.",
       "howTo": {
         "summary": "Cómo leer esta lista",
-        "picked": "Tus propias mejoras van primero. Las demás se eligen por puntos ganados por día de farmeo, y cada una de ellas está lista antes de la ronda en la que ayuda.",
+        "picked": "Tus propias mejoras van primero. Las demás se eligen por puntos ganados por día de farmeo, entre las que pueden estar listas antes de la ronda si las farmeas primero.",
         "points": "Los puntos de una mejora suponen que las de arriba están hechas y no cambian al seleccionar o quitar otras. El total de tu selección está en el resumen del plan.",
-        "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan aquí; en Revisar verás las fechas con ellos."
+        "dates": "Las mejoras seleccionadas muestran las fechas que tendrá tu página de Objetivos al crear el plan, contando tus reservas y tus otros objetivos. Las demás van después de las mejoras de arriba, sin contar tus otros objetivos."
       },
       "energy": "{{energy}} de energía",
       "noEnergy": "Sin energía de campaña",
       "inStock": "Tus reservas lo cubren",
       "ready": "Lista hacia el {{date}}",
+      "datesFirst": "Las fechas ponen estos objetivos antes que los demás. Puedes cambiarlo en Revisar.",
+      "datesLate_one": "Con el orden actual de tus objetivos, {{count}} de estas mejoras estará lista demasiado tarde para la ronda {{run}}. En Revisar puedes farmear primero estos objetivos y tenerla a tiempo.",
+      "datesLate_other": "Con el orden actual de tus objetivos, {{count}} de estas mejoras estarán listas demasiado tarde para la ronda {{run}}. En Revisar puedes farmear primero estos objetivos y tenerlas a tiempo.",
       "rankTo": "a",
       "scarcest_one": "Falta {{amount}} {{name}}",
       "scarcest_other": "Faltan {{amount}} {{name}}",

@@ -6,7 +6,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import { planWrites } from "./plan-create"
 import { planSummaryFacts } from "./plan-summary.model"
-import { EMPTY_PLAN, RUN_3_START_MS, planInputs } from "./plan.fixtures"
+import { EMPTY_PLAN, NOW_MS, RUN_3_START_MS, planInputs } from "./plan.fixtures"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanSource } from "./use-plan-source"
 import { clearCreatedPlan, saveCreatedPlan } from "./created-plan-storage"
@@ -39,6 +39,54 @@ const FARMING = vi.hoisted(() => ({
 vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({
   useUpgradeFarmingDays: () => FARMING,
 }))
+
+/** The date of a farming day, today being day 1. */
+const farmingDate = (day: number) =>
+  new Date(NOW_MS + (day - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+/** The farming day the Goals page has every goal of the plan done on, each way: undefined while it is
+ *  worked out. */
+const PLACED = vi.hoisted(
+  (): Record<"first" | "after", number | undefined> => ({
+    first: undefined,
+    after: undefined,
+  })
+)
+vi.mock("@/features/goal-planning", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/features/goal-planning")>()
+  const { useMemo } = await import("react")
+  return {
+    ...actual,
+    useGoalPlacements: (
+      units: Parameters<typeof actual.useGoalPlacements>[0]
+    ) => {
+      const { first, after } = PLACED
+      // Stable while nothing changes, like the real hook.
+      return useMemo(() => {
+        const done = (days: number | undefined) =>
+          days === undefined
+            ? undefined
+            : new Map(
+                actual.placedGoalIds(units).map((goalId) => [
+                  goalId,
+                  {
+                    days,
+                    date: farmingDate(days),
+                    status: "Estimated" as const,
+                    energyTotal: 660,
+                    raidsTotal: 1,
+                  },
+                ])
+              )
+        return {
+          first: done(first),
+          after: done(after),
+          pausedGoalIds: new Set<string>(),
+        }
+      }, [units, first, after])
+    },
+  }
+})
 
 const runSliced = vi.hoisted(() => vi.fn())
 vi.mock("./run-sliced", async (importOriginal) => {
@@ -662,5 +710,59 @@ describe("usePlanDraft on the plan created last", () => {
     rerender({ source: updated })
     await searchOver(result)
     expect(tickedUnits(result.current)).toEqual(expected)
+  })
+})
+
+describe("usePlanDraft dates its ticked upgrades as the Goals page does", () => {
+  afterEach(() => {
+    clearPlanDraft(utharEvent.id)
+    PLACED.first = undefined
+    PLACED.after = undefined
+  })
+  const DAY_MS = 24 * 60 * 60 * 1000
+  const AFTER_RUN_3 = (RUN_3_START_MS - NOW_MS) / DAY_MS + 10
+
+  const searched = async (source = SOURCE) => {
+    const { result } = renderHook(() => usePlanDraft(source, null))
+    await waitFor(
+      () => expect(result.current.recommendations.status).toBe("done"),
+      { timeout: 5000 }
+    )
+    expect(result.current.ticked.has(0)).toBe(true)
+    return result
+  }
+
+  it("shows no date until the Goals page's are worked out", async () => {
+    const result = await searched()
+    expect(result.current.farmingOf(0)?.undated).toBe("pending")
+  })
+
+  it("follows the order of goals: First when only that is ready for the run, else as chosen", async () => {
+    PLACED.first = 5
+    PLACED.after = AFTER_RUN_3
+    const result = await searched()
+    expect(result.current.goals.placement).toBe("first")
+    expect(result.current.farmingOf(0)).toMatchObject({
+      days: 5,
+      readyMs: NOW_MS + 5 * DAY_MS,
+    })
+    expect(result.current.readySoonerFirst).toBe(0)
+    const inTime = result.current.evaluation.ceiling ?? 0
+
+    act(() => result.current.goals.choose("after"))
+    expect(result.current.farmingOf(0)).toMatchObject({
+      days: AFTER_RUN_3,
+      firstRun: null,
+    })
+    expect(result.current.readySoonerFirst).toBe(result.current.ticked.size)
+    expect(result.current.evaluation.ceiling).toBeLessThan(inTime)
+  })
+
+  it("keeps an unticked upgrade's own estimate", async () => {
+    PLACED.first = 5
+    PLACED.after = 5
+    const result = await searched()
+    act(() => result.current.tickNone())
+    expect(result.current.farmingOf(0)).toMatchObject({ energy: 310 })
   })
 })

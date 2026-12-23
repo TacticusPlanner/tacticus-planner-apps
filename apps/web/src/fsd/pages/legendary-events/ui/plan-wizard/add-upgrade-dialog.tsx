@@ -192,7 +192,7 @@ function Preview({
         }
         steps={preview.steps}
       />
-      <FarmingFacts farming={preview} />
+      <FarmingFacts farming={preview} nowMs={draft.inputs.nowMs} />
       {note ? <p>{note}</p> : null}
       {topIndex === -1 ? null : (
         <TopSuggestion draft={draft} index={topIndex} list={list} />
@@ -241,7 +241,7 @@ function TopSuggestion({
         from={rankBefore(list, index, draft.inputs.roster)}
         steps={top.steps}
       />
-      <FarmingFacts farming={farming} />
+      <FarmingFacts farming={farming} nowMs={draft.inputs.nowMs} />
     </div>
   )
 }

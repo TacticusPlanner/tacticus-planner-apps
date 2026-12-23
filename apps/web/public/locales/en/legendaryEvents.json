@@ -1559,14 +1559,17 @@
       "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points.",
       "howTo": {
         "summary": "How to read this list",
-        "picked": "Your own upgrades come first. The rest are picked by points gained per farming day, and each of those is ready before the run it helps.",
+        "picked": "Your own upgrades come first. The rest are picked by points gained per farming day, from those that can be ready before the run if you farm them first.",
         "points": "An upgrade's points assume the ones above it are done, and don't change when you select or clear others. The plan summary has the total for your selection.",
-        "dates": "Selected upgrades are farmed in this order and share your stock and daily energy, so clearing one can bring the others forward. Your other goals aren't counted here; Review shows the dates with them."
+        "dates": "Selected upgrades show the dates your Goals page has once the plan is created, with your stock and your other goals counted. The rest are timed after the upgrades above them, without your other goals."
       },
       "energy": "{{energy}} energy",
       "noEnergy": "No campaign energy",
       "inStock": "Your stock covers it",
       "ready": "Ready about {{date}}",
+      "datesFirst": "Dates put these goals before your other ones. You can change that in Review.",
+      "datesLate_one": "With your goals in their current order, {{count}} of these upgrades is ready too late for run {{run}}. In Review you can farm these goals first and have it in time.",
+      "datesLate_other": "With your goals in their current order, {{count}} of these upgrades are ready too late for run {{run}}. In Review you can farm these goals first and have them in time.",
       "rankTo": "to",
       "scarcest_one": "{{amount}} more {{name}}",
       "scarcest_other": "{{amount}} more {{name}}",

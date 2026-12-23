@@ -4,7 +4,7 @@ import type {
   GoalEntityType,
 } from "@/entities/goal"
 
-import type { EstimateOutcome } from "@/entities/goal-farming"
+import type { EstimateOutcome, ScarcestResource } from "@/entities/goal-farming"
 
 import type { PlanInsightsResult } from "../insights/use-plan-insights.domain"
 import { buildPreviewGoalDetails } from "./per-project-estimate"
@@ -69,17 +69,23 @@ export function goalPlacements(
 
 /** A goal's outcome in a placement: its estimate, or that only orbs are missing. The engine gives such
  *  a goal no estimate, as it does one with nothing left to farm. */
-export type PlacedOutcome = EstimateOutcome | { status: "NeedsOrbs" }
+export type PlacedOutcome =
+  (EstimateOutcome & { scarcest?: ScarcestResource }) | { status: "NeedsOrbs" }
 
 /** Every goal that isn't finished, with what the placement's run says about it. */
 export function placedOutcomes({
   estimates,
   planNetByGoalId,
-}: Pick<PlanInsightsResult, "estimates" | "planNetByGoalId">): ReadonlyMap<
-  string,
-  PlacedOutcome
-> {
-  const outcomes = new Map<string, PlacedOutcome>(estimates)
+  scarcestByGoalId,
+}: Pick<
+  PlanInsightsResult,
+  "estimates" | "planNetByGoalId" | "scarcestByGoalId"
+>): ReadonlyMap<string, PlacedOutcome> {
+  const outcomes = new Map<string, PlacedOutcome>()
+  for (const [goalId, outcome] of estimates) {
+    const scarcest = scarcestByGoalId.get(goalId)
+    outcomes.set(goalId, scarcest ? { ...outcome, scarcest } : outcome)
+  }
   for (const [goalId, { orbsByType }] of planNetByGoalId) {
     const lacksOrbs = Object.values(orbsByType ?? {}).some((count) => count > 0)
     if (lacksOrbs && !outcomes.has(goalId)) {

@@ -25,7 +25,7 @@ import type {
 import { hasTeamAdjustments } from "../../model/plan-wizard/plan-evaluator"
 import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
-import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
+import { formatEstimateDate, useDateLocale, numberFormat } from "@/shared/lib"
 
 import { AddUpgradeDialog } from "./add-upgrade-dialog"
 import { UpgradeCard } from "./upgrade-card"
@@ -215,6 +215,7 @@ export function UpgradesStep({
               </Button>
             </p>
           ) : null}
+          <DatesNote draft={draft} />
           {upgradeGroups(
             list.map((entry, index) => draft.farmingOf(index) ?? entry)
           ).map((group) => (
@@ -280,8 +281,12 @@ export function UpgradesStep({
           data-testid="plan-wizard-upgrades-anyway-ready"
         >
           {t("planWizard.upgrades.anyway.ready", {
-            date: formatShortDate(planAnyway.ready.readyMs, dateLocale),
-            count: Math.ceil(planAnyway.ready.days),
+            date: formatEstimateDate(
+              planAnyway.ready.date,
+              dateLocale,
+              "shortWithYear"
+            ),
+            count: planAnyway.ready.days,
           })}
         </p>
       ) : null}
@@ -309,6 +314,28 @@ export function UpgradesStep({
           : t("planWizard.upgrades.skipTeams")}
       </Button>
     </section>
+  )
+}
+
+/** Which order of goals the dates follow, when that is not plain from the Goals page: the plan's goals
+ *  first, or the player's order when it leaves upgrades late that First has in time. */
+function DatesNote({ draft }: { draft: PlanDraft }) {
+  const { t } = useTranslation("legendaryEvents")
+  const { goals, horizon, readySoonerFirst } = draft
+  if (goals.status !== "ready") return null
+  if (goals.placement === "after" && readySoonerFirst === 0) return null
+  return (
+    <p
+      className="text-sm text-muted-foreground"
+      data-testid="plan-wizard-upgrades-dates"
+    >
+      {goals.placement === "first"
+        ? t("planWizard.upgrades.datesFirst")
+        : t("planWizard.upgrades.datesLate", {
+            count: readySoonerFirst,
+            run: horizon,
+          })}
+    </p>
   )
 }
 

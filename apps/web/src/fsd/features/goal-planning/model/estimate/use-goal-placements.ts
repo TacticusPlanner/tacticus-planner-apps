@@ -48,12 +48,23 @@ export function useGoalPlacements(
     entries: placements.after,
     key: `after:${key}`,
   })
-  return { first: outcomesOf(first), after: outcomesOf(after), pausedGoalIds }
+  return {
+    first: useOutcomes(first),
+    after: useOutcomes(after),
+    pausedGoalIds,
+  }
 }
 
 const NOTHING: readonly string[] = []
 
-function outcomesOf(run: ReturnType<typeof usePlanInsights>) {
-  if (run.isError) return null
-  return run.loading ? undefined : placedOutcomes(run.result)
+/** Stable while the run's result is, so a consumer can derive from it once. */
+function useOutcomes({
+  isError,
+  loading,
+  result,
+}: ReturnType<typeof usePlanInsights>) {
+  return useMemo(() => {
+    if (isError) return null
+    return loading ? undefined : placedOutcomes(result)
+  }, [isError, loading, result])
 }

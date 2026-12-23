@@ -76,9 +76,10 @@ describe("placedOutcomes", () => {
         ["orbs", { orbsByType: { Legendary: 10 } }],
         ["done", { orbsByType: { Legendary: 0 } }],
       ]),
+      scarcestByGoalId: new Map([["farms", { kind: "shards", missing: 12 }]]),
     })
     expect([...outcomes]).toEqual([
-      ["farms", estimate],
+      ["farms", { ...estimate, scarcest: { kind: "shards", missing: 12 } }],
       ["orbs", { status: "NeedsOrbs" }],
     ])
   })

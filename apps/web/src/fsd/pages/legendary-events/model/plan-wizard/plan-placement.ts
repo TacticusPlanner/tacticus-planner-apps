@@ -2,6 +2,7 @@ import { deadlineFit } from "@/features/goal-planning"
 import type {
   DeadlineGoalFit,
   GoalPlacementEstimates,
+  PlacedOutcome,
   PlacedUnitGoals,
 } from "@/features/goal-planning"
 import type { ProjectDeadline, ProjectSummary } from "@/entities/project"
@@ -53,6 +54,11 @@ export function placedUnits(
   }))
 }
 
+type DatedOutcome = Extract<PlacedOutcome, { days: number }>
+
+const isDated = (outcome: PlacedOutcome): outcome is DatedOutcome =>
+  outcome.status !== "Blocked" && outcome.status !== "NeedsOrbs"
+
 /** When the last of `goalIds` is done. A goal without an outcome has nothing left to farm. */
 export function finishOf(
   goalIds: readonly string[],
@@ -65,7 +71,7 @@ export function finishOf(
     const outcome = estimates.get(goalId)
     if (!outcome) continue
     if (outcome.status === "NeedsOrbs") needOrbs += 1
-    if (outcome.status !== undefined) undated += 1
+    if (!isDated(outcome)) undated += 1
     else if (date === null || outcome.date > date) date = outcome.date
   }
   return { date, undated, needOrbs }
@@ -115,9 +121,7 @@ export function movedPlans({
       const countInTime = (placed: Estimates) =>
         goalIds.filter((goalId) => {
           const outcome = placed.get(goalId)
-          return (
-            !outcome || (outcome.status === undefined && isInTime(outcome.date))
-          )
+          return !outcome || (isDated(outcome) && isInTime(outcome.date))
         }).length
       const inTime = {
         from: countInTime(estimates.after),
@@ -147,13 +151,17 @@ export function movedPlans({
 const lateness = (fit: DeadlineGoalFit) =>
   fit.fits ? 0 : fit.duringEvent ? 1 : 2
 
-/** The placement picked until the player picks one: First when After leaves the goals late for the
- *  run and First does better. */
+/** The placement picked until the player picks one: First when the plan adds goals, After leaves them
+ *  late for the run and First does better. Goals that all exist already keep the order the player
+ *  gave them, so the wizard's dates are those of the Goals page. */
 export function defaultPlacement(
   first: DeadlineGoalFit | null,
-  after: DeadlineGoalFit | null
+  after: DeadlineGoalFit | null,
+  addsGoals: boolean
 ): GoalPlacement {
-  return first && after && lateness(first) < lateness(after) ? "first" : "after"
+  return addsGoals && first && after && lateness(first) < lateness(after)
+    ? "first"
+    : "after"
 }
 
 /** Whether the two placements differ for the player: without other goals to farm they don't, and

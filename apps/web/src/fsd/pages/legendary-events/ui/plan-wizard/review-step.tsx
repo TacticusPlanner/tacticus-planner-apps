@@ -101,10 +101,7 @@ export function ReviewStep({
       <ReviewSummary
         draft={draft}
         goalDays={readyDate === null ? null : daysUntil(readyDate)}
-        late={
-          outcome !== null &&
-          (outcome.undated > 0 || outcome.fit?.fits === false)
-        }
+        countsUndated={outcome !== null && outcome.undated > 0}
         writes={writes}
       />
       <GoalPlacementChoice

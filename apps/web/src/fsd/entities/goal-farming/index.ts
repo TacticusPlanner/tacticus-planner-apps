@@ -132,4 +132,9 @@ export {
   upgradeGoalRangeSlotItems,
   type GoalSlotItem,
 } from "./lib/upgrade-goal-need"
+export {
+  scarcestByGoal,
+  scarcestResource,
+  type ScarcestResource,
+} from "./lib/scarcest-resource"
 export { targetUnitsInSlots } from "./lib/slot-components"

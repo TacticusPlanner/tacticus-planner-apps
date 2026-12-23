@@ -144,6 +144,7 @@ export { OrderConflictBanner } from "./ui/order-conflict-banner"
 export { buildPreviewGoalDetails } from "./model/estimate/per-project-estimate"
 export {
   placedGoalIds,
+  type PlacedOutcome,
   type PlacedUnitGoals,
 } from "./model/estimate/goal-placement"
 export {

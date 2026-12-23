@@ -23,6 +23,7 @@ import { setViewportWidth } from "@/test/viewport"
 import { PlanWizard } from "./plan-wizard"
 import {
   EMPTY_PLAN,
+  NOW_MS,
   RUN_3_START_MS,
   planInputs,
 } from "../../model/plan-wizard/plan.fixtures"
@@ -98,6 +99,7 @@ const cleanupPlaced = () => {
 vi.mock("@/features/goal-planning", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@/features/goal-planning")>()
+  const { useMemo } = await import("react")
   return {
     ...actual,
     useGoalPlacements: (
@@ -108,15 +110,28 @@ vi.mock("@/features/goal-planning", async (importOriginal) => {
         date === undefined
           ? undefined
           : new Map(
-              actual
-                .placedGoalIds(units)
-                .map((goalId) => [goalId, { days: 10, date }])
+              actual.placedGoalIds(units).map((goalId) => [
+                goalId,
+                {
+                  days: (Date.parse(date) - NOW_MS) / (24 * 60 * 60 * 1000) + 1,
+                  date,
+                  status: "Estimated" as const,
+                  energyTotal: 660,
+                  raidsTotal: 1,
+                },
+              ])
             )
-      return {
-        first: done(PLACED.first),
-        after: done(PLACED.after),
-        pausedGoalIds: new Set<string>(),
-      }
+      const { first, after } = PLACED
+      // Stable while nothing changes, like the real hook.
+      return useMemo(
+        () => ({
+          first: done(first),
+          after: done(after),
+          pausedGoalIds: new Set<string>(),
+        }),
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [units, first, after]
+      )
     },
   }
 })
@@ -420,6 +435,12 @@ describe("PlanWizard", () => {
       screen.getAllByTestId("plan-wizard-target-option")[2]!
     )
     await next()
+    // The dates of the order Create will leave, with the energy the goals take there.
+    const card = screen.getAllByTestId("plan-wizard-upgrade")[0]!
+    await waitFor(() => expect(card).toHaveTextContent("Ready about Oct 20"))
+    expect(screen.getByTestId("plan-wizard-upgrades-dates")).toHaveTextContent(
+      "Dates put these goals before your other ones."
+    )
     // Straight to Review, with the teams as suggested.
     expect(screen.getByTestId("plan-wizard-skip-teams")).toHaveTextContent(
       "Use the suggested teams and go to Review"
@@ -433,13 +454,15 @@ describe("PlanWizard", () => {
     expect(after).toHaveTextContent("Ready by May 1, 2027, after run 3.")
     expect(screen.queryByTestId("plan-wizard-final-late")).toBeNull()
     await userEvent.click(within(after).getByRole("radio"))
-    expect(screen.getByTestId("plan-wizard-final-late")).toHaveTextContent(
-      "Counts upgrades that won’t all be ready when run 3 starts"
-    )
+    // Ready after the run, the upgrades add no points to it.
+    const points = () =>
+      screen.getByTestId("plan-wizard-review-runs").textContent
+    const late = points()
     await userEvent.click(within(first).getByRole("radio"))
     // Pressing the picked one again keeps it.
     await userEvent.click(within(first).getByRole("radio"))
     expect(within(first).getByRole("radio")).toBeChecked()
+    expect(points()).not.toBe(late)
 
     await waitFor(() =>
       expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()

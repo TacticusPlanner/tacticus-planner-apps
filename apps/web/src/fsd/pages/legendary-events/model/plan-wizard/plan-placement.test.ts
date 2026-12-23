@@ -11,7 +11,13 @@ import {
 } from "./plan-placement"
 
 const done = (date: string) =>
-  ({ days: 1, date, energyTotal: 0, raidsTotal: 0 }) as const
+  ({
+    status: "Estimated",
+    days: 1,
+    date,
+    energyTotal: 0,
+    raidsTotal: 0,
+  }) as const
 const blocked = {
   status: "Blocked",
   reason: "NoSource",
@@ -174,11 +180,15 @@ describe("the placement picked for the player", () => {
   } as const
 
   it("is First only when After leaves the goals later against the run", () => {
-    expect(defaultPlacement(inTime, late)).toBe("first")
-    expect(defaultPlacement(during, late)).toBe("first")
-    expect(defaultPlacement(inTime, inTime)).toBe("after")
-    expect(defaultPlacement(late, late)).toBe("after")
-    expect(defaultPlacement(null, null)).toBe("after")
+    expect(defaultPlacement(inTime, late, true)).toBe("first")
+    expect(defaultPlacement(during, late, true)).toBe("first")
+    expect(defaultPlacement(inTime, inTime, true)).toBe("after")
+    expect(defaultPlacement(late, late, true)).toBe("after")
+    expect(defaultPlacement(null, null, true)).toBe("after")
+  })
+
+  it("leaves goals that all exist already in the player's order", () => {
+    expect(defaultPlacement(inTime, late, false)).toBe("after")
   })
 
   it("is not a choice when both give the same dates", () => {
@@ -204,6 +214,7 @@ describe("placedUnits", () => {
       },
       alreadyPlanned: false,
       plannedGoalIds: ["kept"],
+      plannedStepGoalIds: ["kept"],
     }
     const units = placedUnits([chain, { ...chain, alreadyPlanned: true }])
     expect(units[0]?.existingGoalIds).toEqual(["kept"])
