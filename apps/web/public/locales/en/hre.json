@@ -413,9 +413,10 @@
       "reachedDetails": "You have the points for it.",
       "perDay_one": "{{points}} points a day for {{days}} day.",
       "perDay_other": "{{points}} points a day for {{days}} days.",
-      "energy": "About {{energy}} energy a day if you only raid.",
       "openRaids": "Open today's raids",
-      "openGuildRaids": "Open Guild Raids"
+      "openGuildRaids": "Open Guild Raids",
+      "withinReach": "You can earn about {{points}} from now on, so it's within reach.",
+      "beyondReach": "You can earn about {{points}} from now on, {{missing}} short. More refills or spend help, or pick a lower tier."
     },
     "ready": {
       "title": "Get ready",
@@ -441,9 +442,54 @@
         "hold": "Don't spend energy until {{date}}.",
         "refill": "Buy your refills every day: they stack above {{cap}}, but energy stops regenerating there.",
         "inboxArena": "Leave energy in your inbox, and claim the last Tournament Arena chest on day 1.",
-        "inbox": "Leave energy in your inbox until day 1."
+        "inbox": "Leave energy in your inbox until day 1.",
+        "refillNoCap": "Buy your refills every day: they stack above your energy cap, but energy stops regenerating there."
       },
       "blackstone": "Blackstone"
+    },
+    "earnable": {
+      "title": "Points you can earn",
+      "description": "An estimate, with all your energy and tokens spent on the event.",
+      "total": "About {{points}} points by the end",
+      "reaches": "At this rank and spend:",
+      "plan": "Plan with these points",
+      "amounts": {
+        "energy": "{{amount}} energy a day, about {{rate}} points each",
+        "arena": "{{amount}} tokens a day, about {{rate}} points a win",
+        "guildRaid": "{{amount}} tokens a day, about {{rate}} points a hit"
+      },
+      "day": "A day in total",
+      "days_one": "For {{days}} day",
+      "days_other": "For {{days}} days",
+      "saved": "Energy saved for day 1",
+      "savedNote": "Paid once, at the start",
+      "howTitle": "How the game counts points",
+      "how": {
+        "campaign": "Campaign battle: 3 per energy, 1 per skull, 1 more per skull for a Lightning Victory, up to 10 for enemy power, minus 1 per character lost.",
+        "raid": "Raids count as if nobody was lost, and keep the Lightning Victory points if you had one in that battle.",
+        "arena": "Arena: 11 per skull, minus 1 per skull for each character lost, plus enemy power.",
+        "guildRaid": "Guild Raid: 1 to 70 per battle, by boss rarity and damage.",
+        "chains": "Mission chains pay currency, not points."
+      },
+      "sources": {
+        "energy": "Campaign raids"
+      }
+    },
+    "chainsCard": {
+      "title": "Mission chains",
+      "description": "They pay currency for crates, not points. Open a chain to see its missions.",
+      "total_one": "{{shards}} shard",
+      "total_other": "{{shards}} shards",
+      "shards_one": "+{{shards}} shard",
+      "shards_other": "+{{shards}} shards",
+      "missions_one": "{{missions}} mission",
+      "missions_other": "{{missions}} missions",
+      "locked": "needs the event pass",
+      "needsHero": "counts once you unlock the hero",
+      "without": "Without any chain",
+      "note": "Shards are what each chain adds at your points, rank and spend. Crates open one at a time, so the chains don't add up exactly.",
+      "with": "With your chains",
+      "noCrate": "not a full crate"
     }
   }
 }

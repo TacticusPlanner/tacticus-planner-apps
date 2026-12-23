@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import {
-  bankedEnergy,
-  energyForPoints,
-  hrePrep,
-  pointsForEnergy,
-  prepTokens,
-} from "./hre-prep"
+import { bankedEnergy, hrePrep, pointsForEnergy, prepTokens } from "./hre-prep"
 
 const HOUR = 3_600_000
 const START = "2026-12-27T00:00:00Z"
@@ -56,9 +50,9 @@ describe("bankedEnergy", () => {
   }
 
   it("adds each day's refills to a full bar", () => {
-    // Dec 23 to 26 is 4 days: 60 + 4 × 250 = 1,060 energy, 3,180 points.
+    // Dec 23 to 26 is 4 days: 60 + 4 × 250 = 1,060 energy, about 4,240 points.
     expect(bankedEnergy(input)).toEqual({ days: 4, energy: 1060 })
-    expect(pointsForEnergy(1060)).toBe(3180)
+    expect(pointsForEnergy(1060)).toBe(4240)
   })
 
   it("adds the refills after the day the saved energy was entered", () => {
@@ -70,13 +64,6 @@ describe("bankedEnergy", () => {
     expect(
       bankedEnergy({ ...input, held: 1060, heldAtMs: lastDay, nowMs: lastDay })
     ).toEqual({ days: 0, energy: 1060 })
-  })
-})
-
-describe("energyForPoints", () => {
-  it("rounds to ten, and never to nothing", () => {
-    expect(energyForPoints(3215)).toBe(1070)
-    expect(energyForPoints(1)).toBe(10)
   })
 })
 

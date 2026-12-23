@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next"
-import { gameModeTokenIcon, gemIcon } from "@workspace/game-catalog"
+import { gameModeTokenIcon } from "@workspace/game-catalog"
 import {
   Card,
   CardContent,
@@ -9,13 +9,6 @@ import {
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@workspace/ui/components/select"
 
 import { bankedEnergy, pointsForEnergy } from "@/entities/hre-mission"
 import type { HrePrep, HrePrepTokens } from "@/entities/hre-mission"
@@ -28,9 +21,10 @@ import {
 import { energyIconUrl, EntityIcon } from "@/shared/ui"
 
 import { pickRefill } from "../../model/hre-get-ready"
-import type { HreTokenRow, RefillOption } from "../../model/hre-get-ready"
+import type { HreTokenRow } from "../../model/hre-get-ready"
 import { parseWhole } from "../../model/hre-payoff-view"
 import { useHreGetReady } from "../../model/use-hre-get-ready"
+import { RefillSelect } from "./refill-select"
 
 /**
  * What to save before the event starts: the energy the refills until then put aside and the points it
@@ -139,22 +133,12 @@ export function GetReadyCard({
                 <Label htmlFor="hre-get-ready-refills">
                   {t("payoff.ready.refills")}
                 </Label>
-                <Select onValueChange={onRefillsChange} value={refill.key}>
-                  <SelectTrigger
-                    className="w-full"
-                    data-testid="hre-get-ready-refills"
-                    id="hre-get-ready-refills"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {energy.refills.map((option) => (
-                      <SelectItem key={option.key} value={option.key}>
-                        <RefillLabel option={option} />
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <RefillSelect
+                  id="hre-get-ready-refills"
+                  onChange={onRefillsChange}
+                  refills={energy.refills}
+                  value={refill.key}
+                />
               </div>
             </div>
             {refill.energy > 0 ? (
@@ -193,9 +177,11 @@ export function GetReadyCard({
           </li>
           {energy && refill && refill.energy > 0 ? (
             <li>
-              {t("payoff.ready.steps.refill", {
-                cap: numbers.format(energy.cap),
-              })}
+              {energy.capKnown
+                ? t("payoff.ready.steps.refill", {
+                    cap: numbers.format(energy.cap),
+                  })
+                : t("payoff.ready.steps.refillNoCap")}
             </li>
           ) : null}
           <li>
@@ -208,25 +194,6 @@ export function GetReadyCard({
         </ul>
       </CardContent>
     </Card>
-  )
-}
-
-function RefillLabel({ option }: { option: RefillOption }) {
-  const { t } = useTranslation("hre")
-  const numbers = useNumberFormat()
-  if (option.key === "none") return <>{t("payoff.ready.refillNone")}</>
-  if (option.gems.length === 0) return <>{t("payoff.ready.refillAd")}</>
-  return (
-    <span className="flex items-center gap-1">
-      {t("payoff.ready.refillGems", {
-        gems: option.gems.map((gems) => numbers.format(gems)).join(" + "),
-      })}
-      <EntityIcon
-        alt={t("payoff.ready.blackstone")}
-        size="icon"
-        src={gemIcon()}
-      />
-    </span>
   )
 }
 

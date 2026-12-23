@@ -1,12 +1,14 @@
 import type { TFunction } from "i18next"
 
 import {
-  energyForPoints,
+  hreDailyPoints,
+  pointsForEnergy,
   projectedPoints,
   weeksBought,
 } from "@/entities/hre-mission"
 import type {
   HreChain,
+  HreDailyPoints,
   HrePayoffRules,
   HrePreset,
 } from "@/entities/hre-mission"
@@ -88,9 +90,15 @@ export type TargetPlan =
       left: number
       days: number
       perDay: number
-      /** The energy a day takes when every point comes from campaign raids. */
-      energy: number
     }
+
+/** The days that still score: all of them before the start, the days left while the event runs. */
+const scoringDays = (
+  event: EventWindow & { status: "running" | "upcoming" }
+) =>
+  event.status === "running"
+    ? Math.max(1, Math.ceil((Date.parse(event.endUtc) - event.nowMs) / DAY_MS))
+    : wholeDays(event)
 
 /** What the target tier still takes: spread over the whole event before it starts, over the days
  *  left while it runs. `needed` is the tier's end-of-event points, null when out of reach. */
@@ -107,11 +115,46 @@ export function targetPlan(
   const running = input.status === "running"
   const left = needed - (running ? (input.points ?? 0) : 0)
   if (left <= 0) return { kind: "reached" }
-  const days = running
-    ? Math.max(1, Math.ceil((Date.parse(input.endUtc) - input.nowMs) / DAY_MS))
-    : wholeDays(input)
-  const perDay = Math.ceil(left / days)
-  return { kind: "perDay", left, days, perDay, energy: energyForPoints(perDay) }
+  const days = scoringDays(input)
+  return { kind: "perDay", left, days, perDay: Math.ceil(left / days) }
+}
+
+/** What the player can still earn, as an estimate. */
+export type EarnablePoints = {
+  daily: HreDailyPoints
+  /** The days left to score: the whole event before it starts. */
+  days: number
+  /** The points of the energy saved for day 1; 0 once the event runs. */
+  saved: number
+  /** The points from now on, to the hundred. */
+  left: number
+  /** The points at the end, with those entered so far. */
+  end: number
+}
+
+/** About the points the days left bring when all their energy and tokens go into the event, with the
+ *  energy saved before the start. */
+export function earnablePoints(
+  input: EventWindow & {
+    status: "running" | "upcoming"
+    points: number | null
+    energyPerDay: number
+    /** The energy ready for day 1; unused once the event runs. */
+    savedEnergy: number
+  }
+): EarnablePoints {
+  const running = input.status === "running"
+  const daily = hreDailyPoints(input.energyPerDay)
+  const days = scoringDays(input)
+  const saved = running ? 0 : pointsForEnergy(input.savedEnergy)
+  const left = Math.round((saved + days * daily.total) / 100) * 100
+  return {
+    daily,
+    days,
+    saved,
+    left,
+    end: left + (running ? (input.points ?? 0) : 0),
+  }
 }
 
 /** The missions done by chain when only those count: in the last two days of an event and after it,

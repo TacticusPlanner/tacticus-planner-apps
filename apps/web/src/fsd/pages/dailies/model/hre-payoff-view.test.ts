@@ -7,6 +7,7 @@ import {
   parseWhole,
   payoffEndPoints,
   playableChains,
+  earnablePoints,
   targetPlan,
 } from "./hre-payoff-view"
 
@@ -97,13 +98,12 @@ describe("targetPlan", () => {
   } as const
 
   it("spreads the tier's points over the whole event before it starts", () => {
-    // 45,000 / 14 = 3,214.3 a day; at 3 points per energy about 1,070 energy.
+    // 45,000 / 14 = 3,214.3 a day.
     expect(targetPlan(upcoming)).toEqual({
       kind: "perDay",
       left: 45_000,
       days: 14,
       perDay: 3215,
-      energy: 1070,
     })
   })
 
@@ -125,6 +125,43 @@ describe("targetPlan", () => {
   it("tells a tier out of reach from one that needs no points", () => {
     expect(targetPlan({ ...upcoming, needed: null }).kind).toBe("unreachable")
     expect(targetPlan({ ...upcoming, needed: 0 }).kind).toBe("free")
+  })
+})
+
+describe("earnablePoints", () => {
+  const upcoming = {
+    ...event,
+    status: "upcoming",
+    points: null,
+    energyPerDay: 538,
+    savedEnergy: 1000,
+    nowMs: Date.parse(event.startUtc) - DAY,
+  } as const
+
+  it("counts the whole event and the energy saved before it starts", () => {
+    // 14 × 2,502 + 1,000 × 4 = 39,028
+    expect(earnablePoints(upcoming)).toMatchObject({
+      days: 14,
+      saved: 4000,
+      left: 39_000,
+      end: 39_000,
+    })
+  })
+
+  it("adds the days left to the points earned while it runs", () => {
+    const running = {
+      ...upcoming,
+      status: "running",
+      points: 25_050,
+      nowMs: Date.parse(event.endUtc) - 1.5 * DAY,
+    } as const
+    // 2 × 2,502 = 5,004; the saved energy is spent already.
+    expect(earnablePoints(running)).toMatchObject({
+      days: 2,
+      saved: 0,
+      left: 5000,
+      end: 30_050,
+    })
   })
 })
 

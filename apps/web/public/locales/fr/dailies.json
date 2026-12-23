@@ -507,6 +507,14 @@
         "progress": {
           "title": "Ma progression",
           "content": "Missions faites, caisses ouvertes et monnaie détenue. Corrigez-les ici si vous avez oublié une étape."
+        },
+        "earnable": {
+          "title": "Points que tu peux gagner",
+          "content": "Ce que rapporte environ une journée de raids, d'Arène et de raids de guilde, et le palier atteint à la fin. Choisis tes recharges pour comparer."
+        },
+        "chains": {
+          "title": "Chaînes de missions",
+          "content": "Où tu finis avec et sans les chaînes, et ce que chacune ajoute. Ouvre-en une pour voir ses missions."
         }
       }
     },

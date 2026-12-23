@@ -1,14 +1,13 @@
 import { DAY_MS } from "@/shared/lib"
 
 import type { HreCalendarEntry } from "./hre-instance"
+import { HRE_POINT_RATES } from "./hre-daily-points"
 
 const ARENA_DEFINITION_TYPE = "TournamentArena"
 /** A Tournament Arena that ends this close to the event's start is the one to prepare from. */
 const ARENA_GAP_DAYS = 2
 /** Without such a Tournament Arena, preparing starts this many days before the event. */
 const FALLBACK_DAYS = 3
-/** The event points a campaign battle pays per energy (`campaignScorePointsStaminaMultiplier`). */
-const POINTS_PER_ENERGY = 3
 
 /** When to start preparing for an event: with the Tournament Arena just before it (`arena`), else a
  *  few days ahead. */
@@ -59,12 +58,9 @@ export function bankedEnergy(input: {
   }
 }
 
-/** The event points an amount of energy pays in campaign raids, before any difficulty bonus. */
-export const pointsForEnergy = (energy: number) => energy * POINTS_PER_ENERGY
-
-/** The energy an amount of event points takes in campaign raids alone, to the nearest ten. */
-export const energyForPoints = (points: number) =>
-  Math.max(1, Math.round(points / POINTS_PER_ENERGY / 10)) * 10
+/** About how many event points an amount of energy pays in campaign raids. */
+export const pointsForEnergy = (energy: number) =>
+  energy * HRE_POINT_RATES.energy
 
 /** A synced token bucket: its countdown runs from the instant it was synced. */
 export type HrePrepBucket = {

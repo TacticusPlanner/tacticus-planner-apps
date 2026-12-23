@@ -413,9 +413,10 @@
       "reachedDetails": "Du hast die Punkte dafür.",
       "perDay_one": "{{points}} Punkte pro Tag, noch {{days}} Tag.",
       "perDay_other": "{{points}} Punkte pro Tag über {{days}} Tage.",
-      "energy": "Etwa {{energy}} Energie pro Tag, wenn du nur raidest.",
       "openRaids": "Heutige Raids öffnen",
-      "openGuildRaids": "Gilden-Raids öffnen"
+      "openGuildRaids": "Gilden-Raids öffnen",
+      "withinReach": "Du kannst ab jetzt etwa {{points}} verdienen, das ist also erreichbar.",
+      "beyondReach": "Du kannst ab jetzt etwa {{points}} verdienen, es fehlen {{missing}}. Mehr Auffüllungen oder Ausgaben helfen, oder wähle eine niedrigere Stufe."
     },
     "ready": {
       "title": "Vorbereiten",
@@ -441,9 +442,54 @@
         "hold": "Gib bis zum {{date}} keine Energie aus.",
         "refill": "Kaufe jeden Tag deine Auffüllungen: Sie stapeln sich über {{cap}}, aber dort regeneriert sich keine Energie mehr.",
         "inboxArena": "Lass Energie im Posteingang und hol dir die letzte Truhe der Turnierarena erst an Tag 1.",
-        "inbox": "Lass Energie bis Tag 1 im Posteingang."
+        "inbox": "Lass Energie bis Tag 1 im Posteingang.",
+        "refillNoCap": "Kaufe jeden Tag deine Auffüllungen: Sie stapeln sich über dein Energielimit, aber dort regeneriert sich keine Energie mehr."
       },
       "blackstone": "Blackstone"
+    },
+    "earnable": {
+      "title": "Punkte, die du verdienen kannst",
+      "description": "Eine Schätzung, wenn alle Energie und Marken ins Event gehen.",
+      "total": "Etwa {{points}} Punkte am Ende",
+      "reaches": "Bei diesem Rang und diesen Ausgaben:",
+      "plan": "Mit diesen Punkten planen",
+      "amounts": {
+        "energy": "{{amount}} Energie pro Tag, je etwa {{rate}} Punkte",
+        "arena": "{{amount}} Marken pro Tag, etwa {{rate}} Punkte pro Sieg",
+        "guildRaid": "{{amount}} Marken pro Tag, etwa {{rate}} Punkte pro Angriff"
+      },
+      "day": "Pro Tag insgesamt",
+      "days_one": "Für {{days}} Tag",
+      "days_other": "Für {{days}} Tage",
+      "saved": "Für Tag 1 gesparte Energie",
+      "savedNote": "Einmalig zum Start",
+      "howTitle": "So zählt das Spiel Punkte",
+      "how": {
+        "campaign": "Kampagnenkampf: 3 pro Energie, 1 pro Schädel, 1 weiterer pro Schädel für einen Blitzsieg, bis zu 10 für die gegnerische Stärke, minus 1 pro verlorenem Charakter.",
+        "raid": "Raids zählen, als wäre niemand gefallen, und behalten die Blitzsieg-Punkte, wenn du in diesem Kampf schon einen hattest.",
+        "arena": "Arena: 11 pro Schädel, minus 1 pro Schädel für jeden verlorenen Charakter, plus gegnerische Stärke.",
+        "guildRaid": "Gilden-Raid: 1 bis 70 pro Kampf, je nach Seltenheit des Bosses und Schaden.",
+        "chains": "Missionsketten geben Währung, keine Punkte."
+      },
+      "sources": {
+        "energy": "Kampagnen-Raids"
+      }
+    },
+    "chainsCard": {
+      "title": "Missionsketten",
+      "description": "Sie geben Währung für Kisten, keine Punkte. Öffne eine Kette, um ihre Missionen zu sehen.",
+      "total_one": "{{shards}} Splitter",
+      "total_other": "{{shards}} Splitter",
+      "shards_one": "+{{shards}} Splitter",
+      "shards_other": "+{{shards}} Splitter",
+      "missions_one": "{{missions}} Mission",
+      "missions_other": "{{missions}} Missionen",
+      "locked": "braucht den Eventpass",
+      "needsHero": "zählt, sobald du den Helden freischaltest",
+      "without": "Ganz ohne Ketten",
+      "note": "Die Splitter zeigen, was jede Kette bei deinen Punkten, deinem Rang und deinen Ausgaben bringt. Kisten öffnen sich einzeln, daher ergibt die Summe nicht genau das Gesamtergebnis.",
+      "with": "Mit deinen Ketten",
+      "noCrate": "keine volle Kiste"
     }
   }
 }

@@ -1417,6 +1417,27 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     expect(screen.queryByTestId("hre-payoff-progress")).toBeNull()
   })
 
+  it("shows what the mission chains are worth before the start", () => {
+    mocks.instance = withPayoff(preview())
+    renderHre()
+    // 186 currency opens the first crate (20 shards), 86 without the chain opens none; 3 from chests.
+    expect(screen.getByTestId("hre-payoff-chains-with")).toHaveTextContent(
+      "shards=23"
+    )
+    expect(screen.getByTestId("hre-payoff-chains-without")).toHaveTextContent(
+      "shards=3"
+    )
+    const free = screen.getByTestId("hre-payoff-chain-plan-free_chain_1")
+    expect(free).toHaveAttribute("data-state", "counted")
+    expect(free).toHaveTextContent("shards=20")
+    expect(
+      within(free).getAllByRole("listitem", { hidden: true })
+    ).toHaveLength(2)
+    expect(
+      screen.getByTestId("hre-payoff-chain-plan-premium_chain_week1")
+    ).toHaveAttribute("data-state", "locked")
+  })
+
   it("moves a chain to its next mission when a mission is marked done, and keeps it", async () => {
     mocks.instance = withPayoff(running())
     const { unmount } = renderHre()

@@ -5,6 +5,8 @@ import { toast } from "@workspace/ui/lib/toast"
 import { useHrePayoffProgress } from "@/features/hre-missions"
 import type { HrePayoffActions, HrePayoffStep } from "@/features/hre-missions"
 import {
+  bankedEnergy,
+  hreChainEffects,
   hrePayoff,
   hrePointsNeeded,
   hrePresetCosts,
@@ -21,14 +23,19 @@ import { useNumberFormat } from "@/shared/lib"
 import { useCatalogDataset } from "@/shared/local-data"
 import { CollapsibleSection } from "@/shared/ui"
 
+import { pickRefill } from "../../model/hre-get-ready"
 import {
   chainName,
+  earnablePoints,
   finishedMissionsOnly,
   payoffEndPoints,
   playableChains,
   targetPlan,
 } from "../../model/hre-payoff-view"
+import { useEnergyRules } from "../../model/use-hre-get-ready"
 import { ChainProgress } from "./chain-progress"
+import { ChainsCard } from "./chains-card"
+import { EarnableCard } from "./earnable-card"
 import { GetReadyCard } from "./get-ready-card"
 import { PayoffCard } from "./payoff-card"
 import { PointsNeededCard } from "./points-needed-card"
@@ -36,12 +43,12 @@ import { TodayCard } from "./today-card"
 
 /**
  * Dailies > HRE for a 1.45 event (mission chains): where the event ends for the featured hero at the
- * player's points, rank and spend, the points each tier needs with a target to aim for, what to save
- * before the start (upcoming), and on a running event the next crate and each chain's next mission
- * with the chain progress behind them (editable after the event too). Desktop: the payoff on the left
- * with Get ready or the points per tier under it; Today and My progress on the right, with the points
- * per tier above them when the event isn't running. Phone: one
- * column, the payoff first.
+ * player's points, rank and spend, the points each tier needs with a target to aim for, about how many
+ * points the player can earn, what to save before the start and what the mission chains are worth
+ * (upcoming), and on a running event the next crate and each chain's next mission with the chain
+ * progress behind them (editable after the event too). Desktop: the payoff on the left with Get ready
+ * or the points per tier, then the points estimate under it; Today and My progress on the right, or
+ * the points per tier and the chains when the event isn't running. Phone: one column, the payoff first.
  */
 export function HrePayoffSection({
   rules,
@@ -132,6 +139,29 @@ export function HrePayoffSection({
             points: deferred.event.points,
           }),
         }
+      : null
+
+  const energy = useEnergyRules()
+  const refill = energy ? pickRefill(energy.refills, progress.refills) : null
+  const earnable =
+    status !== "past" && energy && refill
+      ? earnablePoints({
+          startUtc,
+          endUtc,
+          nowMs,
+          status,
+          points: deferred.event.points,
+          energyPerDay: energy.regenerated + refill.energy,
+          // Saving energy starts with the Get ready window, not weeks ahead.
+          savedEnergy: bankedEnergy({
+            held: progress.event.energy,
+            heldAtMs: progress.event.energyAt,
+            energyCap: energy.cap,
+            refillsPerDay: refill.energy,
+            nowMs: Math.max(nowMs, prep?.startMs ?? nowMs),
+            eventStartMs: Date.parse(startUtc),
+          }).energy,
+        })
       : null
 
   const offersNumber = rules.offersNumber ?? null
@@ -261,6 +291,7 @@ export function HrePayoffSection({
   )
   const neededCard = (
     <PointsNeededCard
+      earnable={earnable}
       needed={needed}
       onTierPicked={status === "past" ? null : onTierPicked}
       plan={targetNeed?.plan ?? null}
@@ -279,6 +310,55 @@ export function HrePayoffSection({
         prep={prep}
         refills={progress.refills}
         startUtc={startUtc}
+      />
+    ) : null
+  const onEstimatePlanned = (planned: number) => {
+    // The estimate replaces the target tier's need as the plan.
+    actions.setTarget(planned)
+    reportedPoints.current = planned
+    captureEvent({ type: "hre_payoff_points_set", points: "planned" })
+  }
+  const earnableCard =
+    earnable && energy && refill ? (
+      <EarnableCard
+        earnable={earnable}
+        onPlan={
+          status === "upcoming" && progress.event.target !== earnable.end
+            ? () => onEstimatePlanned(earnable.end)
+            : null
+        }
+        onRefillsChange={actions.setRefills}
+        reached={
+          hrePayoff(
+            rules,
+            {
+              points: earnable.end,
+              rank: deferred.rank,
+              preset: deferred.preset,
+              done,
+            },
+            startRarity
+          ).reached
+        }
+        refill={refill}
+        refills={energy.refills}
+      />
+    ) : null
+  const chainsCard =
+    status === "upcoming" ? (
+      <ChainsCard
+        effects={hreChainEffects(
+          rules,
+          {
+            points: end.points,
+            rank: deferred.rank,
+            preset: deferred.preset,
+          },
+          startRarity
+        )}
+        factionId={factionId}
+        heroName={heroName}
+        payoff={payoff}
       />
     ) : null
   const todayCard = running ? (
@@ -339,6 +419,8 @@ export function HrePayoffSection({
           {readyCard}
           {todayCard}
           {neededCard}
+          {earnableCard}
+          {chainsCard}
           {progressSection}
         </div>
       ) : (
@@ -350,9 +432,11 @@ export function HrePayoffSection({
             {payoffCard}
             {readyCard}
             {running ? neededCard : null}
+            {earnableCard}
           </div>
           <div className="space-y-5">
             {running ? null : neededCard}
+            {chainsCard}
             {todayCard}
             {progressSection}
           </div>

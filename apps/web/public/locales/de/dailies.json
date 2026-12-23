@@ -507,6 +507,14 @@
         "progress": {
           "title": "Mein Fortschritt",
           "content": "Erledigte Missionen, geöffnete Kisten und gehaltene Währung. Korrigiere sie hier, wenn ein Schritt fehlt."
+        },
+        "earnable": {
+          "title": "Punkte, die du verdienen kannst",
+          "content": "Was ein Tag mit Raids, Arena und Gilden-Raids etwa bringt und welche Stufe du damit am Ende erreichst. Wähle deine Auffüllungen zum Vergleichen."
+        },
+        "chains": {
+          "title": "Missionsketten",
+          "content": "Wo du mit und ohne die Ketten landest und was jede bringt. Öffne eine, um ihre Missionen zu sehen."
         }
       }
     },
