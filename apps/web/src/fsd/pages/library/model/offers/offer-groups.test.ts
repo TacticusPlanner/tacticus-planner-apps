@@ -31,14 +31,14 @@ const offer = (
   rewards: [
     {
       type: "gems",
-      min: 1300 * multiple,
-      max: 1300 * multiple,
+      min: 1250 * multiple,
+      max: 1250 * multiple,
       bs: 1,
       basis: "market",
       via: null,
     },
   ],
-  valueBs: 1300 * multiple,
+  valueBs: 1250 * multiple,
   ...extra,
 })
 

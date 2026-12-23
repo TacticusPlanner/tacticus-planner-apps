@@ -20,9 +20,18 @@ Hero Release Event and Legendary Event currency SHALL be shown with the icon of 
 
 ## MODIFIED Requirements
 
+### Requirement: Library › Offers lists every offer with its Blackstone value
+
+The application SHALL expose a public Offers page at `/library/offers`, reachable without signing in. It SHALL list every record of the catalog's `offers` dataset with its US price, its Blackstone value (`valueBs`), its worth in dollars (`valueBs` / 125) and its multiple (worth / price). When the dataset is absent the page SHALL show an empty state.
+
+#### Scenario: Anonymous user sees list prices
+
+- **WHEN** a signed-out user opens `/library/offers`
+- **THEN** each offer shows its price, Blackstone value, dollar worth and multiple at list prices
+
 ### Requirement: Free and non-money offers are listed with their cost
 
-The page SHALL list offers bought with Blackstone, an event or loyalty currency, or free, showing their cost (currency icon and amount, or "Free"). A shop product's value for money, other than an event's chest, SHALL be its Blackstone value over its cost in Blackstone, and sorting by price SHALL compare that cost at 130 Blackstone per dollar. A free offer and a cost with no Blackstone price SHALL have no value for money.
+The page SHALL list offers bought with Blackstone, an event or loyalty currency, or free, showing their cost (currency icon and amount, or "Free"). A shop product's value for money, other than an event's chest, SHALL be its Blackstone value over its cost in Blackstone, and sorting by price SHALL compare that cost at 125 Blackstone per dollar. A free offer and a cost with no Blackstone price SHALL have no value for money.
 
 #### Scenario: Blackstone shop crate
 

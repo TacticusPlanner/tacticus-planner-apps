@@ -198,7 +198,7 @@ describe("Library Offers", () => {
     // Only the running event's offers show.
     expect(rowIds()).toEqual(["product_bp_44"])
     expect(sectionNamed("On now")).toHaveTextContent(
-      /Battle pass 44.*Ends .* · 1 offer · up to 6\.6×/
+      /Battle pass 44.*Ends .* · 1 offer · up to 6\.8×/
     )
 
     await openSection(/^Past events/)
@@ -210,15 +210,15 @@ describe("Library Offers", () => {
     await renderPage(ALL)
     await screen.findAllByTestId("library-offers-list")
     const byId = new Map(rows().map((row) => [row.dataset.offerId, row]))
-    // $9.99 for 8,525 Blackstone, worth $65.58 at 130 per dollar: 6.6×.
+    // $9.99 for 8,525 Blackstone, worth $68.20 at 125 per dollar: 6.8×.
     const pass = byId.get("product_bp_44")
     expect(pass).toHaveTextContent("$9.99")
     expect(pass).toHaveTextContent("Great")
-    expect(pass).toHaveTextContent("6.6×")
-    expect(pass).not.toHaveTextContent("65.58")
+    expect(pass).toHaveTextContent("6.8×")
+    expect(pass).not.toHaveTextContent("68.20")
     // The Quest bundle's token has no price.
     const bundle = byId.get("realMoneyProduct_lhe_adventure_bundle_91")
-    expect(bundle).toHaveTextContent("at least 1.4×")
+    expect(bundle).toHaveTextContent("at least 1.5×")
     expect(
       within(bundle as HTMLElement).queryByTestId("library-offer-verdict")
     ).toBeNull()
@@ -246,7 +246,7 @@ describe("Library Offers", () => {
     expect(row).toHaveTextContent(
       "The game shows you one of these sizes: $4.99, $19.99"
     )
-    expect(row).toHaveTextContent("1.1–3.0×")
+    expect(row).toHaveTextContent("1.1–3.1×")
     expect(row).toHaveTextContent("Depends on size")
     expect(row).toHaveTextContent("700–7,800")
 

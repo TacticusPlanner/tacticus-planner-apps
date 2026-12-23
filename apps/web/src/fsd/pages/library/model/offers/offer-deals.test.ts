@@ -50,11 +50,11 @@ const offer = (
 
 const gems = (amount: number) => [reward("gems", amount, 1)]
 
-/** 1,300 Blackstone is $10. */
+/** 1,250 Blackstone is $10. */
 const sized = [
-  offer("product_deal_HD", 1000, gems(3900)),
-  offer("product_deal_LD", 500, gems(1300)),
-  offer("product_other", 1000, gems(650)),
+  offer("product_deal_HD", 1000, gems(3750)),
+  offer("product_deal_LD", 500, gems(1250)),
+  offer("product_other", 1000, gems(625)),
 ]
 
 const only = (offers: LibraryOffer[]) => {
@@ -82,15 +82,15 @@ describe("offerValue and offerVerdict", () => {
   const verdictOf = (one: LibraryOffer) => offerVerdict(offerValue(one))
 
   it("is great from twice the price, fair from the price, else poor", () => {
-    expect(verdictOf(offer("a", 1000, gems(2600)))).toBe("great")
-    expect(verdictOf(offer("a", 1000, gems(2500)))).toBe("fair")
-    expect(verdictOf(offer("a", 1000, gems(1300)))).toBe("fair")
-    expect(verdictOf(offer("a", 1000, gems(1200)))).toBe("poor")
+    expect(verdictOf(offer("a", 1000, gems(2500)))).toBe("great")
+    expect(verdictOf(offer("a", 1000, gems(2400)))).toBe("fair")
+    expect(verdictOf(offer("a", 1000, gems(1250)))).toBe("fair")
+    expect(verdictOf(offer("a", 1000, gems(1150)))).toBe("poor")
   })
 
   it("judges the multiple as it is shown, with one decimal", () => {
-    expect(verdictOf(offer("a", 1000, gems(2549)))).toBe("great")
-    expect(verdictOf(offer("b", 1000, gems(1250)))).toBe("fair")
+    expect(verdictOf(offer("a", 1000, gems(2440)))).toBe("great")
+    expect(verdictOf(offer("b", 1000, gems(1200)))).toBe("fair")
   })
 
   it("does not judge an event's chest, even with no cost in the data", () => {
@@ -114,10 +114,10 @@ describe("offerValue and offerVerdict", () => {
 
   it("is worth at least its priced rewards, and judged only when they are enough", () => {
     const unpriced = reward("stamina_lhe", 6, null)
-    const some = offer("a", 1000, [...gems(1950), unpriced])
+    const some = offer("a", 1000, [...gems(1875), unpriced])
     expect(offerValue(some)).toMatchObject({ multiple: 1.5, atLeast: true })
     expect(verdictOf(some)).toBeNull()
-    expect(verdictOf(offer("a", 1000, [...gems(2600), unpriced]))).toBe("great")
+    expect(verdictOf(offer("a", 1000, [...gems(2500), unpriced]))).toBe("great")
   })
 
   it("is free with no price, whatever it is worth", () => {
@@ -140,8 +140,8 @@ describe("dealValue", () => {
     expect(
       dealValue(
         only([
-          offer("product_deal_LD", 1000, gems(1300)),
-          offer("product_deal_HD", 1000, gems(2600)),
+          offer("product_deal_LD", 1000, gems(1250)),
+          offer("product_deal_HD", 1000, gems(2500)),
         ])
       )
     ).toMatchObject({ verdict: "mixed" })
@@ -233,7 +233,7 @@ describe("filterOfferDeals and sortOfferDeals", () => {
       category: "Battle Pass",
     }),
     offer("product_free", 0, gems(50)),
-    offer("product_mid_LD", 1499, gems(3900)),
+    offer("product_mid_LD", 1499, gems(3750)),
     offer("product_mid_HD", 1999, [reward("shards_orksWeirdboy", 148, 35)]),
   ])
   const ids = (query: Partial<typeof DEFAULT_LIBRARY_OFFERS_QUERY>) => {

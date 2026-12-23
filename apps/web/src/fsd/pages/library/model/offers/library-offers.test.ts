@@ -57,12 +57,12 @@ const offer = (
 })
 
 describe("offer value", () => {
-  it("converts Blackstone to dollars at 130 per dollar", () => {
-    expect(offerWorthUsd({ valueBs: 2600 })).toBe(20)
+  it("converts Blackstone to dollars at 125 per dollar", () => {
+    expect(offerWorthUsd({ valueBs: 2500 })).toBe(20)
   })
 
   it("is worth over price, and none for a free offer", () => {
-    expect(offerMultiple({ valueBs: 5200, priceUsdCents: 1999 })).toBeCloseTo(
+    expect(offerMultiple({ valueBs: 5000, priceUsdCents: 1999 })).toBeCloseTo(
       2.001,
       3
     )
@@ -72,7 +72,7 @@ describe("offer value", () => {
   it("prices a shop product by its cost in Blackstone", () => {
     const blackstone = { type: "gems", amount: 300, bs: 300 }
     expect(offerPriceUsd({ priceUsdCents: 0, cost: blackstone })).toBeCloseTo(
-      300 / 130
+      300 / 125
     )
     expect(
       offerMultiple({ valueBs: 900, priceUsdCents: 0, cost: blackstone })

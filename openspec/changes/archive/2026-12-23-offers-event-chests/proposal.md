@@ -7,6 +7,7 @@ On Library › Offers, an event's chests (HRE crates, Legendary Event and season
 - An event's chests are a group of their own after its offers: the whole chain in order, each with its cost and the chain's cost up to it.
 - They have no value for money and no verdict.
 - HRE and Legendary Event currency have the icon of the event's faction.
+- A dollar counts as 125 Blackstone, the rate of the $9.99 Blackstone pack, instead of 130.
 - The game's icons for random XP books and other random rewards are added.
 
 ## Capabilities

@@ -11,10 +11,10 @@ export type LibraryOffer = OfferStorageModel
 export type LibraryOfferReward = LibraryOffer["rewards"][number]
 
 /**
- * Blackstone per US dollar: the $19.99 Blackstone pack's rate (2,600 BS). Larger packs pay more per
- * dollar, so this is the conservative rate a player gets for a typical purchase.
+ * Blackstone per US dollar: the $9.99 Blackstone pack's rate (1,250 BS). Larger packs pay up to 145
+ * per dollar, so this is the conservative rate a player gets for a typical purchase.
  */
-export const BLACKSTONE_PER_USD = 130
+export const BLACKSTONE_PER_USD = 125
 
 /** Offers "Show more" adds with each press, and a group opened by hand starts with. */
 export const LIBRARY_OFFERS_PAGE_SIZE = 50
