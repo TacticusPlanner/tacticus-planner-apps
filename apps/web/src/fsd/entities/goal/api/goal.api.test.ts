@@ -76,10 +76,13 @@ describe("goal API", () => {
       },
     })
 
-    await deleteGoal("goal-1")
+    await deleteGoal("goal-1", {
+      attainment: "NotReached",
+      source: "RowMenu",
+    })
     expect(await lastRequest(fetch)).toMatchObject({
       method: "DELETE",
-      url: "https://api.example/api/v1/goals/goal-1",
+      url: "https://api.example/api/v1/goals/goal-1?attainment=NotReached&source=RowMenu",
     })
   })
 

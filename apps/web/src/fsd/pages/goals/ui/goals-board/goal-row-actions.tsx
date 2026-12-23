@@ -28,6 +28,7 @@ import type { GoalStatus } from "@/entities/goal"
 
 import { AddToAnotherProjectDialog } from "@/features/goal-planning"
 import type {
+  GoalDeleteAttainment,
   GoalMenuMoves,
   GoalRow,
   useGoalActions,
@@ -63,6 +64,8 @@ type Props = {
    *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
    *  not-reached. */
   reached?: boolean
+  /** What Delete reports about the goal (analytics only). Absent reports `Unknown`. */
+  attainment?: GoalDeleteAttainment
   /** Enables the menu's Pause/Resume prerequisite cascade. Absent pauses/resumes this goal alone. */
   cascadeContext?: CascadeContext
   /** Present while the Goals page is scoped to a project: adds "Remove from this project" (or "Move to
@@ -85,6 +88,7 @@ export function GoalRowActions({
   actions,
   onEdit,
   reached = false,
+  attainment = "Unknown",
   cascadeContext,
   projectRemoval,
   moves,
@@ -96,6 +100,8 @@ export function GoalRowActions({
   const [projectsOpen, setProjectsOpen] = useState(false)
   const goalId = row.goalId
   const pending = actions.pendingIds.has(goalId)
+
+  const remove = () => actions.remove(goalId, { attainment, source: "RowMenu" })
 
   const setStatus = (next: GoalStatus) => {
     if (next === "Active" || next === "Paused") {
@@ -214,7 +220,7 @@ export function GoalRowActions({
             variant="destructive"
             onSelect={() =>
               // A Reached goal is done, so deleting it is routine cleanup: no confirmation.
-              reached ? void actions.remove(goalId) : setConfirmOpen(true)
+              reached ? void remove() : setConfirmOpen(true)
             }
           >
             <Trash2 />
@@ -246,7 +252,7 @@ export function GoalRowActions({
       <DeleteGoalDialog
         count={1}
         onConfirm={() =>
-          void actions.remove(goalId).then((ok) => {
+          void remove().then((ok) => {
             if (ok) {
               setConfirmOpen(false)
             }

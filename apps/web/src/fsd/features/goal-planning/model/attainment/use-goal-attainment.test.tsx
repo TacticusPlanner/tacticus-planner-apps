@@ -71,6 +71,19 @@ describe("useGoalAttainmentState", () => {
     )
   })
 
+  it("says whether the roster was ever synced", async () => {
+    goalsList.loading = false
+    const unsynced = renderHook(() => useGoalAttainmentState(["goal-1"]))
+    await waitFor(() => expect(unsynced.result.current.pending).toBe(false))
+    expect(unsynced.result.current.rosterSynced).toBe(false)
+    unsynced.unmount()
+
+    await seedPlayerData({ characters: [{ unitId: "hero1", rank: "Stone1" }] })
+    const synced = renderHook(() => useGoalAttainmentState(["goal-1"]))
+    await waitFor(() => expect(synced.result.current.pending).toBe(false))
+    expect(synced.result.current.rosterSynced).toBe(true)
+  })
+
   it("keeps the same map across re-renders with equal ids, and a new one when the ids change", async () => {
     goalsList.loading = false
     const { result, rerender } = renderHook(

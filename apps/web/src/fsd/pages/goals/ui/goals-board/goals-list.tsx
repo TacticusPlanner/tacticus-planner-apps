@@ -93,6 +93,7 @@ function GoalsTable({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   selection = EMPTY_SELECTION,
@@ -263,6 +264,7 @@ function GoalsTable({
                     onToggleSelected={onToggleSelected}
                     onSelectRange={onSelectRange}
                     selected={selection.has(row.goalId)}
+                    attainmentByGoalId={attainmentByGoalId}
                     reachedByGoalId={reachedByGoalId}
                     reorderEnabled={reorderEnabled && !isMobile}
                     row={row}

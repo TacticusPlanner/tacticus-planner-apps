@@ -18,6 +18,8 @@ export type GoalAttainmentState = {
    *  placeholder `unknown` entries that will change once it settles. A failed list read or an
    *  empty/unsynced player-data table is settled, not pending. */
   pending: boolean
+  /** False until the player's roster has been synced once. Every account has characters. */
+  rosterSynced: boolean
 }
 
 /**
@@ -106,7 +108,7 @@ export function useGoalAttainmentState(
     [charactersRead, mowsRead, upgradesRead, itemsRead].some(
       (read) => read.status !== "ready"
     )
-  return { byGoalId, pending }
+  return { byGoalId, pending, rosterSynced: playerCharacters !== undefined }
 }
 
 /** {@link useGoalAttainmentState}'s per-goal map alone, for callers that don't gate on loading. */

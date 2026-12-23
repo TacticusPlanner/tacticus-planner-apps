@@ -59,7 +59,11 @@ vi.mock("@/entities/project", async (importOriginal) => ({
 const statusResponse = { goals: [], orderRevision: 0 }
 
 import { useGoalActions } from "@/features/goal-planning"
-import type { GoalMenuMoves, GoalRow } from "@/features/goal-planning"
+import type {
+  GoalDeleteAttainment,
+  GoalMenuMoves,
+  GoalRow,
+} from "@/features/goal-planning"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { GoalRowActions } from "./goal-row-actions"
 
@@ -79,12 +83,14 @@ function row(overrides: Partial<GoalRow> = {}): GoalRow {
 function Harness({
   goalRow = row(),
   reached,
+  attainment,
   cascadeContext,
   moves,
   onMove,
 }: {
   goalRow?: GoalRow
   reached?: boolean
+  attainment?: GoalDeleteAttainment
   cascadeContext?: CascadeContext
   moves?: GoalMenuMoves
   onMove?: (displacedGoalId: string) => void
@@ -93,6 +99,7 @@ function Harness({
   return (
     <GoalRowActions
       actions={actions}
+      attainment={attainment}
       cascadeContext={cascadeContext}
       moves={moves}
       onEdit={onEdit}
@@ -269,22 +276,32 @@ describe("GoalRowActions", () => {
   it("deletes a Reached goal straight from the menu, without a confirmation", async () => {
     deleteGoal.mockResolvedValue(undefined)
     const user = userEvent.setup()
-    render(<Harness reached />)
+    render(<Harness attainment="Reached" reached />)
 
     await pickItem(user, "delete")
 
-    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1")
+    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1", {
+      attainment: "Reached",
+      source: "RowMenu",
+    })
     expect(screen.queryByTestId("delete-goal-dialog")).not.toBeInTheDocument()
   })
 
-  it("still confirms before deleting an unreached goal", async () => {
+  it("still confirms before deleting an unreached goal, then reports it as not reached", async () => {
+    deleteGoal.mockResolvedValue(undefined)
     const user = userEvent.setup()
-    render(<Harness />)
+    render(<Harness attainment="NotReached" />)
 
     await pickItem(user, "delete")
 
     expect(await screen.findByTestId("delete-goal-dialog")).toBeInTheDocument()
     expect(deleteGoal).not.toHaveBeenCalled()
+
+    await user.click(screen.getByTestId("delete-goal-confirm"))
+    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1", {
+      attainment: "NotReached",
+      source: "RowMenu",
+    })
   })
 
   it.each(["Completed", "Archived"] as const)(
@@ -537,7 +554,10 @@ describe("GoalRowActions", () => {
       ).toBeInTheDocument()
       expect(deleteGoal).not.toHaveBeenCalled()
       await user.click(screen.getByTestId("delete-goal-confirm"))
-      expect(deleteGoal).toHaveBeenCalledWith("goal-1")
+      expect(deleteGoal).toHaveBeenCalledWith("goal-1", {
+        attainment: "Unknown",
+        source: "RowMenu",
+      })
       expect(screen.queryAllByText("goal-1")).toHaveLength(0)
       expect(screen.getAllByText("goal-2")).toHaveLength(2)
       expect(screen.queryByTestId("delete-goal-dialog")).not.toBeInTheDocument()

@@ -35,6 +35,10 @@ export {
 } from "./model/attainment/goal-progress"
 export { type LevelRequirementProgress } from "./model/attainment/level-requirement-progress"
 export {
+  goalDeleteAttainments,
+  type GoalDeleteAttainment,
+} from "./model/attainment/goal-delete-attainment"
+export {
   useGoalAttainment,
   useGoalAttainmentState,
 } from "./model/attainment/use-goal-attainment"

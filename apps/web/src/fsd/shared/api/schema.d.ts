@@ -4953,6 +4953,8 @@ export interface components {
       /** Format: int32 */
       gold: number
     }
+    /** @enum {string} */
+    GoalAttainment: "Unknown" | "Reached" | "NotReached"
     GoalConfigResponse: {
       rank: null | components["schemas"]["RankTargetResponse"]
       progression: null | components["schemas"]["ProgressionTargetResponse"]
@@ -4963,6 +4965,8 @@ export interface components {
         null | components["schemas"]["AcquisitionSourceResponse"][]
       upgrade: null | components["schemas"]["UpgradeTargetResponse"]
     }
+    /** @enum {string} */
+    GoalDeleteSource: "Unknown" | "RowMenu" | "ReachedCard" | "Bulk"
     GoalDetailResponse: {
       /** Format: uuid */
       goalId: string
@@ -11288,7 +11292,10 @@ export interface operations {
   }
   TacticusPlannerApiFeaturesGoalsDeleteGoalEndpoint: {
     parameters: {
-      query?: never
+      query?: {
+        attainment?: components["schemas"]["GoalAttainment"]
+        source?: components["schemas"]["GoalDeleteSource"]
+      }
       header?: never
       path: {
         goalId: string

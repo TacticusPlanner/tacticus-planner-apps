@@ -1988,7 +1988,39 @@ describe("GoalsPage bulk actions", () => {
     await vi.waitFor(() =>
       expect(screen.queryAllByTestId("goal-row")).toHaveLength(0)
     )
-    expect(deleteGoal).toHaveBeenCalledWith("goal-1")
+    // No roster was ever synced, so the page can't say whether the goal was reached.
+    expect(deleteGoal).toHaveBeenCalledWith("goal-1", {
+      attainment: "Unknown",
+      source: "Bulk",
+    })
+  })
+
+  it("reports each goal's own attainment when a bulk delete mixes reached and unreached goals", async () => {
+    await seedPlayerData({ characters: [ownedHero()] })
+    const reachedGoal = {
+      ...activeGoal,
+      goalId: "goal-reached",
+      globalPriority: 2,
+      config: { rank: { ...activeGoal.config.rank, end: 0 } },
+    }
+    listGoals.mockResolvedValue({
+      goals: [{ ...activeGoal, globalPriority: 1 }, reachedGoal],
+    })
+    const user = userEvent.setup()
+    renderPage("/plan/goals?status=all")
+    await vi.waitFor(() =>
+      expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+    )
+    await selectAll(user)
+
+    await user.click(screen.getByTestId("goals-bulk-delete"))
+    await user.click(await screen.findByTestId("delete-goal-confirm"))
+
+    await vi.waitFor(() => expect(deleteGoal).toHaveBeenCalledTimes(2))
+    expect(deleteGoal.mock.calls).toEqual([
+      ["goal-1", { attainment: "NotReached", source: "Bulk" }],
+      ["goal-reached", { attainment: "Reached", source: "Bulk" }],
+    ])
   })
 
   it("adds the selection to the chosen project keeping existing memberships", async () => {
