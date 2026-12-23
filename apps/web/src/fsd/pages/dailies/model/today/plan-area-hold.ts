@@ -39,11 +39,10 @@ export function planAreaHold({
 }): PlanAreaHold | null {
   const move = after - before
   if (Math.abs(move) <= IGNORED_MOVE) return null
-  // The plan is above the screen: the browser's own scroll anchoring keeps the cards in place.
-  if (before <= 0) return null
   if (move > 0) {
-    // The cards were below the screen already, so they move unseen.
-    if (before >= viewportHeight) return null
+    // The cards were below the screen already, so they move unseen. A plan above the screen can
+    // grow there: scrolling along with it keeps the cards in place (`usePlanAreaHold`).
+    if (before <= 0 || before >= viewportHeight) return null
     const height = Math.max(naturalHeight - move, MIN_CLIPPED_HEIGHT)
     return height < naturalHeight
       ? { kind: "clip", height, naturalHeight }

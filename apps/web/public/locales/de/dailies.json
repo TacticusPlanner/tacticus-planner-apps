@@ -216,7 +216,7 @@
   },
   "today": {
     "plan": "Heutiger Plan",
-    "showWholeList": "Ganze Liste anzeigen",
+    "showAll": "Alle {{count}} anzeigen",
     "noRaidsLeft": "Für heute sind keine Raids mehr übrig.",
     "planMeta_one": "{{count}} Knoten · nach Zielpriorität",
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",

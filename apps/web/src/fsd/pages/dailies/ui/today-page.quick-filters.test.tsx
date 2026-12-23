@@ -2,7 +2,7 @@ import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { act, render, screen } from "@/test/render"
+import { render, screen } from "@/test/render"
 import { ready } from "@/test/fixtures/daily-raids"
 
 import { emptyRaidsFilters } from "@/features/daily-raids"
@@ -272,19 +272,5 @@ describe("Today quick filters", () => {
     expect(
       screen.queryByTestId("today-quick-filter-ceNodesOnly")
     ).not.toBeInTheDocument()
-  })
-
-  it("starts the dashboard over at the daily reset", () => {
-    vi.useFakeTimers({ now: Date.parse("2026-12-23T23:59:30Z") })
-    try {
-      renderToday()
-      const yesterday = screen.getByTestId("today-page")
-      act(() => {
-        vi.advanceTimersByTime(60_000)
-      })
-      expect(screen.getByTestId("today-page")).not.toBe(yesterday)
-    } finally {
-      vi.useRealTimers()
-    }
   })
 })

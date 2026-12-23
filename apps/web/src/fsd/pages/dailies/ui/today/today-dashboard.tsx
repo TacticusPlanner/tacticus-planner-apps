@@ -8,7 +8,10 @@ import {
   FilteredOutNotice,
   MaterialDetailsProvider,
   TODAY_PLAN_ID,
+  useRaidGrouping,
+  useRaidSort,
 } from "@/features/daily-raids"
+import { lastDailyResetAt } from "@/entities/player-data-override"
 import { LockedNodesOf } from "@/features/goal-planning"
 import type { DailyRaidsViewModel } from "@/features/daily-raids"
 import {
@@ -16,6 +19,7 @@ import {
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
 import { WithEventRewardFormat } from "@/widgets/event-rewards"
+import { MINUTE_MS, useNow } from "@/shared/lib"
 
 import { useTodayShopRecommendations } from "../../model/today-shop-recommendations"
 import { TodayShops } from "../today-shops"
@@ -50,15 +54,38 @@ export function TodayDashboard({
   onCantRaid?: (battleId: BattleId) => void
 }) {
   const { t } = useTranslation("dailies")
-  const [bonusShownCount, setBonusShownCount] = useState(BONUS_LIMIT)
+  // An app left open overnight shows a new day's raids: Bonus raids opens on its top 3 again, and
+  // the plan takes its own height. An open battle or material stays open.
+  const day = useNow(MINUTE_MS, lastDailyResetAt)
+  const [bonusShown, setBonusShown] = useState({ count: BONUS_LIMIT, day })
+  const bonusShownCount =
+    bonusShown.day === day ? bonusShown.count : BONUS_LIMIT
+  const [grouping] = useRaidGrouping()
+  const [sort] = useRaidSort()
   // The planned location whose battle and enemies are open (tapping its name).
   // The battle dialog's open state lives outside this page, so a location's info button
   // re-renders only the dialog.
   const battleDialog = useCampaignBattleDialog()
   // One read for the Shops card and its glance tile.
   const shopRecommendations = useTodayShopRecommendations()
-  const { areaRef, bonusRef, hold, onAreaFocus, pageRef, release, shopsRef } =
-    usePlanAreaHold(raids)
+  const {
+    areaRef,
+    bonusRef,
+    hold,
+    onAreaFocus,
+    pageRef,
+    shopsRef,
+    showAll,
+    showAllRef,
+  } = usePlanAreaHold(
+    raids,
+    JSON.stringify([
+      day,
+      grouping,
+      sort,
+      raids.status === "ready" ? raids.dailyEnergy : null,
+    ])
+  )
   const clipped = hold?.kind === "clip"
   const view =
     raids.status === "ready"
@@ -81,8 +108,10 @@ export function TodayDashboard({
             <FilteredOutNotice raids={raids} />
           ) : undefined
         }
-        onShowLess={() => setBonusShownCount(BONUS_LIMIT)}
-        onShowMore={() => setBonusShownCount((shown) => shown + BONUS_STEP)}
+        onShowLess={() => setBonusShown({ count: BONUS_LIMIT, day })}
+        onShowMore={() =>
+          setBonusShown({ count: bonusShownCount + BONUS_STEP, day })
+        }
         onShowLocation={battleDialog.show}
         view={view}
         wide={wide}
@@ -108,8 +137,11 @@ export function TodayDashboard({
           {/* Home's "Open today's raids" on a phone scrolls here (`useTodayPlanJump`). */}
           <div
             className={cn(
-              "flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] flex-col *:data-[slot=card]:grow md:scroll-mt-4 @2xl:col-span-2",
-              clipped && "relative overflow-y-clip"
+              "flex min-w-0 scroll-mt-[calc(var(--mobile-header-height)+1rem)] flex-col outline-none *:data-[slot=card]:grow md:scroll-mt-4 @2xl:col-span-2",
+              // Clipped, the area does the cutting and draws the card's edge. A card left to shrink
+              // would scroll inside itself to a focused row, its title out of view.
+              clipped &&
+                "relative overflow-clip rounded-[min(var(--radius-4xl),24px)] shadow-sm ring-1 ring-foreground/5 *:data-[slot=card]:shrink-0 dark:ring-foreground/10"
             )}
             data-hold={hold?.kind}
             data-testid="today-plan-area"
@@ -119,6 +151,7 @@ export function TodayDashboard({
             style={
               clipped ? { height: hold.height } : { minHeight: hold?.height }
             }
+            tabIndex={-1}
           >
             {bonusInPlanArea ? (
               bonusCard(true)
@@ -131,9 +164,20 @@ export function TodayDashboard({
               />
             )}
             {clipped ? (
-              <div className="absolute inset-x-0 bottom-0 flex justify-center rounded-b-[min(var(--radius-4xl),24px)] bg-linear-to-t from-card from-60% to-transparent px-4 pt-10 pb-3">
-                <Button onClick={release} variant="outline">
-                  {t("today.showWholeList")}
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center bg-linear-to-t from-card from-60% to-transparent px-4 pt-10 pb-3"
+                ref={showAllRef}
+              >
+                <Button
+                  className="pointer-events-auto"
+                  onClick={showAll}
+                  variant="outline"
+                >
+                  {t("today.showAll", {
+                    count: bonusInPlanArea
+                      ? view.bonusShown.length
+                      : view?.planNodeCount,
+                  })}
                 </Button>
               </div>
             ) : null}

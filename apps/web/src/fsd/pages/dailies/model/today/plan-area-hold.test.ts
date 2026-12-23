@@ -32,6 +32,10 @@ describe("planAreaHold", () => {
     expect(hold(1200, 600)).toMatchObject({ kind: "reserve", height: 800 })
   })
 
+  it("reserves the freed height above the screen too", () => {
+    expect(hold(-50, -250)).toMatchObject({ kind: "reserve", height: 800 })
+  })
+
   it("does not leave most of the screen empty", () => {
     expect(hold(700, 100)).toBeNull()
   })
@@ -40,7 +44,7 @@ describe("planAreaHold", () => {
     expect(hold(500, 510)).toBeNull()
     expect(hold(900, 1500)).toBeNull()
     expect(hold(1500, 900)).toBeNull()
-    expect(hold(-50, -400)).toBeNull()
+    expect(hold(-50, 300)).toBeNull()
   })
 })
 

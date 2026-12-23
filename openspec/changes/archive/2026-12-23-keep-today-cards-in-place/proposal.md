@@ -4,8 +4,8 @@ On phones the cards under Today's plan jump while the player looks at them. Post
 
 ## What Changes
 
-- **The cards below the plan stay where they are on screen** when the plan changes while the player can see them. A shorter plan keeps the freed height at the end of its card; a longer one shows as much as fits, with "Show whole list" for the rest.
-- The plan takes its own height again once that moves nothing the player sees, on "Show whole list", and when the project, options, filters or page width change.
+- **The cards below the plan stay where they are on screen** when the plan changes while the player can see them. A shorter plan keeps the freed height at the end of its card; a longer one shows as much as fits, with "Show all N" for the rest.
+- The plan takes its own height again once that moves nothing the player sees, on "Show all N", and when the project, options, filters, grouping, sort, daily energy or page width change.
 - **A new day starts the page over**, so an app left open overnight shows the new plan in full.
 - Nothing changes with four tracks, where the cards sit beside the plan.
 

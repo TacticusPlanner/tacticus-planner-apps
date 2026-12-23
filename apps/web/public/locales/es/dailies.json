@@ -216,7 +216,7 @@
   },
   "today": {
     "plan": "Plan de hoy",
-    "showWholeList": "Mostrar toda la lista",
+    "showAll": "Mostrar los {{count}}",
     "noRaidsLeft": "No quedan incursiones para hoy.",
     "planMeta_one": "{{count}} nodo · por prioridad de objetivo",
     "planMeta_other": "{{count}} nodos · por prioridad de objetivo",

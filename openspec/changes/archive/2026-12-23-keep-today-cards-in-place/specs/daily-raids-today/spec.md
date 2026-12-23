@@ -77,13 +77,15 @@ Assumptions:
 
 ### Requirement: The cards below Today's plan stay in place
 
-When the raids change while Today is open (a sync, an edited goal) and a card below the plan is on screen, or would come onto it, that card SHALL stay where it is on screen instead of following the plan's new height. This SHALL apply wherever the cards sit below the plan (one and two tracks), and SHALL hold for Bonus raids while that card stays, otherwise for Shop recommendations.
+When the raids change while Today is open (a sync, an edited goal) and a card below the plan is on screen, or would come onto it, that card SHALL stay where it is on screen instead of following the plan's new height. This SHALL apply wherever the cards sit below the plan (one and two tracks), and SHALL hold for the first card after the plan: Bonus raids while it is there, otherwise Shop recommendations. A Bonus raids card that newly appears SHALL NOT take its height from the plan.
 
 - A plan that gets shorter SHALL keep the freed height at the end of its card, up to two thirds of the screen's height; beyond that it takes its own height.
-- A plan that gets longer, or Bonus raids taking its place, SHALL show its first rows in the height it had, but at least 18rem, with a "Show whole list" control for the rest. Keyboard focus moving into the hidden rows SHALL show the whole list.
+- A plan that gets longer, or Bonus raids taking its place, SHALL show its first rows in the height it had, but at least 18rem, with a "Show all N" control for the rest, N being the raids in the list. Keyboard focus moving into the hidden rows SHALL show the whole list, and activating the control SHALL move focus to the first row that was hidden. When the plan is above the screen it SHALL grow in full, with the page scrolled along so that the cards on screen stay in place, also in browsers without scroll anchoring.
 - A move of 16px or less SHALL be left alone.
+- A list that follows a loading, empty or failed plan, and a list the player changed (Group by, Sort, the daily energy), SHALL take its own height.
+- The page's scroll position SHALL NOT change when a shorter plan would end the page above it.
 
-The plan SHALL take its own height again once the cards below are off the bottom of the screen both with and without the hold, when the player activates "Show whole list", and when the project, plan options, Raids Filters or the page's width change. At the daily reset the dashboard SHALL start over, with the new day's plan at its own height.
+The plan SHALL take its own height again once the cards below are off the bottom of the screen both with and without the hold, when the player activates "Show all N", and when the project, plan options, Raids Filters, Group by, Sort, the daily energy or the page's width change. At the daily reset the new day's plan SHALL take its own height and Bonus raids SHALL open on its top 3 again, while an open battle dialog or material drawer stays open.
 
 #### Scenario: A sync removes raided nodes
 
@@ -95,19 +97,31 @@ The plan SHALL take its own height again once the cards below are off the bottom
 
 - **GIVEN** a phone with the Bonus raids and Shop recommendations cards on screen below the plan
 - **WHEN** a sync lands with the daily energy spent, so every bonus raid left today takes the plan's place
-- **THEN** Shop recommendations stays where it is, and the list shows its first rows with "Show whole list" at its end
+- **THEN** Shop recommendations stays where it is, and the list shows its first rows with "Show all N" at its end
 
 #### Scenario: Showing the whole list
 
 - **GIVEN** a list shortened this way
-- **WHEN** the player activates "Show whole list"
-- **THEN** every row is shown and the cards below move down
+- **WHEN** the player activates "Show all N"
+- **THEN** every row is shown, the cards below move down, and focus is on the first row that was hidden
+
+#### Scenario: Tabbing past the end of a shortened list
+
+- **GIVEN** a list shortened this way
+- **WHEN** a keyboard user tabs from its last visible row to the next one
+- **THEN** the whole list is shown, with that row focused and in view
+
+#### Scenario: Bonus raids appears
+
+- **GIVEN** a plan with no Bonus raids card below it
+- **WHEN** a sync adds the Bonus raids card and leaves the plan as it was
+- **THEN** the plan is still shown in full
 
 #### Scenario: Nothing below is on screen
 
 - **GIVEN** the plan reaches below the bottom of the screen
 - **WHEN** a sync makes it longer
-- **THEN** it takes its own height at once, with no "Show whole list"
+- **THEN** it takes its own height at once, with no "Show all N"
 
 #### Scenario: Left open overnight
 
