@@ -200,6 +200,7 @@ describe("runTokenSupply", () => {
         adTodayPending: true,
         total: 22,
       })
+      expect(spending(10)?.[1]).not.toHaveProperty("overspend")
     })
 
     it("then pays with ad tokens and bonus delivery", () => {
@@ -208,6 +209,7 @@ describe("runTokenSupply", () => {
         ad: 2,
         bonusDelivery: 6,
         total: 8,
+        overspend: { ad: 2, bonusDelivery: 0, unpaid: 0 },
       })
       expect(spending(34, [premiumRun(2, 10)])?.[1]).toMatchObject({
         free: 0,
@@ -215,12 +217,18 @@ describe("runTokenSupply", () => {
         adTodayPending: false,
         bonusDelivery: 4,
         total: 4,
+        overspend: { ad: 4, bonusDelivery: 2, unpaid: 0 },
       })
     })
 
     it("never supplies fewer than 0 tokens, and leaves the next run alone", () => {
       const supply = spending(40)
-      expect(supply?.[1]).toMatchObject({ free: 0, ad: 0, total: 0 })
+      expect(supply?.[1]).toMatchObject({
+        free: 0,
+        ad: 0,
+        total: 0,
+        overspend: { ad: 4, bonusDelivery: 0, unpaid: 8 },
+      })
       expect(supply?.[2]).toMatchObject({ total: 68 })
     })
   })

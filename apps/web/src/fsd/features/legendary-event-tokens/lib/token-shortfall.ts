@@ -16,7 +16,8 @@ import type { RunSupply } from "./token-supply"
 export interface TokenShortfall {
   run: LegendaryEventRun
   step: AscensionStep
-  /** The fewest extra tokens this run that reach `step`, playing the plan's next tokens. */
+  /** The fewest extra tokens this run that reach `step`, playing the plan's next tokens, plus those
+   *  a what-if's ticks took that the run can't pay for (`RunSupply.overspend`). */
   tokens: number
   /** What the supply leaves out covers the gap: `ads` (Watch daily ads is off), `bonusDelivery`
    *  (Show paid options on, not planned or bought), `both` together, or `none` (short even with
@@ -57,9 +58,10 @@ export function tokenShortfall(
   const most = input.tokens.length - usedBefore
   if (run.tokensLeftOver > 0 || most <= 0) return null
 
-  const tokens = fewestExtraTokens(input, index, target, most)
-  if (tokens === null) return null
-  const { unplanned } = run.supply
+  const extra = fewestExtraTokens(input, index, target, most)
+  if (extra === null) return null
+  const { unplanned, overspend } = run.supply
+  const tokens = extra + (overspend?.unpaid ?? 0)
   return {
     run: run.run,
     step,

@@ -54,6 +54,10 @@ export interface RunSupply {
   /** Tokens the run could still add that `total` leaves out: ad tokens while Watch daily ads is
    *  off, and bonus delivery while Show paid options is on but it is neither planned nor bought. */
   unplanned: { ad: number; bonusDelivery: number }
+  /** What a what-if's ticks took beyond the run's free tokens, already off `ad` and `bonusDelivery`:
+   *  the ad and bonus delivery tokens that pay for them, and the tokens nothing in the run pays
+   *  for. Absent when the free tokens cover the ticks. */
+  overspend?: { ad: number; bonusDelivery: number; unpaid: number }
 }
 
 export interface TokenSupplyInput {
@@ -96,10 +100,12 @@ function supply(
     unknownRun = false,
     adTodayPending = false,
     unplanned = NO_UNPLANNED,
+    overspend,
   }: {
     unknownRun?: boolean
     adTodayPending?: boolean
     unplanned?: RunSupply["unplanned"]
+    overspend?: RunSupply["overspend"]
   } = {}
 ): RunSupply {
   return {
@@ -112,6 +118,7 @@ function supply(
     bonusDelivery,
     total: free + ad + bonusDelivery,
     unplanned,
+    ...(overspend && { overspend }),
   }
 }
 
@@ -173,12 +180,7 @@ function currentRunSupply(
   // pay for them, free ones first, and a run never supplies fewer than 0.
   const freeLeft = (bucket?.current ?? 0) + regenTicks * bank.regenAmount
   const free = Math.max(0, freeLeft)
-  let overspent = free - freeLeft
-  const afterOverspend = (tokens: number) => {
-    const spent = Math.min(tokens, overspent)
-    overspent -= spent
-    return tokens - spent
-  }
+  const overspent = free - freeLeft
   const remainingMs = runEndMs - nowMs - 1
   const countsAds = input.watchAds !== false && remainingMs > 0
   // The daily ad resets with the run's days (counted back from the run's end). A flag observed in
@@ -193,15 +195,25 @@ function currentRunSupply(
     remainingMs > 0
       ? Math.floor(remainingMs / DAY_MS) + (adUsedToday ? 0 : 1)
       : 0
-  const ad = afterOverspend(countsAds ? adsLeft : 0)
+  const adTokens = countsAds ? adsLeft : 0
+  const adSpent = Math.min(adTokens, overspent)
   const alreadyBought = (progress?.extraCurrencyPerPayout ?? 0) > 0
-  const bonus = afterOverspend(
+  const bonusTokens =
     premiumPlanned(input.runs, run, input.showPaidOptions) && !alreadyBought
       ? BONUS_DELIVERY_TOKENS
       : 0
-  )
-  return supply(run, "now", free, ad, bonus, {
+  const bonusSpent = Math.min(bonusTokens, overspent - adSpent)
+  const ad = adTokens - adSpent
+  return supply(run, "now", free, ad, bonusTokens - bonusSpent, {
     adTodayPending: ad > 0 && !adUsedToday,
+    overspend:
+      overspent > 0
+        ? {
+            ad: adSpent,
+            bonusDelivery: bonusSpent,
+            unpaid: overspent - adSpent - bonusSpent,
+          }
+        : undefined,
     unplanned: {
       ad: countsAds ? 0 : adsLeft,
       bonusDelivery: unplannedBonusDelivery(
