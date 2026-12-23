@@ -405,8 +405,9 @@ type HreTabViewedEvent = {
   eventState: HreEventState
   /** The current mission of a running event; null for a preview or a past event. */
   mission: number | null
-  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one. */
-  layout: "payoff" | "tracker"
+  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one with missions, and
+   *  "oldFormat" for an older one that shows its header only. */
+  layout: "payoff" | "tracker" | "oldFormat"
 }
 
 /** A Survival tab of Plan > Survival. */
@@ -476,11 +477,41 @@ type HrePayoffRankChosenEvent = {
   rank: number | null
 }
 
-/** A 1.45 HRE chain's "missions done" was stepped in My progress. */
+/** A 1.45 HRE chain's "missions done" changed: "Mark done" in Today, or a step in My progress. */
 type HreChainProgressChangedEvent = {
   type: "hre_chain_progress_changed"
   chain: string
   premium: boolean
+  source: "today" | "progress"
+}
+
+/** The next HRE crate was marked opened in Today. */
+type HreCrateOpenedEvent = {
+  type: "hre_crate_opened"
+}
+
+/** A tier was made the HRE target in Points needed; null when the target was cleared. */
+type HrePayoffTargetChosenEvent = {
+  type: "hre_payoff_target_chosen"
+  tier: string | null
+}
+
+/** Event points were typed on the HRE tab (never their value): the points planned before the start,
+ *  or the points earned so far. */
+type HrePayoffPointsSetEvent = {
+  type: "hre_payoff_points_set"
+  points: "planned" | "earned"
+}
+
+/** The HRE tab's link to the event's offers in the Library was followed. */
+type HreOffersOpenedEvent = {
+  type: "hre_offers_opened"
+}
+
+/** "Create goal" was pressed on an ended HRE, with the goal type it starts on. */
+type HreGoalOpenedEvent = {
+  type: "hre_goal_opened"
+  goalType: string | null
 }
 
 /** Where the install offer was opened from. */
@@ -849,6 +880,11 @@ export type AnalyticsEvent =
   | HrePayoffPresetChosenEvent
   | HrePayoffRankChosenEvent
   | HreChainProgressChangedEvent
+  | HreCrateOpenedEvent
+  | HrePayoffTargetChosenEvent
+  | HrePayoffPointsSetEvent
+  | HreOffersOpenedEvent
+  | HreGoalOpenedEvent
   | AppInstallGuideOpenedEvent
   | AppInstallPromptAnsweredEvent
   | AppInstallCardDismissedEvent

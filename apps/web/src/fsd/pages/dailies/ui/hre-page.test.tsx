@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { act, render, screen, within } from "@/test/render"
 import { homeScreenEventRaidRuleOf } from "@/test/fixtures/home-screen-event"
 import { hreRules } from "@/test/fixtures/hre-rules"
+import { CreateGoalLauncherContext } from "@/entities/goal"
 
 import type { DailiesOutletContext } from "./dailies-layout"
 import { HrePage } from "./hre-page"
@@ -22,6 +23,7 @@ const { mocks } = vi.hoisted(() => ({
     homeScreenEvent: { status: "loading" } as unknown,
     hses: [] as unknown[],
     teamArgs: [] as unknown[],
+    launchCreateGoal: vi.fn(),
     toasts: [] as [string, { action: { onClick: () => void } }][],
   },
 }))
@@ -31,7 +33,15 @@ vi.mock("@workspace/ui/lib/toast", () => ({
     (message: string, options: { action: { onClick: () => void } }) => {
       mocks.toasts.push([message, options])
     },
-    { error: vi.fn(), success: vi.fn() }
+    {
+      error: vi.fn(),
+      success: (
+        message: string,
+        options: { action: { onClick: () => void } }
+      ) => {
+        mocks.toasts.push([message, options])
+      },
+    }
   ),
 }))
 
@@ -213,14 +223,16 @@ function renderHre(
     retryProjects: vi.fn(),
   }
   return render(
-    <MemoryRouter initialEntries={[initialEntry]}>
-      <Routes>
-        <Route path="/dailies" element={<Outlet context={context} />}>
-          <Route path="hre" element={<HrePage />} />
-        </Route>
-      </Routes>
-      <LocationProbe />
-    </MemoryRouter>
+    <CreateGoalLauncherContext.Provider value={mocks.launchCreateGoal}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route path="/dailies" element={<Outlet context={context} />}>
+            <Route path="hre" element={<HrePage />} />
+          </Route>
+        </Routes>
+        <LocationProbe />
+      </MemoryRouter>
+    </CreateGoalLauncherContext.Provider>
   )
 }
 
@@ -1454,12 +1466,148 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     renderHre()
     // The field holds points earned (none yet); the plan shows apart and isn't projected.
     expect(screen.getByTestId("hre-payoff-points")).toHaveValue(null)
-    expect(screen.getByTestId("hre-payoff-planned")).toHaveTextContent(
-      "payoff.planned|points=9,000"
-    )
-    expect(screen.queryByTestId("hre-payoff-projected")).toBeNull()
+    const note = () => screen.getByTestId("hre-payoff-points-note")
+    expect(note()).toHaveTextContent("payoff.planned|points=9,000")
+    expect(note()).toHaveAttribute("data-basis", "plan")
     await userEvent.type(screen.getByTestId("hre-payoff-points"), "500")
-    expect(screen.queryByTestId("hre-payoff-planned")).toBeNull()
-    expect(screen.getByTestId("hre-payoff-projected")).toBeInTheDocument()
+    // On day 1 the points set no pace, so the plan still counts.
+    expect(note()).toHaveTextContent("payoff.early|points=9,000")
+  })
+
+  it("makes a tapped tier the target and tells what it takes a day", async () => {
+    mocks.instance = withPayoff(preview())
+    renderHre()
+    const tier = () =>
+      within(screen.getByTestId("hre-payoff-needed-uncommon-2")).getByRole(
+        "radio"
+      )
+    expect(screen.queryByTestId("hre-payoff-target")).toBeNull()
+    await userEvent.click(tier())
+    // 1,000 points over 14 days.
+    expect(screen.getByTestId("hre-payoff-target")).toHaveTextContent("=72")
+    expect(screen.getByTestId("hre-payoff-target-plan")).toHaveTextContent(
+      "payoff.target.perDay"
+    )
+    // The target is the plan: the payoff reaches it.
+    expect(screen.getByTestId("hre-payoff-points-note")).toHaveAttribute(
+      "data-basis",
+      "target"
+    )
+    await userEvent.click(tier())
+    expect(screen.queryByTestId("hre-payoff-target")).toBeNull()
+  })
+
+  it("marks a mission done and a crate opened from Today, and undoes it", async () => {
+    mocks.instance = withPayoff(running())
+    renderHre()
+    const saved = () =>
+      JSON.parse(
+        window.localStorage.getItem("tp.user.dailies.hre.payoff") ?? "{}"
+      ).events["occ-zapspitta"]
+    await userEvent.click(
+      screen.getByTestId("hre-payoff-chain-free_chain_1-done")
+    )
+    expect(saved().chains).toEqual({ free_chain_1: 1 })
+    await userEvent.click(screen.getByTestId("hre-payoff-crate-opened"))
+    expect(saved().crates).toBe(1)
+    expect(mocks.toasts).toHaveLength(2)
+    act(() => {
+      for (const [, options] of mocks.toasts) options.action.onClick()
+    })
+    expect(saved()).toMatchObject({ chains: { free_chain_1: 0 }, crates: 0 })
+  })
+
+  it("lists a premium chain only once the spend buys it", async () => {
+    mocks.instance = withPayoff(running())
+    renderHre()
+    const premium = "hre-payoff-chain-premium_chain_week1"
+    expect(screen.queryByTestId(premium)).toBeNull()
+    await userEvent.click(
+      within(screen.getByTestId("hre-payoff-preset")).getByText(
+        "payoff.presets.light"
+      )
+    )
+    expect(screen.getByTestId(premium)).toBeInTheDocument()
+  })
+
+  it("says when Get ready opens, and opens it with the Tournament Arena", () => {
+    const withPrep = (startMs: number) => ({
+      ...withPayoff(preview()),
+      prep: { startMs, arena: true },
+    })
+    mocks.instance = withPrep(START)
+    const { unmount } = renderHre()
+    expect(screen.getByTestId("hre-get-ready-later")).toHaveTextContent(
+      "payoff.ready.laterArena"
+    )
+    expect(screen.queryByTestId("hre-get-ready")).toBeNull()
+    unmount()
+    mocks.instance = withPrep(START - 4 * DAY)
+    renderHre()
+    expect(screen.getByTestId("hre-get-ready")).toBeInTheDocument()
+  })
+
+  it("offers a goal for the hero once the event is over", async () => {
+    mocks.instance = {
+      ...withPayoff(running()),
+      instance: { ...zapspitta, status: "past" },
+    }
+    renderHre()
+    expect(screen.queryByTestId("hre-payoff-today")).toBeNull()
+    await userEvent.click(screen.getByTestId("hre-payoff-create-goal"))
+    expect(mocks.launchCreateGoal).toHaveBeenCalledWith({
+      entityType: "Character",
+      entityId: "orksWeirdboy",
+      goalType: "Unlock",
+    })
+  })
+
+  it("ends a past event at the tier planned, with missions still editable", async () => {
+    mocks.instance = withPayoff(preview())
+    const { unmount } = renderHre()
+    await userEvent.click(
+      within(screen.getByTestId("hre-payoff-needed-uncommon-2")).getByRole(
+        "radio"
+      )
+    )
+    unmount()
+    const { instance } = preview()
+    mocks.instance = {
+      ...withPayoff(preview()),
+      instance: { ...instance, status: "past" },
+    }
+    renderHre()
+    expect(screen.getByTestId("hre-payoff-points-note")).toHaveTextContent(
+      "payoff.fromTarget|points=1,000"
+    )
+    expect(screen.queryByTestId("hre-payoff-target")).toBeNull()
+    expect(screen.getByTestId("hre-payoff-progress")).toBeInTheDocument()
+  })
+
+  it("tours the payoff's own cards", () => {
+    mocks.instance = withPayoff(running())
+    renderHre()
+    const steps = mocks.tourSteps as { mobile: { target: string }[] }
+    const targets = steps.mobile.map((step) => step.target).join(" ")
+    expect(targets).toContain("hre-payoff-today")
+    expect(targets).toContain("hre-payoff-needed")
+    expect(targets).not.toContain("hre-tracker")
+  })
+
+  it("shows an event from before the mission chains without any numbers", () => {
+    mocks.instance = {
+      ...running(),
+      instance: { ...zapspitta, status: "past" },
+      rules: null,
+      payoff: null,
+      oldFormat: true,
+    }
+    renderHre()
+    expect(screen.getByTestId("hre-header-past")).toBeInTheDocument()
+    expect(screen.getByTestId("hre-old-format")).toHaveTextContent(
+      "status.oldFormat"
+    )
+    expect(screen.queryByTestId("hre-payoff")).toBeNull()
+    expect(screen.queryByTestId("hre-rules-missing")).toBeNull()
   })
 })

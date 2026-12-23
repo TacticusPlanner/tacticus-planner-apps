@@ -17,12 +17,15 @@ import {
   resolveHreSelection,
   selectHreInstance,
   hreMissionsPending,
+  hrePrep,
+  isOldHreFormat,
   toHrePayoffRules,
   toHreRules,
 } from "@/entities/hre-mission"
 import type {
   HreInstance,
   HrePayoffRules,
+  HrePrep,
   HreRules,
 } from "@/entities/hre-mission"
 
@@ -64,6 +67,11 @@ export type HreInstanceState =
       /** True when `rules` and `payoff` are null because the event's missions aren't served yet,
        *  not because data is missing. */
       missionsPending?: boolean
+      /** True for an event from before the mission chains (game update 1.45) without missions of
+       *  its own: only its header shows, as today's numbers don't describe it. */
+      oldFormat?: boolean
+      /** When to start preparing for an upcoming event; null for any other. */
+      prep?: HrePrep | null
       /** The instant the selection was made at, for countdowns (render stays pure). */
       nowMs: number
     }
@@ -159,12 +167,14 @@ export function useHreInstance(
         progressionRules,
         instance?.featuredCharacterId ?? null
       ) ?? null
-    const payoff =
-      toHrePayoffRules(
-        hreRecords,
-        progressionRules,
-        instance?.featuredCharacterId ?? null
-      ) ?? null
+    const old = instance !== null && isOldHreFormat(instance.entry.startUtc)
+    const payoff = old
+      ? null
+      : (toHrePayoffRules(
+          hreRecords,
+          progressionRules,
+          instance?.featuredCharacterId ?? null
+        ) ?? null)
     return {
       status: "ready",
       instance,
@@ -175,9 +185,15 @@ export function useHreInstance(
       hero,
       rules,
       payoff,
+      oldFormat: old && rules === null,
+      prep:
+        instance?.status === "upcoming"
+          ? hrePrep(around, definitionsById, instance.entry.startUtc)
+          : null,
       missionsPending:
         rules === null &&
         payoff === null &&
+        !old &&
         hreMissionsPending(hreRecords, instance?.featuredCharacterId ?? null),
       nowMs,
     }

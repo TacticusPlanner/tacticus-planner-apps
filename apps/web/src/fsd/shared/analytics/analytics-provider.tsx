@@ -518,7 +518,23 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             chain: event.chain,
             premium: event.premium,
+            source: event.source,
           })
+          break
+        case "hre_crate_opened":
+          client.capture(event.type, {})
+          break
+        case "hre_payoff_target_chosen":
+          client.capture(event.type, { tier: event.tier })
+          break
+        case "hre_payoff_points_set":
+          client.capture(event.type, { points: event.points })
+          break
+        case "hre_offers_opened":
+          client.capture(event.type, {})
+          break
+        case "hre_goal_opened":
+          client.capture(event.type, { goal_type: event.goalType })
           break
         case "app_install_guide_opened":
           client.capture(event.type, {

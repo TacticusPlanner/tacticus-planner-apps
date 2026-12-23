@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Raide dort, wo das aktuelle Startbildschirm-Event Punkte bringt.",
     "hre": "HRE",
-    "hreDescription": "Raide mit möglichst wenig Energie für deine Helden-Release-Event-Missionen.",
+    "hreDescription": "Sieh, welche Stufe du erreichst und was es dafür braucht.",
     "quest": "Quests",
     "questDescription": "Plane deine Quest-Punkte und die Drops, die du brauchst.",
     "eventShop": "Event-Shop",
@@ -486,6 +486,26 @@
         "pace": {
           "title": "Event-Tempo",
           "content": "Gib deine Eventpunkte und deinen Rang ein, optional auch, was du jetzt hast, um Währung, Truhenstufe und Splitter zu schätzen, und wähle ein Ziel, um die nötigen Punkte pro Tag zu sehen."
+        },
+        "payoff": {
+          "title": "Wo das Event endet",
+          "content": "Die Stufe, die dein Held erreicht, und die noch fehlenden Splitter. Darunter stellst du Ausgaben, Rang und Punkte ein. Läuft das Event, trägst du deine Punkte ein und siehst die Hochrechnung."
+        },
+        "needed": {
+          "title": "Benötigte Punkte pro Stufe",
+          "content": "Die Punkte, die jede Stufe braucht. Tippe eine an, um sie als Ziel zu setzen und zu sehen, was sie pro Tag verlangt."
+        },
+        "getReady": {
+          "title": "Vorbereiten",
+          "content": "Energie und Marken, die du vor dem Start aufsparst, und die Punkte, die sie an Tag 1 bringen."
+        },
+        "today": {
+          "title": "Heute",
+          "content": "Deine nächste Kiste und die nächste Mission jeder Kette. Markiere sie hier als erledigt."
+        },
+        "progress": {
+          "title": "Mein Fortschritt",
+          "content": "Erledigte Missionen, geöffnete Kisten und gehaltene Währung. Korrigiere sie hier, wenn ein Schritt fehlt."
         }
       }
     },

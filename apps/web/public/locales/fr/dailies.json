@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Raidez là où l'événement d'écran d'accueil en cours rapporte des points.",
     "hre": "HRE",
-    "hreDescription": "Raidez pour vos missions de l'événement de sortie de héros avec le moins d'énergie possible.",
+    "hreDescription": "Voyez quel palier vous atteindrez et ce qu'il demande.",
     "quest": "Quêtes",
     "questDescription": "Planifiez votre score de quête et le butin dont vous avez besoin.",
     "eventShop": "Boutique d'événement",
@@ -486,6 +486,26 @@
         "pace": {
           "title": "Rythme de l'événement",
           "content": "Saisissez vos points d'événement et votre rang, et si vous voulez ce que vous avez maintenant, pour estimer la monnaie, le niveau de coffre et les fragments, et choisissez un objectif pour voir les points par jour nécessaires."
+        },
+        "payoff": {
+          "title": "Où l'événement se termine",
+          "content": "Le palier que votre héros atteint et les fragments qui manquent encore. Réglez vos dépenses, votre rang et vos points juste en dessous. Une fois l'événement lancé, saisissez vos points pour voir la projection."
+        },
+        "needed": {
+          "title": "Points nécessaires par palier",
+          "content": "Les points que demande chaque palier. Touchez-en un pour en faire votre objectif et voir ce qu'il demande par jour."
+        },
+        "getReady": {
+          "title": "Se préparer",
+          "content": "L'énergie et les jetons à garder avant le début, et les points qu'ils rapportent le jour 1."
+        },
+        "today": {
+          "title": "Aujourd'hui",
+          "content": "Votre prochaine caisse et la prochaine mission de chaque chaîne. Marquez-les ici au fur et à mesure."
+        },
+        "progress": {
+          "title": "Ma progression",
+          "content": "Missions faites, caisses ouvertes et monnaie détenue. Corrigez-les ici si vous avez oublié une étape."
         }
       }
     },

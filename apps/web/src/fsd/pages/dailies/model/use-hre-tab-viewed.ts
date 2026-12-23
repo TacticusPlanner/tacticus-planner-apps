@@ -13,7 +13,7 @@ export function useHreTabViewed(
   eventState: HreEventState | null,
   mission: number | null,
   eventKey: string | null,
-  layout: "payoff" | "tracker" = "tracker"
+  layout: "payoff" | "tracker" | "oldFormat" = "tracker"
 ) {
   const { captureEvent, isReady } = useAnalyticsActions()
   const reported = useRef(new Set<string>())

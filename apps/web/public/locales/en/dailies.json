@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Raid where the current Home Screen Event earns points.",
     "hre": "HRE",
-    "hreDescription": "Raid for your Hero Release Event missions with the least energy.",
+    "hreDescription": "See which tier you'll reach and what it takes.",
     "quest": "Quests",
     "questDescription": "Plan your Quest Event score and the drops you need.",
     "eventShop": "Event shop",
@@ -486,6 +486,26 @@
         "pace": {
           "title": "Event pace",
           "content": "Enter your event points and rank, and optionally what you hold now, to project currency, chest tier and shards, and pick a target to see the points a day it needs."
+        },
+        "payoff": {
+          "title": "Where the event ends",
+          "content": "The tier your hero reaches and the shards still missing. Set your spend, rank and points below it. Once the event runs, enter the points you have and it projects your pace."
+        },
+        "needed": {
+          "title": "Points needed per tier",
+          "content": "The points each tier needs. Tap one to make it your target and see what it takes a day."
+        },
+        "getReady": {
+          "title": "Get ready",
+          "content": "The energy and tokens to save before the start, and the points they are worth on day 1."
+        },
+        "today": {
+          "title": "Today",
+          "content": "Your next crate and the next mission of each chain. Mark them done here as you go."
+        },
+        "progress": {
+          "title": "My progress",
+          "content": "Missions done, crates opened and currency held. Correct them here if you missed a step."
         }
       }
     },
