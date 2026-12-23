@@ -3555,7 +3555,7 @@
     "loading": "Chargement de la demande",
     "title": "Connecter {{name}} à votre planificateur ?",
     "access": "{{name}} pourra lire vos personnages et Machines de guerre : rangs, étoiles, niveaux, capacités et fragments. Elle ne peut rien modifier.",
-    "duration": "L'accès prend fin quand vous déconnectez l'application, ou après 90 jours sans utilisation.",
+    "duration": "L'accès prend fin quand vous déconnectez l'application, ou après 30 jours sans utilisation.",
     "returnsTo": "Vous retournez ensuite sur {{host}}.",
     "onThisComputer": "{{name}} s'exécute sur cet ordinateur. Continuez seulement si vous l'avez lancée vous-même.",
     "connect": "Connecter {{name}}",

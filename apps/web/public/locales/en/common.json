@@ -3555,7 +3555,7 @@
     "loading": "Loading request",
     "title": "Connect {{name}} to your planner?",
     "access": "{{name}} will be able to read your characters and Machines of War: ranks, stars, levels, abilities and shards. It can't change anything.",
-    "duration": "Access ends when you disconnect the app, or after 90 days without use.",
+    "duration": "Access ends when you disconnect the app, or after 30 days without use.",
     "returnsTo": "You return to {{host}} afterwards.",
     "onThisComputer": "{{name}} runs on this computer. Continue only if you started it yourself.",
     "connect": "Connect {{name}}",

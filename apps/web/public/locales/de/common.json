@@ -3555,7 +3555,7 @@
     "loading": "Anfrage wird geladen",
     "title": "{{name}} mit deinem Planer verbinden?",
     "access": "{{name}} kann dann deine Charaktere und Kriegsmaschinen lesen: Ränge, Sterne, Stufen, Fähigkeiten und Splitter. Ändern kann die App nichts.",
-    "duration": "Der Zugriff endet, wenn du die App trennst oder sie 90 Tage nicht genutzt wird.",
+    "duration": "Der Zugriff endet, wenn du die App trennst oder sie 30 Tage nicht genutzt wird.",
     "returnsTo": "Danach kehrst du zu {{host}} zurück.",
     "onThisComputer": "{{name}} läuft auf diesem Computer. Mach nur weiter, wenn du die App selbst gestartet hast.",
     "connect": "{{name}} verbinden",

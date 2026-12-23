@@ -197,7 +197,7 @@ export interface paths {
     }
     /**
      * Lists the apps that can use the caller's planner data.
-     * @description An app unused for 90 days has lost its access and is not listed.
+     * @description An app unused for 30 days has lost its access and is not listed.
      */
     get: operations["TacticusPlannerApiFeaturesConnectedAppsListConnectedAppsEndpoint"]
     put?: never
