@@ -1421,16 +1421,32 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       success.mockRestore()
     })
 
-    it("names the lane to add a team on when there are no teams", async () => {
+    it("leads to a first team when there are no teams and none to suggest", async () => {
       await seedProgress(runOneProgress)
       renderPage("/legendary-events/astarLysander")
 
-      expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
-        "Create a team to get a token plan"
-      )
-      expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
-        "Create team"
-      )
+      const empty = await screen.findByTestId("starter-teams-empty")
+      expect(
+        within(empty).getByRole("button", { name: "Create team" })
+      ).toBeInTheDocument()
+      // Plan this event is on the tab strip.
+      expect(
+        within(empty).queryByRole("link", { name: "Plan this event" })
+      ).toBeNull()
+      expect(
+        screen.getByTestId("legendary-event-plan-wizard")
+      ).toBeInTheDocument()
+    })
+
+    it("asks for a sync when there are no teams and no roster", async () => {
+      await resetTestDatabases()
+      await seedCatalog()
+      renderPage("/legendary-events/astarLysander")
+
+      const empty = await screen.findByTestId("starter-teams-not-synced")
+      expect(
+        within(empty).getByRole("button", { name: "Sync with Tacticus" })
+      ).toBeInTheDocument()
     })
 
     it("opens an archived event on Overview, with a Last run tab and no token sections", async () => {

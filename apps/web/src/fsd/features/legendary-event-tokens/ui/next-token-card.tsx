@@ -111,6 +111,7 @@ export function NextTokenCard({
   onViewPlan,
   missionsInput,
   syncStatus,
+  noTeamsState,
   chipOf = unknownChip,
 }: {
   eventId: string
@@ -134,6 +135,9 @@ export function NextTokenCard({
   missionsInput?: ReactNode
   /** The last sync and Sync now, under the heading (LE audit 4, R3). */
   syncStatus?: ReactNode
+  /** Shown before the event has a team, in place of the Create team prompt (the page's suggested
+   *  first teams). */
+  noTeamsState?: ReactNode
   /** A unit's chip in the team popover (rank, rarity, abilities from the synced roster). */
   chipOf?: (unitId: string) => EventUnitChipData
 }) {
@@ -237,7 +241,14 @@ export function NextTokenCard({
             />
           ) : null}
           {view.kind === "ready" && view.empty && !view.bonus ? (
-            <NextTokenEmptyNote empty={view.empty} onOpenTeams={onOpenTeams} />
+            view.empty.kind === "noTeams" && hasNode(noTeamsState) ? (
+              noTeamsState
+            ) : (
+              <NextTokenEmptyNote
+                empty={view.empty}
+                onOpenTeams={onOpenTeams}
+              />
+            )
           ) : null}
           {view.kind === "ready" && view.next && ordered ? (
             <div className="flex flex-col gap-3" data-order="missions">

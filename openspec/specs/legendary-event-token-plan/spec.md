@@ -131,11 +131,11 @@ The run tab's Run status names the planned token that reaches the next character
 
 The tokens up next SHALL be the next five planned tokens after the next one that the run the tokens are spent in next still has (none past its section), so a run with one token left lists none.
 
-When there is no next token the card SHALL show an empty state that names what is missing, with one outline button that leads to the fix, checked in this order:
+When there is no next token the card SHALL show an empty state that names what is missing, with the way to fix it (one outline button, except before the first team), checked in this order:
 
 - the progress read is loading → a skeleton; the progress read failed → "Synced progress is unavailable, so there is no token plan";
 - every battle of every lane is complete → "Every battle is cleared";
-- the event has no team → "Create a team to get a token plan", with a **Create team** button that opens the Teams section of the first lane (Alpha, Beta, Gamma) with points left;
+- the event has no team → the suggested first teams (see "The Next token card suggests the first teams"); while its only teams are incomplete (fewer than three members), "Create a team to get a token plan", with a **Create team** button that opens the Teams section of the first lane (Alpha, Beta, Gamma) with points left;
 - no team has a depth → "Set how far <team> clears", naming the first team without one, with an **Open team** button that opens its card;
 - otherwise (the teams have nothing left they can clear) → "Your teams have nothing left to clear · N points left in <lane>" for the lane with the most points left, with a **Go to Teams** button that opens that lane's Teams section.
 
@@ -529,3 +529,36 @@ The best attempt SHALL show as the card's token (lane, "Battle N", points, objec
 - **GIVEN** the teams have nothing left to clear and the Now run has no tokens left over
 - **WHEN** the run tab renders
 - **THEN** the card shows "Your teams have nothing left to clear · N points left in <lane>" with Go to Teams, as before
+
+### Requirement: The Next token card suggests the first teams
+
+While the event has no team and is not archived, the Next token card SHALL show, in place of the token, the best team of each lane from the player's roster (`data-testid="starter-teams"`): the first proposal of the lane's Suggest teams list, with its default toggles, that adds points. Each lane's row SHALL name the lane, how many battles the team clears by its estimate and the objectives it covers, then show the team's units and its reserve, labelled as one. A lane without such a proposal SHALL be listed with "No team can earn points here right now" in place of a team, and SHALL NOT be saved.
+
+- **Use these teams** ("Use this team" for one) SHALL save every shown team through the plan's write queue: the members, the reserve and the covered objectives of the proposal, the name the team editor would give it, and no depth of its own, so the team follows the clear estimate. It SHALL say how many teams were created and, when some weren't, for which lanes; it SHALL stay disabled while the plan is saving, also after leaving the tab and coming back; and each SHALL be reported as created from a suggestion.
+- **Plan this event** SHALL open the 1-click plan wizard, reported with the source `run`.
+
+Without a synced roster the card SHALL say "Your roster isn't synced yet" and offer the sync, with its status. When the roster is synced and no lane has such a proposal, the card SHALL show "No token plan yet" with **Create team**, which opens Alpha's Teams section; it SHALL NOT repeat **Plan this event**, which the tab strip already shows.
+
+#### Scenario: One tap to a token plan
+
+- **GIVEN** a synced roster that can score on every lane, and no team
+- **WHEN** the player opens the run tab and taps Use these teams
+- **THEN** one team per lane is saved, "3 teams created" shows and the card shows the next token
+
+#### Scenario: A lane the roster can't score on
+
+- **GIVEN** a roster with a scoring team on Alpha and Beta only
+- **WHEN** the card renders
+- **THEN** it lists Alpha's and Beta's teams, says no team can earn points on Gamma, and Use these teams saves those two
+
+#### Scenario: No synced roster
+
+- **GIVEN** no team and no synced roster
+- **WHEN** the card renders
+- **THEN** it shows "Your roster isn't synced yet" with Sync with Tacticus, and no Plan this event or Create team
+
+#### Scenario: Nothing in the roster scores
+
+- **GIVEN** a synced roster, no team and no proposal that adds points
+- **WHEN** the card renders
+- **THEN** it shows "No token plan yet" with Create team only

@@ -60,6 +60,7 @@ import { RunSyncLine } from "./run-sync-line"
 import { hasShareImageContent } from "../../model/legendary-event/share/share-image.view-model"
 import { TeamEditorHost } from "./teams/team-editor-host"
 import { SelectedTeams } from "./teams/selected-teams"
+import { StarterTeams } from "./teams/starter-teams"
 import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
 import {
   suggestedObjectives,
@@ -371,6 +372,18 @@ function LegendaryEventPageBody({
             run={tokens.run}
             onOpenTeams={tokens.onOpenTeams}
             missionsInput={missionsInput}
+            // Before the first team: one tap to a team per lane, or the plan wizard.
+            noTeamsState={
+              noTeams && canPlan ? (
+                <StarterTeams
+                  chipOf={chipOf}
+                  event={props.event}
+                  onCreateTeam={(laneId) => tokens.onOpenTeams(laneId)}
+                  planHref={planHref("run")}
+                  teams={props.teams}
+                />
+              ) : undefined
+            }
             onViewPlan={props.onViewPlan}
             syncStatus={
               props.runInputs.enabled &&

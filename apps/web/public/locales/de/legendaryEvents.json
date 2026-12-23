@@ -961,6 +961,20 @@
     "aboutLabel": "Wie Vorschläge sortiert werden",
     "emptyTitle": "Kein besseres Team vorzuschlagen"
   },
+  "starterTeams": {
+    "title": "Vorgeschlagene erste Teams",
+    "description_one": "Das beste Team aus deinem Kader. Du kannst es später unter Teams ändern.",
+    "description_other": "Das beste Team für jede Bahn aus deinem Kader. Du kannst sie später unter Teams ändern.",
+    "noTeam": "Hier kann gerade kein Team Punkte holen",
+    "clears_one": "Schafft ~{{count}} Kampf",
+    "clears_other": "Schafft ~{{count}} Kämpfe",
+    "use_one": "Dieses Team verwenden",
+    "use_other": "Diese Teams verwenden",
+    "created_one": "{{count}} Team erstellt",
+    "created_other": "{{count}} Teams erstellt",
+    "partlyCreated_one": "{{count}} Team erstellt, aber keins für {{lanes}}. Erstelle es unter Teams.",
+    "partlyCreated_other": "{{count}} Teams erstellt, aber keins für {{lanes}}. Erstelle es unter Teams."
+  },
   "tokenPlan": {
     "nextToken": {
       "title": "Nächster Token",

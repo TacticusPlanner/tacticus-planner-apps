@@ -961,6 +961,20 @@
     "aboutLabel": "How suggestions are ranked",
     "emptyTitle": "No better team to suggest"
   },
+  "starterTeams": {
+    "title": "Suggested first teams",
+    "description_one": "The best team from your roster. You can change it later on Teams.",
+    "description_other": "The best team for each lane from your roster. You can change them later on Teams.",
+    "noTeam": "No team can earn points here right now",
+    "clears_one": "Clears ~{{count}} battle",
+    "clears_other": "Clears ~{{count}} battles",
+    "use_one": "Use this team",
+    "use_other": "Use these teams",
+    "created_one": "{{count}} team created",
+    "created_other": "{{count}} teams created",
+    "partlyCreated_one": "{{count}} team created, but none for {{lanes}}. Create one on Teams.",
+    "partlyCreated_other": "{{count}} teams created, but none for {{lanes}}. Create one on Teams."
+  },
   "tokenPlan": {
     "nextToken": {
       "title": "Next token",
