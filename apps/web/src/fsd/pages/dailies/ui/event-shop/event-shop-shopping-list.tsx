@@ -412,7 +412,7 @@ function WeekBudgets({
 }) {
   const { t } = useTranslation("eventShops")
   const income = (left: number, earned: number) => (
-    <TableCell className="px-1 py-1.5 text-right">
+    <TableCell className="px-1 py-1.5 text-right first:pl-0 last:pr-0">
       <span
         className={cn(
           "block font-semibold",
@@ -427,7 +427,8 @@ function WeekBudgets({
       </span>
     </TableCell>
   )
-  const head = "h-auto px-1 py-1.5 align-bottom whitespace-normal"
+  const head =
+    "h-auto px-1 py-1.5 first:pl-0 last:pr-0 align-bottom whitespace-normal"
   return (
     <div className="mt-1 flex flex-col gap-1 border-t pt-1">
       <Table
@@ -453,10 +454,13 @@ function WeekBudgets({
         <TableBody>
           {weeks.map((week) => (
             <TableRow key={week.week}>
-              <TableHead className="h-auto px-1 py-1.5" scope="row">
+              <TableHead
+                className="h-auto px-1 py-1.5 first:pl-0 last:pr-0"
+                scope="row"
+              >
                 {week.week}
               </TableHead>
-              <TableCell className="px-1 py-1.5 text-right font-semibold">
+              <TableCell className="px-1 py-1.5 text-right font-semibold first:pl-0 last:pr-0">
                 {format.number(week.spend)}
               </TableCell>
               {income(week.freeLeft, week.free)}
