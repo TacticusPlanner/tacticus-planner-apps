@@ -13,6 +13,7 @@ import type {
   TeamSuggestion,
 } from "@/entities/legendary-event"
 
+import { planLaneConfig } from "./plan-inputs"
 import type { PlanInputs, PlanLane } from "./plan-inputs"
 import { compareCodeUnits } from "@/shared/lib"
 
@@ -138,7 +139,7 @@ function depthOn(
           team.memberUnitIds,
           planLane.battlePowers,
           roster,
-          inputs.config
+          planLaneConfig(planLane, inputs)
         )
   return estimate && estimate.depth > storedDepth
     ? {
@@ -233,7 +234,7 @@ function bestSuggestion(
     })),
     battlePowers: planLane.battlePowers,
     roster,
-    config: inputs.config,
+    config: planLaneConfig(planLane, inputs),
     onlyUnlocked: true,
     preferGoals: false,
     goalUnitIds: new Set(),

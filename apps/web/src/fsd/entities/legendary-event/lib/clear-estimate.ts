@@ -10,16 +10,22 @@ import {
 import type { HordeModeTierList } from "./horde-tier-list"
 import { npcAdjustedBattlePower, npcTierMultipliers } from "./npc-tier-list"
 import type { NpcTierListRecord, NpcTieredBattle } from "./npc-tier-list"
+import { teamCoverageFactor } from "./objective-factors"
+import type { CoverageFactor } from "./objective-factors"
 import { required } from "@/shared/lib"
 
 /**
- * The clear curve, refitted (Nov 2026) to about 2,300 Fabius Bile battle attempts logged by the
- * `legendary_event_token_*` analytics events, together with the catalog `npc-tiers` coefficients
- * and `TEAM_BALANCE`. A team clears a battle of NPC-adjusted power P when its balance-adjusted
+ * The clear curve, refitted (Dec 2026) to about 6,400 Lysander battle attempts of players who also
+ * logged a miss, on top of the Fabius Bile fit (Nov 2026, about 2,300 attempts, which set the
+ * exponent, the catalog `npc-tiers` coefficients and `TEAM_BALANCE`). Lysander teams at 1.36 to 1.8
+ * times the requirement, a coin flip on the old curve, cleared four battles in five; Fabius Bile's
+ * did about as well. The likely ratio stays above the fit's 50% point (about 0.8, near 1.05 from
+ * battle 10 on), since players log their clears more often than their misses. A team clears a battle of NPC-adjusted power P when its balance-adjusted
  * effective power reaches r × (P / reference)^exponent × P. The exponent is slightly negative:
  * early battles need relatively more than their power says, late ones relatively less (the old
- * +0.25 curve read low battles 1–2 too deep and strong balanced teams 1–3 too shallow). The likely
- * ratio is the fit's 50% point; the sure and stretch ratios keep the bands' width (×1.82 and ÷1.73).
+ * +0.25 curve read low battles 1–2 too deep and strong balanced teams 1–3 too shallow).
+ * The sure ratio is where nine in ten battles cleared, and the stretch ratio keeps its band's width
+ * (÷1.73).
  * Web constants, not catalog data: refit them with the NPC tiers from new results and ship a release.
  */
 export const CLEAR_ESTIMATE_CURVE = {
@@ -27,12 +33,12 @@ export const CLEAR_ESTIMATE_CURVE = {
   referencePower: 100_000,
   /** How fast the requirement outgrows battle power (0 is the linear rule). */
   exponent: -0.1,
-  /** About one battle step above the fit: a battle within it clears for sure. */
+  /** A battle within it clears nine times in ten. */
   sureRatio: 2.47,
-  /** The fit: the estimate's headline depth. */
-  likelyRatio: 1.36,
+  /** The estimate's headline depth. */
+  likelyRatio: 1.1,
   /** About one battle step below the fit: a battle past it is out of reach. */
-  stretchRatio: 0.79,
+  stretchRatio: 0.64,
 } as const
 
 /**
@@ -50,8 +56,9 @@ const TEAM_BALANCE = {
 } as const
 
 /** Names the curve above in analytics, so results logged under different curves are not mixed.
- *  Bump it whenever a ratio, the exponent, the balance correction or the NPC tiers change. */
-export const CLEAR_ESTIMATE_CURVE_VERSION = "2026-11-14-npc-balance-capped"
+ *  Bump it whenever a ratio, the exponent, the balance correction, an objective factor or the NPC
+ *  tiers change. */
+export const CLEAR_ESTIMATE_CURVE_VERSION = "2026-12-23-lysander-refit"
 
 /** True once the curve is fitted to observed clears. */
 export const CLEAR_ESTIMATE_CALIBRATED = true
@@ -87,6 +94,9 @@ export interface ClearEstimateConfig {
   /** Each tiered enemy NPC's multiplier on its power (catalog `npc-tiers`); an NPC absent here, or
    *  every NPC when this is absent (hand-built configs), uses 1.0. */
   npcMultipliers?: ReadonlyMap<string, number>
+  /** One lane's objective factors (`laneEstimateConfig`); absent on the event-wide config and on a
+   *  lane without one. */
+  coverageFactors?: readonly CoverageFactor[]
 }
 
 /** The config fields a power figure reads. */
@@ -108,8 +118,8 @@ export interface ClearEstimate {
   /** The power the estimate read: effective power for a team (horde-mode multipliers included),
    *  before the team-balance correction. */
   power: number
-  /** The team-balance factor the power was multiplied by before comparing with the curve (1 without
-   *  the correction). */
+  /** What the power was multiplied by before comparing with the curve: the team-balance factor times
+   *  the lane's objective factor for the team (1 without either). */
   balanceFactor: number
   /** How far above battle `depth`'s threshold, in whole percent; null when `depth` is 0. */
   marginAbovePct: number | null
@@ -508,18 +518,19 @@ export function teamClearEstimate(
   }
   const power = teamEffectivePower(memberUnitIds, roster, config)
   if (power === null) return null
+  const coverage = teamCoverageFactor(memberUnitIds, config.coverageFactors)
   const powers = config.teamBalance
     ? memberPowers(memberUnitIds, roster, config.unitPower)
     : null
   if (!powers || power <= 0) {
-    return estimateClearDepth(power, battlePowers, config)
+    return estimateClearDepth(power, battlePowers, config, coverage)
   }
   const members = memberUnitIds.map((unitId, index) => ({
     power: required(powers[index], `${unitId}'s power`),
     multiplier: unitHordeMultiplier(config, unitId, roster.get(unitId)),
   }))
-  const factor = balancedTeamPower(members, config.teamBalance) / power
-  return estimateClearDepth(power, battlePowers, config, factor)
+  const balance = balancedTeamPower(members, config.teamBalance) / power
+  return estimateClearDepth(power, battlePowers, config, balance * coverage)
 }
 
 /** A team of five like this unit (balanced, so with the team-balance factor of a 0.2 share); null when the roster does not hold it or its power is

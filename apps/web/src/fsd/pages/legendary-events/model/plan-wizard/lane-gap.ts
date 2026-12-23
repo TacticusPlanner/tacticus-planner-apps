@@ -5,6 +5,7 @@ import {
 } from "@/entities/legendary-event"
 import type { LegendaryEventRosterUnit } from "@/entities/legendary-event"
 
+import { planLaneConfig } from "./plan-inputs"
 import type { PlanInputs, PlanLane } from "./plan-inputs"
 
 const FULL_TEAM = 5
@@ -40,7 +41,7 @@ export function laneGap(
     strongest.slice(0, FULL_TEAM).map(({ unitId }) => unitId),
     planLane.battlePowers,
     roster,
-    config
+    planLaneConfig(planLane, { config })
   )
   return { kind: (best?.depth ?? 0) > 0 ? "nothingToGain" : "tooWeak" }
 }

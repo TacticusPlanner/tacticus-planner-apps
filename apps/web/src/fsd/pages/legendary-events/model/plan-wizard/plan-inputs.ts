@@ -35,6 +35,8 @@ export interface PlanLane {
   progress: LaneProgressView | undefined
   /** The lane's battle powers; empty when the lane cannot be estimated. */
   battlePowers: readonly number[]
+  /** The lane's estimate config (`laneEstimateConfig`); the event's when absent. */
+  config?: ClearEstimateConfig
 }
 
 export interface PlanInputs {
@@ -57,6 +59,14 @@ export interface PlanInputs {
   runStarts: readonly LegendaryEventRunStart[]
   initialRarityOf: (unitId: string) => Rarity | undefined
   nameOf: (unitId: string) => string
+}
+
+/** What a lane's team estimates read: its own config, with its objective factors, else the event's. */
+export function planLaneConfig(
+  planLane: Pick<PlanLane, "config">,
+  inputs: Pick<PlanInputs, "config">
+): ClearEstimateConfig {
+  return planLane.config ?? inputs.config
 }
 
 /** The run inputs and paid-options switch the wizard edits on its draft. */
