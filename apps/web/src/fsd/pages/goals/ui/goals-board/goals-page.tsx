@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
@@ -59,6 +59,7 @@ import type { GoalRow } from "@/features/goal-planning"
 import { GoalsLateNotices } from "./goals-estimates-error"
 import { GoalsPageStates } from "./goals-page-states"
 import { ProjectSelect, useProjects } from "@/entities/project"
+import { GoalMaterialsDialog } from "./goal-materials-dialog"
 import { GoalsList } from "./goals-list"
 import { useHoldForFirstPlan } from "../../model/goals-board/use-hold-for-first-plan"
 import { jumpToGoalRow } from "./jump-to-goal"
@@ -142,6 +143,15 @@ export function GoalsPage() {
     "priority"
   )
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [materialsOf, setMaterialsOf] = useState<{
+    goalId: string
+    opener: HTMLElement | null
+  } | null>(null)
+  const showMaterials = useCallback(
+    (goalId: string, opener: HTMLElement | null) =>
+      setMaterialsOf({ goalId, opener }),
+    []
+  )
   const { getEntityName } = useGoalCatalog()
   const insightsRun = usePlanInsights(null)
   const insights = insightsRun.result
@@ -545,6 +555,10 @@ export function GoalsPage() {
     />
   )
 
+  const materialsRow = materialsOf
+    ? nonArchivedRows.find((row) => row.goalId === materialsOf.goalId)
+    : undefined
+
   // In a targeted scope Move goals sits in the deadline header, otherwise beside the scope chips.
   const moveGoalsButton =
     scopedProject && nonArchivedGoals.fetchState.status === "success" ? (
@@ -699,6 +713,7 @@ export function GoalsPage() {
               onMenuMove={handleMenuMove}
               onReorder={handleReorder}
               onEdit={openEditGoal}
+              onShowMaterials={showMaterials}
               onJumpToGoal={jumpToGoal}
               onSelectAllVisible={selectAllVisible}
               onSelectRange={selectRange}
@@ -775,6 +790,22 @@ export function GoalsPage() {
         onOpenGoal={openEditGoal}
         headerAction={<PageTourButton />}
       />
+      {materialsRow ? (
+        <GoalMaterialsDialog
+          onOpenChange={(open) => !open && setMaterialsOf(null)}
+          opener={materialsOf?.opener ?? null}
+          plan={insightsRun}
+          row={materialsRow}
+          sources={{
+            estimates: stableEstimates,
+            metrics: overviewMetrics,
+            levelChargedXp: insights.levelChargedXpByGoalId,
+            levelPoolXpAvailable: insights.levelPoolXpAvailableByGoalId,
+            xpBook,
+            reachedByGoalId,
+          }}
+        />
+      ) : null}
       {settingsOpen ? (
         <PlanningSettingsDialog open onOpenChange={setSettingsOpen} />
       ) : null}

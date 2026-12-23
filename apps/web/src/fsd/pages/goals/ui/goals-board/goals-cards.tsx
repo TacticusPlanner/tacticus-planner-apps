@@ -42,6 +42,7 @@ export function GoalsCards({
   metrics,
   potentialProgress,
   onEdit,
+  onShowMaterials,
   onReorder,
   reorderEnabled = false,
   reorderPending = false,
@@ -127,6 +128,7 @@ export function GoalsCards({
             metrics={metrics}
             moves={menuMoves?.get(row.goalId)}
             onEdit={onEdit}
+            onShowMaterials={onShowMaterials}
             onJumpToGoal={onJumpToGoal}
             onMenuMove={onMenuMove}
             onToggleSelected={onToggleSelected}

@@ -3,7 +3,11 @@ import { upgradeIdSchema } from "@workspace/game-domain"
 
 import type { CraftedInventoryPool } from "@/entities/goal-farming"
 
-import { buildUpgradeNeeds, createCraftedNeedTracker } from "./plan-item-needs"
+import {
+  buildUpgradeNeeds,
+  createCraftedNeedTracker,
+  goalUpgradeNeeds,
+} from "./plan-item-needs"
 import type { PlanUpgradeMaterial } from "./use-plan-insights.domain"
 
 const crafted = upgradeIdSchema.parse("crafted")
@@ -55,6 +59,37 @@ describe("createCraftedNeedTracker", () => {
       short: 1,
       goalIds: ["mine"],
     })
+    // Each goal's own share is kept, in the scope or not.
+    expect(tracker.byGoalId().get("other")).toEqual([
+      { id: crafted, need: 2, short: 0 },
+    ])
+    expect(tracker.byGoalId().get("mine")).toEqual([
+      { id: crafted, need: 1, short: 1 },
+    ])
+  })
+})
+
+describe("goalUpgradeNeeds", () => {
+  it("adds up a base material's need and leaves shards out", () => {
+    const needs = goalUpgradeNeeds(
+      {
+        goalId: "g",
+        priority: 1,
+        needs: [
+          { id: base, count: 4 },
+          { id: base, count: 3 },
+          { id: "shards_hero" as typeof base, count: 40 },
+        ],
+      },
+      undefined,
+      [{ id: crafted, need: 2, short: 1 }],
+      new Map([[base, {}]])
+    )
+
+    expect(needs.map(({ id, need }) => ({ id, need }))).toEqual([
+      { id: base, need: 7 },
+      { id: crafted, need: 2 },
+    ])
   })
 })
 

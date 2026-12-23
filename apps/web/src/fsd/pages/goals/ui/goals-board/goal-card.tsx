@@ -73,6 +73,7 @@ type GoalCardProps = Pick<
   | "metrics"
   | "potentialProgress"
   | "onEdit"
+  | "onShowMaterials"
   | "onJumpToGoal"
   | "levelPotentialProgress"
   | "levelChargedXp"
@@ -108,6 +109,7 @@ export const GoalCard = memo(
     row,
     actions,
     onEdit = () => undefined,
+    onShowMaterials,
     onJumpToGoal,
     potentialProgress,
     levelPotentialProgress,
@@ -218,6 +220,7 @@ export const GoalCard = memo(
               cascadeContext={cascadeContext}
               moves={moves}
               onEdit={onEdit}
+              onShowMaterials={onShowMaterials}
               onMove={(displacedGoalId) =>
                 onMenuMove?.(row.goalId, displacedGoalId)
               }

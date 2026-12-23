@@ -1753,7 +1753,8 @@
       "moveToPriorityConfirm": "Ziel verschieben",
       "moveToPriorityCancel": "Abbrechen",
       "movedTo": "Auf Priorität {{position}} von {{total}} verschoben.",
-      "edit": "Bearbeiten"
+      "edit": "Bearbeiten",
+      "materials": "Materialien"
     },
     "bulk": {
       "pause": "Pausieren",
@@ -2541,6 +2542,32 @@
         "showFewer": "Weniger anzeigen"
       },
       "planEvents": "Kampagnen-Events planen"
+    },
+    "materials": {
+      "title": "Materialien für {{unit}}",
+      "description": "Was dieses Ziel braucht und was du dafür hast.",
+      "descriptionPaused": "Dieses Ziel ist pausiert, daher zählt dein ganzer Bestand dafür.",
+      "loadError": "Die Materialien dieses Ziels konnten nicht berechnet werden.",
+      "show": "Anzeigen",
+      "base": "Basis",
+      "crafted": "Hergestellt",
+      "missingOnly": "Nur fehlende",
+      "showAll": "Alle anzeigen",
+      "ready": "{{ready}} von {{total}} bereit",
+      "rowReady": "Bereit",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} fehlt",
+      "missing_other": "{{amount}} fehlen",
+      "takenAhead_one": "{{amount}} weiteres im Bestand, von Zielen mit höherer Priorität belegt",
+      "takenAhead_other": "{{amount}} weitere im Bestand, von Zielen mit höherer Priorität belegt",
+      "craftedCounted": "Bereits hergestellte Upgrades sind von diesen Mengen abgezogen.",
+      "partlyCovered": "Upgrades, die ein Ziel mit höherer Priorität schon abdeckt, sind nicht aufgeführt.",
+      "covered": "Ein Ziel mit höherer Priorität deckt bereits alles ab, was dieses braucht.",
+      "nothing": "Dieses Ziel braucht keine weiteren Upgrade-Materialien.",
+      "allCrafted": "Deine hergestellten Upgrades decken alles ab, was dieses Ziel braucht.",
+      "noneMissing": "Nichts fehlt: Du hast alles, was dieses Ziel braucht.",
+      "alsoNeeds": "Außerdem benötigt",
+      "acrossGoals": "Über alle deine Ziele"
     },
     "target": {
       "title": "Ziel",
