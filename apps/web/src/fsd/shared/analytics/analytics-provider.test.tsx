@@ -849,6 +849,17 @@ describe("useAnalyticsActions", () => {
       deltaCount: 2,
     })
     result.current.captureEvent({
+      type: "legendary_event_run_completed",
+      eventId: "astarLysander",
+      run: 2,
+      points: 21_400,
+      targetPoints: 21_000,
+      forecastPoints: null,
+      tokensLeft: 3,
+      hoursLeftAtSync: 5,
+      teamCount: 4,
+    })
+    result.current.captureEvent({
       type: "legendary_event_earlier_runs_expanded",
       eventId: "tauFarsight",
       recordCount: 2,
@@ -879,6 +890,19 @@ describe("useAnalyticsActions", () => {
         run: 1,
         team_count: 2,
         delta_count: 2,
+      }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "legendary_event_run_completed",
+      {
+        event_id: "astarLysander",
+        run: 2,
+        points: 21_400,
+        target_points: 21_000,
+        forecast_points: null,
+        tokens_left: 3,
+        hours_left_at_sync: 5,
+        team_count: 4,
       }
     )
     expect(sdk.client.capture).toHaveBeenCalledWith(

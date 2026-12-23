@@ -146,6 +146,9 @@ const sync = vi.hoisted(() => ({
 vi.mock("@/features/player-data-sync", () => ({
   usePlayerDataSyncStatus: () => sync,
 }))
+vi.mock("@/shared/player-data-status", () => ({
+  usePlayerDataStatus: () => ({ status: "ready" }),
+}))
 vi.mock("@/shared/analytics", () => ({
   useAnalyticsActions: () => ({ captureEvent: analytics.capture }),
 }))

@@ -44,10 +44,7 @@ import { LaneSummary } from "./overview/lane-summary"
 import { TeamsOverview } from "./overview/teams-overview"
 import { LastRunCard } from "./overview/last-run-card"
 import { RunResultsCard } from "./overview/run-results-card"
-import {
-  rosterProgression,
-  runResults,
-} from "../../model/legendary-event/overview/run-results.view-model"
+import { rosterProgression } from "../../model/legendary-event/overview/run-results.view-model"
 import { ProgressSection } from "./progress/progress-section"
 import { CurrentRunStatus } from "./current-run-status"
 import { planGoalsNote } from "../../model/legendary-event/current-run-status.view-model"
@@ -66,6 +63,7 @@ import {
   suggestedObjectives,
   useLaneSuggestionStates,
 } from "../../model/legendary-event/teams/lane-suggestions"
+import { useRunResults } from "../../model/legendary-event/overview/use-run-results"
 import { teamRunOrder } from "../../model/legendary-event/teams/team-sort"
 
 /** Plan's Token plan opens by default and remembers its own open state. */
@@ -137,6 +135,17 @@ function LegendaryEventPageBody({
   const noTeams =
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   const eventProjects = useEventProjects(props.event.id)
+  const results = useRunResults({
+    event: props.event,
+    eventProjects,
+    lastRun: props.lastRun.state,
+    lifecycle: props.lifecycle,
+    nowMs: props.nowMs,
+    runs: props.runInputs.runs,
+    runStatus: props.runStatus,
+    syncedAtMs: props.syncedAtMs,
+    tokenPlan: props.tokens.view,
+  })
   const currencyIcon = useEventCurrencyIcon(props.event.id)
   const goalsNote =
     eventProjects.status === "ready"
@@ -176,11 +185,19 @@ function LegendaryEventPageBody({
       <OtherEventLiveNotice eventId={props.event.id} />
       {selectedTab === "overview" ? (
         <TabPanel tab="overview">
-          <RunResultsLead
-            {...props}
-            eventProjects={eventProjects}
-            planHref={canPlan ? planHref("overview") : undefined}
-          />
+          {/* For a few days after a run the Overview leads with its results (LE audit 4, A1). */}
+          {results ? (
+            <RunResultsCard
+              onSeeDetails={() => props.onSelectTab("run")}
+              planHref={canPlan ? planHref("overview") : undefined}
+              progression={rosterProgression(
+                props.eventBoard.roster,
+                props.event.id
+              )}
+              results={results}
+              schedule={props.event}
+            />
+          ) : null}
           {/* Teams first, Run status last: the run's figures are dense and the run tab leads with
               them already (feedback Dec 9). */}
           <TeamsOverview
@@ -470,42 +487,6 @@ function LegendaryEventPageBody({
         teams={props.teams}
       />
     </div>
-  )
-}
-
-/** For a few days after a run the Overview leads with its results (LE audit 4, A1). */
-function RunResultsLead({
-  eventProjects,
-  planHref,
-  ...props
-}: LegendaryEventPageViewModel & {
-  eventProjects: ReturnType<typeof useEventProjects>
-  planHref: string | undefined
-}) {
-  const results = runResults({
-    previous:
-      props.lastRun.state.kind === "ready"
-        ? props.lastRun.state.previous
-        : null,
-    currentRun: props.runInputs.runs.currentRun,
-    nextRun: props.runInputs.runs.nextRun,
-    targets:
-      eventProjects.status === "ready"
-        ? eventProjects.projects.flatMap(({ project }) =>
-            project.target ? [project.target] : []
-          )
-        : [],
-    nowMs: props.nowMs,
-  })
-  if (!results) return null
-  return (
-    <RunResultsCard
-      onSeeDetails={() => props.onSelectTab("run")}
-      planHref={planHref}
-      progression={rosterProgression(props.eventBoard.roster, props.event.id)}
-      results={results}
-      schedule={props.event}
-    />
   )
 }
 
