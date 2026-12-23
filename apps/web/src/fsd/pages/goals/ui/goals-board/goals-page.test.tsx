@@ -570,6 +570,134 @@ describe("GoalsPage", () => {
     )
   })
 
+  describe("marking reached goals done", () => {
+    const reachedConfig = { rank: { ...activeGoal.config.rank, end: 0 } }
+    const reachedGoal = {
+      ...activeGoal,
+      goalId: "goal-reached",
+      config: reachedConfig,
+    }
+    const reachedPaused = {
+      ...pausedGoal,
+      goalId: "goal-reached-paused",
+      config: reachedConfig,
+    }
+    const completedGoal = {
+      ...reachedGoal,
+      goalId: "goal-completed",
+      status: "Completed",
+    }
+    const rowIds = () =>
+      screen
+        .queryAllByTestId("goal-row")
+        .map((row) => row.getAttribute("data-goal-id"))
+
+    /** Answers a status change as the API does, and the lists refetched after it. */
+    const serveStatusChanges = (initial: (typeof activeGoal)[]) => {
+      let goals = initial
+      listGoals.mockImplementation(() =>
+        Promise.resolve({ goals, orderRevision: 7 })
+      )
+      updateGoalsStatus.mockImplementation(
+        ({ goalIds, status }: { goalIds: string[]; status: string }) => {
+          goals = goals.map((goal) =>
+            goalIds.includes(goal.goalId) ? { ...goal, status } : goal
+          )
+          return Promise.resolve({
+            goals: goals.filter((goal) => goalIds.includes(goal.goalId)),
+            orderRevision: 8,
+          })
+        }
+      )
+    }
+
+    beforeEach(() => seedPlayerData({ characters: [ownedHero()] }))
+
+    it("keeps goals already done off the board and out of the counts", async () => {
+      listGoals.mockResolvedValue({ goals: [activeGoal, completedGoal] })
+      const user = userEvent.setup()
+      renderPage()
+
+      await screen.findByTestId("goals-list-table")
+      expect(rowIds()).toEqual(["goal-1"])
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      expect(
+        await screen.findByRole("option", { name: "All statuses (1)" })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole("option", { name: "Reached (0)" })
+      ).toBeInTheDocument()
+    })
+
+    it("shows the empty state once every goal is done", async () => {
+      listGoals.mockResolvedValue({ goals: [completedGoal] })
+      renderPage()
+
+      expect(await screen.findByTestId("goals-page-empty")).toBeInTheDocument()
+    })
+
+    it("marks one goal done from its menu, which takes it off the board", async () => {
+      serveStatusChanges([activeGoal, reachedGoal])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toHaveLength(2))
+      await user.click(
+        screen.getByTestId("goal-row-actions-trigger-goal-reached")
+      )
+      await user.click(
+        await screen.findByRole("menuitem", { name: "Mark done" })
+      )
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-1"]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-reached"],
+        status: "Completed",
+        expectedOrderRevision: 7,
+      })
+    })
+
+    it("offers Mark all done on the Reached status only, asks once, then clears the list in one request", async () => {
+      serveStatusChanges([activeGoal, reachedGoal, reachedPaused])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toHaveLength(3))
+      expect(
+        screen.queryByRole("button", { name: /^Mark all done/ })
+      ).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(
+        await screen.findByRole("option", { name: "Reached (2)" })
+      )
+
+      await user.click(
+        await screen.findByRole("button", { name: /^Mark all done/ })
+      )
+      const dialog = await screen.findByRole("dialog", {
+        name: "Mark 2 goals done?",
+      })
+      expect(updateGoalsStatus).not.toHaveBeenCalled()
+      await user.click(
+        within(dialog).getByRole("button", { name: "Mark 2 goals done" })
+      )
+
+      await vi.waitFor(() => expect(rowIds()).toEqual([]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-reached", "goal-reached-paused"],
+        status: "Completed",
+        expectedOrderRevision: 7,
+      })
+      expect(
+        screen.getByRole("button", { name: /^Mark all done/ })
+      ).toBeDisabled()
+    })
+  })
+
   it("filters to only the Paused goal when switching to the Paused status", async () => {
     listGoals.mockResolvedValue({ goals: [activeGoal, pausedGoal] })
     const user = userEvent.setup()

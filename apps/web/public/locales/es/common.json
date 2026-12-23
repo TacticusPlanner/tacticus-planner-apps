@@ -1733,6 +1733,7 @@
       "openMenu": "Abrir acciones del objetivo",
       "pause": "Pausar",
       "resume": "Reanudar",
+      "markDone": "Marcar como completado",
       "delete": "Eliminar",
       "deleteGoal": "Eliminar objetivo de {{entity}}",
       "moveToTop": "Mover al principio",
@@ -1750,6 +1751,7 @@
     "bulk": {
       "pause": "Pausar",
       "resume": "Reanudar",
+      "markDone": "Marcar como completado",
       "addToProject": "Añadir al proyecto",
       "delete": "Eliminar",
       "selected_one": "{{count}} seleccionado",
@@ -1760,6 +1762,16 @@
       "selectDone": "Listo",
       "removeFromProject": "Quitar del proyecto",
       "clearSelection": "Borrar selección"
+    },
+    "markAllDone": {
+      "button": "Marcar todos como completados",
+      "title_one": "¿Marcar este objetivo como completado?",
+      "title_other": "¿Marcar {{count}} objetivos como completados?",
+      "description_one": "Sale de tu lista de objetivos y no se puede reabrir. Sigue contando como alcanzado en sus proyectos.",
+      "description_other": "Salen de tu lista de objetivos y no se pueden reabrir. Siguen contando como alcanzados en sus proyectos.",
+      "confirm_one": "Marcar objetivo como completado",
+      "confirm_other": "Marcar {{count}} objetivos como completados",
+      "cancel": "Cancelar"
     },
     "delete": {
       "title_one": "¿Eliminar este objetivo?",
@@ -2839,7 +2851,7 @@
         },
         "statusFilter": {
           "title": "Filtrar por estado",
-          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos o en pausa."
+          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos o en pausa. En Alcanzados, «Marcar todos como completados» quita de la lista los objetivos que ya terminaste."
         },
         "filters": {
           "title": "Tipo de objetivo",
@@ -2847,11 +2859,11 @@
         },
         "select": {
           "title": "Seleccionar objetivos",
-          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
+          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, marca como completado, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
         },
         "selectDesktop": {
           "title": "Seleccionar objetivos",
-          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos."
+          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, marcar como completados, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos."
         },
         "createGoal": {
           "title": "Crear un objetivo",

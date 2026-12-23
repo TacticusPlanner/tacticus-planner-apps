@@ -5,7 +5,7 @@ import { PageHeaderSettings, PageToolbar } from "@/shared/ui"
 
 /** The Goals page toolbar (ui-style-guide rule 2, goals-navigation spec). Find: the project
  *  scope (the shared project select, first like on every page that scopes by project), the status
- *  and Type filters, Select goals and, on mobile, Reorder. View: Layout,
+ *  and Type filters, Select goals, Mark all done on the Reached status and, on mobile, Reorder. View: Layout,
  *  Group by, Sort, Season fit and, while grouped, Collapse/Expand all; on mobile they sit in the
  *  View sheet, behind an icon button. Actions: Create goal (an icon button on phones, so the
  *  project select keeps row 1 next to View and Create goal). Planning settings is the page header's Settings button. The
@@ -19,6 +19,7 @@ export function GoalsToolbar({
   planningSettings,
   reorderToggle,
   selectToggle,
+  markAllDone,
   layoutToggle,
   groupBy,
   sort,
@@ -33,6 +34,8 @@ export function GoalsToolbar({
   planningSettings: ReactNode
   reorderToggle: ReactNode
   selectToggle: ReactNode
+  /** Mark all done, on the Reached status only. */
+  markAllDone?: ReactNode
   layoutToggle: ReactNode
   groupBy: ReactNode
   sort: ReactNode
@@ -53,6 +56,7 @@ export function GoalsToolbar({
             <div data-testid="goals-filter-group">{filters}</div>
             {isMobile ? reorderToggle : null}
             {selectToggle}
+            {markAllDone}
           </>
         }
         testId="goals-toolbar"

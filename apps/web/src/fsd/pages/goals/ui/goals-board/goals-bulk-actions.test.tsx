@@ -26,6 +26,7 @@ function setup(
   const handlers = {
     onPause: vi.fn(),
     onResume: vi.fn(),
+    onMarkDone: vi.fn(),
     onAddToProject: vi.fn(),
     onDelete: vi.fn(),
   }
@@ -47,6 +48,7 @@ describe("GoalsBulkActions", () => {
     for (const [key, label] of [
       ["pause", "Pause"],
       ["resume", "Resume"],
+      ["markDone", "Mark done"],
       ["addToProject", "Add to project"],
       ["delete", "Delete"],
     ] satisfies [string, string][]) {
@@ -101,6 +103,40 @@ describe("GoalsBulkActions", () => {
     ])
   })
 
+  it("marks done only the reached goals that are still open and not in flight", async () => {
+    const user = userEvent.setup()
+    const handlers = setup(
+      [
+        row("unreached", "Active"),
+        row("reached", "Active"),
+        row("reached-paused", "Paused"),
+        row("reached-busy", "Active"),
+      ],
+      {
+        reached: {
+          reached: true,
+          "reached-paused": true,
+          "reached-busy": true,
+        },
+        pending: ["reached-busy"],
+      }
+    )
+
+    await user.click(
+      screen.getByRole("button", { name: "Mark done, 2 selected" })
+    )
+
+    expect(handlers.onMarkDone).toHaveBeenCalledExactlyOnceWith([
+      { goalId: "reached", previousStatus: "Active" },
+      { goalId: "reached-paused", previousStatus: "Paused" },
+    ])
+  })
+
+  it("disables Mark done when no selected goal is reached", () => {
+    setup([row("a", "Active")])
+    expect(screen.getByRole("button", { name: "Mark done" })).toBeDisabled()
+  })
+
   describe("while scoped to a project", () => {
     const removal = (available = true) => ({
       project: { projectId: "p1", name: "Proj" } as never,
@@ -126,6 +162,7 @@ describe("GoalsBulkActions", () => {
         <GoalsBulkActions
           onAddToProject={vi.fn()}
           onDelete={vi.fn()}
+          onMarkDone={vi.fn()}
           onPause={vi.fn()}
           onRemoveFromProject={onRemoveFromProject}
           onResume={vi.fn()}
@@ -145,6 +182,7 @@ describe("GoalsBulkActions", () => {
         <GoalsBulkActions
           onAddToProject={vi.fn()}
           onDelete={vi.fn()}
+          onMarkDone={vi.fn()}
           onPause={vi.fn()}
           onRemoveFromProject={vi.fn()}
           onResume={vi.fn()}

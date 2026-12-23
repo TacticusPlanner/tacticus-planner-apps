@@ -112,7 +112,7 @@ async function openMenu(
 
 async function pickItem(
   user: ReturnType<typeof userEvent.setup>,
-  item: "pause" | "resume" | "delete" | "edit",
+  item: "pause" | "resume" | "mark-done" | "delete" | "edit",
   goalId = "goal-1"
 ) {
   await openMenu(user, goalId)
@@ -169,7 +169,7 @@ describe("GoalRowActions", () => {
   async function menuItems(user: ReturnType<typeof userEvent.setup>) {
     await openMenu(user)
     await screen.findByTestId("goal-row-delete-goal-1")
-    return ["edit", "pause", "resume", "delete"].filter((item) =>
+    return ["edit", "pause", "resume", "mark-done", "delete"].filter((item) =>
       screen.queryByTestId(`goal-row-${item}-goal-1`)
     )
   }
@@ -255,15 +255,40 @@ describe("GoalRowActions", () => {
     expect(await menuItems(user)).toEqual(["edit", "resume", "delete"])
   })
 
-  it("offers only Edit and Delete for a Reached goal, whatever its stored status", async () => {
+  it("offers Mark done instead of Pause or Resume for a Reached goal, whatever its stored status", async () => {
     const user = userEvent.setup()
     const { unmount } = render(<Harness reached />)
-    expect(await menuItems(user)).toEqual(["edit", "delete"])
+    expect(await menuItems(user)).toEqual(["edit", "mark-done", "delete"])
     unmount()
 
     render(<Harness goalRow={row({ status: "Paused" })} reached />)
-    expect(await menuItems(user)).toEqual(["edit", "delete"])
+    expect(await menuItems(user)).toEqual(["edit", "mark-done", "delete"])
     expect(updateGoalsStatus).not.toHaveBeenCalled()
+  })
+
+  it("marks a Reached goal done in one request, without touching its prerequisites", async () => {
+    updateGoalsStatus.mockResolvedValue(statusResponse)
+    const user = userEvent.setup()
+    render(
+      <Harness
+        cascadeContext={{
+          statusById: new Map([["goal-a", "Active"]]),
+          dependentCountById: new Map([["goal-a", 1]]),
+        }}
+        goalRow={row({ dependsOn: ["goal-a"] })}
+        reached
+      />
+    )
+
+    await pickItem(user, "mark-done")
+
+    await vi.waitFor(() =>
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-1"],
+        status: "Completed",
+      })
+    )
+    expect(deleteGoal).not.toHaveBeenCalled()
   })
 
   it("deletes a Reached goal straight from the menu, without a confirmation", async () => {
@@ -288,10 +313,10 @@ describe("GoalRowActions", () => {
   })
 
   it.each(["Completed", "Archived"] as const)(
-    "offers no Pause or Resume for a %s goal",
+    "offers no Pause, Resume or Mark done for a %s goal",
     async (status) => {
       const user = userEvent.setup()
-      render(<Harness goalRow={row({ status })} />)
+      render(<Harness goalRow={row({ status })} reached />)
 
       expect(await menuItems(user)).toEqual(["edit", "delete"])
     }

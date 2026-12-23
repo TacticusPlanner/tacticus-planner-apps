@@ -279,10 +279,10 @@ export function useGoalActions() {
     cascade: readonly CascadeTarget[] = []
   ) => transition([{ goalId, previousStatus }, ...cascade], status)
 
-  /** Bulk pause/resume over an explicit selection: one request for all of them. */
+  /** Bulk pause, resume or mark done over an explicit set of goals: one request for all of them. */
   const setStatusMany = (
     targets: readonly CascadeTarget[],
-    status: "Active" | "Paused"
+    status: "Active" | "Paused" | "Completed"
   ) => transition(targets, status)
 
   /** Deleting renumbers the remaining in-flight goals, and a failure must restore the row, so both

@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpToLine,
+  CircleCheck,
   FolderInput,
   FolderMinus,
   FolderPlus,
@@ -34,7 +35,10 @@ import type {
 } from "@/features/goal-planning"
 import { DeleteGoalDialog } from "./delete-goal-dialog"
 import { MoveToPriorityDialog } from "./move-to-priority-dialog"
-import { toggleGoalStatus } from "../../model/goals-board/goal-row-utils"
+import {
+  canMarkDone,
+  toggleGoalStatus,
+} from "../../model/goals-board/goal-row-utils"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { canRemoveFromProject, removalMovesRow } from "./project-removal-flow"
 import type { ProjectRemoval } from "./project-removal-flow"
@@ -59,9 +63,8 @@ type Props = {
   actions: ReturnType<typeof useGoalActions>
   /** Opens the Edit goal dialog for this goal. */
   onEdit: (goalId: string) => void
-  /** Whether this goal's target has been reached — hides pause/resume (`goal-status-actions`: "A
-   *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
-   *  not-reached. */
+  /** Whether this goal's target has been reached — offers Mark done in place of pause/resume
+   *  (`goal-status-actions`). Absent renders as not-reached. */
   reached?: boolean
   /** Enables the menu's Pause/Resume prerequisite cascade. Absent pauses/resumes this goal alone. */
   cascadeContext?: CascadeContext
@@ -76,10 +79,10 @@ type Props = {
 
 /** A goal row's single "…" menu, on both platforms: Edit, Add to another project…, the priority moves (Move to top / up / down,
  * each only where it has a target, then "Move to priority…", which asks for the number in a small
- * dialog), Pause or Resume, the scoped project's
+ * dialog), Pause or Resume (Mark done once the target is reached), the scoped project's
  * removal (only while the page is scoped to a project), then a destructive Delete gated behind
- * `DeleteGoalDialog` (a Reached goal's Delete acts at once, unconfirmed). Removal is an ordinary item that acts at once; Delete is account-wide and confirmed. Reaching a goal's target is computed automatically (see
- * `model/attainment/`), never a manual action here. */
+ * `DeleteGoalDialog` (a Reached goal's Delete acts at once, unconfirmed). Removal is an ordinary item that acts at once; Delete is account-wide and confirmed. Whether a target is
+ * reached is computed (see `model/attainment/`); Mark done only closes a goal that already is. */
 export function GoalRowActions({
   row,
   actions,
@@ -120,6 +123,7 @@ export function GoalRowActions({
 
   const canToggle =
     !reached && (row.status === "Active" || row.status === "Paused")
+  const markable = canMarkDone(row, reached)
 
   return (
     <>
@@ -172,7 +176,7 @@ export function GoalRowActions({
             </DropdownMenuItem>
           ) : null}
           {/* Delete brings its own separator; only split the moves from items between them. */}
-          {hasMoves && (canToggle || projectRemoval) ? (
+          {hasMoves && (canToggle || markable || projectRemoval) ? (
             <DropdownMenuSeparator />
           ) : null}
           {canToggle && row.status === "Active" ? (
@@ -193,6 +197,16 @@ export function GoalRowActions({
             >
               <Play />
               {t("goals.actions.resume")}
+            </DropdownMenuItem>
+          ) : null}
+          {markable ? (
+            <DropdownMenuItem
+              data-testid={`goal-row-mark-done-${goalId}`}
+              disabled={pending}
+              onSelect={() => setStatus("Completed")}
+            >
+              <CircleCheck />
+              {t("goals.actions.markDone")}
             </DropdownMenuItem>
           ) : null}
           {projectRemoval ? (

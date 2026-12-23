@@ -357,7 +357,7 @@ describe("GoalsPage reordering", () => {
     )
   })
 
-  it("lists goals in priority order, Active and Paused first, by default", () => {
+  it("lists goals in priority order by default, without the ones already done", () => {
     state.goals = [
       goal("done", null, { status: "Completed" }),
       goal("c", 3),
@@ -366,7 +366,7 @@ describe("GoalsPage reordering", () => {
     ]
     render(<GoalsPage />, { route: "/plan/goals" })
 
-    expect(rowIds()).toEqual(["a", "b", "c", "done"])
+    expect(rowIds()).toEqual(["a", "b", "c"])
     expect(screen.getByTestId("goals-sort")).toHaveTextContent("Priority")
     expect(
       screen.queryByTestId("goals-sort-blocks-reorder")

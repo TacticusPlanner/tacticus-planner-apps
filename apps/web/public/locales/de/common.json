@@ -1733,6 +1733,7 @@
       "openMenu": "Zielaktionen öffnen",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
       "moveToTop": "Ganz nach oben",
@@ -1750,6 +1751,7 @@
     "bulk": {
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
       "addToProject": "Zu Projekt hinzufügen",
       "delete": "Löschen",
       "selected_one": "{{count}} ausgewählt",
@@ -1760,6 +1762,16 @@
       "selectDone": "Fertig",
       "removeFromProject": "Aus Projekt entfernen",
       "clearSelection": "Auswahl aufheben"
+    },
+    "markAllDone": {
+      "button": "Alle als erledigt markieren",
+      "title_one": "Dieses Ziel als erledigt markieren?",
+      "title_other": "{{count}} Ziele als erledigt markieren?",
+      "description_one": "Es verschwindet aus deiner Zielliste und kann nicht wieder geöffnet werden. In seinen Projekten zählt es weiterhin als erreicht.",
+      "description_other": "Sie verschwinden aus deiner Zielliste und können nicht wieder geöffnet werden. In ihren Projekten zählen sie weiterhin als erreicht.",
+      "confirm_one": "Ziel als erledigt markieren",
+      "confirm_other": "{{count}} Ziele als erledigt markieren",
+      "cancel": "Abbrechen"
     },
     "delete": {
       "title_one": "Dieses Ziel löschen?",
@@ -2839,7 +2851,7 @@
         },
         "statusFilter": {
           "title": "Nach Status filtern",
-          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert."
+          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert. Unter „Erreicht“ räumt „Alle als erledigt markieren“ deine fertigen Ziele weg."
         },
         "filters": {
           "title": "Zieltyp",
@@ -2847,11 +2859,11 @@
         },
         "select": {
           "title": "Ziele auswählen",
-          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
         },
         "selectDesktop": {
           "title": "Ziele auswählen",
-          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
         },
         "createGoal": {
           "title": "Ziel erstellen",

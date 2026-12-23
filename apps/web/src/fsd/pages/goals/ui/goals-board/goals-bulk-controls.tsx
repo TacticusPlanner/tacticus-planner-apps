@@ -66,6 +66,9 @@ export function GoalsBulkControls({
         onResume={(targets) =>
           void actions.setStatusMany(targets, "Active").then(clearSelection)
         }
+        onMarkDone={(targets) =>
+          void actions.setStatusMany(targets, "Completed").then(clearSelection)
+        }
         pendingIds={actions.pendingIds}
         projectRemoval={projectRemoval}
         reachedByGoalId={reachedByGoalId}

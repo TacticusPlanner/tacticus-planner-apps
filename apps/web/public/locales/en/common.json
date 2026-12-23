@@ -1733,6 +1733,7 @@
       "openMenu": "Open goal actions",
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
       "moveToTop": "Move to top",
@@ -1750,6 +1751,7 @@
     "bulk": {
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
       "addToProject": "Add to project",
       "delete": "Delete",
       "selected_one": "{{count}} selected",
@@ -1760,6 +1762,16 @@
       "selectDone": "Done",
       "removeFromProject": "Remove from project",
       "clearSelection": "Clear selection"
+    },
+    "markAllDone": {
+      "button": "Mark all done",
+      "title_one": "Mark this goal done?",
+      "title_other": "Mark {{count}} goals done?",
+      "description_one": "It leaves your goals list and can't be reopened. It still counts as reached in its projects.",
+      "description_other": "They leave your goals list and can't be reopened. They still count as reached in their projects.",
+      "confirm_one": "Mark goal done",
+      "confirm_other": "Mark {{count}} goals done",
+      "cancel": "Cancel"
     },
     "delete": {
       "title_one": "Delete this goal?",
@@ -2839,7 +2851,7 @@
         },
         "statusFilter": {
           "title": "Filter by status",
-          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused."
+          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused. Under Reached, Mark all done clears the goals you've finished."
         },
         "filters": {
           "title": "Goal type",
@@ -2847,11 +2859,11 @@
         },
         "select": {
           "title": "Select goals",
-          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
+          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, mark done, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
         },
         "selectDesktop": {
           "title": "Select goals",
-          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
+          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, marks done, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
         },
         "createGoal": {
           "title": "Create a goal",
