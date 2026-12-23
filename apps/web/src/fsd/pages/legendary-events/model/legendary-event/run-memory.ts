@@ -14,6 +14,9 @@ export interface RunMemory {
   endMs: number | null
   /** The event points the plan forecast for the run's end when it first had one; null without. */
   forecastPoints: number | null
+  /** The project target for this run at the last look that had one: by the run's end the project may
+   *  already target the next run. */
+  targetPoints: number | null
   /** The tokens held at the last sync the page saw during the run, and that sync's time. */
   tokens: number | null
   syncedAtMs: number | null
@@ -43,11 +46,15 @@ function loadAll(): RunMemoryByEvent {
   }
 }
 
-function save(eventId: string, entry: RunMemory) {
+/** Whether the entry was stored: a browser that blocks site data or is out of quota drops it. */
+function save(eventId: string, entry: RunMemory): boolean {
   const others = Object.entries(loadAll()).filter(([id]) => id !== eventId)
   // Written last, so the record's key order runs from least to most recently written.
   const kept = [...others, [eventId, entry] as const].slice(-MAX_EVENTS)
-  safeStorage.set(STORAGE_KEY, JSON.stringify(Object.fromEntries(kept)))
+  return safeStorage.trySet(
+    STORAGE_KEY,
+    JSON.stringify(Object.fromEntries(kept))
+  )
 }
 
 /** What was seen of this run, or undefined for another run or an earlier cycle of the event. */
@@ -62,33 +69,36 @@ export function runMemory(
     : undefined
 }
 
-/** Remembers the live run: the latest bucket and sync, and the first forecast it had. */
+/** Remembers the live run: the latest bucket, sync and target, and the first forecast it had. */
 export function rememberLiveRun(
   eventId: string,
-  seen: Pick<RunMemory, "run" | "forecastPoints" | "tokens" | "syncedAtMs"> & {
-    endMs: number
-  },
+  seen: Pick<
+    RunMemory,
+    "run" | "forecastPoints" | "targetPoints" | "tokens" | "syncedAtMs"
+  > & { endMs: number },
   nowMs: number
 ): void {
   const known = runMemory(eventId, seen.run, nowMs)
   save(eventId, {
     ...seen,
     forecastPoints: known?.forecastPoints ?? seen.forecastPoints,
+    targetPoints: seen.targetPoints ?? known?.targetPoints ?? null,
     seenAtMs: nowMs,
     reported: false,
   })
 }
 
-/** Remembers that the run's summary was sent. */
+/** Remembers that the run's summary was sent; false when this browser can't remember it. */
 export function rememberRunReported(
   eventId: string,
   run: number,
   nowMs: number
-): void {
-  save(eventId, {
+): boolean {
+  return save(eventId, {
     run,
     endMs: null,
     forecastPoints: null,
+    targetPoints: null,
     tokens: null,
     syncedAtMs: null,
     ...runMemory(eventId, run, nowMs),

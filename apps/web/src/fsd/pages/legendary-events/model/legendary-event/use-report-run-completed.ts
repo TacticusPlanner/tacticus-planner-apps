@@ -15,6 +15,7 @@ export interface LiveRunSeen {
   run: number
   endMs: number
   forecastPoints: number | null
+  targetPoints: number | null
   tokens: number | null
   syncedAtMs: number | null
 }
@@ -22,26 +23,27 @@ export interface LiveRunSeen {
 /**
  * Sends `legendary_event_run_completed` once per run and browser, the first time the event page
  * opens after the run ended with its results known (spec: product-analytics). While the run is live
- * it remembers the forecast, the token bucket and the sync time, which are gone once the run ends.
+ * it remembers the forecast, the project target, the token bucket and the sync time, which are gone or
+ * changed once the run ends. A browser that can't store that it sent the summary sends none: nothing
+ * else would stop the next look from sending it again.
  */
 export function useReportRunCompleted({
   eventId,
   live,
   results,
   teamCount,
-  nowMs,
 }: {
   eventId: string
   /** Null between runs, or until the run's synced figures are known. */
   live: LiveRunSeen | null
-  /** The ended run's results; null while a run is live, their target still loads, or a few days on. */
+  /** The ended run's results; null while a run is live, their figures still load, or a few days on. */
   results: { run: number; points: number; targetPoints: number | null } | null
   /** The plan's teams as the ended run's record kept them. */
   teamCount: number
-  nowMs: number
 }): void {
   const { captureEvent, isReady } = useAnalyticsActions()
   const { run, endMs, forecastPoints, tokens, syncedAtMs } = live ?? {}
+  const liveTarget = live?.targetPoints ?? null
   const { run: endedRun, points, targetPoints } = results ?? {}
 
   useEffect(() => {
@@ -52,24 +54,26 @@ export function useReportRunCompleted({
         run,
         endMs,
         forecastPoints: forecastPoints ?? null,
+        targetPoints: liveTarget,
         tokens: tokens ?? null,
         syncedAtMs: syncedAtMs ?? null,
       },
       Date.now()
     )
-  }, [eventId, run, endMs, forecastPoints, tokens, syncedAtMs])
+  }, [eventId, run, endMs, forecastPoints, liveTarget, tokens, syncedAtMs])
 
   useEffect(() => {
     if (endedRun === undefined || points === undefined || !isReady) return
+    const nowMs = Date.now()
     const seen = runMemory(eventId, endedRun, nowMs)
     if (seen?.reported) return
-    rememberRunReported(eventId, endedRun, nowMs)
+    if (!rememberRunReported(eventId, endedRun, nowMs)) return
     captureEvent({
       type: "legendary_event_run_completed",
       eventId,
       run: endedRun,
       points: roundPoints(points) ?? 0,
-      targetPoints: roundPoints(targetPoints ?? null),
+      targetPoints: roundPoints(targetPoints ?? seen?.targetPoints ?? null),
       forecastPoints: roundPoints(seen?.forecastPoints ?? null),
       tokensLeft: seen?.tokens ?? null,
       hoursLeftAtSync:
@@ -83,7 +87,6 @@ export function useReportRunCompleted({
     endedRun,
     eventId,
     isReady,
-    nowMs,
     points,
     targetPoints,
     teamCount,

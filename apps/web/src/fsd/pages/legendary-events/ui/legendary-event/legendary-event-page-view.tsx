@@ -135,7 +135,7 @@ function LegendaryEventPageBody({
     teamsState.kind === "ready" && teamsState.plan.teams.length === 0
   const eventProjects = useEventProjects(props.event.id)
   const results = useRunResults({
-    eventId: props.event.id,
+    event: props.event,
     eventProjects,
     lastRun: props.lastRun.state,
     lifecycle: props.lifecycle,

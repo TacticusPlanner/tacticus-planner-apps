@@ -21,6 +21,7 @@ const live = (overrides: Partial<LiveRunSeen> = {}): LiveRunSeen => ({
   run: 2,
   endMs: END,
   forecastPoints: 21_340,
+  targetPoints: null,
   tokens: 9,
   syncedAtMs: END - 100 * HOUR,
   ...overrides,
@@ -35,7 +36,6 @@ const show = (props: Partial<Props>) =>
       live: null,
       results: null,
       teamCount: 0,
-      nowMs: Date.now(),
       ...props,
     })
   )
@@ -114,6 +114,29 @@ describe("useReportRunCompleted", () => {
     analytics.isReady = true
     show({ results: ended })
     expect(capture).toHaveBeenCalledOnce()
+  })
+
+  it("keeps the run's target after its project moved on to the next run", () => {
+    show({ live: live({ targetPoints: 21_000 }) }).unmount()
+    show({ live: live({ targetPoints: null }) }).unmount()
+    vi.setSystemTime(END + HOUR)
+    show({ results: { ...ended, targetPoints: null } })
+
+    expect(capture).toHaveBeenCalledWith(
+      expect.objectContaining({ targetPoints: 21_000 })
+    )
+  })
+
+  it("sends nothing from a browser that can't remember it did", () => {
+    vi.setSystemTime(END + HOUR)
+    const blocked = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("blocked")
+      })
+    show({ results: ended })
+    expect(capture).not.toHaveBeenCalled()
+    blocked.mockRestore()
   })
 
   it("does not read another run's figures", () => {
