@@ -592,9 +592,20 @@ export function useAbilityFields(
   }
 
   // A later sync of the same unit moves the levels; a target it has passed follows its track's level.
+  // When that leaves neither track with anything to raise, both follow the default again.
   const followSynced = (activeLevel: number, passiveLevel: number) => {
     setAbilityActiveStart(activeLevel)
     setAbilityPassiveStart(passiveLevel)
+    if (
+      activePicked !== null &&
+      passivePicked !== null &&
+      activePicked <= activeLevel &&
+      passivePicked <= passiveLevel
+    ) {
+      setActivePicked(null)
+      setPassivePicked(null)
+      return
+    }
     setActivePicked((level) =>
       level === null ? null : Math.max(level, activeLevel)
     )
@@ -672,12 +683,19 @@ export function useRankFields(taken: ReadonlySet<string> = NO_TAKEN_TARGETS) {
     setRankAdditionalTarget("None")
   }
 
-  // A later sync of the same unit moves the rank. A picked target at or above it stays, with its
-  // Additional target; otherwise the target moves to the new default, which has none.
+  // A later sync of the same unit moves the rank. A picked target still ahead of it stays: a higher
+  // rank, or the new rank itself with an Additional target. Otherwise the target follows the default
+  // again, and loses its Additional target when that changes the target rank.
   const followSynced = (rank: Rank | undefined) => {
-    if (!rank) return
+    if (!rank || rank === rankStart) return
     setRankStart(rank)
-    if (!picked || rankIndex(picked) < rankIndex(rank)) {
+    const pickedStaysAhead =
+      picked !== null &&
+      (rankIndex(picked) > rankIndex(rank) ||
+        (picked === rank && rankAdditionalTarget !== "None"))
+    if (pickedStaysAhead) return
+    setPicked(null)
+    if (firstFreeTarget("Rank", rank, taken) !== rankEnd) {
       setRankAdditionalTarget("None")
     }
   }

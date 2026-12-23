@@ -17,7 +17,8 @@ type FieldsWithPrefill<TArgs extends unknown[]> = {
 /**
  * Applies the synced rank/progression/ability prefill once per entity selection. A later sync that
  * changes the unit's levels only moves the read-only starts (`followSynced`), so it can't clobber
- * edits the user has since made to the target fields.
+ * edits the user has since made to the target fields. That includes the first record of a unit
+ * picked without one (locked, or still loading): the user may already have filled its targets.
  * Delegates the actual field-level update to each sub-hook's own `prefillFrom`, so this hook only
  * coordinates *when*, not *how*.
  *
@@ -73,6 +74,9 @@ export function useEntityPrefill({
   const newSelection =
     prefilledFor?.entityId !== entityId ||
     prefilledFor?.request !== prefillRequest
+  if (entityId && !playerEntity && newSelection) {
+    setPrefilledFor({ entityId, request: prefillRequest, syncedLevels })
+  }
   if (
     entityId &&
     playerEntity &&

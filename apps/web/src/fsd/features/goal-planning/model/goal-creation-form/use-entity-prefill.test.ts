@@ -84,9 +84,11 @@ describe("useEntityPrefill after a later sync of the same unit", () => {
     abilities: [{ level: 30 }, { level: 25 }],
   }
 
-  function renderSynced() {
+  function renderSynced(
+    initialProps: { unit: Unit | undefined } = { unit: before }
+  ) {
     return renderHook(
-      ({ unit }: { unit: Unit }) => {
+      ({ unit }: { unit: Unit | undefined }) => {
         const rank = useRankFields()
         const ascension = useAscensionFields()
         const ability = useAbilityFields()
@@ -94,7 +96,7 @@ describe("useEntityPrefill after a later sync of the same unit", () => {
           entityId: incisus,
           maxAbilityLevel: 60,
           playerEntity: unit,
-          rank: unit.rank,
+          rank: unit?.rank,
           rankFields: rank,
           upgradeFields: { prefillFrom: vi.fn(), followSynced: vi.fn() },
           ascensionFields: ascension,
@@ -107,7 +109,7 @@ describe("useEntityPrefill after a later sync of the same unit", () => {
           ability: ability.state,
         }
       },
-      { initialProps: { unit: before } }
+      { initialProps }
     )
   }
 
@@ -157,5 +159,92 @@ describe("useEntityPrefill after a later sync of the same unit", () => {
       rankAdditionalTarget: "None",
     })
     expect(result.current.ascension.progressionEnd).toBe("Epic:RedThreeStars")
+  })
+
+  it("moves a picked target rank the unit has just reached to the next step", () => {
+    const { result, rerender } = renderSynced()
+    act(() => result.current.rank.setRankEnd("Gold1"))
+
+    rerender({ unit: after })
+
+    expect(result.current.rank).toMatchObject({
+      rankStart: "Gold1",
+      rankEnd: "Gold2",
+      rankAdditionalTarget: "None",
+    })
+  })
+
+  it("keeps a picked target rank the unit has just reached when it has an additional target", () => {
+    const { result, rerender } = renderSynced()
+    act(() => {
+      result.current.rank.setRankEnd("Gold1")
+      result.current.rank.setRankAdditionalTarget("Row1")
+    })
+
+    rerender({ unit: after })
+
+    expect(result.current.rank).toMatchObject({
+      rankStart: "Gold1",
+      rankEnd: "Gold1",
+      rankAdditionalTarget: "Row1",
+    })
+  })
+
+  it("keeps the additional target on the default rank when only other levels changed", () => {
+    const { result, rerender } = renderSynced()
+    act(() => result.current.rank.setRankAdditionalTarget("Row1"))
+
+    rerender({ unit: { ...before, abilities: after.abilities } })
+
+    expect(result.current.ability.abilityActiveStart).toBe(30)
+    expect(result.current.rank).toMatchObject({
+      rankEnd: "Gold1",
+      rankAdditionalTarget: "Row1",
+    })
+  })
+
+  it("moves both ability targets on when the unit has reached them", () => {
+    const { result, rerender } = renderSynced()
+    act(() => {
+      result.current.ability.setAbilityActiveTarget(30)
+      result.current.ability.setAbilityPassiveTarget(24)
+    })
+
+    rerender({ unit: after })
+
+    expect(result.current.ability).toMatchObject({
+      abilityActiveTarget: 31,
+      abilityPassiveTarget: 26,
+    })
+  })
+
+  it("keeps the draft of a unit picked as locked when a sync shows it as owned", () => {
+    const { result, rerender } = renderSynced({ unit: undefined })
+    act(() => {
+      result.current.rank.setRankEnd("Silver1")
+      result.current.rank.setRankAdditionalTarget("Row1")
+      result.current.ability.setAbilityActiveTarget(20)
+      result.current.ability.setAbilityPassiveTarget(15)
+    })
+
+    rerender({
+      unit: {
+        rank: "Bronze1",
+        progressionIndex: "Rare:FourStars",
+        abilities: [{ level: 8 }, { level: 7 }],
+      },
+    })
+
+    expect(result.current.rank).toMatchObject({
+      rankStart: "Bronze1",
+      rankEnd: "Silver1",
+      rankAdditionalTarget: "Row1",
+    })
+    expect(result.current.ability).toMatchObject({
+      abilityActiveStart: 8,
+      abilityActiveTarget: 20,
+      abilityPassiveStart: 7,
+      abilityPassiveTarget: 15,
+    })
   })
 })

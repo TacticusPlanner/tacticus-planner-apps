@@ -781,3 +781,15 @@ When a sync changes the selected unit's rank, progression or ability levels whil
 - **GIVEN** the form shows an Ascension target the unit has already reached on another device
 - **WHEN** the API refuses the creation
 - **THEN** the form stays open, the roster syncs, and the target moves above the new start
+
+#### Scenario: Only another level changed
+
+- **GIVEN** the form shows Bellator from Silver3 to Gold1 with a Row 1 additional target
+- **WHEN** a sync raises only an ability level
+- **THEN** the Rank target stays Gold1 with Row 1
+
+#### Scenario: Unit unlocked on another device
+
+- **GIVEN** the user filled Rank and Ability targets for a unit this device shows as locked
+- **WHEN** a sync shows the unit as owned, below those targets
+- **THEN** the starts move to its levels and the targets stay
