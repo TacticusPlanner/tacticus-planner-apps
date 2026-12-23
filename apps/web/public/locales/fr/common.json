@@ -506,6 +506,12 @@
         "allTeams": "Toutes les unités",
         "searchTeams": "Rechercher des équipes",
         "noTeams": "Aucune équipe ne correspond",
+        "goals": "Objectifs",
+        "goalsAll": "Toutes les unités",
+        "goalPresences": {
+          "with": "Avec objectifs",
+          "without": "Sans objectifs"
+        },
         "kindAll": "Tous les types",
         "character": "Personnages",
         "mow": "Machines de guerre",

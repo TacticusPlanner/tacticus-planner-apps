@@ -36,6 +36,8 @@ import type {
   CollectionRoster,
   CollectionView,
 } from "./collection-view"
+import { NO_GOALS } from "./use-collection-goals"
+import type { CollectionGoalsState } from "./use-collection-goals"
 import { NO_TEAMS } from "./use-collection-teams"
 import type { CollectionTeamsState } from "./use-collection-teams"
 
@@ -94,7 +96,9 @@ export function useCollectionView(
   /** Lists this stored roster (a snapshot's, or one shared by link) in place of the synced one. */
   rosterOverride?: CollectionRosterOverride,
   /** The player's teams, which the Teams filter reads (see `useCollectionTeams`). */
-  teams: CollectionTeamsState = NO_TEAMS
+  teams: CollectionTeamsState = NO_TEAMS,
+  /** The units with goals, which the Goals filter reads (see `useCollectionGoals`). */
+  goals: CollectionGoalsState = NO_GOALS
 ): CollectionViewState {
   const { t, i18n } = useTranslation(["factions", "characters", "mows"])
   const searchNamesOf = useUnitSearchNames()
@@ -192,23 +196,27 @@ export function useCollectionView(
   ])
   const quickStatus = query.quick ? quickFilters[query.quick] : undefined
   const teamsStatus = query.teams.length > 0 ? teams.status : undefined
+  const goalsStatus = query.goals ? goals.status : undefined
   // A quick filter that cannot be offered does not narrow the list; one still loading holds it.
-  // Picked teams that are unavailable (signed out, unreadable) do not narrow it either; while they
-  // load they hold it.
+  // Picked teams, or goals, that are unavailable (signed out, unreadable) do not narrow it either;
+  // while they load they hold it.
   const effectiveQuery = useMemo(() => {
     const quickDropped =
       query.quick !== null &&
       quickStatus !== "available" &&
       quickStatus !== "loading"
     const teamsDropped = teamsStatus === "unavailable"
-    if (!quickDropped && !teamsDropped) return query
+    const goalsDropped = goalsStatus === "unavailable"
+    if (!quickDropped && !teamsDropped && !goalsDropped) return query
     return {
       ...query,
       ...(quickDropped ? { quick: null } : {}),
       ...(teamsDropped ? { teams: [] } : {}),
+      ...(goalsDropped ? { goals: null } : {}),
     }
-  }, [query, quickStatus, teamsStatus])
+  }, [query, quickStatus, teamsStatus, goalsStatus])
   const teamList = teams.status === "ready" ? teams.teams : undefined
+  const goalUnitIds = goals.status === "ready" ? goals.unitIds : undefined
 
   const upgradesById =
     upgradesRead.status === "ready" ? upgradesRead.data : undefined
@@ -273,7 +281,15 @@ export function useCollectionView(
         locale: i18n.language,
       },
       effectiveQuery,
-      { ladder, orbs, rankUpReady, power, factionRelease, teams: teamList }
+      {
+        ladder,
+        orbs,
+        rankUpReady,
+        power,
+        factionRelease,
+        teams: teamList,
+        goalUnitIds,
+      }
     )
   }, [
     catalog,
@@ -288,6 +304,7 @@ export function useCollectionView(
     power,
     factionRelease,
     teamList,
+    goalUnitIds,
   ])
 
   if (catalogRead.status === "error") return { status: "catalogError", retry }
@@ -295,6 +312,7 @@ export function useCollectionView(
     !view ||
     quickStatus === "loading" ||
     teamsStatus === "loading" ||
+    goalsStatus === "loading" ||
     orderLoading
   )
     return { status: "loading" }

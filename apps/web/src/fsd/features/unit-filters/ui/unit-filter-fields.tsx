@@ -48,6 +48,7 @@ import {
   isUnitFilterAbilityTarget,
   isUnitFilterAlliance,
   isUnitFilterAttackType,
+  isUnitFilterGoalPresence,
   isUnitFilterKind,
   isUnitFilterSummons,
   offersUnitFilterField,
@@ -58,12 +59,14 @@ import {
   unitFilterAbilityTargets,
   unitFilterAlliances,
   unitFilterAttackTypes,
+  unitFilterGoalPresences,
   unitFilterKinds,
   unitFilterSummons,
 } from "../model/unit-filters"
 import type {
   UnitFilterTeams,
   UnitFilterField,
+  UnitFilterGoals,
   UnitFilterScope,
   UnitFilterShardSource,
   UnitFilters,
@@ -133,6 +136,7 @@ export function UnitFilterFields({
   kind = null,
   rosterAvailable = true,
   teams,
+  goals,
   layout,
 }: {
   filters: UnitFilters
@@ -147,6 +151,8 @@ export function UnitFilterFields({
   rosterAvailable?: boolean
   /** The player's teams to filter by (each lists the units in it); left out when there are none. */
   teams?: UnitFilterTeams
+  /** The Goals filter; left out when the player's goals are not known. */
+  goals?: UnitFilterGoals
   layout: "panel" | "sheet"
 }) {
   const { t } = useTranslation(["common", "progression"])
@@ -177,6 +183,7 @@ export function UnitFilterFields({
   const counts = sectionFilterCounts(filters)
   const offersTeams = teams !== undefined && teams.options.length > 0
   const teamCount = offersTeams && teams.value.length > 0 ? 1 : 0
+  const goalsCount = goals?.value ? 1 : 0
 
   return (
     <div
@@ -187,9 +194,13 @@ export function UnitFilterFields({
       data-testid="unit-filter-fields"
     >
       <FieldGroup
-        shown={offersAny("alliance", "factions", "kind") || offersTeams}
+        shown={
+          offersAny("alliance", "factions", "kind") ||
+          offersTeams ||
+          goals !== undefined
+        }
         title={label("groupUnit")}
-        count={counts.unit + teamCount}
+        count={counts.unit + teamCount + goalsCount}
         layout={layout}
       >
         <Field
@@ -258,6 +269,26 @@ export function UnitFilterFields({
               }))}
               onChange={(value) =>
                 update({ kind: isUnitFilterKind(value) ? value : null })
+              }
+            />
+          )}
+        </Field>
+        <Field
+          offered={goals !== undefined}
+          label={label("goals")}
+          icon="goals"
+        >
+          {(id) => (
+            <PlainSelect
+              id={id}
+              value={goals?.value ?? null}
+              anyLabel={label("goalsAll")}
+              options={unitFilterGoalPresences.map((presence) => ({
+                value: presence,
+                label: label(`goalPresences.${presence}`),
+              }))}
+              onChange={(value) =>
+                goals?.onChange(isUnitFilterGoalPresence(value) ? value : null)
               }
             />
           )}
