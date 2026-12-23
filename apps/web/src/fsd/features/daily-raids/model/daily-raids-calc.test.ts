@@ -1120,6 +1120,99 @@ describe("daily raid derivation", () => {
     )
   })
 
+  it("totals a unit's shards over goals that split its stars, as the plan farms them", () => {
+    const heroId = unitIdSchema.parse("hero1")
+    const nodeId = battleIdSchema.parse("B1")
+    const step = (progression: string, shards: number) =>
+      [
+        progression,
+        {
+          id: progression,
+          progression,
+          shards,
+          mythicShards: 0,
+          orbs: 0,
+          orbRarity: null,
+        } as AscensionCostStorageModel,
+      ] as const
+    const goals = (["Common:OneStar", "Common:TwoStars"] as const).map(
+      (end, index) =>
+        goalDetail({
+          goalId: `to-${index + 1}`,
+          goalType: "Ascension",
+          entityId: heroId,
+          globalPriority: index + 1,
+          config: {
+            rank: null,
+            progression: { start: "Common:None", end },
+            ability: null,
+            farmingStrategy: "TotalUpgrades",
+            farmingLocationIds: null,
+            upgrade: null,
+            acquisitionSources: [{ kind: "Campaign", ids: [nodeId] }],
+          },
+        })
+    )
+    const result = calculateDailyRaids({
+      members: goals.map((goal) => ({ goal })),
+      details: goals,
+      playerCharacterById: new Map([[heroId, { shards: 5 } as never]]),
+      playerMowById: new Map(),
+      inventoryShardById: new Map(),
+      inventoryUpgrades: [],
+      upgradesById: new Map(),
+      battlesById: new Map([
+        [
+          nodeId,
+          {
+            campaignGroupId: campaignIdSchema.parse("CG1"),
+            type: "Normal",
+            challenge: false,
+            nodeNumber: 1,
+            battleIndex: 0,
+            energyCost: 6,
+            dailyAttempts: 20,
+          },
+        ],
+      ]),
+      charactersById: new Map([
+        [
+          heroId,
+          {
+            id: heroId,
+            name: "Hero One",
+            initialRarity: "Common",
+            shardLocations: [{ battleId: nodeId, guaranteed: true }],
+          } as unknown as CharacterStorageModel,
+        ],
+      ]),
+      mowsById: new Map(),
+      ascensionCostsById: new Map([
+        step("Common:OneStar", 10),
+        step("Common:TwoStars", 25),
+      ]),
+      unlockShardCostsById: new Map(),
+      getCharacter: () => undefined,
+      dailyEnergy: 120,
+      quickFilters: { fewerRaids: false, combineGoals: true },
+      referenceDate: new Date("2026-01-01T00:00:00.000Z"),
+    })
+
+    if (result?.status !== "ready") throw new Error("not ready")
+    // 10 + 25 shards to two stars, 5 held: 30 to farm, 20 on the first day.
+    expect([...result.resourceTotals.values()]).toEqual([
+      { owned: 5, target: 35 },
+    ])
+    expect(
+      result.planDays.map(({ day }) => [
+        ...result.combinedProgressByDay!.get(day)!.values(),
+      ])
+    ).toEqual([
+      [{ owned: 5, target: 35, goalIds: ["to-1", "to-2"] }],
+      [{ owned: 25, target: 35, goalIds: ["to-2"] }],
+    ])
+  })
+
   it("does not invent a shard farm for a MoW unlock without catalog shard data", () => {
     const mowId = unitIdSchema.parse("mow1")
     const detail = goalDetail({ entityType: "Mow", entityId: mowId })
@@ -1739,9 +1832,11 @@ describe("Upgrade goals in the plan", () => {
   const run = (
     details: GoalDetail[],
     inventoryUpgrades: { upgradeId: typeof baseA; amount: number }[] = [],
-    dailyEnergy = 100
+    dailyEnergy = 100,
+    combineGoals = false
   ) => {
     const result = calculateDailyRaids({
+      quickFilters: { fewerRaids: false, combineGoals },
       members: details.map((detail) => ({ goal: detail })),
       details,
       playerCharacterById: new Map(),
@@ -1815,6 +1910,40 @@ describe("Upgrade goals in the plan", () => {
     expect(farmedFor(result.today.entries, "high")).toBe(5)
     expect(farmedFor(result.today.entries, "low")).toBe(0)
     expect(farmedFor(result.planDays[1]!.entries, "low")).toBe(5)
+  })
+
+  it("pools the Plan too with Combine goals, so Day 1 matches Today and counts every goal", () => {
+    // 3 raids a day. The 8 baseB held cover "low", so only "last" still needs it.
+    const goals = [
+      upgradeGoal("high", baseA, 5, 1),
+      upgradeGoal("low", baseB, 8, 2),
+      upgradeGoal("last", baseB, 4, 3),
+    ]
+    const stock = [{ upgradeId: baseB, amount: 8 }]
+    const byPriority = ready(goals, stock, 30)
+    const combined = ready(goals, stock, 30, true)
+
+    expect(byPriority.combinedProgressByDay).toBeUndefined()
+    expect(combined.today).toEqual(combined.planDays[0])
+    expect(
+      combined.planDays.map((day) =>
+        [...(combined.combinedProgressByDay?.get(day.day) ?? [])].map(
+          ([id, { owned, target, goalIds }]) => [id, owned, target, goalIds]
+        )
+      )
+    ).toEqual([
+      [[baseA, 0, 5, ["high"]]],
+      [[baseB, 8, 12, ["last"]]],
+      [
+        [baseA, 3, 5, ["high"]],
+        [baseB, 11, 12, ["last"]],
+      ],
+    ])
+    expect(combined.resourceTotals.get(baseB)).toEqual({
+      owned: 8,
+      target: 12,
+    })
+    expect(combined.goalIdsByResource.get(baseB)).toEqual(["low", "last"])
   })
 
   it("is absent when inventory covers it", () => {

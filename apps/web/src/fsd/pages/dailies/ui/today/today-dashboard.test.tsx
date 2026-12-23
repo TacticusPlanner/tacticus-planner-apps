@@ -245,6 +245,14 @@ describe("TodayDashboard", () => {
     ).toBeInTheDocument()
   })
 
+  it("does not claim goal priority order in the plan card's header with Combine goals", () => {
+    renderDashboard(ready({ combinedProgressByDay: new Map() }))
+
+    expect(
+      within(planCard()!).getByText("2 nodes · all goals as one list")
+    ).toBeInTheDocument()
+  })
+
   it("lists today's attempts as compact rows with a header total", () => {
     const nodes = ["N1", "N2", "N3"].map((id) => battleIdSchema.parse(id))
     renderDashboard(

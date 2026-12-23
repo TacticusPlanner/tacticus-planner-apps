@@ -45,7 +45,9 @@ import { localToday } from "@/shared/lib"
 
 import { blockedGoalsOf } from "./blocked-goals"
 import {
+  goalIdsByResource,
   goalTargetLabel,
+  projectCombinedProgress,
   projectResourceProgress,
   resourceMilestoneTargets,
   resourceProgress,
@@ -96,8 +98,8 @@ export type DailyRaidsCalculationInput = {
    *  Today and Bonus Raids only; the Plan, blockers and urgency are always computed unfiltered. */
   raidsFilters?: RaidsFilters
   filterBattlesById?: ReadonlyMap<string, RaidsFilterBattle>
-  /** Today's quick filters (Fewer raids, Combine goals). Like the Raids Filters they change Today and
-   *  Bonus Raids only. */
+  /** Today's quick filters. Fewer raids changes Today and Bonus Raids only, like the Raids Filters;
+   *  Combine goals changes the Plan too, so Plan > Schedule matches Today. */
   quickFilters?: TodayQuickFilterOptions
   /** The player's real attempts left today per node (none synced: every node is fresh). Today,
    *  Bonus Raids and the Plan's day 1 cap each node at it, so a need whose nodes were raided out
@@ -369,7 +371,11 @@ export function calculateDailyRaids(
     ...filteredCalculation,
     attemptsLeftByBattle: params.attemptsLeftByBattle ?? new Map(),
   })
-  const plan: RaidPlanSchedule = estimatePlanSchedule(calculation)
+  const combineGoals = params.quickFilters?.combineGoals ?? false
+  const plan: RaidPlanSchedule = estimatePlanSchedule({
+    ...calculation,
+    combineGoals,
+  })
   const eventFarm = params.eventFarm
     ? planEventFarm({
         goals,
@@ -411,6 +417,13 @@ export function calculateDailyRaids(
     return null
   }
 
+  const resourceTotals = totalResourceProgress(
+    initialProgress,
+    inventory,
+    new Set(shardCatalog.keys())
+  )
+  const resourceGoalIds = goalIdsByResource(goals, initialProgress)
+
   return {
     status: "ready",
     today,
@@ -441,8 +454,8 @@ export function calculateDailyRaids(
       params.dailyEnergy,
       params.referenceDate
     ),
-    combineGoals: !!params.quickFilters?.combineGoals,
-    resourceUrgencyByResource: params.quickFilters?.combineGoals
+    combineGoals,
+    resourceUrgencyByResource: combineGoals
       ? calculateCombinedResourceUrgency(
           goals,
           inventory,
@@ -452,11 +465,16 @@ export function calculateDailyRaids(
           params.referenceDate
         )
       : new Map(),
-    resourceTotals: totalResourceProgress(
-      initialProgress,
-      inventory,
-      new Set(shardCatalog.keys())
-    ),
+    resourceTotals,
+    goalIdsByResource: resourceGoalIds,
+    combinedProgressByDay: combineGoals
+      ? projectCombinedProgress(
+          plan.days,
+          resourceTotals,
+          resourceGoalIds,
+          initialProgress
+        )
+      : undefined,
     // Per-goal cards count toward the milestone the schedule is farming; `resourceTotals` above
     // stays over each goal's final target (Combine goals and the HSE list pool every stage).
     resourceProgressByDay: projectResourceProgress(
