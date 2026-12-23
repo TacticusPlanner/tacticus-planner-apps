@@ -591,6 +591,18 @@ export function useAbilityFields(
     setPassivePicked(null)
   }
 
+  // A later sync of the same unit moves the levels; a target it has passed follows its track's level.
+  const followSynced = (activeLevel: number, passiveLevel: number) => {
+    setAbilityActiveStart(activeLevel)
+    setAbilityPassiveStart(passiveLevel)
+    setActivePicked((level) =>
+      level === null ? null : Math.max(level, activeLevel)
+    )
+    setPassivePicked((level) =>
+      level === null ? null : Math.max(level, passiveLevel)
+    )
+  }
+
   return {
     state: {
       abilityActiveStart,
@@ -604,6 +616,7 @@ export function useAbilityFields(
     },
     reset,
     prefillFrom,
+    followSynced,
   }
 }
 
@@ -659,6 +672,16 @@ export function useRankFields(taken: ReadonlySet<string> = NO_TAKEN_TARGETS) {
     setRankAdditionalTarget("None")
   }
 
+  // A later sync of the same unit moves the rank. A picked target at or above it stays, with its
+  // Additional target; otherwise the target moves to the new default, which has none.
+  const followSynced = (rank: Rank | undefined) => {
+    if (!rank) return
+    setRankStart(rank)
+    if (!picked || rankIndex(picked) < rankIndex(rank)) {
+      setRankAdditionalTarget("None")
+    }
+  }
+
   return {
     state: {
       rankStart,
@@ -671,6 +694,7 @@ export function useRankFields(taken: ReadonlySet<string> = NO_TAKEN_TARGETS) {
     },
     reset,
     prefillFrom,
+    followSynced,
   }
 }
 
