@@ -19,7 +19,7 @@ import {
   ProgressionSelect,
   RankBadge,
   RankSelect,
-  UnconfirmedChip,
+  UnconfirmedNote,
 } from "@/shared/ui"
 
 import { shareCurrentLookupUrl } from "../../model/character/character-lookup-share"
@@ -137,15 +137,7 @@ export function CharacterLookupControls({
             />
           </div>
         )}
-        {isPredictedRank(rankEnd) ? (
-          <p
-            className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
-            data-testid="lookup-unconfirmed-note"
-          >
-            <UnconfirmedChip reason="rank" />
-            {t("progression:unconfirmed.rank")}
-          </p>
-        ) : null}
+        {isPredictedRank(rankEnd) ? <UnconfirmedNote reason="rank" /> : null}
       </div>
 
       <div className="grid gap-2">

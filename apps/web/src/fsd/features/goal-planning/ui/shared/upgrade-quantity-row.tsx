@@ -25,6 +25,7 @@ export function UpgradeQuantityRow({
   upgrade,
   quantity,
   owned,
+  stillNeeded = false,
   onQuantityChange,
   onRemove,
   removeDisabledReason,
@@ -36,6 +37,8 @@ export function UpgradeQuantityRow({
   upgrade: UpgradeWithFarmLocations | undefined
   quantity: number
   owned: number | undefined
+  /** More has to be farmed although `owned` reaches the quantity, so the row doesn't call it met. */
+  stillNeeded?: boolean
   onQuantityChange: (quantity: number) => void
   onRemove?: () => void
   /** Set when the row can't be removed (the last material of a goal); shown as the control's title. */
@@ -52,6 +55,7 @@ export function UpgradeQuantityRow({
   const warningId = `${id}-warning`
   const alreadyMet =
     !error &&
+    !stillNeeded &&
     owned !== undefined &&
     isValidUpgradeQuantity(quantity) &&
     quantity <= owned

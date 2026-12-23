@@ -5,11 +5,12 @@ import type { Rank, Rarity, UpgradeId } from "@workspace/game-domain"
 
 import { rowCount } from "@/entities/goal-farming"
 import type { RankAdditionalTarget } from "@/entities/goal-farming"
-import { RankBadge, UpgradeIcon } from "@/shared/ui"
+import { RankBadge, UnconfirmedNote, UpgradeIcon } from "@/shared/ui"
+import type { UnconfirmedReason } from "@/shared/ui"
 
 import { PreviewSection } from "../shared/preview-section"
 import type { PreviewState } from "../shared/preview-section"
-import { hasNode } from "@/shared/lib"
+import { hasNode, numberFormat } from "@/shared/lib"
 import { Button } from "@workspace/ui/components/button"
 
 type MissingUpgrade = {
@@ -17,6 +18,8 @@ type MissingUpgrade = {
   label: string
   rarity?: Rarity
   missing: number
+  /** Owned pieces that goals ranked ahead use, so they don't count here. */
+  takenAhead?: number
 }
 
 /** A card's resource preview, as both dialogs compute it: its state, the materials still to farm and,
@@ -25,6 +28,10 @@ export type ResourcePreview = {
   state: PreviewState
   missingUpgrades: readonly MissingUpgrade[]
   days?: ReactNode
+  /** How the amounts were counted, when it needs saying. */
+  note?: string
+  /** Why there is nothing to list, when it isn't the card's own reason. */
+  emptyText?: string
 }
 
 const RESOURCES_NEEDED_VISIBLE_COUNT = 3
@@ -35,7 +42,8 @@ function ResourcesNeededList({
 }: {
   missingUpgrades: readonly MissingUpgrade[]
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const format = numberFormat(i18n.resolvedLanguage)
   const [expanded, setExpanded] = useState(false)
   if (missingUpgrades.length === 0) return null
 
@@ -49,7 +57,17 @@ function ResourcesNeededList({
         {visible.map((entry) => (
           <li className="flex items-center gap-1.5" key={entry.id}>
             <UpgradeIcon id={entry.id as UpgradeId} rarity={entry.rarity} />
-            {entry.label} × {entry.missing}
+            <span className="min-w-0">
+              {entry.label} × {entry.missing}
+              {entry.takenAhead !== undefined && entry.takenAhead > 0 ? (
+                <span className="block text-xs">
+                  {t("goals.materials.takenAhead", {
+                    amount: format.format(entry.takenAhead),
+                    count: entry.takenAhead,
+                  })}
+                </span>
+              ) : null}
+            </span>
           </li>
         ))}
       </ul>
@@ -75,16 +93,27 @@ export function ResourcePreviewSection({
   emptyText,
   testId,
   disclaimer = false,
+  predicted,
 }: {
   preview: ResourcePreview
   emptyText: string
   testId: string
   disclaimer?: boolean
+  /** The target reaches past what the game has released, so its materials are the planner's prediction. */
+  predicted?: UnconfirmedReason
 }) {
   const { t } = useTranslation()
   return (
-    <PreviewSection emptyText={emptyText} state={preview.state} testId={testId}>
+    <PreviewSection
+      emptyText={preview.emptyText ?? emptyText}
+      state={preview.state}
+      testId={testId}
+    >
+      {predicted ? <UnconfirmedNote reason={predicted} /> : null}
       <ResourcesNeededList missingUpgrades={preview.missingUpgrades} />
+      {preview.note ? (
+        <p className="text-xs text-muted-foreground">{preview.note}</p>
+      ) : null}
       {hasNode(preview.days) ? (
         <p className="font-medium" data-testid="goal-card-estimate-days">
           {preview.days}

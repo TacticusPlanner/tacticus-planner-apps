@@ -9,7 +9,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { lastRank, rankIndex, rankOrder } from "@workspace/game-domain"
+import {
+  isPredictedRank,
+  lastRank,
+  rankIndex,
+  rankOrder,
+} from "@workspace/game-domain"
 import type { Rank } from "@workspace/game-domain"
 
 import type { FarmingStrategy } from "@/entities/goal"
@@ -162,6 +167,7 @@ export function RankGoalCard({
       <ResourcePreviewSection
         disclaimer
         emptyText={t("goals.create.rank.noResources")}
+        predicted={isPredictedRank(value.end) ? "rank" : undefined}
         preview={preview}
         testId="create-goal-preview"
       />

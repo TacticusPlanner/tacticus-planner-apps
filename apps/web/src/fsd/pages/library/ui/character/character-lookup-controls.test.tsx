@@ -137,7 +137,7 @@ describe("CharacterLookupControls", () => {
       rankStart: "Adamantine2",
       rankEnd: "Adamantine3",
     })
-    expect(screen.getByTestId("lookup-unconfirmed-note")).toHaveTextContent(
+    expect(screen.getByTestId("unconfirmed-note")).toHaveTextContent(
       "Adamantine III isn't in the game yet"
     )
   })
@@ -148,9 +148,7 @@ describe("CharacterLookupControls", () => {
       rankStart: "Adamantine1",
       rankEnd: "Adamantine2",
     })
-    expect(
-      screen.queryByTestId("lookup-unconfirmed-note")
-    ).not.toBeInTheDocument()
+    expect(screen.queryByTestId("unconfirmed-note")).not.toBeInTheDocument()
   })
 
   it("toggles the point-five and include-owned switches", () => {

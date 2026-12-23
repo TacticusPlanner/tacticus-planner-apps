@@ -90,6 +90,8 @@ export function UpgradeGoalCard({
       ),
     [choices, targets, upgradesById]
   )
+  // A material still to farm isn't met, however many are owned: goals ranked ahead use them first.
+  const toFarm = new Set(preview.missingUpgrades.map((entry) => entry.id))
   const lastLocked = mode === "edit" && targets.length <= 1
 
   return (
@@ -116,6 +118,7 @@ export function UpgradeGoalCard({
                   ownedQuantities ? (ownedQuantities.get(id) ?? 0) : undefined
                 }
                 quantity={target.quantity}
+                stillNeeded={toFarm.has(id)}
                 removeDisabledReason={
                   lastLocked ? t("goals.target.removeLast") : undefined
                 }

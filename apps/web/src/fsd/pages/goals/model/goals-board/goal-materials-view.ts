@@ -1,6 +1,10 @@
 import { useTranslation } from "react-i18next"
 import { xpBookIcon } from "@workspace/game-catalog"
-import { rarityOrder } from "@workspace/game-domain"
+import {
+  isPredictedAbilityLevel,
+  isPredictedRank,
+  rarityOrder,
+} from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 
 import type {
@@ -9,7 +13,7 @@ import type {
   GoalRow,
 } from "@/features/goal-planning"
 import { numberFormat } from "@/shared/lib"
-import type { ResourceChip } from "@/shared/ui"
+import type { ResourceChip, UnconfirmedReason } from "@/shared/ui"
 
 import { useGoalResourceChips } from "../shared/use-goal-resource-chips"
 import type { GoalRowData, GoalRowSources } from "./goal-row-data"
@@ -29,6 +33,24 @@ export function hasMaterialsList(
     row.goalType === "Upgrade" ||
     (row.goalType === "Ability" && row.entityType === "Mow")
   )
+}
+
+/** Why a goal's materials are the planner's prediction: its target is past what the game has released.
+ *  Undefined for a released target. */
+export function predictedTargetReason(
+  entityType: GoalRow["entityType"],
+  progress: GoalRowData["progress"]
+): UnconfirmedReason | undefined {
+  if (progress.kind === "Rank")
+    return isPredictedRank(progress.target) ? "rank" : undefined
+  if (progress.kind === "Ability")
+    return isPredictedAbilityLevel(
+      entityType === "Mow" ? "Mow" : "Character",
+      Math.max(progress.targetActive, progress.targetPassive)
+    )
+      ? "abilityLevel"
+      : undefined
+  return undefined
 }
 
 export type GoalMaterialGroup = { rarity: Rarity; rows: GoalMaterial[] }

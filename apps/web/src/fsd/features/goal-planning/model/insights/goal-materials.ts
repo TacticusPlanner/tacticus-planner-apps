@@ -5,10 +5,17 @@ import {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   createCraftedInventoryPool,
+  createUnitCoverage,
 } from "@/entities/goal-farming"
-import type { EstimateResourceId, GoalNeed } from "@/entities/goal-farming"
+import type {
+  EstimateResourceId,
+  GoalNeed,
+  UnitCoverage,
+} from "@/entities/goal-farming"
 
 import { createCraftedNeedTracker, goalUpgradeNeeds } from "./plan-item-needs"
+import { goalUpgradeCoverage } from "./plan-upgrade-coverage"
+import type { GoalUpgradeCoverage } from "./plan-upgrade-coverage"
 import type { GoalUpgradeNeed } from "./use-plan-insights.domain"
 
 /** One upgrade material a goal needs, as the goal's materials list shows it. */
@@ -60,47 +67,88 @@ export function toGoalMaterials(
   })
 }
 
+/** What working out one goal's upgrades takes, before any stock or other goal's claims. */
+export type GoalNeedParams = Omit<
+  Parameters<typeof calculateGoalResourceNeed>[0],
+  | "ascensionCoverage"
+  | "coveredAbilityTransitions"
+  | "coveredRankSlots"
+  | "craftedInventory"
+>
+
 /**
- * The upgrade needs of a goal outside the plan (a Paused one), worked out as the plan would if it were
- * the only goal: nothing is covered by another goal, and the whole stock counts toward it.
+ * One goal's upgrade needs once the goals ranked `ahead` of it (in priority order) took their share of
+ * the stock, and how much of its upgrades those of the same unit already cover: the figures the plan
+ * gives the goal in that position (`computePlanInsights`' `upgradeNeedsByGoalId`), for a goal whose
+ * target or position isn't saved yet.
  */
-export function standaloneUpgradeNeeds(
-  params: Omit<
-    Parameters<typeof calculateGoalResourceNeed>[0],
-    "craftedInventory"
-  >,
+export function upgradeNeedsBehind(
+  ahead: readonly GoalNeedParams[],
+  goal: GoalNeedParams,
   inventoryUpgrades: InventoryUpgrades
-): GoalUpgradeNeed[] {
-  const { goalId } = params.detail
+): { needs: GoalUpgradeNeed[]; coverage: GoalUpgradeCoverage | undefined } {
+  const { goalId } = goal.detail
   const craftedInventory = createCraftedInventoryPool(
     inventoryUpgrades,
-    params.upgradesById,
+    goal.upgradesById,
     { trackDemand: true }
   )
   const crafted = createCraftedNeedTracker(craftedInventory)
-  crafted.begin()
-  const needParams = { ...params, craftedInventory }
-  const stages = calculateGoalFarmingStages(needParams)
-  const needs =
-    stages?.flatMap((stage) => stage.needs) ??
-    calculateGoalResourceNeed(needParams)?.upgrades ??
-    []
-  crafted.end(goalId, true)
-
-  const goal: GoalNeed = {
-    goalId,
-    priority: 1,
-    needs,
-    stages: stages ?? undefined,
+  const claimsByUnit = new Map<string, UnitCoverage>()
+  const claimsOf = (unitId: string) => {
+    const claims = claimsByUnit.get(unitId) ?? createUnitCoverage()
+    claimsByUnit.set(unitId, claims)
+    return claims
   }
+  // Called in priority order: each goal claims its share of the crafted stock and of its unit's slots.
+  const workOut = (params: GoalNeedParams, index: number): GoalNeed => {
+    const claims = claimsOf(params.detail.entityId)
+    const needParams = {
+      ...params,
+      coveredAbilityTransitions: claims,
+      coveredRankSlots: claims.rankSlots,
+      ascensionCoverage: claims,
+      craftedInventory,
+    }
+    crafted.begin()
+    const stages = calculateGoalFarmingStages(needParams)
+    const needs =
+      stages?.flatMap((stage) => stage.needs) ??
+      calculateGoalResourceNeed(needParams)?.upgrades ??
+      []
+    crafted.end(params.detail.goalId, true)
+    return {
+      goalId: params.detail.goalId,
+      priority: index,
+      needs,
+      stages: stages ?? undefined,
+    }
+  }
+  const goalsAhead = ahead.map(workOut)
+  // Read before the goal claims its own share.
+  const coverage = goalUpgradeCoverage(goal, claimsOf(goal.detail.entityId))
+  const own = workOut(goal, ahead.length)
+
   const inventory = inventoryUpgrades.map((entry) => ({
     id: entry.upgradeId as EstimateResourceId,
     count: entry.amount,
   }))
-  return goalUpgradeNeeds(
-    goal,
-    allocatePlanInventory([goal], inventory).get(goalId),
-    crafted.byGoalId().get(goalId) ?? [],
-    params.upgradesById
-  )
+  return {
+    needs: goalUpgradeNeeds(
+      own,
+      allocatePlanInventory([...goalsAhead, own], inventory).get(goalId),
+      crafted.byGoalId().get(goalId) ?? [],
+      goal.upgradesById
+    ),
+    coverage,
+  }
 }
+
+/**
+ * The upgrade needs of a goal outside the plan (a Paused one), worked out as the plan would if it were
+ * the only goal: nothing is covered by another goal, and the whole stock counts toward it.
+ */
+export const standaloneUpgradeNeeds = (
+  params: GoalNeedParams,
+  inventoryUpgrades: InventoryUpgrades
+): GoalUpgradeNeed[] => upgradeNeedsBehind([], params, inventoryUpgrades).needs

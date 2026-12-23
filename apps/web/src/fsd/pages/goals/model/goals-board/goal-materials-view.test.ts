@@ -3,7 +3,11 @@ import { upgradeIdSchema } from "@workspace/game-domain"
 
 import type { GoalMaterial } from "@/features/goal-planning"
 
-import { goalMaterialsView, hasMaterialsList } from "./goal-materials-view"
+import {
+  goalMaterialsView,
+  hasMaterialsList,
+  predictedTargetReason,
+} from "./goal-materials-view"
 
 function material(
   label: string,
@@ -23,6 +27,24 @@ function material(
     ...overrides,
   }
 }
+
+describe("predictedTargetReason", () => {
+  it("names what isn't released yet, and nothing for a released target", () => {
+    const rank = (target: string) =>
+      predictedTargetReason("Character", { kind: "Rank", target } as never)
+    const ability = (entityType: "Character" | "Mow", targetPassive: number) =>
+      predictedTargetReason(entityType, {
+        kind: "Ability",
+        targetActive: 50,
+        targetPassive,
+      } as never)
+
+    expect(rank("Adamantine3")).toBe("rank")
+    expect(rank("Adamantine2")).toBeUndefined()
+    expect(ability("Mow", 61)).toBe("abilityLevel")
+    expect(ability("Mow", 60)).toBeUndefined()
+  })
+})
 
 describe("hasMaterialsList", () => {
   it("covers Rank and Upgrade goals and a Machine of War's abilities", () => {
