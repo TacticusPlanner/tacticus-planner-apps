@@ -86,7 +86,7 @@ Each removed team SHALL stay listed, struck through, with its own **Undo**; **Re
 
 ### Requirement: The draft survives leaving and reloading
 
-The whole draft (target, run, ticked upgrades, own upgrades, units left out, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. One draft is kept at a time: opening another event's wizard and changing it replaces it.
+The whole draft (target, run, ticked upgrades, own upgrades, units left out, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. Later reloads SHALL keep a target chosen since. Each event keeps its own draft. A draft SHALL only be continued by the account that made it, and signing out SHALL delete it. Start over SHALL ask first. A kept edit of a stored team SHALL be dropped when that team was changed elsewhere since.
 
 #### Scenario: Leave and come back
 

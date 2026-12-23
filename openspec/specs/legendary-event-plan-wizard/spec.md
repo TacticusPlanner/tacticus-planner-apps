@@ -288,7 +288,7 @@ The step's heading SHALL say the calendar days left before the horizon run, as t
 
 ### Requirement: Teams step undoes, edits and adds teams
 
-Each removed team SHALL stay listed, struck through, with its own **Undo**; **Restore all** SHALL restore every removed team. **Edit** SHALL open the team editor on the draft team, Depth per run SHALL show as battles cleared out of the lane's battles. Keep / Replace SHALL show the number of the user's teams and of generated teams as a count badge after the label. **Create team** SHALL add a team to the lane. On desktop at or above 1024px the lanes SHALL sit side by side; below that one lane shows at a time, picked with an Alpha / Beta / Gamma segmented control.
+Each removed team SHALL stay listed, struck through, with its own **Undo**; **Restore all** SHALL restore every removed team. **Edit** SHALL open the team editor on the draft team, Depth per run SHALL show as battles cleared out of the lane's battles. Keep / Replace SHALL show the number of the user's teams and of generated teams as a count badge after the label. **Create team** SHALL add a team to the lane. On desktop at or above 1024px the lanes SHALL be listed under each other, each team showing its five units side by side with their names; below that one lane shows at a time, picked with an Alpha / Beta / Gamma segmented control.
 
 #### Scenario: Undo one removal
 
@@ -469,7 +469,7 @@ The Upgrades step SHALL show a one-line note, with a link to the Onslaught page 
 
 ### Requirement: The draft survives leaving and reloading
 
-The whole draft (target, run, ticked upgrades, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. Later reloads SHALL keep a target chosen since. Each event keeps its own draft. A draft SHALL only be continued by the account that made it, and signing out SHALL delete it. Start over SHALL ask first. A kept edit of a stored team SHALL be dropped when that team was changed elsewhere since.
+The whole draft (target, run, ticked upgrades, own upgrades, units left out, run inputs, Plan anyway, team edits, additions and removals, step and visited steps) SHALL be kept for the browser tab until Create succeeds or the user starts over. Opening the wizard again SHALL continue it and say "This is the plan you started earlier" with **Start over**. A link that names another target SHALL plan that target and drop the kept ticks. Later reloads SHALL keep a target chosen since. Each event keeps its own draft. A draft SHALL only be continued by the account that made it, and signing out SHALL delete it. Start over SHALL ask first. A kept edit of a stored team SHALL be dropped when that team was changed elsewhere since.
 
 #### Scenario: Leave and come back
 
@@ -695,3 +695,69 @@ After Create the wizard SHALL be replaced by a finish screen headed by what was 
 - **GIVEN** the created plan had no goals
 - **WHEN** the finish screen shows
 - **THEN** it leads with "Open the event page" and has no link to the raids
+
+### Requirement: Own upgrades
+
+**Add an upgrade** on the Upgrades step SHALL open a dialog to pick a unit and a rank above the one it has. Before it is added, the dialog SHALL show the points it adds on top of the player's other own upgrades, when it is ready, its energy, whether it is ready after the run or changes no team, and the top suggestion's points and energy to compare with.
+
+#### Scenario: Weaker than the suggestion
+
+- **GIVEN** the top suggestion adds 440 points for 1,200 energy
+- **WHEN** the user picks Ragnar to Diamond1, which changes no team
+- **THEN** the dialog reads "+0 points" and says so, shows the top suggestion's points and energy, and still lets the user add it
+
+### Requirement: Own upgrades lead the list
+
+An added upgrade SHALL lead the list, marked "Yours" and ticked, whatever it adds; the suggestions SHALL be searched again on top of it. Its remove button SHALL take it out again. Adding a unit that was left out SHALL bring it back.
+
+#### Scenario: Suggestions build on it
+
+- **GIVEN** the user added Dante to Diamond1
+- **WHEN** the search ends
+- **THEN** Dante is first, marked "Yours" and ticked, and the points of the suggestions below count him as upgraded
+
+### Requirement: Not this unit
+
+Each suggested upgrade SHALL have a **Not this unit** button that searches again without the unit. Units left out SHALL be listed on the step, each with a button that brings it back. They SHALL stay in their teams as they are now.
+
+#### Scenario: Leave a unit out and bring it back
+
+- **GIVEN** the first suggestion upgrades Calgar
+- **WHEN** the user presses Not this unit on it
+- **THEN** no suggestion upgrades Calgar and he is listed as left out; bringing him back suggests him again
+
+### Requirement: Planned ranks on the Teams step
+
+A team member with a ticked upgrade SHALL be shown at its planned rank with a mark, and the team SHALL name these members and ranks in words.
+
+#### Scenario: One member upgraded
+
+- **GIVEN** a ticked upgrade takes Dante from Gold1 to Gold3
+- **WHEN** a team with Dante shows on Teams
+- **THEN** Dante has the Gold3 icon and a mark, and the team reads "Shown at the planned rank: Dante"
+
+### Requirement: A lane without a team says what is missing
+
+A lane with no team in the plan SHALL say why: how many more owned units that fit it are needed for a team of three, that the strongest ones lose its first battle, that its battles can't be estimated yet, or that teams there would add nothing. It SHALL link to the units of that lane on the event page.
+
+#### Scenario: Too few units
+
+- **GIVEN** the user owns one unit Beta allows
+- **WHEN** Beta shows on Teams
+- **THEN** it says 2 more units are needed and links to Beta's units
+
+### Requirement: The wizard reopens on the plan just created
+
+After Create, opening the event's wizard again SHALL start from that plan: its target, its run, its upgrades and none ticked beside them, so its teams match the stored ones. This SHALL last until a unit in the roster changes, on this device.
+
+#### Scenario: Straight after Create
+
+- **GIVEN** the user created a plan with three of the ten suggested upgrades
+- **WHEN** they open the wizard again before any sync changed the roster
+- **THEN** those three are ticked and no new team is suggested
+
+#### Scenario: After an upgrade in the game
+
+- **GIVEN** a sync has since raised a unit's rank
+- **WHEN** they open the wizard
+- **THEN** it searches from the roster and the stored teams as for any plan
