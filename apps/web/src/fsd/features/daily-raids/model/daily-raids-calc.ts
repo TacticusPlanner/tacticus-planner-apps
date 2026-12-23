@@ -38,6 +38,7 @@ import type {
   FarmingUpgrade,
   GoalNeed,
   HreBlockedReason,
+  RaidDaySchedule,
   RaidPlanSchedule,
 } from "@/entities/goal-farming"
 import type { Battle } from "@/shared/lib"
@@ -150,6 +151,14 @@ function isShopOnlyUnlock(
     detail.entityType !== "Mow" &&
     !!character &&
     character.shardLocations.length === 0
+  )
+}
+
+function hasPlannedWork(day: RaidDaySchedule) {
+  return (
+    day.entries.length > 0 ||
+    day.shopEntries.length > 0 ||
+    day.onslaughtEntries.length > 0
   )
 }
 
@@ -405,12 +414,13 @@ export function calculateDailyRaids(
     params.hreShardReasons ?? new Map()
   )
   const blockedGoals = blockedGoalsOf(goals, planOutcomes)
-  // Nothing to raid and nothing to explain: no plan. A goal blocked outright still gets a plan view
-  // so its blockers are reported rather than silently dropped, and so does a filter that removed
-  // every node (the filtered-out notice is the only way back to an unfiltered Today).
+  // No work on any day and nothing to explain: no plan. Onslaught runs and shop purchases are work
+  // too, and so are raids that only start tomorrow (every node raided out today), or Today would drop
+  // its Onslaught card with them (REQ-360). A goal blocked outright still gets a plan view so its
+  // blockers are reported rather than silently dropped, and so does a filter that removed every node
+  // (the filtered-out notice is the only way back to an unfiltered Today).
   if (
-    today.entries.length === 0 &&
-    bonus.entries.length === 0 &&
+    ![today, bonus, ...plan.days].some(hasPlannedWork) &&
     blockedGoals.length === 0 &&
     filteredOut.length === 0
   ) {

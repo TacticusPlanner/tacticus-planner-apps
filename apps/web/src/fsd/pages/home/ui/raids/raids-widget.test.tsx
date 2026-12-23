@@ -155,6 +155,23 @@ describe("RaidsWidget", () => {
     expect(screen.getByTestId("home-raids-empty")).toBeInTheDocument()
   })
 
+  it("shows the empty state, with no caption, when a ready plan has only Onslaught runs or later raids", () => {
+    useDailyRaidsMock.mockReturnValue({
+      status: "ready",
+      today: { entries: [] },
+      bonus: { entries: [] },
+      raidsLeftToday: { entries: [] },
+      dailyEnergy: 288,
+      realEnergyUsedToday: 30,
+      attemptsLeftByBattle: new Map(),
+    })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(screen.getByTestId("home-raids-empty")).toBeInTheDocument()
+    expect(screen.queryByTestId("home-raids-plan-done")).not.toBeInTheDocument()
+  })
+
   it("flattens entries to one row per location, merging goals that share a node", () => {
     useDailyRaidsMock.mockReturnValue({
       status: "ready",
