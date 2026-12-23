@@ -8,9 +8,9 @@ describe("itemSlotRank", () => {
       ITEM_SLOT_TYPES.toSorted((a, b) => itemSlotRank(a) - itemSlotRank(b))
     ).toEqual([
       "I_Crit",
-      "I_Booster_Crit",
-      "I_Defensive",
       "I_Block",
+      "I_Defensive",
+      "I_Booster_Crit",
       "I_Booster_Block",
     ])
   })

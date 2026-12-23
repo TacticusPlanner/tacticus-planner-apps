@@ -2,9 +2,9 @@
  *  order the game lists them on its Items and Reclaim screens, so players can follow along. */
 export const ITEM_SLOT_TYPES = [
   "I_Crit",
-  "I_Booster_Crit",
-  "I_Defensive",
   "I_Block",
+  "I_Defensive",
+  "I_Booster_Crit",
   "I_Booster_Block",
 ] as const
 
