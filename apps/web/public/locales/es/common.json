@@ -260,7 +260,7 @@
     "craftedUpgrades": "Mejoras fabricadas necesarias",
     "energyEach": "Energía cada una",
     "energyTotal": "Energía total",
-    "craftEnergyHint": "Energía para farmear las piezas de una mejora fabricada, cada pieza en la batalla más barata que la da, alcanzada o no. El total cuenta las que aún faltan. «+» significa que no se cuenta una pieza que ninguna batalla da.",
+    "craftEnergyHint": "Energía para farmear las piezas de una mejora fabricada, cada pieza en la batalla más barata que la da, alcanzada o no. El total cuenta todas las copias, o solo las que faltan si «Incluir mis mejoras» está activado. «+» significa que no se cuenta una pieza que ninguna batalla da.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Ninguna batalla da sus piezas",
     "alreadyApplied": "Ya aplicado",

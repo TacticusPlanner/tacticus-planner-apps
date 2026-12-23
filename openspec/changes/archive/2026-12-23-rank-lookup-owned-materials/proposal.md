@@ -8,6 +8,7 @@ On a character's Rank-up materials tab, Owned stayed at 0 with "Include my upgra
 - The switch sits below Apply and Share, apart from the options Apply commits. It still takes effect at once.
 - Owned and Missing show only while the switch is on.
 - Signed in with nothing synced yet, the switch is disabled with the existing sign-in and sync note.
+- The "Crafted upgrades needed" energy hint says when the total counts every copy and when only the missing ones.
 
 ## Capabilities
 
@@ -19,4 +20,4 @@ On a character's Rank-up materials tab, Owned stayed at 0 with "Include my upgra
 
 ## Impact
 
-- `apps/web/src/fsd/pages/library` (Rank-up materials tab, desktop and mobile). No API or copy change.
+- `apps/web/src/fsd/pages/library` (Rank-up materials tab, desktop and mobile). No API change.

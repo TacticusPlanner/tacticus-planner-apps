@@ -260,7 +260,7 @@
     "craftedUpgrades": "Benötigte hergestellte Upgrades",
     "energyEach": "Energie pro Stück",
     "energyTotal": "Energie gesamt",
-    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt die noch fehlenden. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
+    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt alle Exemplare, oder nur die fehlenden, wenn „Meine Verbesserungen einbeziehen“ an ist. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Keine Schlacht lässt seine Teile fallen",
     "alreadyApplied": "Bereits angewendet",

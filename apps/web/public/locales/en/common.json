@@ -260,7 +260,7 @@
     "craftedUpgrades": "Crafted upgrades needed",
     "energyEach": "Energy each",
     "energyTotal": "Energy total",
-    "craftEnergyHint": "Energy to farm the parts of a crafted upgrade, each part at the cheapest battle that drops it, reached or not. Total counts the ones still missing. \"+\" means a part no battle drops isn't counted.",
+    "craftEnergyHint": "Energy to farm the parts of a crafted upgrade, each part at the cheapest battle that drops it, reached or not. Total counts every copy, or only the missing ones when \"Include my upgrades\" is on. \"+\" means a part no battle drops isn't counted.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "No battle drops its parts",
     "alreadyApplied": "Already applied",
