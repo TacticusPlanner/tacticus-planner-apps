@@ -281,3 +281,9 @@ export interface UnitFilterTeams {
   value: readonly string[]
   onChange: (ids: string[]) => void
 }
+
+/** The Has goals switch: lists only the units the player has goals for. */
+export interface UnitFilterHasGoals {
+  value: boolean
+  onChange: (value: boolean) => void
+}

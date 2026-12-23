@@ -624,6 +624,7 @@
         "rangeJoin": "bis",
         "clearFactions": "Fraktionen entfernen",
         "clearTeams": "Teams entfernen",
+        "hasGoals": "Mit Zielen",
         "clearRarities": "Seltenheiten entfernen",
         "clearDamageTypes": "Schadensarten entfernen",
         "clearTraits": "Eigenschaften entfernen",

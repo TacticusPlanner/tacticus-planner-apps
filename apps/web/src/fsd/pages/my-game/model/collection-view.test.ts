@@ -1143,6 +1143,60 @@ describe("buildCollectionView with a query", () => {
     })
   })
 
+  describe("Has goals filter", () => {
+    const roster = signedIn({
+      characters: [
+        character("ultraTitus"),
+        character("ultraTigurius", { rank: "Gold1" }),
+      ],
+      mows: [],
+      shards: [],
+    })
+    const listed = (
+      overrides: Partial<CollectionQuery>,
+      goalUnitIds?: ReadonlySet<string>
+    ) =>
+      buildCollectionView(
+        catalog,
+        roster,
+        labels,
+        query({ hasGoals: true, ...overrides }),
+        { goalUnitIds }
+      )
+    const withGoals = new Set([
+      "ultraTigurius",
+      "blackAbaddon",
+      "ultraDreadnought",
+    ])
+
+    it("lists only units with goals, owned or not, characters and Machines of War", () => {
+      const view = listed({}, withGoals)
+      expect(ids(view).toSorted((a, b) => a.localeCompare(b))).toEqual([
+        "blackAbaddon",
+        "ultraDreadnought",
+        "ultraTigurius",
+      ])
+      expect(view).toMatchObject({ total: 3, owned: 1, filtered: true })
+    })
+
+    it("combines with a quick filter, the other filters and Owned only", () => {
+      expect(ids(listed({ quick: "needToAscend" }, withGoals))).toEqual([
+        "ultraTigurius",
+      ])
+      expect(ids(listed({ kind: "mow" }, withGoals))).toEqual([
+        "ultraDreadnought",
+      ])
+      expect(ids(listed({ hideUnowned: true }, withGoals))).toEqual([
+        "ultraTigurius",
+      ])
+    })
+
+    it("lists nothing for a player without goals", () => {
+      expect(listed({}, new Set()).total).toBe(0)
+      expect(listed({}).total).toBe(0)
+    })
+  })
+
   describe("Teams filter", () => {
     const teams = [
       {

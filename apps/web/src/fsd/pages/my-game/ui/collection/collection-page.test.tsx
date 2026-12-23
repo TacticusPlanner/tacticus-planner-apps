@@ -35,6 +35,7 @@ import type {
   CollectionRoster,
 } from "../../model/collection-view"
 import type { CollectionCompareState } from "../../model/use-collection-compare"
+import type { CollectionGoalsState } from "../../model/use-collection-goals"
 import type { CollectionTeamsState } from "../../model/use-collection-teams"
 import type {
   CollectionViewState,
@@ -47,17 +48,27 @@ const viewState = vi.hoisted(() => ({
   build: undefined as
     | ((
         query: CollectionQuery,
-        teams: CollectionTeamsState | undefined
+        teams: CollectionTeamsState | undefined,
+        goals: CollectionGoalsState | undefined
       ) => CollectionViewState)
     | undefined,
 }))
 vi.mock("../../model/use-collection-view", () => ({
-  // The teams come from the page's own call, so the page must pass them on.
+  // The teams and goals come from the page's own calls, so the page must pass them on.
   useCollectionView: (
     query: CollectionQuery,
     _roster: unknown,
-    teams?: CollectionTeamsState
-  ) => viewState.build?.(query, teams) ?? viewState.current,
+    teams?: CollectionTeamsState,
+    goals?: CollectionGoalsState
+  ) => viewState.build?.(query, teams, goals) ?? viewState.current,
+}))
+
+// The units with goals; the default is a guest's (none).
+const goalsState = vi.hoisted(() => ({
+  current: { status: "unavailable" } as CollectionGoalsState,
+}))
+vi.mock("../../model/use-collection-goals", () => ({
+  useCollectionGoals: () => goalsState.current,
 }))
 
 // The player's teams; the default is a guest's (none).
@@ -325,16 +336,27 @@ function ready(
     view: buildCollectionView(catalog, roster, labels),
   }
   viewState.current = state
-  // Like the real hook, teams that are not read do not narrow the list.
-  viewState.build = (query, teams = { status: "unavailable" }) => {
+  // Like the real hook, teams and goals that are not read do not narrow the list.
+  viewState.build = (
+    query,
+    teams = { status: "unavailable" },
+    goals = { status: "unavailable" }
+  ) => {
     return {
       ...state,
       view: buildCollectionView(
         catalog,
         roster,
         labels,
-        teams.status === "ready" ? query : { ...query, teams: [] },
-        { teams: teams.status === "ready" ? teams.teams : undefined }
+        {
+          ...query,
+          teams: teams.status === "ready" ? query.teams : [],
+          hasGoals: goals.status === "ready" && query.hasGoals,
+        },
+        {
+          teams: teams.status === "ready" ? teams.teams : undefined,
+          goalUnitIds: goals.status === "ready" ? goals.unitIds : undefined,
+        }
       ),
     }
   }
@@ -2060,5 +2082,50 @@ describe("CollectionPage select mode", () => {
       screen.queryByTestId("collection-select-bar")
     ).not.toBeInTheDocument()
     expect(screen.getByTestId("collection-select-toggle")).toBeInTheDocument()
+  })
+})
+
+describe("CollectionPage Has goals filter", () => {
+  beforeEach(() => {
+    msal.authenticated = true
+    goalsState.current = {
+      status: "ready",
+      unitIds: new Set(["ultraTitus", "blackHaarken"]),
+    }
+  })
+  afterEach(() => {
+    goalsState.current = { status: "unavailable" }
+  })
+
+  it("lists only the units with goals and counts as one filter", () => {
+    ready(synced)
+    renderPage(1280)
+
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    const panel = screen.getByRole("dialog", { name: "Filters" })
+    fireEvent.click(within(panel).getByRole("switch", { name: "Has goals" }))
+    expect(
+      within(panel).getByRole("heading", { name: "Unit · 1" })
+    ).toBeInTheDocument()
+    fireEvent.click(within(panel).getByRole("button", { name: "Done" }))
+
+    expect(screen.getAllByRole("link")).toHaveLength(2)
+    expect(
+      screen.getByRole("button", { name: "Filters, 1 active" })
+    ).toBeInTheDocument()
+    expect(screen.getByTestId("location")).toHaveTextContent("?goals=has")
+  })
+
+  it("leaves the filter out and keeps its link while the goals are not known", () => {
+    goalsState.current = { status: "unavailable" }
+    ready(synced)
+    renderPage(1280, "/my-game/collection?goals=has")
+
+    expect(screen.getAllByRole("link")).toHaveLength(4)
+    expect(screen.getByTestId("location")).toHaveTextContent("?goals=has")
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }))
+    expect(
+      screen.queryByRole("switch", { name: "Has goals" })
+    ).not.toBeInTheDocument()
   })
 })

@@ -41,6 +41,7 @@ const PARAM = {
   ...UNIT_FILTER_PARAMS,
   search: "q",
   teams: "team",
+  hasGoals: "goals",
   hideUnowned: "owned",
   sort: "sort",
   view: "view",
@@ -53,6 +54,11 @@ const HIDE_UNOWNED_VALUE = "owned"
 const isHideUnownedValue = (
   value: string
 ): value is typeof HIDE_UNOWNED_VALUE => value === HIDE_UNOWNED_VALUE
+
+/** The value of `?goals=` that lists only units with goals; any other value is dropped. */
+const HAS_GOALS_VALUE = "has"
+const isHasGoalsValue = (value: string): value is typeof HAS_GOALS_VALUE =>
+  value === HAS_GOALS_VALUE
 
 const SORT_STORAGE_KEY = storedPreference("collection", "sort")
 const VIEW_STORAGE_KEY = storedPreference("collection", "view")
@@ -127,6 +133,7 @@ function readCollectionQuery(
     ...readUnitFilters(params, options, fixes),
     search: params.get(PARAM.search) ?? "",
     teams: readTeams(params, teamIds, many),
+    hasGoals: one(PARAM.hasGoals, isHasGoalsValue) !== null,
     hideUnowned: one(PARAM.hideUnowned, isHideUnownedValue) !== null,
     quick: remembered.quick,
     sort: one(PARAM.sort, isCollectionSort) ?? remembered.sort,
@@ -154,6 +161,7 @@ function serialize<K extends keyof CollectionQuery>(
   value: CollectionQuery[K]
 ): string | null {
   if (key === "hideUnowned") return value === true ? HIDE_UNOWNED_VALUE : null
+  if (key === "hasGoals") return value === true ? HAS_GOALS_VALUE : null
   const textDefault = TEXT_PART_DEFAULTS[key]
   if (textDefault !== undefined)
     return value === textDefault ? null : (value as string)
@@ -187,7 +195,7 @@ export interface CollectionQueryState {
 }
 
 /**
- * The Collection toolbar's state, owned by the URL (`?q=&team=&alliance=&faction=&rarity=&rankMin=
+ * The Collection toolbar's state, owned by the URL (`?q=&team=&goals=&alliance=&faction=&rarity=&rankMin=
  * &rankMax=&starsMin=&starsMax=&owned=&kind=&summons=&abilityRole=&abilityTarget=&abilityAttack=&attack=&hitsMin=&hitsMax=&move=&rangeMin=&rangeMax=
  * &damage=&trait=&source=&sort=&view=&group=&factions=`) so reload, Back and shared links restore it. Invalid
  * values are dropped from the URL (a list keeps its valid items) and a backwards range is swapped.

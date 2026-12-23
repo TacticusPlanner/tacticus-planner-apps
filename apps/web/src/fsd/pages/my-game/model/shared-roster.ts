@@ -36,10 +36,11 @@ export function asSharedCollectionRoster(
 }
 
 /** The Collection query a shared roster lists with: never a quick filter, since those read the
- *  viewer's own inventory, and no teams, which are the viewer's. */
+ *  viewer's own inventory, and no teams or goals, which are the viewer's. */
 export function sharedRosterQuery(query: CollectionQuery): CollectionQuery {
-  if (query.quick === null && query.teams.length === 0) return query
-  return { ...query, quick: null, teams: [] }
+  if (query.quick === null && query.teams.length === 0 && !query.hasGoals)
+    return query
+  return { ...query, quick: null, teams: [], hasGoals: false }
 }
 
 /** Why the Share roster dialog could not make or turn off the link. */

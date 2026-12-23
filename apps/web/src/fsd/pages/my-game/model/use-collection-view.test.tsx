@@ -11,6 +11,7 @@ import { defaultCollectionQuery } from "./collection-query"
 import type { CollectionQuery } from "./collection-query"
 import { useCollectionView } from "./use-collection-view"
 import type { CollectionViewState } from "./use-collection-view"
+import type { CollectionGoalsState } from "./use-collection-goals"
 import type { CollectionTeamsState } from "./use-collection-teams"
 
 // `testTitus` has no English translation, so its display name can only come from the catalog.
@@ -215,6 +216,34 @@ describe("useCollectionView", () => {
       total: 1,
       query: { teams: [] },
     })
+  })
+
+  it("holds the list while the goals load, then lists the units with goals", async () => {
+    await seedSyncedRoster()
+    const query = { ...defaultCollectionQuery, hasGoals: true }
+    const { result, rerender } = renderHook(
+      ({ goals }: { goals: CollectionGoalsState }) =>
+        useCollectionView(query, undefined, undefined, goals),
+      { initialProps: { goals: { status: "loading" } as CollectionGoalsState } }
+    )
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(result.current.status).toBe("loading")
+
+    rerender({ goals: { status: "ready", unitIds: new Set(["testTitus"]) } })
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+    expect(ready(result.current)?.view.total).toBe(1)
+
+    rerender({ goals: { status: "ready", unitIds: new Set() } })
+    await waitFor(() => expect(ready(result.current)?.view.total).toBe(0))
+
+    // Goals that could not be read do not narrow the list.
+    rerender({ goals: { status: "unavailable" } })
+    await waitFor(() =>
+      expect(ready(result.current)?.view).toMatchObject({
+        total: 1,
+        query: { hasGoals: false },
+      })
+    )
   })
 
   it("names a unit without a translation by its catalog name, not its id", async () => {

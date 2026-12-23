@@ -32,7 +32,7 @@ Collection SHALL show a **Share roster** button in its toolbar actions for a sig
 
 ### Requirement: Anyone with the link can view the shared roster read-only
 
-The route `/shared/roster/:token` SHALL be public and SHALL show the owner's live roster (the latest sync) in the Collection's Cards and Roster views, with the owner's in-game name and the sync date, without signing in. It SHALL offer search, sort, filters, grouping and Owned only, and SHALL hide quick filters and team filters, which read the visitor's own data. It SHALL show no select mode and no actions that change data. The page SHALL ask search engines not to index it.
+The route `/shared/roster/:token` SHALL be public and SHALL show the owner's live roster (the latest sync) in the Collection's Cards and Roster views, with the owner's in-game name and the sync date, without signing in. It SHALL offer search, sort, filters, grouping and Owned only, and SHALL hide quick filters, team filters and Has goals, which read the visitor's own data. It SHALL show no select mode and no actions that change data. The page SHALL ask search engines not to index it.
 
 #### Scenario: Opening a shared link signed out
 

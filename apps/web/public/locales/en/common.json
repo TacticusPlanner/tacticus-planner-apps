@@ -624,6 +624,7 @@
         "rangeJoin": "to",
         "clearFactions": "Clear factions",
         "clearTeams": "Clear teams",
+        "hasGoals": "Has goals",
         "clearRarities": "Clear rarities",
         "clearDamageTypes": "Clear damage types",
         "clearTraits": "Clear traits",

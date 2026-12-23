@@ -314,6 +314,24 @@ describe("useCollectionQuery", () => {
     })
   })
 
+  describe("Has goals", () => {
+    it("reads and writes ?goals=has and clears it with the other filters", () => {
+      const { result } = renderAt("/my-game/collection?goals=has")
+      expect(result.current.state.query.hasGoals).toBe(true)
+      act(() => result.current.state.clear())
+      expect(result.current.state.query.hasGoals).toBe(false)
+      expect(result.current.location.search).toBe("")
+      act(() => result.current.state.update({ hasGoals: true }))
+      expect(result.current.location.search).toBe("?goals=has")
+    })
+
+    it("drops an unknown value from the URL", () => {
+      const { result } = renderAt("/my-game/collection?goals=some")
+      expect(result.current.state.query.hasGoals).toBe(false)
+      expect(result.current.location.search).toBe("")
+    })
+  })
+
   it("applies the remembered sort when the URL has none", () => {
     const first = renderAt("/my-game/collection")
     act(() => first.result.current.state.update({ sort: "rank" }))

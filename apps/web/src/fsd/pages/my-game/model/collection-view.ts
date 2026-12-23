@@ -158,6 +158,8 @@ export interface CollectionExtras {
   factionRelease?: ReadonlyMap<string, number>
   /** The Teams filter: the player's teams; a picked team missing here lists none of its units. */
   teams?: readonly CollectionTeam[]
+  /** The Has goals filter: the units the player has goals for; missing lists none. */
+  goalUnitIds?: ReadonlySet<string>
 }
 
 /** A team's members as the Teams filter reads them (its Incursion MoWs pick Incursions, not units). */
@@ -559,6 +561,8 @@ function rowMatcher(
     }
     if (!matchesUnit({ ...row, kind: row.unit.kind })) return false
     if (teamUnits && !teamUnits.has(row.unit.unitId)) return false
+    if (query.hasGoals && !extras.goalUnitIds?.has(row.unit.unitId))
+      return false
     if (
       rankRange &&
       (!isOwned ||
