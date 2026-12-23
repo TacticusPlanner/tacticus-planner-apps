@@ -40,7 +40,7 @@ export {
 export { allocateLevelXp, type LevelXpNeed } from "./lib/level-xp-allocation"
 export { requiredLevelForGoal } from "./lib/level-requirement"
 export { toLevelRules, type LevelRules } from "./lib/level-rules"
-export { useLevelRules } from "./model/use-level-rules"
+export { useLevelRules, useLevelRulesRead } from "./model/use-level-rules"
 export {
   additionalTargetFromWire,
   additionalTargetSelection,

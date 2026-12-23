@@ -122,7 +122,9 @@ export function readPlanDraft(eventId: string): StoredPlanDraft | null {
   const stored = readDrafts()[eventId]
   if (!stored) return null
   try {
-    const step = PLAN_WIZARD_STEPS.find((entry) => entry === stored.step)
+    // The token plan had a step of its own; it is part of Review now.
+    const saved = stored.step === "runs" ? "review" : stored.step
+    const step = PLAN_WIZARD_STEPS.find((entry) => entry === saved)
     const at = step ? PLAN_WIZARD_STEPS.indexOf(step) : 0
     return {
       eventId,

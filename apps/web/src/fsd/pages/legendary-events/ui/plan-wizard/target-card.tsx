@@ -5,11 +5,6 @@ import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
-import { progressionVisual, rarityIcon } from "@workspace/game-catalog"
-import { progressionRarity } from "@workspace/game-domain"
-
-import { ASCENSION_STEP_PROGRESSION } from "@/entities/legendary-event"
-import type { AscensionStep } from "@/entities/legendary-event"
 import type {
   StepTarget,
   StepVerdict,
@@ -17,16 +12,8 @@ import type {
 import { isTight, targetBar } from "../../model/plan-wizard/target-step.model"
 import type { TargetPrice } from "../../model/plan-wizard/target-step.model"
 import { numberFormat } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
 
-const VERDICT_CLASS: Record<StepVerdict["kind"], string> = {
-  reachableNow: "border-transparent bg-success text-success-foreground",
-  needsUpgrades: "border-transparent bg-info-bg",
-  close: "border-transparent bg-warning text-warning-foreground",
-  // Neutral, not the destructive red: an out-of-reach target is advice, not an error (ui-style-guide
-  // rule 12; LE audit 3, W6). The warning colour marks what the player can still act on.
-  tooAmbitious: "border-transparent bg-muted text-muted-foreground",
-}
+import { StepIcon, VerdictBadge } from "./step-marks"
 
 /**
  * One offered step (spec: target step leads with the choice): a radio card with the step, its
@@ -119,9 +106,6 @@ export function TargetCard({
       lostBattle
     )
   const tooAmbitious = !rechecking && verdict.kind === "tooAmbitious"
-  const verdictLabel = rechecking
-    ? t("planWizard.target.verdicts.checking")
-    : t(`planWizard.target.verdicts.${verdict.kind}`)
 
   return (
     <Pressable
@@ -156,13 +140,11 @@ export function TargetCard({
         ) : null}
       </span>
       <span className="flex w-full flex-wrap items-center gap-x-2 gap-y-1">
-        <Badge
-          className={rechecking ? undefined : VERDICT_CLASS[verdict.kind]}
-          data-testid="plan-wizard-verdict"
-          variant="outline"
-        >
-          {verdictLabel}
-        </Badge>
+        <VerdictBadge
+          checking={rechecking}
+          testId="plan-wizard-verdict"
+          verdict={verdict.kind}
+        />
         {tight ? (
           <Badge
             className="border-transparent bg-warning text-warning-foreground"
@@ -268,16 +250,4 @@ function PriceLine({
       {text()}
     </span>
   )
-}
-
-/** The step's own mark: the rarity it unlocks or ascends to, else its star. Decorative: the step's
- *  name is beside it. */
-function StepIcon({ step }: { step: AscensionStep }) {
-  const progression = ASCENSION_STEP_PROGRESSION[step]
-  const visual = progressionVisual(progression)
-  const src =
-    step === "unlock" || step === "mythic" || visual.kind !== "stars"
-      ? rarityIcon(progressionRarity(progression))
-      : visual.icon
-  return <EntityIcon alt="" size="icon" src={src} />
 }

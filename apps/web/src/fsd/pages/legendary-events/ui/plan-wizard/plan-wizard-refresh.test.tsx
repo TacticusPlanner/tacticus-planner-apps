@@ -20,7 +20,7 @@ import {
   targetBar,
 } from "../../model/plan-wizard/target-step.model"
 import { upgradeGroups } from "../../model/plan-wizard/upgrades-step.model"
-import { RunsStep } from "./runs-step"
+import { PlanForecast } from "./plan-forecast"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 
@@ -320,11 +320,11 @@ describe("PlanSummary", () => {
   })
 })
 
-describe("RunsStep", () => {
-  it("opens both sections with the wizard's own keys, reports no expand events and links leftovers to Teams", () => {
+describe("PlanForecast", () => {
+  it("remembers both sections under the wizard's own keys, reports no expand events and links leftovers to Teams", () => {
     const onOpenTeams = vi.fn()
     render(
-      <RunsStep
+      <PlanForecast
         draft={{ tokenView: { kind: "loading" } } as unknown as PlanDraft}
         onOpenTeams={onOpenTeams}
         source={
@@ -337,7 +337,7 @@ describe("RunsStep", () => {
       { wrapper: i18nWrapper(i18n) }
     )
     for (const props of [tokenProps.plan, tokenProps.forecast]) {
-      expect(props).toMatchObject({ defaultOpen: true, trackExpand: false })
+      expect(props).toMatchObject({ trackExpand: false })
       expect(props?.openPreference).toMatchObject({
         field: expect.stringContaining("planWizard"),
       })

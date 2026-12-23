@@ -828,11 +828,11 @@
     "planWizard": {
       "steps": {
         "stepper": {
-          "title": "Cinco pasos",
-          "content": "Objetivo, Mejoras, Equipos, Rondas y fichas, y luego Revisar y crear. No se guarda nada hasta que pulses Crear."
+          "title": "Cuatro pasos",
+          "content": "Objetivo, Mejoras, Equipos y luego Revisar. No se guarda nada hasta que pulses Crear."
         },
         "progress": {
-          "title": "Cinco pasos",
+          "title": "Cuatro pasos",
           "content": "La línea de arriba muestra dónde estás. Usa Atrás para volver a un paso anterior. No se guarda nada hasta que pulses Crear."
         },
         "horizon": {
@@ -854,6 +854,10 @@
         "footer": {
           "title": "Atrás y Siguiente",
           "content": "Muévete entre los pasos desde aquí. El último paso crea los objetivos, el proyecto y los equipos de una vez."
+        },
+        "created": {
+          "title": "Qué hacer ahora",
+          "content": "Tu plan está guardado. Desde aquí puedes ir a las páginas que ha cambiado."
         }
       }
     }
@@ -1163,15 +1167,10 @@
       "splitBonus": "{{free}} gratis + {{ad}} de anuncios + {{bonus}} de entrega extra",
       "leftOver_one": "sobra {{count}}",
       "leftOver_other": "sobran {{count}}",
-      "reachedThen": "Alcanzado: {{steps}} · {{next}}",
       "headerReached": "Al final de la ronda {{run}}: {{points}} puntos · {{reached}} alcanzado · faltan {{shards}} fragmentos para {{step}}",
       "headerReachedUnknown": "Al final de la próxima ronda: {{points}} puntos · {{reached}} alcanzado · faltan {{shards}} fragmentos para {{step}}",
-      "gainPoints": "+{{points}} puntos",
       "gainCurrency": "+{{earned}} de moneda ganada · {{currency}} tras los cofres",
-      "gainChests_one": "+{{chests}} cofre",
-      "gainChests_other": "+{{chests}} cofres",
       "summaryShort": {
-        "tokens": "fichas",
         "points": "puntos",
         "chests": "cofres",
         "shards": "fragmentos"
@@ -1422,7 +1421,6 @@
     "openFromSuggestions": "Planificar todas las líneas para un objetivo",
     "title": "Planificar {{name}}",
     "back": "Atrás",
-    "next": "Siguiente",
     "create": "Crear plan",
     "creating": "Creando…",
     "retryFailed": "Reintentar los fallidos",
@@ -1431,8 +1429,7 @@
       "target": "Objetivo",
       "upgrades": "Mejoras",
       "teams": "Equipos",
-      "runs": "Rondas y fichas",
-      "review": "Revisar y crear"
+      "review": "Revisar"
     },
     "states": {
       "loading": "Cargando el plan",
@@ -1564,7 +1561,7 @@
         "summary": "Cómo leer esta lista",
         "picked": "Elegidas por puntos ganados por día de farmeo. Cada una está lista antes de la ronda en la que ayuda.",
         "points": "Los puntos de una mejora suponen que las de arriba están hechas y no cambian al seleccionar o quitar otras. El total de tu selección está en el resumen del plan.",
-        "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan."
+        "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan aquí; en Revisar verás las fechas con ellos."
       },
       "energy": "{{energy}} de energía",
       "noEnergy": "Sin energía de campaña",
@@ -1584,7 +1581,9 @@
       "headingDays_one": "Aprovecha el {{count}} día que queda",
       "headingDays_other": "Aprovecha los {{count}} días que quedan",
       "beyondShort": "Tu plantilla ya alcanza el objetivo. Con estas mejoras quedas a {{points}} puntos de {{step}}.",
-      "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}."
+      "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}.",
+      "skipTeams": "Usar los equipos sugeridos e ir a Revisar",
+      "goToReview": "Ir a Revisar"
     },
     "teams": {
       "yours": "Tuyo",
@@ -1618,17 +1617,15 @@
       "project": "Proyecto",
       "newProject": "Nuevo proyecto",
       "newProjectName": "{{name}} · {{step}}",
-      "goals": "Objetivos a crear",
-      "teams": "Equipos",
-      "runs": "Datos de las rondas",
-      "final": "Al final de la ronda {{run}}: {{step}} alcanzado · {{points}} puntos de margen",
-      "finalShort": "Al final de la ronda {{run}}: a {{step}} le faltan {{points}} puntos",
+      "final": "Alcanzado con {{points}} puntos de sobra",
+      "finalShort": "Faltan {{points}} puntos",
       "items": {
         "project": "Crear el proyecto",
         "goals": "Objetivos de {{name}}",
         "teams": "Equipos de {{lane}}",
         "runs": "Datos de las rondas",
-        "existingGoals": "Añadir objetivos existentes al proyecto"
+        "existingGoals": "Añadir objetivos existentes al proyecto",
+        "goalOrder": "Farmear estos objetivos primero"
       },
       "status": {
         "pending": "Pendiente",
@@ -1636,20 +1633,15 @@
         "failed": "Fallido"
       },
       "newProjectNameLabel": "Nombre del proyecto nuevo",
-      "heading": "Revisar y crear",
-      "nothing": "Nada que cambiar",
       "removeTeam": "Quitar {{name}} de {{lane}}",
       "updateTeam": "Actualizar {{name}} en {{lane}}",
       "createTeam": "Crear {{name}} en {{lane}}",
       "createTeamNamed": "Crear {{name}}",
       "updateTeamNamed": "Actualizar {{name}}",
       "removeTeamNamed": "Quitar {{name}}",
-      "goalsCaveat_one": "Esto cuenta el objetivo de arriba como hecho. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
-      "goalsCaveat_other": "Esto cuenta los {{count}} objetivos de arriba como hechos. Hasta entonces, la página del evento usa tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
-      "finalOnceDone": "Cuando termines las mejoras, al final de la ronda {{run}}: {{step}} alcanzado · sobran {{points}} puntos",
-      "today": "Con tu plantilla actual: {{step}} · {{points}} puntos",
-      "todayNone": "Con tu plantilla actual: ningún paso nuevo · {{points}} puntos",
-      "upgradesCaveat": "Aquí las mejoras que mantuviste cuentan como hechas. Hasta entonces, la página del evento cuenta tu plantilla sincronizada, así que sus cifras empiezan más bajas.",
+      "finalOnceDone": "Alcanzado con {{points}} puntos de sobra cuando terminen las mejoras",
+      "today": "Hasta que las mejoras estén listas, la página del evento cuenta tu plantilla de hoy: {{step}}, {{points}} puntos",
+      "todayNone": "Hasta que las mejoras estén listas, la página del evento cuenta tu plantilla de hoy: ningún paso nuevo, {{points}} puntos",
       "existingGoals": "Ya planificados, se añaden al proyecto",
       "noProject": "No hay objetivos que crear, así que no se crea un proyecto.",
       "unlock": "Desbloquear",
@@ -1658,20 +1650,30 @@
         "noProject": "No se pudo crear el proyecto.",
         "network": "Sin conexión. Compruébala y reintenta.",
         "server": "El servidor tuvo un problema. Reintenta en un momento."
-      }
-    },
-    "toast": {
-      "created": "Plan creado: {{what}}",
-      "openProject": "Abrir proyecto",
-      "saved": "Plan guardado",
-      "goalsAdded_one": "{{count}} objetivo añadido al proyecto",
-      "goalsAdded_other": "{{count}} objetivos añadidos al proyecto"
+      },
+      "stepBy": "{{step}} para el {{date}}",
+      "alreadyPlanned_one": "{{count}} ya planificado",
+      "alreadyPlanned_other": "{{count}} ya planificados",
+      "noGoals": "No hay objetivos que crear",
+      "days_one": "{{count}} día",
+      "days_other": "{{count}} días",
+      "teamsInLanes_one": "{{teams}} en {{count}} carril",
+      "teamsInLanes_other": "{{teams}} en {{count}} carriles",
+      "noTeams": "No hay equipos que crear",
+      "removesTeams_one": "Elimina {{count}} equipo",
+      "removesTeams_other": "Elimina {{count}} equipos",
+      "tokens_one": "{{count}} ficha",
+      "tokens_other": "{{count}} fichas",
+      "runWithInputs": "Ronda {{run}}, con supuestos cambiados",
+      "afterCreate": "Después de crearlo, abre los raids de hoy y empieza con {{name}}.",
+      "lateUpgrades": "Cuenta mejoras que no estarán todas listas cuando empiece la ronda {{run}}"
     },
     "stepsLabel": "Pasos del plan",
     "createBoth": "Crear {{goals}} y {{teams}}",
     "addGoals_one": "Añadir {{count}} objetivo al proyecto",
     "addGoals_other": "Añadir {{count}} objetivos al proyecto",
     "createOne": "Crear {{what}}",
+    "farmFirst": "Farmear primero estos objetivos",
     "saveRunInputs": "Guardar los datos de las rondas",
     "counts": {
       "goals_one": "{{count}} objetivo",
@@ -1712,7 +1714,59 @@
       "startOverTitle": "¿Empezar este plan de nuevo?",
       "startOverLost": "Se perderán tu objetivo, tus mejoras y los cambios de equipos."
     },
-    "leave": "Salir del plan"
+    "leave": "Salir del plan",
+    "nextStep": {
+      "upgrades": "Siguiente: mejoras",
+      "teams": "Siguiente: equipos",
+      "review": "Siguiente: revisar"
+    },
+    "placement": {
+      "heading": "¿Cuándo quieres farmear estos objetivos?",
+      "loading": "Calculando las fechas con tus otros objetivos",
+      "failed": "No se han podido calcular las fechas. Aun así puedes elegir y crear el plan.",
+      "first": {
+        "label": "Primero, antes que mis otros objetivos",
+        "others": "Tus otros objetivos esperan a que terminen estos."
+      },
+      "after": {
+        "label": "Después de mis otros objetivos",
+        "others": "Tus otros objetivos mantienen sus fechas."
+      },
+      "ready": "Todos listos para el {{date}}.",
+      "readyInTime": "Todos listos para el {{date}}, a tiempo para la ronda {{run}}.",
+      "readySome": "Los objetivos con fecha estarán listos para el {{date}}.",
+      "readyInTimeSome": "Los objetivos con fecha estarán listos para el {{date}}, a tiempo para la ronda {{run}}.",
+      "readyDuring": "Listos para el {{date}}, durante la ronda {{run}}.",
+      "readyLate": "Listos para el {{date}}, después de la ronda {{run}}.",
+      "undated_one": "{{count}} objetivo no tiene fecha: necesita algo que aún no se puede farmear.",
+      "undated_other": "{{count}} objetivos no tienen fecha: necesitan algo que aún no se puede farmear.",
+      "needOrbs_one": "{{count}} objetivo no tiene fecha: aún le faltan orbes.",
+      "needOrbs_other": "{{count}} objetivos no tienen fecha: aún les faltan orbes.",
+      "nothingToFarm": "No queda nada que farmear para estos objetivos.",
+      "moves_one": "Esto retrasa {{count}} otro plan de evento legendario:",
+      "moves_other": "Esto retrasa otros {{count}} planes de eventos legendarios:",
+      "movesTo": "pasa al",
+      "around": "hacia el {{date}}",
+      "on": "{{date}}",
+      "movedLate": {
+        "no": "Sigue listo para la ronda {{run}}, {{date}}",
+        "now": "Se pierde la ronda {{run}}, {{date}}",
+        "already": "Ya llegaba tarde a la ronda {{run}}, {{date}}",
+        "fewer": "{{to}} de {{of}} objetivos listos para la ronda {{run}}, {{date}}, en vez de {{from}}"
+      }
+    },
+    "created": {
+      "heading": "Plan creado",
+      "saved": "Plan guardado",
+      "startWith": "Sus objetivos van primero ahora. Abre los raids de hoy y empieza con {{name}}.",
+      "readyBy": "Sus objetivos van después de los demás: todos listos para el {{date}}.",
+      "readyBySome": "Sus objetivos van después de los demás: los que tienen fecha estarán listos para el {{date}}.",
+      "openRaids": "Abrir los raids de hoy",
+      "openEvent": "Abrir la página del evento",
+      "openProject": "Abrir el proyecto",
+      "goalsAdded_one": "{{count}} objetivo añadido al proyecto",
+      "goalsAdded_other": "{{count}} objetivos añadidos al proyecto"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

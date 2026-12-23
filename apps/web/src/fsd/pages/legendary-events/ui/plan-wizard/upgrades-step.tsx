@@ -18,6 +18,7 @@ import type {
   ShortfallReason,
   UpgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
+import { hasTeamAdjustments } from "../../model/plan-wizard/plan-evaluator"
 import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
@@ -39,7 +40,14 @@ const TICK_ACTION: Record<TickMode | "byHand", (draft: PlanDraft) => void> = {
  * of them holds; the target's recommendations start ticked and new finds are ticked until the user
  * ticks by hand. The line below says whether the ticked ones reach the target.
  */
-export function UpgradesStep({ draft }: { draft: PlanDraft }) {
+export function UpgradesStep({
+  draft,
+  onSkipTeams,
+}: {
+  draft: PlanDraft
+  /** Opens Review with the teams as they are. */
+  onSkipTeams: () => void
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
   const isMobile = useIsMobile()
@@ -259,6 +267,16 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
       {planAnyway.offered && !planAnyway.active ? (
         <PlanAnywayOffer onOn={() => draft.setPlanAnyway(true)} />
       ) : null}
+      <Button
+        className="h-auto self-start px-0 text-left whitespace-normal"
+        data-testid="plan-wizard-skip-teams"
+        onClick={onSkipTeams}
+        variant="link"
+      >
+        {hasTeamAdjustments(draft.adjustments)
+          ? t("planWizard.upgrades.goToReview")
+          : t("planWizard.upgrades.skipTeams")}
+      </Button>
     </section>
   )
 }

@@ -314,6 +314,7 @@ export function useAnalyticsActions() {
             existing_goals: event.existingGoals,
             teams: event.teams,
             ok: event.ok,
+            goal_placement: event.goalPlacement,
             failed_parts: event.failedParts,
             failure_reasons: event.failureReasons,
           })

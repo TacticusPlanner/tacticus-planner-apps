@@ -828,11 +828,11 @@
     "planWizard": {
       "steps": {
         "stepper": {
-          "title": "Cinq étapes",
-          "content": "Objectif, Améliorations, Équipes, Manches et jetons, puis Vérifier et créer. Rien n'est enregistré avant d'appuyer sur Créer."
+          "title": "Quatre étapes",
+          "content": "Objectif, Améliorations, Équipes, puis Vérifier. Rien n'est enregistré avant d'appuyer sur Créer."
         },
         "progress": {
-          "title": "Cinq étapes",
+          "title": "Quatre étapes",
           "content": "La ligne du haut indique où vous en êtes. Utilisez Retour pour revenir à une étape précédente. Rien n'est enregistré avant d'appuyer sur Créer."
         },
         "horizon": {
@@ -854,6 +854,10 @@
         "footer": {
           "title": "Retour et Suivant",
           "content": "Passez d'une étape à l'autre ici. La dernière étape crée les objectifs, le projet et les équipes en une fois."
+        },
+        "created": {
+          "title": "Et maintenant ?",
+          "content": "Votre plan est enregistré. D’ici, vous pouvez aller aux pages qu’il a modifiées."
         }
       }
     }
@@ -1163,15 +1167,10 @@
       "splitBonus": "{{free}} gratuits + {{ad}} pub + {{bonus}} livraison bonus",
       "leftOver_one": "{{count}} restant",
       "leftOver_other": "{{count}} restants",
-      "reachedThen": "Atteint : {{steps}} · {{next}}",
       "headerReached": "À la fin de la manche {{run}} : {{points}} points · {{reached}} atteint · {{step}} à {{shards}} fragments près",
       "headerReachedUnknown": "À la fin de la prochaine manche : {{points}} points · {{reached}} atteint · {{step}} à {{shards}} fragments près",
-      "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} de monnaie gagnée · {{currency}} après les coffres",
-      "gainChests_one": "+{{chests}} coffre",
-      "gainChests_other": "+{{chests}} coffres",
       "summaryShort": {
-        "tokens": "jetons",
         "points": "points",
         "chests": "coffres",
         "shards": "éclats"
@@ -1422,7 +1421,6 @@
     "openFromSuggestions": "Planifier toutes les voies pour un objectif",
     "title": "Planifier {{name}}",
     "back": "Retour",
-    "next": "Suivant",
     "create": "Créer le plan",
     "creating": "Création…",
     "retryFailed": "Réessayer les échecs",
@@ -1431,8 +1429,7 @@
       "target": "Objectif",
       "upgrades": "Améliorations",
       "teams": "Équipes",
-      "runs": "Manches et jetons",
-      "review": "Vérifier et créer"
+      "review": "Vérifier"
     },
     "states": {
       "loading": "Chargement du plan",
@@ -1564,7 +1561,7 @@
         "summary": "Comment lire cette liste",
         "picked": "Choisies selon les points gagnés par jour de farm. Chacune est prête avant la manche qu’elle aide.",
         "points": "Les points d’une amélioration supposent que celles au-dessus sont faites et ne changent pas quand vous en cochez ou décochez d’autres. Le total de votre sélection est dans le résumé du plan.",
-        "dates": "Les améliorations sélectionnées sont farmées dans cet ordre et partagent votre stock et votre énergie quotidienne : en décocher une peut avancer les autres. Vos autres objectifs ne sont pas comptés."
+        "dates": "Les améliorations sélectionnées sont farmées dans cet ordre et partagent votre stock et votre énergie quotidienne : en décocher une peut avancer les autres. Vos autres objectifs ne sont pas comptés ici ; l'étape Vérifier montre les dates avec eux."
       },
       "energy": "{{energy}} d’énergie",
       "noEnergy": "Aucune énergie de campagne",
@@ -1584,7 +1581,9 @@
       "headingDays_one": "Profitez du {{count}} jour restant",
       "headingDays_other": "Profitez des {{count}} jours restants",
       "beyondShort": "Votre effectif atteint déjà l'objectif. Avec ces améliorations, il manque {{points}} points pour {{step}}.",
-      "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}."
+      "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}.",
+      "skipTeams": "Utiliser les équipes suggérées et passer à Vérifier",
+      "goToReview": "Passer à Vérifier"
     },
     "teams": {
       "yours": "La vôtre",
@@ -1618,17 +1617,15 @@
       "project": "Projet",
       "newProject": "Nouveau projet",
       "newProjectName": "{{name}} · {{step}}",
-      "goals": "Objectifs à créer",
-      "teams": "Équipes",
-      "runs": "Données des manches",
-      "final": "À la fin de la manche {{run}} : {{step}} atteint · {{points}} points de marge",
-      "finalShort": "À la fin de la manche {{run}} : il manque {{points}} points pour {{step}}",
+      "final": "Atteint avec {{points}} points de marge",
+      "finalShort": "Il manque {{points}} points",
       "items": {
         "project": "Créer le projet",
         "goals": "Objectifs pour {{name}}",
         "teams": "Équipes {{lane}}",
         "runs": "Données des manches",
-        "existingGoals": "Ajouter les objectifs existants au projet"
+        "existingGoals": "Ajouter les objectifs existants au projet",
+        "goalOrder": "Farmer ces objectifs en premier"
       },
       "status": {
         "pending": "En attente",
@@ -1636,20 +1633,15 @@
         "failed": "Échec"
       },
       "newProjectNameLabel": "Nom du nouveau projet",
-      "heading": "Vérifier et créer",
-      "nothing": "Rien à modifier",
       "removeTeam": "Retirer {{name}} de {{lane}}",
       "updateTeam": "Mettre à jour {{name}} dans {{lane}}",
       "createTeam": "Créer {{name}} dans {{lane}}",
       "createTeamNamed": "Créer {{name}}",
       "updateTeamNamed": "Mettre à jour {{name}}",
       "removeTeamNamed": "Retirer {{name}}",
-      "goalsCaveat_one": "Ceci compte l’objectif ci-dessus comme atteint. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
-      "goalsCaveat_other": "Ceci compte les {{count}} objectifs ci-dessus comme atteints. D’ici là, la page de l’événement utilise votre effectif synchronisé, ses chiffres partent donc plus bas.",
-      "finalOnceDone": "Une fois les améliorations faites, à la fin du passage {{run}} : {{step}} atteint · {{points}} points de marge",
-      "today": "Avec votre effectif actuel : {{step}} · {{points}} points",
-      "todayNone": "Avec votre effectif actuel : aucune nouvelle étape · {{points}} points",
-      "upgradesCaveat": "Ici, les améliorations conservées comptent comme faites. D'ici là, la page de l'événement compte votre effectif synchronisé, ses chiffres partent donc plus bas.",
+      "finalOnceDone": "Atteint avec {{points}} points de marge une fois les améliorations terminées",
+      "today": "Tant que les améliorations ne sont pas terminées, la page de l’événement compte votre effectif du jour : {{step}}, {{points}} points",
+      "todayNone": "Tant que les améliorations ne sont pas terminées, la page de l’événement compte votre effectif du jour : aucun nouveau palier, {{points}} points",
       "existingGoals": "Déjà planifiés, ajoutés au projet",
       "noProject": "Aucun objectif à créer, donc aucun projet n'est créé.",
       "unlock": "Débloquer",
@@ -1658,20 +1650,30 @@
         "noProject": "Le projet n'a pas pu être créé.",
         "network": "Pas de connexion. Vérifiez-la et réessayez.",
         "server": "Le serveur a rencontré un problème. Réessayez dans un instant."
-      }
-    },
-    "toast": {
-      "created": "Plan créé : {{what}}",
-      "openProject": "Ouvrir le projet",
-      "saved": "Plan enregistré",
-      "goalsAdded_one": "{{count}} objectif ajouté au projet",
-      "goalsAdded_other": "{{count}} objectifs ajoutés au projet"
+      },
+      "stepBy": "{{step}} d’ici le {{date}}",
+      "alreadyPlanned_one": "{{count}} déjà prévu",
+      "alreadyPlanned_other": "{{count}} déjà prévus",
+      "noGoals": "Aucun objectif à créer",
+      "days_one": "{{count}} jour",
+      "days_other": "{{count}} jours",
+      "teamsInLanes_one": "{{teams}} sur {{count}} voie",
+      "teamsInLanes_other": "{{teams}} sur {{count}} voies",
+      "noTeams": "Aucune équipe à créer",
+      "removesTeams_one": "Retire {{count}} équipe",
+      "removesTeams_other": "Retire {{count}} équipes",
+      "tokens_one": "{{count}} jeton",
+      "tokens_other": "{{count}} jetons",
+      "runWithInputs": "Manche {{run}}, avec des hypothèses modifiées",
+      "afterCreate": "Après la création, ouvrez les raids du jour et commencez par {{name}}.",
+      "lateUpgrades": "Compte des améliorations qui ne seront pas toutes prêtes au début de la manche {{run}}"
     },
     "stepsLabel": "Étapes du plan",
     "createBoth": "Créer {{goals}} et {{teams}}",
     "addGoals_one": "Ajouter {{count}} objectif au projet",
     "addGoals_other": "Ajouter {{count}} objectifs au projet",
     "createOne": "Créer {{what}}",
+    "farmFirst": "Farmer ces objectifs en premier",
     "saveRunInputs": "Enregistrer les données des manches",
     "counts": {
       "goals_one": "{{count}} objectif",
@@ -1712,7 +1714,59 @@
       "startOverTitle": "Recommencer ce plan ?",
       "startOverLost": "Votre objectif, vos améliorations et vos changements d'équipes seront perdus."
     },
-    "leave": "Quitter le plan"
+    "leave": "Quitter le plan",
+    "nextStep": {
+      "upgrades": "Suivant : améliorations",
+      "teams": "Suivant : équipes",
+      "review": "Suivant : vérifier"
+    },
+    "placement": {
+      "heading": "Quand farmer ces objectifs ?",
+      "loading": "Calcul des dates avec vos autres objectifs",
+      "failed": "Les dates n’ont pas pu être calculées. Vous pouvez quand même choisir et créer le plan.",
+      "first": {
+        "label": "D’abord, avant mes autres objectifs",
+        "others": "Vos autres objectifs attendent que ceux-ci soient terminés."
+      },
+      "after": {
+        "label": "Après mes autres objectifs",
+        "others": "Vos autres objectifs gardent leurs dates."
+      },
+      "ready": "Tous prêts d’ici le {{date}}.",
+      "readyInTime": "Tous prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
+      "readySome": "Les objectifs avec une date sont prêts d’ici le {{date}}.",
+      "readyInTimeSome": "Les objectifs avec une date sont prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
+      "readyDuring": "Prêts d’ici le {{date}}, pendant la manche {{run}}.",
+      "readyLate": "Prêts d’ici le {{date}}, après la manche {{run}}.",
+      "undated_one": "{{count}} objectif n’a pas de date : il lui faut quelque chose qui ne se farme pas encore.",
+      "undated_other": "{{count}} objectifs n’ont pas de date : il leur faut quelque chose qui ne se farme pas encore.",
+      "needOrbs_one": "{{count}} objectif n’a pas de date : il lui manque encore des orbes.",
+      "needOrbs_other": "{{count}} objectifs n’ont pas de date : il leur manque encore des orbes.",
+      "nothingToFarm": "Il ne reste rien à farmer pour ces objectifs.",
+      "moves_one": "Cela décale {{count}} autre plan d’événement légendaire :",
+      "moves_other": "Cela décale {{count}} autres plans d’événements légendaires :",
+      "movesTo": "passe au",
+      "around": "vers le {{date}}",
+      "on": "{{date}}",
+      "movedLate": {
+        "no": "Toujours prêt pour la manche {{run}}, {{date}}",
+        "now": "Rate la manche {{run}}, {{date}}",
+        "already": "Était déjà en retard pour la manche {{run}}, {{date}}",
+        "fewer": "{{to}} objectifs sur {{of}} prêts pour la manche {{run}}, {{date}}, au lieu de {{from}}"
+      }
+    },
+    "created": {
+      "heading": "Plan créé",
+      "saved": "Plan enregistré",
+      "startWith": "Ses objectifs passent maintenant en premier. Ouvrez les raids du jour et commencez par {{name}}.",
+      "readyBy": "Ses objectifs passent après les autres : tous prêts d’ici le {{date}}.",
+      "readyBySome": "Ses objectifs passent après les autres : ceux qui ont une date sont prêts d’ici le {{date}}.",
+      "openRaids": "Ouvrir les raids du jour",
+      "openEvent": "Ouvrir la page de l’événement",
+      "openProject": "Ouvrir le projet",
+      "goalsAdded_one": "{{count}} objectif ajouté au projet",
+      "goalsAdded_other": "{{count}} objectifs ajoutés au projet"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

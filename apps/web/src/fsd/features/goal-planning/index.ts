@@ -102,6 +102,7 @@ export {
 } from "./model/season-fit/use-season-fit"
 export {
   deadlineCutoffGoalId,
+  deadlineFit,
   eventEndCutoffGoalId,
   deadlineFitTone,
   type DeadlineFitSummary,
@@ -127,6 +128,14 @@ export { MobileReorderBar } from "./ui/mobile-reorder-bar"
 export { OrderConflictBanner } from "./ui/order-conflict-banner"
 // Planning helpers the goal creation and edit forms (features/goal-create) read.
 export { buildPreviewGoalDetails } from "./model/estimate/per-project-estimate"
+export {
+  placedGoalIds,
+  type PlacedUnitGoals,
+} from "./model/estimate/goal-placement"
+export {
+  useGoalPlacements,
+  type GoalPlacementEstimates,
+} from "./model/estimate/use-goal-placements"
 export { usePerProjectEstimates } from "./model/estimate/use-per-project-estimates"
 export { farmingStrategyAvailability } from "./model/farming/farming-strategy-availability"
 export { useGoalLocationGroups } from "./model/farming/use-goal-location-groups"

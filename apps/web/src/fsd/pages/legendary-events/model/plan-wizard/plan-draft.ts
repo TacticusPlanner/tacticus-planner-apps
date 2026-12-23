@@ -18,7 +18,6 @@ export const PLAN_WIZARD_STEPS = [
   "target",
   "upgrades",
   "teams",
-  "runs",
   "review",
 ] as const
 
