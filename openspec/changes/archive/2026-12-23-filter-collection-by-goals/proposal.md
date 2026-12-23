@@ -4,16 +4,16 @@ A player asked on UserJot ([REQ-367](https://tacticusplanner.userjot.com/feedbac
 
 ## What Changes
 
-- A **Has goals** switch at the top of the Filters panel's Unit section lists only the characters and Machines of War with an active or paused goal, owned or not. It is a panel filter, not a quick filter, because quick filters replace each other and this one has to combine with them.
-- It is held in the URL as `goals=has`, counts once in the Filters badge and the Unit section, and Clear filters turns it off.
+- A **Goals** filter in the Filters panel's Unit section lists only the characters and Machines of War with an active or paused goal, or only those without one, owned or not. Severyn asked for both sides on Dec 23. It is a panel filter, not a quick filter, because quick filters replace each other and this one has to combine with them.
+- It is held in the URL as `goals=with` or `goals=without`, counts once in the Filters badge and the Unit section, and Clear filters resets it.
 - It is offered only once the signed-in player's goals are read. Signed out, or when they cannot be read, it neither shows nor narrows the list. A roster shared by link does not offer it, since the goals would be the visitor's.
 
 ## Capabilities
 
 ### Modified Capabilities
 
-- `player-collection`: the Unit section and the standalone filters gain Has goals; the URL carries it.
-- `roster-share-link`: a shared roster hides Has goals too.
+- `player-collection`: the Unit section and the standalone filters gain Goals; the URL carries it.
+- `roster-share-link`: a shared roster hides the Goals filter too.
 
 ## Impact
 

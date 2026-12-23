@@ -210,7 +210,7 @@ export function CollectionPage() {
         options={options ?? EMPTY_OPTIONS}
         rosterAvailable={rosterAvailable}
         teams={teams.offered}
-        offerHasGoals={goals.status === "ready"}
+        offerGoals={goals.status === "ready"}
         quickFilters={quickFilters}
         quickCounts={listed.quickCounts}
         onRetry={retry}

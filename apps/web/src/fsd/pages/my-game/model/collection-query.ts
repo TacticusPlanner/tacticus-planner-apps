@@ -2,7 +2,10 @@ import {
   activeUnitFilterCount,
   defaultUnitFilters,
 } from "@/features/unit-filters"
-import type { UnitFilters } from "@/features/unit-filters"
+import type {
+  UnitFilterGoalPresence,
+  UnitFilters,
+} from "@/features/unit-filters"
 
 export const collectionSorts = [
   "rarity",
@@ -57,8 +60,9 @@ export interface CollectionQuery extends UnitFilters {
   /** The ids of the player's teams (My Game › Teams) whose units are listed; empty lists every
    *  unit. Picking several lists the units in any of them. */
   teams: string[]
-  /** Lists only the units the player has goals for (see `useCollectionGoals`). */
-  hasGoals: boolean
+  /** Lists only the units the player has goals for, or only those without (see
+   *  `useCollectionGoals`). */
+  goals: UnitFilterGoalPresence | null
   /** Lists owned units only: a display setting, kept in `?owned=owned`; the counts are unchanged. */
   hideUnowned: boolean
   quick: CollectionQuickFilter | null
@@ -75,7 +79,7 @@ export const defaultCollectionQuery: CollectionQuery = {
   ...defaultUnitFilters,
   search: "",
   teams: [],
-  hasGoals: false,
+  goals: null,
   hideUnowned: false,
   quick: null,
   sort: defaultCollectionSort,
@@ -96,19 +100,19 @@ export const isCollectionFactionOrder = includes(collectionFactionOrders)
 export const isCollectionQuickFilter = includes(collectionQuickFilters)
 export const isCollectionTierSort = includes(collectionTierSorts)
 
-/** What the Filters panel's "Clear filters" resets: every unit filter, Teams and Has goals. */
+/** What the Filters panel's "Clear filters" resets: every unit filter, Teams and Goals. */
 export const clearedPanelFilters: Partial<CollectionQuery> = {
   ...defaultUnitFilters,
   teams: [],
-  hasGoals: false,
+  goals: null,
 }
 
-/** How many filters the Filters panel has set: the unit filters, Teams and Has goals. */
+/** How many filters the Filters panel has set: the unit filters, Teams and Goals. */
 export function panelFilterCount(query: CollectionQuery): number {
   return (
     activeUnitFilterCount(query) +
     (query.teams.length > 0 ? 1 : 0) +
-    (query.hasGoals ? 1 : 0)
+    (query.goals ? 1 : 0)
   )
 }
 

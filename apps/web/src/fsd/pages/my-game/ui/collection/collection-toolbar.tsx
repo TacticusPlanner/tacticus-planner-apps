@@ -58,8 +58,8 @@ export interface CollectionToolbarProps {
   rosterAvailable: boolean
   /** The player's teams, offered as the Team filter; none (a guest, or none saved) leaves it out. */
   teams: readonly Pick<Team, "id" | "name">[]
-  /** Offers the Has goals filter: the player's goals have been read. */
-  offerHasGoals?: boolean
+  /** Offers the Goals filter: the player's goals have been read. */
+  offerGoals?: boolean
   quickFilters: Record<CollectionQuickFilter, QuickFilterAvailability>
   /** How many units each quick filter would list, shown on its chip. */
   quickCounts?: Record<CollectionQuickFilter, number>
@@ -88,7 +88,7 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
     options,
     rosterAvailable,
     teams,
-    offerHasGoals = false,
+    offerGoals = false,
     quickFilters,
     quickCounts,
     onRetry,
@@ -165,11 +165,11 @@ export function CollectionToolbar(props: CollectionToolbarProps) {
                 value: query.teams,
                 onChange: (next) => update({ teams: next }),
               }}
-              hasGoals={
-                offerHasGoals
+              goals={
+                offerGoals
                   ? {
-                      value: query.hasGoals,
-                      onChange: (hasGoals) => update({ hasGoals }),
+                      value: query.goals,
+                      onChange: (goals) => update({ goals }),
                     }
                   : undefined
               }

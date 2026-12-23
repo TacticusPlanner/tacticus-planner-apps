@@ -1143,7 +1143,7 @@ describe("buildCollectionView with a query", () => {
     })
   })
 
-  describe("Has goals filter", () => {
+  describe("Goals filter", () => {
     const roster = signedIn({
       characters: [
         character("ultraTitus"),
@@ -1160,7 +1160,7 @@ describe("buildCollectionView with a query", () => {
         catalog,
         roster,
         labels,
-        query({ hasGoals: true, ...overrides }),
+        query({ goals: "with", ...overrides }),
         { goalUnitIds }
       )
     const withGoals = new Set([
@@ -1191,9 +1191,21 @@ describe("buildCollectionView with a query", () => {
       ])
     })
 
-    it("lists nothing for a player without goals", () => {
+    it("lists only units without goals, owned or not", () => {
+      const all = ids(listed({ goals: null }, withGoals))
+      const without = ids(listed({ goals: "without" }, withGoals))
+      expect(without).toEqual(all.filter((id) => !withGoals.has(id)))
+      expect(without).toContain("ultraTitus")
+      expect(without).toContain("ultraCalgar")
+      expect(
+        ids(listed({ goals: "without", hideUnowned: true }, withGoals))
+      ).toEqual(["ultraTitus"])
+    })
+
+    it("lists no unit with goals, and every unit without, for a player with none", () => {
+      const every = listed({ goals: null }).total
       expect(listed({}, new Set()).total).toBe(0)
-      expect(listed({}).total).toBe(0)
+      expect(listed({ goals: "without" }, new Set()).total).toBe(every)
     })
   })
 

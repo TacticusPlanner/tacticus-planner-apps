@@ -97,7 +97,7 @@ export function useCollectionView(
   rosterOverride?: CollectionRosterOverride,
   /** The player's teams, which the Teams filter reads (see `useCollectionTeams`). */
   teams: CollectionTeamsState = NO_TEAMS,
-  /** The units with goals, which the Has goals filter reads (see `useCollectionGoals`). */
+  /** The units with goals, which the Goals filter reads (see `useCollectionGoals`). */
   goals: CollectionGoalsState = NO_GOALS
 ): CollectionViewState {
   const { t, i18n } = useTranslation(["factions", "characters", "mows"])
@@ -196,7 +196,7 @@ export function useCollectionView(
   ])
   const quickStatus = query.quick ? quickFilters[query.quick] : undefined
   const teamsStatus = query.teams.length > 0 ? teams.status : undefined
-  const goalsStatus = query.hasGoals ? goals.status : undefined
+  const goalsStatus = query.goals ? goals.status : undefined
   // A quick filter that cannot be offered does not narrow the list; one still loading holds it.
   // Picked teams, or goals, that are unavailable (signed out, unreadable) do not narrow it either;
   // while they load they hold it.
@@ -212,7 +212,7 @@ export function useCollectionView(
       ...query,
       ...(quickDropped ? { quick: null } : {}),
       ...(teamsDropped ? { teams: [] } : {}),
-      ...(goalsDropped ? { hasGoals: false } : {}),
+      ...(goalsDropped ? { goals: null } : {}),
     }
   }, [query, quickStatus, teamsStatus, goalsStatus])
   const teamList = teams.status === "ready" ? teams.teams : undefined

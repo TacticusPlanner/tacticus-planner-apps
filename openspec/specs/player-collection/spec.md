@@ -311,7 +311,7 @@ On mobile (below 768px):
 - the chip row SHALL scroll sideways in one line;
 - the page SHALL NOT scroll horizontally at 420px.
 
-The standalone filter controls SHALL be split into five titled sections, in this order: **Unit** (Has goals, Alliance, Faction, Unit type, Team), **Progression** (Rarity, Rank range, Stars range, the first and the second ability level range), **Attack** (Attack type, Hits, Attack range, Damage types), **Abilities** (Ability role, Ability target, Ability attack, Summons) and **Traits and more** (Traits, Movement, Shard source). Each section title SHALL be followed by how many of its filters are set, counted as for the Filters badge (for example "Attack · 2"), and SHALL show the title alone while none is set. A divider SHALL separate consecutive sections. Section titles and field labels SHALL use the regular UI text size; muted text is kept for hints such as the synced-roster note. In the desktop dialog each section SHALL be a fixed three-column grid: a single control takes one column, a range takes two, and the control after a range starts a new row, so every row starts at the left edge; Has goals, a switch, takes a row of its own at the top of its section. In the mobile sheet each section SHALL stack one control per row.
+The standalone filter controls SHALL be split into five titled sections, in this order: **Unit** (Alliance, Faction, Unit type, Goals, Team), **Progression** (Rarity, Rank range, Stars range, the first and the second ability level range), **Attack** (Attack type, Hits, Attack range, Damage types), **Abilities** (Ability role, Ability target, Ability attack, Summons) and **Traits and more** (Traits, Movement, Shard source). Each section title SHALL be followed by how many of its filters are set, counted as for the Filters badge (for example "Attack · 2"), and SHALL show the title alone while none is set. A divider SHALL separate consecutive sections. Section titles and field labels SHALL use the regular UI text size; muted text is kept for hints such as the synced-roster note. In the desktop dialog each section SHALL be a fixed three-column grid: a single control takes one column, a range takes two, and the control after a range starts a new row, so every row starts at the left edge. In the mobile sheet each section SHALL stack one control per row.
 
 #### Scenario: Filter sections show their active counts
 
@@ -412,7 +412,7 @@ The Filters control SHALL offer these standalone filters; every set filter SHALL
 - **Rank range:** a lowest and a highest rank (inclusive, either end optional); only owned characters can match while it is set. A range whose lowest rank is above its highest is read with its ends swapped.
 - **Stars range:** a lowest and a highest progression step (rarity and stars, inclusive, either end optional); only owned units, characters and Machines of War, can match while it is set. A range set backwards is read with its ends swapped.
 - **Ability level ranges:** two ranges, one for each of a unit's two abilities: the first is a character's active ability and a Machine of War's primary, the second a character's passive and a Machine of War's secondary. Each takes a lowest and a highest level from 1 to 60 (inclusive, either end optional); only owned units, characters and Machines of War, can match while one is set, and a unit must be inside every range set. A range set backwards is read with its ends swapped. Each range is labelled for both unit kinds ("Active / primary ability level", "Passive / secondary ability level"), and for one kind only while the Unit type filter or the list is of that kind ("Active ability level" for characters, "Primary ability level" for Machines of War).
-- **Has goals:** on or off. While it is on, only the characters and Machines of War the player has at least one active or paused goal for match, whether the player owns them or not; completed and archived goals do not count. It is offered once the signed-in player's goals have been read, so it is left out signed out and when they could not be read.
+- **Goals:** units with goals, units without goals, or any. A character or Machine of War has goals when the player has at least one active or paused goal for it, whether the player owns it or not; completed and archived goals do not count, so a unit with only those is listed without goals. It is offered once the signed-in player's goals have been read, so it is left out signed out and when they could not be read.
 - **Unit kind:** characters, Machines of War, or all.
 - **Summons:** no summons, optional summons, conditional summons, forced summons, or any. A unit, character or Machine of War, matches when its catalog `summons` equals the picked value: `optional` when only an active ability summons, `conditional` when a passive summons only while the player keeps up a condition they can avoid (Tan Gi'da's active switched on, Vynn repairing), `forced` when a passive ability summons on its own. It sits in the Abilities section but, unlike the combat filters below, also applies to Machines of War.
 - **Ability role, Ability target and Ability attack:** each one value or any. Role is damage, support or utility; target is no target, single target or area (AoE); attack is melee or ranged. They read the catalog's hand-curated `abilities` (each active and passive, or a Machine of War's primary and secondary, with its roles, its target and whether it is a melee or ranged attack). A unit, character or Machine of War, matches when one of its abilities carries every set value, so damage with area finds a unit with an AoE damage ability, not one whose damage ability is single target and whose other ability is AoE. They sit in the Abilities section and, like Summons, also apply to Machines of War.
@@ -521,15 +521,15 @@ Assumption: a character's damage types come from the catalog's melee and ranged 
 - **WHEN** the list updates
 - **THEN** the page shows an empty state saying no unit matches the filters, with a Clear filters action, instead of a blank area; the summary is not shown
 
-#### Scenario: Units with goals
+#### Scenario: Units with and without goals
 
 - **GIVEN** a synced player with an active Rank goal for Titus, a paused Unlock goal for a character they do not own, and only a completed goal for Calgar
-- **WHEN** they turn on Has goals in Filters
-- **THEN** Titus and the unowned character are listed, Calgar is not, and the Filters button reports 1 active filter
+- **WHEN** they set Goals to With goals in Filters, then to Without goals
+- **THEN** first Titus and the unowned character are listed and Calgar is not, then Calgar and every other unit but those two are listed, and the Filters button reports 1 active filter both times
 
-#### Scenario: Has goals with a quick filter
+#### Scenario: Goals with a quick filter
 
-- **GIVEN** Has goals is on
+- **GIVEN** Goals is set to With goals
 - **WHEN** the user selects the Need to ascend quick filter
 - **THEN** only the units with goals that need to ascend are listed
 
@@ -672,7 +672,7 @@ The quick filter SHALL be remembered per device (in this browser's storage) inst
 
 Search and filters SHALL NOT be remembered beyond the URL: opening `/my-game/collection` without query parameters shows every unit that matches the remembered quick filter (every unit when none is remembered).
 
-Has goals SHALL be held as `goals=has`. While the player's goals load, a list opened with it SHALL show its loading state; when they are not available (signed out, offline before they were read, or the read failed) the value SHALL stay in the URL without narrowing the list.
+Goals SHALL be held as `goals=with` or `goals=without`; any other value SHALL be dropped. While the player's goals load, a list opened with it SHALL show its loading state; when they are not available (signed out, offline before they were read, or the read failed) the value SHALL stay in the URL without narrowing the list.
 
 Owned only SHALL be held as `owned=owned`. Unlike the sort, layout and grouping, it SHALL NOT be remembered in the browser: it applies only while the URL carries it.
 
@@ -706,11 +706,11 @@ Owned only SHALL be held as `owned=owned`. Unlike the sort, layout and grouping,
 - **WHEN** the page renders
 - **THEN** only owned units are listed and Owned only is on
 
-#### Scenario: Has goals in a link opened signed out
+#### Scenario: Goals filter in a link opened signed out
 
-- **GIVEN** a signed-out visitor opens a link carrying `goals=has`
+- **GIVEN** a signed-out visitor opens a link carrying `goals=with`
 - **WHEN** the page renders
-- **THEN** every unit is listed, Filters does not offer Has goals, and the URL still carries `goals=has`
+- **THEN** every unit is listed, Filters does not offer Goals, and the URL still carries `goals=with`
 
 ### Requirement: Collection switches between the Cards and Roster views
 

@@ -6,7 +6,7 @@ import { goalQueries } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 
 /**
- * The units the player has goals for, for Collection's Has goals filter: `loading` while the goals
+ * The units the player has goals for, for Collection's Goals filter: `loading` while the goals
  * are read, `unavailable` signed out, offline or when they could not be read (the filter is then neither
  * offered nor applied, but `?goals=` is kept: sign-in can still be starting up on a reload), else
  * `ready`.

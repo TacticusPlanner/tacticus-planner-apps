@@ -351,7 +351,7 @@ function ready(
         {
           ...query,
           teams: teams.status === "ready" ? query.teams : [],
-          hasGoals: goals.status === "ready" && query.hasGoals,
+          goals: goals.status === "ready" ? query.goals : null,
         },
         {
           teams: teams.status === "ready" ? teams.teams : undefined,
@@ -2085,7 +2085,7 @@ describe("CollectionPage select mode", () => {
   })
 })
 
-describe("CollectionPage Has goals filter", () => {
+describe("CollectionPage Goals filter", () => {
   beforeEach(() => {
     msal.authenticated = true
     goalsState.current = {
@@ -2097,35 +2097,41 @@ describe("CollectionPage Has goals filter", () => {
     goalsState.current = { status: "unavailable" }
   })
 
-  it("lists only the units with goals and counts as one filter", () => {
+  it.each([
+    ["With goals", "with", 2],
+    ["Without goals", "without", 2],
+  ])("lists only the units %s and counts as one filter", (option, value, n) => {
     ready(synced)
     renderPage(1280)
 
     fireEvent.click(screen.getByRole("button", { name: "Filters" }))
     const panel = screen.getByRole("dialog", { name: "Filters" })
-    fireEvent.click(within(panel).getByRole("switch", { name: "Has goals" }))
+    fireEvent.click(within(panel).getByRole("combobox", { name: "Goals" }))
+    fireEvent.click(screen.getByRole("option", { name: option }))
     expect(
       within(panel).getByRole("heading", { name: "Unit · 1" })
     ).toBeInTheDocument()
     fireEvent.click(within(panel).getByRole("button", { name: "Done" }))
 
-    expect(screen.getAllByRole("link")).toHaveLength(2)
+    const names = screen.getAllByRole("link").map((link) => link.textContent)
+    expect(names).toHaveLength(n)
+    expect(names.some((name) => name.includes("Titus"))).toBe(value === "with")
     expect(
       screen.getByRole("button", { name: "Filters, 1 active" })
     ).toBeInTheDocument()
-    expect(screen.getByTestId("location")).toHaveTextContent("?goals=has")
+    expect(screen.getByTestId("location")).toHaveTextContent(`?goals=${value}`)
   })
 
   it("leaves the filter out and keeps its link while the goals are not known", () => {
     goalsState.current = { status: "unavailable" }
     ready(synced)
-    renderPage(1280, "/my-game/collection?goals=has")
+    renderPage(1280, "/my-game/collection?goals=with")
 
     expect(screen.getAllByRole("link")).toHaveLength(4)
-    expect(screen.getByTestId("location")).toHaveTextContent("?goals=has")
+    expect(screen.getByTestId("location")).toHaveTextContent("?goals=with")
     fireEvent.click(screen.getByRole("button", { name: "Filters" }))
     expect(
-      screen.queryByRole("switch", { name: "Has goals" })
+      screen.queryByRole("combobox", { name: "Goals" })
     ).not.toBeInTheDocument()
   })
 })

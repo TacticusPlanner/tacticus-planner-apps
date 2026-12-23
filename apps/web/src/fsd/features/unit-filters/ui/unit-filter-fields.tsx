@@ -26,13 +26,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
-import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
 import {
   closestOverlayContent,
   EntityIcon,
-  FilterField,
   FilterLabelIcon,
   MultiSelect,
   ProgressionBadge,
@@ -50,6 +48,7 @@ import {
   isUnitFilterAbilityTarget,
   isUnitFilterAlliance,
   isUnitFilterAttackType,
+  isUnitFilterGoalPresence,
   isUnitFilterKind,
   isUnitFilterSummons,
   offersUnitFilterField,
@@ -60,13 +59,14 @@ import {
   unitFilterAbilityTargets,
   unitFilterAlliances,
   unitFilterAttackTypes,
+  unitFilterGoalPresences,
   unitFilterKinds,
   unitFilterSummons,
 } from "../model/unit-filters"
 import type {
   UnitFilterTeams,
   UnitFilterField,
-  UnitFilterHasGoals,
+  UnitFilterGoals,
   UnitFilterScope,
   UnitFilterShardSource,
   UnitFilters,
@@ -136,7 +136,7 @@ export function UnitFilterFields({
   kind = null,
   rosterAvailable = true,
   teams,
-  hasGoals,
+  goals,
   layout,
 }: {
   filters: UnitFilters
@@ -151,8 +151,8 @@ export function UnitFilterFields({
   rosterAvailable?: boolean
   /** The player's teams to filter by (each lists the units in it); left out when there are none. */
   teams?: UnitFilterTeams
-  /** The Has goals switch; left out when the player's goals are not known. */
-  hasGoals?: UnitFilterHasGoals
+  /** The Goals filter; left out when the player's goals are not known. */
+  goals?: UnitFilterGoals
   layout: "panel" | "sheet"
 }) {
   const { t } = useTranslation(["common", "progression"])
@@ -183,7 +183,7 @@ export function UnitFilterFields({
   const counts = sectionFilterCounts(filters)
   const offersTeams = teams !== undefined && teams.options.length > 0
   const teamCount = offersTeams && teams.value.length > 0 ? 1 : 0
-  const hasGoalsCount = hasGoals?.value ? 1 : 0
+  const goalsCount = goals?.value ? 1 : 0
 
   return (
     <div
@@ -197,33 +197,12 @@ export function UnitFilterFields({
         shown={
           offersAny("alliance", "factions", "kind") ||
           offersTeams ||
-          hasGoals !== undefined
+          goals !== undefined
         }
         title={label("groupUnit")}
-        count={counts.unit + teamCount + hasGoalsCount}
+        count={counts.unit + teamCount + goalsCount}
         layout={layout}
       >
-        {hasGoals ? (
-          <FilterField
-            // The label looks like the other fields' captions, and in the wide desktop dialog
-            // stays beside its switch.
-            className={cn(
-              "col-span-full [&>label]:gap-1.5 [&>label]:font-normal",
-              layout === "panel" && "w-fit gap-3"
-            )}
-            icon="goals"
-            inline
-            label={label("hasGoals")}
-          >
-            {({ id }) => (
-              <Switch
-                checked={hasGoals.value}
-                id={id}
-                onCheckedChange={hasGoals.onChange}
-              />
-            )}
-          </FilterField>
-        ) : null}
         <Field
           offered={offers("alliance")}
           label={label("alliance")}
@@ -290,6 +269,26 @@ export function UnitFilterFields({
               }))}
               onChange={(value) =>
                 update({ kind: isUnitFilterKind(value) ? value : null })
+              }
+            />
+          )}
+        </Field>
+        <Field
+          offered={goals !== undefined}
+          label={label("goals")}
+          icon="goals"
+        >
+          {(id) => (
+            <PlainSelect
+              id={id}
+              value={goals?.value ?? null}
+              anyLabel={label("goalsAll")}
+              options={unitFilterGoalPresences.map((presence) => ({
+                value: presence,
+                label: label(`goalPresences.${presence}`),
+              }))}
+              onChange={(value) =>
+                goals?.onChange(isUnitFilterGoalPresence(value) ? value : null)
               }
             />
           )}

@@ -506,6 +506,12 @@
         "allTeams": "All units",
         "searchTeams": "Search teams",
         "noTeams": "No team matches",
+        "goals": "Goals",
+        "goalsAll": "All units",
+        "goalPresences": {
+          "with": "With goals",
+          "without": "Without goals"
+        },
         "kindAll": "All unit types",
         "character": "Characters",
         "mow": "Machines of War",
@@ -624,7 +630,6 @@
         "rangeJoin": "to",
         "clearFactions": "Clear factions",
         "clearTeams": "Clear teams",
-        "hasGoals": "Has goals",
         "clearRarities": "Clear rarities",
         "clearDamageTypes": "Clear damage types",
         "clearTraits": "Clear traits",

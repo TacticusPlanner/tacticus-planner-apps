@@ -220,7 +220,7 @@ describe("useCollectionView", () => {
 
   it("holds the list while the goals load, then lists the units with goals", async () => {
     await seedSyncedRoster()
-    const query = { ...defaultCollectionQuery, hasGoals: true }
+    const query: CollectionQuery = { ...defaultCollectionQuery, goals: "with" }
     const { result, rerender } = renderHook(
       ({ goals }: { goals: CollectionGoalsState }) =>
         useCollectionView(query, undefined, undefined, goals),
@@ -241,7 +241,7 @@ describe("useCollectionView", () => {
     await waitFor(() =>
       expect(ready(result.current)?.view).toMatchObject({
         total: 1,
-        query: { hasGoals: false },
+        query: { goals: null },
       })
     )
   })

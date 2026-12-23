@@ -506,6 +506,12 @@
         "allTeams": "Toutes les unités",
         "searchTeams": "Rechercher des équipes",
         "noTeams": "Aucune équipe ne correspond",
+        "goals": "Objectifs",
+        "goalsAll": "Toutes les unités",
+        "goalPresences": {
+          "with": "Avec objectifs",
+          "without": "Sans objectifs"
+        },
         "kindAll": "Tous les types",
         "character": "Personnages",
         "mow": "Machines de guerre",
@@ -624,7 +630,6 @@
         "rangeJoin": "à",
         "clearFactions": "Effacer les factions",
         "clearTeams": "Effacer les équipes",
-        "hasGoals": "Avec objectifs",
         "clearRarities": "Effacer les raretés",
         "clearDamageTypes": "Effacer les types de dégâts",
         "clearTraits": "Effacer les traits",
