@@ -227,6 +227,8 @@ export {
   type ClearEstimateConfig,
   type ClearEstimateRoster,
 } from "./lib/clear-estimate"
+export { laneEstimateConfig } from "./lib/objective-factors"
+export { strongestTeam } from "./lib/strongest-team"
 export {
   previewRoster,
   type LegendaryEventGoalRef,

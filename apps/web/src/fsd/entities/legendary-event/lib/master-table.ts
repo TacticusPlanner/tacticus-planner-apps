@@ -28,6 +28,7 @@ import {
 import type { ClearEstimateConfig, ClearEstimateRoster } from "./clear-estimate"
 import { teamDepthForRun } from "./current-run"
 import { buildLanePointsModel } from "./lane-points-model"
+import { laneEstimateConfig } from "./objective-factors"
 import { isUnitAllowedOnLane } from "./objective-match"
 import { buildSyncedLaneProgress } from "./synced-lane-progress"
 import type { LaneProgressView } from "./synced-lane-progress"
@@ -253,10 +254,24 @@ function estimatedDepth(
   const config = input.config
   if (input.unitSet === "inTeams") {
     const run = entry.run ?? 1
+    const laneConfig =
+      config &&
+      laneEstimateConfig(
+        config,
+        entry.event.id,
+        laneId,
+        entry.event[laneId],
+        input.units
+      )
     const depths = holding.flatMap((team) => {
       const estimate =
-        powers && rosterById && config
-          ? teamClearEstimate(team.memberUnitIds, powers, rosterById, config)
+        powers && rosterById && laneConfig
+          ? teamClearEstimate(
+              team.memberUnitIds,
+              powers,
+              rosterById,
+              laneConfig
+            )
           : null
       const depth = teamEffectiveDepth(
         teamDepthForRun(team, run)?.expectedBattleClears ?? null,

@@ -12,6 +12,7 @@ import type {
 import { ceilingOf, draftTokenView, stepTargets } from "./plan-ceiling"
 import type { StepTarget } from "./plan-ceiling"
 import type { PlanEvaluation } from "./plan-evaluator"
+import { planLaneConfig } from "./plan-inputs"
 import type { PlanEconomy, PlanInputs } from "./plan-inputs"
 import type { DraftTeam } from "./plan-teams"
 
@@ -88,9 +89,9 @@ function nextBattles(input: ClosersInput): NextBattle[] {
   const { inputs, evaluation, horizon } = input
   const roster = evaluation.rosters.get(horizon) ?? new Map()
   const battles = evaluation.teams.flatMap((team): NextBattle[] => {
-    const powers =
-      inputs.lanes.find((lane) => lane.laneId === team.laneId)?.battlePowers ??
-      []
+    const planLane = inputs.lanes.find((lane) => lane.laneId === team.laneId)
+    const powers = planLane?.battlePowers ?? []
+    const config = planLane ? planLaneConfig(planLane, inputs) : inputs.config
     const depth = team.depthByRun[horizon] ?? 0
     const power = powers[depth]
     if (power === undefined) return []
@@ -100,16 +101,14 @@ function nextBattles(input: ClosersInput): NextBattle[] {
       team.memberUnitIds,
       powers,
       roster,
-      inputs.config
+      config
     )
     return [
       {
         laneId: team.laneId,
         battle: depth + 1,
         points,
-        chance: estimate
-          ? (clearChance(estimate, power, inputs.config) ?? 0)
-          : 0,
+        chance: estimate ? (clearChance(estimate, power, config) ?? 0) : 0,
       },
     ]
   })

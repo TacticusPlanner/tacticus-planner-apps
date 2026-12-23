@@ -6,6 +6,7 @@ import {
   buildLanePointsModel,
   buildMasterTable,
   buildSyncedLaneProgress,
+  laneEstimateConfig,
   laneThresholdPowers,
   resolveLegendaryEventRunsAt,
   unitHordeMultiplier,
@@ -195,6 +196,13 @@ export function usePlanSource(eventId: string): PlanSource {
               battlesData,
               config.config
             ) ?? [],
+          config: laneEstimateConfig(
+            config.config,
+            eventData.id,
+            laneId,
+            eventData[laneId],
+            unitsData
+          ),
         }
       }),
       units: unitsData,

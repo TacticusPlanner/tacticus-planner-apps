@@ -10,6 +10,7 @@ import {
   syncedChestsClaimed,
   unitNextAscensionStep,
   clearChance,
+  laneEstimateConfig,
   teamClearEstimate,
   unitClearEstimate,
 } from "@/entities/legendary-event"
@@ -495,8 +496,11 @@ export function buildClearEstimates({
   config,
   battles,
   roster,
+  units,
 }: {
   event: LegendaryEvent
+  /** Every character, for the lanes' objective factors; none apply until they are read. */
+  units: ReadValue<LegendaryEventUnit[]>
   config: ClearEstimateConfigState
   battles: ReadValue<LegendaryEventBattle[]>
   roster: ReadValue<LegendaryEventRosterUnit[] | undefined>
@@ -531,29 +535,36 @@ export function buildClearEstimates({
       ) {
         return [laneId, NO_ESTIMATOR]
       }
+      const laneConfig = laneEstimateConfig(
+        config.config,
+        event.id,
+        laneId,
+        event[laneId],
+        Array.isArray(units) ? units : []
+      )
       return [
         laneId,
         {
           team: (memberUnitIds) =>
-            teamClearEstimate(memberUnitIds, powers, rosterById, config.config),
+            teamClearEstimate(memberUnitIds, powers, rosterById, laneConfig),
           chance: (memberUnitIds, battleIndex) => {
             const estimate = teamClearEstimate(
               memberUnitIds,
               powers,
               rosterById,
-              config.config
+              laneConfig
             )
             const battlePower = powers[battleIndex]
             return estimate && battlePower !== undefined
-              ? clearChance(estimate, battlePower, config.config)
+              ? clearChance(estimate, battlePower, laneConfig)
               : null
           },
           unit: (unitId) =>
-            unitClearEstimate(unitId, powers, rosterById, config.config),
+            unitClearEstimate(unitId, powers, rosterById, laneConfig),
           inputs: {
             battlePowers: powers,
             roster: rosterById,
-            config: config.config,
+            config: laneConfig,
           },
         },
       ]

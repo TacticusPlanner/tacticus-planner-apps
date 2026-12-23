@@ -863,10 +863,10 @@
     }
   },
   "estimates": {
-    "disclaimer": "All estimates compare raw power only. Real battle results may differ.",
+    "disclaimer": "All estimates compare power. Real battle results may differ.",
     "estimated": "estimated",
     "uncalibrated": "Rough guide: this estimate hasn't been checked against real clears yet.",
-    "howItWorks": "Estimated from your synced roster's power, equipment included, against each battle's power, adjusted to reported clears: later battles need more than their power, earlier ones less. The range runs from what clears safely to what clears at best. Synergy and hard objectives aren't counted; set a depth to override it.",
+    "howItWorks": "Estimated from your synced roster's power, equipment included, against each battle's power, adjusted to reported clears: for their power, early battles need more and late ones less. The range runs from what clears safely to what clears at best. Synergy isn't counted, and a hard objective only where logged battles show it (five Psykers on Lysander Beta). Set a depth to override it.",
     "marginAbove": "{{percent}}% above battle {{battle}}",
     "shortfallNext": "{{percent}}% short of battle {{battle}}",
     "range": "safe through {{sure}}, up to {{stretch}}",

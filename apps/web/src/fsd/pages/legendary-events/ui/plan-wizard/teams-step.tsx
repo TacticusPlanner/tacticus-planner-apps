@@ -33,7 +33,10 @@ import {
   teamSwaps,
 } from "../../model/plan-wizard/plan-evaluator"
 import type { TeamSwap } from "../../model/plan-wizard/plan-evaluator"
-import { PLAN_LANE_IDS } from "../../model/plan-wizard/plan-inputs"
+import {
+  PLAN_LANE_IDS,
+  planLaneConfig,
+} from "../../model/plan-wizard/plan-inputs"
 import {
   memberKey,
   syncedDepthBelowPlan,
@@ -125,6 +128,9 @@ export function TeamsStep({
   // The editor estimates on the first run's planned roster, as the team rows do, so its depth
   // and the picker's clears and Power sort match what the step shows.
   const battlePowers = editorLane?.battlePowers ?? []
+  const editorConfig = editorLane
+    ? planLaneConfig(editorLane, inputs)
+    : inputs.config
   const estimateRoster = battlePowers.length > 0 ? runRoster : undefined
   const estimateTeam = estimateRoster
     ? (memberUnitIds: readonly string[]) =>
@@ -132,14 +138,14 @@ export function TeamsStep({
           memberUnitIds,
           battlePowers,
           estimateRoster,
-          inputs.config
+          editorConfig
         )
     : undefined
   const pickerEstimates: PickerEstimates | undefined = estimateRoster && {
     clearsOf: (unitId) =>
-      unitClearEstimate(unitId, battlePowers, estimateRoster, inputs.config)
+      unitClearEstimate(unitId, battlePowers, estimateRoster, editorConfig)
         ?.depth ?? null,
-    config: inputs.config,
+    config: editorConfig,
   }
 
   return (

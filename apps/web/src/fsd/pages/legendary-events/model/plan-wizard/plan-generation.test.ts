@@ -67,6 +67,25 @@ describe("team generation", () => {
     expect(ceiling).toBeGreaterThan(0)
   })
 
+  it("reads a lane's own config, so its objective factors lower the teams", () => {
+    const inputs = planInputs()
+    const factor = {
+      unitIds: new Set(inputs.units.map((unit) => unit.id as string)),
+      factor: 0.3,
+    }
+    const depths = (lanes: typeof inputs.lanes) =>
+      createPlanEvaluator({ ...inputs, lanes }, economy)
+        .evaluate([])
+        .teams.map((team) => team.depthByRun[2] ?? 0)
+    const lowered = inputs.lanes.map((lane) => ({
+      ...lane,
+      config: { ...inputs.config, coverageFactors: [factor] },
+    }))
+    expect(Math.max(...depths(lowered))).toBeLessThan(
+      Math.max(...depths(inputs.lanes))
+    )
+  })
+
   it("measures the ceiling at the end of the horizon run", () => {
     const view = {
       kind: "ready",

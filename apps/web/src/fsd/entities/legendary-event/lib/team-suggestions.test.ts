@@ -98,6 +98,30 @@ describe("suggestLaneTeams (spec worked examples)", () => {
     ])
   })
 
+  it("proposes a mixed team where a factor lowers the five strongest", () => {
+    // All five fit Ultramarines; a sixth, of the same data as Certus, is outside the factor.
+    const context = WORKED_CONFIG.unitPower!
+    const sixth = "ultraInceptorSgt"
+    const five = [...roster.keys()]
+    const proposal = suggest({
+      roster: rosterOf([...five, sixth]),
+      config: {
+        ...WORKED_CONFIG,
+        unitPower: {
+          ...context,
+          characters: new Map([
+            ...context.characters,
+            [sixth, context.characters.get("ultraEliminatorSgt")!] as const,
+          ]),
+        },
+        coverageFactors: [{ unitIds: new Set(five), factor: 0.2 }],
+      },
+    }).find(({ objectiveIndexes }) => objectiveIndexes.join() === "0")
+    expect(proposal?.memberUnitIds).toHaveLength(5)
+    expect(proposal?.memberUnitIds).toContain(sixth)
+    expect(proposal?.depth).toBe(6)
+  })
+
   it("proposes no team for a subset with fewer than three candidates", () => {
     const subsets = suggest().map((suggestion) =>
       suggestion.objectiveIndexes.join()

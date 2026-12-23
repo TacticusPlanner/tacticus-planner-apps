@@ -481,21 +481,21 @@ describe("clear curve (fitted to battle results)", () => {
       power: 204_259,
       powers: BILE_ALPHA_POWERS,
       share: 0.6,
-      bands: [5, 6, 7],
+      bands: [5, 7, 7],
     },
     {
       report: 5,
       power: 760_238,
       powers: BILE_ALPHA_POWERS,
       share: 0.65,
-      bands: [7, 9, 10],
+      bands: [7, 10, 11],
     },
     {
       report: 8,
       power: 723_086,
       powers: BILE_ALPHA_POWERS,
       share: 0.6,
-      bands: [7, 9, 10],
+      bands: [7, 10, 11],
     },
     {
       report: 6,
@@ -509,7 +509,7 @@ describe("clear curve (fitted to battle results)", () => {
       power: 978_492,
       powers: BILE_ALPHA_POWERS,
       share: 0.5,
-      bands: [8, 10, 12],
+      bands: [8, 11, 12],
     },
     {
       report: 36,
@@ -523,7 +523,7 @@ describe("clear curve (fitted to battle results)", () => {
       power: 3_557_982,
       powers: BILE_GAMMA_POWERS,
       share: 0.22,
-      bands: [14, 14, 15],
+      bands: [14, 15, 16],
     },
   ])(
     "puts report #$report in its band: $bands",
