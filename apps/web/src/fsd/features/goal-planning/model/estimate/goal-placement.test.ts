@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { GoalDetail } from "@/entities/goal"
 
-import { goalPlacements, placedGoalIds } from "./goal-placement"
+import { goalPlacements, placedGoalIds, placedOutcomes } from "./goal-placement"
 import type { PlacedUnitGoals } from "./goal-placement"
 
 const goal = (goalId: string, globalPriority: number) =>
@@ -58,5 +58,28 @@ describe("goalPlacements", () => {
 
   it("counts the new goals as active", () => {
     expect(after.at(-1)?.goal.status).toBe("Active")
+  })
+})
+
+describe("placedOutcomes", () => {
+  it("tells a goal that only lacks orbs from a finished one, and keeps estimates", () => {
+    const estimate = {
+      days: 3,
+      date: "2027-01-10",
+      energyTotal: 0,
+      raidsTotal: 0,
+    }
+    const outcomes = placedOutcomes({
+      estimates: new Map([["farms", estimate]]),
+      planNetByGoalId: new Map([
+        ["farms", { orbsByType: { Epic: 4 } }],
+        ["orbs", { orbsByType: { Legendary: 10 } }],
+        ["done", { orbsByType: { Legendary: 0 } }],
+      ]),
+    })
+    expect([...outcomes]).toEqual([
+      ["farms", estimate],
+      ["orbs", { status: "NeedsOrbs" }],
+    ])
   })
 })

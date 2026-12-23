@@ -30,7 +30,7 @@ const RUN_FORECAST_OPEN_KEY = storedPreference(
  * The runs on Review (spec: review shows the forecast and the token plan): the run forecast and token
  * plan of the draft teams on the run inputs chosen on the Target step, closed until opened and not
  * reported as the event page's expand events. The leftover-tokens line opens the Teams step on that
- * lane.
+ * lane, until Create has run.
  */
 export function PlanForecast({
   draft,
@@ -39,7 +39,8 @@ export function PlanForecast({
 }: {
   draft: PlanDraft
   source: Extract<PlanSource, { status: "ready" }>
-  onOpenTeams: (laneId: LegendaryEventLaneId) => void
+  /** Absent once the plan is fixed: the line is then plain text. */
+  onOpenTeams?: (laneId: LegendaryEventLaneId) => void
 }) {
   const isMobile = useIsMobile()
   const currencyIcon = useEventCurrencyIcon(source.event.id)
@@ -70,7 +71,7 @@ export function PlanForecast({
               }
             : undefined
         }
-        onOpenTeams={(laneId) => onOpenTeams(laneId)}
+        onOpenTeams={onOpenTeams}
         openPreference={RUN_FORECAST_OPEN_KEY}
         trackExpand={false}
         view={draft.tokenView}

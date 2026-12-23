@@ -1,17 +1,18 @@
 import { useMemo } from "react"
 
 import { useGlobalGoalPlan } from "@/entities/goal"
-import type { EstimateOutcome } from "@/entities/goal-farming"
 
 import { usePlanInsights } from "../insights/use-plan-insights"
-import { goalPlacements } from "./goal-placement"
-import type { PlacedUnitGoals } from "./goal-placement"
+import { goalPlacements, placedOutcomes } from "./goal-placement"
+import type { PlacedOutcome, PlacedUnitGoals } from "./goal-placement"
 
-/** Every Active goal's estimate with the plan's goals placed one way; `estimates` is undefined while
- *  it is worked out and null when it can't be. */
+/** Every Active goal's outcome with the plan's goals placed one way: undefined while it is worked out
+ *  and null when it can't be. */
 export interface GoalPlacementEstimates {
-  first: ReadonlyMap<string, EstimateOutcome> | null | undefined
-  after: ReadonlyMap<string, EstimateOutcome> | null | undefined
+  first: ReadonlyMap<string, PlacedOutcome> | null | undefined
+  after: ReadonlyMap<string, PlacedOutcome> | null | undefined
+  /** The goals neither placement plans for. */
+  pausedGoalIds: ReadonlySet<string>
 }
 
 /**
@@ -22,7 +23,16 @@ export interface GoalPlacementEstimates {
 export function useGoalPlacements(
   units: readonly PlacedUnitGoals[]
 ): GoalPlacementEstimates {
-  const { active } = useGlobalGoalPlan()
+  const { active, inFlight } = useGlobalGoalPlan()
+  const pausedGoalIds = useMemo(
+    () =>
+      new Set(
+        inFlight
+          .filter((goal) => goal.status === "Paused")
+          .map((goal) => goal.goalId)
+      ),
+    [inFlight]
+  )
   const placements = useMemo(
     () => goalPlacements(active, units),
     [active, units]
@@ -38,12 +48,12 @@ export function useGoalPlacements(
     entries: placements.after,
     key: `after:${key}`,
   })
-  return { first: estimatesOf(first), after: estimatesOf(after) }
+  return { first: outcomesOf(first), after: outcomesOf(after), pausedGoalIds }
 }
 
 const NOTHING: readonly string[] = []
 
-function estimatesOf(run: ReturnType<typeof usePlanInsights>) {
+function outcomesOf(run: ReturnType<typeof usePlanInsights>) {
   if (run.isError) return null
-  return run.loading ? undefined : run.result.estimates
+  return run.loading ? undefined : placedOutcomes(run.result)
 }

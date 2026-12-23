@@ -193,15 +193,20 @@ describe("goals and their project", () => {
 
   it("names what Create does: a plan of only existing goals adds them", () => {
     const none = planWrites({ ...base, chains: [] })
-    expect(createAction(none)).toBe("done")
+    expect(createAction(none, false)).toBe("done")
+    // Moving the plan's goals up is a write of its own.
+    expect(createAction(none, true)).toBe("farmFirst")
     const existing = planWrites({ ...base, chains: [chain("dante", true)] })
-    expect(createAction(existing)).toBe("addGoals")
-    expect(createAction({ ...existing, lanes: [] })).toBe("addGoals")
+    expect(createAction(existing, true)).toBe("addGoals")
+    expect(createAction({ ...existing, lanes: [] }, false)).toBe("addGoals")
     expect(
-      createAction(planWrites({ ...base, chains: [chain("calgar", false)] }))
+      createAction(
+        planWrites({ ...base, chains: [chain("calgar", false)] }),
+        true
+      )
     ).toBe("create")
-    expect(createAction(planWrites({ ...base, teams: [], chains: [] }))).toBe(
-      "removeTeams"
-    )
+    expect(
+      createAction(planWrites({ ...base, teams: [], chains: [] }), false)
+    ).toBe("removeTeams")
   })
 })

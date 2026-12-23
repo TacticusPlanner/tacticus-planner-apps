@@ -113,6 +113,7 @@ export function PlanWizard({
   const create = usePlanCreate(source.event.id)
   const destination = usePlanDestination(source, draft.target)
   const isMobile = useIsMobile()
+  const [created, setCreated] = useState<CreatedPlan | null>(null)
   const {
     step,
     index,
@@ -120,7 +121,7 @@ export function PlanWizard({
     setStep,
     previous: previousStep,
     next: nextStep,
-  } = usePlanSteps(source.event.id)
+  } = usePlanSteps(source.event.id, created !== null)
   const reportTarget = useTargetChosenEvent(source.event.id, draft)
   // The Teams step's lane (tabs on mobile), also set by the leftover-tokens link.
   const [lane, setLane] = useState<LegendaryEventLaneId>("alpha")
@@ -128,7 +129,6 @@ export function PlanWizard({
     setLane(laneId)
     setStep("teams")
   }
-  const [created, setCreated] = useState<CreatedPlan | null>(null)
   const wizardTour = usePlanWizardTutorial()
   const createdTour = usePlanCreatedTutorial()
   // The finish screen replaces everything the wizard's tour points at.
@@ -148,14 +148,14 @@ export function PlanWizard({
   // which step loses players (LE audit 4, X1).
   const reportedStep = useRef<string | null>(null)
   useEffect(() => {
-    if (reportedStep.current === step) return
+    if (created || reportedStep.current === step) return
     reportedStep.current = step
     captureEvent({
       type: "legendary_event_plan_wizard_step_viewed",
       eventId: source.event.id,
       step,
     })
-  }, [captureEvent, source.event.id, step])
+  }, [captureEvent, created, source.event.id, step])
   const name = source.inputs.nameOf(source.event.id)
   const eventPath = `/legendary-events/${source.event.id}`
 
@@ -256,13 +256,9 @@ export function PlanWizard({
     }
     // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
     clearPlanDraft(source.event.id)
+    const action = createAction(sent, place === "first")
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
-    if (
-      sent.goals.length === 0 &&
-      sent.existingGoals.length === 0 &&
-      sent.lanes.length === 0 &&
-      sent.runs.length === 0
-    ) {
+    if (action === "done") {
       void navigate(eventPath)
       // The event page opens at its top: the wizard's scroll position would hide its title and
       // countdown (LE audit 3, O4).
@@ -271,7 +267,7 @@ export function PlanWizard({
     }
     const startUnit = units[0]
     setCreated({
-      action: createAction(sent),
+      action,
       goals,
       existingGoals,
       teams,
@@ -295,7 +291,9 @@ export function PlanWizard({
   const shownWrites = snapshot?.writes ?? writes
   const counts = writeCounts(shownWrites)
   const createLabel = () => {
-    switch (createAction(shownWrites)) {
+    const farmsFirst =
+      shownPlacement.status !== "none" && shownPlacement.placement === "first"
+    switch (createAction(shownWrites, farmsFirst)) {
       case "create": {
         const parts = [
           counts.goals > 0
@@ -311,6 +309,8 @@ export function PlanWizard({
       }
       case "addGoals":
         return t("planWizard.addGoals", { count: counts.existingGoals })
+      case "farmFirst":
+        return t("planWizard.farmFirst")
       case "saveRunInputs":
         return t("planWizard.saveRunInputs")
       case "removeTeams":

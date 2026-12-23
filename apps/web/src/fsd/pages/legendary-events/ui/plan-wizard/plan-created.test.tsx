@@ -48,6 +48,7 @@ describe("PlanCreated", () => {
       { goals: 0, teams: 0, existingGoals: 2 },
       "2 goals added to the project",
     ],
+    ["farmFirst", { goals: 0, teams: 0, placement: "first" }, "Plan saved"],
     ["saveRunInputs", { goals: 0, teams: 0, placement: null }, "Plan saved"],
     ["removeTeams", { goals: 0, teams: 0, placement: null }, "Plan saved"],
   ] as const)("is headed by what %s did", (action, plan, heading) => {
@@ -68,27 +69,29 @@ describe("PlanCreated", () => {
 
 describe("GoalPlacementChoice", () => {
   it("dates only the goals that have a date", () => {
-    const outcome = (undated: number) => ({
+    const outcome = (undated: number, needOrbs = 0) => ({
       date: "2027-02-22",
       undated,
+      needOrbs,
       fit: null,
     })
     const state = (
-      undated: number
+      undated: number,
+      needOrbs: number
     ): ComponentProps<typeof GoalPlacementChoice>["state"] => ({
       status: "ready",
       placement: "after",
-      first: outcome(undated),
-      after: outcome(undated),
+      first: outcome(undated, needOrbs),
+      after: outcome(undated, needOrbs),
       moved: [],
       choosable: false,
     })
-    const choice = (undated: number) => (
+    const choice = (undated: number, needOrbs = 0) => (
       <GoalPlacementChoice
         locked={false}
         onChoose={() => undefined}
         run={3}
-        state={state(undated)}
+        state={state(undated, needOrbs)}
       />
     )
     const { rerender } = render(choice(0), { wrapper: i18nWrapper(i18n) })
@@ -97,5 +100,11 @@ describe("GoalPlacementChoice", () => {
     rerender(choice(2))
     expect(ready()).toHaveTextContent(/^Goals with a date are ready by Feb 22/)
     expect(screen.getByText(/^2 goals have no date/)).toBeInTheDocument()
+    rerender(choice(3, 2))
+    expect(
+      screen.getByText(
+        "1 goal has no date: something it needs can’t be farmed yet. 2 goals have no date: they still need orbs."
+      )
+    ).toBeInTheDocument()
   })
 })

@@ -1673,6 +1673,7 @@
     "addGoals_one": "{{count}} Ziel zum Projekt hinzufügen",
     "addGoals_other": "{{count}} Ziele zum Projekt hinzufügen",
     "createOne": "{{what}} erstellen",
+    "farmFirst": "Diese Ziele zuerst farmen",
     "saveRunInputs": "Durchlauf-Eingaben speichern",
     "counts": {
       "goals_one": "{{count}} Ziel",
@@ -1739,6 +1740,8 @@
       "readyLate": "Fertig bis {{date}}, nach Durchlauf {{run}}.",
       "undated_one": "{{count}} Ziel hat keinen Termin: etwas dafür ist noch nicht farmbar.",
       "undated_other": "{{count}} Ziele haben keinen Termin: etwas dafür ist noch nicht farmbar.",
+      "needOrbs_one": "{{count}} Ziel hat keinen Termin: dafür fehlen noch Orbs.",
+      "needOrbs_other": "{{count}} Ziele haben keinen Termin: dafür fehlen noch Orbs.",
       "nothingToFarm": "Für diese Ziele gibt es nichts mehr zu farmen.",
       "moves_one": "Das verschiebt {{count}} anderen Plan für ein Legendäres Event:",
       "moves_other": "Das verschiebt {{count}} andere Pläne für Legendäre Events:",

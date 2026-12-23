@@ -4,6 +4,9 @@ import type {
   GoalEntityType,
 } from "@/entities/goal"
 
+import type { EstimateOutcome } from "@/entities/goal-farming"
+
+import type { PlanInsightsResult } from "../insights/use-plan-insights.domain"
 import { buildPreviewGoalDetails } from "./per-project-estimate"
 
 /** One unit's part of a plan about to be created: its goals that exist and those Create adds. */
@@ -62,4 +65,26 @@ export function goalPlacements(
     first: inOrder([...placed, ...all.filter((goal) => !moved.has(goal))]),
     after: inOrder(all),
   }
+}
+
+/** A goal's outcome in a placement: its estimate, or that only orbs are missing. The engine gives such
+ *  a goal no estimate, as it does one with nothing left to farm. */
+export type PlacedOutcome = EstimateOutcome | { status: "NeedsOrbs" }
+
+/** Every goal that isn't finished, with what the placement's run says about it. */
+export function placedOutcomes({
+  estimates,
+  planNetByGoalId,
+}: Pick<PlanInsightsResult, "estimates" | "planNetByGoalId">): ReadonlyMap<
+  string,
+  PlacedOutcome
+> {
+  const outcomes = new Map<string, PlacedOutcome>(estimates)
+  for (const [goalId, { orbsByType }] of planNetByGoalId) {
+    const lacksOrbs = Object.values(orbsByType ?? {}).some((count) => count > 0)
+    if (lacksOrbs && !outcomes.has(goalId)) {
+      outcomes.set(goalId, { status: "NeedsOrbs" })
+    }
+  }
+  return outcomes
 }

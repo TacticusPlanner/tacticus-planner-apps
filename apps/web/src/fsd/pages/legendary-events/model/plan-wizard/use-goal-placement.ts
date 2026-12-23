@@ -110,7 +110,9 @@ export function useGoalPlacement(
   }
 }
 
-function isReady(estimates: GoalPlacementEstimates): estimates is {
+function isReady(
+  estimates: GoalPlacementEstimates
+): estimates is GoalPlacementEstimates & {
   first: NonNullable<GoalPlacementEstimates["first"]>
   after: NonNullable<GoalPlacementEstimates["after"]>
 } {

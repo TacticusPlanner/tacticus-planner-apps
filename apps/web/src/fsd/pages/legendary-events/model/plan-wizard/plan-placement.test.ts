@@ -17,6 +17,7 @@ const blocked = {
   reason: "NoSource",
   resourceIds: [],
 } as never
+const needsOrbs = { status: "NeedsOrbs" } as never
 
 const DAY = 24 * 60 * 60 * 1000
 const deadline = (start: string, run: 1 | 2 | 3, estimated = false) =>
@@ -49,13 +50,19 @@ describe("finishOf", () => {
       ["a", done("2027-01-10")],
       ["b", done("2027-01-16")],
       ["c", blocked],
+      ["d", needsOrbs],
     ])
-    // "reached" has no estimate: nothing is left to farm for it.
-    expect(finishOf(["a", "b", "c", "reached"], estimates)).toEqual({
+    // "reached" has no outcome: nothing is left to farm for it.
+    expect(finishOf(["a", "b", "c", "d", "reached"], estimates)).toEqual({
       date: "2027-01-16",
-      undated: 1,
+      undated: 2,
+      needOrbs: 1,
     })
-    expect(finishOf(["reached"], estimates)).toEqual({ date: null, undated: 0 })
+    expect(finishOf(["reached"], estimates)).toEqual({
+      date: null,
+      undated: 0,
+      needOrbs: 0,
+    })
   })
 })
 
@@ -82,7 +89,7 @@ describe("movedPlans", () => {
     project("late", ["late"]),
     project("same", ["same"]),
     // Shares its last goal with the plan going first: all done no later, yet one goal misses its run.
-    project("fewer", ["ready", "moves up", "reached"]),
+    project("fewer", ["ready", "moves up", "reached", "resting", "orbs"]),
     project("own", ["other"]),
     project("paused", ["other"], { status: "Paused" }),
     project("plain", ["other"], { target: null }),
@@ -102,8 +109,17 @@ describe("movedPlans", () => {
       projects,
       deadlines,
       estimates: {
-        first: new Map([...first, ["moves up", done("2027-04-10")]]),
-        after: new Map([...after, ["moves up", done("2027-06-01")]]),
+        first: new Map([
+          ...first,
+          ["moves up", done("2027-04-10")],
+          ["orbs", needsOrbs],
+        ]),
+        after: new Map([
+          ...after,
+          ["moves up", done("2027-06-01")],
+          ["orbs", needsOrbs],
+        ]),
+        pausedGoalIds: new Set(["resting"]),
       },
       ownProjectId: "own",
     })
@@ -111,7 +127,8 @@ describe("movedPlans", () => {
       from: "2027-06-01",
       to: "2027-04-20",
       late: "already",
-      inTime: { from: 2, to: 1, of: 3 },
+      // The paused goal is left out, and one that lacks orbs is not ready.
+      inTime: { from: 2, to: 1, of: 4 },
     })
     expect(
       moved.map(({ projectId, from, to, late, run }) => [
@@ -135,7 +152,7 @@ describe("movedPlans", () => {
       movedPlans({
         projects: [project("bile", ["bile"]), project("uthar", ["uthar"])],
         deadlines: new Map([["bile", ended as ProjectDeadline]]),
-        estimates: { first, after },
+        estimates: { first, after, pausedGoalIds: new Set() },
         ownProjectId: null,
       })
     ).toEqual([])
@@ -165,7 +182,7 @@ describe("the placement picked for the player", () => {
   })
 
   it("is not a choice when both give the same dates", () => {
-    const finish = { date: "2027-01-16", undated: 0 }
+    const finish = { date: "2027-01-16", undated: 0, needOrbs: 0 }
     expect(placementMatters(finish, finish, [])).toBe(false)
     expect(
       placementMatters(finish, { ...finish, date: "2027-02-01" }, [])

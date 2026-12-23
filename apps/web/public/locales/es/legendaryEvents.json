@@ -1673,6 +1673,7 @@
     "addGoals_one": "Añadir {{count}} objetivo al proyecto",
     "addGoals_other": "Añadir {{count}} objetivos al proyecto",
     "createOne": "Crear {{what}}",
+    "farmFirst": "Farmear primero estos objetivos",
     "saveRunInputs": "Guardar los datos de las rondas",
     "counts": {
       "goals_one": "{{count}} objetivo",
@@ -1739,6 +1740,8 @@
       "readyLate": "Listos para el {{date}}, después de la ronda {{run}}.",
       "undated_one": "{{count}} objetivo no tiene fecha: necesita algo que aún no se puede farmear.",
       "undated_other": "{{count}} objetivos no tienen fecha: necesitan algo que aún no se puede farmear.",
+      "needOrbs_one": "{{count}} objetivo no tiene fecha: aún le faltan orbes.",
+      "needOrbs_other": "{{count}} objetivos no tienen fecha: aún les faltan orbes.",
       "nothingToFarm": "No queda nada que farmear para estos objetivos.",
       "moves_one": "Esto retrasa {{count}} otro plan de evento legendario:",
       "moves_other": "Esto retrasa otros {{count}} planes de eventos legendarios:",

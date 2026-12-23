@@ -284,7 +284,7 @@ export function LeftoverCallout({
 }: {
   tokens: number
   laneId: Parameters<OpenTeamsHandler>[0] | null
-  onOpenTeams: OpenTeamsHandler
+  onOpenTeams: OpenTeamsHandler | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   return (
@@ -296,7 +296,7 @@ export function LeftoverCallout({
       <span className="min-w-0 flex-1">
         {t("tokenPlan.forecast.leftover", { count: tokens })}
       </span>
-      {laneId ? (
+      {laneId && onOpenTeams ? (
         <Button
           data-lane={laneId}
           data-testid="run-forecast-leftover-open"

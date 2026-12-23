@@ -67,6 +67,7 @@ export function PlanCreated({
       case "addGoals": {
         return t("planWizard.created.goalsAdded", { count: existingGoals })
       }
+      case "farmFirst":
       case "saveRunInputs":
       case "removeTeams":
       case "done": {

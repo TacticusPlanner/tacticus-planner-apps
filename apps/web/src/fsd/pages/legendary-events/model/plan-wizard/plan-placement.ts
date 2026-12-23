@@ -15,11 +15,12 @@ export type GoalPlacement = "first" | "after"
 
 type Estimates = NonNullable<GoalPlacementEstimates["first"]>
 
-/** When a set of goals is all done: the last date, null when nothing is left to farm, and how many
- *  goals have no date. */
+/** When a set of goals is all done: the last date, null when nothing is left to farm, how many
+ *  goals have no date, and how many of those only lack orbs. */
 export interface PlanFinish {
   date: string | null
   undated: number
+  needOrbs: number
 }
 
 /** Another Legendary Event plan that loses time when this one goes first. */
@@ -52,26 +53,28 @@ export function placedUnits(
   }))
 }
 
-/** When the last of `goalIds` is done. A goal without an estimate has nothing left to farm. */
+/** When the last of `goalIds` is done. A goal without an outcome has nothing left to farm. */
 export function finishOf(
   goalIds: readonly string[],
   estimates: Estimates
 ): PlanFinish {
   let date: string | null = null
   let undated = 0
+  let needOrbs = 0
   for (const goalId of goalIds) {
     const outcome = estimates.get(goalId)
     if (!outcome) continue
-    if (outcome.status === "Blocked") undated += 1
+    if (outcome.status === "NeedsOrbs") needOrbs += 1
+    if (outcome.status !== undefined) undated += 1
     else if (date === null || outcome.date > date) date = outcome.date
   }
-  return { date, undated }
+  return { date, undated, needOrbs }
 }
 
 /**
  * The other active Legendary Event plans First delays (After changes none of them): all done later, or
  * fewer goals done before their run, by the date they move to. A plan whose run started or has no date
- * is left out.
+ * is left out, and so are a plan's paused goals: nothing is farmed for them either way.
  */
 export function movedPlans({
   projects,
@@ -81,7 +84,11 @@ export function movedPlans({
 }: {
   projects: readonly ProjectSummary[]
   deadlines: ReadonlyMap<string, ProjectDeadline>
-  estimates: { first: Estimates; after: Estimates }
+  estimates: {
+    first: Estimates
+    after: Estimates
+    pausedGoalIds: ReadonlySet<string>
+  }
   /** The project this plan's goals go to. */
   ownProjectId: string | null
 }): MovedPlan[] {
@@ -97,22 +104,25 @@ export function movedPlans({
       ) {
         return []
       }
-      const from = finishOf(project.goalIds, estimates.after).date
-      const to = finishOf(project.goalIds, estimates.first).date
+      const goalIds = project.goalIds.filter(
+        (goalId) => !estimates.pausedGoalIds.has(goalId)
+      )
+      const from = finishOf(goalIds, estimates.after).date
+      const to = finishOf(goalIds, estimates.first).date
       if (from === null || to === null) return []
       const isInTime = (date: string) =>
         deadlineFit(date, deadline)?.fits === true
       const countInTime = (placed: Estimates) =>
-        project.goalIds.filter((goalId) => {
+        goalIds.filter((goalId) => {
           const outcome = placed.get(goalId)
           return (
-            !outcome || (outcome.status !== "Blocked" && isInTime(outcome.date))
+            !outcome || (outcome.status === undefined && isInTime(outcome.date))
           )
         }).length
       const inTime = {
         from: countInTime(estimates.after),
         to: countInTime(estimates.first),
-        of: project.goalIds.length,
+        of: goalIds.length,
       }
       if (to <= from && inTime.to >= inTime.from) return []
       return [

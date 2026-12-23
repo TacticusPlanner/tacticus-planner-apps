@@ -149,9 +149,21 @@ function OutcomeText({
 }) {
   const { t } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
-  const { date, fit, undated } = outcome
+  const { date, fit, undated, needOrbs } = outcome
+  const notFarmable = undated - needOrbs
   const undatedText =
-    undated > 0 ? t("planWizard.placement.undated", { count: undated }) : null
+    undated > 0
+      ? [
+          notFarmable > 0
+            ? t("planWizard.placement.undated", { count: notFarmable })
+            : null,
+          needOrbs > 0
+            ? t("planWizard.placement.needOrbs", { count: needOrbs })
+            : null,
+        ]
+          .filter((part) => part !== null)
+          .join(" ")
+      : null
   if (date === null) {
     return <span>{undatedText ?? t("planWizard.placement.nothingToFarm")}</span>
   }

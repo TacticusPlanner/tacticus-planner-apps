@@ -1673,6 +1673,7 @@
     "addGoals_one": "Add {{count}} goal to the project",
     "addGoals_other": "Add {{count}} goals to the project",
     "createOne": "Create {{what}}",
+    "farmFirst": "Farm these goals first",
     "saveRunInputs": "Save run inputs",
     "counts": {
       "goals_one": "{{count}} goal",
@@ -1739,6 +1740,8 @@
       "readyLate": "Ready by {{date}}, after run {{run}}.",
       "undated_one": "{{count}} goal has no date: something it needs can’t be farmed yet.",
       "undated_other": "{{count}} goals have no date: something they need can’t be farmed yet.",
+      "needOrbs_one": "{{count}} goal has no date: it still needs orbs.",
+      "needOrbs_other": "{{count}} goals have no date: they still need orbs.",
       "nothingToFarm": "Nothing left to farm for these goals.",
       "moves_one": "This moves {{count}} other Legendary Event plan:",
       "moves_other": "This moves {{count}} other Legendary Event plans:",

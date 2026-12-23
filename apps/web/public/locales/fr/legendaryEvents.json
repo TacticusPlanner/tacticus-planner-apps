@@ -1673,6 +1673,7 @@
     "addGoals_one": "Ajouter {{count}} objectif au projet",
     "addGoals_other": "Ajouter {{count}} objectifs au projet",
     "createOne": "Créer {{what}}",
+    "farmFirst": "Farmer ces objectifs en premier",
     "saveRunInputs": "Enregistrer les données des manches",
     "counts": {
       "goals_one": "{{count}} objectif",
@@ -1739,6 +1740,8 @@
       "readyLate": "Prêts d’ici le {{date}}, après la manche {{run}}.",
       "undated_one": "{{count}} objectif n’a pas de date : il lui faut quelque chose qui ne se farme pas encore.",
       "undated_other": "{{count}} objectifs n’ont pas de date : il leur faut quelque chose qui ne se farme pas encore.",
+      "needOrbs_one": "{{count}} objectif n’a pas de date : il lui manque encore des orbes.",
+      "needOrbs_other": "{{count}} objectifs n’ont pas de date : il leur manque encore des orbes.",
       "nothingToFarm": "Il ne reste rien à farmer pour ces objectifs.",
       "moves_one": "Cela décale {{count}} autre plan d’événement légendaire :",
       "moves_other": "Cela décale {{count}} autres plans d’événements légendaires :",

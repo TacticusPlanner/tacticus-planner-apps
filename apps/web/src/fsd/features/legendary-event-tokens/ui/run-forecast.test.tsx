@@ -117,6 +117,19 @@ describe("RunForecastSection", () => {
     }
   )
 
+  it("says the leftover tokens as plain text where the teams can't be opened", () => {
+    render(
+      <RunForecastSection
+        eventId="votanUthar"
+        isMobile={false}
+        view={buildTokenPlanView(workedViewInput())}
+      />,
+      { wrapper: i18nWrapper(i18n) }
+    )
+    expand()
+    expect(screen.getByTestId("run-forecast-leftover").tagName).toBe("P")
+  })
+
   it("sums finished runs up in one So far row, then a block per run ahead and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()

@@ -11,7 +11,10 @@ import {
   vi,
 } from "vitest"
 
-import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
+import {
+  clearPlanDraft,
+  readPlanDraft,
+} from "../../model/plan-wizard/plan-draft-storage"
 import { utharEvent } from "@/test/fixtures/legendary-events"
 import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen, waitFor, within } from "@/test/render"
@@ -109,7 +112,11 @@ vi.mock("@/features/goal-planning", async (importOriginal) => {
                 .placedGoalIds(units)
                 .map((goalId) => [goalId, { days: 10, date }])
             )
-      return { first: done(PLACED.first), after: done(PLACED.after) }
+      return {
+        first: done(PLACED.first),
+        after: done(PLACED.after),
+        pausedGoalIds: new Set<string>(),
+      }
     },
   }
 })
@@ -381,6 +388,25 @@ describe("PlanWizard", () => {
     expect(
       screen.getByTestId("plan-wizard-created-actions")
     ).toBeInTheDocument()
+  })
+
+  it("opens the event page on Back from the finish screen, and keeps nothing of the written plan", async () => {
+    const router = renderWizard()
+    for (let step = 0; step < 3; step += 1) await next()
+    await waitFor(() =>
+      expect(screen.getByTestId("plan-wizard-create")).toBeEnabled()
+    )
+    await userEvent.click(screen.getByTestId("plan-wizard-create"))
+    await screen.findByTestId("plan-wizard-created")
+    await waitFor(() => expect(router.state.location.search).toBe("?step=done"))
+    capture.mockClear()
+    await router.navigate(-1)
+    expect(await screen.findByTestId("event-page")).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(
+      `/legendary-events/${utharEvent.id}`
+    )
+    expect(capture).not.toHaveBeenCalled()
+    expect(readPlanDraft(utharEvent.id)).toBeNull()
   })
 
   it("asks when to farm the goals, starts on First when only that is in time, and sends the order", async () => {

@@ -101,7 +101,10 @@ export function ReviewStep({
       <ReviewSummary
         draft={draft}
         goalDays={readyDate === null ? null : daysUntil(readyDate)}
-        late={outcome?.fit?.fits === false}
+        late={
+          outcome !== null &&
+          (outcome.undated > 0 || outcome.fit?.fits === false)
+        }
         writes={writes}
       />
       <GoalPlacementChoice
@@ -174,7 +177,11 @@ export function ReviewStep({
         </p>
       ) : null}
 
-      <PlanForecast draft={draft} onOpenTeams={onOpenTeams} source={source} />
+      <PlanForecast
+        draft={draft}
+        onOpenTeams={locked ? undefined : onOpenTeams}
+        source={source}
+      />
 
       {exploring ? (
         <p

@@ -35,7 +35,7 @@ The wizard SHALL have four steps in order, each reachable by Next and Back and, 
 
 ### Requirement: Review shows the forecast and the token plan
 
-Review SHALL hold the run forecast and the token plan as sections closed until opened, with their open state kept apart from the event page's. The forecast SHALL show a run's figures as the event page's tiles do, each once, and sum the finished runs up in one **So far** row (points, chests, shards) above the runs still to play. The leftover-tokens link SHALL open the Teams step on that lane.
+Review SHALL hold the run forecast and the token plan as sections closed until opened, with their open state kept apart from the event page's. The forecast SHALL show a run's figures as the event page's tiles do, each once, and sum the finished runs up in one **So far** row (points, chests, shards) above the runs still to play. The leftover-tokens link SHALL open the Teams step on that lane; once Create has run it is plain text.
 
 #### Scenario: Leftover link
 
@@ -51,9 +51,15 @@ Review SHALL hold the run forecast and the token plan as sections closed until o
 
 ### Requirement: Choosing when the goals are farmed
 
-Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning, and how many goals have no date, in which case the date SHALL be given for the goals with one, not for all. Create SHALL wait until the dates are known; when they can't be worked out the options stay without them.
+Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning, and how many goals have no date, because something can't be farmed yet or only orbs are missing, in which case the date SHALL be given for the goals with one, not for all. Create SHALL wait until the dates are known; when they can't be worked out, a failed or empty data read included, the options stay without them.
 
 The option picked at first SHALL be First when After leaves the goals late for the run and First does better, else After. **First** SHALL put the plan's goals at the top of the account's order, in the plan's order; **After** SHALL leave the order as it is, the new goals at its end. When both give the same dates and move no other plan, Review SHALL show the one date and no choice. A plan without goals SHALL show nothing here.
+
+#### Scenario: Only orbs are missing
+
+- **GIVEN** the plan's only goal is an ascension with every shard held and 10 Legendary orbs missing
+- **WHEN** Review renders
+- **THEN** it reads "1 goal has no date: it still needs orbs.", not that nothing is left to farm
 
 #### Scenario: Only First makes the run
 
@@ -75,7 +81,7 @@ The option picked at first SHALL be First when After leaves the goals late for t
 
 ### Requirement: First warns which event plans it moves
 
-First SHALL list every other active project aimed at a Legendary Event run still to come that it delays, being all done later or with fewer goals done before its run: the event's unit, the project's name, its finish date after the player's other goals and with First, and whether it is still ready for its run, with a warning when First makes it late or it was late already; a plan late already that has fewer goals ready SHALL say how many ("1 of 10 goals ready for run 3, instead of 5"), without the finish dates when they are no later. The run's date SHALL read "around" when it is a guess.
+First SHALL list every other active project aimed at a Legendary Event run still to come that it delays, being all done later or with fewer goals done before its run: the event's unit, the project's name, its finish date after the player's other goals and with First, and whether it is still ready for its run, with a warning when First makes it late or it was late already; a plan late already that has fewer goals ready SHALL say how many ("1 of 10 goals ready for run 3, instead of 5"), without the finish dates when they are no later. The run's date SHALL read "around" when it is a guess. A plan's paused goals SHALL be left out of its counts, and a goal that only lacks orbs is not ready.
 
 #### Scenario: One plan moves in time, one misses its run
 
@@ -85,7 +91,13 @@ First SHALL list every other active project aimed at a Legendary Event run still
 
 ### Requirement: Finish screen says what to do next
 
-After Create the wizard SHALL be replaced by a finish screen headed by what was done ("Plan created", "2 goals added to the project" when only existing goals were added, else "Plan saved"), with the counts created and links to today's raids (when the plan has goals), the event page and the project (when there is one). With the goals farmed first it SHALL name the unit to start with; with them farmed after, the date they are all ready.
+After Create the wizard SHALL be replaced by a finish screen headed by what was done ("Plan created", "2 goals added to the project" when only existing goals were added, else "Plan saved"), with the counts created and links to today's raids (when the plan has goals), the event page and the project (when there is one). With the goals farmed first it SHALL name the unit to start with; with them farmed after, the date they are all ready. The finish screen SHALL take Review's place in the browser's history; Back from it SHALL open the event page, and nothing of the written draft SHALL be kept.
+
+#### Scenario: Back from the finish screen
+
+- **GIVEN** the finish screen shows
+- **WHEN** the user presses the browser's Back
+- **THEN** the event page opens, and the wizard starts at Target the next time
 
 #### Scenario: Goals farmed first
 
@@ -103,7 +115,7 @@ After Create the wizard SHALL be replaced by a finish screen headed by what was 
 
 ### Requirement: Creation files goals in a project targeting the event
 
-Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; add the ticked upgrades' goals that already exist to it; create each unit's goals with one combined goal creation; put the plan's goals before the player's other goals when they are farmed first; remove, update and create the teams through the plan's write queue; save the edited run inputs. A plan with no goal to create or add SHALL create no project, and SHALL save its run and points on the event's own project when that one is chosen. Existing goals deleted since the wizard opened SHALL be left out. Create SHALL wait for the projects to load. A goal SHALL NOT be created when its project was not. Each item SHALL show pending, done or failed, a failed one with its reason. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. When every item is done, the finish screen SHALL show; a plan with nothing to write SHALL return to Overview instead.
+Review SHALL offer the destination project (`project-event-target`). Create SHALL, in order: create the project when new; add the ticked upgrades' goals that already exist to it; create each unit's goals with one combined goal creation; put the plan's goals before the player's other goals when they are farmed first; remove, update and create the teams through the plan's write queue; save the edited run inputs. A plan with no goal to create or add SHALL create no project, and SHALL save its run and points on the event's own project when that one is chosen. Existing goals deleted since the wizard opened SHALL be left out. Create SHALL wait for the projects to load. A goal SHALL NOT be created when its project was not. Each item SHALL show pending, done or failed, a failed one with its reason. **Retry failed** SHALL resend only failed items and SHALL be available whenever Create is not running. When every item is done, the finish screen SHALL show; a plan with nothing to write SHALL return to Overview instead. Putting existing goals first SHALL count as a write: when the plan creates or adds no goal or team, the button reads "Farm these goals first".
 
 #### Scenario: Existing event project
 
@@ -145,6 +157,12 @@ Review SHALL offer the destination project (`project-event-target`). Create SHAL
 - **GIVEN** a ticked upgrade is covered by an Active goal outside the destination project
 - **WHEN** the user presses Create
 - **THEN** that goal is added to the project and no second goal is created
+
+#### Scenario: Only the order changes
+
+- **GIVEN** every goal of the plan is in the project already and First is picked
+- **WHEN** Review renders
+- **THEN** the button reads "Farm these goals first", and pressing it moves them up and shows the finish screen
 
 ### Requirement: Wizard layouts
 

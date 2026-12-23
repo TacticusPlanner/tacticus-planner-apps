@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { GameCatalogContext } from "@/shared/game-catalog-status"
 import { act, renderHook, waitFor } from "@/test/render"
 
 // What `useGoalCatalog` reports, switched per test: upgrades and the eligible battle list load on
@@ -10,6 +11,11 @@ const catalog = vi.hoisted(() => ({
   catalogReadError: false,
 }))
 const retryCatalogReads = vi.hoisted(() => vi.fn())
+/** Reads a test replaces. */
+const reads = vi.hoisted(() => ({
+  shops: undefined as unknown,
+  onslaughtRewards: undefined as unknown,
+}))
 const compute = vi.hoisted(() => vi.fn())
 // Every other read returns the same objects on each render, as the real memoised hooks do.
 const stable = vi.hoisted(() => ({
@@ -30,9 +36,9 @@ const stable = vi.hoisted(() => ({
     retry: () => {},
   },
   settings: { settings: { xpBookRarity: "Common", dailyEnergy: 288 } },
-  levelRules: {},
+  levelRules: { status: "ready", data: {}, retry: () => {} },
   display: { name: () => "", fullLabel: () => "" },
-  dataset: { status: "ready", data: [{}] },
+  dataset: { status: "ready", data: [{}], retry: () => {} } as unknown,
   globalValues: { status: "ready", data: 1 },
   chunk: { status: "ready", data: undefined },
   maps: {
@@ -67,7 +73,7 @@ vi.mock("@/entities/planning-setting", () => ({
 vi.mock("@/entities/goal-farming", () => ({
   hreShardReasons: () => new Map(),
   toOnslaughtRunsPerDay: () => 1,
-  useLevelRules: () => stable.levelRules,
+  useLevelRulesRead: () => stable.levelRules,
 }))
 vi.mock("@/entities/hre-mission", () => ({
   useHreShardSources: () => stable.hreSources,
@@ -78,7 +84,11 @@ vi.mock("@/shared/lib", async (importOriginal) => ({
 }))
 vi.mock("@/shared/local-data", () => ({
   useCatalogDataset: (name: string) =>
-    name === "global-values" ? stable.globalValues : stable.dataset,
+    name === "shops"
+      ? (reads.shops ?? stable.dataset)
+      : name === "onslaught-rewards"
+        ? (reads.onslaughtRewards ?? stable.dataset)
+        : stable.globalValues,
   usePlayerChunk: () => stable.chunk,
 }))
 vi.mock("@workspace/player-data/queries", () => ({
@@ -111,6 +121,8 @@ describe("usePlanInsights", () => {
     catalog.battlesReady = false
     catalog.battlesById = new Map()
     catalog.catalogReadError = false
+    reads.shops = undefined
+    reads.onslaughtRewards = undefined
     retryCatalogReads.mockReset()
     compute.mockReset()
     compute.mockImplementation(() => ({
@@ -188,6 +200,51 @@ describe("usePlanInsights", () => {
 
     result.current.retry()
     expect(retryCatalogReads).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ["shops", { status: "error" }],
+    // Synced, yet nothing in it: it never fills up on its own.
+    ["onslaughtRewards", { status: "ready", data: [] }],
+  ] as const)(
+    "reports %s that failed or came empty instead of loading forever, and reads it again",
+    async (name, read) => {
+      const retry = vi.fn()
+      reads[name] = { ...read, retry }
+      catalog.upgradesReady = true
+      catalog.battlesReady = true
+      const { result } = renderHook(() => usePlanInsights())
+      await waitFor(() => expect(result.current.isError).toBe(true))
+      expect(result.current.loading).toBe(false)
+
+      result.current.retry()
+      expect(retry).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it("waits for an empty dataset while the catalog still syncs", async () => {
+    reads.onslaughtRewards = { status: "ready", data: [], retry: () => {} }
+    catalog.upgradesReady = true
+    catalog.battlesReady = true
+    const { result } = renderHook(() => usePlanInsights(), {
+      wrapper: ({ children }) => (
+        <GameCatalogContext
+          value={{
+            status: "syncing",
+            progress: null,
+            gameVersion: null,
+            firstTime: true,
+            error: null,
+            retry: () => {},
+          }}
+        >
+          {children}
+        </GameCatalogContext>
+      ),
+    })
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(result.current.isError).toBe(false)
+    expect(result.current.loading).toBe(true)
   })
 
   it("reports a plan run that throws instead of loading forever, and runs it again on retry", async () => {

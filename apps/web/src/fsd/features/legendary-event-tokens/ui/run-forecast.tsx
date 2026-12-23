@@ -83,7 +83,8 @@ export function RunForecastSection({
   isMobile: boolean
   /** A run's inputs (missions and packs), shown in its block; absent where they can't be edited. */
   runInputs?: (run: RunForecast) => ReactNode
-  onOpenTeams: OpenTeamsHandler
+  /** Opens the lane's teams from the leftover-tokens line; absent makes it plain text. */
+  onOpenTeams?: OpenTeamsHandler
   /** Where the open state is remembered; another page keeps its own. */
   openPreference?: StoredPreference
   /** Report expanding it to analytics (the event page's sections do). */
@@ -602,11 +603,11 @@ function LeftoverLine({
 }: {
   tokens: number
   laneId: Parameters<OpenTeamsHandler>[0] | null
-  onOpenTeams: OpenTeamsHandler
+  onOpenTeams: OpenTeamsHandler | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   const text = t("tokenPlan.forecast.leftover", { count: tokens })
-  if (!laneId) {
+  if (!laneId || !onOpenTeams) {
     return (
       <p
         className="text-sm text-muted-foreground"
