@@ -5,7 +5,6 @@ import {
   boosterBaseSlot,
   compareByRarityThenLevel,
   itemChanceAt,
-  itemSlotRank,
 } from "@/shared/equipment"
 import { firstDifference } from "@/shared/lib"
 
@@ -195,11 +194,27 @@ function improvement(
     : undefined
 }
 
-/** The slot positions in the order to fill them: base slots before their boosters. */
+/** The order slots are planned in: base slots before their boosters. Separate from the order pages
+ *  list slot types in, because a slot's power gain counts what was planned before it. */
+const SLOT_FILL_ORDER: readonly string[] = [
+  "I_Crit",
+  "I_Block",
+  "I_Booster_Crit",
+  "I_Booster_Block",
+  "I_Defensive",
+]
+
+/** A slot type's place in `SLOT_FILL_ORDER`; an unknown type goes last. */
+function fillRank(type: string): number {
+  const index = SLOT_FILL_ORDER.indexOf(type)
+  return index === -1 ? SLOT_FILL_ORDER.length : index
+}
+
+/** The slot positions in the order to fill them. */
 function slotOrder(character: OwnedCharacter): number[] {
   return character.slots
     .map((type, index) => ({ type, index }))
-    .toSorted((a, b) => itemSlotRank(a.type) - itemSlotRank(b.type))
+    .toSorted((a, b) => fillRank(a.type) - fillRank(b.type))
     .map(({ index }) => index)
 }
 

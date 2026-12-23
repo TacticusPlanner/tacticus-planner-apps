@@ -490,6 +490,25 @@ describe("suggestItems with power", () => {
       { itemId: "critBooster", level: 1 },
     ])
   })
+
+  it("plans a Defensive slot after the Crit Booster", () => {
+    const result = scored(
+      [typed("titus", ["I_Crit", "I_Defensive", "I_Booster_Crit"])],
+      [
+        [rareCrit, 1, 1],
+        [rareArmour, 1, 1],
+        [critBooster, 1, 1],
+      ],
+      fakeScorer({ rareCrit: 20, rareArmour: 10, critBooster: 5 })
+    )
+    expect(result.characters[0]?.suggestions.map(({ power }) => power)).toEqual(
+      [
+        { from: 1000, to: 1020 },
+        { from: 1025, to: 1035 },
+        { from: 1020, to: 1025 },
+      ]
+    )
+  })
 })
 
 describe("compareCopies", () => {
