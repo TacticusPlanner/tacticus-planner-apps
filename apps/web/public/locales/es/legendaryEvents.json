@@ -1471,7 +1471,7 @@
         "needsUpgrades": "Necesita mejoras",
         "tooAmbitious": "Fuera de alcance",
         "checking": "Comprobando…",
-        "close": "Cerca"
+        "close": "Casi"
       },
       "estimating": "Comprobando mejoras…",
       "searchProgressLabel": "Progreso de la búsqueda de mejoras",
@@ -1486,17 +1486,19 @@
         "shortWithUpgrades": "faltan {{points}} con todas las mejoras",
         "noUpgrades": "No hacen falta mejoras",
         "noneFit": "Ninguna mejora llega a tiempo",
+        "notEnough_one": "{{count}} mejora no basta",
+        "notEnough_other": "{{count}} mejoras no bastan",
         "upgrades_one": "{{count}} mejora",
         "upgrades_other": "{{count}} mejoras",
         "days_one": "alrededor de {{count}} día",
         "days_other": "alrededor de {{count}} días",
-        "closeBelow": "Abajo verás cómo lograrlo."
+        "closeBelow": "Abajo verás cómo conseguir los puntos que faltan."
       },
       "now": "{{name}}: <stars/> · {{points}} puntos",
       "nowLocked": "{{name}}: sin desbloquear · {{shards}} fragmentos · {{points}} puntos",
       "headingBy": "¿Qué debe alcanzar {{name}} para el {{date}}?",
       "tight": "Justo",
-      "tightNote": "Una batalla perdida puede costarlo.",
+      "tightNote": "Una batalla perdida puede costarte este objetivo.",
       "close": {
         "title": "Los últimos {{points}} puntos hasta {{step}}",
         "missions_one": "Haz {{count}} misión más",
@@ -1529,7 +1531,7 @@
         "all": "Todas",
         "none": "Ninguna",
         "label": "Seleccionar",
-        "toward": "Hacia {{step}}"
+        "nextStep": "Siguiente paso"
       },
       "newSuggestions_one": "{{count}} sugerencia nueva sin seleccionar",
       "newSuggestions_other": "{{count}} sugerencias nuevas sin seleccionar",

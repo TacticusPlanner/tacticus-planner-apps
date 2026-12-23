@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react"
 import userEvent from "@testing-library/user-event"
 import type { i18n as I18n } from "i18next"
 import { beforeAll, describe, expect, it, vi } from "vitest"
@@ -97,6 +98,39 @@ describe("TargetCard", () => {
     expect(screen.getByTestId("plan-wizard-target-bar-upgraded")).toHaveStyle({
       width: "100%",
     })
+  })
+})
+
+describe("TargetCard's price line", () => {
+  it("holds its place while searching, then says the upgrades aren't enough", () => {
+    const card = (price: ComponentProps<typeof TargetCard>["price"]) => (
+      <TargetCard
+        buttonRef={() => undefined}
+        checked={false}
+        currentKind="tooAmbitious"
+        focusable
+        lostBattle={500}
+        onKeyDown={() => undefined}
+        onSelect={() => undefined}
+        price={price}
+        rechecking={price === "searching"}
+        syncedCeiling={6136}
+        target={UNLOCK}
+        upgradedCeiling={8000}
+        verdict={{ kind: "tooAmbitious", short: 2000 }}
+      />
+    )
+    const { rerender } = render(card("searching"), {
+      wrapper: i18nWrapper(i18n),
+    })
+    expect(screen.getByTestId("plan-wizard-price-loading")).toBeInTheDocument()
+    rerender(card({ upgrades: 12, days: 24 }))
+    expect(
+      screen.queryByTestId("plan-wizard-price-loading")
+    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("plan-wizard-price")).toHaveTextContent(
+      "12 upgrades aren't enough"
+    )
   })
 })
 

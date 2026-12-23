@@ -6,13 +6,12 @@ import type {
   LegendaryEventRunStart,
   UpgradeStep,
 } from "@/entities/legendary-event"
+import { localDaysBetween } from "@/shared/lib"
 
 import type {
   RecommendUpgradesStop,
   UpgradeRecommendation,
 } from "./plan-upgrades"
-
-const DAY_MS = 24 * 60 * 60 * 1000
 
 export interface UpgradeGroup {
   /** Null for the upgrades ready only after every plan run has started (Plan anyway). */
@@ -70,8 +69,8 @@ export function shortfallReasons(
   return reasons
 }
 
-/** Whole days until the plan's run starts, for "Use the N days left"; null once it has started or
- *  while its start is only a guess. */
+/** Calendar days until the plan's run starts, for "Use the N days left", counted as the page header
+ *  counts them; null on the day it starts, after it, or while its start is only a guess. */
 export function daysLeft(
   runStarts: readonly LegendaryEventRunStart[],
   run: LegendaryEventRun,
@@ -79,7 +78,7 @@ export function daysLeft(
 ): number | null {
   const start = runStarts.find((entry) => entry.run === run)
   if (!start || start.estimated || start.startMs === null) return null
-  const days = Math.floor((start.startMs - nowMs) / DAY_MS)
+  const days = localDaysBetween(nowMs, start.startMs)
   return days > 0 ? days : null
 }
 

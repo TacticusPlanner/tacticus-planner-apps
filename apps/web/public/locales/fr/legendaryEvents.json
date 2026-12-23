@@ -1486,17 +1486,19 @@
         "shortWithUpgrades": "{{points}} manquants avec toutes les améliorations",
         "noUpgrades": "Aucune amélioration nécessaire",
         "noneFit": "Aucune amélioration n'est prête à temps",
+        "notEnough_one": "{{count}} amélioration ne suffit pas",
+        "notEnough_other": "{{count}} améliorations ne suffisent pas",
         "upgrades_one": "{{count}} amélioration",
         "upgrades_other": "{{count}} améliorations",
         "days_one": "environ {{count}} jour",
         "days_other": "environ {{count}} jours",
-        "closeBelow": "Voir plus bas comment combler l'écart."
+        "closeBelow": "Voyez plus bas comment obtenir les points manquants."
       },
       "now": "{{name}} : <stars/> · {{points}} points",
       "nowLocked": "{{name}} : non débloqué · {{shards}} éclats · {{points}} points",
       "headingBy": "Que doit atteindre {{name}} d'ici le {{date}} ?",
       "tight": "Serré",
-      "tightNote": "Un combat perdu peut le coûter.",
+      "tightNote": "Un combat perdu peut vous coûter cet objectif.",
       "close": {
         "title": "Les {{points}} derniers points jusqu'à {{step}}",
         "missions_one": "Faites {{count}} mission de plus",
@@ -1529,7 +1531,7 @@
         "all": "Toutes",
         "none": "Aucune",
         "label": "Sélectionner",
-        "toward": "Vers {{step}}"
+        "nextStep": "Palier suivant"
       },
       "newSuggestions_one": "{{count}} nouvelle suggestion non sélectionnée",
       "newSuggestions_other": "{{count}} nouvelles suggestions non sélectionnées",

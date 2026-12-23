@@ -211,27 +211,30 @@ export function ToolbarField({
   label,
   labelId,
   children,
+  stacked = false,
   testId,
 }: {
   label: string
   /** The label element's id, for a control named by `aria-labelledby`. */
   labelId?: string
   children: ReactNode
+  /** Label above a full-width control outside the View sheet too, for a phone page. */
+  stacked?: boolean
   testId?: string
 }) {
-  const placement = useViewPlacement()
+  const above = useViewPlacement() === "sheet" || stacked
   return (
     <div
       className={cn(
         "flex gap-2",
-        placement === "sheet" ? "flex-col items-stretch" : "items-center"
+        above ? "flex-col items-stretch" : "items-center"
       )}
       data-testid={testId}
     >
       <span
         className={cn(
           "text-sm",
-          placement === "sheet" ? "font-medium" : "text-muted-foreground"
+          above ? "font-medium" : "text-muted-foreground"
         )}
         id={labelId}
       >
@@ -269,6 +272,7 @@ export function SegmentedControl<T extends string>({
   options,
   onValueChange,
   disabled = false,
+  stacked = false,
   testId,
 }: {
   label: string
@@ -276,13 +280,19 @@ export function SegmentedControl<T extends string>({
   options: readonly SegmentedOption<T>[]
   onValueChange: (value: T) => void
   disabled?: boolean
+  /** Label above a full-width control, as in the View sheet. */
+  stacked?: boolean
   testId?: string
 }) {
   const labelId = useId()
-  const placement = useViewPlacement()
-  const stretch = placement === "sheet"
+  const stretch = useViewPlacement() === "sheet" || stacked
   return (
-    <ToolbarField label={label} labelId={labelId} testId={testId}>
+    <ToolbarField
+      label={label}
+      labelId={labelId}
+      stacked={stacked}
+      testId={testId}
+    >
       <ToggleGroup
         aria-labelledby={labelId}
         className={stretch ? "w-full" : undefined}

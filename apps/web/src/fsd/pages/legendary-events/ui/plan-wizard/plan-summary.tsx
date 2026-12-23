@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 import { TriangleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { writeCounts } from "../../model/plan-wizard/plan-create"
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
@@ -58,12 +57,20 @@ export function PlanSummary({
 
   if (!facts) return null
   const stepName = t(`outlook.steps.${facts.step}`)
-  const headline = t("planWizard.summary.target", {
-    step: stepName,
-    verdict: facts.checking
-      ? t("planWizard.target.verdicts.checking")
-      : t(`planWizard.target.verdicts.${facts.verdict}`),
-  })
+  // Tight is about the chosen target, so it sits with it, not beside the next step's points.
+  const headline = [
+    t("planWizard.summary.target", {
+      step: stepName,
+      verdict: facts.checking
+        ? t("planWizard.target.verdicts.checking")
+        : t(`planWizard.target.verdicts.${facts.verdict}`),
+    }),
+    facts.kind !== "unreachable" && facts.tight
+      ? t("planWizard.target.tight")
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
   let ceiling: string
   if (facts.kind === "unreachable") {
     ceiling = t("planWizard.target.unreachable")
@@ -87,7 +94,6 @@ export function PlanSummary({
       )
     ceiling = [
       toward ?? margin,
-      facts.tight ? t("planWizard.target.tight") : null,
       facts.tickedCount > 0
         ? t("planWizard.summary.fromUpgrades", {
             points: number.format(facts.fromUpgrades),
@@ -158,9 +164,9 @@ export function PlanSummary({
   )
 
   if (mobile) {
-    // Phones: the summary opens from a button in the wizard's footer (audit W1); a Too ambitious
-    // target turns the button's headline to the warning colour (LE audit 3, W6), and the sheet
-    // carries the warning with Change target.
+    // Phones: the summary opens from a button in the wizard's footer (audit W1), and its sheet
+    // carries a Too ambitious target's warning with Change target. The headline stays neutral, as
+    // the verdict does on its card.
     return (
       <>
         <Button
@@ -173,14 +179,7 @@ export function PlanSummary({
           type="button"
           variant="ghost"
         >
-          <span
-            className={cn(
-              "max-w-full truncate font-medium",
-              facts.tooAmbitious && "text-warning-foreground"
-            )}
-          >
-            {headline}
-          </span>
+          <span className="max-w-full truncate font-medium">{headline}</span>
           {hideCeiling ? (
             <span className="max-w-full truncate text-muted-foreground">
               {goalsText}

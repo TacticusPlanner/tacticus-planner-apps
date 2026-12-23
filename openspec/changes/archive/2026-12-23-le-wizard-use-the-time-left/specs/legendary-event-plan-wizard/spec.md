@@ -2,13 +2,13 @@
 
 ### Requirement: Use the time left
 
-When the synced roster already reaches the chosen target, the default ticks SHALL go toward the next step with a points target above the roster's ceiling: that step's recommendations, or all of them when they leave it short. The chosen target SHALL stay the target of the plan's project. The quick action SHALL read "Toward <next step>", and **None** SHALL leave a plan without upgrades.
+When the synced roster already reaches the chosen target, the default ticks SHALL go toward the next step with a points target above the roster's ceiling: that step's recommendations, or all of them when they leave it short. The chosen target SHALL stay the target of the plan's project. The quick action SHALL read "Next step", the line below the list SHALL name that step, and **None** SHALL leave a plan without upgrades.
 
 #### Scenario: 5 stars is already reached
 
 - **GIVEN** Farsight's roster reaches 5 stars with 495 points spare, Blue star needs 1,255 more, and eight upgrades fit before run 3, adding 994
 - **WHEN** the wizard opens
-- **THEN** 5 stars stays the target, the eight upgrades are ticked under "Toward Blue star", and the plan summary reads "5 stars · Reachable now" and "261 points short of Blue star · +994 from 8 upgrades"
+- **THEN** 5 stars stays the target, the eight upgrades are ticked under "Next step", and the plan summary reads "5 stars · Reachable now" and "261 points short of Blue star · +994 from 8 upgrades"
 
 #### Scenario: The highest step is reached
 
@@ -18,7 +18,7 @@ When the synced roster already reaches the chosen target, the default ticks SHAL
 
 ### Requirement: Ways to finish a close target
 
-For a chosen target whose verdict is Close, the Target step SHALL list under the cards the ways to finish it, most points first, each with about how many points it adds:
+For a chosen target whose verdict is Close (labelled "Almost"), the Target step SHALL list under the cards the ways to finish it, most points first, each with about how many points it adds:
 
 - the missions the Assumptions leave out of the runs still to start;
 - the tokens left over at the end of the horizon run, each tried on a next battle past the teams' estimates, counted at the battle's rough chance of a clear (`legendary-event-clear-estimate`);
@@ -34,7 +34,7 @@ A way that adds nothing SHALL be left out, and the card SHALL say the list is be
 
 ### Requirement: Tight margins
 
-A reached target's margin SHALL be labelled **Tight**, with "One lost battle can cost it.", when it is smaller than the most points the plan loses by the end of the horizon run if one team clears one battle less there, because every depth is an estimate the team clears about half the time. A battle an earlier run already clears costs nothing.
+A reached target's margin SHALL be labelled **Tight**, with "One lost battle can cost you this target.", when it is smaller than the most points the plan loses by the end of the horizon run if one team clears one battle less there, because every depth is an estimate the team clears about half the time. A battle an earlier run already clears costs nothing.
 
 #### Scenario: One point to spare
 
@@ -52,7 +52,7 @@ A reached target's margin SHALL be labelled **Tight**, with "One lost battle can
 
 ### Requirement: Target step leads with the choice
 
-The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by <date>?" with the last playable day of a run whose dates are announced, else "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then, unless the heading names the date, the horizon's end ("Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown), where the unit stands now, and when the roster was last synced with **Sync now**. The horizon SHALL default to the first run that has not started, because upgrades only count for a run they are ready before; a run in progress is the default only when it is the last one. A run in progress SHALL stay in the picker, its dates led by "Live now". Choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step with its star, or the rarity it unlocks or ascends to, its points target, its verdict, a bar of the synced and fully upgraded ceilings against the target, and its price once the search has ended: how many recommended upgrades it takes and the days until the last is ready ("8 upgrades · about 24 days"), "No upgrades needed" when Reachable now, and none for a step out of reach. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
+The Target step SHALL plan to the end of one run, the **horizon**. Its heading SHALL read "What should <unit> reach by <date>?" with the last playable day of a run whose dates are announced, else "What should <unit> reach by the end of run <N>?", followed, when the plan plays more than one run, by a run picker with one option per plan run showing the run's announced dates or its guess ("maybe ~<month year>", `legendary-event-run-date-estimate`), then, unless the heading names the date, the horizon's end ("Run N ends maybe around <date> (guessed from past runs)", or that its dates are unknown), where the unit stands now, and when the roster was last synced with **Sync now**. The horizon SHALL default to the first run that has not started, because upgrades only count for a run they are ready before; a run in progress is the default only when it is the last one. A run in progress SHALL stay in the picker, its dates led by "Live now". Choosing another SHALL recheck every verdict, reset the default ticks and let the default target move again. The verdicts, recommended upgrades, team swap offers, potential maps, Assumptions summary and the Review verdict ("By the end of run N") SHALL all follow the horizon. Then the Target step SHALL show one card per offered step. Each card SHALL show the step with its star, or the rarity it unlocks or ascends to, its points target, its verdict, a bar of the synced and fully upgraded ceilings against the target, and its price: how many recommended upgrades it takes and the days until the last is ready ("8 upgrades · about 24 days"), "No upgrades needed" when Reachable now, or for a step out of reach that they aren't enough ("8 upgrades aren't enough"). While the search runs, a skeleton SHALL hold the price's line. Run inputs SHALL sit in a collapsed **Assumptions** panel summarised per run through the horizon in its header; the potential maps SHALL sit under **Why this verdict?**.
 
 Assumptions:
 
@@ -109,7 +109,7 @@ Assumptions:
 
 ### Requirement: Upgrades step groups by run with quick actions
 
-The step's heading SHALL say the whole days left before the horizon run when its start is announced and at least a day ahead ("Use the 24 days left"), else "Recommended upgrades". Recommendations SHALL be grouped by the first run that starts after the ready date on their card ("Ready for run N"), in that order. **Just enough**, **All** and **None** SHALL be one segmented control that sets the ticks and shows which of the three they match; after a tick by hand that matches none, no segment is active. For a target already reached, **Just enough** SHALL read "Toward <next step>" (see the use the time left requirement). How the list is picked, what its points assume and how its dates work SHALL sit behind a closed "How to read this list". New finds SHALL be auto-ticked until the user ticks by hand; afterwards the step SHALL say how many new suggestions are not ticked, with **Tick them**.
+The step's heading SHALL say the calendar days left before the horizon run, as the page header counts them, when upgrades are listed and the run's announced start is at least a day ahead ("Use the 24 days left"), else "Recommended upgrades". Recommendations SHALL be grouped by the first run that starts after the ready date on their card ("Ready for run N"), in that order. **Just enough**, **All** and **None** SHALL be one segmented control that sets the ticks and shows which of the three they match; after a tick by hand that matches none, no segment is active. For a target already reached, **Just enough** SHALL read "Next step" (see the use the time left requirement). How the list is picked, what its points assume and how its dates work SHALL sit behind a closed "How to read this list". New finds SHALL be auto-ticked until the user ticks by hand; afterwards the step SHALL say how many new suggestions are not ticked, with **Tick them**.
 
 #### Scenario: Manual ticks keep later finds visible
 
@@ -136,7 +136,7 @@ Create on the Review step SHALL be enabled as soon as the recommendations the de
 
 ### Requirement: Plan summary on every step
 
-Every step SHALL show a plan summary: the target and its verdict, "Z points spare" or "Z points short", with what the ticked upgrades add, "Tight" when the margin is (see tight margins), the goals to create ("N goals") and the team changes ("N new teams · M removed"). With upgrades ticked toward the next step, the points SHALL be that step's: "Z points short of <step>", or "Reaches <step> too". A Too ambitious target (labelled "Out of reach") SHALL show its warning there with a **Change target** link, in place of a separate banner.
+Every step SHALL show a plan summary: the target and its verdict, with "Tight" beside it when the margin is (see tight margins), "Z points spare" or "Z points short", with what the ticked upgrades add, the goals to create ("N goals") and the team changes ("N new teams · M removed"). With upgrades ticked toward the next step, the points SHALL be that step's: "Z points short of <step>", or "Reaches <step> too". A Too ambitious target (labelled "Out of reach") SHALL show its warning there with a **Change target** link, in place of a separate banner.
 
 #### Scenario: Summary follows the ticks
 

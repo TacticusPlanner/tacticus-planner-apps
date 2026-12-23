@@ -85,10 +85,13 @@ describe("daysLeft", () => {
     { run: 3 as const, startMs, guessMs: startMs, estimated },
   ]
 
-  it("counts whole days to an announced start still ahead", () => {
-    expect(daysLeft(start(25.6 * day), 3, 0)).toBe(25)
-    expect(daysLeft(start(0.5 * day), 3, 0)).toBeNull()
-    expect(daysLeft(start(5 * day), 3, 6 * day)).toBeNull()
+  it("counts calendar days to an announced start still ahead, as the page header does", () => {
+    const noon = new Date(2026, 11, 23, 12).getTime()
+    const midnight = new Date(2027, 0, 17).getTime()
+    // 24 and a half days away, and 25 dates.
+    expect(daysLeft(start(midnight), 3, noon)).toBe(25)
+    expect(daysLeft(start(noon + 0.25 * day), 3, noon)).toBeNull()
+    expect(daysLeft(start(noon), 3, noon + day)).toBeNull()
   })
 
   it("has none for a guessed or unknown start", () => {

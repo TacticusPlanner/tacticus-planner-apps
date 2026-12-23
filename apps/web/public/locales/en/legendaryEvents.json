@@ -1471,7 +1471,7 @@
         "needsUpgrades": "Needs upgrades",
         "tooAmbitious": "Out of reach",
         "checking": "Checking…",
-        "close": "Close"
+        "close": "Almost"
       },
       "estimating": "Checking upgrades…",
       "searchProgressLabel": "Upgrade search progress",
@@ -1486,17 +1486,19 @@
         "shortWithUpgrades": "{{points}} short with every upgrade",
         "noUpgrades": "No upgrades needed",
         "noneFit": "No upgrade is ready in time",
+        "notEnough_one": "{{count}} upgrade isn't enough",
+        "notEnough_other": "{{count}} upgrades aren't enough",
         "upgrades_one": "{{count}} upgrade",
         "upgrades_other": "{{count}} upgrades",
         "days_one": "about {{count}} day",
         "days_other": "about {{count}} days",
-        "closeBelow": "See how to close it below."
+        "closeBelow": "See below how to get the missing points."
       },
       "now": "{{name}}: <stars/> · {{points}} points",
       "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points",
       "headingBy": "What should {{name}} reach by {{date}}?",
       "tight": "Tight",
-      "tightNote": "One lost battle can cost it.",
+      "tightNote": "One lost battle can cost you this target.",
       "close": {
         "title": "Close the last {{points}} points to {{step}}",
         "missions_one": "Do {{count}} more mission",
@@ -1529,7 +1531,7 @@
         "all": "All",
         "none": "None",
         "label": "Select",
-        "toward": "Toward {{step}}"
+        "nextStep": "Next step"
       },
       "newSuggestions_one": "{{count}} new suggestion not selected",
       "newSuggestions_other": "{{count}} new suggestions not selected",

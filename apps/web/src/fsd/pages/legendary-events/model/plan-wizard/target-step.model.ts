@@ -64,6 +64,12 @@ export function targetBar(
   }
 }
 
+export interface TargetPrice {
+  upgrades: number
+  /** Days until the last of them is ready. */
+  days: number
+}
+
 /** What a target costs (spec: target cards say what a step takes): how many of the recommended
  *  upgrades it needs (all of them when they still leave it short) and the days until the last is
  *  ready. */
@@ -72,7 +78,7 @@ export function targetPrice(
   target: StepTarget,
   syncedCeiling: number,
   nowMs: number
-): { upgrades: number; days: number } {
+): TargetPrice {
   const needed = recommendations.slice(
     0,
     recommendationsFor(recommendations, target, syncedCeiling)

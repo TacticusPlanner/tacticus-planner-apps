@@ -1471,7 +1471,7 @@
         "needsUpgrades": "Braucht Verbesserungen",
         "tooAmbitious": "Außer Reichweite",
         "checking": "Wird geprüft…",
-        "close": "Knapp"
+        "close": "Fast erreicht"
       },
       "estimating": "Verbesserungen werden geprüft…",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
@@ -1486,17 +1486,19 @@
         "shortWithUpgrades": "{{points}} zu wenig mit allen Verbesserungen",
         "noUpgrades": "Keine Verbesserungen nötig",
         "noneFit": "Keine Verbesserung wird rechtzeitig fertig",
+        "notEnough_one": "{{count}} Verbesserung reicht nicht",
+        "notEnough_other": "{{count}} Verbesserungen reichen nicht",
         "upgrades_one": "{{count}} Verbesserung",
         "upgrades_other": "{{count}} Verbesserungen",
         "days_one": "etwa {{count}} Tag",
         "days_other": "etwa {{count}} Tage",
-        "closeBelow": "Wie du die Lücke schließt, steht unten."
+        "closeBelow": "Unten siehst du, wie du die fehlenden Punkte bekommst."
       },
       "now": "{{name}}: <stars/> · {{points}} Punkte",
       "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte",
       "headingBy": "Was soll {{name}} bis {{date}} erreichen?",
       "tight": "Eng",
-      "tightNote": "Ein verlorener Kampf kann es kosten.",
+      "tightNote": "Ein verlorener Kampf kann dich dieses Ziel kosten.",
       "close": {
         "title": "Die letzten {{points}} Punkte bis {{step}}",
         "missions_one": "{{count}} weitere Mission erledigen",
@@ -1529,7 +1531,7 @@
         "all": "Alle",
         "none": "Keine",
         "label": "Auswählen",
-        "toward": "Richtung {{step}}"
+        "nextStep": "Nächste Stufe"
       },
       "newSuggestions_one": "{{count}} neuer Vorschlag nicht ausgewählt",
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",

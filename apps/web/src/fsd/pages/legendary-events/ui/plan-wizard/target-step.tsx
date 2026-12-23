@@ -299,16 +299,19 @@ export function TargetStep({
                 closersBelow={close?.step === target.step}
                 lostBattle={draft.lostBattleCost}
                 price={
-                  rechecking ||
-                  current.kind === "tooAmbitious" ||
-                  draft.recommendations.status !== "done"
-                    ? null
-                    : targetPrice(
-                        draft.recommendations.recommendations,
-                        target,
-                        syncedCeiling,
-                        inputs.nowMs
-                      )
+                  rechecking
+                    ? "searching"
+                    : draft.recommendations.status === "unavailable" &&
+                        current.kind !== "reachableNow"
+                      ? null
+                      : targetPrice(
+                          "recommendations" in draft.recommendations
+                            ? draft.recommendations.recommendations
+                            : [],
+                          target,
+                          syncedCeiling,
+                          inputs.nowMs
+                        )
                 }
                 syncedCeiling={syncedCeiling}
                 target={target}

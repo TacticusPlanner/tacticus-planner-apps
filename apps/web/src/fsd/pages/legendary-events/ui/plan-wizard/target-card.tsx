@@ -1,6 +1,7 @@
 import type { KeyboardEvent, Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { Badge } from "@workspace/ui/components/badge"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 import { cn } from "@workspace/ui/lib/utils"
 import { Pressable } from "@workspace/ui/components/pressable"
 
@@ -14,6 +15,7 @@ import type {
   StepVerdict,
 } from "../../model/plan-wizard/plan-ceiling"
 import { isTight, targetBar } from "../../model/plan-wizard/target-step.model"
+import type { TargetPrice } from "../../model/plan-wizard/target-step.model"
 import { numberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 
@@ -62,9 +64,9 @@ export function TargetCard({
   upgradedCeiling: number
   /** The synced points now, marked on the bar (LE audit 4, N7). */
   currentPoints?: number
-  /** The upgrades it takes; null while they are still searched for, can't be estimated, or leave the
-   *  target out of reach. */
-  price: { upgrades: number; days: number } | null
+  /** The upgrades it takes, or for a target out of reach the ones that fall short of it; `searching`
+   *  until that is known, null when it can't be estimated. */
+  price: TargetPrice | "searching" | null
   /** The most points one lost battle can cost. */
   lostBattle: number
   /** Ways to finish this Close target are listed under the cards. */
@@ -191,7 +193,7 @@ export function TargetCard({
             style={{ width: `${bar.upgraded}%` }}
           />
           <span
-            // A target out of reach draws its bar in the neutral colour beside its warning badge,
+            // A target out of reach draws its bar in the neutral colour of its badge,
             // so a long bar can't read as nearly done (LE audit 3, W6).
             className={cn(
               "absolute inset-y-0 left-0",
@@ -210,14 +212,8 @@ export function TargetCard({
           )}
         </span>
       ) : null}
-      {price && target.kind === "points" ? (
-        <span className="text-sm tabular-nums" data-testid="plan-wizard-price">
-          {price.upgrades === 0
-            ? verdict.kind === "reachableNow"
-              ? t("planWizard.target.card.noUpgrades")
-              : t("planWizard.target.card.noneFit")
-            : `${t("planWizard.target.card.upgrades", { count: price.upgrades })} · ${t("planWizard.target.card.days", { count: price.days })}`}
-        </span>
+      {price !== null && target.kind === "points" ? (
+        <PriceLine price={price} verdict={verdict.kind} />
       ) : null}
       <span
         className={cn(
@@ -239,6 +235,38 @@ export function TargetCard({
         </span>
       ) : null}
     </Pressable>
+  )
+}
+
+/** What the target takes, on one line that a skeleton holds while the search runs, so the cards keep
+ *  their height when it ends. */
+function PriceLine({
+  price,
+  verdict,
+}: {
+  price: TargetPrice | "searching"
+  verdict: StepVerdict["kind"]
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  if (price === "searching") {
+    return (
+      <Skeleton className="h-5 w-40" data-testid="plan-wizard-price-loading" />
+    )
+  }
+  const text = () => {
+    if (verdict === "reachableNow") {
+      return t("planWizard.target.card.noUpgrades")
+    }
+    if (price.upgrades === 0) return t("planWizard.target.card.noneFit")
+    if (verdict === "tooAmbitious") {
+      return t("planWizard.target.card.notEnough", { count: price.upgrades })
+    }
+    return `${t("planWizard.target.card.upgrades", { count: price.upgrades })} · ${t("planWizard.target.card.days", { count: price.days })}`
+  }
+  return (
+    <span className="text-sm tabular-nums" data-testid="plan-wizard-price">
+      {text()}
+    </span>
   )
 }
 

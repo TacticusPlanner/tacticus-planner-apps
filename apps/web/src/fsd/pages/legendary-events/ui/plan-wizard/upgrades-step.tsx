@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import { HowToRead, SegmentedControl } from "@/shared/ui"
 
@@ -41,6 +42,7 @@ const TICK_ACTION: Record<TickMode | "byHand", (draft: PlanDraft) => void> = {
 export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
+  const isMobile = useIsMobile()
   const lastRun = draft.runs.at(-1) ?? draft.horizon
   const {
     shownRecommendations: recommendations,
@@ -51,6 +53,10 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
     beyond,
   } = draft
 
+  // Days are only worth using on upgrades the list has.
+  const hasUpgrades =
+    "recommendations" in recommendations &&
+    recommendations.recommendations.length > 0
   const left = daysLeft(
     draft.inputs.runStarts,
     draft.horizon,
@@ -61,7 +67,7 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   const header = (
     <div className="flex flex-col gap-1">
       <h2 className="text-lg font-semibold">
-        {left === null
+        {left === null || !hasUpgrades
           ? t("planWizard.upgrades.heading")
           : t("planWizard.upgrades.headingDays", { count: left })}
       </h2>
@@ -168,9 +174,11 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
               value: mode,
               label:
                 mode === "justEnough" && beyondStep
-                  ? t("planWizard.upgrades.quick.toward", { step: beyondStep })
+                  ? // The line below the list names the step; its name here overflows phones.
+                    t("planWizard.upgrades.quick.nextStep")
                   : t(`planWizard.upgrades.quick.${mode}`),
             }))}
+            stacked={isMobile}
             testId="plan-wizard-upgrades-actions"
             value={draft.tickMode ?? "byHand"}
           />
