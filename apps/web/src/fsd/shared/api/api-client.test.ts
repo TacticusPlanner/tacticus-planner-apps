@@ -331,10 +331,16 @@ describe("typed API client", () => {
 })
 
 describe("apiErrorText", () => {
-  it("shows the API's text, and the fallback when no response came back", () => {
+  it("shows the API's text, and the fallback when the API sent none", () => {
     expect(apiErrorText(new ApiError(400, "Rank is too high."), "Failed")).toBe(
       "Rank is too high."
     )
+    expect(
+      apiErrorText(
+        new ApiError(502, "API request failed with status 502"),
+        "Failed"
+      )
+    ).toBe("Failed")
     expect(apiErrorText(new ApiError(0, "Failed to fetch"), "Failed")).toBe(
       "Failed"
     )

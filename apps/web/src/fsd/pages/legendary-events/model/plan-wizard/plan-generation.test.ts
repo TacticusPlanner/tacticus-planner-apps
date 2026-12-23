@@ -5,6 +5,7 @@ import type { TokenPlanView } from "@/features/legendary-event-tokens"
 import {
   bestStepWithinReach,
   ceilingOf,
+  stepBeyond,
   stepTargets,
   stepVerdict,
 } from "./plan-ceiling"
@@ -28,13 +29,22 @@ import {
   MAX_PLAN_UPGRADES,
   allReady,
   chosenFrom,
+  farmedTogether,
+  previewUpgrade,
   recommendUpgrades,
   recommendUpgradesNow,
 } from "./plan-upgrades"
 import { defaultPlanRun, projectedRosters } from "./plan-inputs"
+import { upgradeSeeds } from "./plan-seeds"
 import { runSliced } from "./run-sliced"
 import type { SliceClock } from "./run-sliced"
-import { EMPTY_PLAN, NOW_MS, RUN_3_START_MS, planInputs } from "./plan.fixtures"
+import {
+  EMPTY_PLAN,
+  NOW_MS,
+  RUN_3_START_MS,
+  farmOneByOne,
+  planInputs,
+} from "./plan.fixtures"
 import { teamClearEstimate } from "@/entities/legendary-event"
 import type { LegendaryEventTeam } from "@/entities/legendary-event"
 
@@ -283,7 +293,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: (_, steps) => steps.length * 10,
+      ...farmOneByOne((_, steps) => steps.length * 10),
       cap: 4,
     })
     expect(result.recommendations.length).toBeGreaterThan(0)
@@ -294,9 +304,15 @@ describe("upgrade recommendations", () => {
     expect(result.recommendations.every((entry) => entry.firstRun === 3)).toBe(
       true
     )
-    const ready = chosenFrom(result.recommendations, NOW_MS).map(
-      (entry) => entry.readyMs
-    )
+    const ready = chosenFrom(
+      result.recommendations,
+      farmedTogether(
+        result.recommendations,
+        farmOneByOne((_, steps) => steps.length * 10).farmTogether,
+        NOW_MS,
+        [{ run: 3, startMs: RUN_3_START_MS }]
+      )
+    ).map((entry) => entry.readyMs)
     expect(ready).toEqual(result.recommendations.map((entry) => entry.readyMs))
   })
 
@@ -308,7 +324,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: (_, steps) => steps.length * 10,
+      ...farmOneByOne((_, steps) => steps.length * 10),
       cap: 4,
     })
     expect(result.recommendations.length).toBeGreaterThan(0)
@@ -329,13 +345,140 @@ describe("upgrade recommendations", () => {
     })
   })
 
+  it("starts with the seeds, whatever they gain, and searches on behind them", () => {
+    const inputs = planInputs()
+    const seeds = upgradeSeeds(
+      inputs,
+      [{ unitId: "bloodMephiston", rank: "Gold2" }],
+      [],
+      new Set()
+    )
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((_, steps) => steps.length * 10),
+      cap: 4,
+      seeds,
+    }
+    const { recommendations } = recommendUpgradesNow(search)
+    expect(recommendations[0]).toMatchObject({
+      unitId: "bloodMephiston",
+      own: true,
+      readyMs: NOW_MS + seeds[0]!.steps.length * 10 * DAY_MS,
+    })
+    expect(recommendations.length).toBeGreaterThan(1)
+    expect(recommendations.slice(1).every((entry) => !entry.own)).toBe(true)
+    expect(recommendations[1]!.readyMs).toBeGreaterThan(
+      recommendations[0]!.readyMs
+    )
+    // The preview before adding it says what the list then shows.
+    expect(previewUpgrade(search, [], seeds[0]!)).toMatchObject({
+      gain: recommendations[0]!.gain,
+      readyMs: recommendations[0]!.readyMs,
+    })
+  })
+
+  it("keeps a seed that is ready too late, adding nothing, and drops one it cannot time", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      cap: 1,
+      seeds: upgradeSeeds(
+        inputs,
+        [{ unitId: "ultraCalgar", rank: "Gold2" }],
+        [],
+        new Set()
+      ),
+    }
+    expect(
+      recommendUpgradesNow({ ...search, ...farmOneByOne(() => 9999) })
+        .recommendations
+    ).toMatchObject([{ unitId: "ultraCalgar", gain: 0, firstRun: null }])
+    expect(
+      recommendUpgradesNow({ ...search, ...farmOneByOne(() => null) })
+        .recommendations
+    ).toEqual([])
+  })
+
+  it("farms a late seed last, so it takes no suggestion and no day from the rest", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((unitId, steps) =>
+        unitId === "bloodMephiston" ? 9999 : steps.length * 10
+      ),
+      cap: 4,
+    }
+    const seeds = upgradeSeeds(
+      inputs,
+      [{ unitId: "bloodMephiston", rank: "Gold2" }],
+      [],
+      new Set()
+    )
+    const without = recommendUpgradesNow(search)
+    const { recommendations, final } = recommendUpgradesNow({
+      ...search,
+      seeds,
+    })
+    const last = recommendations.at(-1)
+    expect(without.recommendations.length).toBeGreaterThan(0)
+    expect(recommendations.slice(0, -1)).toEqual(without.recommendations)
+    expect(last).toMatchObject({
+      unitId: "bloodMephiston",
+      own: true,
+      gain: 0,
+      firstRun: null,
+      ceilingAfter: final.ceiling,
+    })
+    expect(last!.readyMs).toBeGreaterThan(NOW_MS + 9999 * DAY_MS)
+    // One added after it is timed ahead of it too.
+    const next = upgradeSeeds(
+      inputs,
+      [{ unitId: "ultraCalgar", rank: "Gold2" }],
+      [],
+      new Set()
+    )[0]!
+    expect(previewUpgrade(search, [last!], next)).toMatchObject({
+      readyMs: NOW_MS + next.steps.length * 10 * DAY_MS,
+    })
+  })
+
+  it("never suggests a unit left out", () => {
+    const inputs = planInputs()
+    const search = {
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      ...farmOneByOne((_, steps) => steps.length * 10),
+      cap: 4,
+    }
+    const unitId = recommendUpgradesNow(search).recommendations[0]!.unitId
+    const { recommendations } = recommendUpgradesNow({
+      ...search,
+      skipped: new Set([unitId]),
+    })
+    expect(recommendations.length).toBeGreaterThan(0)
+    expect(recommendations.map((entry) => entry.unitId)).not.toContain(unitId)
+  })
+
   it("gives the same result run in slices as in one go", () => {
     const inputs = planInputs()
     const input = {
       ...base,
       inputs,
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: (_: string, steps: readonly unknown[]) => steps.length * 10,
+      ...farmOneByOne(
+        (_: string, steps: readonly unknown[]) => steps.length * 10
+      ),
       cap: 4,
     }
     const whole = recommendUpgradesNow({
@@ -388,7 +531,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => days,
+      ...farmOneByOne(() => days),
     })
     expect(result.recommendations).toEqual([])
     expect(result.stop).toMatchObject({
@@ -409,7 +552,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => null,
+      ...farmOneByOne(() => null),
     })
     expect(result.recommendations).toEqual([])
     expect(result.stop).toMatchObject({ kind: "exhausted", lateUnits: 0 })
@@ -431,7 +574,7 @@ describe("upgrade recommendations", () => {
         },
         targetPoints: Number.POSITIVE_INFINITY,
         enoughPoints,
-        farmingDays: (_, steps) => steps.length * days,
+        ...farmOneByOne((_, steps) => steps.length * days),
       })
 
     it("goes past 12 upgrades while a step is out of reach and they fit before the run", () => {
@@ -493,7 +636,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => 1,
+      ...farmOneByOne(() => 1),
       cap: 1,
     })
     expect(result.recommendations).toHaveLength(1)
@@ -507,7 +650,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy, NO_TEAM_ADJUSTMENTS, 2),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => 1,
+      ...farmOneByOne(() => 1),
       horizon: 2,
     })
     expect(result.recommendations).toEqual([])
@@ -526,7 +669,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator,
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => days,
+      ...farmOneByOne(() => days),
       anyway: true,
       cap: 2,
     })
@@ -540,6 +683,82 @@ describe("upgrade recommendations", () => {
     expect(result.stop).toEqual({ kind: "cap", cap: 2 })
   })
 
+  it("times a round's winner with the chosen ones on one stock, and drops it when that is late", () => {
+    const inputs = planInputs()
+    const evaluator = createPlanEvaluator(inputs, economy)
+    const input = {
+      ...base,
+      inputs,
+      evaluator,
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+    }
+    const runDays = (RUN_3_START_MS - NOW_MS) / DAY_MS
+    // The second upgrade needs what the first took: alone it is ready tomorrow, together never in
+    // time.
+    const result = recommendUpgradesNow({
+      ...input,
+      farmTogether: (parts) =>
+        parts.map((_, index) => ({
+          days: index === 0 ? 1 : runDays + 5,
+          energy: 310,
+          scarcest: { kind: "shards" as const, missing: 12 },
+        })),
+    })
+    expect(result.recommendations).toHaveLength(1)
+    expect(result.recommendations[0]).toMatchObject({
+      readyMs: NOW_MS + DAY_MS,
+      energy: 310,
+      scarcest: { kind: "shards", missing: 12 },
+    })
+    expect(result.stop).toMatchObject({ kind: "exhausted" })
+    expect(
+      result.stop.kind === "exhausted" ? result.stop.lateUnits : 0
+    ).toBeGreaterThan(0)
+  })
+
+  it("pauses between the late winners of one round, so the page can answer in between", () => {
+    const inputs = planInputs()
+    let timed = 0
+    const search = recommendUpgrades({
+      ...base,
+      inputs,
+      evaluator: createPlanEvaluator(inputs, economy),
+      targetPoints: Number.POSITIVE_INFINITY,
+      farmingDays: () => 1,
+      farmTogether: (parts) => {
+        timed += 1
+        return parts.map(() => ({ days: 365, energy: 0, scarcest: null }))
+      },
+    })
+    let mostInOneStep = 0
+    for (;;) {
+      const before = timed
+      const { done } = search.next()
+      mostInOneStep = Math.max(mostInOneStep, timed - before)
+      if (done) break
+    }
+    expect(timed).toBeGreaterThan(1)
+    expect(mostInOneStep).toBe(1)
+  })
+
+  it("moves an upgrade to an earlier run when fewer are farmed before it", () => {
+    const upgrade = (unitId: string) =>
+      ({ unitId, steps: [], firstRun: 3, days: 32 }) as unknown as Parameters<
+        typeof farmedTogether
+      >[0][number]
+    const [farming] = farmedTogether(
+      [upgrade("ultraTitus")],
+      () => [{ days: 8, energy: 0, scarcest: null }],
+      NOW_MS,
+      [
+        { run: 2, startMs: NOW_MS + 12 * DAY_MS },
+        { run: 3, startMs: NOW_MS + 40 * DAY_MS },
+      ]
+    )
+    expect(farming).toMatchObject({ days: 8, firstRun: 2 })
+  })
+
   it("plans anyway past the horizon, grouping steps by the run they are ready for", () => {
     const inputs = planInputs()
     const result = recommendUpgradesNow({
@@ -547,7 +766,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy, NO_TEAM_ADJUSTMENTS, 2),
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: () => 1,
+      ...farmOneByOne(() => 1),
       horizon: 2,
       anyway: true,
       cap: 1,
@@ -559,8 +778,11 @@ describe("upgrade recommendations", () => {
   it("says when the last of a set of upgrades is ready", () => {
     expect(allReady([], NOW_MS)).toBeNull()
     expect(
-      allReady([{ farmingDays: 3 }, { farmingDays: 4.5 }], NOW_MS)
-    ).toEqual({ readyMs: NOW_MS + 7.5 * DAY_MS, days: 7.5 })
+      allReady(
+        [{ readyMs: NOW_MS + 7 * DAY_MS }, { readyMs: NOW_MS + 3 * DAY_MS }],
+        NOW_MS
+      )
+    ).toEqual({ readyMs: NOW_MS + 7 * DAY_MS, days: 7 })
   })
 
   it("stops planning anyway once the target is reached", () => {
@@ -572,7 +794,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator,
       targetPoints: baseline + 1,
-      farmingDays: () => 1,
+      ...farmOneByOne(() => 1),
       anyway: true,
     })
     expect(result.recommendations).toHaveLength(1)
@@ -586,7 +808,7 @@ describe("upgrade recommendations", () => {
       inputs,
       evaluator: createPlanEvaluator(inputs, economy),
       targetPoints: 0,
-      farmingDays: () => 1,
+      ...farmOneByOne(() => 1),
     })
     expect(result.recommendations).toEqual([])
     expect(result.stop).toEqual({ kind: "target" })
@@ -618,13 +840,33 @@ describe("targets and verdicts", () => {
       kind: "tooAmbitious",
       short: 5864,
     })
+    // 200 short of 10,650 with every upgrade is within 2%; 230 short of 10,680 is not.
+    expect(stepVerdict(target(10_650), 6136, 10_450)).toEqual({
+      kind: "close",
+      short: 4514,
+    })
+    expect(stepVerdict(target(10_680), 6136, 10_450).kind).toBe("tooAmbitious")
     expect(
       bestStepWithinReach([
         { step: "fourStars", verdict: { kind: "needsUpgrades", short: 1 } },
         { step: "fiveStars", verdict: { kind: "needsUpgrades", short: 2 } },
-        { step: "blueStar", verdict: { kind: "tooAmbitious", short: 3 } },
+        { step: "blueStar", verdict: { kind: "close", short: 3 } },
+        { step: "mythic", verdict: { kind: "tooAmbitious", short: 4 } },
       ])
     ).toBe("fiveStars")
+  })
+
+  it("aims a target already reached at the next step", () => {
+    const four = { step: "fourStars", kind: "points", points: 5000 } as const
+    const five = { step: "fiveStars", kind: "points", points: 6000 } as const
+    const blue = { step: "blueStar", kind: "points", points: 9000 } as const
+    const targets = [four, five, blue]
+    expect(stepBeyond(targets, four, 7000)).toBe(blue)
+    expect(stepBeyond(targets, five, 5500)).toBeNull()
+    expect(stepBeyond(targets, blue, 9500)).toBeNull()
+    expect(
+      stepBeyond([five, { step: "mythic", kind: "unreachable" }], five, 7000)
+    ).toBeNull()
   })
 })
 
@@ -696,12 +938,12 @@ describe("storedTeamsCeiling (LE audit 4, N1)", () => {
       inputs,
       evaluator,
       targetPoints: Number.POSITIVE_INFINITY,
-      farmingDays: (_, steps) => steps.length * 10,
+      ...farmOneByOne((_, steps) => steps.length * 10),
       cap: 1,
     })
     const first = result.recommendations[0]
     expect(first).toBeDefined()
-    const ticked = evaluator.evaluate(chosenFrom([first!], NOW_MS))
+    const ticked = evaluator.evaluate(chosenFrom([first!], [first!]))
 
     // What the event page reads after Create: the ticked teams, stored, on the synced roster,
     // with no team generated (kept teams only, every lane already at its teams).

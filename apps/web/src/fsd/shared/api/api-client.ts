@@ -116,12 +116,12 @@ export function hasProblemText(error: ApiError): boolean {
 }
 
 /**
- * The text to show for a failed call: the API's own, or `fallback` when the API sent none. A request
- * that got no response carries only the browser's untranslated text ("Failed to fetch"), so it reads
- * as `fallback` too.
+ * The text to show for a failed call: the API's own, or `fallback` when the API sent none. That
+ * covers a response without a problem body (a proxy's error page) and a request that got no response,
+ * whose errors carry only untranslated text ("API request failed with status 502", "Failed to fetch").
  */
 export function apiErrorText<T>(error: unknown, fallback: T): string | T {
-  return error instanceof ApiError && error.status !== 0 && error.message
+  return error instanceof ApiError && hasProblemText(error)
     ? error.message
     : fallback
 }

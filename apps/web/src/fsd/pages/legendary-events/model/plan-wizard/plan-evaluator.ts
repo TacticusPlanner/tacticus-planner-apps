@@ -36,6 +36,13 @@ export const NO_TEAM_ADJUSTMENTS: TeamAdjustments = {
   added: [],
 }
 
+/** Whether the teams differ from the suggested ones by the player's own changes. */
+export const hasTeamAdjustments = (adjustments: TeamAdjustments) =>
+  adjustments.replace ||
+  adjustments.removed.size > 0 ||
+  adjustments.edited.size > 0 ||
+  adjustments.added.length > 0
+
 export interface PlanEvaluation {
   rosters: Map<LegendaryEventRun, ReadonlyMap<string, LegendaryEventRosterUnit>>
   /** In lane order, then team order. */
@@ -48,8 +55,30 @@ export interface PlanEvaluator {
   evaluate: (chosen: readonly ChosenUpgrade[]) => PlanEvaluation
 }
 
+/** The kept draft's changes without the added teams a Create has saved since: one lane can be saved
+ *  while another fails, and the stored team would then be listed beside its own draft. */
+export function withoutSavedAdditions(
+  adjustments: TeamAdjustments,
+  storedTeams: PlanInputs["plan"]["teams"]
+): TeamAdjustments {
+  // Replace drops the stored teams, so an equal added one is still to be made.
+  if (adjustments.replace || adjustments.added.length === 0) return adjustments
+  const saved = new Set(
+    storedTeams
+      .filter((team) => !adjustments.removed.has(team.id))
+      .map((team) => `${team.laneId}:${memberKey(team.memberUnitIds)}`)
+  )
+  return {
+    ...adjustments,
+    added: adjustments.added.filter(
+      (team) => !saved.has(`${team.laneId}:${memberKey(team.memberUnitIds)}`)
+    ),
+  }
+}
+
 /** The lane's starting teams: kept stored teams (unless replaced) with the user's edits, removals
- *  and additions applied. */
+ *  and additions applied. An edit of a stored team that has changed since is left out, so Create
+ *  can't put the older version back. */
 function laneStart(
   inputs: PlanInputs,
   planLane: PlanInputs["lanes"][number],
@@ -64,7 +93,10 @@ function laneStart(
     ...adjustments.added.filter((team) => team.laneId === laneId),
   ]
     .filter((team) => !adjustments.removed.has(team.key))
-    .map((team) => adjustments.edited.get(team.key) ?? team)
+    .map((team) => {
+      const edit = adjustments.edited.get(team.key)
+      return edit && edit.base === team.base ? edit : team
+    })
 }
 
 /**

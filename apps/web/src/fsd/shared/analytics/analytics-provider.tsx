@@ -311,8 +311,12 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_id: event.eventId,
             goals: event.goals,
+            existing_goals: event.existingGoals,
             teams: event.teams,
             ok: event.ok,
+            goal_placement: event.goalPlacement,
+            failed_parts: event.failedParts,
+            failure_reasons: event.failureReasons,
           })
           break
         case "legendary_event_annotation_set":

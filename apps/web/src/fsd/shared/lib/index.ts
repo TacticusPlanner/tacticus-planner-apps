@@ -19,6 +19,7 @@ export {
   localIsoDate,
   localToday,
   formatEventCountdown,
+  localDaysBetween,
   formatRelativeTime,
   getDeviceFirstDayOfWeek,
   dateTimeFormat,

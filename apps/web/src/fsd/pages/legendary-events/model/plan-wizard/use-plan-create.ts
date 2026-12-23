@@ -4,9 +4,11 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import {
   createCombinedGoals,
+  goalOrderConflict,
   goalQueries,
-  isGoalLimitError,
+  inFlightInGlobalOrder,
   MAX_GOALS_PER_TYPE,
+  updateGoalOrder,
 } from "@/entities/goal"
 import {
   createLegendaryEventTeam,
@@ -23,8 +25,8 @@ import type {
   LegendaryEventTeam,
 } from "@/entities/legendary-event"
 import {
+  changeProjectMembership,
   createProject,
-  isProjectLimitError,
   MAX_PROJECTS,
   newProjectColorFromCache,
   projectQueries,
@@ -34,7 +36,13 @@ import type { ProjectTarget } from "@/entities/project"
 import { assertLaneHasRoom } from "@/features/legendary-event-plan"
 import { apiErrorText } from "@/shared/api"
 
-import { upgradeChainGoalSpecs } from "@/features/upgrade-farming"
+import {
+  NoProjectError,
+  PlanChangedError,
+  createFailureReason,
+} from "./create-failure"
+import type { CreateFailureReason } from "./create-failure"
+import { chainGoalSpecs } from "./plan-create"
 import type { PlanDestination, PlanWrites } from "./plan-create"
 import { memberKey } from "./plan-teams"
 import type { DraftTeam } from "./plan-teams"
@@ -44,11 +52,17 @@ export type CreateItemStatus = "pending" | "done" | "failed"
 /** One line of the creation checklist (spec: each item shows pending, done or failed). */
 export interface CreateItem {
   key: string
-  kind: "project" | "goals" | "teams" | "runs"
+  kind: "project" | "existingGoals" | "goals" | "goalOrder" | "teams" | "runs"
   /** The unit (goals) or lane (teams) the item is about. */
   subject?: string
   status: CreateItemStatus
   error?: string
+}
+
+/** The parts of Create that failed and why, as the analytics event reports them. */
+export interface CreateFailure {
+  part: CreateItem["kind"]
+  reason: CreateFailureReason
 }
 
 const sortedObjectives = (indexes: readonly number[]) =>
@@ -170,6 +184,20 @@ export async function writeLane(
   return plan
 }
 
+/** The goals among `goalIds` that still exist. The wizard read them when it opened, and the API
+ *  refuses the whole list when one of them has been deleted since. */
+async function stillExisting(
+  queryClient: ReturnType<typeof useQueryClient>,
+  goalIds: readonly string[]
+): Promise<string[]> {
+  const list = await queryClient.query({
+    ...goalQueries.list(false),
+    staleTime: 0,
+  })
+  const existing = new Set(list.goals.map((goal) => goal.goalId))
+  return goalIds.filter((goalId) => existing.has(goalId))
+}
+
 /** The run and points the wizard planned for: the project's target keeps them, so its deadline
  *  stays on that run once the run starts (LE audit 4, A2). */
 export interface PlanProjectTarget {
@@ -207,18 +235,52 @@ async function aimExistingProject(
 }
 
 /**
+ * Moves the plan's goals to the top of the account's order, in `goalIds`' order. Each try reads the
+ * order afresh, since the goals were just created; one that changed meanwhile is read once more.
+ */
+async function farmGoalsFirst(
+  queryClient: ReturnType<typeof useQueryClient>,
+  goalIds: readonly string[]
+) {
+  const move = async () => {
+    const list = await queryClient.query({
+      ...goalQueries.list(false),
+      staleTime: 0,
+    })
+    const order = inFlightInGlobalOrder(list.goals).map((goal) => goal.goalId)
+    const inPlan = goalIds.filter((goalId) => order.includes(goalId))
+    // The plan's own order, not the one its goals had among the others.
+    const block = [
+      ...inPlan,
+      ...order.filter((goalId) => !inPlan.includes(goalId)),
+    ]
+    if (block.every((goalId, at) => goalId === order[at])) return
+    await updateGoalOrder(block, list.orderRevision)
+  }
+  try {
+    await move()
+  } catch (error) {
+    if (!goalOrderConflict(error)) throw error
+    await move()
+  }
+}
+
+/**
  * Create (spec: creation files goals in a project targeting the event): the project when new, each
- * unit's goals in one combined creation into it, each lane's team writes through the plan's write
+ * unit's goals in one combined creation into it, the goals moved to the top when they are farmed
+ * first, each lane's team writes through the plan's write
  * queue, then the edited run inputs. Every item reports its own result; Retry resends only the
  * failed ones. Nothing is rolled back.
  */
 export function usePlanCreate(eventId: string) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(["common", "legendaryEvents"])
   const queryClient = useQueryClient()
   const { enqueue } = usePlanWriteQueue(eventId)
   const [items, setItems] = useState<CreateItem[]>([])
   const [running, setRunning] = useState(false)
   const projectId = useRef<string | null>(null)
+  /** The goals made for each unit, kept for a retry's order. */
+  const createdGoalIds = useRef(new Map<string, string[]>())
 
   const setStatus = (key: string, status: CreateItemStatus, error?: string) =>
     setItems((current) =>
@@ -227,6 +289,46 @@ export function usePlanCreate(eventId: string) {
       )
     )
 
+  // The causes with a fixed name read as translated copy; the rest keep the server's text.
+  const failureText = (error: unknown, reason: CreateFailureReason) => {
+    switch (reason) {
+      case "goalLimit":
+        return t("goals.limits.goalLimitReachedGeneric", {
+          max: MAX_GOALS_PER_TYPE,
+        })
+      case "projectLimit":
+        return t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
+      case "planChanged":
+      case "noProject":
+      case "network":
+      case "server":
+        return t(`legendaryEvents:planWizard.review.failures.${reason}`)
+      default:
+        return apiErrorText(error, t("goals.toasts.actionError"))
+    }
+  }
+
+  /** One write through the plan's queue. The queue reports only an outcome, so the error behind it is
+   *  kept for the failure's reason. */
+  const saved = async (
+    send: (base: LegendaryEventPlan) => Promise<LegendaryEventPlan>
+  ) => {
+    let cause: unknown
+    const outcome = await enqueue({
+      send: async (base) => {
+        try {
+          return await send(base)
+        } catch (error) {
+          cause = error
+          throw error
+        }
+      },
+    })
+    if (outcome === "saved") return
+    if (outcome === "conflict") throw new PlanChangedError()
+    throw cause instanceof Error ? cause : new Error(outcome)
+  }
+
   const run = async ({
     writes,
     destination,
@@ -234,22 +336,43 @@ export function usePlanCreate(eventId: string) {
     projectTarget,
     runs,
     teamName,
+    farmFirst,
     onlyFailed,
   }: {
     writes: PlanWrites
-    destination: PlanDestination
+    /** Null when there is no goal to file: no project is made. */
+    destination: PlanDestination | null
     targetEventId: string
     projectTarget: PlanProjectTarget
     runs: readonly LegendaryEventRun[]
     teamName: (team: DraftTeam) => string
+    /** Each unit's existing goals, in the order the plan farms them, when they go before the
+     *  player's other goals; null leaves the order as it is. */
+    farmFirst: readonly { unitId: string; goalIds: readonly string[] }[] | null
     onlyFailed: boolean
-  }): Promise<{ ok: boolean; projectId: string | null }> => {
+  }): Promise<{
+    ok: boolean
+    projectId: string | null
+    failures: CreateFailure[]
+  }> => {
+    const existingGoalIds = writes.existingGoals.flatMap(
+      (entry) => entry.goalIds
+    )
     const planned: CreateItem[] = [
-      ...(destination.kind === "new"
+      ...(destination?.kind === "new"
         ? [
             {
               key: "project",
               kind: "project" as const,
+              status: "pending" as const,
+            },
+          ]
+        : []),
+      ...(existingGoalIds.length > 0
+        ? [
+            {
+              key: "existingGoals",
+              kind: "existingGoals" as const,
               status: "pending" as const,
             },
           ]
@@ -260,6 +383,15 @@ export function usePlanCreate(eventId: string) {
         subject: chain.unitId,
         status: "pending" as const,
       })),
+      ...(farmFirst
+        ? [
+            {
+              key: "goalOrder",
+              kind: "goalOrder" as const,
+              status: "pending" as const,
+            },
+          ]
+        : []),
       ...writes.lanes.map((lane) => ({
         key: `teams:${lane.laneId}`,
         kind: "teams" as const,
@@ -273,7 +405,13 @@ export function usePlanCreate(eventId: string) {
     const previous = new Map(items.map((item) => [item.key, item.status]))
     const todo = new Set(
       planned
-        .filter((item) => !onlyFailed || previous.get(item.key) !== "done")
+        // The order is set again with every retry: a goal it brings goes to the end.
+        .filter(
+          (item) =>
+            !onlyFailed ||
+            item.kind === "goalOrder" ||
+            previous.get(item.key) !== "done"
+        )
         .map((item) => item.key)
     )
     setItems(
@@ -282,27 +420,19 @@ export function usePlanCreate(eventId: string) {
       )
     )
     setRunning(true)
-    let ok = true
+    const failures: CreateFailure[] = []
+    const kindOf = new Map(planned.map((item) => [item.key, item.kind]))
     const attempt = async (key: string, send: () => Promise<unknown>) => {
-      if (!todo.has(key)) return true
+      const part = kindOf.get(key)
+      if (!part || !todo.has(key)) return true
       try {
         await send()
         setStatus(key, "done")
         return true
       } catch (error) {
-        // The account caps read as translated copy; other failures keep the server's text.
-        setStatus(
-          key,
-          "failed",
-          isGoalLimitError(error)
-            ? t("goals.limits.goalLimitReachedGeneric", {
-                max: MAX_GOALS_PER_TYPE,
-              })
-            : isProjectLimitError(error)
-              ? t("goals.limits.projectLimitReached", { max: MAX_PROJECTS })
-              : apiErrorText(error, t("goals.toasts.actionError"))
-        )
-        ok = false
+        const reason = createFailureReason(error)
+        setStatus(key, "failed", failureText(error, reason))
+        failures.push({ part, reason })
         return false
       }
     }
@@ -313,48 +443,64 @@ export function usePlanCreate(eventId: string) {
       run: projectTarget.run,
       points: projectTarget.points,
     }
-    if (destination.kind === "existing") {
+    if (destination?.kind === "existing") {
       projectId.current = destination.projectId
       if (!onlyFailed) {
         await aimExistingProject(queryClient, destination.projectId, target)
       }
     }
-    const projectOk = await attempt("project", async () => {
+    await attempt("project", async () => {
       const project = await createProject({
-        name: destination.kind === "new" ? destination.name : "",
+        name: destination?.kind === "new" ? destination.name : "",
         description: null,
         color: newProjectColorFromCache(queryClient),
         target,
       })
       projectId.current = project.projectId
     })
-    const createdProjectId = projectId.current
-    if (projectOk && createdProjectId) {
-      for (const chain of writes.goals) {
-        const first = chain.steps[0]
-        await attempt(`goals:${chain.unitId}`, () =>
-          createCombinedGoals({
+    // Without its project a goal is not created: it would land in the default one.
+    const intoProject =
+      (send: (projectId: string) => Promise<unknown>) => () =>
+        projectId.current === null
+          ? Promise.reject(new NoProjectError())
+          : send(projectId.current)
+    await attempt(
+      "existingGoals",
+      intoProject(async (id) => {
+        const goalIds = await stillExisting(queryClient, existingGoalIds)
+        await changeProjectMembership(
+          id,
+          destination?.kind === "existing" ? destination.goalIds : [],
+          (current) => [...current, ...goalIds]
+        )
+      })
+    )
+    for (const chain of writes.goals) {
+      await attempt(
+        `goals:${chain.unitId}`,
+        intoProject(async (id) => {
+          const { goals } = await createCombinedGoals({
             entityType: "Character",
             entityId: chain.unitId,
-            projects: [{ projectId: createdProjectId }],
-            goals: upgradeChainGoalSpecs(
-              chain.request,
-              first?.kind === "unlock"
-                ? first.unit.progressionIndex
-                : undefined,
-              chain.shardSources
-            ),
+            projects: [{ projectId: id }],
+            goals: chainGoalSpecs(chain),
           })
-        )
-      }
-    } else {
-      for (const chain of writes.goals) {
-        if (todo.has(`goals:${chain.unitId}`)) {
-          setStatus(`goals:${chain.unitId}`, "failed")
-        }
-      }
-      ok = false
+          createdGoalIds.current.set(
+            chain.unitId,
+            goals.map((goal) => goal.goalId)
+          )
+        })
+      )
     }
+    await attempt("goalOrder", () =>
+      farmGoalsFirst(
+        queryClient,
+        (farmFirst ?? []).flatMap(({ unitId, goalIds }) => [
+          ...goalIds,
+          ...(createdGoalIds.current.get(unitId) ?? []),
+        ])
+      )
+    )
     void queryClient.invalidateQueries({ queryKey: goalQueries.lists() })
     // The wizard's project gained the new goals (its `goalIds`).
     void queryClient.invalidateQueries({
@@ -363,28 +509,21 @@ export function usePlanCreate(eventId: string) {
 
     for (const lane of writes.lanes) {
       await attempt(`teams:${lane.laneId}`, async () => {
-        const outcome = await enqueue({
-          send: (base) => writeLane(eventId, base, lane, runs, teamName),
-        })
-        if (outcome !== "saved") throw new Error(outcome)
+        await saved((base) => writeLane(eventId, base, lane, runs, teamName))
       })
     }
     await attempt("runs", async () => {
       for (const entry of writes.runs) {
-        const outcome = await enqueue({
-          send: (base) =>
-            updateLegendaryEventRunInputs(eventId, entry.run, {
-              expectedRevision: base.revision,
-              ...entry.values,
-            }),
-        })
-        if (outcome !== "saved" && outcome !== "skipped") {
-          throw new Error(outcome)
-        }
+        await saved((base) =>
+          updateLegendaryEventRunInputs(eventId, entry.run, {
+            expectedRevision: base.revision,
+            ...entry.values,
+          })
+        )
       }
     })
     setRunning(false)
-    return { ok, projectId: projectId.current }
+    return { ok: failures.length === 0, projectId: projectId.current, failures }
   }
 
   return { items, running, run }

@@ -1,64 +1,98 @@
-import { useId } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { Plus, Undo2 } from "lucide-react"
 import { Link } from "react-router"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
-import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
-import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { cn } from "@workspace/ui/lib/utils"
+import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
-import { useGoalLabels } from "@/features/legendary-event-goals"
-import type { GoalLabels } from "@/features/legendary-event-goals"
-import { EntityIcon, HowToRead, RankBadge } from "@/shared/ui"
+import { EntityIcon, HowToRead, SegmentedControl } from "@/shared/ui"
 
-import type { LegendaryEventRun, UpgradeStep } from "@/entities/legendary-event"
+import type { LegendaryEventRun } from "@/entities/legendary-event"
 
 import {
-  recommendationParts,
+  daysLeft,
   shortfallReasons,
   upgradeGroups,
-  shownGain,
   upgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
 import type {
   ShortfallReason,
   UpgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
+import { hasTeamAdjustments } from "../../model/plan-wizard/plan-evaluator"
+import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
 
+import { AddUpgradeDialog } from "./add-upgrade-dialog"
+import { UpgradeCard } from "./upgrade-card"
+
+const TICK_MODES = ["justEnough", "all", "none"] as const
+const TICK_ACTION: Record<TickMode | "byHand", (draft: PlanDraft) => void> = {
+  justEnough: (draft) => draft.tickJustEnough(),
+  all: (draft) => draft.tickAll(),
+  none: (draft) => draft.tickNone(),
+  // Not an option of its own: ticks set by hand match none of the three.
+  byHand: () => undefined,
+}
+
 /**
  * Step 2 (spec: upgrades step groups by run with quick actions): the recommendations grouped by the
- * first run they help, each with a tick, the points it adds, the ceiling after it against the
- * target and when it is ready. Just enough, All and None set the ticks; the target's
- * recommendations start ticked and new finds are ticked until the user ticks by hand. The line
- * below says whether the ticked ones reach the target.
+ * first run they help, each a card to tick. Just enough, All and None set the ticks and show which
+ * of them holds; the target's recommendations start ticked and new finds are ticked until the user
+ * ticks by hand. The line below says whether the ticked ones reach the target.
  */
-export function UpgradesStep({ draft }: { draft: PlanDraft }) {
+export function UpgradesStep({
+  draft,
+  onSkipTeams,
+}: {
+  draft: PlanDraft
+  /** Opens Review with the teams as they are. */
+  onSkipTeams: () => void
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const tickLabelId = useId()
   const dateLocale = useDateLocale()
-  const number = numberFormat(i18n.language)
-  const labels = useGoalLabels()
+  const isMobile = useIsMobile()
+  const [adding, setAdding] = useState(false)
+  const addRef = useRef<HTMLButtonElement>(null)
   const lastRun = draft.runs.at(-1) ?? draft.horizon
   const {
     shownRecommendations: recommendations,
     chosenTarget,
     evaluation,
-    baseCeiling,
+    withoutUpgradesCeiling,
     planAnyway,
+    beyond,
   } = draft
+
+  // Days are only worth using on upgrades the list has.
+  const hasUpgrades =
+    "recommendations" in recommendations &&
+    recommendations.recommendations.length > 0
+  const left = daysLeft(
+    draft.inputs.runStarts,
+    draft.horizon,
+    draft.inputs.nowMs
+  )
+  const beyondStep = beyond ? t(`outlook.steps.${beyond.step}`) : null
 
   const header = (
     <div className="flex flex-col gap-1">
       <h2 className="text-lg font-semibold">
-        {t("planWizard.upgrades.heading")}
+        {left === null || !hasUpgrades
+          ? t("planWizard.upgrades.heading")
+          : t("planWizard.upgrades.headingDays", { count: left })}
       </h2>
-      <p className="text-sm text-muted-foreground">
-        {t("planWizard.upgrades.description")}
-      </p>
+      <HowToRead summary={t("planWizard.upgrades.howTo.summary")}>
+        <ul className="flex list-disc flex-col gap-1 ps-4">
+          <li>{t("planWizard.upgrades.howTo.picked")}</li>
+          <li>{t("planWizard.upgrades.howTo.points")}</li>
+          <li>{t("planWizard.upgrades.howTo.dates")}</li>
+        </ul>
+      </HowToRead>
     </div>
   )
   if (recommendations.status === "estimating") {
@@ -94,7 +128,12 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
   // Plan anyway counts every ticked upgrade as done (spec: Plan anyway past this event's runs).
   const ceiling =
     (planAnyway.active ? planAnyway.ceiling : evaluation.ceiling) ?? 0
-  const verdict = upgradesVerdict(targetPoints, baseCeiling, ceiling)
+  const verdict = upgradesVerdict(
+    targetPoints,
+    withoutUpgradesCeiling,
+    ceiling,
+    beyond?.points
+  )
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -131,36 +170,33 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
 
   return (
     <section className="flex flex-col gap-4" data-testid="plan-wizard-upgrades">
-      {header}
+      <div className="flex flex-col gap-2">
+        {header}
+        {onslaughtNotice}
+      </div>
       {planAnyway.active ? (
         <PlanAnywayNotice
           lastRun={lastRun}
           onOff={() => draft.setPlanAnyway(false)}
         />
       ) : null}
-      {onslaughtNotice}
       {finishedEmpty ? null : (
         <>
-          {/* A labelled row: "Tick" names what the three buttons do (LE audit 2, W7). */}
-          <div
-            aria-labelledby={tickLabelId}
-            className="flex flex-wrap items-center gap-2"
-            data-testid="plan-wizard-upgrades-actions"
-            role="group"
-          >
-            <span className="text-sm text-muted-foreground" id={tickLabelId}>
-              {t("planWizard.upgrades.quick.label")}
-            </span>
-            <Button onClick={draft.tickJustEnough} size="sm" variant="outline">
-              {t("planWizard.upgrades.quick.justEnough")}
-            </Button>
-            <Button onClick={draft.tickAll} size="sm" variant="outline">
-              {t("planWizard.upgrades.quick.all")}
-            </Button>
-            <Button onClick={draft.tickNone} size="sm" variant="outline">
-              {t("planWizard.upgrades.quick.none")}
-            </Button>
-          </div>
+          <SegmentedControl
+            label={t("planWizard.upgrades.quick.label")}
+            onValueChange={(mode) => TICK_ACTION[mode](draft)}
+            options={TICK_MODES.map((mode) => ({
+              value: mode,
+              label:
+                mode === "justEnough" && beyondStep
+                  ? // The line below the list names the step; its name here overflows phones.
+                    t("planWizard.upgrades.quick.nextStep")
+                  : t(`planWizard.upgrades.quick.${mode}`),
+            }))}
+            stacked={isMobile}
+            testId="plan-wizard-upgrades-actions"
+            value={draft.tickMode ?? "byHand"}
+          />
           {draft.newSuggestions > 0 ? (
             <p
               className="flex flex-wrap items-center gap-x-2 text-sm"
@@ -179,12 +215,9 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
               </Button>
             </p>
           ) : null}
-          {targetPoints !== null ? (
-            <p className="text-sm text-muted-foreground">
-              {t("planWizard.upgrades.ceilingNote")}
-            </p>
-          ) : null}
-          {upgradeGroups(list).map((group) => (
+          {upgradeGroups(
+            list.map((entry, index) => draft.farmingOf(index) ?? entry)
+          ).map((group) => (
             <section
               className="flex flex-col gap-2"
               data-run={group.run ?? "later"}
@@ -193,105 +226,53 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
             >
               <h3 className="text-sm font-semibold">
                 {group.run === null
-                  ? t("planWizard.upgrades.groupLater", { run: lastRun })
+                  ? t("planWizard.upgrades.groupLater", {
+                      run: planAnyway.active ? lastRun : draft.horizon,
+                    })
                   : t("planWizard.upgrades.group", { run: group.run })}
               </h3>
               <ol className="flex flex-col gap-2">
-                {group.indexes.map((index) => {
-                  const recommendation = list[index]
-                  if (!recommendation) return null
-                  const checked = draft.ticked.has(index)
-                  const id = `plan-upgrade-${index}`
-                  return (
-                    <li
-                      className={cn(
-                        "flex items-start gap-3 rounded-xl border p-3",
-                        checked && "border-primary/60"
-                      )}
-                      data-testid="plan-wizard-upgrade"
-                      data-unit={recommendation.unitId}
-                      key={`${recommendation.unitId}:${index}`}
-                    >
-                      <Checkbox
-                        checked={checked}
-                        className="mt-2"
-                        id={id}
-                        onCheckedChange={() => draft.toggle(index)}
-                      />
-                      <EntityIcon
-                        size="portrait-sm"
-                        alt=""
-                        className="shrink-0 rounded-full"
-                        src={characterIcon(recommendation.unitId as UnitId)}
-                      />
-                      {/* Name and points on one line, then the rank and its timing on the
-                          next, so nothing wraps into a narrow middle column (LE audit 2, W5). */}
-                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <div className="flex min-w-0 items-baseline justify-between gap-2">
-                          <label className="truncate font-medium" htmlFor={id}>
-                            {draft.inputs.nameOf(recommendation.unitId)}
-                          </label>
-                          <span className="shrink-0 text-sm font-medium tabular-nums">
-                            {t("planWizard.upgrades.gain", {
-                              points: number.format(
-                                shownGain(list, index, baseCeiling)
-                              ),
-                            })}
-                          </span>
-                        </div>
-                        <RecommendationSteps
-                          steps={recommendation.steps}
-                          labels={labels}
-                        />
-                        <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted-foreground">
-                          <span>
-                            {t("planWizard.upgrades.readyAfter", {
-                              count: Math.ceil(recommendation.farmingDays),
-                              date: formatShortDate(
-                                recommendation.readyMs,
-                                dateLocale
-                              ),
-                            })}
-                          </span>
-                          <span
-                            className="tabular-nums"
-                            data-testid="plan-wizard-upgrade-ceiling"
-                          >
-                            {targetPoints === null
-                              ? t("planWizard.upgrades.ceilingAfter", {
-                                  ceiling: number.format(
-                                    recommendation.ceilingAfter
-                                  ),
-                                })
-                              : t("planWizard.upgrades.ceilingAfterTarget", {
-                                  ceiling: number.format(
-                                    recommendation.ceilingAfter
-                                  ),
-                                  points: number.format(targetPoints),
-                                })}
-                          </span>
-                        </div>
-                        {recommendation.alreadyPlanned ? (
-                          <Badge className="self-start" variant="outline">
-                            {t("planWizard.upgrades.alreadyPlanned")}
-                          </Badge>
-                        ) : null}
-                      </div>
-                    </li>
-                  )
-                })}
+                {group.indexes.map((index) => (
+                  <UpgradeCard draft={draft} index={index} key={index} />
+                ))}
               </ol>
             </section>
           ))}
         </>
       )}
+      {draft.skippedUnits.length > 0 ? <SkippedUnits draft={draft} /> : null}
+      <Button
+        className="self-start"
+        data-testid="plan-wizard-add-upgrade-open"
+        onClick={() => setAdding(true)}
+        ref={addRef}
+        variant="outline"
+      >
+        <Plus aria-hidden="true" />
+        {t("planWizard.upgrades.own.add")}
+      </Button>
+      {adding ? (
+        <AddUpgradeDialog
+          draft={draft}
+          onClose={() => setAdding(false)}
+          // Opened from state, so focus goes back to its button by hand.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            addRef.current?.focus()
+          }}
+        />
+      ) : null}
       {recommendations.status === "running" && !draft.targetSettled ? (
         <p className="text-sm text-muted-foreground" role="status">
           {t("planWizard.upgrades.running")}
         </p>
       ) : null}
       {verdict ? (
-        <VerdictLine anyway={planAnyway.active} verdict={verdict} />
+        <VerdictLine
+          anyway={planAnyway.active}
+          beyondStep={beyondStep}
+          verdict={verdict}
+        />
       ) : null}
       {planAnyway.ready ? (
         <p
@@ -317,16 +298,62 @@ export function UpgradesStep({ draft }: { draft: PlanDraft }) {
       {planAnyway.offered && !planAnyway.active ? (
         <PlanAnywayOffer onOn={() => draft.setPlanAnyway(true)} />
       ) : null}
+      <Button
+        className="h-auto self-start px-0 text-left whitespace-normal"
+        data-testid="plan-wizard-skip-teams"
+        onClick={onSkipTeams}
+        variant="link"
+      >
+        {hasTeamAdjustments(draft.adjustments)
+          ? t("planWizard.upgrades.goToReview")
+          : t("planWizard.upgrades.skipTeams")}
+      </Button>
     </section>
+  )
+}
+
+/** The units the player asked to leave out, each one tap from being suggested again. */
+function SkippedUnits({ draft }: { draft: PlanDraft }) {
+  const { t } = useTranslation("legendaryEvents")
+  return (
+    <div
+      className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
+      data-testid="plan-wizard-skipped-units"
+    >
+      {t("planWizard.upgrades.skipped")}
+      {draft.skippedUnits.map((unitId) => {
+        const name = draft.inputs.nameOf(unitId)
+        return (
+          <Button
+            aria-label={t("planWizard.upgrades.unskip", { name })}
+            key={unitId}
+            onClick={() => draft.unskipUnit(unitId)}
+            size="sm"
+            variant="outline"
+          >
+            <Undo2 aria-hidden="true" />
+            <EntityIcon
+              alt=""
+              className="rounded-full"
+              size="icon"
+              src={characterIcon(unitId as UnitId)}
+            />
+            {name}
+          </Button>
+        )
+      })}
+    </div>
   )
 }
 
 /** Whether the ticked upgrades reach the target; Plan anyway's counts them all as done. */
 function VerdictLine({
   verdict,
+  beyondStep,
   anyway,
 }: {
   verdict: UpgradesVerdict
+  beyondStep: string | null
   anyway: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -335,6 +362,19 @@ function VerdictLine({
     switch (verdict.kind) {
       case "notNeeded": {
         return t("planWizard.upgrades.notNeeded")
+      }
+      case "cushion": {
+        return t("planWizard.upgrades.cushion", {
+          points: number.format(verdict.extra),
+        })
+      }
+      case "beyond": {
+        return verdict.short > 0
+          ? t("planWizard.upgrades.beyondShort", {
+              step: beyondStep,
+              points: number.format(verdict.short),
+            })
+          : t("planWizard.upgrades.beyondReached", { step: beyondStep })
       }
       case "reachable": {
         const points = number.format(verdict.spare)
@@ -398,49 +438,6 @@ function PlanAnywayNotice({
         {t("planWizard.upgrades.anyway.off")}
       </Button>
     </div>
-  )
-}
-
-/** A recommendation's rank ("Rank to Gold III"), then what comes first: Unlock and the ascension
- *  the rank needs (spec: recommendations rank units up). */
-function RecommendationSteps({
-  steps,
-  labels,
-}: {
-  steps: readonly UpgradeStep[]
-  labels: GoalLabels
-}) {
-  const { t } = useTranslation("legendaryEvents")
-  const parts = recommendationParts(steps)
-  if (!parts) return null
-  const ascension = parts.ascendsTo ? labels.progression(parts.ascendsTo) : null
-  const first =
-    parts.unlocksFirst && ascension
-      ? t("planWizard.upgrades.unlocksAndAscendsFirst", { target: ascension })
-      : parts.unlocksFirst
-        ? t("planWizard.upgrades.unlocksFirst")
-        : ascension
-          ? t("planWizard.upgrades.ascendsFirst", { target: ascension })
-          : null
-  return (
-    <>
-      <span className="flex items-center gap-1.5 text-sm">
-        {/* The rank's icon before "Rank to Diamond III" (audit W10). */}
-        {/* Icon only: the line names the rank once (LE audit 2, W5). */}
-        {parts.main.kind === "rank" ? (
-          <RankBadge rank={parts.main.rank} showLabel={false} />
-        ) : null}
-        {labels.step(parts.main)}
-      </span>
-      {first ? (
-        <span
-          className="text-xs text-muted-foreground"
-          data-testid="plan-wizard-upgrade-first"
-        >
-          {first}
-        </span>
-      ) : null}
-    </>
   )
 }
 

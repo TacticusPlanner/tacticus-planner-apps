@@ -631,8 +631,12 @@ describe("useAnalyticsActions", () => {
       type: "legendary_event_plan_created",
       eventId: "votanUthar",
       goals: 4,
+      existingGoals: 1,
       teams: 3,
-      ok: true,
+      ok: false,
+      goalPlacement: "after",
+      failedParts: ["goals", "teams"],
+      failureReasons: ["goalLimit", "network"],
     })
     result.current.captureEvent({
       type: "legendary_event_annotation_set",
@@ -711,8 +715,12 @@ describe("useAnalyticsActions", () => {
       {
         event_id: "votanUthar",
         goals: 4,
+        existing_goals: 1,
         teams: 3,
-        ok: true,
+        ok: false,
+        goal_placement: "after",
+        failed_parts: ["goals", "teams"],
+        failure_reasons: ["goalLimit", "network"],
       }
     )
     expect(sdk.client.capture).toHaveBeenCalledWith(

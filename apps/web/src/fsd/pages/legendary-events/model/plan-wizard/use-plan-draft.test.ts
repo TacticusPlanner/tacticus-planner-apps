@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
-import { act, renderHook } from "@testing-library/react"
+import { act, renderHook, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import { planWrites } from "./plan-create"
+import { planSummaryFacts } from "./plan-summary.model"
 import { EMPTY_PLAN, RUN_3_START_MS, planInputs } from "./plan.fixtures"
 import type { UpgradeRecommendation } from "./plan-upgrades"
 import type { PlanSource } from "./use-plan-source"
+import { clearCreatedPlan, saveCreatedPlan } from "./created-plan-storage"
 import { clearPlanDraft } from "./plan-draft-storage"
+import { seedOf } from "./plan-seeds"
 import type { RecommendationsState } from "./use-plan-draft"
 import {
   ECONOMY_SETTLE_MS,
@@ -22,6 +25,13 @@ import {
 const FARMING = vi.hoisted(() => ({
   status: "ready",
   estimate: Object.assign(() => ({ days: 10, date: "2026-10-16" }), {
+    together: (requests: readonly unknown[]) =>
+      requests.map((_, index) => ({
+        days: (index + 1) * 10,
+        date: "2026-10-16",
+        energy: 310,
+        scarcest: null,
+      })),
     missingOnslaughtAlliances: new Set<string>(),
     shardSources: () => undefined,
   }),
@@ -129,6 +139,7 @@ describe("isTargetSettled", () => {
         recommendations: { ...running([]), status: "done", stop },
         target,
         syncedCeiling: 12_000,
+        awaitsSeeds: false,
       })
     ).toBe(false)
   })
@@ -140,8 +151,24 @@ describe("isTargetSettled", () => {
         recommendations: running([]),
         target,
         syncedCeiling: 10_000,
+        awaitsSeeds: false,
       })
     ).toBe(true)
+  })
+
+  it("waits for the upgrades the list starts with, even for a target within reach", () => {
+    const settled = (recommendations: RecommendationsState) =>
+      isTargetSettled({
+        settling: false,
+        recommendations,
+        target,
+        syncedCeiling: 10_000,
+        awaitsSeeds: true,
+      })
+    expect(settled({ status: "estimating" })).toBe(false)
+    expect(settled(running([]))).toBe(false)
+    expect(settled(running([10_000]))).toBe(true)
+    expect(settled({ status: "unavailable" })).toBe(true)
   })
 
   it("settles while the search runs once a recommendation reaches the target", () => {
@@ -151,6 +178,7 @@ describe("isTargetSettled", () => {
         recommendations: running(ceilings),
         target,
         syncedCeiling: 6136,
+        awaitsSeeds: false,
       })
     expect(settled([8000, 9100])).toBe(false)
     expect(settled([8000, 9100, 10_450])).toBe(true)
@@ -167,6 +195,7 @@ describe("isTargetSettled", () => {
           recommendations,
           target,
           syncedCeiling: 6136,
+          awaitsSeeds: false,
         })
       ).toBe(true)
     }
@@ -181,7 +210,7 @@ describe("usePlanDraft", () => {
   })
   afterEach(() => {
     vi.useRealTimers()
-    clearPlanDraft()
+    clearPlanDraft(utharEvent.id)
   })
 
   it("keeps the target, run and run inputs across a remount, as after a reload (LE audit 4, W1)", () => {
@@ -194,6 +223,18 @@ describe("usePlanDraft", () => {
 
     const { result } = renderHook(() => usePlanDraft(SOURCE, null))
     expect(result.current.horizon).toBe(later)
+  })
+
+  it("drops the kept ticks when the wizard opens on another target", () => {
+    const first = renderHook(() => usePlanDraft(SOURCE, null))
+    act(() => first.result.current.chooseTarget("fiveStars"))
+    first.unmount()
+
+    const same = renderHook(() => usePlanDraft(SOURCE, "fiveStars"))
+    expect(same.result.current.restored).toBe(true)
+    same.unmount()
+    const other = renderHook(() => usePlanDraft(SOURCE, "unlock"))
+    expect(other.result.current.target).toBe("unlock")
   })
 
   it("restarts the search once, 400 ms after the last of several run-input clicks", () => {
@@ -257,6 +298,8 @@ describe("usePlanDraft", () => {
 })
 
 describe("usePlanDraft team edits", () => {
+  afterEach(() => clearPlanDraft(utharEvent.id))
+
   const stored = {
     id: "melee",
     laneId: "alpha" as const,
@@ -347,6 +390,126 @@ describe("usePlanDraft team edits", () => {
     expect(beta.create.some((entry) => entry.name === "Mine")).toBe(true)
   })
 
+  it("keeps team edits across a remount, and a new team never reuses a restored key", () => {
+    const values = {
+      name: "Mine",
+      memberUnitIds: ["a", "b", "c"],
+      reserveUnitId: null,
+      objectiveIndexes: [0],
+      depthOverride: null,
+    }
+    const first = renderHook(() => usePlanDraft(source, null))
+    act(() => first.result.current.addTeam("beta", values))
+    const team = first.result.current.evaluation.teams.find(
+      (entry) => entry.storedId === "melee"
+    )!
+    act(() => first.result.current.removeTeam(team))
+    first.unmount()
+
+    const { result } = renderHook(() => usePlanDraft(source, null))
+    expect(result.current.restored).toBe(true)
+    expect(result.current.removedTeams.get("melee")?.name).toBe("Melee")
+    act(() => result.current.addTeam("gamma", { ...values, name: "Mine 2" }))
+    const mine = result.current.evaluation.teams.filter((entry) =>
+      entry.name.startsWith("Mine")
+    )
+    expect(mine).toHaveLength(2)
+    expect(new Set(mine.map((entry) => entry.key)).size).toBe(2)
+  })
+
+  const edit = {
+    name: "Melee",
+    memberUnitIds: ["ultraCalgar", "ultraTitus", "ultraTigurius"],
+    reserveUnitId: null,
+    objectiveIndexes: [0],
+  }
+  const teamsAs = (teams: (typeof stored)[]) => ({
+    ...SOURCE,
+    inputs: planInputs({ plan: { ...EMPTY_PLAN, teams } }),
+  })
+
+  it("keeps a restored edit only while the stored team is still the one it was made on", () => {
+    const first = renderHook(() => usePlanDraft(source, null))
+    act(() =>
+      first.result.current.editTeam(
+        first.result.current.evaluation.teams.find(
+          (entry) => entry.storedId === "melee"
+        )!,
+        edit
+      )
+    )
+    first.unmount()
+    const membersOn = (teams: (typeof stored)[]) => {
+      const view = renderHook(() => usePlanDraft(teamsAs(teams), null))
+      const team = view.result.current.evaluation.teams.find(
+        (entry) => entry.storedId === "melee"
+      )
+      view.unmount()
+      return { members: team?.memberUnitIds, edited: team?.edited }
+    }
+    expect(membersOn([stored])).toEqual({
+      members: edit.memberUnitIds,
+      edited: true,
+    })
+    // Renamed on the event page since: Create must not put the older version back.
+    expect(membersOn([{ ...stored, name: "Mine now" }])).toEqual({
+      members: stored.memberUnitIds,
+      edited: false,
+    })
+  })
+
+  it("does not list an added team twice once Create has saved it", () => {
+    const first = renderHook(() => usePlanDraft(teamsAs([]), null))
+    act(() => first.result.current.addTeam("alpha", edit))
+    first.unmount()
+    const { result } = renderHook(() =>
+      usePlanDraft(
+        teamsAs([
+          {
+            ...stored,
+            id: "saved",
+            memberUnitIds: edit.memberUnitIds.toReversed(),
+          },
+        ]),
+        null
+      )
+    )
+    const same = result.current.evaluation.teams.filter(
+      (team) =>
+        team.laneId === "alpha" &&
+        edit.memberUnitIds.every((id) => team.memberUnitIds.includes(id))
+    )
+    expect(same.map((team) => team.storedId)).toEqual(["saved"])
+  })
+
+  it("measures what the upgrades add on the same team changes, and as done in Plan anyway", () => {
+    const { result } = renderHook(() => usePlanDraft(source, null))
+    const facts = () => {
+      const summary = planSummaryFacts(result.current)
+      return summary?.kind === "points" ? summary : undefined
+    }
+    act(() => result.current.tickNone())
+    const team = result.current.evaluation.teams.find(
+      (entry) => entry.storedId === "melee"
+    )!
+    act(() => result.current.removeTeam(team))
+    // Without upgrades there is nothing to add, whatever the teams.
+    expect(facts()?.fromUpgrades).toBe(0)
+    expect(result.current.withoutUpgradesCeiling).toBe(
+      result.current.evaluation.ceiling
+    )
+    expect(
+      planSummaryFacts({
+        ...result.current,
+        planAnyway: {
+          ...result.current.planAnyway,
+          active: true,
+          ceiling: result.current.withoutUpgradesCeiling! + 170,
+        },
+      })
+    ).toMatchObject({ fromUpgrades: 170 })
+  })
+
   it("keeps a removed team removed until its own Undo", () => {
     const { result } = renderHook(() => usePlanDraft(source, null))
     const team = result.current.evaluation.teams.find(
@@ -362,5 +525,142 @@ describe("usePlanDraft team edits", () => {
     expect(
       result.current.evaluation.teams.some((entry) => entry.key === "melee")
     ).toBe(true)
+  })
+})
+
+describe("usePlanDraft on the plan created last", () => {
+  afterEach(() => {
+    clearPlanDraft(utharEvent.id)
+    clearCreatedPlan(utharEvent.id)
+  })
+
+  const searched = async (source = SOURCE) => {
+    const view = renderHook(
+      (props: { source: typeof SOURCE }) => usePlanDraft(props.source, null),
+      { initialProps: { source } }
+    )
+    await searchOver(view.result)
+    return view
+  }
+  const searchOver = (result: { current: ReturnType<typeof usePlanDraft> }) =>
+    waitFor(() => expect(result.current.recommendations.status).toBe("done"), {
+      timeout: 5000,
+    })
+  const listOf = (draft: ReturnType<typeof usePlanDraft>) =>
+    "recommendations" in draft.shownRecommendations
+      ? draft.shownRecommendations.recommendations
+      : []
+  const tickedUnits = (draft: ReturnType<typeof usePlanDraft>) =>
+    listOf(draft)
+      .filter((_, index) => draft.ticked.has(index))
+      .map((entry) => entry.unitId)
+  /** Creates the plan as the wizard does. */
+  const create = (draft: ReturnType<typeof usePlanDraft>) => {
+    saveCreatedPlan(utharEvent.id, SOURCE.inputs.roster, draft.createdRecord()!)
+    clearPlanDraft(utharEvent.id)
+  }
+
+  it("ticks its upgrades until Just enough is pressed, also after a reload", async () => {
+    const first = await searched()
+    const enough = tickedUnits(first.result.current)
+    expect(enough.length).toBeGreaterThan(1)
+    act(() => first.result.current.tickNone())
+    act(() => first.result.current.toggle(0))
+    create(first.result.current)
+    first.unmount()
+
+    const { result, unmount } = await searched()
+    expect(tickedUnits(result.current)).toEqual(enough.slice(0, 1))
+    expect(result.current.tickMode).toBeNull()
+    expect(result.current.restored).toBe(true)
+    act(() => result.current.tickAll())
+    act(() => result.current.tickJustEnough())
+    expect(tickedUnits(result.current)).toEqual(enough)
+    expect(result.current.tickMode).toBe("justEnough")
+    unmount()
+    const again = await searched()
+    expect(tickedUnits(again.result.current)).toEqual(enough)
+  })
+
+  /** The roster after a sync that brought these units to Gold2. */
+  const raised = (unitIds: readonly string[]) => ({
+    ...SOURCE,
+    inputs: {
+      ...SOURCE.inputs,
+      roster: SOURCE.inputs.roster.map((unit) =>
+        unitIds.includes(unit.unitId)
+          ? { ...unit, rank: "Gold2" as const }
+          : unit
+      ),
+    },
+  })
+  /** What a wizard with nothing kept ticks on a roster. */
+  const freshTicks = async (source: typeof SOURCE) => {
+    const { result, unmount } = await searched(source)
+    const units = tickedUnits(result.current)
+    unmount()
+    clearPlanDraft(utharEvent.id)
+    return units
+  }
+
+  it("searches afresh once Update plan brings a changed roster", async () => {
+    const first = await searched()
+    const [unit] = tickedUnits(first.result.current)
+    act(() => first.result.current.tickNone())
+    act(() => first.result.current.toggle(1))
+    create(first.result.current)
+    first.unmount()
+    const updated = raised([unit!])
+
+    const { result, rerender } = await searched()
+    expect(result.current.tickMode).toBeNull()
+    rerender({ source: updated })
+    await searchOver(result)
+    const ticked = tickedUnits(result.current)
+    expect(result.current.tickMode).toBe("justEnough")
+    expect(ticked).toEqual(await freshTicks(updated))
+  })
+
+  it("does not suggest a team again that was removed before Create", async () => {
+    const first = await searched()
+    const team = first.result.current.evaluation.teams[0]!
+    act(() => first.result.current.removeTeam(team))
+    create(first.result.current)
+    first.unmount()
+
+    const { result } = await searched()
+    expect(
+      result.current.evaluation.teams.map((entry) => entry.key)
+    ).not.toContain(team.key)
+  })
+
+  it("unticks an own upgrade that is taken out, even when the search suggests the same one", async () => {
+    const { result } = await searched()
+    const suggested = listOf(result.current)[0]!
+    act(() => result.current.tickNone())
+    act(() => result.current.addOwn(seedOf(suggested)))
+    await searchOver(result)
+    expect(tickedUnits(result.current)).toEqual([suggested.unitId])
+    act(() => result.current.removeOwn(suggested.unitId))
+    await searchOver(result)
+    expect(listOf(result.current).map((entry) => entry.unitId)).toContain(
+      suggested.unitId
+    )
+    expect(tickedUnits(result.current)).toEqual([])
+  })
+
+  it("ticks nothing in place of own upgrades the roster has reached", async () => {
+    const units = ["ultraCalgar", "ultraTitus", "ultraTigurius"]
+    const updated = raised(units)
+    const expected = await freshTicks(updated)
+    const { result, rerender } = await searched()
+    for (const unitId of units) {
+      act(() => result.current.addOwn({ unitId, rank: "Gold2" }))
+    }
+    await searchOver(result)
+    expect(tickedUnits(result.current).slice(0, 3)).toEqual(units)
+    rerender({ source: updated })
+    await searchOver(result)
+    expect(tickedUnits(result.current)).toEqual(expected)
   })
 })

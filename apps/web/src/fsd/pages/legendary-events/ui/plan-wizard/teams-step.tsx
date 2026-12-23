@@ -1,8 +1,10 @@
 import { useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pencil, Plus, Undo2, X } from "lucide-react"
+import { ArrowUp, Pencil, Plus, Undo2, Users, X } from "lucide-react"
+import { Link } from "react-router"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -16,7 +18,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { CountBadge, HintTrigger, ObjectiveIcon } from "@/shared/ui"
+import { CountBadge, EmptyState, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -24,7 +26,7 @@ import type {
 } from "@/entities/legendary-event"
 import { TeamEditorDialog } from "@/features/legendary-event-plan"
 import type { PickerEstimates } from "@/features/legendary-event-plan"
-import { numberFormat } from "@/shared/lib"
+import { numberFormat, storedPreference, writePreference } from "@/shared/lib"
 
 import {
   objectivesAddedBySameUnits,
@@ -38,7 +40,7 @@ import {
 } from "../../model/plan-wizard/plan-teams"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
-import { rosterMap } from "../../model/legendary-event/teams/teams.view-model"
+import { laneGap } from "../../model/plan-wizard/lane-gap"
 
 /** The team editor's view of a draft team: the depth the user set shows as the run's manual depth. */
 const asStoredTeam = (
@@ -71,7 +73,7 @@ const asStoredTeam = (
  * suggestion take its place; a removed team stays listed, struck through, with Undo, and Restore
  * all brings every one back. Edit and Add a team open the team editor on the draft. A kept team of
  * the user's that a generated one beats offers a swap (accepting removes it; Keep hides the offer).
- * Lanes are tabs below 768px, stacked from 768px and side by side from 1024px.
+ * One lane at a time until 1024px, then all three under each other, with a team's units side by side.
  */
 export function TeamsStep({
   draft,
@@ -211,7 +213,7 @@ export function TeamsStep({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3">
+      <div className="flex flex-col gap-6">
         {PLAN_LANE_IDS.map((laneId) => {
           const teams = evaluation.teams.filter(
             (team) => team.laneId === laneId
@@ -238,11 +240,14 @@ export function TeamsStep({
                 {t(`lanes.${laneId}`)}
               </h3>
               {teams.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("planWizard.teams.empty")}
-                </p>
+                <EmptyLane
+                  draft={draft}
+                  laneId={laneId}
+                  removed={laneRemoved.length > 0}
+                />
               ) : (
-                <ul className="flex flex-col gap-2">
+                // As many columns as keep a team's five units side by side with their names whole.
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,28rem),1fr))] gap-2">
                   {teams.map((team) => (
                     <TeamRow
                       battles={battles}
@@ -347,6 +352,115 @@ export function TeamsStep({
   )
 }
 
+/** Why a lane has no team, with the way to its units on the event page. */
+function EmptyLane({
+  draft,
+  laneId,
+  removed,
+}: {
+  draft: PlanDraft
+  laneId: LegendaryEventLaneId
+  /** The player removed the lane's teams, which is the reason. */
+  removed: boolean
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const planLane = draft.inputs.lanes.find((entry) => entry.laneId === laneId)
+  const roster = draft.evaluation.rosters.get(draft.horizon)
+  const gap =
+    planLane && roster && !removed
+      ? laneGap(planLane, roster, draft.inputs.config)
+      : null
+  const lane = t(`lanes.${laneId}`)
+  return (
+    <EmptyState
+      actions={
+        gap ? (
+          <Button asChild variant="outline">
+            <Link
+              // The event page opens a phone on the lane picked last.
+              onClick={() =>
+                writePreference(
+                  storedPreference("legendaryEvents", "mobileLane"),
+                  laneId
+                )
+              }
+              to={`/legendary-events/${draft.inputs.event.id}/teams`}
+            >
+              {t("planWizard.teams.gap.link", { lane })}
+            </Link>
+          </Button>
+        ) : null
+      }
+      description={
+        gap?.kind === "needUnits"
+          ? t("planWizard.teams.gap.needUnits", { count: gap.count, lane })
+          : gap
+            ? t(`planWizard.teams.gap.${gap.kind}`, { lane })
+            : null
+      }
+      icon={Users}
+      testId="plan-wizard-lane-empty"
+      title={t("planWizard.teams.empty")}
+    />
+  )
+}
+
+/** A team's units side by side at the rank they have by the last run, the upgraded ones marked and
+ *  named under them: the depth below counts those ranks. */
+function TeamUnits({
+  draft,
+  memberUnitIds,
+}: {
+  draft: PlanDraft
+  memberUnitIds: readonly string[]
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const { inputs, evaluation, runs } = draft
+  const planned = evaluation.rosters.get(runs.at(-1) ?? draft.horizon)
+  const upgraded = memberUnitIds.filter(
+    (unitId) =>
+      planned?.get(unitId) !==
+      inputs.roster.find((unit) => unit.unitId === unitId)
+  )
+  return (
+    <>
+      <div className="grid grid-cols-5 gap-1">
+        {memberUnitIds.map((unitId) => (
+          <div className="relative" key={unitId}>
+            <EventUnitChip
+              card
+              focusable
+              unit={eventUnitChipData(unitId, planned)}
+            />
+            {upgraded.includes(unitId) ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0.5 right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground"
+              >
+                <ArrowUp className="size-icon-xs" />
+              </span>
+            ) : null}
+          </div>
+        ))}
+      </div>
+      {upgraded.length > 0 ? (
+        <p
+          className="flex items-start gap-1 text-xs text-muted-foreground"
+          data-testid="plan-wizard-team-upgraded"
+        >
+          <ArrowUp aria-hidden="true" className="size-icon-sm shrink-0" />
+          {t("planWizard.teams.upgraded", {
+            names: new Intl.ListFormat(i18n.language, {
+              style: "short",
+              type: "unit",
+            }).format(upgraded.map((unitId) => inputs.nameOf(unitId))),
+          })}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 function TeamRow({
   draft,
   team,
@@ -365,10 +479,6 @@ function TeamRow({
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const objectiveLabel = useObjectiveLabel()
-  const rosterById = useMemo(
-    () => rosterMap(draft.inputs.roster),
-    [draft.inputs.roster]
-  )
   const name = draft.teamName(team.key)
   // The ticked upgrades can deepen a team past what the event board and the Teams tab show for the
   // synced roster: say what it reaches without them.
@@ -407,24 +517,20 @@ function TeamRow({
         {team.storedId !== null ? (
           <Badge variant="outline">{t("planWizard.teams.yours")}</Badge>
         ) : null}
-        <Button
-          aria-label={t("planWizard.teams.editTeam", { name })}
+        <IconButton
           data-testid="plan-wizard-team-edit"
+          label={t("planWizard.teams.editTeam", { name })}
           onClick={onEdit}
-          size="icon"
-          variant="ghost"
         >
           <Pencil aria-hidden="true" />
-        </Button>
-        <Button
-          aria-label={t("planWizard.teams.removeTeam", { name })}
+        </IconButton>
+        <IconButton
           data-testid="plan-wizard-team-remove"
+          label={t("planWizard.teams.removeTeam", { name })}
           onClick={onRemove}
-          size="icon"
-          variant="ghost"
         >
           <X aria-hidden="true" />
-        </Button>
+        </IconButton>
       </div>
       {covered.length > 0 ? (
         // The first 3 then "+N" (4 shows whole), named in one hint that works on touch and
@@ -465,15 +571,11 @@ function TeamRow({
           </span>
         </HintTrigger>
       ) : null}
-      <div className="@container flex flex-wrap gap-1">
-        {team.memberUnitIds.map((unitId) => (
-          <EventUnitChip
-            key={unitId}
-            unit={eventUnitChipData(unitId, rosterById)}
-          />
-        ))}
-      </div>
-      <ul className="flex flex-col gap-1" data-testid="plan-wizard-team-depth">
+      <TeamUnits draft={draft} memberUnitIds={team.memberUnitIds} />
+      <ul
+        className="mt-auto flex flex-col gap-1"
+        data-testid="plan-wizard-team-depth"
+      >
         {draft.runs.map((run) => {
           const depth = team.depthByRun[run] ?? 0
           const share = battles > 0 ? Math.min(100, (depth / battles) * 100) : 0
@@ -530,17 +632,11 @@ function TeamRow({
                 memberKey(team.memberUnitIds)
             )
             .map((replacement) => (
-              <div
-                className="@container flex flex-wrap gap-1"
+              <TeamUnits
+                draft={draft}
                 key={replacement.key}
-              >
-                {replacement.memberUnitIds.map((unitId) => (
-                  <EventUnitChip
-                    key={unitId}
-                    unit={eventUnitChipData(unitId, rosterById)}
-                  />
-                ))}
-              </div>
+                memberUnitIds={replacement.memberUnitIds}
+              />
             ))}
           <div className="flex gap-2">
             <Button
