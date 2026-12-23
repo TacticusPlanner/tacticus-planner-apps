@@ -2283,7 +2283,7 @@
         "battlePass": "Battle Pass",
         "guildRaid": "Gildenraid",
         "guildWar": "Gildenkrieg",
-        "legendaryEvent": "Nächstes Legendäres Event"
+        "legendaryEvent": "Nächstes LE"
       },
       "nextEvent": "Nächstes LE · {{name}}",
       "unavailable": "Noch keine Saisondaten verfügbar",

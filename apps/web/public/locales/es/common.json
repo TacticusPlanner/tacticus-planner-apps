@@ -2283,7 +2283,7 @@
         "battlePass": "Pase de batalla",
         "guildRaid": "Incursión de gremio",
         "guildWar": "Guerra de gremios",
-        "legendaryEvent": "Próximo Evento legendario"
+        "legendaryEvent": "Próximo LE"
       },
       "nextEvent": "Próximo LE · {{name}}",
       "unavailable": "Aún no hay fechas de temporada",
@@ -2874,7 +2874,7 @@
         },
         "seasonFit": {
           "title": "Ajuste a temporada",
-          "content": "Elige una temporada del Pase de batalla, de Incursión de gremio o de Guerra de gremios, o el próximo Evento legendario, para ver qué objetivos terminan a tiempo. Una línea marca dónde los objetivos empiezan a terminar tarde."
+          "content": "Elige una temporada del Pase de batalla, de Incursión de gremio o de Guerra de gremios, o el próximo Evento Legendario, para ver qué objetivos terminan a tiempo. Una línea marca dónde los objetivos empiezan a terminar tarde."
         },
         "deadlineFit": {
           "title": "Fecha límite del proyecto",

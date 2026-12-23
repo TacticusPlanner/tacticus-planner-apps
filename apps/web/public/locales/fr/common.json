@@ -2283,7 +2283,7 @@
         "battlePass": "Passe de combat",
         "guildRaid": "Raid de guilde",
         "guildWar": "Guerre de guilde",
-        "legendaryEvent": "Prochain Événement légendaire"
+        "legendaryEvent": "Prochain LE"
       },
       "nextEvent": "Prochain LE · {{name}}",
       "unavailable": "Pas encore de dates de saison",

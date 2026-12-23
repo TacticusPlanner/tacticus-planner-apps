@@ -6,7 +6,7 @@ The Next Legendary Event option SHALL measure goals against one run: the earlies
 
 - Assumption: a run lasts 7 days from its start, and runs of different events do not overlap.
 
-Once that run is known the option SHALL be named "Next LE · <name>" with the event's localized unit name, in the list and on the trigger. When no later run is announced it SHALL be named "Next Legendary Event" and be disabled with the reason "Not announced yet"; a stored choice then behaves as Off. While the catalog loads, and on a catalog read failure, it SHALL be disabled without a reason and behave as Off.
+Once that run is known the option SHALL be named "Next LE · <name>" with the event's unit portrait and localized name, in the list and on the trigger. When no later run is announced it SHALL be named "Next Legendary Event" and be disabled with the reason "Not announced yet"; a stored choice then behaves as Off. While the catalog loads, and on a catalog read failure, it SHALL be disabled without a reason and behave as Off.
 
 With the option on, each eligible goal (Season fit's rule) SHALL show the same label, tooltip and accent as `project-deadline-fit` defines for a run ("Fits", "During event", "Misses by N d"), and with Group None the list SHALL show that capability's start and end dividers. This applies in Table and Cards view and in mobile reorder mode, and the labels and dividers SHALL follow the new estimates after a goal is moved. The deadline header SHALL NOT render for this option.
 

@@ -1508,9 +1508,10 @@ describe("GoalsPage", () => {
         expect(screen.getByTestId("goals-event-end-cutoff")).toHaveTextContent(
           "LE · Fabius Bile ends Nov 15. The next goal finishes after it."
         )
-        expect(screen.getByTestId("goals-season-fit")).toHaveTextContent(
-          "Next LE · Fabius Bile"
-        )
+        const trigger = screen.getByTestId("goals-season-fit")
+        expect(trigger).toHaveTextContent("Next LE · Fabius Bile")
+        // The unit's portrait (decorative, so it has no role) shows in the trigger too.
+        expect(within(trigger).getByAltText("")).toBeInTheDocument()
         expect(screen.queryByTestId("goals-deadline-fit")).toBeNull()
       })
 

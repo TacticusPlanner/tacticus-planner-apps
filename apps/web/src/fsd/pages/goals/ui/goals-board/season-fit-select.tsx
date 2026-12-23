@@ -10,6 +10,7 @@ import {
 } from "@workspace/ui/components/select"
 
 import { SEASON_FIT_MODES } from "@/features/goal-planning"
+import { EventPortrait } from "@/features/project-management"
 import { ToolbarField, useViewPlacement } from "@/shared/ui"
 import type {
   NextEventFit,
@@ -24,7 +25,7 @@ import type { TargetedFitChoice } from "../../model/goals-board/targeted-fit-cho
  * fit" outside the trigger, and showing its value on every viewport (full width in the mobile View
  * sheet). A mode the catalog has no dates for is disabled with the reason; while the catalog loads
  * every mode is disabled. The Legendary Event option names the event it measures once its next run is
- * announced (`nextEventName`). In a project scope with a target, `projectDeadline` adds that project's
+ * announced (`nextEventName`), with its portrait. In a project scope with a target, `projectDeadline` adds that project's
  * deadline as the first option (project-deadline-fit).
  */
 export function SeasonFitSelect<Value extends TargetedFitChoice>({
@@ -87,6 +88,9 @@ export function SeasonFitSelect<Value extends TargetedFitChoice>({
             const reason = unavailableReason(mode)
             return (
               <SelectItem disabled={reason !== null} key={mode} value={mode}>
+                {mode === "legendaryEvent" && nextEvent.run ? (
+                  <EventPortrait eventId={nextEvent.run.eventId} />
+                ) : null}
                 {optionLabel(mode)}
                 {reason ? (
                   <span className="text-xs text-muted-foreground">
