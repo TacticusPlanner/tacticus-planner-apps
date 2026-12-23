@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import {
   ArrowDown,
@@ -61,8 +61,9 @@ type Props = {
   actions: ReturnType<typeof useGoalActions>
   /** Opens the Edit goal dialog for this goal. */
   onEdit: (goalId: string) => void
-  /** Opens this goal's materials list; offered only for a goal that has one (`hasMaterialsList`). */
-  onShowMaterials?: (goalId: string) => void
+  /** Opens this goal's materials list; offered only for a goal that has one (`hasMaterialsList`).
+   *  `opener` is the menu button, for the list to hand focus back to. */
+  onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
   /** Whether this goal's target has been reached — hides pause/resume (`goal-status-actions`: "A
    *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
    *  not-reached. */
@@ -121,6 +122,7 @@ export function GoalRowActions({
       ).filter((item): item is readonly [MoveDirection, string] => !!item[1])
     : []
 
+  const trigger = useRef<HTMLButtonElement>(null)
   const priorityOrder = onMove ? moves?.priorityOrder : undefined
   const hasMoves = moveItems.length > 0 || !!priorityOrder
 
@@ -134,6 +136,7 @@ export function GoalRowActions({
           <Button
             aria-label={t("goals.actions.openMenu")}
             data-testid={`goal-row-actions-trigger-${goalId}`}
+            ref={trigger}
             size="icon-sm"
             variant="ghost"
           >
@@ -150,7 +153,9 @@ export function GoalRowActions({
             {t("goals.actions.edit")}
           </DropdownMenuItem>
           {onShowMaterials && hasMaterialsList(row, reached) ? (
-            <DropdownMenuItem onSelect={() => onShowMaterials(goalId)}>
+            <DropdownMenuItem
+              onSelect={() => onShowMaterials(goalId, trigger.current)}
+            >
               <Package />
               {t("goals.actions.materials")}
             </DropdownMenuItem>

@@ -738,6 +738,23 @@ describe("computePlanInsights", () => {
       })
     })
 
+    it("tells how much of a goal's upgrades goals ranked ahead cover", () => {
+      const nearFirst = plan(
+        [milestone("near", 1), milestone("far", 2)],
+        ["near", "far"]
+      )
+      expect(nearFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["far", "partial"]])
+      )
+      const farFirst = plan(
+        [milestone("far", 2), milestone("near", 1)],
+        ["far", "near"]
+      )
+      expect(farFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["near", "full"]])
+      )
+    })
+
     it("counts one canonical goal once even when several projects list it", () => {
       const once = plan([milestone("near", 1)], ["near"])
       const listedTwice = plan(

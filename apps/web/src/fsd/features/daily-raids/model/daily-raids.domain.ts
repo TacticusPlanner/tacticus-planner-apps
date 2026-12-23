@@ -282,12 +282,16 @@ export type DailyRaidsCalculationViewModel = Omit<
   | "todaysAttempts"
 >
 
-/** The HRE raid suggestions without a goal plan, with the labels their rows need. */
+/** What the page can still show without a goal plan: the HRE raid suggestions with the labels their
+ *  rows need, and where each material comes from. */
 type MissionRaidsOnly = {
   missionRaids?: MissionRaidPlan
   locationsByBattleId?: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
   /** As on the ready view: HRE offers "CE nodes only" without a goal plan too. */
   hasActiveEventBattles?: boolean
+  sourcesByResource?: DailyRaidsReadyViewModel["sourcesByResource"]
+  eligibleBattleIds?: DailyRaidsReadyViewModel["eligibleBattleIds"]
+  attemptsLeftByBattle?: DailyRaidsReadyViewModel["attemptsLeftByBattle"]
 }
 
 export type DailyRaidsViewModel =

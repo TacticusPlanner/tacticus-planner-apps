@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
@@ -142,7 +142,15 @@ export function GoalsPage() {
     "priority"
   )
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [materialsGoalId, setMaterialsGoalId] = useState<string | null>(null)
+  const [materialsOf, setMaterialsOf] = useState<{
+    goalId: string
+    opener: HTMLElement | null
+  } | null>(null)
+  const showMaterials = useCallback(
+    (goalId: string, opener: HTMLElement | null) =>
+      setMaterialsOf({ goalId, opener }),
+    []
+  )
   const { getEntityName } = useGoalCatalog()
   const insightsRun = usePlanInsights(null)
   const insights = insightsRun.result
@@ -539,8 +547,8 @@ export function GoalsPage() {
     />
   )
 
-  const materialsRow = materialsGoalId
-    ? nonArchivedRows.find((row) => row.goalId === materialsGoalId)
+  const materialsRow = materialsOf
+    ? nonArchivedRows.find((row) => row.goalId === materialsOf.goalId)
     : undefined
 
   // In a targeted scope Move goals sits in the deadline header, otherwise beside the scope chips.
@@ -693,7 +701,7 @@ export function GoalsPage() {
               onMenuMove={handleMenuMove}
               onReorder={handleReorder}
               onEdit={openEditGoal}
-              onShowMaterials={setMaterialsGoalId}
+              onShowMaterials={showMaterials}
               onJumpToGoal={jumpToGoal}
               onSelectAllVisible={selectAllVisible}
               onSelectRange={selectRange}
@@ -772,7 +780,8 @@ export function GoalsPage() {
       />
       {materialsRow ? (
         <GoalMaterialsDialog
-          onOpenChange={(open) => !open && setMaterialsGoalId(null)}
+          onOpenChange={(open) => !open && setMaterialsOf(null)}
+          opener={materialsOf?.opener ?? null}
           plan={insightsRun}
           row={materialsRow}
           sources={{

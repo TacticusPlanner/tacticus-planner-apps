@@ -3,12 +3,16 @@ import { xpBookIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 
-import type { GoalMaterial, GoalRow } from "@/features/goal-planning"
+import type {
+  GoalMaterial,
+  GoalMaterialsState,
+  GoalRow,
+} from "@/features/goal-planning"
 import { numberFormat } from "@/shared/lib"
 import type { ResourceChip } from "@/shared/ui"
 
 import { useGoalResourceChips } from "../shared/use-goal-resource-chips"
-import type { GoalRowData } from "./goal-row-data"
+import type { GoalRowData, GoalRowSources } from "./goal-row-data"
 
 /** What the materials list shows: the base materials to farm, or the upgrades crafted from them. */
 export type GoalMaterialsKind = "base" | "crafted"
@@ -64,6 +68,34 @@ export function goalMaterialsView(
           ),
       }))
       .filter((group) => group.rows.length > 0),
+  }
+}
+
+/** The page's per-goal maps, with the level-up XP and gold of a Paused goal: the plan run works those
+ *  out for Active goals only. */
+export function withPausedLevelNeed(
+  goalId: string,
+  sources: GoalRowSources,
+  state: GoalMaterialsState
+): GoalRowSources {
+  if (state.status !== "ready" || !state.level) return sources
+  const { chargedXp, poolXpAvailable, gold } = state.level
+  const metrics = sources.metrics?.get(goalId)
+  return {
+    ...sources,
+    levelChargedXp: new Map([[goalId, chargedXp]]),
+    levelPoolXpAvailable: new Map([[goalId, poolXpAvailable]]),
+    metrics: metrics?.remaining
+      ? new Map([
+          [
+            goalId,
+            {
+              ...metrics,
+              remaining: { ...metrics.remaining, levelGold: gold },
+            },
+          ],
+        ])
+      : sources.metrics,
   }
 }
 

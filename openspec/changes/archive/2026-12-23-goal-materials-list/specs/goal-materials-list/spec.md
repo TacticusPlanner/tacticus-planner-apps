@@ -2,12 +2,12 @@
 
 ### Requirement: A goal that needs upgrade materials opens its materials list
 
-A Rank goal, an Upgrade goal and a Machine of War's Ability goal SHALL offer "Materials", right after Edit in the goal's "…" menu in both views and at the end of its card's footer. It SHALL open a read-only dialog titled with the unit's name. A Reached goal and any other goal type SHALL NOT offer it.
+A Rank goal, an Upgrade goal and a Machine of War's Ability goal SHALL offer "Materials", right after Edit in the goal's "…" menu in both views. It SHALL open a read-only dialog titled with the unit's name, and closing it SHALL return focus to the menu button. A Reached goal and any other goal type SHALL NOT offer it.
 
-#### Scenario: Opening the list from a card
+#### Scenario: Opening the list from the menu
 
 - **GIVEN** an Active Rank goal for Incisus in the Cards view
-- **WHEN** the user presses Materials on its card
+- **WHEN** the user picks Materials in its "…" menu
 - **THEN** a dialog titled "Materials for Incisus" lists the goal's materials
 
 #### Scenario: A goal without upgrade materials
@@ -34,7 +34,7 @@ The list SHALL show each upgrade material with its icon, name, the pieces the go
 
 ### Requirement: The list counts the stock the way the plan does
 
-An Active goal's figures SHALL come from the plan, which gives the stock to goals in priority order, so no piece counts for two goals. A row still missing pieces SHALL say how many more are in stock but used by goals ranked ahead. A Paused goal SHALL be worked out alone against the whole stock, and the dialog SHALL say so.
+An Active goal's figures SHALL come from the plan, which gives the stock to goals in priority order, so no piece counts for two goals. A row still missing pieces SHALL say how many more are in stock but used by goals ranked ahead. When goals ranked ahead for the same unit already cover some or all of the goal's upgrades, the dialog SHALL say so. A Paused goal SHALL be worked out alone against the whole stock, its XP books and gold included, and the dialog SHALL say so.
 
 Worked example: 9 Special Issue Ammo are owned. The first goal takes 7, so a second goal that needs 12 shows 2 / 12, 10 missing and "7 more in stock, used by goals ranked ahead".
 
@@ -52,7 +52,7 @@ Worked example: 9 Special Issue Ammo are owned. The first goal takes 7, so a sec
 
 ### Requirement: A base material opens where to farm it
 
-Pressing a base material SHALL open its material details under the row: the same details Raids shows, with its campaign nodes and other sources, marked as covering all the user's goals. One row SHALL be open at a time. A crafted upgrade SHALL NOT open anything, since it is not farmed.
+Pressing a base material SHALL open its material details under the row: the same details Raids shows, with its campaign nodes and other sources, marked as covering all the user's goals. One row SHALL be open at a time. It SHALL show those sources even when the plan has nothing to farm. A crafted upgrade SHALL NOT open anything, since it is not farmed.
 
 #### Scenario: Opening a second material
 

@@ -5,12 +5,13 @@ import { upgradeIdSchema } from "@workspace/game-domain"
 
 import { seedGameCatalog } from "@/test/seed"
 
-const { stateRef } = vi.hoisted(() => ({
+const { retry, stateRef } = vi.hoisted(() => ({
+  retry: vi.fn(),
   stateRef: { current: undefined as unknown },
 }))
 vi.mock("@/features/goal-planning", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/goal-planning")>()),
-  useGoalMaterials: () => stateRef.current,
+  useGoalMaterials: () => ({ state: stateRef.current, retry }),
 }))
 // Where-to-farm reads the raid plan and has its own tests.
 vi.mock("@/features/daily-raids", async (importOriginal) => ({
@@ -29,9 +30,10 @@ import type {
 import { UNKNOWN_PROGRESS } from "@/features/goal-planning"
 import { GoalMaterialsDialog } from "./goal-materials-dialog"
 
-const retry = vi.fn()
 const onOpenChange = vi.fn()
-const plan = { retry } as unknown as ReturnType<typeof usePlanInsights>
+const plan = {} as unknown as ReturnType<typeof usePlanInsights>
+
+type ReadyState = Extract<GoalMaterialsState, { status: "ready" }>
 
 const row: GoalRow = {
   goalId: "goal-1",
@@ -64,20 +66,25 @@ const bolts = material("Bolts", { takenAhead: 3 })
 const plates = material("Plates", { need: 1200, held: 1200, missing: 0 })
 const helm = material("Helm", { crafted: true, need: 2, held: 1, missing: 1 })
 
+const dialog = (sources = {}) => (
+  <GoalMaterialsDialog
+    onOpenChange={onOpenChange}
+    opener={null}
+    plan={plan}
+    row={row}
+    sources={sources}
+  />
+)
+
 function renderDialog(state: GoalMaterialsState, sources = {}) {
   stateRef.current = state
-  render(
-    <GoalMaterialsDialog
-      onOpenChange={onOpenChange}
-      plan={plan}
-      row={row}
-      sources={sources}
-    />
-  )
+  return render(dialog(sources))
 }
 
-const ready = (materials: GoalMaterial[], inPlan = true) =>
-  ({ status: "ready", inPlan, materials }) as const
+const ready = (
+  materials: GoalMaterial[],
+  { inPlan = true, coverage }: Partial<ReadyState> = {}
+): ReadyState => ({ status: "ready", inPlan, materials, coverage })
 
 beforeEach(async () => {
   retry.mockReset()
@@ -150,7 +157,7 @@ describe("GoalMaterialsDialog", () => {
   })
 
   it("says a paused goal counts the whole stock", () => {
-    renderDialog(ready([bolts], false))
+    renderDialog(ready([bolts], { inPlan: false }))
 
     expect(
       screen.getByText(
@@ -160,32 +167,77 @@ describe("GoalMaterialsDialog", () => {
   })
 
   it("says when a goal ranked ahead covers everything", () => {
-    renderDialog(ready([]), {
-      metrics: new Map([
-        [
-          "goal-1",
-          {
-            progress: UNKNOWN_PROGRESS,
-            remaining: {
-              upgrades: [],
-              shardId: null,
-              shards: 0,
-              mythicShards: 0,
-              orbsByType: {},
-              upgradeSlotsRemaining: 0,
-              coveredByEarlierGoal: true,
-            },
-            blockers: { isBlocked: false, reasons: [] },
-          },
-        ],
-      ]),
-    })
+    renderDialog(ready([], { coverage: "full" }))
 
     expect(
       screen.getByText(
         "A goal ranked ahead already covers everything this one needs."
       )
     ).toBeInTheDocument()
+  })
+
+  it("says when goals ranked ahead cover part of it", () => {
+    renderDialog(ready([bolts], { coverage: "partial" }))
+
+    expect(
+      screen.getByText(
+        "Upgrades a goal ranked ahead already covers are not listed."
+      )
+    ).toBeInTheDocument()
+  })
+
+  it("shows everything again from the empty Missing only list", async () => {
+    const user = userEvent.setup()
+    renderDialog(ready([plates]))
+
+    await user.click(screen.getByRole("button", { name: "Missing only" }))
+    expect(screen.queryByText("Plates")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Show all" }))
+    expect(screen.getByText("Plates")).toBeInTheDocument()
+  })
+
+  it("falls back to the base materials when nothing crafted is left", async () => {
+    const user = userEvent.setup()
+    const { rerender } = renderDialog(ready([bolts, helm]))
+    await user.click(screen.getByRole("radio", { name: "Crafted" }))
+
+    stateRef.current = ready([bolts])
+    rerender(dialog())
+    expect(screen.getByText("Bolts")).toBeInTheDocument()
+  })
+
+  it("shows the XP books and gold of a paused goal", () => {
+    renderDialog(
+      {
+        ...ready([bolts], { inPlan: false }),
+        level: { chargedXp: 1000, poolXpAvailable: 500, gold: 2500 },
+      },
+      {
+        xpBook: { rarity: "Common", xp: 100 },
+        metrics: new Map([
+          [
+            "goal-1",
+            {
+              progress: UNKNOWN_PROGRESS,
+              remaining: {
+                upgrades: [],
+                shardId: null,
+                shards: 0,
+                mythicShards: 0,
+                orbsByType: {},
+              },
+              blockers: { isBlocked: false, reasons: [] },
+            },
+          ],
+        ]),
+      }
+    )
+
+    expect(
+      screen.getByRole("heading", { name: "Also needed" })
+    ).toBeInTheDocument()
+    expect(screen.getByText("5/10")).toBeInTheDocument()
+    expect(screen.getByText("2k")).toBeInTheDocument()
   })
 
   it("offers a retry when the plan can't be read", async () => {

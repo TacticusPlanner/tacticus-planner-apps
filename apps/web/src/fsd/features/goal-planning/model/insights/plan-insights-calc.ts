@@ -75,6 +75,8 @@ import {
 } from "./plan-item-needs"
 import { computePlanUpgradeMaterials } from "./plan-upgrade-materials"
 import { createStandaloneEstimates } from "./plan-standalone-estimates"
+import { goalUpgradeCoverage } from "./plan-upgrade-coverage"
+import type { GoalUpgradeCoverage } from "./plan-upgrade-coverage"
 import type {
   GoalUpgradeNeed,
   PlanInsightsExcludedGoal,
@@ -189,6 +191,7 @@ export function computePlanInsights(params: {
   >()
   const abilityCoverageByEntity = new Map<string, UnitCoverage>()
   const rankSlotsByGoalId = new Map<string, RankSlotAllocation>()
+  const upgradeCoverageByGoalId = new Map<string, GoalUpgradeCoverage>()
   const abilityMaterials = createAbilityMaterialsPlan(
     params.abilityLadders,
     params.abilityInventory
@@ -265,6 +268,10 @@ export function computePlanInsights(params: {
     const slots =
       detail.goalType === "Rank" ? rankSlotAllocation(needParams) : null
     if (slots) rankSlotsByGoalId.set(detail.goalId, slots)
+    // Before the calls below claim this goal's own share.
+    const upgradeCoverage = goalUpgradeCoverage(needParams, coverage)
+    if (upgradeCoverage)
+      upgradeCoverageByGoalId.set(detail.goalId, upgradeCoverage)
     // Only these two calls spend the shared crafted stock for this goal.
     craftedNeeds.begin()
     const stages = calculateGoalFarmingStages(needParams)
@@ -673,6 +680,7 @@ export function computePlanInsights(params: {
     goalDates,
     upgradesToFarmByGoalId,
     upgradeNeedsByGoalId,
+    upgradeCoverageByGoalId,
     plannedGoalIds: [...new Set(params.details.map((d) => d.goalId))],
     onslaughtWaitDate,
     goalOutlook,

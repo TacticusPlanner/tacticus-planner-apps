@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { renderHook } from "@/test/render"
 import { Rank, rankIndex, upgradeIdSchema } from "@workspace/game-domain"
 
+import { levelRules } from "@/test/fixtures/level-rules"
+
 const upgradeId = upgradeIdSchema.parse("mat")
 const upgrade = {
   id: upgradeId,
@@ -27,6 +29,11 @@ vi.mock("../shared/use-goal-catalog", () => ({
 vi.mock("@/shared/local-data", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/local-data")>()),
   usePlayerChunk: (key: string) => reads.chunks[key],
+}))
+
+vi.mock("@/entities/goal-farming", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/goal-farming")>()),
+  useLevelRules: () => levelRules,
 }))
 
 import { useGoalMaterials } from "./use-goal-materials"
@@ -61,10 +68,15 @@ const plannedResult = {
   ]),
 }
 
-const read = (result = EMPTY_PLAN_INSIGHTS_RESULT, loading = false) =>
-  renderHook(() => useGoalMaterials("g1", { result, loading })).result.current
+const planRetry = vi.fn()
+const run = (result = EMPTY_PLAN_INSIGHTS_RESULT, loading = false) =>
+  renderHook(() =>
+    useGoalMaterials("g1", { result, loading, retry: planRetry })
+  ).result.current
+const read = (...args: Parameters<typeof run>) => run(...args).state
 
 beforeEach(() => {
+  planRetry.mockReset()
   reads.goalsById = new Map([["g1", goal("Active")]])
   reads.catalog = {
     upgradesById: new Map([[upgradeId, upgrade]]),
@@ -94,6 +106,7 @@ beforeEach(() => {
     },
     characters: { status: "ready", data: new Map() },
     mows: { status: "ready", data: new Map() },
+    inventory: { status: "ready", data: [] },
   }
 })
 
@@ -116,6 +129,26 @@ describe("useGoalMaterials", () => {
     })
   })
 
+  it("works out a Paused goal's level-up XP and gold, which the plan leaves out", () => {
+    reads.goalsById = new Map([["g1", goal("Paused")]])
+    const unit = {
+      rank: Rank.Stone1,
+      xpLevel: 1,
+      xp: 0,
+      appliedUpgradeSlots: [],
+    }
+    reads.chunks.characters = {
+      status: "ready",
+      data: new Map([["hero1", unit]]),
+    }
+
+    const state = read()
+    const level = state.status === "ready" ? state.level : undefined
+    expect(level?.chargedXp).toBeGreaterThan(0)
+    expect(level?.gold).toBeGreaterThan(0)
+    expect(read(plannedResult)).not.toHaveProperty("level")
+  })
+
   it("waits for the plan of an Active goal, and fails when the plan leaves it out", () => {
     expect(read(undefined, true)).toEqual({ status: "loading" })
     expect(read()).toEqual({ status: "error" })
@@ -126,5 +159,27 @@ describe("useGoalMaterials", () => {
     expect(read(plannedResult)).toEqual({ status: "loading" })
     reads.chunks["inventory-upgrades"] = { status: "error" }
     expect(read(plannedResult)).toEqual({ status: "error" })
+  })
+
+  it("retries the plan and each read that failed", () => {
+    const failed = vi.fn()
+    const fine = vi.fn()
+    reads.chunks["inventory-upgrades"] = { status: "error", retry: failed }
+    reads.chunks.mows = { status: "ready", data: new Map(), retry: fine }
+
+    run(plannedResult).retry()
+
+    expect(planRetry).toHaveBeenCalledOnce()
+    expect(failed).toHaveBeenCalledOnce()
+    expect(fine).not.toHaveBeenCalled()
+  })
+
+  it("says how much goals ranked ahead already cover", () => {
+    expect(
+      read({
+        ...plannedResult,
+        upgradeCoverageByGoalId: new Map([["g1", "partial"]]),
+      })
+    ).toMatchObject({ coverage: "partial" })
   })
 })

@@ -54,6 +54,7 @@ export {
   type GoalMaterialsState,
 } from "./model/insights/use-goal-materials"
 export { type GoalMaterial } from "./model/insights/goal-materials"
+export { type GoalUpgradeCoverage } from "./model/insights/plan-upgrade-coverage"
 export { usePlanItemNeeds } from "./model/insights/use-plan-item-needs"
 export {
   type ItemNeed,

@@ -21,6 +21,7 @@ import type {
 } from "@/entities/goal-farming"
 
 import type { CampaignLockReason } from "../unlock-paths/campaign-track-gate"
+import type { GoalUpgradeCoverage } from "./plan-upgrade-coverage"
 
 // Input/output shapes for the Insights view's plan-wide aggregation (plan-insights-calc.ts), kept
 // separate from the calc itself — mirrors estimate.domain.ts / estimate.ts.
@@ -325,6 +326,9 @@ export interface PlanInsightsResult {
    *  still short once the goals ranked ahead of it have taken their share of the stock. A goal an
    *  earlier one covers entirely, or that needs no upgrades, has no entry. */
   upgradeNeedsByGoalId: ReadonlyMap<string, readonly GoalUpgradeNeed[]>
+  /** Goals whose upgrades goals ranked ahead for the same unit already cover, in part or in full; a
+   *  goal they cover nothing of has no entry. */
+  upgradeCoverageByGoalId: ReadonlyMap<string, GoalUpgradeCoverage>
   /** Every goal the run planned (Active, in priority order), scope or not; the ones missing from
    *  `goalDates` are what a scoped `unestimatedGoalCount` would count. */
   plannedGoalIds: readonly string[]
@@ -395,6 +399,7 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   goalDates: new Map(),
   upgradesToFarmByGoalId: new Map(),
   upgradeNeedsByGoalId: new Map(),
+  upgradeCoverageByGoalId: new Map(),
   plannedGoalIds: [],
   onslaughtWaitDate: null,
   goalOutlook: [],

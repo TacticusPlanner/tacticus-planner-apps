@@ -1,6 +1,6 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { Package, Trash2 } from "lucide-react"
+import { Trash2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 
 import { GoalTypeBadge } from "@/entities/goal"
@@ -31,7 +31,6 @@ import { BlockedIndicator, StatusBadge } from "../shared/status-badge"
 import { HreSourceIndicator } from "../shared/hre-source-indicator"
 import { GoalDragHandle } from "./goal-drag-handle"
 import { GoalRowActions } from "./goal-row-actions"
-import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
 import { deriveGoalRowData } from "../../model/goals-board/goal-row-data"
 import {
   EstimateCell,
@@ -403,20 +402,6 @@ export const GoalCard = memo(
             >
               <Trash2 data-icon="inline-start" />
               {t("goals.actions.delete")}
-            </Button>
-          ) : onShowMaterials && hasMaterialsList(row, data.reached) ? (
-            <Button
-              aria-label={t("goals.materials.title", { unit: name })}
-              className="ml-auto"
-              onClick={(event) => {
-                stopRowNavigation(event)
-                onShowMaterials(row.goalId)
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <Package data-icon="inline-start" />
-              {t("goals.actions.materials")}
             </Button>
           ) : null}
         </div>

@@ -6,5 +6,5 @@
 ## 2. Materials list
 
 - [x] 2.1 Show the list by rarity with Base / Crafted, Missing only and where to farm, with tests.
-- [x] 2.2 Open it from the goal's menu and card, for goals that need upgrade materials, with tests.
+- [x] 2.2 Open it from the goal's menu, for goals that need upgrade materials, with tests.
 - [x] 2.3 Add the texts in en/de/es/fr.

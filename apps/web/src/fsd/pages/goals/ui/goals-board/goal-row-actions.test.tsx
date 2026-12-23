@@ -214,7 +214,10 @@ describe("GoalRowActions", () => {
 
     await openMenu(user)
     await user.click(await screen.findByRole("menuitem", { name: "Materials" }))
-    expect(onShowMaterials).toHaveBeenCalledExactlyOnceWith("goal-1")
+    expect(onShowMaterials).toHaveBeenCalledExactlyOnceWith(
+      "goal-1",
+      screen.getByTestId("goal-row-actions-trigger-goal-1")
+    )
   })
 
   it("offers no materials list for a goal without upgrade materials", async () => {

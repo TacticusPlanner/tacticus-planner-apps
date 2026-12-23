@@ -27,15 +27,16 @@ export type GoalMaterial = {
 
 type InventoryUpgrades = readonly { upgradeId: string; amount: number }[]
 
-/** A goal's upgrade needs with their names and what the stock gives them. An id the catalog doesn't
- *  know is left out. */
+/** A goal's upgrade needs with their names (`nameOf`, in the player's language) and what the stock
+ *  gives them. An id the catalog doesn't know is left out. */
 export function toGoalMaterials(
   needs: readonly GoalUpgradeNeed[],
   upgradesById: ReadonlyMap<
     UpgradeId,
     { label: string; rarity: Rarity; crafted: boolean }
   >,
-  inventoryUpgrades: InventoryUpgrades
+  inventoryUpgrades: InventoryUpgrades,
+  nameOf: (id: UpgradeId, catalogLabel: string) => string
 ): GoalMaterial[] {
   const owned = new Map<string, number>()
   for (const { upgradeId, amount } of inventoryUpgrades)
@@ -47,7 +48,7 @@ export function toGoalMaterials(
     return [
       {
         id,
-        label: upgrade.label,
+        label: nameOf(id, upgrade.label),
         rarity: upgrade.rarity,
         crafted: upgrade.crafted,
         need,

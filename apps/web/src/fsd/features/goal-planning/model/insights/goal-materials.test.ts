@@ -24,6 +24,7 @@ const base: UpgradeWithFarmLocations = {
   recipe: [],
   farmLocations: [],
 }
+const nameOf = (_id: string, label: string) => `t:${label}`
 const upgradesById = new Map([
   [baseId, base],
   [
@@ -44,12 +45,13 @@ describe("toGoalMaterials", () => {
     const [material] = toGoalMaterials(
       [{ id: baseId, need: 10, short: 7 }],
       upgradesById,
-      [{ upgradeId: baseId, amount: 8 }]
+      [{ upgradeId: baseId, amount: 8 }],
+      nameOf
     )
 
     expect(material).toEqual({
       id: baseId,
-      label: "Base",
+      label: "t:Base",
       rarity: "Common",
       crafted: false,
       need: 10,
@@ -63,7 +65,8 @@ describe("toGoalMaterials", () => {
     const [material] = toGoalMaterials(
       [{ id: baseId, need: 2, short: 0 }],
       upgradesById,
-      [{ upgradeId: baseId, amount: 50 }]
+      [{ upgradeId: baseId, amount: 50 }],
+      nameOf
     )
 
     expect(material).toMatchObject({ held: 2, missing: 0, takenAhead: 0 })
@@ -74,7 +77,8 @@ describe("toGoalMaterials", () => {
       toGoalMaterials(
         [{ id: upgradeIdSchema.parse("gone"), need: 1, short: 1 }],
         upgradesById,
-        []
+        [],
+        nameOf
       )
     ).toEqual([])
   })

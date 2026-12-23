@@ -22,6 +22,7 @@ import type {
   GoalMaterial,
   GoalMaterialsState,
   GoalRow,
+  GoalUpgradeCoverage,
   usePlanInsights,
 } from "@/features/goal-planning"
 import { numberFormat } from "@/shared/lib"
@@ -29,6 +30,8 @@ import {
   EmptyState,
   ErrorAlert,
   FILTER_CHIP_CLASS_NAME,
+  ListDivider,
+  RarityIcon,
   ResourceChipList,
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -43,6 +46,7 @@ import {
 import {
   goalMaterialsView,
   useGoalOtherResources,
+  withPausedLevelNeed,
 } from "../../model/goals-board/goal-materials-view"
 import type {
   GoalMaterialGroup,
@@ -60,29 +64,42 @@ import { GoalTargetDisplay } from "../shared/goal-progress-visuals"
  * Every material one goal needs, read-only (goal-materials-list): the base materials to farm or the
  * upgrades crafted from them, by rarity, each with what the goal holds of it. A base material opens
  * where to farm it under its row, and the goal's other resources (XP books, gold, badges) close the
- * list. Opened from the goal's "…" menu and its card.
+ * list. Opened from the goal's "…" menu, whose button gets the focus back (`opener`).
  */
 export function GoalMaterialsDialog({
   row,
   plan,
   sources,
+  opener,
   onOpenChange,
 }: {
   row: GoalRow
   plan: ReturnType<typeof usePlanInsights>
   /** The page's per-goal maps, for the goal's target and its other resources. */
   sources: GoalRowSources
+  opener: HTMLElement | null
   onOpenChange: (open: boolean) => void
 }) {
   const { t, i18n } = useTranslation()
   const catalog = useGoalCatalog()
   const name = catalog.getEntityName(row.entityType, row.entityId)
-  const state = useGoalMaterials(row.goalId, plan)
-  const data = deriveGoalRowData(row, sources, t, i18n.resolvedLanguage)
+  const { state, retry } = useGoalMaterials(row.goalId, plan)
+  const data = deriveGoalRowData(
+    row,
+    withPausedLevelNeed(row.goalId, sources, state),
+    t,
+    i18n.resolvedLanguage
+  )
 
   return (
     <ResponsiveDialog
       data-testid="goal-materials-dialog"
+      onCloseAutoFocus={(event) => {
+        // Opened from state, not a Radix trigger: hand focus back to the goal's menu button.
+        if (!opener?.isConnected) return
+        event.preventDefault()
+        opener.focus()
+      }}
       onOpenChange={onOpenChange}
       open
       width="form"
@@ -117,7 +134,7 @@ export function GoalMaterialsDialog({
         </div>
         <GoalMaterialsContent
           data={data}
-          onRetry={plan.retry}
+          onRetry={retry}
           row={row}
           state={state}
         />
@@ -150,9 +167,15 @@ function GoalMaterialsContent({
         className="grid gap-3"
         data-testid="goal-materials-loading"
       >
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-5 w-32" />
+        {["first", "second", "third", "fourth"].map((key) => (
+          <div className="flex min-h-11 items-center gap-3" key={key}>
+            <Skeleton className="size-icon-lg shrink-0" />
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="ml-auto h-8 w-16" />
+          </div>
+        ))}
       </div>
     )
   }
@@ -165,7 +188,10 @@ function GoalMaterialsContent({
   }
   return (
     <>
-      <GoalMaterialsList data={data} materials={state.materials} />
+      <GoalMaterialsList
+        coverage={state.coverage}
+        materials={state.materials}
+      />
       <OtherResources data={data} row={row} />
     </>
   )
@@ -173,29 +199,32 @@ function GoalMaterialsContent({
 
 function GoalMaterialsList({
   materials,
-  data,
+  coverage,
 }: {
   materials: readonly GoalMaterial[]
-  data: GoalRowData
+  coverage: GoalUpgradeCoverage | undefined
 }) {
   const { t } = useTranslation()
   const [kind, setKind] = useState<GoalMaterialsKind>("base")
   const [missingOnly, setMissingOnly] = useState(false)
-  const covered = !!data.remaining?.coveredByEarlierGoal
   if (materials.length === 0) {
     return (
       <EmptyState
         size="compact"
         testId="goal-materials-empty"
         title={t(
-          covered ? "goals.materials.covered" : "goals.materials.nothing"
+          coverage === "full"
+            ? "goals.materials.covered"
+            : "goals.materials.nothing"
         )}
       />
     )
   }
 
-  const view = goalMaterialsView(materials, kind, missingOnly)
   const hasCrafted = materials.some((material) => material.crafted)
+  // The plan can recompute under the open dialog and leave no crafted upgrades to choose.
+  const shownKind = hasCrafted ? kind : "base"
+  const view = goalMaterialsView(materials, shownKind, missingOnly)
   const craftedHeld = materials.some(
     (material) => material.crafted && material.held > 0
   )
@@ -211,7 +240,7 @@ function GoalMaterialsList({
               { value: "crafted", label: t("goals.materials.crafted") },
             ]}
             testId="goal-materials-kind"
-            value={kind}
+            value={shownKind}
           />
         ) : null}
         <ToggleGroup
@@ -235,24 +264,32 @@ function GoalMaterialsList({
           })}
         </span>
       </div>
-      {kind === "base" && craftedHeld ? (
+      {shownKind === "base" && craftedHeld ? (
         <p className="text-sm text-muted-foreground">
           {t("goals.materials.craftedCounted")}
         </p>
       ) : null}
-      {data.remaining?.standalone ? (
+      {coverage === "partial" ? (
         <p className="text-sm text-muted-foreground">
           {t("goals.materials.partlyCovered")}
         </p>
       ) : null}
-      {view.groups.length === 0 ? (
+      {view.total === 0 ? (
+        <EmptyState size="compact" title={t("goals.materials.allCrafted")} />
+      ) : view.groups.length === 0 ? (
         <EmptyState
+          actions={
+            <Button
+              onClick={() => setMissingOnly(false)}
+              size="sm"
+              variant="outline"
+            >
+              {t("goals.materials.showAll")}
+            </Button>
+          }
           size="compact"
-          title={t(
-            view.total === 0
-              ? "goals.materials.allCrafted"
-              : "goals.materials.noneMissing"
-          )}
+          title={t("goals.materials.noneMissing")}
+          variant="no-match"
         />
       ) : (
         <MaterialGroups groups={view.groups} />
@@ -275,7 +312,11 @@ function MaterialGroups({ groups }: { groups: readonly GoalMaterialGroup[] }) {
         className="flex flex-col gap-1"
         key={group.rarity}
       >
-        <h3 className="text-sm font-medium">{label}</h3>
+        <ListDivider
+          heading="h3"
+          icon={<RarityIcon rarity={group.rarity} />}
+          label={label}
+        />
         <ul className="flex flex-col divide-y">
           {group.rows.map((material) => (
             <MaterialRow
@@ -309,9 +350,9 @@ function MaterialRow({
   // A crafted upgrade isn't farmed, so it has nothing to open.
   if (material.crafted) {
     return (
-      <li className="flex min-h-11 items-center gap-3 py-1">
+      <li className="flex min-h-11 items-center gap-3 py-1 pointer-coarse:min-h-12">
         <MaterialFigures material={material} />
-        <span aria-hidden className="size-icon shrink-0" />
+        <span aria-hidden className="size-icon-sm shrink-0" />
       </li>
     )
   }
@@ -320,14 +361,14 @@ function MaterialRow({
       <Pressable
         aria-controls={detailsId}
         aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-3 rounded-md py-1 text-left"
+        className="flex min-h-11 w-full items-center gap-3 rounded-md py-1 text-left pointer-coarse:min-h-12"
         onClick={onToggle}
       >
         <MaterialFigures material={material} />
         <ChevronDown
           aria-hidden
           className={cn(
-            "size-icon shrink-0 text-muted-foreground transition-transform",
+            "size-icon-sm shrink-0 text-muted-foreground transition-transform",
             open && "rotate-180"
           )}
         />
@@ -368,6 +409,7 @@ function MaterialFigures({ material }: { material: GoalMaterial }) {
           <span className="text-xs text-muted-foreground">
             {t("goals.materials.takenAhead", {
               amount: format.format(takenAhead),
+              count: takenAhead,
             })}
           </span>
         ) : null}
@@ -381,7 +423,10 @@ function MaterialFigures({ material }: { material: GoalMaterial }) {
         </span>
         {missing > 0 ? (
           <span className="text-xs text-muted-foreground">
-            {t("goals.materials.missing", { amount: format.format(missing) })}
+            {t("goals.materials.missing", {
+              amount: format.format(missing),
+              count: missing,
+            })}
           </span>
         ) : (
           <span className="flex items-center gap-1 text-xs text-success-foreground">
@@ -401,7 +446,7 @@ function OtherResources({ row, data }: { row: GoalRow; data: GoalRowData }) {
   if (chips.length === 0) return null
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">{t("goals.materials.alsoNeeds")}</h3>
+      <ListDivider heading="h3" label={t("goals.materials.alsoNeeds")} />
       <ResourceChipList chips={chips} testIdPrefix="goal-materials-resource" />
     </section>
   )

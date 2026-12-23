@@ -129,7 +129,7 @@ export type GoalsListProps = {
   /** Opens the Edit goal dialog for a goal (the row's Edit action). */
   onEdit?: (goalId: string) => void
   /** Opens a goal's materials list. Absent offers none. */
-  onShowMaterials?: (goalId: string) => void
+  onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
   /** A "Covered by" note's link: shows the covering goal (scroll, flash, focus), or opens it when it
    *  isn't in the list on screen. */
   onJumpToGoal?: (goalId: string) => void
