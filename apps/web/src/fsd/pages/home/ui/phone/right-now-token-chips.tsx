@@ -66,6 +66,15 @@ export function RightNowTokenChips() {
   const body = (() => {
     if (read.status === "error") return <LocalReadFailure retry={read.retry} />
     if (read.status === "loading") {
+      if (placeholders === 0) {
+        // Last time there was no token data: hold the one-row empty state's height, not a tile's.
+        return (
+          <div data-testid="token-availability-loading" role="status">
+            <span className="sr-only">{t("home.tokens.loading")}</span>
+            <Skeleton aria-hidden="true" className="h-16.5 rounded-lg" />
+          </div>
+        )
+      }
       return (
         <div
           className={TOKEN_GRID}
@@ -73,7 +82,7 @@ export function RightNowTokenChips() {
           role="status"
         >
           <span className="sr-only">{t("home.tokens.loading")}</span>
-          {Array.from({ length: Math.max(placeholders, 1) }, (_, index) => (
+          {Array.from({ length: placeholders }, (_, index) => (
             <Skeleton
               aria-hidden="true"
               className="h-28.5 rounded-2xl"

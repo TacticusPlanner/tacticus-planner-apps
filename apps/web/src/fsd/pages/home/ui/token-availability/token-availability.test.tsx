@@ -238,6 +238,30 @@ describe("RightNowTokenChips (phone Home)", () => {
     )
   })
 
+  it("holds as many tiles as last time while loading, and one full-width row when there were none", () => {
+    writePreference(storedPreference("home", "tokenCount"), 4)
+    const { unmount } = render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+    const tiles = screen.getByTestId("token-availability-loading")
+    expect(tiles).toHaveClass("grid-cols-5")
+    expect(tiles.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4)
+    unmount()
+
+    writePreference(storedPreference("home", "tokenCount"), 0)
+    render(
+      <MemoryRouter>
+        <RightNowTokenChips />
+      </MemoryRouter>
+    )
+    const row = screen.getByTestId("token-availability-loading")
+    expect(row).toHaveTextContent("Loading token status…")
+    expect(row).not.toHaveClass("grid")
+    expect(row.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1)
+  })
+
   it("lays all five tokens out in one row of equal columns, without a carousel", async () => {
     await seedLiveProgress(
       {

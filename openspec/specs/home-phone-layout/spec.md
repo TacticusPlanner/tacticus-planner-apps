@@ -71,7 +71,7 @@ On a phone, Right now SHALL show the player's token types as one row of five equ
 
 ### Requirement: Token tiles open their page and read in full
 
-Tiles for Guild Raid, bombs and Onslaught tokens SHALL open their page. A tile's full token name SHALL be available to screen readers. While loading, placeholders SHALL take the tiles' own shape.
+Tiles for Guild Raid, bombs and Onslaught tokens SHALL open their page. A tile's full token name SHALL be available to screen readers. While loading, placeholders SHALL take the tiles' own shape, or one full-width row when the device had no tokens last time.
 
 #### Scenario: Tapping a token tile
 
