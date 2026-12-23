@@ -71,9 +71,8 @@ export function GoalsSelectBar({
         >
           {t("goals.bulk.selectAll")}
         </Button>
-        <div className="flex flex-1 flex-wrap items-center gap-2">
-          {children}
-        </div>
+        {/* A row of its own: beside Select all, the wrapping icons would stack in one column. */}
+        <div className="basis-full">{children}</div>
         {done}
       </FloatingBar>
     )

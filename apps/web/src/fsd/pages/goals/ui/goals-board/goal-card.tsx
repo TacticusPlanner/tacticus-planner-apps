@@ -1,7 +1,8 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { Trash2 } from "lucide-react"
+import { CircleCheck, Trash2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { GoalTypeBadge } from "@/entities/goal"
 import {
@@ -39,6 +40,7 @@ import {
   GoalSelectCheckbox,
 } from "./goal-row-shared"
 import {
+  canMarkDone,
   isInFlightStatus,
   sameRowSlice,
   stopRowNavigation,
@@ -366,7 +368,11 @@ export const GoalCard = memo(
         ) : null}
 
         <div
-          className="mt-auto flex flex-wrap items-center gap-1 border-t pt-2.5"
+          className={cn(
+            "mt-auto flex flex-wrap items-center gap-1 border-t pt-2.5",
+            // The status stays left and the buttons right, also when Delete wraps to a second line.
+            data.reached && "justify-end *:first:mr-auto"
+          )}
           data-testid="goal-card-footer"
         >
           <StatusBadge
@@ -390,26 +396,46 @@ export const GoalCard = memo(
             />
           )}
           {data.reached ? (
-            // A Reached goal is done: offer its cleanup on the card itself, acting at once without
-            // the confirmation an unreached goal's Delete asks for.
-            <Button
-              aria-label={t("goals.actions.deleteGoal", { entity: name })}
-              className="ml-auto text-destructive hover:text-destructive"
-              data-testid={`goal-card-delete-${row.goalId}`}
-              disabled={actions.pendingIds.has(row.goalId)}
-              onClick={(event) => {
-                stopRowNavigation(event)
-                void actions.remove(row.goalId, {
-                  attainment,
-                  source: "ReachedCard",
-                })
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <Trash2 data-icon="inline-start" />
-              {t("goals.actions.delete")}
-            </Button>
+            // A Reached goal is finished: close or clean it up on the card itself. Both act at once,
+            // without the confirmation an unreached goal's Delete asks for.
+            <>
+              {canMarkDone(row, data.reached) ? (
+                <Button
+                  aria-label={t("goals.actions.markDoneGoal", { entity: name })}
+                  data-testid={`goal-card-mark-done-${row.goalId}`}
+                  disabled={actions.pendingIds.has(row.goalId)}
+                  onClick={(event) => {
+                    stopRowNavigation(event)
+                    void actions.markDone([
+                      { goalId: row.goalId, previousStatus: row.status },
+                    ])
+                  }}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <CircleCheck data-icon="inline-start" />
+                  {t("goals.actions.markDone")}
+                </Button>
+              ) : null}
+              <Button
+                aria-label={t("goals.actions.deleteGoal", { entity: name })}
+                className="text-destructive hover:text-destructive"
+                data-testid={`goal-card-delete-${row.goalId}`}
+                disabled={actions.pendingIds.has(row.goalId)}
+                onClick={(event) => {
+                  stopRowNavigation(event)
+                  void actions.remove(row.goalId, {
+                    attainment,
+                    source: "ReachedCard",
+                  })
+                }}
+                size="sm"
+                variant="ghost"
+              >
+                <Trash2 data-icon="inline-start" />
+                {t("goals.actions.delete")}
+              </Button>
+            </>
           ) : null}
         </div>
       </>

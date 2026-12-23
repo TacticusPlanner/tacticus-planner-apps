@@ -13,11 +13,13 @@ vi.mock("@workspace/ui/lib/toast", () => ({
 
 const api = vi.hoisted(() => ({
   updateGoalsStatus: vi.fn(),
+  updateGoalOrder: vi.fn(),
   deleteGoal: vi.fn(),
 }))
 vi.mock("@/entities/goal", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/goal")>()),
   updateGoalsStatus: api.updateGoalsStatus,
+  updateGoalOrder: api.updateGoalOrder,
   deleteGoal: api.deleteGoal,
 }))
 // Each project's membership, changed in place the way the single PUT would.
@@ -226,6 +228,154 @@ describe("useGoalActions", () => {
       }
       options.action.onClick()
       expect(invalidated).toEqual([["goals", "list"]])
+    })
+  })
+
+  describe("mark done", () => {
+    /** The API: refuses a stale revision, takes done goals out of the order and appends reopened ones. */
+    const serve = () => {
+      let revision = 7
+      let order = ["a", "b", "c"]
+      const statuses = new Map([
+        ["a", "Active"],
+        ["b", "Paused"],
+        ["c", "Active"],
+      ])
+      const stale = () =>
+        new ApiError(409, "Stale", {
+          issueCode: "goalOrderStale",
+          current: { revision, goalIds: order },
+        })
+      client.setQueryData(listKey, {
+        orderRevision: revision,
+        goals: order.map((id, index) => goal(id, statuses.get(id), index + 1)),
+      })
+      api.updateGoalsStatus.mockImplementation(
+        async (request: {
+          goalIds: string[]
+          status: string
+          expectedOrderRevision: number
+        }) => {
+          await Promise.resolve()
+          if (request.expectedOrderRevision !== revision) throw stale()
+          revision++
+          order = order.filter((id) => !request.goalIds.includes(id))
+          if (request.status !== "Completed") order.push(...request.goalIds)
+          return {
+            goals: request.goalIds.map((id) => {
+              statuses.set(id, request.status)
+              return {
+                ...goal(id, request.status),
+                globalPriority: order.includes(id)
+                  ? order.indexOf(id) + 1
+                  : null,
+              }
+            }),
+            orderRevision: revision,
+          }
+        }
+      )
+      api.updateGoalOrder
+        .mockReset()
+        .mockImplementation(async (goalIds: string[], expected: number) => {
+          await Promise.resolve()
+          if (expected !== revision) throw stale()
+          revision++
+          order = goalIds
+          return { revision, goalIds }
+        })
+      api.deleteGoal.mockImplementation(async (goalId: string) => {
+        await Promise.resolve()
+        revision++
+        order = order.filter((id) => id !== goalId)
+      })
+      vi.mocked(client.invalidateQueries).mockImplementation(async () => {
+        await Promise.resolve()
+        client.setQueryData(
+          listKey,
+          (list: { goals: ReturnType<typeof goal>[] }) => ({
+            orderRevision: revision,
+            goals: list.goals.map((entry) => ({
+              ...entry,
+              globalPriority: order.includes(entry.goalId)
+                ? order.indexOf(entry.goalId) + 1
+                : null,
+            })),
+          })
+        )
+      })
+      return { order: () => order, statuses }
+    }
+
+    it("sends overlapping changes one at a time, each with the revision the last one left", async () => {
+      const server = serve()
+      const { result } = renderHook(() => useGoalActions(), { wrapper })
+
+      await act(() =>
+        Promise.all([
+          result.current.markDone([{ goalId: "a", previousStatus: "Active" }]),
+          result.current.remove("b", {
+            attainment: "NotReached",
+            source: "RowMenu",
+          }),
+          result.current.markDone([{ goalId: "c", previousStatus: "Active" }]),
+        ])
+      )
+
+      expect(toast.error).not.toHaveBeenCalled()
+      expect(server.order()).toEqual([])
+      expect(
+        api.updateGoalsStatus.mock.calls.map(
+          ([request]) =>
+            (request as { expectedOrderRevision: number }).expectedOrderRevision
+        )
+      ).toEqual([7, 9])
+    })
+
+    it("says so with an Undo that restores each goal's status and place", async () => {
+      const server = serve()
+      const { result } = renderHook(() => useGoalActions(), { wrapper })
+
+      await act(() =>
+        result.current.markDone([
+          { goalId: "a", previousStatus: "Active" },
+          { goalId: "b", previousStatus: "Paused" },
+        ])
+      )
+
+      expect(server.order()).toEqual(["c"])
+      const [message, options] = vi.mocked(toast.success).mock
+        .calls[0] as unknown as [string, { action: { onClick: () => void } }]
+      expect(message).toBe("2 goals marked done.")
+      options.action.onClick()
+      await vi.waitFor(() =>
+        expect(toast.success).toHaveBeenLastCalledWith(
+          "2 goals are back on your list."
+        )
+      )
+
+      expect(server.order()).toEqual(["a", "b", "c"])
+      expect([...server.statuses.values()]).toEqual([
+        "Active",
+        "Paused",
+        "Active",
+      ])
+      expect(listGoal("a")).toMatchObject({
+        status: "Active",
+        globalPriority: 1,
+      })
+    })
+
+    it("offers no Undo when the request fails", async () => {
+      api.updateGoalsStatus.mockRejectedValue(new ApiError(500, "Down"))
+      const { result } = renderHook(() => useGoalActions(), { wrapper })
+
+      await act(() =>
+        result.current.markDone([{ goalId: "a", previousStatus: "Active" }])
+      )
+
+      expect(toast.error).toHaveBeenCalledTimes(1)
+      expect(toast.success).not.toHaveBeenCalled()
     })
   })
 

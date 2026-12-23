@@ -85,13 +85,17 @@ import {
   useEventTargetName,
 } from "@/features/project-management"
 import { GoalsMobileReorderToggle } from "./goals-mobile-reorder-toggle"
+import { GoalsMarkAllDoneButton } from "./goals-mark-all-done-button"
 import { GoalsSelectButton } from "./goals-select-button"
 import { GoalsSelectBar } from "./goals-select-bar"
 import { useEscapeToClear } from "./use-escape-to-clear"
 import { SortBlocksReorderNotice } from "./sort-blocks-reorder-notice"
 import { GoalsMoveProjectGoalsButton } from "./goals-move-project-goals-button"
 import { useLevelRules } from "@/entities/goal-farming"
-import { buildCascadeContext } from "../../model/goals-board/goal-row-utils"
+import {
+  buildCascadeContext,
+  markDoneTargets,
+} from "../../model/goals-board/goal-row-utils"
 import type { SelectedXpBook } from "../../model/goals-board/goal-row-utils"
 import { PageTourButton } from "@/shared/tour"
 import { PageSettingsButton } from "@/shared/ui"
@@ -257,17 +261,23 @@ export function GoalsPage() {
       (row.projects ?? []).some(
         (membership) => membership.projectId === scopeId
       ))
-  const filteredNonArchivedRows = nonArchivedRows.filter(matchesFilters)
+  // Goals marked done leave the board, as archived ones do. `nonArchivedRows` still has them, for the
+  // prerequisite cascade and the project deadline's "N of M fit".
+  const boardRows = useMemo(
+    () => nonArchivedRows.filter((row) => row.status !== "Completed"),
+    [nonArchivedRows]
+  )
+  const filteredBoardRows = boardRows.filter(matchesFilters)
   const scopeCounts = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const row of nonArchivedRows)
+    for (const row of boardRows)
       for (const membership of row.projects ?? [])
         counts.set(
           membership.projectId,
           (counts.get(membership.projectId) ?? 0) + 1
         )
     return counts
-  }, [nonArchivedRows])
+  }, [boardRows])
 
   // "Blocked" needs every candidate goal's computed blockers to know which ones match, so unlike the
   // other tabs it can't narrow to a final row set before fetching metrics - it fetches metrics for the
@@ -275,14 +285,14 @@ export function GoalsPage() {
   // `GoalStatusFilterCounts` for why this tab has no live count in the dropdown).
   const candidateRows =
     tab === "all"
-      ? filteredNonArchivedRows
+      ? filteredBoardRows
       : tab === "active"
-        ? filteredNonArchivedRows.filter((row) => row.status === "Active")
+        ? filteredBoardRows.filter((row) => row.status === "Active")
         : tab === "paused"
-          ? filteredNonArchivedRows.filter((row) => row.status === "Paused")
+          ? filteredBoardRows.filter((row) => row.status === "Paused")
           : tab === "blocked"
-            ? filteredNonArchivedRows
-            : filteredNonArchivedRows.filter(
+            ? filteredBoardRows
+            : filteredBoardRows.filter(
                 (row) => isReached(row.goalId) === (tab === "reached")
               )
   // Progress bar + remaining-resource summary per visible row (plan §2) — scoped to only the rows
@@ -308,15 +318,11 @@ export function GoalsPage() {
     isReached,
   })
   const tabCounts = {
-    all: filteredNonArchivedRows.length,
-    toReach: filteredNonArchivedRows.filter((row) => !isReached(row.goalId))
-      .length,
-    reached: filteredNonArchivedRows.filter((row) => isReached(row.goalId))
-      .length,
-    active: filteredNonArchivedRows.filter((row) => row.status === "Active")
-      .length,
-    paused: filteredNonArchivedRows.filter((row) => row.status === "Paused")
-      .length,
+    all: filteredBoardRows.length,
+    toReach: filteredBoardRows.filter((row) => !isReached(row.goalId)).length,
+    reached: filteredBoardRows.filter((row) => isReached(row.goalId)).length,
+    active: filteredBoardRows.filter((row) => row.status === "Active").length,
+    paused: filteredBoardRows.filter((row) => row.status === "Paused").length,
   }
   const rowGroups = groupRows(rows, group)
   const { collapsed, toggleCollapsed, setGroupsCollapsed } =
@@ -478,7 +484,7 @@ export function GoalsPage() {
     requestedProjectId: scope.requestedProjectId,
     projectsLoading: projects.loading,
     attainmentPending,
-    hasCandidateGoals: filteredNonArchivedRows.length > 0,
+    hasCandidateGoals: filteredBoardRows.length > 0,
   })
   // Goal cards grow when the plan's estimates land, so the list waits for the first plan (briefly).
   const holdingForPlan = useHoldForFirstPlan({
@@ -492,16 +498,17 @@ export function GoalsPage() {
       ? selectedGoals.fetchState.message
       : null
 
-  // "Pristine" means no non-archived goals exist at all — not merely that the current tab/filter
+  // "Pristine" means the board has no goals at all — not merely that the current tab/filter
   // combination has no rows, which can also happen when every goal has already been reached or the
   // type filter excludes everything.
   const showPristineEmptyState =
+    !scopeId &&
     (tab === "toReach" || tab === "all") &&
     !isLoading &&
     !fetchError &&
     nonArchivedGoals.fetchState.status === "success" &&
-    nonArchivedRows.length === 0
-  // The scoped project has no non-archived goals at all (not merely none matching the status/type
+    boardRows.length === 0
+  // The scoped project has no goals on the board at all (not merely none matching the status/type
   // filters) - goals-navigation: "Scoped Goals adjusts contextual actions and copy".
   const showEmptyProjectState =
     !!scopeId &&
@@ -509,6 +516,8 @@ export function GoalsPage() {
     !fetchError &&
     nonArchivedGoals.fetchState.status === "success" &&
     (scopeCounts.get(scopeId) ?? 0) === 0
+
+  const allDone = (scopeId ? scopedRows : nonArchivedRows).length > 0
 
   // Always rendered (disabled when unavailable) so the toolbar keeps its shape while goals load
   // instead of shifting once the list arrives. Reorder is the mobile mode; desktop drags directly.
@@ -527,6 +536,17 @@ export function GoalsPage() {
         onSelect={toggleSelect}
       />
     )
+  const markAllDone =
+    tab === "reached" ? (
+      <GoalsMarkAllDoneButton
+        actions={goalActions}
+        targets={
+          isLoading
+            ? []
+            : markDoneTargets(rows, reachedByGoalId, goalActions.pendingIds)
+        }
+      />
+    ) : null
   const selectBar = (placement: "top" | "bottom") => (
     <GoalsSelectBar
       // Visible selected goals only, so Select all reads unchecked once a selected goal leaves the list.
@@ -581,7 +601,7 @@ export function GoalsPage() {
             <ProjectSelect
               allLabel={t("goals.project.scopeAll")}
               allowAll
-              counts={{ all: nonArchivedRows.length, byProject: scopeCounts }}
+              counts={{ all: boardRows.length, byProject: scopeCounts }}
               label={t("goals.filters.projectFilterLabel")}
               onProjectIdChange={setScopeId}
               projectId={scopeId}
@@ -629,6 +649,7 @@ export function GoalsPage() {
         }
         reorderToggle={reorderToggle}
         selectToggle={selectToggle}
+        markAllDone={markAllDone}
         statusFilter={statusFilter}
         collapseToggle={
           !isLoading && shownGroupIds.length > 0 ? (
@@ -664,6 +685,7 @@ export function GoalsPage() {
       ) : null}
 
       <GoalsPageStates
+        allDone={allDone}
         fetchError={fetchError}
         isLoading={isLoading}
         onClearFilters={filtered ? clearFilters : undefined}

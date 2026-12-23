@@ -1666,6 +1666,8 @@
     "empty": {
       "title": "Pas encore d'objectifs",
       "description": "Créez un objectif pour commencer à suivre la progression vers un personnage, une machine de guerre ou une amélioration.",
+      "doneTitle": "Tous les objectifs sont terminés",
+      "doneDescription": "Créez un objectif pour planifier la suite.",
       "createButton": "Créez votre premier objectif",
       "filtered": "Aucun objectif dans cette vue."
     },
@@ -1741,8 +1743,10 @@
       "openMenu": "Ouvrir les actions de l'objectif",
       "pause": "Mettre en pause",
       "resume": "Reprendre",
+      "markDone": "Marquer comme terminé",
       "delete": "Supprimer",
       "deleteGoal": "Supprimer l’objectif de {{entity}}",
+      "markDoneGoal": "Marquer comme terminé : {{entity}}",
       "moveToTop": "Placer en premier",
       "moveUp": "Monter",
       "moveDown": "Descendre",
@@ -1759,6 +1763,7 @@
     "bulk": {
       "pause": "Mettre en pause",
       "resume": "Reprendre",
+      "markDone": "Marquer comme terminé",
       "addToProject": "Ajouter à un projet",
       "delete": "Supprimer",
       "selected_one": "{{count}} sélectionné",
@@ -1770,6 +1775,7 @@
       "removeFromProject": "Retirer du projet",
       "clearSelection": "Effacer la sélection"
     },
+    "markAllDone": "Tout marquer comme terminé",
     "delete": {
       "title_one": "Supprimer cet objectif ?",
       "title_other": "Supprimer {{count}} objectifs ?",
@@ -1856,6 +1862,7 @@
       "dashboardIntro": "Un projet est une sélection nommée de vos objectifs. Gardez-en plusieurs pour regrouper des choses différentes (un renfort d'effectif, un événement, une progression de longue haleine) et parcourez chacun séparément. La priorité est un ordre unique pour tous les objectifs, géré sur la page Objectifs.",
       "emptyProjectTitle": "Ce projet n'a pas encore d'objectifs",
       "emptyProjectDescription": "Utilisez « Gérer les objectifs » sur la page Projets pour y ajouter des objectifs existants, ou « Créer un objectif » pour en créer un nouveau.",
+      "allDoneTitle": "Tous les objectifs de ce projet sont terminés",
       "scopeAll": "Tous les objectifs",
       "reorderGoals": "Réorganiser",
       "reorderDone": "Terminé",
@@ -1928,6 +1935,11 @@
     "toasts": {
       "statusConflict": "{{goal}} n'a pas pu être modifié : {{reason}}",
       "deleted": "Objectif supprimé.",
+      "markedDone_one": "Objectif marqué comme terminé.",
+      "markedDone_other": "{{count}} objectifs marqués comme terminés.",
+      "markDoneUndone_one": "L'objectif est de retour dans votre liste.",
+      "markDoneUndone_other": "{{count}} objectifs sont de retour dans votre liste.",
+      "undo": "Annuler",
       "actionError": "Une erreur s'est produite. Veuillez réessayer.",
       "projectCreated": "Projet créé.",
       "projectUpdated": "Projet mis à jour.",
@@ -2689,8 +2701,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}} non archivés. Archivez ou supprimez-en d'abord.",
-      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs non archivés d'un même type. Archivez ou supprimez-en d'abord.",
+      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}}, terminés compris. Supprimez-en d'abord.",
+      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs d'un même type, terminés compris. Supprimez-en d'abord.",
       "projectLimitReached": "Vous avez déjà {{max}} projets non archivés. Archivez-en un pour faire de la place."
     },
     "view": {
@@ -2877,7 +2889,7 @@
         },
         "statusFilter": {
           "title": "Filtrer par statut",
-          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs ou en pause."
+          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs ou en pause. Sous Atteints, « Tout marquer comme terminé » retire de la liste les objectifs que vous avez finis."
         },
         "filters": {
           "title": "Type d'objectif",
@@ -2885,11 +2897,11 @@
         },
         "select": {
           "title": "Sélectionner des objectifs",
-          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
+          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
         },
         "selectDesktop": {
           "title": "Sélectionner des objectifs",
-          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs."
+          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs."
         },
         "createGoal": {
           "title": "Créer un objectif",

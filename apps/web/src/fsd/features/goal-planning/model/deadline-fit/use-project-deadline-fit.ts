@@ -207,6 +207,10 @@ export function useProjectCardOutlooks(projects: readonly ProjectSummary[]): {
       : null
   const loading = insights.loading || !goalsById || attainment.pending
 
+  // A goal marked done stays reached, even once an Upgrade goal's materials are spent.
+  const isDone = (goalId: string) =>
+    goalsById?.get(goalId)?.status === "Completed"
+
   for (const project of liveProjects) {
     if (loading) {
       progress.set(project.projectId, { status: "loading" })
@@ -215,10 +219,10 @@ export function useProjectCardOutlooks(projects: readonly ProjectSummary[]): {
     progress.set(project.projectId, {
       status: "ready",
       reached: project.goalIds.filter(
-        (goalId) => attainment.byGoalId.get(goalId)?.reached
+        (goalId) => isDone(goalId) || attainment.byGoalId.get(goalId)?.reached
       ).length,
       blocked: project.goalIds.filter(
-        (goalId) => metrics.get(goalId)?.blockers.isBlocked
+        (goalId) => !isDone(goalId) && metrics.get(goalId)?.blockers.isBlocked
       ).length,
       ...runFigures(project.goalIds, insights),
     })

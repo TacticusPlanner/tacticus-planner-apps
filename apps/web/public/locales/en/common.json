@@ -1666,6 +1666,8 @@
     "empty": {
       "title": "No goals yet",
       "description": "Create a goal to start tracking progress toward a character, Machine of War, or upgrade target.",
+      "doneTitle": "All goals done",
+      "doneDescription": "Create a goal to plan what's next.",
       "createButton": "Create your first goal",
       "filtered": "No goals in this view."
     },
@@ -1741,8 +1743,10 @@
       "openMenu": "Open goal actions",
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
+      "markDoneGoal": "Mark done: {{entity}}",
       "moveToTop": "Move to top",
       "moveUp": "Move up",
       "moveDown": "Move down",
@@ -1759,6 +1763,7 @@
     "bulk": {
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
       "addToProject": "Add to project",
       "delete": "Delete",
       "selected_one": "{{count}} selected",
@@ -1770,6 +1775,7 @@
       "removeFromProject": "Remove from project",
       "clearSelection": "Clear selection"
     },
+    "markAllDone": "Mark all done",
     "delete": {
       "title_one": "Delete this goal?",
       "title_other": "Delete {{count}} goals?",
@@ -1856,6 +1862,7 @@
       "dashboardIntro": "A project is a named selection of your goals. Keep several to group different things — a roster push, an event, a long-term build — and browse each on its own. Priority is one order for all goals, managed on the Goals page.",
       "emptyProjectTitle": "This project has no goals yet",
       "emptyProjectDescription": "Use Manage goals on the Projects page to put existing goals into it, or Create goal to make a new one.",
+      "allDoneTitle": "All goals in this project are done",
       "scopeAll": "All goals",
       "reorderGoals": "Reorder",
       "reorderDone": "Done",
@@ -1928,6 +1935,11 @@
     "toasts": {
       "statusConflict": "{{goal}} could not change: {{reason}}",
       "deleted": "Goal deleted.",
+      "markedDone_one": "Goal marked done.",
+      "markedDone_other": "{{count}} goals marked done.",
+      "markDoneUndone_one": "Goal is back on your list.",
+      "markDoneUndone_other": "{{count}} goals are back on your list.",
+      "undo": "Undo",
       "actionError": "Something went wrong. Please try again.",
       "projectCreated": "Project created.",
       "projectUpdated": "Project updated.",
@@ -2689,8 +2701,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "You already have {{max}} {{type}} goals that are not archived. Archive or delete some first.",
-      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type that are not archived. Archive or delete some first.",
+      "goalLimitReached": "You already have {{max}} {{type}} goals, including done ones. Delete some first.",
+      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type, including done ones. Delete some first.",
       "projectLimitReached": "You already have {{max}} projects that are not archived. Archive one to make room."
     },
     "view": {
@@ -2877,7 +2889,7 @@
         },
         "statusFilter": {
           "title": "Filter by status",
-          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused."
+          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused. Under Reached, Mark all done clears the goals you've finished."
         },
         "filters": {
           "title": "Goal type",
@@ -2885,11 +2897,11 @@
         },
         "select": {
           "title": "Select goals",
-          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
+          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, mark done, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
         },
         "selectDesktop": {
           "title": "Select goals",
-          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
+          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, marks done, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
         },
         "createGoal": {
           "title": "Create a goal",

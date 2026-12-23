@@ -1666,6 +1666,8 @@
     "empty": {
       "title": "Aún no hay objetivos",
       "description": "Crea un objetivo para empezar a seguir el progreso hacia un personaje, una Máquina de Guerra o una mejora.",
+      "doneTitle": "Todos los objetivos completados",
+      "doneDescription": "Crea un objetivo para planificar lo siguiente.",
       "createButton": "Crea tu primer objetivo",
       "filtered": "No hay objetivos en esta vista."
     },
@@ -1741,8 +1743,10 @@
       "openMenu": "Abrir acciones del objetivo",
       "pause": "Pausar",
       "resume": "Reanudar",
+      "markDone": "Marcar como completado",
       "delete": "Eliminar",
       "deleteGoal": "Eliminar objetivo de {{entity}}",
+      "markDoneGoal": "Marcar como completado: {{entity}}",
       "moveToTop": "Mover al principio",
       "moveUp": "Subir",
       "moveDown": "Bajar",
@@ -1759,6 +1763,7 @@
     "bulk": {
       "pause": "Pausar",
       "resume": "Reanudar",
+      "markDone": "Marcar como completado",
       "addToProject": "Añadir al proyecto",
       "delete": "Eliminar",
       "selected_one": "{{count}} seleccionado",
@@ -1770,6 +1775,7 @@
       "removeFromProject": "Quitar del proyecto",
       "clearSelection": "Borrar selección"
     },
+    "markAllDone": "Marcar todos como completados",
     "delete": {
       "title_one": "¿Eliminar este objetivo?",
       "title_other": "¿Eliminar {{count}} objetivos?",
@@ -1856,6 +1862,7 @@
       "dashboardIntro": "Un proyecto es una selección de tus objetivos con nombre. Ten varios para agrupar cosas distintas (ampliar la plantilla, un evento, una mejora a largo plazo) y consulta cada uno por separado. La prioridad es un único orden para todos los objetivos y se gestiona en la página Objetivos.",
       "emptyProjectTitle": "Este proyecto aún no tiene objetivos",
       "emptyProjectDescription": "Usa «Gestionar objetivos» en la página de Proyectos para añadir objetivos existentes, o «Crear objetivo» para crear uno nuevo.",
+      "allDoneTitle": "Todos los objetivos de este proyecto están completados",
       "scopeAll": "Todos los objetivos",
       "reorderGoals": "Reordenar",
       "reorderDone": "Listo",
@@ -1928,6 +1935,11 @@
     "toasts": {
       "statusConflict": "No se pudo cambiar {{goal}}: {{reason}}",
       "deleted": "Objetivo eliminado.",
+      "markedDone_one": "Objetivo marcado como completado.",
+      "markedDone_other": "{{count}} objetivos marcados como completados.",
+      "markDoneUndone_one": "El objetivo vuelve a estar en tu lista.",
+      "markDoneUndone_other": "{{count}} objetivos vuelven a estar en tu lista.",
+      "undo": "Deshacer",
       "actionError": "Algo salió mal. Inténtalo de nuevo.",
       "projectCreated": "Proyecto creado.",
       "projectUpdated": "Proyecto actualizado.",
@@ -2689,8 +2701,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Ya tienes {{max}} objetivos de tipo {{type}} sin archivar. Archiva o elimina algunos primero.",
-      "goalLimitReachedGeneric": "Puedes tener como máximo {{max}} objetivos sin archivar de un mismo tipo. Archiva o elimina algunos primero.",
+      "goalLimitReached": "Ya tienes {{max}} objetivos de tipo {{type}}, incluidos los completados. Elimina algunos primero.",
+      "goalLimitReachedGeneric": "Puedes tener como máximo {{max}} objetivos de un mismo tipo, incluidos los completados. Elimina algunos primero.",
       "projectLimitReached": "Ya tienes {{max}} proyectos sin archivar. Archiva uno para hacer sitio."
     },
     "view": {
@@ -2877,7 +2889,7 @@
         },
         "statusFilter": {
           "title": "Filtrar por estado",
-          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos o en pausa."
+          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos o en pausa. En Alcanzados, «Marcar todos como completados» quita de la lista los objetivos que ya terminaste."
         },
         "filters": {
           "title": "Tipo de objetivo",
@@ -2885,11 +2897,11 @@
         },
         "select": {
           "title": "Seleccionar objetivos",
-          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
+          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, márcalos como completados, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
         },
         "selectDesktop": {
           "title": "Seleccionar objetivos",
-          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos."
+          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, marcar como completados, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos."
         },
         "createGoal": {
           "title": "Crear un objetivo",

@@ -715,7 +715,7 @@ The API keeps at most 200 non-archived goals of each goal type. Goal creation SH
 #### Scenario: Rank goals are at the cap
 
 - **WHEN** the account has 200 non-archived Rank goals and the user configures a Rank goal
-- **THEN** the Rank card shows "You already have 200 Rank goals that are not archived" and Create is blocked
+- **THEN** the Rank card shows "You already have 200 Rank goals, including done ones" and Create is blocked
 - **AND** no request is sent
 
 ### Requirement: A goal or project cap refusal reads as translated copy

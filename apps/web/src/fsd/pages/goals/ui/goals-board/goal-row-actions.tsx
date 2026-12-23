@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpToLine,
+  CircleCheck,
   FolderInput,
   FolderMinus,
   FolderPlus,
@@ -25,8 +26,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 
-import type { GoalStatus } from "@/entities/goal"
-
 import { AddToAnotherProjectDialog } from "@/features/goal-planning"
 import type {
   GoalDeleteAttainment,
@@ -37,7 +36,10 @@ import type {
 import { DeleteGoalDialog } from "./delete-goal-dialog"
 import { MoveToPriorityDialog } from "./move-to-priority-dialog"
 import { hasMaterialsList } from "../../model/goals-board/goal-materials-view"
-import { toggleGoalStatus } from "../../model/goals-board/goal-row-utils"
+import {
+  canMarkDone,
+  toggleGoalStatus,
+} from "../../model/goals-board/goal-row-utils"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { canRemoveFromProject, removalMovesRow } from "./project-removal-flow"
 import type { ProjectRemoval } from "./project-removal-flow"
@@ -65,9 +67,8 @@ type Props = {
   /** Opens this goal's materials list; offered only for a goal that has one (`hasMaterialsList`).
    *  `opener` is the menu button, for the list to hand focus back to. */
   onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
-  /** Whether this goal's target has been reached — hides pause/resume (`goal-status-actions`: "A
-   *  Reached goal shows neither control"); the stored status is untouched. Absent renders as
-   *  not-reached. */
+  /** Whether this goal's target has been reached — offers Mark done in place of pause/resume
+   *  (`goal-status-actions`). Absent renders as not-reached. */
   reached?: boolean
   /** What Delete reports about the goal (analytics only). Absent reports `Unknown`. */
   attainment?: GoalDeleteAttainment
@@ -85,10 +86,10 @@ type Props = {
 /** A goal row's single "…" menu, on both platforms: Edit, Materials (its
  * materials list), Add to another project…, the priority moves (Move to top / up / down,
  * each only where it has a target, then "Move to priority…", which asks for the number in a small
- * dialog), Pause or Resume, the scoped project's
+ * dialog), Pause or Resume (Mark done once the target is reached), the scoped project's
  * removal (only while the page is scoped to a project), then a destructive Delete gated behind
- * `DeleteGoalDialog` (a Reached goal's Delete acts at once, unconfirmed). Removal is an ordinary item that acts at once; Delete is account-wide and confirmed. Reaching a goal's target is computed automatically (see
- * `model/attainment/`), never a manual action here. */
+ * `DeleteGoalDialog` (a Reached goal's Delete acts at once, unconfirmed). Removal is an ordinary item that acts at once; Delete is account-wide and confirmed. Whether a target is
+ * reached is computed (see `model/attainment/`); Mark done only closes a goal that already is. */
 export function GoalRowActions({
   row,
   actions,
@@ -110,13 +111,8 @@ export function GoalRowActions({
 
   const remove = () => actions.remove(goalId, { attainment, source: "RowMenu" })
 
-  const setStatus = (next: GoalStatus) => {
-    if (next === "Active" || next === "Paused") {
-      void toggleGoalStatus(actions, row, next, cascadeContext)
-    } else {
-      void actions.setStatus(goalId, next, row.status, [])
-    }
-  }
+  const setStatus = (next: "Active" | "Paused") =>
+    void toggleGoalStatus(actions, row, next, cascadeContext)
 
   const moveItems = onMove
     ? (
@@ -134,6 +130,7 @@ export function GoalRowActions({
 
   const canToggle =
     !reached && (row.status === "Active" || row.status === "Paused")
+  const markable = canMarkDone(row, reached)
 
   return (
     <>
@@ -195,7 +192,7 @@ export function GoalRowActions({
             </DropdownMenuItem>
           ) : null}
           {/* Delete brings its own separator; only split the moves from items between them. */}
-          {hasMoves && (canToggle || projectRemoval) ? (
+          {hasMoves && (canToggle || markable || projectRemoval) ? (
             <DropdownMenuSeparator />
           ) : null}
           {canToggle && row.status === "Active" ? (
@@ -216,6 +213,18 @@ export function GoalRowActions({
             >
               <Play />
               {t("goals.actions.resume")}
+            </DropdownMenuItem>
+          ) : null}
+          {markable ? (
+            <DropdownMenuItem
+              data-testid={`goal-row-mark-done-${goalId}`}
+              disabled={pending}
+              onSelect={() =>
+                void actions.markDone([{ goalId, previousStatus: row.status }])
+              }
+            >
+              <CircleCheck />
+              {t("goals.actions.markDone")}
             </DropdownMenuItem>
           ) : null}
           {projectRemoval ? (

@@ -4,6 +4,7 @@ import type { Rarity } from "@workspace/game-domain"
 
 import type { GoalStatus } from "@/entities/goal"
 import type {
+  CascadeTarget,
   GoalDeleteAttainment,
   GoalMenuMoves,
   GoalOverviewMetrics,
@@ -312,6 +313,26 @@ export function isReachedRow(
   reachedByGoalId: ReadonlyMap<string, boolean> | undefined
 ): boolean {
   return reachedByGoalId?.get(row.goalId) ?? false
+}
+
+/** Whether a goal can be marked done: its target is reached and it is still Active or Paused. */
+export function canMarkDone(row: GoalRow, reached: boolean): boolean {
+  return reached && isInFlightStatus(row.status)
+}
+
+/** The goals of `rows` that marking done would act on, leaving out any with a request in flight. */
+export function markDoneTargets(
+  rows: readonly GoalRow[],
+  reachedByGoalId: ReadonlyMap<string, boolean> | undefined,
+  pendingIds: ReadonlySet<string>
+): CascadeTarget[] {
+  return rows
+    .filter(
+      (row) =>
+        !pendingIds.has(row.goalId) &&
+        canMarkDone(row, isReachedRow(row, reachedByGoalId))
+    )
+    .map((row) => ({ goalId: row.goalId, previousStatus: row.status }))
 }
 
 /** The user's selected XP-book rarity and the XP one book of it gives. */

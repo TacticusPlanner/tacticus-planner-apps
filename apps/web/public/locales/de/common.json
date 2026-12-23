@@ -1666,6 +1666,8 @@
     "empty": {
       "title": "Noch keine Ziele",
       "description": "Erstelle ein Ziel, um den Fortschritt zu einem Charakter-, Kriegsmaschinen- oder Upgrade-Ziel zu verfolgen.",
+      "doneTitle": "Alle Ziele erledigt",
+      "doneDescription": "Erstelle ein Ziel, um die nächsten Schritte zu planen.",
       "createButton": "Erstelle dein erstes Ziel",
       "filtered": "Keine Ziele in dieser Ansicht."
     },
@@ -1741,8 +1743,10 @@
       "openMenu": "Zielaktionen öffnen",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
+      "markDoneGoal": "Als erledigt markieren: {{entity}}",
       "moveToTop": "Ganz nach oben",
       "moveUp": "Nach oben verschieben",
       "moveDown": "Nach unten verschieben",
@@ -1759,6 +1763,7 @@
     "bulk": {
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
       "addToProject": "Zu Projekt hinzufügen",
       "delete": "Löschen",
       "selected_one": "{{count}} ausgewählt",
@@ -1770,6 +1775,7 @@
       "removeFromProject": "Aus Projekt entfernen",
       "clearSelection": "Auswahl aufheben"
     },
+    "markAllDone": "Alle als erledigt markieren",
     "delete": {
       "title_one": "Dieses Ziel löschen?",
       "title_other": "{{count}} Ziele löschen?",
@@ -1856,6 +1862,7 @@
       "dashboardIntro": "Ein Projekt ist eine benannte Auswahl deiner Ziele. Lege mehrere an, um Verschiedenes zu bündeln – einen Kaderausbau, ein Event, einen langfristigen Aufbau – und durchsuche jedes für sich. Die Priorität ist eine einzige Reihenfolge für alle Ziele und wird auf der Seite „Ziele“ verwaltet.",
       "emptyProjectTitle": "Dieses Projekt hat noch keine Ziele",
       "emptyProjectDescription": "Füge über „Ziele verwalten“ auf der Projektseite vorhandene Ziele hinzu oder erstelle mit „Ziel erstellen“ ein neues.",
+      "allDoneTitle": "Alle Ziele in diesem Projekt sind erledigt",
       "scopeAll": "Alle Ziele",
       "reorderGoals": "Neu anordnen",
       "reorderDone": "Fertig",
@@ -1928,6 +1935,11 @@
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",
       "deleted": "Ziel gelöscht.",
+      "markedDone_one": "Ziel als erledigt markiert.",
+      "markedDone_other": "{{count}} Ziele als erledigt markiert.",
+      "markDoneUndone_one": "Das Ziel ist wieder in deiner Liste.",
+      "markDoneUndone_other": "{{count}} Ziele sind wieder in deiner Liste.",
+      "undo": "Rückgängig",
       "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "projectCreated": "Projekt erstellt.",
       "projectUpdated": "Projekt aktualisiert.",
@@ -2689,8 +2701,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Du hast bereits {{max}} nicht archivierte Ziele vom Typ {{type}}. Archiviere oder lösche zuerst einige.",
-      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} nicht archivierte Ziele eines Typs haben. Archiviere oder lösche zuerst einige.",
+      "goalLimitReached": "Du hast bereits {{max}} Ziele vom Typ {{type}}, erledigte eingeschlossen. Lösche zuerst einige.",
+      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} Ziele eines Typs haben, erledigte eingeschlossen. Lösche zuerst einige.",
       "projectLimitReached": "Du hast bereits {{max}} nicht archivierte Projekte. Archiviere eines, um Platz zu schaffen."
     },
     "view": {
@@ -2877,7 +2889,7 @@
         },
         "statusFilter": {
           "title": "Nach Status filtern",
-          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert."
+          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert. Unter „Erreicht“ räumt „Alle als erledigt markieren“ deine fertigen Ziele weg."
         },
         "filters": {
           "title": "Zieltyp",
@@ -2885,11 +2897,11 @@
         },
         "select": {
           "title": "Ziele auswählen",
-          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
         },
         "selectDesktop": {
           "title": "Ziele auswählen",
-          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
         },
         "createGoal": {
           "title": "Ziel erstellen",
