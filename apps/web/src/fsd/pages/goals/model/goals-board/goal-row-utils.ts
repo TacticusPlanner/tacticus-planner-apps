@@ -313,6 +313,11 @@ export function canMarkDone(row: GoalRow, reached: boolean): boolean {
   return reached && isInFlightStatus(row.status)
 }
 
+/** Whether the player marked the goal done: listed under the Done status only. */
+export function isDoneRow(row: Pick<GoalRow, "status">): boolean {
+  return row.status === "Completed"
+}
+
 /** The goals of `rows` that marking done would act on, leaving out any with a request in flight. */
 export function markDoneTargets(
   rows: readonly GoalRow[],

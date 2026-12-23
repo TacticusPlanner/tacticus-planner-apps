@@ -1660,6 +1660,7 @@
       "description": "Create a goal to start tracking progress toward a character, Machine of War, or upgrade target.",
       "doneTitle": "All goals done",
       "doneDescription": "Create a goal to plan what's next.",
+      "showDone": "Show done goals",
       "createButton": "Create your first goal",
       "filtered": "No goals in this view."
     },
@@ -1682,7 +1683,8 @@
       "reached": "Reached",
       "blocked": "Blocked",
       "active": "Active",
-      "paused": "Paused"
+      "paused": "Paused",
+      "done": "Done"
     },
     "columns": {
       "entity": "Character",
@@ -1702,7 +1704,7 @@
       "Draft": "Draft",
       "Active": "Active",
       "Paused": "Paused",
-      "Completed": "Completed",
+      "Completed": "Done",
       "Archived": "Archived",
       "Reached": "Reached"
     },
@@ -1736,6 +1738,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "markDone": "Mark done",
+      "reopen": "Reopen",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
       "moveToTop": "Move to top",
@@ -1754,6 +1757,7 @@
       "pause": "Pause",
       "resume": "Resume",
       "markDone": "Mark done",
+      "reopen": "Reopen",
       "addToProject": "Add to project",
       "delete": "Delete",
       "selected_one": "{{count}} selected",
@@ -1927,8 +1931,8 @@
       "deleted": "Goal deleted.",
       "markedDone_one": "Goal marked done.",
       "markedDone_other": "{{count}} goals marked done.",
-      "markDoneUndone_one": "Goal is back on your list.",
-      "markDoneUndone_other": "{{count}} goals are back on your list.",
+      "reopened_one": "Goal is back on your list.",
+      "reopened_other": "{{count}} goals are back on your list.",
       "undo": "Undo",
       "actionError": "Something went wrong. Please try again.",
       "projectCreated": "Project created.",
@@ -2850,7 +2854,7 @@
         },
         "statusFilter": {
           "title": "Filter by status",
-          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused. Under Reached, Mark all done clears the goals you've finished."
+          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, Paused, or Done. Under Reached, Mark all done moves the goals you've finished to Done."
         },
         "filters": {
           "title": "Goal type",

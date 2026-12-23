@@ -636,9 +636,51 @@ describe("GoalsPage", () => {
       listGoals.mockResolvedValue({ goals: [completedGoal] })
       renderPage()
 
-      expect(await screen.findByTestId("goals-page-empty")).toHaveTextContent(
-        "All goals done"
+      const empty = await screen.findByTestId("goals-page-empty")
+      expect(empty).toHaveTextContent("All goals done")
+
+      await userEvent.click(
+        within(empty).getByRole("button", { name: "Show done goals" })
       )
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.queryByTestId("goals-page-empty")).toBeNull()
+    })
+
+    it("lists done goals under Done only, where one can be reopened", async () => {
+      // Its target is no longer met, as when an Upgrade goal's materials are spent.
+      const spentGoal = {
+        ...completedGoal,
+        goalId: "goal-spent",
+        config: activeGoal.config,
+      }
+      serveStatusChanges([activeGoal, completedGoal, spentGoal])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-1"]))
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(await screen.findByRole("option", { name: "Done (2)" }))
+
+      await vi.waitFor(() =>
+        expect(new Set(rowIds())).toEqual(
+          new Set(["goal-completed", "goal-spent"])
+        )
+      )
+      for (const badge of screen.getAllByTestId("goal-status-badge"))
+        expect(badge).toHaveTextContent("Done")
+      await user.click(
+        screen.getByTestId("goal-row-actions-trigger-goal-spent")
+      )
+      await user.click(await screen.findByRole("menuitem", { name: "Reopen" }))
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-spent"],
+        status: "Active",
+        expectedOrderRevision: 7,
+      })
     })
 
     it("marks one goal done from its menu, which takes it off the board", async () => {

@@ -1660,6 +1660,7 @@
       "description": "Erstelle ein Ziel, um den Fortschritt zu einem Charakter-, Kriegsmaschinen- oder Upgrade-Ziel zu verfolgen.",
       "doneTitle": "Alle Ziele erledigt",
       "doneDescription": "Erstelle ein Ziel, um die nächsten Schritte zu planen.",
+      "showDone": "Erledigte Ziele anzeigen",
       "createButton": "Erstelle dein erstes Ziel",
       "filtered": "Keine Ziele in dieser Ansicht."
     },
@@ -1682,7 +1683,8 @@
       "reached": "Erreicht",
       "blocked": "Blockiert",
       "active": "Aktiv",
-      "paused": "Pausiert"
+      "paused": "Pausiert",
+      "done": "Erledigt"
     },
     "columns": {
       "entity": "Charakter",
@@ -1702,7 +1704,7 @@
       "Draft": "Entwurf",
       "Active": "Aktiv",
       "Paused": "Pausiert",
-      "Completed": "Abgeschlossen",
+      "Completed": "Erledigt",
       "Archived": "Archiviert",
       "Reached": "Erreicht"
     },
@@ -1736,6 +1738,7 @@
       "pause": "Pausieren",
       "resume": "Fortsetzen",
       "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
       "moveToTop": "Ganz nach oben",
@@ -1754,6 +1757,7 @@
       "pause": "Pausieren",
       "resume": "Fortsetzen",
       "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "addToProject": "Zu Projekt hinzufügen",
       "delete": "Löschen",
       "selected_one": "{{count}} ausgewählt",
@@ -1927,8 +1931,8 @@
       "deleted": "Ziel gelöscht.",
       "markedDone_one": "Ziel als erledigt markiert.",
       "markedDone_other": "{{count}} Ziele als erledigt markiert.",
-      "markDoneUndone_one": "Das Ziel ist wieder in deiner Liste.",
-      "markDoneUndone_other": "{{count}} Ziele sind wieder in deiner Liste.",
+      "reopened_one": "Das Ziel ist wieder in deiner Liste.",
+      "reopened_other": "{{count}} Ziele sind wieder in deiner Liste.",
       "undo": "Rückgängig",
       "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "projectCreated": "Projekt erstellt.",
@@ -2850,7 +2854,7 @@
         },
         "statusFilter": {
           "title": "Nach Status filtern",
-          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert. Unter „Erreicht“ räumt „Alle als erledigt markieren“ deine fertigen Ziele weg."
+          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv, pausiert oder erledigt. Unter „Erreicht“ verschiebt „Alle als erledigt markieren“ deine fertigen Ziele zu „Erledigt“."
         },
         "filters": {
           "title": "Zieltyp",

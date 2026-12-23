@@ -22,7 +22,7 @@ The Plan section SHALL render its Planning Settings entry point on the Goals sub
 
 ### Requirement: Shared status filter control
 
-Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every Active and Paused goal in scope regardless of attainment, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. A Completed goal (one marked done, see `goal-status-actions`) SHALL be off the Goals page as an archived one is: no status lists it, and no status or project count includes it. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
+Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused, Done — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every Active and Paused goal in scope regardless of attainment, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. A Completed goal (one marked done, see `goal-status-actions`) SHALL be listed under Done only, most recently changed first: no other status lists it, and no other status count and no project count includes it. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
 
 #### Scenario: Status filter defaults to All statuses
 
@@ -37,7 +37,7 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 #### Scenario: No Archived option
 
 - **WHEN** the user opens the status filter
-- **THEN** the options are All statuses, Unfulfilled, Reached, Blocked, Active and Paused, and no "Archived" option is offered
+- **THEN** the options are All statuses, Unfulfilled, Reached, Blocked, Active, Paused and Done, and no "Archived" option is offered
 
 #### Scenario: All statuses shows reached and unreached goals together
 
@@ -51,23 +51,23 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 - **WHEN** the status filter's options render
 - **THEN** Unfulfilled shows 5, not 16
 
-#### Scenario: A goal marked done is off the page
+#### Scenario: A goal marked done is listed under Done only
 
 - **GIVEN** one unreached Active goal and one goal with status `Completed`
 - **WHEN** the user opens Goals
-- **THEN** only the Active goal is listed, All statuses shows a count of 1 and Reached a count of 0
+- **THEN** only the Active goal is listed, All statuses shows a count of 1, Reached a count of 0 and Done a count of 1
 
 #### Scenario: Every goal is done
 
 - **GIVEN** every non-archived goal has status `Completed`
 - **WHEN** the user opens Goals
-- **THEN** the page's empty state says "All goals done", not "No goals yet"
+- **THEN** the page's empty state says "All goals done", not "No goals yet", and offers **Show done goals**, which selects Done
 
 #### Scenario: Every goal of the scoped project is done
 
 - **GIVEN** the page is scoped to a project whose goals all have status `Completed`
 - **WHEN** Goals renders
-- **THEN** its empty state says "All goals in this project are done", not that the project has no goals yet
+- **THEN** its empty state says "All goals in this project are done", not that the project has no goals yet, and offers Show done goals
 
 ### Requirement: Reached-goal indicator on the status filter
 

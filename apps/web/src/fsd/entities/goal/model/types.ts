@@ -30,6 +30,7 @@ export const STATUS_VALUES: readonly GoalStatusFilterValue[] = [
   "blocked",
   "active",
   "paused",
+  "done",
 ]
 
 export const GOAL_TYPE_VALUES: readonly GoalKind[] = [

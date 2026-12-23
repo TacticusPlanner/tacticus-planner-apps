@@ -1660,6 +1660,7 @@
       "description": "Créez un objectif pour commencer à suivre la progression vers un personnage, une machine de guerre ou une amélioration.",
       "doneTitle": "Tous les objectifs sont terminés",
       "doneDescription": "Créez un objectif pour planifier la suite.",
+      "showDone": "Voir les objectifs terminés",
       "createButton": "Créez votre premier objectif",
       "filtered": "Aucun objectif dans cette vue."
     },
@@ -1682,7 +1683,8 @@
       "reached": "Atteints",
       "blocked": "Bloqué",
       "active": "Actif",
-      "paused": "En pause"
+      "paused": "En pause",
+      "done": "Terminés"
     },
     "columns": {
       "entity": "Personnage",
@@ -1736,6 +1738,7 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "delete": "Supprimer",
       "deleteGoal": "Supprimer l’objectif de {{entity}}",
       "moveToTop": "Placer en premier",
@@ -1754,6 +1757,7 @@
       "pause": "Mettre en pause",
       "resume": "Reprendre",
       "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "addToProject": "Ajouter à un projet",
       "delete": "Supprimer",
       "selected_one": "{{count}} sélectionné",
@@ -1927,8 +1931,8 @@
       "deleted": "Objectif supprimé.",
       "markedDone_one": "Objectif marqué comme terminé.",
       "markedDone_other": "{{count}} objectifs marqués comme terminés.",
-      "markDoneUndone_one": "L'objectif est de retour dans votre liste.",
-      "markDoneUndone_other": "{{count}} objectifs sont de retour dans votre liste.",
+      "reopened_one": "L'objectif est de retour dans votre liste.",
+      "reopened_other": "{{count}} objectifs sont de retour dans votre liste.",
       "undo": "Annuler",
       "actionError": "Une erreur s'est produite. Veuillez réessayer.",
       "projectCreated": "Projet créé.",
@@ -2850,7 +2854,7 @@
         },
         "statusFilter": {
           "title": "Filtrer par statut",
-          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs ou en pause. Sous Atteints, « Tout marquer comme terminé » retire de la liste les objectifs que vous avez finis."
+          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs, en pause ou terminés. Sous Atteints, « Tout marquer comme terminé » déplace vers Terminés les objectifs que vous avez finis."
         },
         "filters": {
           "title": "Type d'objectif",

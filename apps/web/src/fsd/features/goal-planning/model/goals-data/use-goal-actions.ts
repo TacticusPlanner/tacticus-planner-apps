@@ -311,6 +311,16 @@ export function useGoalActions() {
     status: "Active" | "Paused"
   ) => transition(targets, status)
 
+  /** Puts goals marked done back on the list as Active, at the end of the goal order. */
+  const reopen = async (goalIds: readonly string[]) => {
+    const targets = goalIds.map((goalId) => ({
+      goalId,
+      previousStatus: "Completed" as const,
+    }))
+    if (await transition(targets, "Active"))
+      toast.success(t("goals.toasts.reopened", { count: targets.length }))
+  }
+
   const inFlightOrder = () =>
     inFlightInGlobalOrder(
       queryClient.getQueryData<GoalListResponse>(
@@ -355,11 +365,11 @@ export function useGoalActions() {
         () => void refreshGoalLists()
       )
     )
-    toast.success(t("goals.toasts.markDoneUndone", { count: restored.length }))
+    toast.success(t("goals.toasts.reopened", { count: restored.length }))
   }
 
-  /** Marks reached goals done (Completed) in one request, then says so with an Undo: done goals leave
-   *  the Goals page, so nothing else on it brings them back. */
+  /** Marks reached goals done (Completed) in one request, then says so with an Undo: done goals move
+   *  to the Done status, and only Undo gives them their earlier status and place back. */
   const markDone = async (targets: readonly CascadeTarget[]) => {
     const previousOrder = inFlightOrder()
     if (!(await transition(targets, "Completed"))) return
@@ -636,6 +646,7 @@ export function useGoalActions() {
     setStatus,
     setStatusMany,
     markDone,
+    reopen,
     remove,
     removeMany,
     addToProject,

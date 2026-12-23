@@ -1660,6 +1660,7 @@
       "description": "Crea un objetivo para empezar a seguir el progreso hacia un personaje, una Máquina de Guerra o una mejora.",
       "doneTitle": "Todos los objetivos completados",
       "doneDescription": "Crea un objetivo para planificar lo siguiente.",
+      "showDone": "Ver objetivos completados",
       "createButton": "Crea tu primer objetivo",
       "filtered": "No hay objetivos en esta vista."
     },
@@ -1682,7 +1683,8 @@
       "reached": "Alcanzados",
       "blocked": "Bloqueado",
       "active": "Activo",
-      "paused": "Pausado"
+      "paused": "Pausado",
+      "done": "Completados"
     },
     "columns": {
       "entity": "Personaje",
@@ -1736,6 +1738,7 @@
       "pause": "Pausar",
       "resume": "Reanudar",
       "markDone": "Marcar como completado",
+      "reopen": "Reabrir",
       "delete": "Eliminar",
       "deleteGoal": "Eliminar objetivo de {{entity}}",
       "moveToTop": "Mover al principio",
@@ -1754,6 +1757,7 @@
       "pause": "Pausar",
       "resume": "Reanudar",
       "markDone": "Marcar como completado",
+      "reopen": "Reabrir",
       "addToProject": "Añadir al proyecto",
       "delete": "Eliminar",
       "selected_one": "{{count}} seleccionado",
@@ -1927,8 +1931,8 @@
       "deleted": "Objetivo eliminado.",
       "markedDone_one": "Objetivo marcado como completado.",
       "markedDone_other": "{{count}} objetivos marcados como completados.",
-      "markDoneUndone_one": "El objetivo vuelve a estar en tu lista.",
-      "markDoneUndone_other": "{{count}} objetivos vuelven a estar en tu lista.",
+      "reopened_one": "El objetivo vuelve a estar en tu lista.",
+      "reopened_other": "{{count}} objetivos vuelven a estar en tu lista.",
       "undo": "Deshacer",
       "actionError": "Algo salió mal. Inténtalo de nuevo.",
       "projectCreated": "Proyecto creado.",
@@ -2850,7 +2854,7 @@
         },
         "statusFilter": {
           "title": "Filtrar por estado",
-          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos o en pausa. En Alcanzados, «Marcar todos como completados» quita de la lista los objetivos que ya terminaste."
+          "content": "Filtra los objetivos por no cumplidos, alcanzados, bloqueados, activos, en pausa o completados. En Alcanzados, «Marcar todos como completados» pasa a Completados los objetivos que ya terminaste."
         },
         "filters": {
           "title": "Tipo de objetivo",
