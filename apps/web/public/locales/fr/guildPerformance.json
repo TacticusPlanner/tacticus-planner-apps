@@ -455,6 +455,46 @@
     "tokensCards": {
       "title": "Une carte par joueur",
       "content": "Les six dernières saisons en barres, avec la dernière valeur, la moyenne et la moyenne de bombes. Triez par moyenne ou par nom."
+    },
+    "readinessTiles": {
+      "title": "Prêts à frapper",
+      "content": "Les jetons et bombes que la guilde a maintenant, et combien de joueurs sont au maximum et gaspillent leur régénération."
+    },
+    "readinessTable": {
+      "title": "Qui peut attaquer",
+      "content": "Les joueurs au maximum d'abord, puis ceux qui ont le plus de jetons. Les comptes à rebours avancent tant que la page est ouverte."
+    },
+    "readinessHide": {
+      "title": "Votre préparation, votre choix",
+      "content": "Dans les Paramètres de la guilde, masquez vos jetons et votre bombe à la guilde, ou partagez-les à nouveau."
+    },
+    "overviewBoss": {
+      "title": "Boss actuel",
+      "content": "Le boss et ses deux primes, avec leurs PV et les modificateurs des primes."
+    },
+    "overviewComps": {
+      "title": "Qui a utilisé",
+      "content": "Choisissez une composition de raid pour ne voir que les joueurs qui l'ont utilisée récemment. Choisissez-la à nouveau pour voir tout le monde."
+    },
+    "historyChart": {
+      "title": "PI par saison",
+      "content": "La ligne en pointillés est la médiane de la guilde. Survolez ou touchez une saison pour voir ses chiffres."
+    },
+    "historyPlayer": {
+      "title": "Choisir un joueur",
+      "content": "Suivez la ligne d'un joueur. Performances garde le même choix."
+    },
+    "historyTable": {
+      "title": "Saison par saison",
+      "content": "Le PI, l'évolution depuis la saison précédente et les coups, de la plus récente à la plus ancienne."
+    },
+    "yourRightNow": {
+      "title": "En ce moment",
+      "content": "Vos jetons et votre bombe, vos dépenses de la saison et la tendance de votre PI."
+    },
+    "yourGuildNow": {
+      "title": "Votre guilde en ce moment",
+      "content": "Les jetons et bombes que la guilde a maintenant, et combien de joueurs sont au maximum et gaspillent leur régénération."
     }
   },
   "performance": {
@@ -628,8 +668,13 @@
     }
   },
   "seasonless": {
-    "season": "12 dernières saisons",
-    "reason": "Jetons couvre les 12 dernières saisons et ignore les filtres"
+    "last12": "12 dernières saisons",
+    "live": "En ce moment",
+    "reason": {
+      "tokens": "Jetons couvre les 12 dernières saisons et ignore les filtres",
+      "overview": "Vue d'ensemble montre le raid tel qu'il est maintenant et ignore les filtres",
+      "history": "Historique couvre les 12 dernières saisons"
+    }
   },
   "tokens": {
     "settingsLabel": "Affichage des jetons",
@@ -686,5 +731,159 @@
     "sparkLabel_other": "{{count}} dernières saisons : {{values}}",
     "empty": "aucun",
     "saveFailed": "Impossible d'enregistrer votre affichage des jetons"
+  },
+  "readiness": {
+    "title": "Qui peut attaquer",
+    "full": "Plein",
+    "in": "dans {{time}}",
+    "count": "{{current}}/{{max}}",
+    "capped": "au maximum",
+    "bombReady": "Prête",
+    "bombNotReady": "Pas prête",
+    "bombLabel": "Bombe : {{state}}",
+    "onlyYou": "Vous seul voyez ceci",
+    "notSharedRow": "Non partagé · ne compte dans aucune tuile",
+    "noDataRow": "Aucune donnée de jetons · ni synchronisation récente ni coups de raid lus",
+    "synced": "Synchronisé {{time}}",
+    "neverSynced": "Pas de synchronisation récente",
+    "fromHits": "Pas de synchronisation récente, calculé d'après les coups de raid",
+    "asOf": "Estimé d'après la dernière synchronisation de chaque joueur et les coups de raid connus à {{time}}",
+    "asOfSync": "Estimé d'après la dernière synchronisation de chaque joueur",
+    "hide": "Masquer ma préparation",
+    "share": "Partager ma préparation",
+    "noRow": "Votre guilde n'a pas encore votre préparation",
+    "showMore_one": "Afficher {{count}} joueur de plus",
+    "showMore_other": "Afficher {{count}} joueurs de plus",
+    "estimate": {
+      "title": "À propos de cette estimation",
+      "regeneration": "Les jetons et les bombes se régénèrent avec le temps : nous comptons à partir de la dernière synchronisation de chaque joueur. Sans synchronisation ces 14 derniers jours, nous rejouons ses coups de raid.",
+      "hits": "Les coups de raid enregistrés depuis sont déduits. Ceux portés après l'heure affichée ne sont pas encore comptés.",
+      "bombs": "Les bombes se passent de synchronisation : une bombe est prête 18 heures après le dernier coup à la bombe du joueur.",
+      "range": "Un nombre comme 1–2 signifie que les coups ne permettent pas encore de trancher, surtout pour les joueurs qui viennent d'arriver.",
+      "burned": "Les jetons perdus sont de la régénération gaspillée : un toutes les 12 heures qu'un joueur passe à 3 sur 3 pendant la saison."
+    },
+    "columns": {
+      "player": "Joueur",
+      "tokens": "Jetons",
+      "nextToken": "Prochain jeton",
+      "burned": "Perdus",
+      "bomb": "Bombe",
+      "bombReady": "Bombe prête",
+      "teams": "Équipes"
+    },
+    "tiles": {
+      "tokens": "Jetons prêts",
+      "bombs": "Bombes disponibles",
+      "capped": "Au maximum",
+      "ofSlots": "{{held}} / {{slots}}",
+      "visibleSlots": "{{held}} des {{shared}} emplacements visibles",
+      "everySlot": "Dans toute la guilde",
+      "notShared": "−{{slots}} non partagés",
+      "notSharedHint": "Emplacements de jetons des joueurs qui masquent leur préparation",
+      "noData": "−{{slots}} sans données",
+      "noDataHint": "Emplacements de jetons des joueurs sans synchronisation ces 14 derniers jours, tant que les coups de raid de la guilde n'ont jamais été lus",
+      "ofPlayers_one": "sur {{count}} joueur",
+      "ofPlayers_other": "sur {{count}} joueurs",
+      "nobodyCapped": "Personne au maximum",
+      "wasting": "Régénération gaspillée",
+      "burned": "{{tokens}} perdus en saison {{season}}"
+    },
+    "bombs": {
+      "ready_one": "{{count}} bombe",
+      "ready_other": "{{count}} bombes",
+      "damage": "{{min}}–{{max}} dégâts, {{average}} en moyenne",
+      "active_one": "{{count}} souvent actif à cette heure",
+      "active_other": "{{count}} souvent actifs à cette heure",
+      "activeHint": "Joueurs ayant porté un coup de raid à cette heure au moins 2 jours au cours des deux dernières saisons",
+      "assumed_one": "{{count}} supposée",
+      "assumed_other": "{{count}} supposées",
+      "assumedHint": "Ces joueurs n'ont utilisé aucune bombe au cours des deux dernières saisons : nous supposons qu'ils ont encore la leur"
+    }
+  },
+  "overview": {
+    "boss": {
+      "title": "Boss actuel",
+      "next": "Prochain boss",
+      "none": "Pas encore de données sur le boss",
+      "failed": "Impossible de charger le boss actuel",
+      "finalSummary": "Voir le bilan final de la saison {{season}}",
+      "season": "Saison {{season}}",
+      "hits_one": "{{count}} coup enregistré",
+      "hits_other": "{{count}} coups enregistrés",
+      "hp": "{{hp}} PV",
+      "killedAt": "{{name}} vaincu : {{time}}",
+      "prime": {
+        "left": "Prime gauche",
+        "right": "Prime droit"
+      },
+      "state": {
+        "killed": "Vaincu",
+        "notStarted": "Pas commencé",
+        "unknown": "PV inconnus"
+      }
+    },
+    "bombs": {
+      "chance": "Chance de tuer avec les bombes : {{chance}}",
+      "chanceActive": "Souvent actifs à cette heure : {{chance}}",
+      "needed_one": "Il faut {{bombs}} bombe",
+      "needed_other": "Il faut {{bombs}} bombes",
+      "neededRange": "Il faut {{least}} à {{most}} bombes",
+      "each": "Une bombe inflige de {{lowest}} à {{highest}} dégâts dans les coups récents de votre guilde"
+    },
+    "comps": {
+      "label": "Qui a utilisé",
+      "hint": "D'après les coups de raid des deux saisons les plus récentes",
+      "noMatch": "Aucun joueur n'a utilisé cette composition",
+      "clear": "Effacer"
+    }
+  },
+  "history": {
+    "title": "Indice de performance par saison",
+    "season": "Saison {{season}}",
+    "median": "Médiane de la guilde",
+    "others": "Autres membres",
+    "noHits": "Aucun coup",
+    "noMatch": "Aucun coup ne correspond à ce filtre",
+    "automatic": "Aucun boss n'est choisi : chaque saison utilise sa propre sélection automatique.",
+    "buildsUp": "L'historique s'étoffe à mesure que les saisons se terminent",
+    "rank_ordinal_one": "{{count}}er sur {{total}}",
+    "rank_ordinal_two": "{{count}}e sur {{total}}",
+    "rank_ordinal_few": "{{count}}e sur {{total}}",
+    "rank_ordinal_other": "{{count}}e sur {{total}}",
+    "chart": {
+      "label": "Indice de performance par saison, graphique",
+      "average": "{{value}} = moyenne de la guilde"
+    },
+    "table": {
+      "medianTitle": "Médiane de la guilde par saison",
+      "playerTitle": "{{name}} par saison",
+      "season": "Saison",
+      "pi": "PI",
+      "change": "Évolution",
+      "hits": "Coups",
+      "rank": "Rang"
+    }
+  },
+  "rightNow": {
+    "title": "En ce moment",
+    "failed": "Chargement impossible",
+    "ready": {
+      "title": "Jetons et bombe",
+      "sync": "Synchronisez vos données de joueur pour voir vos jetons"
+    },
+    "tokens": {
+      "title": "Jetons cette saison",
+      "titleSeason": "Jetons de la saison {{season}}",
+      "soFar": "{{spent}} pour l'instant sur {{max}}",
+      "final": "{{spent}} sur {{max}}",
+      "compare": "Saison précédente {{last}} · moyenne {{average}}",
+      "none": "Aucune saison enregistrée pour l'instant"
+    },
+    "trend": {
+      "title": "Tendance du PI",
+      "sinceLast": "{{change}} depuis la saison précédente",
+      "sinceSeason": "{{change}} depuis la saison {{season}}"
+    },
+    "guild": "Votre guilde en ce moment"
   }
 }

@@ -33,6 +33,16 @@ type TabStep =
   | "tokensTable"
   | "tokensBombs"
   | "tokensCards"
+  | "readinessTiles"
+  | "readinessTable"
+  | "readinessHide"
+  | "overviewBoss"
+  | "overviewComps"
+  | "historyChart"
+  | "historyPlayer"
+  | "historyTable"
+  | "yourRightNow"
+  | "yourGuildNow"
 
 /**
  * The Guild Performance tour: the shell (tabs, season, filters, access, refresh), then the open tab's
@@ -78,8 +88,23 @@ export function useGuildPerformanceTutorial(
       : [step("performance-charts", "perfMember", true)]
     const yourOverview = [
       step("your-season", "yourSeason", true),
+      step("your-right-now", "yourRightNow", true),
+      // Only for a role that doesn't see the Overview.
+      ...(seesTotals ? [step("your-guild-now", "yourGuildNow", true)] : []),
       step("your-vs-guild", "yourVsGuild", true),
       step("your-best-hits", "yourBestHits", true),
+    ]
+    const overview = (roster: string) => [
+      step("overview-boss", "overviewBoss", true),
+      ...(seesTotals ? [step("readiness-tiles", "readinessTiles", true)] : []),
+      step("readiness-hide", "readinessHide", true),
+      ...(seesOthers ? [step("overview-comps", "overviewComps", true)] : []),
+      step(roster, "readinessTable", true),
+    ]
+    const history = [
+      step("history-chart", "historyChart", true),
+      ...(seesOthers ? [step("history-player", "historyPlayer", true)] : []),
+      step("history-table", "historyTable", true),
     ]
     const tabSteps: Record<
       PerformanceTab,
@@ -112,6 +137,11 @@ export function useGuildPerformanceTutorial(
         ],
       },
       yourOverview: { desktop: yourOverview, mobile: yourOverview },
+      overview: {
+        desktop: overview("readiness-table"),
+        mobile: overview("readiness-list"),
+      },
+      history: { desktop: history, mobile: history },
       tokens: {
         desktop: [
           step("gp-settings", "tokensSettings", true),

@@ -13,32 +13,51 @@ type HiddenPages = {
   ]: readonly GuildRaidPage[]
 }
 
-/** The Guild Raid pages the app has built, in rail order; Slice 6c extends it. */
+/** The Guild Raid pages the app has built, in rail order. */
 export const BUILT_PAGES = [
+  "overview",
   "yourOverview",
   "damage",
   "leaderboard",
   "loops",
   "performance",
+  "history",
   "tokens",
 ] as const satisfies readonly GuildRaidPage[]
 export type BuiltGuildRaidPage = (typeof BUILT_PAGES)[number]
 
-/** The built pages that read across seasons and ignore the filters: the layout disables Season and Filters on
- *  them and skips "No hits in this season". */
-const SEASONLESS_PAGES = [
-  "tokens",
-] as const satisfies readonly BuiltGuildRaidPage[]
+/** What a page that ignores the Season select shows in it, and whether it still uses the filters. */
+export type SeasonlessControls = {
+  season: "last12" | "live"
+  filters: boolean
+}
 
-export const isSeasonlessPage = (page: BuiltGuildRaidPage | null) =>
-  page !== null && (SEASONLESS_PAGES as readonly string[]).includes(page)
+/** The built pages with their own read instead of the season's summary: the layout disables Season on them, and
+ *  Filters where they don't apply, and skips "No hits in this season". Every other page uses both controls. */
+const SEASONLESS_PAGES = {
+  overview: { season: "live", filters: false },
+  history: { season: "last12", filters: true },
+  tokens: { season: "last12", filters: false },
+} as const satisfies Partial<Record<BuiltGuildRaidPage, SeasonlessControls>>
+
+type SeasonlessPage = keyof typeof SEASONLESS_PAGES
+
+export const isSeasonlessPage = (
+  page: BuiltGuildRaidPage | null
+): page is SeasonlessPage =>
+  page !== null && Object.hasOwn(SEASONLESS_PAGES, page)
+
+export const seasonlessControls = (page: SeasonlessPage): SeasonlessControls =>
+  SEASONLESS_PAGES[page]
 
 const PATHS = {
+  overview: "overview",
   yourOverview: "your-overview",
   damage: "damage",
   leaderboard: "leaderboard",
   loops: "loops",
   performance: "performance",
+  history: "history",
   tokens: "tokens",
 } as const satisfies Record<BuiltGuildRaidPage, string>
 
@@ -83,9 +102,8 @@ export function visiblePagesFor(
 
 /**
  * Where `/guild/raid` opens for `role`: the Leaders setting for Leaders, Co-Leaders and Officers, the
- * Members setting for Members. A page the app has not built yet, or one hidden from the role, opens the
- * role's first visible page instead: Your overview, which no setting hides. `null` only if no built page
- * is visible.
+ * Members setting for Members. A page this version of the app does not know, or one hidden from the role,
+ * opens the role's first visible page instead. `null` only if no built page is visible.
  */
 export function firstPageFor(
   settings: {

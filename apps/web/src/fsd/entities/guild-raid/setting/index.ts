@@ -19,6 +19,7 @@ export {
   isSeasonlessPage,
   pageOfPath,
   pagePath,
+  seasonlessControls,
 } from "./model/first-page"
 export {
   DEFAULT_TOKEN_DAYS,

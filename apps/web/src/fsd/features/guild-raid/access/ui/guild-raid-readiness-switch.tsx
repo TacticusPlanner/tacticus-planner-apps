@@ -1,5 +1,6 @@
 import { useId } from "react"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -11,12 +12,14 @@ import {
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 
+import { useRaidPageVisible } from "../model/use-raid-page-visible"
 import { useRaidReadinessShare } from "../model/use-raid-readiness-share"
 
 /** The player's own choice to keep their raid readiness from the guild; every linked member sees it. */
 export function GuildRaidReadinessSwitch() {
   const { t } = useTranslation()
   const share = useRaidReadinessShare()
+  const isVisible = useRaidPageVisible()
   const id = useId()
   const hintId = useId()
 
@@ -60,6 +63,16 @@ export function GuildRaidReadinessSwitch() {
             {t("guild.raidReadiness.saveFailed")}
           </p>
         ) : null}
+        <Link
+          className="self-start text-sm font-medium text-primary underline-offset-2 hover:underline pointer-coarse:py-3"
+          to={
+            isVisible("overview")
+              ? "/guild/raid/overview"
+              : "/guild/raid/your-overview"
+          }
+        >
+          {t("guild.raidReadiness.open")}
+        </Link>
       </CardContent>
     </Card>
   )

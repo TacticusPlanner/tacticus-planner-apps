@@ -84,7 +84,7 @@ describe("useGuildPerformanceTutorial", () => {
     expect(targets(member.desktop)).toEqual([...shell, "performance-charts"])
   })
 
-  it("tours Your overview's season, comparison and best hits", () => {
+  it("tours Your overview's season, Right now, comparison and best hits", () => {
     renderHook(() =>
       useGuildPerformanceTutorial(
         "yourOverview",
@@ -100,6 +100,8 @@ describe("useGuildPerformanceTutorial", () => {
       "gp-filters",
       "gp-access",
       "your-season",
+      "your-right-now",
+      "your-guild-now",
       "your-vs-guild",
       "your-best-hits",
     ])
@@ -132,5 +134,77 @@ describe("useGuildPerformanceTutorial", () => {
       ).slice(shell.length)
       expect(tokensSteps.every((step) => step.data?.optional)).toBe(true)
     }
+  })
+
+  const shell = ["gp-season", "gp-filters", "gp-access"]
+  const pageSteps = (
+    page: "overview" | "history" | "yourOverview",
+    access: Parameters<typeof raidAccessFlags>[0]
+  ) => {
+    renderHook(() =>
+      useGuildPerformanceTutorial(page, raidAccessFlags(access), false)
+    )
+    const steps = useTourPageSteps.mock.lastCall?.[0] as Record<
+      "desktop" | "mobile",
+      { target: unknown; data?: { optional?: boolean } }[]
+    >
+    // Every step of a page can miss its target (loading, no row, no comps), so the tour may skip each.
+    for (const form of [steps.desktop, steps.mobile]) {
+      expect(
+        form.slice(shell.length).every((step) => step.data?.optional)
+      ).toBe(true)
+    }
+    return {
+      desktop: targets(steps.desktop).slice(shell.length),
+      mobile: targets(steps.mobile).slice(shell.length),
+    }
+  }
+
+  it("tours the guild's totals on Your overview where the level has them", () => {
+    expect(pageSteps("yourOverview", "OwnAndAggregates").desktop).toEqual([
+      "your-season",
+      "your-right-now",
+      "your-guild-now",
+      "your-vs-guild",
+      "your-best-hits",
+    ])
+    expect(pageSteps("yourOverview", "Own").mobile).not.toContain(
+      "your-guild-now"
+    )
+  })
+
+  it("tours the Overview's boss, tiles, comps and roster, with comps at Whole guild only", () => {
+    expect(pageSteps("overview", "WholeGuild")).toEqual({
+      desktop: [
+        "overview-boss",
+        "readiness-tiles",
+        "readiness-hide",
+        "overview-comps",
+        "readiness-table",
+      ],
+      mobile: [
+        "overview-boss",
+        "readiness-tiles",
+        "readiness-hide",
+        "overview-comps",
+        "readiness-list",
+      ],
+    })
+    expect(pageSteps("overview", "OwnAndAggregates").desktop).not.toContain(
+      "overview-comps"
+    )
+  })
+
+  it("tours History's chart, player and table, with the player at Whole guild only", () => {
+    const leader = ["history-chart", "history-player", "history-table"]
+    expect(pageSteps("history", "WholeGuild")).toEqual({
+      desktop: leader,
+      mobile: leader,
+    })
+    const member = ["history-chart", "history-table"]
+    expect(pageSteps("history", "OwnAndAggregates")).toEqual({
+      desktop: member,
+      mobile: member,
+    })
   })
 })

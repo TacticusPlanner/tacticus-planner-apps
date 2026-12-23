@@ -455,6 +455,46 @@
     "tokensCards": {
       "title": "One card per player",
       "content": "The last six seasons as bars, with the latest count, the average and the average bombs. Sort by average or by name."
+    },
+    "readinessTiles": {
+      "title": "Ready to hit",
+      "content": "Tokens and bombs the guild holds now, and how many players are capped and wasting regeneration."
+    },
+    "readinessTable": {
+      "title": "Who can attack",
+      "content": "Capped players come first, then those with the most tokens. The countdowns run while the page is open."
+    },
+    "readinessHide": {
+      "title": "Your readiness is your choice",
+      "content": "Keep your tokens and bomb from the guild, or share them again, in Guild Settings."
+    },
+    "overviewBoss": {
+      "title": "Current boss",
+      "content": "The boss and its two primes, with their HP and the primes' modifiers."
+    },
+    "overviewComps": {
+      "title": "Who has used",
+      "content": "Pick a raid comp to see only the players who have fielded it lately. Pick it again to see everyone."
+    },
+    "historyChart": {
+      "title": "PI by season",
+      "content": "The dashed line is the guild median. Point at a season, or tap it, for its figures."
+    },
+    "historyPlayer": {
+      "title": "Pick a player",
+      "content": "Follow one player's line. Performance keeps the same pick."
+    },
+    "historyTable": {
+      "title": "Season by season",
+      "content": "PI, the change since the season before, and hits, newest first."
+    },
+    "yourRightNow": {
+      "title": "Right now",
+      "content": "Your tokens and bomb, this season's spending and your PI trend."
+    },
+    "yourGuildNow": {
+      "title": "Your guild right now",
+      "content": "Tokens and bombs the guild holds now, and how many players are capped and wasting regeneration."
     }
   },
   "performance": {
@@ -628,8 +668,13 @@
     }
   },
   "seasonless": {
-    "season": "Last 12 seasons",
-    "reason": "Tokens covers the last 12 seasons and ignores filters"
+    "last12": "Last 12 seasons",
+    "live": "Live now",
+    "reason": {
+      "tokens": "Tokens covers the last 12 seasons and ignores filters",
+      "overview": "Overview shows the raid as it is now and ignores filters",
+      "history": "History covers the last 12 seasons"
+    }
   },
   "tokens": {
     "settingsLabel": "Tokens view",
@@ -686,5 +731,159 @@
     "sparkLabel_other": "Last {{count}} seasons: {{values}}",
     "empty": "none",
     "saveFailed": "Couldn't save your Tokens view"
+  },
+  "readiness": {
+    "title": "Who can attack",
+    "full": "Full",
+    "in": "in {{time}}",
+    "count": "{{current}}/{{max}}",
+    "capped": "capped",
+    "bombReady": "Ready",
+    "bombNotReady": "Not ready",
+    "bombLabel": "Bomb: {{state}}",
+    "onlyYou": "Only you see this",
+    "notSharedRow": "Not shared · counts in no tile",
+    "noDataRow": "No token data · no recent sync and no raid hits read",
+    "synced": "Synced {{time}}",
+    "neverSynced": "No recent sync",
+    "fromHits": "No recent sync, worked out from raid hits",
+    "asOf": "Estimated from each player's last sync and raid hits as of {{time}}",
+    "asOfSync": "Estimated from each player's last sync",
+    "hide": "Hide my readiness",
+    "share": "Share my readiness",
+    "noRow": "Your guild has no readiness for you yet",
+    "showMore_one": "Show {{count}} more player",
+    "showMore_other": "Show {{count}} more players",
+    "estimate": {
+      "title": "About this estimate",
+      "regeneration": "Tokens and bombs regenerate over time, so we count up from each player's last sync. Without a sync in the last 14 days, we replay the player's raid hits instead.",
+      "hits": "Raid hits stored since that sync are taken off. Hits made after the time shown here are not counted yet.",
+      "bombs": "Bombs need no sync: one is ready 18 hours after the player's last bomb hit.",
+      "range": "A count such as 1–2 means the hits don't settle it yet, mostly for players who just joined.",
+      "burned": "Burned tokens are lost regeneration: one for every 12 hours a player spends at 3 of 3 during the season."
+    },
+    "columns": {
+      "player": "Player",
+      "tokens": "Tokens",
+      "nextToken": "Next token",
+      "burned": "Burned",
+      "bomb": "Bomb",
+      "bombReady": "Bomb ready",
+      "teams": "Teams"
+    },
+    "tiles": {
+      "tokens": "Tokens ready",
+      "bombs": "Bombs available",
+      "capped": "Capped & idle",
+      "ofSlots": "{{held}} / {{slots}}",
+      "visibleSlots": "{{held}} of the {{shared}} slots we can see",
+      "everySlot": "Held across the roster",
+      "notShared": "−{{slots}} not shared",
+      "notSharedHint": "Token slots of players who keep their readiness private",
+      "noData": "−{{slots}} no data",
+      "noDataHint": "Token slots of players without a sync in the last 14 days, while the guild's raid hits were never read",
+      "ofPlayers_one": "of {{count}} player",
+      "ofPlayers_other": "of {{count}} players",
+      "nobodyCapped": "Nobody capped",
+      "wasting": "Wasting regeneration",
+      "burned": "{{tokens}} burned in season {{season}}"
+    },
+    "bombs": {
+      "ready_one": "{{count}} bomb",
+      "ready_other": "{{count}} bombs",
+      "damage": "{{min}}–{{max}} damage, {{average}} on average",
+      "active_one": "{{count}} usually active now",
+      "active_other": "{{count}} usually active now",
+      "activeHint": "Players who made a raid hit in this hour on at least 2 days of the last two seasons",
+      "assumed_one": "{{count}} assumed",
+      "assumed_other": "{{count}} assumed",
+      "assumedHint": "These players made no bomb hit in the last two seasons, so we assume they still have theirs"
+    }
+  },
+  "overview": {
+    "boss": {
+      "title": "Current boss",
+      "next": "Next boss",
+      "none": "No boss data yet",
+      "failed": "Couldn't load the current boss",
+      "finalSummary": "See Season {{season}}'s final summary",
+      "season": "Season {{season}}",
+      "hits_one": "{{count}} hit logged",
+      "hits_other": "{{count}} hits logged",
+      "hp": "{{hp}} HP",
+      "killedAt": "{{name}} killed at {{time}}",
+      "prime": {
+        "left": "Left prime",
+        "right": "Right prime"
+      },
+      "state": {
+        "killed": "Killed",
+        "notStarted": "Not started",
+        "unknown": "HP unknown"
+      }
+    },
+    "bombs": {
+      "chance": "Bomb kill chance: {{chance}}",
+      "chanceActive": "Usually active now: {{chance}}",
+      "needed_one": "Takes {{bombs}} bomb",
+      "needed_other": "Takes {{bombs}} bombs",
+      "neededRange": "Takes {{least}} to {{most}} bombs",
+      "each": "A bomb does {{lowest}} to {{highest}} damage in your guild's recent hits"
+    },
+    "comps": {
+      "label": "Who has used",
+      "hint": "From raid hits of the two newest seasons",
+      "noMatch": "No player has used this comp",
+      "clear": "Clear"
+    }
+  },
+  "history": {
+    "title": "Performance index by season",
+    "season": "Season {{season}}",
+    "median": "Guild median",
+    "others": "Other members",
+    "noHits": "No hits",
+    "noMatch": "No hits match this filter",
+    "automatic": "No boss is picked, so each season uses its own automatic pick.",
+    "buildsUp": "History builds up as seasons finish",
+    "rank_ordinal_one": "{{count}}st of {{total}}",
+    "rank_ordinal_two": "{{count}}nd of {{total}}",
+    "rank_ordinal_few": "{{count}}rd of {{total}}",
+    "rank_ordinal_other": "{{count}}th of {{total}}",
+    "chart": {
+      "label": "Performance index by season, chart",
+      "average": "{{value}} = guild average"
+    },
+    "table": {
+      "medianTitle": "Guild median by season",
+      "playerTitle": "{{name}} by season",
+      "season": "Season",
+      "pi": "PI",
+      "change": "Change",
+      "hits": "Hits",
+      "rank": "Rank"
+    }
+  },
+  "rightNow": {
+    "title": "Right now",
+    "failed": "Couldn't load this",
+    "ready": {
+      "title": "Tokens and bomb",
+      "sync": "Sync your player data to see your tokens"
+    },
+    "tokens": {
+      "title": "Tokens this season",
+      "titleSeason": "Tokens in season {{season}}",
+      "soFar": "{{spent}} so far of {{max}}",
+      "final": "{{spent}} of {{max}}",
+      "compare": "Last season {{last}} · average {{average}}",
+      "none": "No season stored yet"
+    },
+    "trend": {
+      "title": "PI trend",
+      "sinceLast": "{{change}} since last season",
+      "sinceSeason": "{{change}} since season {{season}}"
+    },
+    "guild": "Your guild right now"
   }
 }

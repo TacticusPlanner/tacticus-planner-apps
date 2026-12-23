@@ -4,6 +4,7 @@ import {
   CalendarDays,
   CalendarRange,
   BookOpen,
+  ChartLine,
   Folders,
   Coins,
   Gamepad2,
@@ -15,6 +16,7 @@ import {
   Gauge,
   Repeat,
   Settings,
+  Swords,
   Table2,
   Trophy,
   UserRound,
@@ -68,11 +70,13 @@ type NavLabelKey =
   | "legendaryEvents.tabs.masterTable"
   | "legendaryEvents.tabs.tierList"
   | "guild.tabs.members"
+  | "guild.tabs.raidOverview"
   | "guild.tabs.raidYourOverview"
   | "guild.tabs.raidDamage"
   | "guild.tabs.raidLeaderboard"
   | "guild.tabs.raidLoops"
   | "guild.tabs.raidPerformance"
+  | "guild.tabs.raidHistory"
   | "guild.tabs.raidTokens"
   | "guild.tabs.settings"
   | "guild.tabs.warOffense"
@@ -469,6 +473,24 @@ export const navItems: NavItem[] = [
         groupLabelKey: "guild.groups.guild",
       },
       {
+        path: "/guild/raid/overview",
+        keywords: [
+          "gr",
+          "guild raid",
+          "boss",
+          "primes",
+          "live",
+          "tokens",
+          "bombs",
+          "capped",
+          "readiness",
+        ],
+        icon: Swords,
+        labelKey: "guild.tabs.raidOverview",
+        descriptionKey: "guild.tabs.raidOverviewDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
         path: "/guild/raid/your-overview",
         keywords: ["gr", "guild raid", "my season", "my hits", "pi"],
         icon: UserRound,
@@ -506,6 +528,14 @@ export const navItems: NavItem[] = [
         icon: Gauge,
         labelKey: "guild.tabs.raidPerformance",
         descriptionKey: "guild.tabs.raidPerformanceDescription",
+        groupLabelKey: "guild.groups.guildRaid",
+      },
+      {
+        path: "/guild/raid/history",
+        keywords: ["gr", "guild raid", "pi", "trend", "seasons"],
+        icon: ChartLine,
+        labelKey: "guild.tabs.raidHistory",
+        descriptionKey: "guild.tabs.raidHistoryDescription",
         groupLabelKey: "guild.groups.guildRaid",
       },
       {

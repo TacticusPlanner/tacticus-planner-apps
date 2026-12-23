@@ -4,7 +4,9 @@ import { SERVER_DATA_STALE_TIME } from "@/shared/api"
 
 import {
   bossPickKey,
+  getGuildRaidHistory,
   getGuildRaidHits,
+  getGuildRaidReadiness,
   getGuildRaidSummary,
   getGuildRaidTokens,
 } from "./guild-raid-performance.api"
@@ -32,8 +34,12 @@ export function excludedKey(excludedPlayers: readonly string[]): string {
     .join(",")
 }
 
+const READINESS_REFETCH_MS = 5 * 60_000
+
 export const guildRaidPerformanceKeys = {
   all: ["guild-raid-performance"] as const,
+  /** Also read again after the player turns their readiness sharing on or off. */
+  readiness: ["guild-raid-performance", "readiness"] as const,
 }
 
 export const guildRaidPerformanceQueries = {
@@ -76,6 +82,31 @@ export const guildRaidPerformanceQueries = {
     queryOptions({
       queryKey: [...guildRaidPerformanceKeys.all, "tokens"] as const,
       queryFn: ({ signal }) => getGuildRaidTokens(signal),
+      staleTime: SERVER_DATA_STALE_TIME,
+    }),
+  /** An estimate of this moment: read again on every mount, and every five minutes while visible. The client works
+   *  out what regenerates in between (`advanceReadiness`). */
+  readiness: () =>
+    queryOptions({
+      queryKey: guildRaidPerformanceKeys.readiness,
+      queryFn: async ({ signal }) => {
+        const response = await getGuildRaidReadiness(signal)
+        return { response, receivedAt: performance.now() }
+      },
+      // `receivedAt` marks each response, so an unchanged one must not keep the old mark.
+      structuralSharing: false,
+      staleTime: 0,
+      refetchInterval: READINESS_REFETCH_MS,
+    }),
+  /** Every stored season at once, for one filter. */
+  history: (filter: GuildRaidFilterRequest) =>
+    queryOptions({
+      queryKey: [
+        ...guildRaidPerformanceKeys.all,
+        "history",
+        filterKey(filter),
+      ] as const,
+      queryFn: ({ signal }) => getGuildRaidHistory(filter, signal),
       staleTime: SERVER_DATA_STALE_TIME,
     }),
 }

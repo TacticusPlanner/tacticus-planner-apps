@@ -48,6 +48,7 @@ import {
   ownHits,
   yourSeason,
 } from "../../model/your-overview-view"
+import { RightNow } from "./right-now"
 
 /**
  * Your overview (spec: guild-performance-your-overview): the caller's season against the guild, per
@@ -55,7 +56,8 @@ import {
  */
 export function YourOverviewTab() {
   const { t } = useTranslation("guildPerformance")
-  const { summary, view, setView, base, flags } = usePerformanceContext()
+  const { summary, view, setView, base, flags, locale } =
+    usePerformanceContext()
   // Clear filters only helps when a filter is set.
   const filtered = changedFilterCount(view.filter, base) > 0
   const hitsQuery = useQuery({
@@ -95,6 +97,7 @@ export function YourOverviewTab() {
       ) : (
         <SeasonCard season={season} summary={summary} />
       )}
+      <RightNow flags={flags} locale={locale} view={view} />
       <Comparison comparison={comparison} />
       {season !== null ? (
         <BestHits

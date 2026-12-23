@@ -22,11 +22,13 @@ describe("nav groups", () => {
       [
         "guild.groups.guildRaid",
         [
+          "/guild/raid/overview",
           "/guild/raid/your-overview",
           "/guild/raid/damage",
           "/guild/raid/leaderboard",
           "/guild/raid/loops",
           "/guild/raid/performance",
+          "/guild/raid/history",
           "/guild/raid/tokens",
         ],
       ],
@@ -50,11 +52,13 @@ describe("nav groups", () => {
     expect(
       childrenOfActiveGroup(guild, "/guild/raid/loops").map((c) => c.path)
     ).toEqual([
+      "/guild/raid/overview",
       "/guild/raid/your-overview",
       "/guild/raid/damage",
       "/guild/raid/leaderboard",
       "/guild/raid/loops",
       "/guild/raid/performance",
+      "/guild/raid/history",
       "/guild/raid/tokens",
     ])
     expect(childrenOfActiveGroup(library, "/library/npcs")).toHaveLength(

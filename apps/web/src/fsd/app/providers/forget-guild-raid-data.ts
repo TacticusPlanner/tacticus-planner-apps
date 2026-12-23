@@ -4,6 +4,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { guildQueries } from "@/entities/guild"
 import { guildRaidPerformanceKeys } from "@/entities/guild-raid/performance"
 import { guildRaidSettingsKeys } from "@/entities/guild-raid/setting"
+import { forgetGuildRaidStatus } from "@/entities/guild-raid-status"
 
 /**
  * The Guild Raid reads' keys do not name the guild, so when the caller's guild changes (registered, deleted,
@@ -30,6 +31,7 @@ export function forgetGuildRaidDataOnGuildChange(queryClient: QueryClient) {
         guildRaidSettingsKeys.all,
       ])
         void queryClient.resetQueries({ queryKey })
+      forgetGuildRaidStatus(queryClient)
     }
     known = { guildId }
   })

@@ -32,9 +32,9 @@ Assumptions:
 
 ### Requirement: A player or the top three are highlighted
 
-At Whole guild, a Player select SHALL choose the highlighted player and share `pp` with Performance, so the choice survives switching between the two. With the whole guild chosen, the three current members with the highest PI in the newest season that has figures SHALL be highlighted, each with its own colour and named at its line's end.
+At Whole guild, a Player select SHALL choose the highlighted player and share `pp` with Performance, so the choice survives switching between the two. With the whole guild chosen, the three current members with the highest PI in the newest season that has figures SHALL be highlighted, each with its own colour and dash, and named at its line's end.
 
-Below Whole guild there SHALL be no select: the caller's line is highlighted, and at Guild totals (unconfirmed) only the median shows, under the shell's banner.
+Below Whole guild there SHALL be no select: the caller's line is highlighted, or the page says that none of their hits match while they have no PI, and at Guild totals (unconfirmed) only the median shows, under the shell's banner.
 
 #### Scenario: Whole guild
 

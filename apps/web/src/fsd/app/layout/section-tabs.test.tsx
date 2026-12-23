@@ -142,11 +142,13 @@ describe("SectionTabs", () => {
 
     renderTabs(section("/guild"), "/guild/raid/leaderboard")
     expect(tabIds()).toEqual([
+      "section-tab-guild-raid-overview",
       "section-tab-guild-raid-your-overview",
       "section-tab-guild-raid-damage",
       "section-tab-guild-raid-leaderboard",
       "section-tab-guild-raid-loops",
       "section-tab-guild-raid-performance",
+      "section-tab-guild-raid-history",
       "section-tab-guild-raid-tokens",
     ])
   })

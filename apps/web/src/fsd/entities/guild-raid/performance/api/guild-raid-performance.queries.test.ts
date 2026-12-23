@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   excludedKey,
   filterKey,
+  guildRaidPerformanceKeys,
   guildRaidPerformanceQueries,
 } from "./guild-raid-performance.queries"
 
@@ -75,5 +76,31 @@ describe("tokens query", () => {
     const { queryKey } = guildRaidPerformanceQueries.tokens()
     expect(queryKey).toEqual(["guild-raid-performance", "tokens"])
     expect(guildRaidPerformanceQueries.tokens().queryKey).toEqual(queryKey)
+  })
+})
+
+describe("the reads across seasons", () => {
+  const filter = { ...base, bosses: null }
+
+  it("sit under the key the toolbar's Refresh invalidates, readiness also under its own", () => {
+    const { all, readiness } = guildRaidPerformanceKeys
+    for (const { queryKey } of [
+      guildRaidPerformanceQueries.readiness(),
+      guildRaidPerformanceQueries.history(filter),
+    ]) {
+      expect(queryKey.slice(0, all.length)).toEqual([...all])
+    }
+    // The opt-out switch invalidates readiness alone.
+    expect(guildRaidPerformanceQueries.readiness().queryKey).toEqual(readiness)
+    expect(
+      guildRaidPerformanceQueries.history(filter).queryKey.slice(0, 3)
+    ).not.toEqual(readiness.slice(0, 3))
+  })
+
+  it("keep a history per filter", () => {
+    expect(guildRaidPerformanceQueries.history(filter).queryKey).not.toEqual(
+      guildRaidPerformanceQueries.history({ ...filter, encounters: "All" })
+        .queryKey
+    )
   })
 })

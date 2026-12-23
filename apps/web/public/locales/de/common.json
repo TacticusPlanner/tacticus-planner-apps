@@ -1196,7 +1196,11 @@
       "warHistory": "Verlauf",
       "warHistoryDescription": "Deine vergangenen Gildenkriege, ihre Angriffe und Siegquoten.",
       "raidTokens": "Tokens",
-      "raidTokensDescription": "Wer seine Marken und Bomben in jeder Saison genutzt hat und wer sie liegen ließ."
+      "raidTokensDescription": "Wer seine Marken und Bomben in jeder Saison genutzt hat und wer sie liegen ließ.",
+      "raidOverview": "Übersicht",
+      "raidOverviewDescription": "Wo der Raid gerade steht und wer als Nächstes angreifen sollte.",
+      "raidHistory": "Verlauf",
+      "raidHistoryDescription": "Der PI Saison für Saison, verglichen mit dem Gildenmedian."
     },
     "settingsTabs": {
       "label": "Einstellungsbereiche",
@@ -1361,11 +1365,12 @@
     },
     "raidReadiness": {
       "title": "Raid-Bereitschaft",
-      "description": "Ob deine Gilde deine Raid-Marken und Bomben sieht.",
+      "description": "Ob deine Gilde deine Raid-Marken und deine Bombe sieht.",
       "label": "Meine Raid-Marken und Bombenbereitschaft mit meiner Gilde teilen",
-      "hint": "Deine Gilde sieht das in einem späteren Update von Gildenleistung.",
+      "hint": "Deine Gilde sieht eine Schätzung auf der Seite Übersicht, berechnet aus deiner letzten Synchronisierung und den Raid-Treffern der Gilde. Ausgeschaltet erscheinst du als „Nicht geteilt“.",
       "loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
-      "saveFailed": "Die Änderung konnte nicht gespeichert werden"
+      "saveFailed": "Die Änderung konnte nicht gespeichert werden",
+      "open": "Im Gilden-Raid ansehen"
     },
     "raidDefaults": {
       "title": "Raid-Standards",
