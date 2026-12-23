@@ -79,9 +79,9 @@ describe("GuildRaidPrimeCard", () => {
     )
 
     const trigger = screen.getByTestId("guild-raid-next-modifier-trigger")
-    expect(trigger).toHaveTextContent('"amount":15,')
-    expect(trigger).not.toHaveTextContent('"amount":10,')
-    expect(trigger).not.toHaveTextContent('"amount":25,')
+    expect(trigger).toHaveTextContent('texts.dmg:{"amount":"15",')
+    expect(trigger).not.toHaveTextContent('texts.fixedArmor:{"amount":"10",')
+    expect(trigger).not.toHaveTextContent('texts.dmg:{"amount":"25",')
     expect(screen.getByTestId("guild-raid-modifiers-count")).toHaveTextContent(
       'guildRaids.status.modifiersHit:{"active":1,"total":3}'
     )
@@ -123,9 +123,9 @@ describe("GuildRaidPrimeCard", () => {
     await user.click(screen.getByTestId("guild-raid-next-modifier-trigger"))
 
     const dialog = await screen.findByTestId("guild-raid-modifiers-dialog")
-    expect(dialog).toHaveTextContent('"amount":10,')
-    expect(dialog).toHaveTextContent('"amount":15,')
-    expect(dialog).toHaveTextContent('"amount":25,')
+    expect(dialog).toHaveTextContent('texts.fixedArmor:{"amount":"10",')
+    expect(dialog).toHaveTextContent('texts.dmg:{"amount":"15",')
+    expect(dialog).toHaveTextContent('texts.dmg:{"amount":"25",')
     expect(within(dialog).getAllByTestId("guild-raid-modifier")).toHaveLength(3)
   })
 
