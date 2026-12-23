@@ -25,6 +25,8 @@ const plan = vi.hoisted(() => ({
 }))
 // What of the unit catalogs has loaded.
 const catalogRead = vi.hoisted(() => ({ mowsLoaded: true, failed: false }))
+// Whether reading the shops failed.
+const shopRead = vi.hoisted(() => ({ failed: false }))
 const mobile = vi.hoisted(() => ({ value: false }))
 // The account's goals the taken-target check reads.
 const accountGoals = vi.hoisted(() => new Map<string, unknown>())
@@ -68,6 +70,18 @@ vi.mock("@/entities/goal", async (importOriginal) => {
     editGoal: (...args: unknown[]) => editGoal(...args),
     useGlobalGoalPlan: () => plan,
     useGoalsById: () => ({ goalsById: accountGoals }),
+  }
+})
+
+vi.mock("@/entities/goal-farming", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/entities/goal-farming")>()
+  return {
+    ...actual,
+    useMythicMaterialShopOffers: (ids: readonly string[]) => {
+      const read = actual.useMythicMaterialShopOffers(ids)
+      return shopRead.failed ? { offers: undefined, failed: true } : read
+    },
   }
 })
 
@@ -381,6 +395,7 @@ describe("GoalEditDialog", () => {
     plan.orderRevision = 4
     plan.loading = false
     plan.isError = false
+    shopRead.failed = false
     catalogRead.mowsLoaded = true
     catalogRead.failed = false
     goalOnScreen(rankGoal)
@@ -1317,6 +1332,37 @@ describe("GoalEditDialog", () => {
         // A Mythic-material choice sits beside the campaign override.
         farmingLocationIds: ["battle-1"],
       })
+    })
+
+    it("counts the days with the ticked offers, and says the material can't be farmed without them", async () => {
+      goalOnScreen(venerableGoal(null))
+      renderDialog()
+      await loaded()
+
+      // 6 marks at 2 every Tuesday take three Tuesdays: 15 to 21 days, by today's weekday.
+      expect(
+        await screen.findByTestId("goal-card-estimate-days")
+      ).toHaveTextContent(/≈ (1[5-9]|2[01]) days/)
+
+      fireEvent.click(screen.getByTestId(guildOffer))
+      expect(screen.getByTestId("goal-card-estimate-days")).toHaveTextContent(
+        "No accessible farming location provides a required resource."
+      )
+    })
+
+    it("shows no days while the shop offers are unknown", async () => {
+      shopRead.failed = true
+      goalOnScreen(venerableGoal(null))
+      renderDialog()
+      await loaded()
+
+      const estimate = screen.getByTestId("create-goal-upgrade-preview")
+      await waitFor(() =>
+        expect(estimate).toHaveAttribute("data-state", "content")
+      )
+      expect(
+        screen.queryByTestId("goal-card-estimate-days")
+      ).not.toBeInTheDocument()
     })
 
     it("restores a saved selection", async () => {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { act, renderHook } from "@testing-library/react"
 import type { ShopRewardOffer } from "@workspace/game-catalog"
 import { Rarity } from "@workspace/game-domain"
@@ -50,6 +50,10 @@ const upgradesById: MythicMaterialCatalog = new Map([
 ])
 
 describe("useMythicMaterialSelection", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it("defaults to every listed offer and saves nothing", () => {
     const { result } = renderHook(() =>
       useMythicMaterialSelection({ needs, upgradesById })
@@ -74,6 +78,22 @@ describe("useMythicMaterialSelection", () => {
       { currency: "guildCredits", amount: 2700 },
       { currency: "crusadeCurrency", amount: 1720 },
     ])
+  })
+
+  it("counts the supply from the new day once midnight passes", () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 9, 5, 23, 59))
+    const { result } = renderHook(() =>
+      useMythicMaterialSelection({ needs, upgradesById })
+    )
+    const guildSupplyToday = () => result.current.suppliers?.[0]?.supplyOnDay(0)
+    expect(guildSupplyToday()).toBe(0)
+
+    act(() => {
+      vi.advanceTimersByTime(2 * 60_000)
+    })
+
+    expect(guildSupplyToday()).toBe(2)
   })
 
   it("pins the listed offers on the first toggle, and opts out when all are unchecked", () => {
