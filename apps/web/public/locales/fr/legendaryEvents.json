@@ -1579,7 +1579,7 @@
       },
       "most": "Surtout grâce à {{lane}} · {{objective}} : combat {{from}} à {{to}}",
       "mostNew": "Surtout grâce à {{lane}} · {{objective}} : jusqu’au combat {{to}}",
-      "headingDays_one": "Profitez du jour restant",
+      "headingDays_one": "Profitez du {{count}} jour restant",
       "headingDays_other": "Profitez des {{count}} jours restants",
       "beyondShort": "Votre effectif atteint déjà l'objectif. Avec ces améliorations, il manque {{points}} points pour {{step}}.",
       "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}."

@@ -1579,7 +1579,7 @@
       },
       "most": "Am meisten durch {{lane}} · {{objective}}: Kampf {{from}} bis {{to}}",
       "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}",
-      "headingDays_one": "Nutze den verbleibenden Tag",
+      "headingDays_one": "Nutze den {{count}} verbleibenden Tag",
       "headingDays_other": "Nutze die verbleibenden {{count}} Tage",
       "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
       "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}."

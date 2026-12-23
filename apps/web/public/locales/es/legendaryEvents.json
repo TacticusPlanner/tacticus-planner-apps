@@ -1579,7 +1579,7 @@
       },
       "most": "Sobre todo por {{lane}} · {{objective}}: batalla {{from}} a {{to}}",
       "mostNew": "Sobre todo por {{lane}} · {{objective}}: hasta la batalla {{to}}",
-      "headingDays_one": "Aprovecha el día que queda",
+      "headingDays_one": "Aprovecha el {{count}} día que queda",
       "headingDays_other": "Aprovecha los {{count}} días que quedan",
       "beyondShort": "Tu plantilla ya alcanza el objetivo. Con estas mejoras quedas a {{points}} puntos de {{step}}.",
       "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}."
