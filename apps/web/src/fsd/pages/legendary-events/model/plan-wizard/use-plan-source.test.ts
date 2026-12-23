@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook } from "@testing-library/react"
+import { act, renderHook } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { ClearEstimateConfig } from "@/entities/legendary-event"
@@ -29,7 +29,9 @@ const BATTLES: never[] = []
 const PROGRESS = { currentEventRun: 2 }
 let progress: unknown = PROGRESS
 let roster: unknown = ROSTER
-const SYNC_TIMES = { progressObservedAtMs: null }
+let syncTimes = { syncedAtMs: 100 as number | null, progressObservedAtMs: null }
+let syncStatus = "ready"
+let refreshing = false
 const FAILED_GOALS = { status: "failed" }
 
 // Like the real reads, every render hands out a new state object around the same data.
@@ -52,6 +54,13 @@ vi.mock("@/features/legendary-event-plan", () => ({
     setShowPaidOptions: vi.fn(),
   }),
 }))
+vi.mock("@/shared/local-data", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/local-data")>()),
+  useLocalDataRefreshing: () => refreshing,
+}))
+vi.mock("@/shared/player-data-status", () => ({
+  usePlayerDataStatus: () => ({ status: syncStatus }),
+}))
 vi.mock("@/entities/npc", () => ({
   useNpcsById: () => ({ status: "loading" }),
 }))
@@ -71,7 +80,7 @@ vi.mock("@/entities/legendary-event", async (importOriginal) => ({
   useLegendaryEventUnits: () => read(legendaryEventCharacters),
   useLegendaryEventRoster: () => read(roster),
   useLegendaryEventBattles: () => read(BATTLES),
-  useLegendaryEventSyncTimes: () => read(SYNC_TIMES),
+  useLegendaryEventSyncTimes: () => read(syncTimes),
   useClearEstimateConfig: () => configState,
   usePlanWriteQueue: () => planQuery,
 }))
@@ -86,6 +95,9 @@ describe("usePlanSource", () => {
     eventData = utharEvent
     planQuery = { query: { status: "success", data: EMPTY_PLAN } }
     paidSettings = PAID_SETTINGS
+    syncTimes = { syncedAtMs: 100, progressObservedAtMs: null }
+    syncStatus = "ready"
+    refreshing = false
   })
 
   it("plans with the account's Show paid options over the stored plan's, both ways", () => {
@@ -125,12 +137,84 @@ describe("usePlanSource", () => {
     ).toBe("error")
   })
 
-  it("is ready for an event with no synced progress or roster", () => {
+  it("is ready for an event with no synced progress", () => {
     // An upcoming event (Lost a Bile) has no progress record: the read is ready with no data.
     progress = undefined
-    roster = undefined
     const { result } = renderHook(() => usePlanSource(utharEvent.id))
     expect(result.current.status).toBe("ready")
+  })
+
+  it("waits for the first sync instead of planning an empty roster", () => {
+    syncTimes = { ...syncTimes, syncedAtMs: null }
+    syncStatus = "syncing"
+    roster = undefined
+    progress = undefined
+    const { result, rerender } = renderHook(() => usePlanSource(utharEvent.id))
+    expect(result.current.status).toBe("syncing")
+    // The roster is stored before the event progress: still not everything.
+    roster = ROSTER
+    rerender()
+    expect(result.current.status).toBe("syncing")
+    progress = PROGRESS
+    syncTimes = { ...syncTimes, syncedAtMs: 200 }
+    syncStatus = "ready"
+    rerender()
+    if (result.current.status !== "ready") throw new Error("not ready")
+    expect(result.current.inputs.progress).toBe(PROGRESS)
+    expect(result.current.update).toBeUndefined()
+  })
+
+  it("waits for the event progress when a retried sync's time is read first", () => {
+    // The roster is there from the sync that failed halfway.
+    syncTimes = { ...syncTimes, syncedAtMs: null }
+    syncStatus = "syncing"
+    progress = undefined
+    const { result, rerender } = renderHook(() => usePlanSource(utharEvent.id))
+    syncTimes = { ...syncTimes, syncedAtMs: 200 }
+    syncStatus = "ready"
+    refreshing = true
+    rerender()
+    expect(result.current.status).toBe("loading")
+    progress = PROGRESS
+    refreshing = false
+    rerender()
+    if (result.current.status !== "ready") throw new Error("not ready")
+    expect(result.current.inputs.progress).toBe(PROGRESS)
+  })
+
+  it("says the roster never synced when no sync is on its way", () => {
+    syncTimes = { ...syncTimes, syncedAtMs: null }
+    // A sync that failed halfway stored the roster but not the event progress.
+    for (const synced of [undefined, ROSTER]) {
+      roster = synced
+      for (const status of ["idle", "error"]) {
+        syncStatus = status
+        expect(
+          renderHook(() => usePlanSource(utharEvent.id)).result.current.status
+        ).toBe("notSynced")
+      }
+    }
+  })
+
+  it("offers to plan again once a sync brought a newer roster, and only then", () => {
+    const { result, rerender } = renderHook(() => usePlanSource(utharEvent.id))
+    const first = result.current
+    if (first.status !== "ready") throw new Error("not ready")
+    // A sync that changed nothing the plan reads.
+    syncTimes = { ...syncTimes, syncedAtMs: 200 }
+    rerender()
+    expect(result.current).toBe(first)
+    const newer: never[] = []
+    roster = newer
+    rerender()
+    const offered = result.current
+    if (offered.status !== "ready") throw new Error("not ready")
+    expect(offered.inputs).toBe(first.inputs)
+    act(() => offered.update?.())
+    const updated = result.current
+    if (updated.status !== "ready") throw new Error("not ready")
+    expect(updated.inputs.roster).toBe(newer)
+    expect(updated.update).toBeUndefined()
   })
 
   it("keeps the same inputs and goal targets across renders", () => {

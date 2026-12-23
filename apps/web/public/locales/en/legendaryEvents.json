@@ -828,11 +828,11 @@
     "planWizard": {
       "steps": {
         "stepper": {
-          "title": "Five steps",
-          "content": "Target, Upgrades, Teams, Runs and tokens, then Review and create. Nothing is saved until you press Create."
+          "title": "Four steps",
+          "content": "Target, Upgrades, Teams, then Review. Nothing is saved until you press Create."
         },
         "progress": {
-          "title": "Five steps",
+          "title": "Four steps",
           "content": "The line at the top shows where you are. Use Back to return to an earlier step. Nothing is saved until you press Create."
         },
         "horizon": {
@@ -854,6 +854,10 @@
         "footer": {
           "title": "Back and Next",
           "content": "Move between the steps here. The last step creates the goals, the project and the teams in one go."
+        },
+        "created": {
+          "title": "What to do next",
+          "content": "Your plan is saved. Go on from here to the pages it changed."
         }
       }
     }
@@ -1163,15 +1167,10 @@
       "splitBonus": "{{free}} free + {{ad}} ad + {{bonus}} bonus delivery",
       "leftOver_one": "{{count}} left over",
       "leftOver_other": "{{count}} left over",
-      "reachedThen": "Reached {{steps}} · {{next}}",
       "headerReached": "By the end of run {{run}}: {{points}} points · {{reached}} reached · {{step}} {{shards}} shards short",
       "headerReachedUnknown": "By the end of the next run: {{points}} points · {{reached}} reached · {{step}} {{shards}} shards short",
-      "gainPoints": "+{{points}} points",
       "gainCurrency": "+{{earned}} currency earned · {{currency}} left after chests",
-      "gainChests_one": "+{{chests}} chest",
-      "gainChests_other": "+{{chests}} chests",
       "summaryShort": {
-        "tokens": "tokens",
         "points": "points",
         "chests": "chests",
         "shards": "shards"
@@ -1187,7 +1186,8 @@
       "gain": "+{{value}}",
       "tokensPlanned_one": "of {{total}} token planned",
       "tokensPlanned_other": "of {{total}} tokens planned",
-      "goToTeams": "Go to Teams"
+      "goToTeams": "Go to Teams",
+      "soFar": "So far"
     },
     "closeGap": {
       "title": "Close the gap: +{{points}} points for {{step}}",
@@ -1421,7 +1421,6 @@
     "openFromSuggestions": "Plan all lanes for a goal",
     "title": "Plan {{name}}",
     "back": "Back",
-    "next": "Next",
     "create": "Create plan",
     "creating": "Creating…",
     "retryFailed": "Retry failed",
@@ -1430,20 +1429,18 @@
       "target": "Target",
       "upgrades": "Upgrades",
       "teams": "Teams",
-      "runs": "Runs and tokens",
-      "review": "Review and create"
+      "review": "Review"
     },
     "states": {
-      "loading": "Loading the plan…",
+      "loading": "Loading the plan",
       "error": "The event could not be loaded.",
-      "retry": "Retry",
       "signedOut": "Sign in to plan this event.",
       "finished": "This event is over, so there is nothing left to plan.",
-      "noEstimates": "The 1-click plan needs clear estimates, which are not available right now.",
+      "noEstimates": "This plan needs clear estimates, which are not available right now.",
       "backToEvent": "Back to the event",
       "missing": "This event was not found.",
       "backToEvents": "All legendary events",
-      "noEstimatesMissing": "The 1-click plan needs clear estimates. Missing: {{missing}}.",
+      "noEstimatesMissing": "This plan needs clear estimates. Missing: {{missing}}.",
       "datasets": {
         "unitPower": "unit power",
         "hordeModeTiers": "horde-mode tiers"
@@ -1451,14 +1448,10 @@
       "nothingToReach": {
         "fullyAscended": "{{name}} has no step left to reach in this event.",
         "noLadder": "This event has no reward ladder, so there is no step to plan."
-      }
-    },
-    "leave": {
-      "title": "Leave the plan?",
-      "description": "Nothing has been created yet. Your choices in this plan will be lost.",
-      "stay": "Stay",
-      "leave": "Leave",
-      "failedDescription": "Some items failed. Leave without retrying?"
+      },
+      "syncing": "Waiting for your roster to sync",
+      "notSynced": "Your roster isn't synced yet",
+      "notSyncedDescription": "The plan is built from your units and event points: sync first."
     },
     "target": {
       "heading": "What should {{name}} reach by the end of run {{run}}?",
@@ -1466,7 +1459,6 @@
       "horizonRun": "Run {{run}}",
       "horizonLive": "Live now · {{window}}",
       "horizonNote": "Plan one run at a time: priorities can change a lot before the later runs.",
-      "runEnds": "Run {{run}}: last day {{date}}",
       "runEndsGuessed": "Run {{run}} ends maybe around {{date}} (guessed from past runs)",
       "runDatesUnknown": "Run {{run}}'s dates are not known yet",
       "points": "{{points}} points",
@@ -1474,11 +1466,11 @@
       "verdicts": {
         "reachableNow": "Reachable now",
         "needsUpgrades": "Needs upgrades",
-        "tooAmbitious": "Too ambitious",
-        "checking": "Checking…"
+        "tooAmbitious": "Out of reach",
+        "checking": "Checking…",
+        "close": "Almost"
       },
-      "estimating": "Checking what upgrades can add…",
-      "searchProgress": "Looking for upgrade {{round}}",
+      "estimating": "Checking upgrades…",
       "searchProgressLabel": "Upgrade search progress",
       "bestStep": "{{step}} is the highest step within reach",
       "noStep": "No step is within reach",
@@ -1487,28 +1479,46 @@
       "card": {
         "spare": "{{points}} spare",
         "short": "{{points}} short",
-        "spareWithUpgrades": "{{points}} spare with every recommended upgrade",
-        "shortWithUpgrades": "{{points}} short with upgrades"
+        "spareWithUpgrades": "{{points}} spare with every upgrade",
+        "shortWithUpgrades": "{{points}} short with every upgrade",
+        "noUpgrades": "No upgrades needed",
+        "noneFit": "No upgrades to suggest",
+        "notEnough_one": "{{count}} upgrade isn't enough",
+        "notEnough_other": "{{count}} upgrades aren't enough",
+        "upgrades_one": "{{count}} upgrade",
+        "upgrades_other": "{{count}} upgrades",
+        "days_one": "about {{count}} day",
+        "days_other": "about {{count}} days",
+        "closeBelow": "See below how to get the missing points."
       },
       "now": "{{name}}: <stars/> · {{points}} points",
-      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points"
+      "nowLocked": "{{name}}: not unlocked · {{shards}} shards · {{points}} points",
+      "headingBy": "What should {{name}} reach by {{date}}?",
+      "tight": "Tight",
+      "tightNote": "One lost battle can cost you this target.",
+      "close": {
+        "title": "Close the last {{points}} points to {{step}}",
+        "missions_one": "Do {{count}} more mission",
+        "missions_other": "Do {{count}} more missions",
+        "tokens_one": "Try {{count}} spare token on a battle past the estimate",
+        "tokens_other": "Try {{count}} spare tokens on battles past the estimate",
+        "battle": "Win battle {{battle}} in {{lane}}, one past the estimate",
+        "gain": "about +{{points}}"
+      }
     },
     "banner": "{{step}} looks out of reach: {{best}}",
     "bannerLink": "Change target",
     "upgrades": {
       "heading": "Recommended upgrades",
-      "description": "Picked by points gained per farming day, ready before the run they help. Ready dates assume these goals are farmed in this order.",
       "estimating": "Estimating farming time…",
       "unavailable": "Farming time can't be estimated, so no upgrades are recommended.",
       "none": "No upgrade adds points before this run ends.",
-      "running": "Still looking for upgrades…",
+      "running": "Checking upgrades…",
       "gain": "+{{points}} points",
-      "readyAfter_one": "{{count}} farming day · ready about {{date}}",
-      "readyAfter_other": "{{count}} farming days · ready about {{date}}",
       "ascendsFirst": "Ascends to {{target}} first",
       "unlocksFirst": "Unlocks first",
       "unlocksAndAscendsFirst": "Unlocks and ascends to {{target}} first",
-      "helps": "Helps from run {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Already planned",
       "verdictReachable": "With these upgrades: reachable · {{points}} points spare",
       "verdictShort": "With these upgrades: {{points}} points short",
@@ -1517,16 +1527,14 @@
         "justEnough": "Just enough",
         "all": "All",
         "none": "None",
-        "label": "Select"
+        "label": "Select",
+        "nextStep": "Next step"
       },
       "newSuggestions_one": "{{count}} new suggestion not selected",
       "newSuggestions_other": "{{count}} new suggestions not selected",
       "tickNew": "Select them",
       "group": "Ready for run {{run}}",
       "groupLater": "Ready after run {{run}} starts",
-      "ceilingAfter": "Reaches {{ceiling}}",
-      "ceilingAfterTarget": "Reaches {{ceiling}} of {{points}}",
-      "ceilingNote": "Each row's ceiling assumes every row above it is selected.",
       "onslaughtMissing_one": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sector so the planner can count Onslaught shards.",
       "onslaughtMissing_other": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sectors so the planner can count Onslaught shards.",
       "onslaughtLink": "Set Onslaught progress",
@@ -1547,7 +1555,54 @@
         "ready_other": "The selected upgrades are all ready about {{date}}, after {{count}} days of farming."
       },
       "onslaughtSummary_one": "Onslaught shards not counted for {{count}} alliance",
-      "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances"
+      "onslaughtSummary_other": "Onslaught shards not counted for {{count}} alliances",
+      "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points.",
+      "howTo": {
+        "summary": "How to read this list",
+        "picked": "Your own upgrades come first. The rest are picked by points gained per farming day, and each of those is ready before the run it helps.",
+        "points": "An upgrade's points assume the ones above it are done, and don't change when you select or clear others. The plan summary has the total for your selection.",
+        "dates": "Selected upgrades are farmed in this order and share your stock and daily energy, so clearing one can bring the others forward. Your other goals aren't counted here; Review shows the dates with them."
+      },
+      "energy": "{{energy}} energy",
+      "noEnergy": "No campaign energy",
+      "inStock": "Your stock covers it",
+      "ready": "Ready about {{date}}",
+      "rankTo": "to",
+      "scarcest_one": "{{amount}} more {{name}}",
+      "scarcest_other": "{{amount}} more {{name}}",
+      "resource": {
+        "shards_one": "shard",
+        "shards_other": "shards",
+        "mythicShards_one": "mythic shard",
+        "mythicShards_other": "mythic shards"
+      },
+      "most": "Most from {{lane}} · {{objective}}: battle {{from}} to {{to}}",
+      "mostNew": "Most from {{lane}} · {{objective}}: up to battle {{to}}",
+      "headingDays_one": "Use the {{count}} day left",
+      "headingDays_other": "Use the {{count}} days left",
+      "beyondShort": "Your roster already reaches the target. These upgrades take you within {{points}} points of {{step}}.",
+      "beyondReached": "Your roster already reaches the target. These upgrades reach {{step}} too.",
+      "skipTeams": "Use the suggested teams and go to Review",
+      "goToReview": "Go to Review",
+      "own": {
+        "badge": "Yours",
+        "remove": "Remove {{name}}",
+        "add": "Add an upgrade",
+        "title": "Add an upgrade of your own",
+        "description": "See what a unit adds before you put it in the plan.",
+        "unit": "Unit",
+        "pickUnit": "Pick a unit",
+        "noMatch": "No unit matches.",
+        "rank": "Rank up to",
+        "confirm": "Add to plan",
+        "notEstimated": "Its farming time can't be estimated, so it can't be added.",
+        "late": "Ready after run {{run}} starts, so it adds no points to this plan.",
+        "noGain": "No points on its own. It can still help together with another upgrade you add.",
+        "top": "Top suggestion"
+      },
+      "skip": "Don't suggest {{name}}",
+      "skipped": "Not suggested:",
+      "unskip": "Suggest {{name}} again"
     },
     "teams": {
       "yours": "Yours",
@@ -1572,25 +1627,33 @@
       "replace_one": "Replace with generated",
       "replace_other": "Replace with generated",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Covers {{objectives}}"
+      "objectivesCovered": "Covers {{objectives}}",
+      "upgraded": "Shown at the planned rank: {{names}}",
+      "gap": {
+        "needUnits_one": "Needs {{count}} more unit that fits {{lane}}.",
+        "needUnits_other": "Needs {{count}} more units that fit {{lane}}.",
+        "tooWeak": "Your strongest units that fit {{lane}} can't win its first battle yet.",
+        "nothingToGain": "No team of your units adds points in {{lane}}.",
+        "notEstimated": "Its battles can't be estimated yet.",
+        "link": "See the units for {{lane}}"
+      }
     },
     "runs": {
-      "description": "Missions and paid options change the points you can reach, so the verdicts below follow them. Saved with the plan when you press Create."
+      "description": "Missions and paid options change the points you can reach, so the targets above follow them. Saved with the plan when you press Create."
     },
     "review": {
       "project": "Project",
       "newProject": "New project",
       "newProjectName": "{{name}} · {{step}}",
-      "goals": "Goals to create",
-      "teams": "Teams",
-      "runs": "Run inputs",
-      "final": "By the end of run {{run}}: {{step}} reached · {{points}} points spare",
-      "finalShort": "By the end of run {{run}}: {{step}} is {{points}} points short",
+      "final": "Reached with {{points}} points spare",
+      "finalShort": "{{points}} points short",
       "items": {
         "project": "Create the project",
         "goals": "Goals for {{name}}",
         "teams": "{{lane}} teams",
-        "runs": "Run inputs"
+        "runs": "Run inputs",
+        "existingGoals": "Add existing goals to the project",
+        "goalOrder": "Farm these goals first"
       },
       "status": {
         "pending": "Pending",
@@ -1598,28 +1661,47 @@
         "failed": "Failed"
       },
       "newProjectNameLabel": "New project name",
-      "heading": "Review and create",
-      "nothing": "Nothing to change",
       "removeTeam": "Remove {{name}} from {{lane}}",
       "updateTeam": "Update {{name}} in {{lane}}",
       "createTeam": "Create {{name}} in {{lane}}",
       "removeTeamNamed": "Remove {{name}}",
       "updateTeamNamed": "Update {{name}}",
       "createTeamNamed": "Create {{name}}",
-      "goalsCaveat_one": "This counts the goal above as done. Until it is, the event page counts your synced roster, so its figures start lower.",
-      "goalsCaveat_other": "This counts the {{count}} goals above as done. Until they are, the event page counts your synced roster, so its figures start lower.",
-      "finalOnceDone": "Once the upgrades are done, by the end of run {{run}}: {{step}} reached · {{points}} points spare",
-      "today": "With today's roster: {{step}} · {{points}} points",
-      "todayNone": "With today's roster: no new step · {{points}} points",
-      "upgradesCaveat": "This counts the upgrades you kept as done. Until they are, the event page counts your synced roster, so its figures start lower."
-    },
-    "toast": {
-      "created": "Plan created: {{goals}}, {{teams}}",
-      "openProject": "Open project"
+      "finalOnceDone": "Reached with {{points}} points spare once the upgrades are done",
+      "today": "Until the upgrades are done, the event page counts today’s roster: {{step}}, {{points}} points",
+      "todayNone": "Until the upgrades are done, the event page counts today’s roster: no new step, {{points}} points",
+      "existingGoals": "Already planned, added to the project",
+      "noProject": "No goals to create, so no project is made.",
+      "unlock": "Unlock",
+      "failures": {
+        "planChanged": "The plan changed on another device. Retry to add this to the new version.",
+        "noProject": "The project could not be created.",
+        "network": "No connection. Check it and retry.",
+        "server": "The server had a problem. Retry in a moment."
+      },
+      "stepBy": "{{step}} by {{date}}",
+      "alreadyPlanned_one": "{{count}} already planned",
+      "alreadyPlanned_other": "{{count}} already planned",
+      "noGoals": "No goals to create",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "teamsInLanes_one": "{{teams}} in {{count}} lane",
+      "teamsInLanes_other": "{{teams}} in {{count}} lanes",
+      "noTeams": "No teams to create",
+      "removesTeams_one": "Removes {{count}} team",
+      "removesTeams_other": "Removes {{count}} teams",
+      "tokens_one": "{{count}} token",
+      "tokens_other": "{{count}} tokens",
+      "runWithInputs": "Run {{run}}, with changed assumptions",
+      "afterCreate": "After you create it, open today’s raids and start with {{name}}.",
+      "lateUpgrades": "Counts upgrades that won’t all be ready when run {{run}} starts"
     },
     "stepsLabel": "Plan steps",
     "createBoth": "Create {{goals}} and {{teams}}",
+    "addGoals_one": "Add {{count}} goal to the project",
+    "addGoals_other": "Add {{count}} goals to the project",
     "createOne": "Create {{what}}",
+    "farmFirst": "Farm these goals first",
     "saveRunInputs": "Save run inputs",
     "counts": {
       "goals_one": "{{count}} goal",
@@ -1639,8 +1721,10 @@
       "teamsRemoved_one": "{{count}} removed",
       "teamsRemoved_other": "{{count}} removed",
       "open": "Plan summary: {{summary}}",
-      "spareWithTicked_one": "{{points}} points spare with the upgrade you keep",
-      "spareWithTicked_other": "{{points}} points spare with the {{count}} upgrades you keep"
+      "fromUpgrades_one": "+{{points}} from {{count}} upgrade",
+      "fromUpgrades_other": "+{{points}} from {{count}} upgrades",
+      "shortOf": "{{points}} points short of {{step}}",
+      "reachesToo": "Reaches {{step}} too"
     },
     "assumptions": {
       "title": "Assumptions",
@@ -1648,7 +1732,69 @@
       "bundle": "bundle",
       "paidOn": "paid options on"
     },
-    "done": "Done"
+    "done": "Done",
+    "draft": {
+      "newer": "Your roster has synced since you started this plan.",
+      "update": "Update plan",
+      "restored": "This is the plan you started earlier.",
+      "startOver": "Start over",
+      "cancel": "Cancel",
+      "startOverTitle": "Start this plan over?",
+      "startOverLost": "Your target, upgrades and team changes will be lost."
+    },
+    "leave": "Leave the plan",
+    "nextStep": {
+      "upgrades": "Next: upgrades",
+      "teams": "Next: teams",
+      "review": "Next: review"
+    },
+    "placement": {
+      "heading": "When should these goals be farmed?",
+      "loading": "Working out the dates with your other goals",
+      "failed": "The dates could not be worked out. You can still choose and create the plan.",
+      "first": {
+        "label": "First, before my other goals",
+        "others": "Your other goals wait until these are done."
+      },
+      "after": {
+        "label": "After my other goals",
+        "others": "Your other goals keep their dates."
+      },
+      "ready": "All ready by {{date}}.",
+      "readyInTime": "All ready by {{date}}, in time for run {{run}}.",
+      "readySome": "Goals with a date are ready by {{date}}.",
+      "readyInTimeSome": "Goals with a date are ready by {{date}}, in time for run {{run}}.",
+      "readyDuring": "Ready by {{date}}, during run {{run}}.",
+      "readyLate": "Ready by {{date}}, after run {{run}}.",
+      "undated_one": "{{count}} goal has no date: something it needs can’t be farmed yet.",
+      "undated_other": "{{count}} goals have no date: something they need can’t be farmed yet.",
+      "needOrbs_one": "{{count}} goal has no date: it still needs orbs.",
+      "needOrbs_other": "{{count}} goals have no date: they still need orbs.",
+      "nothingToFarm": "Nothing left to farm for these goals.",
+      "moves_one": "This moves {{count}} other Legendary Event plan:",
+      "moves_other": "This moves {{count}} other Legendary Event plans:",
+      "movesTo": "moves to",
+      "around": "around {{date}}",
+      "on": "{{date}}",
+      "movedLate": {
+        "no": "Still ready for run {{run}}, {{date}}",
+        "now": "Misses run {{run}}, {{date}}",
+        "already": "Was already late for run {{run}}, {{date}}",
+        "fewer": "{{to}} of {{of}} goals ready for run {{run}}, {{date}}, instead of {{from}}"
+      }
+    },
+    "created": {
+      "heading": "Plan created",
+      "saved": "Plan saved",
+      "startWith": "Its goals come first now. Open today’s raids and start with {{name}}.",
+      "readyBy": "Its goals come after your other goals: all ready by {{date}}.",
+      "readyBySome": "Its goals come after your other goals: those with a date are ready by {{date}}.",
+      "openRaids": "Open today’s raids",
+      "openEvent": "Open the event page",
+      "openProject": "Open the project",
+      "goalsAdded_one": "{{count}} goal added to the project",
+      "goalsAdded_other": "{{count}} goals added to the project"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

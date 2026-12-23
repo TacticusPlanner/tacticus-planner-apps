@@ -364,8 +364,8 @@ export function buildRunStatusViewModel({
   progress: ReadState<LegendaryEventProgress | undefined>
   /** `undefined` for a catalog record cached before rewards were served. */
   rewards: LegendaryEventRewards | undefined
-  /** The event unit's roster record (`eventUnitRecord`), or the roster read's status. Only a
-   *  roster known to lack the unit caps the claimed chests by the shards held. */
+  /** The event unit's roster record (`eventUnitRecord`), or the roster read's status. The
+   *  claimed chests are checked against the shards only once the roster is known. */
   unit: ReadValue<LegendaryEventRosterUnit | undefined>
   progressObservedAtMs: number | null
   nowMs: number
@@ -394,7 +394,7 @@ export function buildRunStatusViewModel({
     // The same count the Reward outlook starts from (`syncedChestsClaimed`).
     chestsClaimed: syncedChestsClaimed(
       entry,
-      rewards?.shardsPerChest ?? 0,
+      rewards,
       typeof unit === "string" ? "fullyAscended" : unitNextAscensionStep(unit)
     ),
     shards: entry.currentShards,

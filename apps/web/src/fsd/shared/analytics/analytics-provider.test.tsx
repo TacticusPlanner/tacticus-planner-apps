@@ -631,8 +631,12 @@ describe("useAnalyticsActions", () => {
       type: "legendary_event_plan_created",
       eventId: "votanUthar",
       goals: 4,
+      existingGoals: 1,
       teams: 3,
-      ok: true,
+      ok: false,
+      goalPlacement: "after",
+      failedParts: ["goals", "teams"],
+      failureReasons: ["goalLimit", "network"],
     })
     result.current.captureEvent({
       type: "legendary_event_annotation_set",
@@ -711,8 +715,12 @@ describe("useAnalyticsActions", () => {
       {
         event_id: "votanUthar",
         goals: 4,
+        existing_goals: 1,
         teams: 3,
-        ok: true,
+        ok: false,
+        goal_placement: "after",
+        failed_parts: ["goals", "teams"],
+        failure_reasons: ["goalLimit", "network"],
       }
     )
     expect(sdk.client.capture).toHaveBeenCalledWith(
@@ -1029,8 +1037,9 @@ describe("useAnalyticsActions", () => {
     result.current.captureEvent({
       type: "api_error_shown",
       apiRoute: "/goals/{goalId}",
-      status: 409,
-      issueCode: "goalRevisionStale",
+      status: 400,
+      issueCode: "validation",
+      invalidFields: ["goals[0].config.rank.start"],
       kind: "mutation",
       routePattern: "/plan/goals",
       routeGroup: "plan",
@@ -1047,8 +1056,9 @@ describe("useAnalyticsActions", () => {
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("api_error_shown", {
       api_route: "/goals/{goalId}",
-      status: 409,
-      issue_code: "goalRevisionStale",
+      status: 400,
+      issue_code: "validation",
+      invalid_fields: ["goals[0].config.rank.start"],
       kind: "mutation",
       route_pattern: "/plan/goals",
       route_group: "plan",

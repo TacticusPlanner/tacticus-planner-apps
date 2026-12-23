@@ -35,7 +35,26 @@ describe("toShownApiError", () => {
       apiRoute: "/goals/{goalId}",
       status: 404,
       issueCode: "goalNotFound",
+      invalidFields: [],
       kind: "query",
+    })
+  })
+
+  it("names the invalid fields in order, without their messages", () => {
+    const invalid = new ApiError(400, "Start is too high", {
+      issueCode: "validation",
+      errors: {
+        "goals[0].config.rank.start": ["Start is too high"],
+        "goals[0].config.rank.end": ["End is required"],
+      },
+      route: "/api/v1/goals/combined",
+    })
+    expect(toShownApiError(invalid, "mutation")).toEqual({
+      apiRoute: "/goals/combined",
+      status: 400,
+      issueCode: "validation",
+      invalidFields: ["goals[0].config.rank.end", "goals[0].config.rank.start"],
+      kind: "mutation",
     })
   })
 
@@ -46,6 +65,7 @@ describe("toShownApiError", () => {
       apiRoute: "unknown",
       status: 0,
       issueCode: null,
+      invalidFields: [],
       kind: "mutation",
     })
   })
@@ -108,6 +128,26 @@ describe("watchApiErrors", () => {
     time = 61_000
     await fail("c")
     expect(report).toHaveBeenCalledTimes(2)
+  })
+
+  it("counts different invalid fields as the same error within the minute", async () => {
+    const { queryClient, report } = setUp()
+    const fail = (field: string) =>
+      queryClient
+        .query({
+          queryKey: [field],
+          queryFn: () =>
+            Promise.reject(
+              new ApiError(400, "Invalid", { errors: { [field]: ["Invalid"] } })
+            ),
+        })
+        .catch(() => {})
+    await fail("name")
+    await fail("target.run")
+    expect(report).toHaveBeenCalledTimes(1)
+    expect(report).toHaveBeenCalledWith(
+      expect.objectContaining({ invalidFields: ["name"] })
+    )
   })
 
   it("drops errors while no reporter is set and stops when asked", async () => {

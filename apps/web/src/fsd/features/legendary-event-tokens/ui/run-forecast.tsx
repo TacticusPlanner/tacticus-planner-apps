@@ -1,7 +1,6 @@
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
-import { Coins, TriangleAlert } from "lucide-react"
 import { legendaryEventResourceIcon } from "@workspace/game-catalog"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -22,7 +21,6 @@ import { useAnalyticsActions } from "@/shared/analytics"
 import {
   CollapsibleSection,
   EntityIcon,
-  IconLine,
   InfoPopover,
   PageSection,
   SegmentedControl,
@@ -39,7 +37,7 @@ import type { GoalsDoneFigures, RunForecast } from "../lib/run-forecast"
 import { usePastLastStepText } from "../model/use-past-last-step-text"
 import type { TokenPlanView } from "../lib/token-plan-view"
 import { MilestoneGapSection } from "./milestone-gap"
-import { GlyphLine, LeftoverCallout, SectionRun } from "./run-forecast-tiles"
+import { CurrencyIcon, LeftoverCallout, SectionRun } from "./run-forecast-tiles"
 import type { OpenTeamsHandler } from "./next-token-card"
 import {
   hasNode,
@@ -49,7 +47,6 @@ import {
 } from "@/shared/lib"
 import type { StoredPreference } from "@/shared/lib"
 
-const tokensIcon = legendaryEventResourceIcon("tokens")
 const pointsIcon = legendaryEventResourceIcon("points")
 const chestsIcon = legendaryEventResourceIcon("chests")
 const shardsIcon = legendaryEventResourceIcon("shards")
@@ -71,11 +68,11 @@ export function RunForecastSection({
   runInputs,
   onOpenTeams,
   openPreference = OPEN,
-  defaultOpen = false,
   trackExpand = true,
   headlineRun,
   target,
   leftoverThrough,
+  currencyIcon,
   variant = "collapsible",
 }: {
   eventId: string
@@ -86,10 +83,10 @@ export function RunForecastSection({
   isMobile: boolean
   /** A run's inputs (missions and packs), shown in its block; absent where they can't be edited. */
   runInputs?: (run: RunForecast) => ReactNode
-  onOpenTeams: OpenTeamsHandler
+  /** Opens the lane's teams from the leftover-tokens line; absent makes it plain text. */
+  onOpenTeams?: OpenTeamsHandler
   /** Where the open state is remembered; another page keeps its own. */
   openPreference?: StoredPreference
-  defaultOpen?: boolean
   /** Report expanding it to analytics (the event page's sections do). */
   trackExpand?: boolean
   /** The run the header sums up (the wizard's chosen run); defaults to the run in progress or the
@@ -100,14 +97,16 @@ export function RunForecastSection({
   target?: { step: AscensionStep; points: number }
   /** Count leftover tokens only through this run (the wizard's target run, LE audit 4 N5). */
   leftoverThrough?: LegendaryEventRun
+  /** The event's own currency (Oaths…); a generic coin without it. */
+  currencyIcon?: string
   /** `section`: the event page's Plan tab, a headed section always open, each run's figures as
    *  tiles and, on a phone, one run at a time behind a run switch (feedback Dec 10).
-   *  `collapsible`: the plan wizard's collapsible section. */
+   *  `collapsible`: the plan wizard's collapsible section, the finished runs in one line. */
   variant?: "collapsible" | "section"
 }) {
   const { t } = useTranslation("legendaryEvents")
   const { captureEvent } = useAnalyticsActions()
-  const [open, setOpen] = useStoredFlag(openPreference, defaultOpen)
+  const [open, setOpen] = useStoredFlag(openPreference, false)
   if (view.kind === "loading") {
     return (
       <div data-testid="legendary-event-run-forecast-loading">
@@ -133,6 +132,7 @@ export function RunForecastSection({
 
   const blocks = (
     <ForecastRuns
+      currencyIcon={currencyIcon}
       gapOf={(run) =>
         view.milestoneGap?.run === run.run ? view.milestoneGap : null
       }
@@ -215,8 +215,7 @@ function focusRun(runs: readonly RunForecast[]): RunForecast | undefined {
   )
 }
 
-/** Every run's block side by side (stacked on a phone in the wizard), or, in the Plan tab's
- *  section on a phone, a run switch over the chosen run's block. */
+/** Every run's block side by side, or on a phone a run switch over the chosen run's block. */
 function ForecastRuns({
   runs,
   variant,
@@ -224,6 +223,7 @@ function ForecastRuns({
   gapOf,
   goalsOf,
   inputsOf,
+  currencyIcon,
 }: {
   runs: readonly RunForecast[]
   variant: "collapsible" | "section"
@@ -231,12 +231,14 @@ function ForecastRuns({
   gapOf: (run: RunForecast) => MilestoneGap | null
   goalsOf: (run: RunForecast) => GoalsDoneFigures | null
   inputsOf: ((run: RunForecast) => ReactNode) | undefined
+  currencyIcon: string | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   const focus = focusRun(runs)
   const [picked, setPicked] = useState<number | null>(null)
   const block = (run: RunForecast, highlight: boolean) => (
     <RunBlock
+      currencyIcon={currencyIcon}
       gap={gapOf(run)}
       goals={goalsOf(run)}
       highlight={highlight}
@@ -244,10 +246,9 @@ function ForecastRuns({
       isMobile={isMobile}
       key={run.run}
       run={run}
-      variant={variant}
     />
   )
-  if (variant === "section" && isMobile && runs.length > 1) {
+  if (isMobile && runs.length > 1) {
     const shown = runs.find((run) => run.run === picked) ?? focus
     return (
       <div className="flex min-w-0 flex-col gap-3">
@@ -270,11 +271,40 @@ function ForecastRuns({
       </div>
     )
   }
+  if (variant === "collapsible") {
+    // The figures carry over from run to run, so the last finished run's say it all.
+    const last = runs.findLast((run) => run.state === "done")
+    const ahead = runs.filter((run) => run.state !== "done")
+    return (
+      <div className="flex min-w-0 flex-col gap-3">
+        {last ? (
+          <div
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2"
+            data-testid="run-forecast-so-far"
+          >
+            <span className="font-semibold">
+              {t("tokenPlan.forecast.soFar")}
+            </span>
+            <RunSummary run={last} />
+          </div>
+        ) : null}
+        {ahead.length > 0 ? (
+          <ol
+            className={cn(
+              "grid min-w-0 grid-cols-1 gap-3",
+              ahead.length === 2 && "md:grid-cols-2",
+              ahead.length > 2 && "md:grid-cols-3"
+            )}
+          >
+            {ahead.map((run) => block(run, false))}
+          </ol>
+        ) : null}
+      </div>
+    )
+  }
   return (
     <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
-      {runs.map((run) =>
-        block(run, variant === "section" && run.run === focus?.run)
-      )}
+      {runs.map((run) => block(run, run.run === focus?.run))}
     </ol>
   )
 }
@@ -347,7 +377,13 @@ function ForecastHeader({
 }
 
 /** The run's ending figures once the plan's upgrade goals are done (LE audit 4, N4). */
-function GoalsDoneLine({ goals }: { goals: GoalsDoneFigures }) {
+function GoalsDoneLine({
+  goals,
+  currencyIcon,
+}: {
+  goals: GoalsDoneFigures
+  currencyIcon: string | undefined
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   // The same icon and amount as the run's summary above, with the names in the hints, not
@@ -363,12 +399,7 @@ function GoalsDoneLine({ goals }: { goals: GoalsDoneFigures }) {
     },
     {
       key: "currency",
-      icon: (
-        <Coins
-          aria-hidden="true"
-          className="size-icon shrink-0 text-muted-foreground"
-        />
-      ),
+      icon: <CurrencyIcon src={currencyIcon} />,
       value: number.format(goals.currency),
       label: t("tokenPlan.forecast.summary.currency"),
     },
@@ -438,23 +469,12 @@ function StatChips({ items }: { items: readonly StatItem[] }) {
   )
 }
 
-/** The run's ending figures at a glance: tokens used, points, chests and shards, each by its game
- *  glyph (the collapsed run on mobile, and the head of every run block). */
+/** A finished run's figures at a glance: points, chests and shards, each by its game glyph (the
+ *  wizard's So far row). */
 function RunSummary({ run }: { run: RunForecast }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const number = numberFormat(i18n.language)
   const items = [
-    ...(run.state === "done"
-      ? []
-      : [
-          {
-            key: "tokens",
-            icon: tokensIcon,
-            value: `${number.format(run.tokensUsed)}/${number.format(run.supply.total)}`,
-            label: t("tokenPlan.forecast.summary.tokens"),
-            short: t("tokenPlan.forecast.summaryShort.tokens"),
-          },
-        ]),
     {
       key: "points",
       icon: pointsIcon,
@@ -509,99 +529,14 @@ function RunSummary({ run }: { run: RunForecast }) {
   )
 }
 
-/** What the run's icon summary (tokens used of the supply, ending points, chests, shards) does not
- *  already say: where the tokens come from and how many go unused, what the run earns, and the
- *  steps it reaches with the next one. */
-function RunDetails({ run }: { run: RunForecast }) {
-  const { t, i18n } = useTranslation("legendaryEvents")
-  const pastText = usePastLastStepText()
-  const number = numberFormat(i18n.language)
-  const { supply } = run
-  const tokenParts = [
-    supply.ad > 0 || supply.bonusDelivery > 0
-      ? supply.bonusDelivery > 0
-        ? t("tokenPlan.forecast.splitBonus", {
-            free: supply.free,
-            ad: supply.ad,
-            bonus: supply.bonusDelivery,
-          })
-        : t("tokenPlan.forecast.split", { free: supply.free, ad: supply.ad })
-      : null,
-    run.tokensLeftOver > 0
-      ? t("tokenPlan.forecast.leftOver", { count: run.tokensLeftOver })
-      : null,
-  ].filter((part) => part !== null)
-  const steps = run.stepsReached
-    .map((step) => t(`outlook.steps.${step}`))
-    .join(", ")
-  const past = pastText(run.pastLastStep)
-  const next =
-    run.next.step === "fullyAscended"
-      ? past
-        ? `${t("tokenPlan.forecast.allSteps")} · ${past}`
-        : t("tokenPlan.forecast.allSteps")
-      : t("tokenPlan.forecast.next", {
-          step: t(`outlook.steps.${run.next.step}`),
-          shards: number.format(run.shardsMissing),
-        })
-  return (
-    <ul className="flex flex-col gap-0.5 text-sm">
-      {tokenParts.length > 0 || supply.adTodayPending ? (
-        <IconLine icon={tokensIcon} testId="run-forecast-tokens">
-          {tokenParts.join(" · ")}
-          {supply.adTodayPending ? (
-            <span
-              className="block text-xs text-muted-foreground"
-              data-testid="run-forecast-ad-today"
-            >
-              {t("tokenPlan.forecast.adToday")}
-            </span>
-          ) : null}
-        </IconLine>
-      ) : null}
-      {/* One fact a line, each by its icon, as Run status lists them (LE audit 3, W10). */}
-      <IconLine icon={pointsIcon} testId="run-forecast-gain-points">
-        {t("tokenPlan.forecast.gainPoints", {
-          points: number.format(run.pointsEarned),
-        })}
-      </IconLine>
-      <GlyphLine icon={Coins} testId="run-forecast-gain-currency">
-        {t("tokenPlan.forecast.gainCurrency", {
-          earned: number.format(run.currencyEarned),
-          currency: number.format(run.endingCurrency),
-        })}
-      </GlyphLine>
-      <IconLine icon={chestsIcon} testId="run-forecast-gain-chests">
-        {t("tokenPlan.forecast.gainChests", {
-          count: run.chestsOpened,
-          chests: number.format(run.chestsOpened),
-        })}
-      </IconLine>
-      <IconLine icon={shardsIcon} testId="run-forecast-step">
-        {run.stepsReached.length > 0
-          ? t("tokenPlan.forecast.reachedThen", { steps, next })
-          : next}
-      </IconLine>
-      {run.ohSoClose ? (
-        <GlyphLine icon={TriangleAlert} testId="run-forecast-oh-so-close">
-          {t("tokenPlan.forecast.ohSoClose", {
-            shards: run.ohSoClose.shards,
-            blackstone: number.format(run.ohSoClose.blackstone),
-          })}
-        </GlyphLine>
-      ) : null}
-    </ul>
-  )
-}
-
 function RunBlock({
   run,
   gap,
   goals,
   isMobile,
   inputs,
-  variant,
   highlight,
+  currencyIcon,
 }: {
   run: RunForecast
   /** The run's figures once the plan's goals are done, when they differ. */
@@ -610,9 +545,9 @@ function RunBlock({
   gap: MilestoneGap | null
   isMobile: boolean
   inputs: ReactNode
-  variant: "collapsible" | "section"
   /** The run the Plan tab's section opens on, outlined (desktop). */
   highlight: boolean
+  currencyIcon: string | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   const title = (
@@ -622,7 +557,7 @@ function RunBlock({
           ? t("tokenPlan.forecast.nextRun")
           : t("tokenPlan.forecast.run", { run: run.run })}
       </span>
-      {run.supply.unknownRun ? null : variant === "section" ? (
+      {run.supply.unknownRun ? null : (
         <Badge
           className={cn(highlight && "bg-primary/15 text-primary")}
           data-testid="run-forecast-state"
@@ -630,99 +565,34 @@ function RunBlock({
         >
           {t(`tokenPlan.forecast.states.${run.state}`)}
         </Badge>
-      ) : (
-        <span
-          className="text-xs text-muted-foreground"
-          data-testid="run-forecast-state"
-        >
-          {t(`tokenPlan.forecast.states.${run.state}`)}
-        </span>
       )}
     </span>
   )
-  const extras =
-    run.state === "done" ? null : (
-      <>
-        {goals ? <GoalsDoneLine goals={goals} /> : null}
-        {gap ? <MilestoneGapSection gap={gap} /> : null}
-      </>
-    )
-  const inputsBlock =
-    hasNode(inputs) && run.state !== "done" ? (
-      <div
-        className="flex min-w-0 flex-col gap-2 border-t pt-2"
-        data-testid="run-forecast-inputs"
-      >
-        {inputs}
-      </div>
-    ) : null
-
-  if (variant === "section") {
-    return (
-      <SectionRun
-        highlight={highlight}
-        isMobile={isMobile}
-        run={run}
-        title={title}
-      >
-        {extras}
-        {inputsBlock}
-      </SectionRun>
-    )
-  }
-
-  // A finished run shows its title and the "Done" state word only.
-  const body =
-    run.state === "done" ? null : (
-      <div className="flex min-w-0 flex-col gap-2">
-        <RunDetails run={run} />
-        {extras}
-      </div>
-    )
-  if (isMobile && run.state === "done") {
-    return (
-      <li
-        className="flex flex-col gap-1 rounded-lg border p-2"
-        data-run={run.run}
-        data-testid="run-forecast-run"
-      >
-        {title}
-        <RunSummary run={run} />
-      </li>
-    )
-  }
-  if (isMobile) {
-    return (
-      <li
-        className="rounded-lg border p-2"
-        data-run={run.run}
-        data-testid="run-forecast-run"
-      >
-        <details open={run.state === "now" || run.state === "next"}>
-          <summary className="flex cursor-pointer flex-col gap-1">
-            {title}
-            {run.state === "done" ? null : <RunSummary run={run} />}
-          </summary>
-          <div className="flex flex-col gap-3 pt-2">
-            {body}
-            {inputsBlock}
-          </div>
-        </details>
-      </li>
-    )
-  }
   return (
-    <li
-      className="flex flex-col gap-2 rounded-lg border p-3"
-      data-run={run.run}
-      data-testid="run-forecast-run"
+    <SectionRun
+      currencyIcon={currencyIcon}
+      highlight={highlight}
+      isMobile={isMobile}
+      run={run}
+      title={title}
     >
-      {title}
-      {/* A finished run keeps its totals (LE audit 4, N5). */}
-      <RunSummary run={run} />
-      {body}
-      {inputsBlock}
-    </li>
+      {run.state === "done" ? null : (
+        <>
+          {goals ? (
+            <GoalsDoneLine currencyIcon={currencyIcon} goals={goals} />
+          ) : null}
+          {gap ? <MilestoneGapSection gap={gap} /> : null}
+          {hasNode(inputs) ? (
+            <div
+              className="flex min-w-0 flex-col gap-2 border-t pt-2"
+              data-testid="run-forecast-inputs"
+            >
+              {inputs}
+            </div>
+          ) : null}
+        </>
+      )}
+    </SectionRun>
   )
 }
 
@@ -733,11 +603,11 @@ function LeftoverLine({
 }: {
   tokens: number
   laneId: Parameters<OpenTeamsHandler>[0] | null
-  onOpenTeams: OpenTeamsHandler
+  onOpenTeams: OpenTeamsHandler | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   const text = t("tokenPlan.forecast.leftover", { count: tokens })
-  if (!laneId) {
+  if (!laneId || !onOpenTeams) {
     return (
       <p
         className="text-sm text-muted-foreground"

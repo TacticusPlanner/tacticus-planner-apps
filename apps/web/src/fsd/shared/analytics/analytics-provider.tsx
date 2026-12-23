@@ -311,8 +311,12 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_id: event.eventId,
             goals: event.goals,
+            existing_goals: event.existingGoals,
             teams: event.teams,
             ok: event.ok,
+            goal_placement: event.goalPlacement,
+            failed_parts: event.failedParts,
+            failure_reasons: event.failureReasons,
           })
           break
         case "legendary_event_annotation_set":
@@ -721,6 +725,7 @@ export function useAnalyticsActions() {
             api_route: event.apiRoute,
             status: event.status,
             issue_code: event.issueCode,
+            invalid_fields: event.invalidFields,
             kind: event.kind,
             route_pattern: event.routePattern,
             route_group: event.routeGroup,

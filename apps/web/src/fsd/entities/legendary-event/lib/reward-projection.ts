@@ -254,24 +254,32 @@ const RUNS: readonly LegendaryEventRun[] = [1, 2, 3]
 /**
  * Chests claimed according to the synced entry (spec: reward projection, base). The Tacticus API's
  * `currentClaimedChestIndex` reads as a count of chests opened, and -1 when it omits the field
- * (read as 0). Every chest grants `shardsPerChest` event shards and nothing spends them before the
- * unit unlocks, so while the unit is not unlocked (`fromStep` is `unlock`) the shards held bound the
- * count: a synced index above `floor(shards / shardsPerChest)` (Farsight: index 5 with 100 shards,
- * four chests) is capped there. Owned units spend their shards on each step, so no cap applies.
+ * (read as 0). It can be too high: one chest over the shards held (Farsight: index 5 with 100
+ * shards), or another event's count while that event is live (REQ-350: index 37 with 25 chests
+ * opened). Every chest grants `shardsPerChest` event shards, so the shards the unit's steps before
+ * `fromStep` took plus the shards held bound the count. Oh So Close shards only raise that bound.
+ *
+ * Once every step is reached (`fullyAscended`) the shards spent past the last step are unknown, so
+ * the index is kept, as it is without the event's rewards.
  */
 export function syncedChestsClaimed(
   progress:
     | Pick<LegendaryEventProgress, "currentClaimedChestIndex" | "currentShards">
     | undefined,
-  shardsPerChest: number,
+  rewards:
+    Pick<LegendaryEventRewards, "progression" | "shardsPerChest"> | undefined,
   fromStep: AscensionStep | "fullyAscended"
 ): number {
   const index = Math.max(0, progress?.currentClaimedChestIndex ?? 0)
-  if (fromStep !== "unlock" || !(shardsPerChest > 0)) return index
-  const byShards = Math.floor(
-    Math.max(0, progress?.currentShards ?? 0) / shardsPerChest
-  )
-  return Math.min(index, byShards)
+  if (fromStep === "fullyAscended" || !rewards) return index
+  const { progression, shardsPerChest } = rewards
+  if (!(shardsPerChest > 0)) return index
+  const spent = ASCENSION_STEPS.slice(
+    0,
+    ASCENSION_STEPS.indexOf(fromStep)
+  ).reduce((sum, step) => sum + progression[step], 0)
+  const held = Math.max(0, progress?.currentShards ?? 0)
+  return Math.min(index, Math.floor((spent + held) / shardsPerChest))
 }
 
 function chestCost(rewards: LegendaryEventRewards, chestCount: number): number {
@@ -317,11 +325,7 @@ export function projectRewards({
   const base = {
     points: progress?.currentPoints ?? 0,
     currency: progress?.currentCurrency ?? 0,
-    chestsClaimed: syncedChestsClaimed(
-      progress,
-      rewards.shardsPerChest,
-      fromStep
-    ),
+    chestsClaimed: syncedChestsClaimed(progress, rewards, fromStep),
     shards: progress?.currentShards ?? 0,
   }
   const currentRun = currentLegendaryEventRun(resolution)
