@@ -601,4 +601,28 @@ describe("TokenPlanList on another page", () => {
       expect(screen.queryByRole("radio", { name: "Missions" })).toBeNull()
     })
   })
+
+  it("switches to the Safe first order", () => {
+    renderList(buildTokenPlanView(workedViewInput()))
+    expand()
+    const safeFirst = screen.getByRole("radio", { name: "Safe first" })
+    fireEvent.click(safeFirst)
+
+    expect(safeFirst).toHaveAttribute("aria-checked", "true")
+    expect(
+      screen
+        .getAllByTestId("token-plan-group")
+        .map((group) => group.dataset.team)
+    ).toEqual(["melee", "five"])
+  })
+
+  it("offers only the orders that exist", () => {
+    const view = buildTokenPlanView(
+      workedViewInput({ perRunDepths: true, estimates: { kind: "hidden" } })
+    )
+    renderList(view)
+    expand()
+
+    expect(screen.queryByRole("radio", { name: "Safe first" })).toBeNull()
+  })
 })

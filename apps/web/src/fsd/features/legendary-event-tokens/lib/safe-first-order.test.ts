@@ -138,6 +138,29 @@ describe("safeFirstOrder", () => {
     ])
   })
 
+  it("keeps each run's supply slots in order", () => {
+    const plan = [
+      { ...token("alpha", 4, "Strong", 100), slot: 0 },
+      { ...token("beta", 1, "Beta", 60), slot: 1 },
+      // Run 2 starts at slot 10: run 1 left the slots between unused.
+      { ...token("alpha", 5, "Strong", 100), slot: 10 },
+    ]
+    const ordered = safeFirstOrder(
+      plan,
+      [
+        { start: 0, count: 2 },
+        { start: 2, count: 1 },
+      ],
+      tiers({ Strong: 4 }),
+      0
+    )
+    expect(ordered.map((entry) => [entry.teamId, entry.slot])).toEqual([
+      ["Beta", 0],
+      ["Strong", 1],
+      ["Strong", 10],
+    ])
+  })
+
   it("returns the plan itself when every token is already in safe-first order", () => {
     const plan = [token("alpha", 1, "A", 100), token("alpha", 2, "A", 100)]
     expect(safeFirstOrder(plan, [{ start: 0, count: 2 }], tiers({}), 0)).toBe(

@@ -166,6 +166,7 @@ export function NextTokenCard({
               missions={view.missionOrder !== null}
               onChange={setOrder}
               order={shownAs}
+              safeFirst={view.safeFirstOrder !== null}
             />
           </span>
         ) : view.kind === "loading" && shape === "token" ? (
@@ -179,6 +180,7 @@ export function NextTokenCard({
                 missions
                 onChange={setOrder}
                 order={order}
+                safeFirst
               />
             </div>
           </Skeleton>

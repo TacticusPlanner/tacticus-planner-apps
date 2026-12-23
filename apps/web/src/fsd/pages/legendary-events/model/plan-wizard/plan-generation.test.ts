@@ -5,6 +5,7 @@ import type { TokenPlanView } from "@/features/legendary-event-tokens"
 import {
   bestStepWithinReach,
   ceilingOf,
+  draftTokenView,
   stepBeyond,
   stepTargets,
   stepVerdict,
@@ -107,6 +108,60 @@ describe("team generation", () => {
     ])
   })
 
+  it("offers Safe first on Review, with likely clears after the run's safe ones", () => {
+    const base = planInputs()
+    // Bands around the headline ratio, as the live config has.
+    const inputs = planInputs({
+      config: {
+        ...base.config,
+        curve: {
+          referencePower: 10_000,
+          exponent: 0,
+          sureRatio: 2.5,
+          stretchRatio: 1,
+        },
+      },
+    })
+    const { teams } = createPlanEvaluator(inputs, economy).evaluate([])
+    const banded = teams.find(
+      (team) => (team.sureDepthByRun?.[2] ?? 99) < team.depthByRun[2]!
+    )
+    expect(banded).toBeDefined()
+
+    const view = draftTokenView(inputs, teams, economy, {
+      teamName: (team) => team.id,
+      missions: undefined,
+    })
+    if (view.kind !== "ready") throw new Error("The plan is not ready")
+    const run = view.byRun!.sections[0]!
+    const likely = (view.safeFirstOrder?.tokens ?? [])
+      .slice(run.start, run.start + run.count)
+      .map(
+        (token) =>
+          token.battleIndex >=
+          teams.find((team) => team.key === token.teamId)!.sureDepthByRun![2]!
+      )
+    expect(likely).toContain(true)
+    expect(view.safeFirstOrder?.tokens).toHaveLength(view.plan.tokens.length)
+    // The upgrade search doesn't build it.
+    expect(draftTokenView(inputs, teams, economy)).toMatchObject({
+      safeFirstOrder: null,
+    })
+  })
+
+  it("counts a depth set in the wizard as safe", () => {
+    const inputs = planInputs()
+    const [team] = createPlanEvaluator(inputs, economy).evaluate([]).teams
+    const { teams } = createPlanEvaluator(inputs, economy, {
+      ...NO_TEAM_ADJUSTMENTS,
+      added: [{ ...team!, key: "mine", depthOverride: 3 }],
+    }).evaluate([])
+    expect(teams.find((entry) => entry.key === "mine")).toMatchObject({
+      depthByRun: { 2: 3 },
+      sureDepthByRun: { 2: null },
+    })
+  })
+
   it("gives a later run the upgraded unit's depth", () => {
     const inputs = planInputs()
     const evaluator = createPlanEvaluator(inputs, economy)
@@ -182,6 +237,41 @@ describe("kept teams", () => {
       .evaluate([])
       .teams.find((team) => team.key === "mine")!
     expect(deeper.depthByRun[2]).toBe(estimate + 3)
+  })
+
+  it("keeps a kept team's saved battles safe when its estimate is deeper", () => {
+    const { config } = planInputs()
+    const mine = (saved: number | null) => {
+      const inputs = {
+        ...withTeam(storedTeam(STRONG, saved)),
+        config: {
+          ...config,
+          // A strict safe ratio leaves room for a saved depth between safe and estimated.
+          curve: {
+            referencePower: 10_000,
+            exponent: 0,
+            sureRatio: 20,
+            stretchRatio: 1,
+          },
+        },
+      }
+      return createPlanEvaluator(inputs, economy)
+        .evaluate([])
+        .teams.find((team) => team.key === "mine")!
+    }
+    const estimated = mine(null)
+    const depth = estimated.depthByRun[2]!
+    const safe = estimated.sureDepthByRun![2]!
+    expect(safe).toBeLessThan(depth - 1)
+
+    // Between the two, the saved depth is the safe one; below the safe depth it changes nothing.
+    expect(mine(depth - 1)).toMatchObject({
+      depthByRun: { 2: depth },
+      sureDepthByRun: { 2: depth - 1 },
+    })
+    expect(mine(safe).sureDepthByRun?.[2]).toBe(safe)
+    // At the estimate or past it, the whole depth is the player's own.
+    expect(mine(depth).sureDepthByRun?.[2]).toBeNull()
   })
 
   it("offers to swap a kept team a generated one beats", () => {
