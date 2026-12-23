@@ -34,6 +34,8 @@ export type TodayView = {
   scheduleProps: Omit<ComponentProps<typeof RaidSchedule>, "entries" | "testId">
   /** Location rows the plan card shows (a node with no real attempts left is not shown). */
   planNodeCount: number
+  /** The plan raids on some day, so an empty Today is done (or filtered), not without needs. */
+  hasPlannedRaids: boolean
   attempts: { rows: number; total: number }
   planResourceByBattle: ReadonlyMap<BattleId, DailyRaidBattleResource>
   onslaughtRuns: ReturnType<typeof buildOnslaughtRuns>
@@ -145,6 +147,7 @@ export function buildTodayView(
       resourceVisuals: raids.resourceVisuals,
     },
     planNodeCount: visibleRows(selection.planEntries),
+    hasPlannedRaids: raids.planDays.some((day) => day.entries.length > 0),
     attempts: {
       rows: raids.todaysAttempts.length,
       total: raids.todaysAttempts.reduce(

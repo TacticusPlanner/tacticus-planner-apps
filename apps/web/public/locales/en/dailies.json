@@ -216,6 +216,7 @@
   },
   "today": {
     "plan": "Today's plan",
+    "noRaidsLeft": "No raids left for today.",
     "planMeta_one": "{{count}} node · goal priority order",
     "planMeta_other": "{{count}} nodes · goal priority order",
     "planMetaCombined_one": "{{count}} node · all goals as one list",

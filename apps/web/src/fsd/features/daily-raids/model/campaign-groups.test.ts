@@ -40,7 +40,7 @@ describe("groupScheduleByCampaign", () => {
       resource("B", "indo:3"),
     ]
 
-    // Without bands, B (indo) joins A's cluster and shows before C.
+    // Without bands, B (indo) joins A's indo group and shows before C.
     expect(shape(groupScheduleByCampaign(resources, campaignOf))).toEqual([
       { campaign: "indo", rows: ["indo:1/A", "indo:3/B"] },
       { campaign: "cadia", rows: ["cadia:2/A", "cadia:4/C"] },
@@ -61,59 +61,61 @@ describe("groupScheduleByCampaign", () => {
     ])
   })
 
-  it("puts a cluster's locations under one header per campaign, in priority order", () => {
-    // The Saim-Hann upgrades of a day: four farmed at Saim-Hann Elite, three of them also at a
-    // Saim-Hann Mirror Elite node; then two Indomitus Elite upgrades; then one farmed at Saim-Hann
-    // Mirror Elite 27 only, which comes much later and so stays in a group of its own.
+  it("lists every campaign once, even when its upgrades are far apart in priority order", () => {
+    // REQ-364: B shares no campaign with A, and used to split A's campaigns from C's and D's.
+    const groups = groupScheduleByCampaign(
+      [
+        resource("A", "ime:11", "oe:12"),
+        resource("B", "shme:28", "ie:9"),
+        resource("C", "oe:25", "ime:23"),
+        resource("D", "ie:34"),
+        resource("E", "foce:1"),
+      ],
+      campaignOf
+    )
+    expect(shape(groups)).toEqual([
+      { campaign: "ime", rows: ["ime:11/A", "ime:23/C"] },
+      { campaign: "oe", rows: ["oe:12/A", "oe:25/C"] },
+      { campaign: "shme", rows: ["shme:28/B"] },
+      { campaign: "ie", rows: ["ie:9/B", "ie:34/D"] },
+      { campaign: "foce", rows: ["foce:1/E"] },
+    ])
+  })
+
+  it("orders groups by their campaign's first upgrade and rows by priority", () => {
     const groups = groupScheduleByCampaign(
       [
         resource("r1", "she:38", "shme:4"),
         resource("r2", "she:37", "shme:3"),
-        resource("r3", "she:36", "shme:2"),
-        resource("r4", "she:22"),
-        resource("r5", "ie:15"),
-        resource("r6", "ie:25"),
-        resource("r7", "shme:27"),
+        resource("r3", "she:22"),
+        resource("r4", "ie:15"),
+        resource("r5", "shme:27"),
       ],
       campaignOf
     )
     expect(shape(groups)).toEqual([
-      {
-        campaign: "she",
-        rows: ["she:38/r1", "she:37/r2", "she:36/r3", "she:22/r4"],
-      },
-      { campaign: "shme", rows: ["shme:4/r1", "shme:3/r2", "shme:2/r3"] },
-      { campaign: "ie", rows: ["ie:15/r5", "ie:25/r6"] },
-      { campaign: "shme", rows: ["shme:27/r7"] },
+      { campaign: "she", rows: ["she:38/r1", "she:37/r2", "she:22/r3"] },
+      { campaign: "shme", rows: ["shme:4/r1", "shme:3/r2", "shme:27/r5"] },
+      { campaign: "ie", rows: ["ie:15/r4"] },
     ])
   })
 
-  it("keeps an upgrade in the cluster when any of its locations is in a campaign the cluster holds", () => {
-    // Saim-Hann Elite 33, then an upgrade first at Indomitus Mirror Elite 12 and also at Saim-Hann
-    // Elite 11: both Saim-Hann Elite battles share one group.
+  it("lets a lower band's row join the group right above it, wherever it sits in its band", () => {
     const groups = groupScheduleByCampaign(
       [
-        resource("r1", "she:33"),
-        resource("r2", "ime:12", "she:11"),
-        resource("r3", "i:19"),
+        resource("mythic", "a:1", "b:1"),
+        resource("rare1", "c:1"),
+        resource("rare2", "b:2", "a:2"),
       ],
-      campaignOf
+      campaignOf,
+      undefined,
+      (resourceId) => (resourceId === "mythic" ? 5 : 2)
     )
     expect(shape(groups)).toEqual([
-      { campaign: "she", rows: ["she:33/r1", "she:11/r2"] },
-      { campaign: "ime", rows: ["ime:12/r2"] },
-      { campaign: "i", rows: ["i:19/r3"] },
-    ])
-  })
-
-  it("joins a later cluster's group to the one right before it when the campaign is the same", () => {
-    const groups = groupScheduleByCampaign(
-      [resource("r1", "a:1", "b:1"), resource("r2", "b:2")],
-      campaignOf
-    )
-    expect(shape(groups)).toEqual([
-      { campaign: "a", rows: ["a:1/r1"] },
-      { campaign: "b", rows: ["b:1/r1", "b:2/r2"] },
+      { campaign: "a", rows: ["a:1/mythic"] },
+      { campaign: "b", rows: ["b:1/mythic", "b:2/rare2"] },
+      { campaign: "c", rows: ["c:1/rare1"] },
+      { campaign: "a", rows: ["a:2/rare2"] },
     ])
   })
 
@@ -177,12 +179,13 @@ describe("groupRowsByUpgradeCampaign", () => {
         row("ime:12", "r2"),
         row("she:11", "r2"),
         row("i:19", "r3"),
+        row("ime:23", "r4"),
       ],
       campaignOf
     )
     expect(
       groups.map((group) => group.items.map((item) => item.battleId))
-    ).toEqual([["she:33", "she:11"], ["ime:12"], ["i:19"]])
+    ).toEqual([["she:33", "she:11"], ["ime:12", "ime:23"], ["i:19"]])
   })
 })
 

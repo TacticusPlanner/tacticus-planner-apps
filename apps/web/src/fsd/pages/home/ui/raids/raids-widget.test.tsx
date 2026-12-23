@@ -155,6 +155,23 @@ describe("RaidsWidget", () => {
     expect(screen.getByTestId("home-raids-empty")).toBeInTheDocument()
   })
 
+  it("shows the empty state, with no caption, when a ready plan has only Onslaught runs or later raids", () => {
+    useDailyRaidsMock.mockReturnValue({
+      status: "ready",
+      today: { entries: [] },
+      bonus: { entries: [] },
+      raidsLeftToday: { entries: [] },
+      dailyEnergy: 288,
+      realEnergyUsedToday: 30,
+      attemptsLeftByBattle: new Map(),
+    })
+
+    render(<RaidsWidget />, { route: "/" })
+
+    expect(screen.getByTestId("home-raids-empty")).toBeInTheDocument()
+    expect(screen.queryByTestId("home-raids-plan-done")).not.toBeInTheDocument()
+  })
+
   it("flattens entries to one row per location, merging goals that share a node", () => {
     useDailyRaidsMock.mockReturnValue({
       status: "ready",
@@ -496,8 +513,8 @@ describe("RaidsWidget", () => {
   })
   it("groups rows the way Today groups the same upgrades, across the show-more boundary", async () => {
     const user = userEvent.setup()
-    // [campaign, upgrade] per row in plan order. Upgrade r2 is farmed at B then A, so its A row
-    // joins r1's A group; r4's A rows come after C and stay in a group of their own.
+    // [campaign, upgrade] per row in plan order. Every A row joins r1's A group, also r4's, which
+    // come after C; the rows Show more adds join the groups already on screen.
     const rows = [
       ["a", "r1"],
       ["b", "r2"],
@@ -548,7 +565,7 @@ describe("RaidsWidget", () => {
             (row) => row.getAttribute("data-testid")?.slice(-1)
           )
         )
-    expect(groupRows()).toEqual([["0", "2"], ["1"], ["3"], ["4"]])
+    expect(groupRows()).toEqual([["0", "2", "4"], ["1"], ["3"]])
     // A campaign's lone row names its location in full, with no header.
     expect(screen.getByTestId("home-raid-location-node-1")).toHaveTextContent(
       "Octarius Elite 2"
@@ -556,7 +573,7 @@ describe("RaidsWidget", () => {
 
     await user.click(screen.getByTestId("home-raids-toggle"))
 
-    expect(groupRows()).toEqual([["0", "2"], ["1"], ["3"], ["4", "5"], ["6"]])
+    expect(groupRows()).toEqual([["0", "2", "4", "5"], ["1"], ["3", "6"]])
 
     // Grouped by upgrade (picked on Dailies > Raids, here from another tab), every row stands
     // alone in plan order, naming its location in full.
@@ -588,7 +605,7 @@ describe("RaidsWidget", () => {
       )
     })
 
-    expect(groupRows()).toEqual([["0", "2"], ["1"], ["3"], ["4", "5"], ["6"]])
+    expect(groupRows()).toEqual([["0", "2", "4", "5"], ["1"], ["3", "6"]])
   })
   describe("energy total in the header", () => {
     it("shows today's energy used of the daily energy, as Today's glance does", () => {

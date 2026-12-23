@@ -27,6 +27,7 @@ export function HomeGuildCard({ card }: { card: HomeGuildCardData }) {
       aria-labelledby="home-guild-heading"
       className="flex flex-col gap-2"
       data-testid="home-guild"
+      id="home-guild"
     >
       <HomeSectionHeading
         action={

@@ -4,6 +4,7 @@ import type {
   CharacterStorageModel,
   GameCatalogShop,
   MowStorageModel,
+  OnslaughtRewardStorageModel,
   UnlockShardCostStorageModel,
 } from "@workspace/game-catalog"
 import {
@@ -38,6 +39,7 @@ import {
 import type {
   CampaignEventProgressEntry,
   CampaignProgressEntry,
+  OnslaughtProgress,
 } from "@/entities/player-data-override"
 import {
   calculateCombinedResourceUrgency,
@@ -1211,6 +1213,196 @@ describe("daily raid derivation", () => {
       [{ owned: 5, target: 35, goalIds: ["to-1", "to-2"] }],
       [{ owned: 25, target: 35, goalIds: ["to-2"] }],
     ])
+  })
+
+  describe("goals with nothing left to raid (REQ-360)", () => {
+    const unitId = unitIdSchema.parse("unit1")
+    const heroId = unitIdSchema.parse("hero2")
+    const nodeId = battleIdSchema.parse("B1")
+    const ascension = (
+      acquisitionSources: GoalDetail["config"]["acquisitionSources"],
+      overrides: Partial<GoalDetail> = {}
+    ) =>
+      goalDetail({
+        goalType: "Ascension",
+        entityId: unitId,
+        config: {
+          rank: null,
+          progression: { start: "Common:None", end: "Common:OneStar" },
+          ability: null,
+          farmingStrategy: "TotalUpgrades",
+          farmingLocationIds: null,
+          upgrade: null,
+          acquisitionSources,
+        },
+        ...overrides,
+      })
+    const character = (id: string) =>
+      ({
+        id,
+        name: id,
+        alliance: "Imperial",
+        initialRarity: "Common",
+        shardLocations: [{ battleId: nodeId, guaranteed: true }],
+      }) as unknown as CharacterStorageModel
+    const run = (
+      details: GoalDetail[],
+      overrides: Partial<DailyRaidsCalculationInput> = {}
+    ) =>
+      calculateDailyRaids({
+        members: details.map((goal) => ({ goal })),
+        details,
+        playerCharacterById: new Map(),
+        playerMowById: new Map(),
+        inventoryShardById: new Map(),
+        inventoryUpgrades: [],
+        upgradesById: new Map(),
+        battlesById: new Map([
+          [
+            nodeId,
+            {
+              campaignGroupId: campaignIdSchema.parse("CG1"),
+              type: "Normal",
+              challenge: false,
+              nodeNumber: 1,
+              battleIndex: 0,
+              energyCost: 6,
+              dailyAttempts: 5,
+            },
+          ],
+        ]),
+        charactersById: new Map([
+          [unitId, character(unitId)],
+          [heroId, character(heroId)],
+        ]),
+        mowsById: new Map([
+          [
+            unitId,
+            {
+              id: unitId,
+              name: "Machine",
+              alliance: "Imperial",
+            } as unknown as MowStorageModel,
+          ],
+        ]),
+        ascensionCostsById: new Map([
+          [
+            "Common:OneStar",
+            {
+              id: "Common:OneStar",
+              progression: "Common:OneStar",
+              shards: 12,
+              mythicShards: 0,
+              orbs: 0,
+              orbRarity: null,
+            },
+          ],
+        ]),
+        unlockShardCostsById: new Map(),
+        getCharacter: () => undefined,
+        dailyEnergy: 288,
+        // 4 shards a run at Common, 1.5 runs a day: 6 shards a day.
+        onslaughtProgress: {
+          imperial: { sector: "Gold", tier: 3, isSet: true },
+        } as unknown as OnslaughtProgress,
+        onslaughtRewards: [
+          {
+            id: "Gold-3",
+            sector: "Gold",
+            tier: 3,
+            regular: [{ min: 4, max: 4 }],
+            mythic: { min: 1, max: 1 },
+          },
+        ] as unknown as OnslaughtRewardStorageModel[],
+        onslaughtRunsPerDay: 1.5,
+        referenceDate: new Date("2026-01-01T00:00:00.000Z"),
+        ...overrides,
+      })
+    const onslaught = [{ kind: "Onslaught" as const, ids: [] }]
+    const dayOneRuns = [{ goalId: "goal-1", runs: 1.5, expectedShards: 6 }]
+
+    it.each(["Character", "Mow"] as const)(
+      "plans a %s Ascension goal that only Onslaught supplies",
+      (entityType) => {
+        const result = run([ascension(onslaught, { entityType })])
+
+        if (result?.status !== "ready") throw new Error("not ready")
+        expect(result.today.entries).toEqual([])
+        expect(result.today.onslaughtEntries).toEqual(dayOneRuns)
+        expect(
+          result.planDays.map((day) => day.onslaughtEntries.length)
+        ).toEqual([1, 1])
+        expect(result.planSummary).toMatchObject({
+          totalDays: 2,
+          totalEnergy: 0,
+          completionDate: "2026-01-02",
+        })
+      }
+    )
+
+    it("keeps today's Onslaught runs, and tomorrow's raids, once every node is raided out today", () => {
+      const result = run(
+        [
+          ascension(onslaught),
+          ascension([{ kind: "Campaign", ids: [nodeId] }], {
+            goalId: "goal-2",
+            entityId: heroId,
+            globalPriority: 2,
+          }),
+        ],
+        { attemptsLeftByBattle: new Map([[nodeId, 0]]), energyUsedToday: 30 }
+      )
+
+      if (result?.status !== "ready") throw new Error("not ready")
+      expect(result.today.entries).toEqual([])
+      expect(result.bonus.entries).toEqual([])
+      expect(result.today.onslaughtEntries).toEqual(dayOneRuns)
+      expect(result.planDays[1]!.entries).toMatchObject([{ goalId: "goal-2" }])
+    })
+
+    it("plans a goal that only a shop supplies, also on a day the shop has no offer", () => {
+      const result = run(
+        [ascension([{ kind: "Shop", ids: ["guild:shards_unit1"] }])],
+        {
+          shops: [
+            {
+              id: "guild",
+              displayLocation: "guildMerchant",
+              refreshWithAdWatch: true,
+              allowedRefreshesPerDay: 1,
+              slots: [
+                {
+                  variants: [
+                    {
+                      reward: { type: "shards_unit1", qty: 12 },
+                      days: ["FRI"],
+                      cost: { currency: "guildCredits", amount: 100 },
+                      maxPurchasesPerDay: 1,
+                      weight: 1,
+                      unitId: "unit1",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }
+      )
+
+      // 2026-01-01 is a Thursday: nothing today, the offer comes tomorrow.
+      if (result?.status !== "ready") throw new Error("not ready")
+      expect(result.planDays.map((day) => day.shopEntries.length)).toEqual([
+        0, 1,
+      ])
+    })
+
+    it("has no plan when the goal's shards are already held", () => {
+      expect(
+        run([ascension(onslaught)], {
+          playerCharacterById: new Map([[unitId, { shards: 12 } as never]]),
+        })
+      ).toBeNull()
+    })
   })
 
   it("does not invent a shard farm for a MoW unlock without catalog shard data", () => {
