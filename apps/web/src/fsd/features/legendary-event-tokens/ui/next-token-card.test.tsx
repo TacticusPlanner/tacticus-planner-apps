@@ -110,6 +110,9 @@ const follows = (first?: HTMLElement, second?: HTMLElement) =>
     ? first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
     : 0
 
+/** The hidden Order switch that holds its place while the plan loads. */
+const placeholder = () => screen.queryByTestId("next-token-order-placeholder")
+
 /** A bonus attempt on Alpha for the card's bonus tests. */
 const attempt = (
   teamId: string,
@@ -724,6 +727,37 @@ describe("NextTokenCard", () => {
     renderCard({ kind })
 
     expect(screen.getByTestId(testId)).toBeInTheDocument()
+  })
+
+  describe("while the plan loads", () => {
+    it("holds the Order switch's place and the lane border, unseen", () => {
+      renderCard({ kind: "loading" }, { isMobile: true })
+
+      // The switch itself, so it wraps where the real one does.
+      expect(placeholder()).toHaveTextContent("Missions")
+      expect(placeholder()).toHaveAttribute("aria-hidden", "true")
+      expect(screen.getByTestId("next-token-card")).toHaveClass(
+        "border-t-4",
+        "border-t-transparent"
+      )
+    })
+
+    const noTeamsView = buildTokenPlanView(
+      workedViewInput({
+        plan: {
+          enabled: true,
+          status: "success",
+          data: { ...workedPlan(), teams: [] },
+        },
+      })
+    )
+
+    it("draws the shape the event's card last had", () => {
+      renderCard(noTeamsView).unmount()
+      renderCard({ kind: "loading" }, { isMobile: true })
+
+      expect(placeholder()).not.toBeInTheDocument()
+    })
   })
 
   it("renders nothing when hidden", () => {

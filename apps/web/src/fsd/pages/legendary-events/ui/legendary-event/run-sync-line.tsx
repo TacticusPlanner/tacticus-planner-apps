@@ -15,15 +15,18 @@ export function RunSyncLine() {
   const { isSyncing, statusText, syncDisabled, syncNow } =
     usePlayerDataSyncStatus()
   return (
-    <span
-      className="flex flex-wrap items-center gap-x-2"
-      data-testid="next-token-sync"
-    >
-      <span aria-live="polite" data-testid="next-token-sync-status">
+    // Sync now stays beside the status: a longer one ("Refresh required · …") wraps next to it
+    // instead of adding a row, so the card below doesn't move when a sync starts or ends.
+    <span className="flex items-center gap-x-2" data-testid="next-token-sync">
+      <span
+        aria-live="polite"
+        className="min-w-0"
+        data-testid="next-token-sync-status"
+      >
         {statusText}
       </span>
       <Button
-        className="h-auto px-0"
+        className="h-auto shrink-0 px-0"
         disabled={syncDisabled}
         onClick={() => syncNow()}
         type="button"
