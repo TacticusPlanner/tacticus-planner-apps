@@ -17,6 +17,8 @@ const api = vi.hoisted(() => ({
   settings: vi.fn(),
   calls: [] as string[],
   observedAt: "2026-11-28T10:00:00Z",
+  neverObserved: false,
+  refreshGate: null as Promise<void> | null,
 }))
 const toasts = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 
@@ -38,7 +40,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
     ...(await importOriginal<typeof import("@/shared/api")>()),
-    apiClient: fakeApiClient((call) => {
+    apiClient: fakeApiClient(async (call) => {
       api.calls.push(`${call.method} ${call.path}`)
       if (call.path === "/api/v1/guild") return api.guild()
       if (call.path.endsWith("/summary")) return api.summary(call.params)
@@ -47,9 +49,17 @@ vi.mock("@/shared/api", async (importOriginal) => {
       if (call.path.startsWith("/api/v1/guild/raid-status")) {
         // Each refresh observes the raid again, a minute later.
         if (call.method === "POST") {
+          await api.refreshGate
+          api.neverObserved = false
           api.observedAt = new Date(
             Date.parse(api.observedAt) + 60_000
           ).toISOString()
+        }
+        if (api.neverObserved) {
+          throw new ApiError(
+            409,
+            "The linked guild has no Guild Raid status observation yet."
+          )
         }
         return {
           state: "noActiveSeason",
@@ -275,6 +285,9 @@ afterEach(() => {
 
 beforeEach(() => {
   api.calls.length = 0
+  api.observedAt = "2026-11-28T10:00:00Z"
+  api.neverObserved = false
+  api.refreshGate = null
   toasts.success.mockReset()
   toasts.error.mockReset()
   api.guild.mockReset()
@@ -789,6 +802,43 @@ describe("Shell scenarios", () => {
       expect(api.summary.mock.calls.length).toBeGreaterThan(before.reads)
     )
   })
+
+  it.each([
+    { name: "on the first read", cached: false },
+    { name: "after a recent status was shown", cached: true },
+  ])(
+    "reads the figures again once a never-observed raid is refreshed, $name",
+    async ({ cached }) => {
+      let finishRefresh!: () => void
+      api.refreshGate = new Promise((resolve) => {
+        finishRefresh = resolve
+      })
+      api.guild.mockResolvedValue(guild("WholeGuild", true))
+      api.observedAt = new Date().toISOString()
+      api.neverObserved = !cached
+      const { queryClient } = renderAt("/guild/raid/damage")
+      await screen.findByTestId("gp-dmg-totals")
+      const posts = () =>
+        api.calls.filter((call) => call.startsWith("POST")).length
+
+      if (cached) {
+        await screen.findByTestId("gp-freshness")
+        expect(posts()).toBe(0)
+        api.neverObserved = true
+        await queryClient.refetchQueries({ queryKey: ["guild-raid-status"] })
+      }
+      await waitFor(() => expect(posts()).toBe(1))
+      expect(screen.queryByTestId("gp-freshness")).not.toBeInTheDocument()
+      const reads = api.summary.mock.calls.length
+
+      finishRefresh()
+
+      await screen.findByTestId("gp-freshness")
+      await waitFor(() =>
+        expect(api.summary.mock.calls.length).toBeGreaterThan(reads)
+      )
+    }
+  )
 
   it("filters the hit list from the URL, says how many show, and clears", async () => {
     api.guild.mockResolvedValue(guild("WholeGuild"))
