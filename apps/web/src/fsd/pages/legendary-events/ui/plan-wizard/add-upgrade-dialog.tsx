@@ -1,13 +1,14 @@
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
+import { characterIcon } from "@workspace/game-catalog"
 import { groupByFaction } from "@workspace/game-domain"
 import type { Rank, UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 
-import { useGoalLabels } from "@/features/legendary-event-goals"
 import { numberFormat } from "@/shared/lib"
 import {
+  EntityIcon,
   RankSelect,
   ResponsiveDialog,
   ResponsiveDialogBody,
@@ -21,6 +22,8 @@ import { useFactionName } from "@/shared/unit-name"
 
 import { seedRanks } from "../../model/plan-wizard/plan-seeds"
 import type { SeedUpgrade } from "../../model/plan-wizard/plan-seeds"
+import type { UpgradeRecommendation } from "../../model/plan-wizard/plan-upgrades"
+import { rankBefore } from "../../model/plan-wizard/upgrades-step.model"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { FarmingFacts, RankChange } from "./upgrade-facts"
 
@@ -31,9 +34,11 @@ import { FarmingFacts, RankChange } from "./upgrade-facts"
 export function AddUpgradeDialog({
   draft,
   onClose,
+  onCloseAutoFocus,
 }: {
   draft: PlanDraft
   onClose: () => void
+  onCloseAutoFocus: (event: Event) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const factionName = useFactionName()
@@ -75,6 +80,7 @@ export function AddUpgradeDialog({
   return (
     <ResponsiveDialog
       data-testid="plan-wizard-add-upgrade"
+      onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
@@ -150,7 +156,6 @@ function Preview({
   preview: ReturnType<PlanDraft["previewOwn"]>
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const labels = useGoalLabels()
   const number = numberFormat(i18n.language)
   const { shownRecommendations: shown, inputs } = draft
   if (!preview) {
@@ -163,13 +168,10 @@ function Preview({
       </p>
     )
   }
-  const top =
-    "recommendations" in shown
-      ? shown.recommendations.find(
-          (entry) => !entry.own && entry.unitId !== unitId
-        )
-      : undefined
-  const topStep = top?.steps.at(-1)
+  const list = "recommendations" in shown ? shown.recommendations : []
+  const topIndex = list.findIndex(
+    (entry) => !entry.own && entry.unitId !== unitId
+  )
   const note =
     preview.firstRun === null && !draft.planAnyway.active
       ? t("planWizard.upgrades.own.late", { run: draft.horizon })
@@ -192,19 +194,54 @@ function Preview({
       />
       <FarmingFacts farming={preview} />
       {note ? <p>{note}</p> : null}
-      {top && topStep ? (
-        <p
-          className="mt-1 border-t pt-2 text-muted-foreground tabular-nums"
-          data-testid="plan-wizard-add-upgrade-compare"
-        >
-          {t("planWizard.upgrades.own.compare", {
-            name: inputs.nameOf(top.unitId),
-            step: labels.step(topStep),
-            points: number.format(top.gain),
-            energy: number.format(top.energy),
+      {topIndex === -1 ? null : (
+        <TopSuggestion draft={draft} index={topIndex} list={list} />
+      )}
+    </div>
+  )
+}
+
+/** The best suggestion that is not the chosen unit, in the same form as the player's pick. */
+function TopSuggestion({
+  draft,
+  list,
+  index,
+}: {
+  draft: PlanDraft
+  list: readonly UpgradeRecommendation[]
+  index: number
+}) {
+  const { t, i18n } = useTranslation("legendaryEvents")
+  const top = list[index]
+  const farming = draft.farmingOf(index)
+  if (!top || !farming) return null
+  return (
+    <div
+      className="mt-1 flex flex-col gap-1 border-t pt-2"
+      data-testid="plan-wizard-add-upgrade-compare"
+    >
+      <span className="text-muted-foreground">
+        {t("planWizard.upgrades.own.top")}
+      </span>
+      <span className="flex items-center gap-2 font-medium">
+        <EntityIcon
+          alt=""
+          className="shrink-0 rounded-full"
+          size="portrait-sm"
+          src={characterIcon(top.unitId as UnitId)}
+        />
+        <span className="min-w-0">{draft.inputs.nameOf(top.unitId)}</span>
+        <span className="ms-auto shrink-0 tabular-nums">
+          {t("planWizard.upgrades.gain", {
+            points: numberFormat(i18n.language).format(top.gain),
           })}
-        </p>
-      ) : null}
+        </span>
+      </span>
+      <RankChange
+        from={rankBefore(list, index, draft.inputs.roster)}
+        steps={top.steps}
+      />
+      <FarmingFacts farmed={top.farmingDays > 0} farming={farming} />
     </div>
   )
 }

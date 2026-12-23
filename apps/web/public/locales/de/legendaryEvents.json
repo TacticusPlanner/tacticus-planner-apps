@@ -1559,7 +1559,7 @@
       "cushion": "Dein Kader erreicht das Ziel bereits. Zusätzliche Reserve: +{{points}} Punkte.",
       "howTo": {
         "summary": "So liest du diese Liste",
-        "picked": "Ausgewählt nach Punkten pro Farmtag. Jede ist vor dem Durchlauf bereit, dem sie hilft.",
+        "picked": "Deine eigenen Verbesserungen stehen zuerst. Die übrigen sind nach Punkten pro Farmtag ausgewählt, und jede davon ist vor dem Durchlauf bereit, dem sie hilft.",
         "points": "Die Punkte einer Verbesserung setzen die darüber als erledigt voraus und ändern sich nicht, wenn du andere aus- oder abwählst. Die Summe deiner Auswahl steht in der Planübersicht.",
         "dates": "Ausgewählte Verbesserungen werden in dieser Reihenfolge gefarmt und teilen sich deinen Vorrat und deine tägliche Energie. Wenn du eine abwählst, können die anderen früher fertig werden. Deine anderen Ziele sind hier nicht eingerechnet; unter Prüfen siehst du die Termine mit ihnen."
       },
@@ -1585,7 +1585,7 @@
       "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen",
       "goToReview": "Weiter zu Prüfen",
       "own": {
-        "badge": "Deins",
+        "badge": "Deine",
         "remove": "{{name}} entfernen",
         "add": "Verbesserung hinzufügen",
         "title": "Eigene Verbesserung hinzufügen",
@@ -1598,9 +1598,9 @@
         "notEstimated": "Die Farmzeit lässt sich nicht schätzen, daher kann sie nicht hinzugefügt werden.",
         "late": "Erst nach dem Start von Durchlauf {{run}} fertig, daher bringt sie diesem Plan keine Punkte.",
         "noGain": "Allein bringt sie keine Punkte. Zusammen mit einer weiteren Verbesserung, die du hinzufügst, kann sie trotzdem helfen.",
-        "compare": "Bester Vorschlag: {{name}} · {{step}} · +{{points}} Punkte · {{energy}} Energie"
+        "top": "Bester Vorschlag"
       },
-      "skip": "Nicht diese Einheit: {{name}}",
+      "skip": "{{name}} nicht vorschlagen",
       "skipped": "Nicht vorgeschlagen:",
       "unskip": "{{name}} wieder vorschlagen"
     },

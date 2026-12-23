@@ -1,12 +1,14 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Plus, Undo2 } from "lucide-react"
 import { Link } from "react-router"
+import { characterIcon } from "@workspace/game-catalog"
+import type { UnitId } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
-import { HowToRead, SegmentedControl } from "@/shared/ui"
+import { EntityIcon, HowToRead, SegmentedControl } from "@/shared/ui"
 
 import type { LegendaryEventRun } from "@/entities/legendary-event"
 
@@ -55,6 +57,7 @@ export function UpgradesStep({
   const dateLocale = useDateLocale()
   const isMobile = useIsMobile()
   const [adding, setAdding] = useState(false)
+  const addRef = useRef<HTMLButtonElement>(null)
   const lastRun = draft.runs.at(-1) ?? draft.horizon
   const {
     shownRecommendations: recommendations,
@@ -240,13 +243,22 @@ export function UpgradesStep({
         className="self-start"
         data-testid="plan-wizard-add-upgrade-open"
         onClick={() => setAdding(true)}
+        ref={addRef}
         variant="outline"
       >
         <Plus aria-hidden="true" />
         {t("planWizard.upgrades.own.add")}
       </Button>
       {adding ? (
-        <AddUpgradeDialog draft={draft} onClose={() => setAdding(false)} />
+        <AddUpgradeDialog
+          draft={draft}
+          onClose={() => setAdding(false)}
+          // Opened from state, so focus goes back to its button by hand.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            addRef.current?.focus()
+          }}
+        />
       ) : null}
       {recommendations.status === "running" && !draft.targetSettled ? (
         <p className="text-sm text-muted-foreground" role="status">
@@ -318,6 +330,12 @@ function SkippedUnits({ draft }: { draft: PlanDraft }) {
             variant="outline"
           >
             <Undo2 aria-hidden="true" />
+            <EntityIcon
+              alt=""
+              className="rounded-full"
+              size="icon"
+              src={characterIcon(unitId as UnitId)}
+            />
             {name}
           </Button>
         )

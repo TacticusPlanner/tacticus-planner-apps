@@ -2,13 +2,13 @@
 
 ### Requirement: Own upgrades
 
-**Add an upgrade** on the Upgrades step SHALL open a dialog to pick a unit and a rank above the one it has. Before it is added, the dialog SHALL show the points it adds on top of the player's other own upgrades, when it is ready, its energy, whether it is ready after the run or changes no team, and the top suggestion's points and energy to compare with.
+**Add an upgrade** on the Upgrades step SHALL open a dialog to pick a unit and a rank above the one it has. Before it is added, the dialog SHALL show the points it adds on top of the player's other own upgrades, when it is ready, its energy, whether it is ready after the run or changes no team, and the top suggestion in the same form (portrait, name, points, rank change, energy and ready date) to compare with. Closing the dialog SHALL return focus to **Add an upgrade**.
 
 #### Scenario: Weaker than the suggestion
 
 - **GIVEN** the top suggestion adds 440 points for 1,200 energy
 - **WHEN** the user picks Ragnar to Diamond1, which changes no team
-- **THEN** the dialog reads "+0 points" and says so, shows the top suggestion's points and energy, and still lets the user add it
+- **THEN** the dialog reads "+0 points" and says so, shows the top suggestion's points, energy and ready date, and still lets the user add it
 
 ### Requirement: Own upgrades lead the list
 
@@ -20,14 +20,14 @@ An added upgrade SHALL lead the list, marked "Yours" and ticked, whatever it add
 - **WHEN** the search ends
 - **THEN** Dante is first, marked "Yours" and ticked, and the points of the suggestions below count him as upgraded
 
-### Requirement: Not this unit
+### Requirement: Leaving a unit out of the suggestions
 
-Each suggested upgrade SHALL have a **Not this unit** button that searches again without the unit. Units left out SHALL be listed on the step, each with a button that brings it back. They SHALL stay in their teams as they are now.
+Each suggested upgrade SHALL have a **Don't suggest <unit>** button that searches again without the unit. Units left out SHALL be listed on the step with their portrait, each with a button that brings it back. They SHALL stay in their teams as they are now.
 
 #### Scenario: Leave a unit out and bring it back
 
 - **GIVEN** the first suggestion upgrades Calgar
-- **WHEN** the user presses Not this unit on it
+- **WHEN** the user presses Don't suggest Calgar on it
 - **THEN** no suggestion upgrades Calgar and he is listed as left out; bringing him back suggests him again
 
 ### Requirement: Planned ranks on the Teams step

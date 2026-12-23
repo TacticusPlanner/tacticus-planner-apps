@@ -1559,7 +1559,7 @@
       "cushion": "Your roster already reaches the target. Extra cushion: +{{points}} points.",
       "howTo": {
         "summary": "How to read this list",
-        "picked": "Picked by points gained per farming day. Each one is ready before the run it helps.",
+        "picked": "Your own upgrades come first. The rest are picked by points gained per farming day, and each of those is ready before the run it helps.",
         "points": "An upgrade's points assume the ones above it are done, and don't change when you select or clear others. The plan summary has the total for your selection.",
         "dates": "Selected upgrades are farmed in this order and share your stock and daily energy, so clearing one can bring the others forward. Your other goals aren't counted here; Review shows the dates with them."
       },
@@ -1598,9 +1598,9 @@
         "notEstimated": "Its farming time can't be estimated, so it can't be added.",
         "late": "Ready after run {{run}} starts, so it adds no points to this plan.",
         "noGain": "No points on its own. It can still help together with another upgrade you add.",
-        "compare": "Top suggestion: {{name}} · {{step}} · +{{points}} points · {{energy}} energy"
+        "top": "Top suggestion"
       },
-      "skip": "Not this unit: {{name}}",
+      "skip": "Don't suggest {{name}}",
       "skipped": "Not suggested:",
       "unskip": "Suggest {{name}} again"
     },

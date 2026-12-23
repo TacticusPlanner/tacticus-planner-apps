@@ -1096,11 +1096,12 @@ describe("PlanWizard", () => {
     expect(preview).toHaveTextContent(/^\+[\d,]+ points/)
     expect(
       within(preview).getByTestId("plan-wizard-add-upgrade-compare")
-    ).toHaveTextContent(/^Top suggestion: .+ · \+[\d,]+ points · 310 energy$/)
+    ).toHaveTextContent(/^Top suggestion.+\+[\d,]+ points.*310 energy.*Ready /)
     const gain = /\+[\d,]+ points/.exec(preview.textContent)?.[0]
     await userEvent.click(
       within(dialog).getByTestId("plan-wizard-add-upgrade-confirm")
     )
+    expect(screen.getByTestId("plan-wizard-add-upgrade-open")).toHaveFocus()
     const first = () => screen.getAllByTestId("plan-wizard-upgrade")[0]!
     await waitFor(() => expect(first()).toHaveTextContent("Yours"))
     expect(first()).toHaveAttribute("data-unit", "bloodDante")
@@ -1125,7 +1126,7 @@ describe("PlanWizard", () => {
         .map((card) => card.dataset.unit)
     const unwanted = units()[0]
     await userEvent.click(
-      screen.getAllByRole("button", { name: /^Not this unit: / })[0]!
+      screen.getAllByRole("button", { name: /^Don't suggest / })[0]!
     )
     await waitFor(() => expect(units().length).toBeGreaterThan(0))
     expect(units()).not.toContain(unwanted)
@@ -1153,7 +1154,7 @@ describe("PlanWizard", () => {
       .find((lane) => lane.dataset.lane === "beta")!
     const empty = within(beta).getByTestId("plan-wizard-lane-empty")
     expect(empty).toHaveTextContent(
-      "No team for this lane. Its battles can't be estimated yet."
+      "No team for this laneIts battles can't be estimated yet."
     )
     expect(
       within(empty).getByRole("link", { name: "See the units for Beta" })

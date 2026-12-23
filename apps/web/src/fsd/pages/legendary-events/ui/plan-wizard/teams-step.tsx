@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ArrowUp, Pencil, Plus, Undo2, X } from "lucide-react"
+import { ArrowUp, Pencil, Plus, Undo2, Users, X } from "lucide-react"
 import { Link } from "react-router"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
@@ -18,7 +18,7 @@ import {
   unitClearEstimate,
   useObjectiveLabel,
 } from "@/entities/legendary-event"
-import { CountBadge, HintTrigger, ObjectiveIcon } from "@/shared/ui"
+import { CountBadge, EmptyState, HintTrigger, ObjectiveIcon } from "@/shared/ui"
 import type {
   LegendaryEventLaneId,
   LegendaryEventRun,
@@ -372,38 +372,36 @@ function EmptyLane({
       : null
   const lane = t(`lanes.${laneId}`)
   return (
-    <div
-      className="flex flex-col items-start gap-1 text-sm text-muted-foreground"
-      data-testid="plan-wizard-lane-empty"
-    >
-      <p>
-        {t("planWizard.teams.empty")}
-        {gap ? (
-          <>
-            {". "}
-            {gap.kind === "needUnits"
-              ? t("planWizard.teams.gap.needUnits", { count: gap.count, lane })
-              : t(`planWizard.teams.gap.${gap.kind}`, { lane })}
-          </>
-        ) : null}
-      </p>
-      {gap ? (
-        <Button asChild className="h-auto px-0" variant="link">
-          <Link
-            // The event page opens a phone on the lane picked last.
-            onClick={() =>
-              writePreference(
-                storedPreference("legendaryEvents", "mobileLane"),
-                laneId
-              )
-            }
-            to={`/legendary-events/${draft.inputs.event.id}/teams`}
-          >
-            {t("planWizard.teams.gap.link", { lane })}
-          </Link>
-        </Button>
-      ) : null}
-    </div>
+    <EmptyState
+      actions={
+        gap ? (
+          <Button asChild variant="outline">
+            <Link
+              // The event page opens a phone on the lane picked last.
+              onClick={() =>
+                writePreference(
+                  storedPreference("legendaryEvents", "mobileLane"),
+                  laneId
+                )
+              }
+              to={`/legendary-events/${draft.inputs.event.id}/teams`}
+            >
+              {t("planWizard.teams.gap.link", { lane })}
+            </Link>
+          </Button>
+        ) : null
+      }
+      description={
+        gap?.kind === "needUnits"
+          ? t("planWizard.teams.gap.needUnits", { count: gap.count, lane })
+          : gap
+            ? t(`planWizard.teams.gap.${gap.kind}`, { lane })
+            : null
+      }
+      icon={Users}
+      testId="plan-wizard-lane-empty"
+      title={t("planWizard.teams.empty")}
+    />
   )
 }
 

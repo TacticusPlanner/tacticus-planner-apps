@@ -4,7 +4,7 @@ Players cannot refuse a unit or plan one of their own, and the Teams step does n
 
 ## What Changes
 
-- "Not this unit" searches again without it; "Add an upgrade" shows the gain of a chosen one (REQ-294, REQ-284).
+- "Don't suggest" searches again without it; "Add an upgrade" shows the gain of a chosen one (REQ-294, REQ-284).
 - Mark upgraded members with their planned rank.
 - Say what a lane without a team is missing.
 - Do not suggest more teams right after Create.

@@ -1559,7 +1559,7 @@
       "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos.",
       "howTo": {
         "summary": "Cómo leer esta lista",
-        "picked": "Elegidas por puntos ganados por día de farmeo. Cada una está lista antes de la ronda en la que ayuda.",
+        "picked": "Tus propias mejoras van primero. Las demás se eligen por puntos ganados por día de farmeo, y cada una de ellas está lista antes de la ronda en la que ayuda.",
         "points": "Los puntos de una mejora suponen que las de arriba están hechas y no cambian al seleccionar o quitar otras. El total de tu selección está en el resumen del plan.",
         "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan aquí; en Revisar verás las fechas con ellos."
       },
@@ -1598,9 +1598,9 @@
         "notEstimated": "No se puede estimar su tiempo de farmeo, así que no se puede añadir.",
         "late": "Estará lista después de que empiece la ronda {{run}}, así que no suma puntos a este plan.",
         "noGain": "Por sí sola no suma puntos. Aun así puede ayudar junto con otra mejora que añadas.",
-        "compare": "Mejor sugerencia: {{name}} · {{step}} · +{{points}} puntos · {{energy}} de energía"
+        "top": "Mejor sugerencia"
       },
-      "skip": "Esta unidad no: {{name}}",
+      "skip": "No sugerir a {{name}}",
       "skipped": "Sin sugerir:",
       "unskip": "Volver a sugerir a {{name}}"
     },
