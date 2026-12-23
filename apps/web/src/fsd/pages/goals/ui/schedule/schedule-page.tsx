@@ -2,6 +2,7 @@ import { useMemo, useState } from "react"
 import { BatteryLow, CalendarClock, CalendarDays } from "lucide-react"
 import { raidTicketIcon } from "@workspace/game-catalog"
 import { useTranslation } from "react-i18next"
+import { Link } from "react-router"
 
 import {
   buildPlanDayCells,
@@ -13,6 +14,7 @@ import {
   PlanUnitFilter,
   RaidState,
   useDailyRaids,
+  useTodayQuickFilters,
 } from "@/features/daily-raids"
 import type { DailyRaidsReadyViewModel } from "@/features/daily-raids"
 import { LockedNodesOf } from "@/features/goal-planning"
@@ -35,7 +37,9 @@ import { useScheduleTutorial } from "./schedule-page.tutorial"
 /**
  * Plan > Schedule: the day-by-day continuation of Today's raid plan (formerly Dailies > Raids >
  * Raids Plan). Its project selection (default: all goals) is the shared, remembered one Dailies and
- * Insights use, in the page toolbar's Find slot, and it carries its own
+ * Insights use, in the page toolbar's Find slot. Dailies > Raids' Combine goals applies here too, so
+ * both pages plan and count the same (a note says so while it is on); its other plan options only
+ * change today. The page carries its own
  * Planning Settings (the page header's Settings button) since every total here depends on daily
  * energy. The dailies namespace is kept for its copy - it is
  * preloaded app-wide (see nav-items.ts) and the keys did not change meaning by moving sections.
@@ -45,7 +49,11 @@ export function SchedulePage() {
   const projects = useProjects()
   const [projectId, setProjectId] = useSelectedProjectId(projects)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const raids = useDailyRaids(projectId)
+  const [quickFilters] = useTodayQuickFilters()
+  const combineGoals = quickFilters.includes("combineGoals")
+  const raids = useDailyRaids(projectId, {
+    quickFilters: { fewerRaids: false, combineGoals },
+  })
   useScheduleTutorial()
 
   return (
@@ -71,6 +79,20 @@ export function SchedulePage() {
         }
         testId="schedule-toolbar"
       />
+      {combineGoals ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="schedule-combined-note"
+        >
+          {t("plan.combinedNote")}{" "}
+          <Link
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+            to="/dailies/raids"
+          >
+            {t("plan.combinedChange")}
+          </Link>
+        </p>
+      ) : null}
       {raids.status === "ready" ? (
         <SchedulePlan raids={raids} />
       ) : (

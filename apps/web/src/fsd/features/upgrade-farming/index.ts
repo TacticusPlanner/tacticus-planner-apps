@@ -5,4 +5,5 @@ export {
   upgradeChainGoalSpecs,
   type UpgradeChainRequest,
 } from "./model/farming-days"
+export { type ChainShardSources } from "./model/shard-sources"
 export { useUpgradeFarmingDays } from "./model/use-upgrade-farming-days"

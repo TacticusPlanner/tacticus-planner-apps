@@ -218,6 +218,8 @@
     "plan": "Today's plan",
     "planMeta_one": "{{count}} node · goal priority order",
     "planMeta_other": "{{count}} nodes · goal priority order",
+    "planMetaCombined_one": "{{count}} node · all goals as one list",
+    "planMetaCombined_other": "{{count}} nodes · all goals as one list",
     "energyUsage": {
       "label": "Daily energy used",
       "value": "{{percent}}% of daily energy used"
@@ -286,6 +288,8 @@
     "shards": "{{unit}} shards"
   },
   "plan": {
+    "combinedNote": "Combine goals is on: this plan treats all goals as one list, as Dailies › Raids does. Each count covers every goal. Goals dates still follow goal priority.",
+    "combinedChange": "Change it in Raids",
     "summary": {
       "days": "Total days",
       "energy": "Total energy",
@@ -393,7 +397,7 @@
         },
         "quickFilters": {
           "title": "Plan options",
-          "content": "Switch today's plan for a day. Fewer raids uses the locations that need fewer raid tickets for the same materials. Combine goals combines all goals' materials and farms them as if they were one goal. Plan and Goals dates are not affected."
+          "content": "Switch today's plan for a day. Fewer raids uses the locations that need fewer raid tickets for the same materials. Combine goals combines all goals' materials and farms them as if they were one goal. Plan › Schedule follows Combine goals too; Goals dates are not affected."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -681,13 +685,13 @@
     },
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
-      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
+      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
       "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
       "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types."
     },
     "note": {
       "fewerRaids": "Fewer raids: tied locations with more energy per battle are used, so the same materials take fewer raids.",
-      "combineGoals": "Combine goals: today's raids treat all goals as one list, the materials that take longest to finish first. Plan and Goals dates still follow goal priority.",
+      "combineGoals": "Combine goals: today's raids and Plan › Schedule treat all goals as one list, the materials that take longest to finish first. Goals dates still follow goal priority.",
       "raidableOnly": "Raidable only: battles that need to be played manually are replaced with raidable locations.",
       "ceNodesOnly": "CE nodes only: Filters › Locations › Types is set to Standard and Extremis."
     }

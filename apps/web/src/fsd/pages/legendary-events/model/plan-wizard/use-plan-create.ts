@@ -342,7 +342,10 @@ export function usePlanCreate(eventId: string) {
             projects: [{ projectId: createdProjectId }],
             goals: upgradeChainGoalSpecs(
               chain.request,
-              first?.kind === "unlock" ? first.unit.progressionIndex : undefined
+              first?.kind === "unlock"
+                ? first.unit.progressionIndex
+                : undefined,
+              chain.shardSources
             ),
           })
         )

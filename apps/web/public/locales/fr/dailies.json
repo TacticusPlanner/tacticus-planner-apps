@@ -218,6 +218,8 @@
     "plan": "Plan du jour",
     "planMeta_one": "{{count}} nœud · par priorité d'objectif",
     "planMeta_other": "{{count}} nœuds · par priorité d'objectif",
+    "planMetaCombined_one": "{{count}} nœud · tous les objectifs en une seule liste",
+    "planMetaCombined_other": "{{count}} nœuds · tous les objectifs en une seule liste",
     "energyUsage": {
       "label": "Énergie quotidienne utilisée",
       "value": "{{percent}} % de l'énergie quotidienne utilisée"
@@ -286,6 +288,8 @@
     "shards": "Fragments de {{unit}}"
   },
   "plan": {
+    "combinedNote": "Combiner les objectifs est activé : ce plan traite tous les objectifs comme une seule liste, comme Quotidiennes › Raids. Chaque nombre couvre tous les objectifs. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
+    "combinedChange": "Modifier dans Raids",
     "summary": {
       "days": "Jours au total",
       "energy": "Énergie totale",
@@ -393,7 +397,7 @@
         },
         "quickFilters": {
           "title": "Options du plan",
-          "content": "Modifiez le plan du jour pour une journée. Moins de raids utilise les lieux qui demandent moins de tickets de raid pour les mêmes matériaux. Combiner les objectifs combine les matériaux de tous les objectifs et les farme comme un seul objectif. Les dates de Plan et Objectifs ne changent pas."
+          "content": "Modifiez le plan du jour pour une journée. Moins de raids utilise les lieux qui demandent moins de tickets de raid pour les mêmes matériaux. Combiner les objectifs combine les matériaux de tous les objectifs et les farme comme un seul objectif. Plan › Calendrier suit aussi Combiner les objectifs ; les dates d'Objectifs ne changent pas."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -681,13 +685,13 @@
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
-      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
+      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
       "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types."
     },
     "note": {
       "fewerRaids": "Moins de raids : les lieux à égalité qui coûtent plus d'énergie par combat sont utilisés, donc les mêmes matériaux demandent moins de raids.",
-      "combineGoals": "Combiner les objectifs : les raids du jour traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates de Plan et Objectifs suivent toujours la priorité des objectifs.",
+      "combineGoals": "Combiner les objectifs : les raids du jour et Plan › Calendrier traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
       "raidableOnly": "Raidables seulement : les combats à jouer manuellement sont remplacés par des lieux raidables.",
       "ceNodesOnly": "Événement de campagne uniquement : Filtres › Lieux › Types est sur Standard et Extremis."
     }

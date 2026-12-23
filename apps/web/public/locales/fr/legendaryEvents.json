@@ -1523,8 +1523,8 @@
       "ceilingAfter": "Atteint {{ceiling}}",
       "ceilingAfterTarget": "Atteint {{ceiling}} sur {{points}}",
       "ceilingNote": "Le plafond de chaque ligne suppose que toutes les lignes au-dessus sont sélectionnées.",
-      "onslaughtMissing_one": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez votre secteur d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
-      "onslaughtMissing_other": "Les améliorations vers les étoiles mythiques des unités {{alliances}} sont ignorées : indiquez vos secteurs d'Onslaught pour que le planificateur compte le temps d'Onslaught pour les fragments mythiques.",
+      "onslaughtMissing_one": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez votre secteur d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
+      "onslaughtMissing_other": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez vos secteurs d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
       "onslaughtLink": "Indiquer la progression d'Onslaught",
       "stopLate_one": "La liste s'arrête ici : les améliorations de {{count}} unité de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
       "stopLate_other": "La liste s'arrête ici : les améliorations de {{count}} unités de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
@@ -1542,8 +1542,8 @@
         "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
         "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
       },
-      "onslaughtSummary_one": "Améliorations d'étoile mythique omises pour {{count}} alliance",
-      "onslaughtSummary_other": "Améliorations d'étoile mythique omises pour {{count}} alliances"
+      "onslaughtSummary_one": "Fragments d'Onslaught non comptés pour {{count}} alliance",
+      "onslaughtSummary_other": "Fragments d'Onslaught non comptés pour {{count}} alliances"
     },
     "teams": {
       "yours": "La vôtre",

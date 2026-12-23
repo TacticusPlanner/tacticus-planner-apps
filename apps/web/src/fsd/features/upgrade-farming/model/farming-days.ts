@@ -42,6 +42,9 @@ import type {
 } from "@/entities/goal-farming"
 import { compareCodeUnits, localToday } from "@/shared/lib"
 
+import { chainShardSources, hasReachableShardNode } from "./shard-sources"
+import type { ChainShardSources } from "./shard-sources"
+
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type InventoryShard = PlayerDataChunkDto<"inventory-shards">[number]
 type EstimateParams = Parameters<typeof estimatePlan>[0]
@@ -60,12 +63,17 @@ export interface UpgradeChainRequest {
 /** `null` means the chain is blocked (a need with no farmable source) or cannot be estimated. */
 type FarmingDays = { days: number; date: string } | null
 
-/** The memoized estimate, plus the alliances whose chains it blocked because they needed Mythic
- *  shards and the account has no saved Onslaught sector for that alliance (so the wizard can ask
- *  the player to set one). The set grows as the search estimates chains. */
+/** The memoized estimate, plus:
+ *  - `missingOnslaughtAlliances`: alliances with an ascension that Onslaught would farm (Mythic
+ *    shards, or regular ones no reachable campaign node drops) but no saved Onslaught sector, so the
+ *    wizard can ask the player to set one. The set grows as the search estimates chains.
+ *  - `shardSources`: the sources a unit's estimate counted, for the goals created from it. */
 export type FarmingDaysEstimator = ((
   request: UpgradeChainRequest
-) => FarmingDays) & { missingOnslaughtAlliances: ReadonlySet<string> }
+) => FarmingDays) & {
+  missingOnslaughtAlliances: ReadonlySet<string>
+  shardSources: (unitId: string) => ChainShardSources | undefined
+}
 
 /** The catalog and account inputs the estimator costs a chain against. */
 export interface FarmingDaysInputs {
@@ -77,15 +85,17 @@ export interface FarmingDaysInputs {
   ascensionCostsById: ReadonlyMap<string, AscensionCostStorageModel>
   unlockShardCostsById: ReadonlyMap<string, UnlockShardCostStorageModel>
   /** Daily-shop dataset: a Rank goal's Mythic materials draw on every available offer (the
-   *  goals page's default when no source is saved). */
+   *  goals page's default when no source is saved), and a unit no reachable campaign node drops
+   *  shards for draws on its regular-shard offers. */
   shops?: readonly GameCatalogShop[]
   playerCharacterById: ReadonlyMap<string, PlayerCharacter>
   inventoryShardById: ReadonlyMap<string, InventoryShard>
   inventoryUpgrades: readonly { upgradeId: string; amount: number }[]
   dailyEnergy: number
-  /** The account's saved Onslaught sectors, the rewards table and the game's runs per day: the
-   *  only source of Mythic shards the estimate farms. Without all three, a chain that still needs
-   *  Mythic shards is blocked rather than estimated as if it had them. */
+  /** The account's saved Onslaught sectors, the rewards table and the game's runs per day: an
+   *  Ascension's regular shards count them beside the campaign, and they are the only source of
+   *  Mythic shards the estimate farms. Without all three, a chain that still needs Mythic shards is
+   *  blocked rather than estimated as if it had them. */
   onslaughtProgress?: OnslaughtProgress
   onslaughtRewards?: readonly OnslaughtRewardStorageModel[]
   onslaughtRunsPerDay?: number
@@ -97,11 +107,13 @@ export interface FarmingDaysInputs {
  * the unit is not owned, Ascension when `progressionEnd` is above the start, Rank when `rankEnd` is
  * above the current rank. Each spec depends on the earlier ones of the chain (mirrors the goals
  * page's `buildCombinedGoalSpecs`). `unlockProgression` is where an unowned unit starts ascending:
- * the first step of its starting rarity.
+ * the first step of its starting rarity. `sources` are the shard sources the estimate counted
+ * (`FarmingDaysEstimator.shardSources`), saved on the goals so their dates agree with it.
  */
 export function upgradeChainGoalSpecs(
   request: UpgradeChainRequest,
-  unlockProgression: Progression = firstProgression
+  unlockProgression: Progression = firstProgression,
+  sources?: ChainShardSources
 ): CombinedGoalSpec[] {
   const { from } = request
   const specs: CombinedGoalSpec[] = []
@@ -109,7 +121,11 @@ export function upgradeChainGoalSpecs(
   let ascensionIndex: number | null = null
 
   if (!from) {
-    specs.push({ goalType: "Unlock", config: {}, dependsOnIndex: [] })
+    specs.push({
+      goalType: "Unlock",
+      config: sources?.unlock ? { acquisitionSources: sources.unlock } : {},
+      dependsOnIndex: [],
+    })
     unlockIndex = 0
   }
 
@@ -123,6 +139,9 @@ export function upgradeChainGoalSpecs(
       goalType: "Ascension",
       config: {
         progression: { start: progressionStart, end: request.progressionEnd },
+        ...(sources?.ascension
+          ? { acquisitionSources: sources.ascension }
+          : {}),
       },
       dependsOnIndex: unlockIndex === null ? [] : [unlockIndex],
     })
@@ -174,7 +193,7 @@ function previewDetails(
       progression: spec.config.progression ?? null,
       ability: null,
       farmingStrategy: spec.config.farmingStrategy ?? "TotalUpgrades",
-      acquisitionSources: null,
+      acquisitionSources: spec.config.acquisitionSources ?? null,
       farmingLocationIds: null,
       upgrade: null,
     },
@@ -228,8 +247,8 @@ function requestKey(request: UpgradeChainRequest) {
  * A synchronous, memoized "how many farming days" estimate for one wizard upgrade chain, farmed on
  * its own: only the chain's goals, the account's current inventory and daily energy. Reuses the
  * goal-farming engine exactly as the goals page's Insights does (`computePlanInsights`), trimmed
- * to the per-goal estimate: needs, default acquisition (campaign shards, every Mythic-material shop
- * offer), then one `estimatePlan` run over the chain in order.
+ * to the per-goal estimate: needs, acquisition (`chainShardSources` for shards, every Mythic-material
+ * shop offer), then one `estimatePlan` run over the chain in order.
  */
 export function createFarmingDaysEstimator(
   inputs: FarmingDaysInputs
@@ -237,16 +256,30 @@ export function createFarmingDaysEstimator(
   const cache = new Map<string, FarmingDays>()
   const shared = sharedEstimateInputs(inputs)
   const missingOnslaughtAlliances = new Set<string>()
+  // Per unit, not per chain: the search estimates many chains of one unit.
+  const sourcesByUnit = new Map<string, ChainShardSources>()
+  const shardSources = (unitId: string) => {
+    const known = sourcesByUnit.get(unitId)
+    const character = inputs.charactersById.get(unitId)
+    if (known || !character) return known
+    const sources = chainShardSources(character, inputs)
+    sourcesByUnit.set(unitId, sources)
+    return sources
+  }
   const estimate = (request: UpgradeChainRequest) => {
     const key = requestKey(request)
     if (cache.has(key)) return cache.get(key) ?? null
-    const result = estimateChain(inputs, shared, request, (alliance) =>
-      missingOnslaughtAlliances.add(alliance)
+    const result = estimateChain(
+      inputs,
+      shared,
+      request,
+      shardSources(request.unitId),
+      (alliance) => missingOnslaughtAlliances.add(alliance)
     )
     cache.set(key, result)
     return result
   }
-  return Object.assign(estimate, { missingOnslaughtAlliances })
+  return Object.assign(estimate, { missingOnslaughtAlliances, shardSources })
 }
 
 interface SharedEstimateInputs {
@@ -285,6 +318,7 @@ function estimateChain(
   inputs: FarmingDaysInputs,
   shared: SharedEstimateInputs,
   request: UpgradeChainRequest,
+  sources: ChainShardSources | undefined,
   onMissingOnslaught: (alliance: string) => void
 ): FarmingDays {
   const characterView = inputs.charactersById.get(request.unitId)
@@ -295,7 +329,7 @@ function estimateChain(
   const unlockProgression = firstOfRarity(characterView.initialRarity)
   const details = previewDetails(
     request.unitId,
-    upgradeChainGoalSpecs(request, unlockProgression)
+    upgradeChainGoalSpecs(request, unlockProgression, sources)
   )
   if (details.length === 0) return { days: 0, date: today }
 
@@ -309,6 +343,10 @@ function estimateChain(
     inputs.inventoryUpgrades,
     inputs.upgradesById
   )
+  const hasNode = hasReachableShardNode(characterView, inputs.battlesById)
+  const hasOnslaught =
+    !!inputs.onslaughtProgress &&
+    !!progressForAlliance(inputs.onslaughtProgress, characterView.alliance)
   const goals: GoalNeed[] = []
   const shardEntries = new Map<EstimateResourceId, EstimateUpgrade>()
   // Set inside the forEach below, which TypeScript's narrowing does not follow.
@@ -345,17 +383,8 @@ function estimateChain(
           }
     if (!need) return
 
-    // Missing Mythic shards farm only through Onslaught (the goals page's Mythic route): the
-    // Ascension goal takes an Onslaught source for them, while regular shards stay campaign-only.
-    const { mythicShards } = need
     const acquisition = computeGoalAcquisition({
-      detail:
-        mythicShards > 0
-          ? {
-              ...detail,
-              config: { ...detail.config, acquisitionSources: onslaughtOnly },
-            }
-          : detail,
+      detail,
       need,
       mowsById: new Map(),
       charactersById: inputs.charactersById,
@@ -368,18 +397,20 @@ function estimateChain(
       shops: inputs.shops,
       referenceDate,
     })
+    const { mythicShards } = need
+    if (
+      detail.goalType === "Ascension" &&
+      (mythicShards > 0 || (need.shards > 0 && !hasNode)) &&
+      !hasOnslaught
+    ) {
+      onMissingOnslaught(characterView.alliance)
+    }
+    // Missing Mythic shards farm only through Onslaught (the goals page's Mythic route).
     if (mythicShards > 0 && !acquisition.mythicShardNeed) {
-      const alliance = characterView.alliance
-      const progress =
-        inputs.onslaughtProgress &&
-        progressForAlliance(inputs.onslaughtProgress, alliance)
-      if (!progress) onMissingOnslaught(alliance)
       blocked = true
       return
     }
-    const flatSuppliers = acquisition.flatSuppliers.filter(
-      (supplier) => supplier.key !== REGULAR_ONSLAUGHT_KEY
-    )
+    const { flatSuppliers } = acquisition
 
     const needs: UpgradeNeed[] = [...need.upgrades]
     if (acquisition.mythicShardNeed) needs.push(acquisition.mythicShardNeed)
@@ -422,11 +453,6 @@ function estimateChain(
   }
   return { days, date }
 }
-
-/** The acquisition sources a chain's Ascension takes when it still needs Mythic shards. */
-const onslaughtOnly = [{ kind: "Onslaught" as const, ids: [] }]
-/** `projectOnslaughtSupply`'s key for regular shards, which the estimate keeps campaign-only. */
-const REGULAR_ONSLAUGHT_KEY = "onslaught:regular"
 
 /** Where an unowned unit starts ascending once unlocked: the first ladder step of its starting
  *  rarity (`startingProgression`, without its throw on an unknown rarity). */
