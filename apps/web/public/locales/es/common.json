@@ -3562,7 +3562,7 @@
     "cancel": "Cancelar",
     "answerFailed": "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
     "loadFailed": "No se pudo cargar la solicitud.",
-    "expiredTitle": "Este enlace ha caducado",
-    "expiredBody": "Vuelve a la aplicación y conéctala de nuevo desde allí."
+    "invalidTitle": "Este enlace no funciona",
+    "invalidBody": "Vuelve a la aplicación y conéctala de nuevo desde allí."
   }
 }

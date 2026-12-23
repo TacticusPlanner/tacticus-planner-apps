@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { Clock3, TriangleAlert, Undo2 } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { Link, useSearchParams } from "react-router"
+import { Link, useLocation } from "react-router"
 import { Alert, AlertTitle } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
@@ -20,12 +20,12 @@ const THIS_COMPUTER = new Set(["localhost", "127.0.0.1"])
  */
 export function ConnectAppPage() {
   const { t } = useTranslation()
-  const [searchParams] = useSearchParams()
-  const request = searchParams.get("request") ?? ""
+  // The API reads the app's request, so it travels as it came.
+  const { search: request } = useLocation()
   const { data, error, isFetching, refetch } = useConnectRequest(request)
   usePageHead({ title: t("connectApp.pageTitle"), noindex: true })
 
-  if (request === "" || data === null) return <ExpiredRequest />
+  if (request === "" || data === null) return <InvalidRequest />
 
   if (data) {
     return (
@@ -125,15 +125,15 @@ function Question({
   )
 }
 
-function ExpiredRequest() {
+function InvalidRequest() {
   const { t } = useTranslation()
 
   return (
     <Column>
       <header className="flex flex-col gap-1.5">
-        <Title>{t("connectApp.expiredTitle")}</Title>
+        <Title>{t("connectApp.invalidTitle")}</Title>
         <p className="text-sm text-muted-foreground">
-          {t("connectApp.expiredBody")}
+          {t("connectApp.invalidBody")}
         </p>
       </header>
       <Button asChild className="self-start" variant="outline">

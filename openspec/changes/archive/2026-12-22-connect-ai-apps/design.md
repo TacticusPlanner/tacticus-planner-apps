@@ -1,6 +1,6 @@
 ## Context
 
-An AI app opens the API's authorization address in the player's browser, which redirects to `/connect?request=…`. The value is opaque; the API says what it stands for.
+The API's metadata names `/connect` as the OAuth authorization endpoint, so an AI app opens it in the player's browser with its request in the query. The page passes the query to the API unread; the API checks it and says what it asks for.
 
 ## Decisions
 
@@ -10,7 +10,7 @@ Like account setup: the player came from another app to answer one question, oft
 
 ### Onboarding first
 
-An account without a synced roster has nothing to share, so the onboarding gate applies here too. The request stays valid for an hour; a player who takes longer starts again in their app, and the page says so.
+An account without a synced roster has nothing to share, so the onboarding gate applies here too. The request itself has no time limit, but an app may stop waiting; the player then starts again there.
 
 ### Leaving with the answer
 

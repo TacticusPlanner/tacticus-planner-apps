@@ -16,10 +16,14 @@ vi.mock("@/entities/account/api/connected-app.api", () => api)
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock("@workspace/ui/lib/toast", () => ({ toast }))
 
-const CONTINUE_URL = "https://api.example/oauth/authorize?approval=sealed"
+const CONTINUE_URL =
+  "https://claude.ai/api/mcp/auth_callback?code=sealed&state=1"
 const assign = vi.fn()
 
-function renderPage(entry = "/connect?request=sealed") {
+const REQUEST =
+  "?client_id=https%3A%2F%2Fclaude.ai%2Fclient&redirect_uri=http%3A%2F%2Flocalhost%3A3118%2Fcallback&state=a%2Bb"
+
+function renderPage(entry = `/connect${REQUEST}`) {
   return render(<ConnectAppPage />, {
     route: "/connect",
     initialEntries: [entry],
@@ -71,7 +75,7 @@ describe("ConnectAppPage", () => {
 
     await waitFor(() => expect(assign).toHaveBeenCalledWith(CONTINUE_URL))
     expect(api.answerConnectRequest).toHaveBeenCalledWith({
-      request: "sealed",
+      request: REQUEST,
       approve,
     })
     expect(
@@ -117,7 +121,7 @@ describe("ConnectAppPage", () => {
     renderPage("/connect")
 
     expect(
-      screen.getByRole("heading", { name: "This link has expired" })
+      screen.getByRole("heading", { name: "This link doesn't work" })
     ).toBeVisible()
     expect(screen.getByRole("link", { name: /home/i })).toHaveAttribute(
       "href",
@@ -126,17 +130,17 @@ describe("ConnectAppPage", () => {
     expect(api.getConnectRequest).not.toHaveBeenCalled()
   })
 
-  it("says to start again when the request has expired", async () => {
+  it("says to start again when the request is not one of an app we know", async () => {
     api.getConnectRequest.mockResolvedValue(null)
     renderPage()
 
     expect(
-      await screen.findByRole("heading", { name: "This link has expired" })
+      await screen.findByRole("heading", { name: "This link doesn't work" })
     ).toBeVisible()
     expect(screen.queryByRole("button", { name: /Connect/ })).toBeNull()
   })
 
-  it("says to start again when the request expires before the answer", async () => {
+  it("says to start again when the answer is refused", async () => {
     const user = userEvent.setup()
     api.answerConnectRequest.mockResolvedValue(null)
     renderPage()
@@ -146,7 +150,7 @@ describe("ConnectAppPage", () => {
     )
 
     expect(
-      await screen.findByRole("heading", { name: "This link has expired" })
+      await screen.findByRole("heading", { name: "This link doesn't work" })
     ).toBeVisible()
     expect(assign).not.toHaveBeenCalled()
   })

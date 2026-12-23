@@ -3562,7 +3562,7 @@
     "cancel": "Annuler",
     "answerFailed": "Impossible d'envoyer votre réponse. Réessayez.",
     "loadFailed": "Impossible de charger la demande.",
-    "expiredTitle": "Ce lien a expiré",
-    "expiredBody": "Retournez dans l'application et reconnectez-la depuis là."
+    "invalidTitle": "Ce lien ne fonctionne pas",
+    "invalidBody": "Retournez dans l'application et reconnectez-la depuis là."
   }
 }

@@ -17,7 +17,8 @@ export async function disconnectApp(id: string): Promise<void> {
   )
 }
 
-/** What `request` asks for, or null when it is expired or was never one of ours (404). */
+/** What `request`, the query the app opened the planner with, asks for; null when it is not a
+ *  request of an app that may connect (404). */
 export async function getConnectRequest(
   request: string,
   signal?: AbortSignal
@@ -35,8 +36,8 @@ export async function getConnectRequest(
   }
 }
 
-/** Sends the player's answer and returns the address the browser continues at, which takes the
- *  answer back to the app; null when the request expired meanwhile (404). */
+/** Sends the player's answer and returns the app's address that takes it back; null when the
+ *  request can't be answered (404). */
 export async function answerConnectRequest(answer: {
   request: string
   approve: boolean

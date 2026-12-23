@@ -3562,7 +3562,7 @@
     "cancel": "Abbrechen",
     "answerFailed": "Deine Antwort konnte nicht gesendet werden. Versuch es erneut.",
     "loadFailed": "Die Anfrage konnte nicht geladen werden.",
-    "expiredTitle": "Dieser Link ist abgelaufen",
-    "expiredBody": "Geh zurück zur App und verbinde sie von dort erneut."
+    "invalidTitle": "Dieser Link funktioniert nicht",
+    "invalidBody": "Geh zurück zur App und verbinde sie von dort erneut."
   }
 }

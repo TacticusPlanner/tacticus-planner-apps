@@ -218,7 +218,7 @@ export interface paths {
     /** Reads which app asks to be connected. */
     get: operations["TacticusPlannerApiFeaturesConnectedAppsGetConnectRequestEndpoint"]
     put?: never
-    /** Connects an app to the caller's planner data, or declines. */
+    /** Lets an app connect to the caller's planner data, or declines. */
     post: operations["TacticusPlannerApiFeaturesConnectedAppsAnswerConnectRequestEndpoint"]
     delete?: never
     options?: never
@@ -7551,7 +7551,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The request is unknown or older than an hour: start again in the app. */
+      /** @description Not a request of an app that may connect. */
       404: {
         headers: {
           [name: string]: unknown
@@ -7602,7 +7602,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description The request is unknown or older than an hour, or the caller has no planner account yet. */
+      /** @description Not a request of an app that may connect, or the caller has no planner account yet. */
       404: {
         headers: {
           [name: string]: unknown

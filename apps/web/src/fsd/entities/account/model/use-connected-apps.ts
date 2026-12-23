@@ -19,7 +19,7 @@ export function useDisconnectApp() {
   })
 }
 
-/** The request an app opened the planner with; data is null when it can no longer be answered. */
+/** The request an app opened the planner with; data is null when it can't be answered. */
 export function useConnectRequest(request: string) {
   return useQuery({
     ...connectedAppQueries.request(request),
@@ -27,7 +27,7 @@ export function useConnectRequest(request: string) {
   })
 }
 
-/** Answers a request. A request that expired meanwhile becomes one that can't be answered. */
+/** Answers a request. One the API refuses becomes one that can't be answered. */
 export function useAnswerConnectRequest(request: string) {
   const queryClient = useQueryClient()
   return useMutation({

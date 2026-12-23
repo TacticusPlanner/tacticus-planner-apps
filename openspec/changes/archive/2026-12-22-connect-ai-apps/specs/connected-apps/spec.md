@@ -2,7 +2,7 @@
 
 ### Requirement: The player decides whether an app may connect
 
-`/connect` SHALL show the name of the app in the request, what it may read, and the host it returns to (or that it runs on this computer), with a Connect and a Cancel button. Either answer SHALL be sent to the API and the browser sent to the address it returns. While an answer is being sent, both buttons SHALL be disabled.
+`/connect` SHALL show the name of the app in the request, what it may read, and the host it returns to (or that it runs on this computer), with a Connect and a Cancel button. Either answer SHALL be sent to the API with the query the page was opened with, unchanged, and the browser sent to the address it returns. While an answer is being sent, both buttons SHALL be disabled.
 
 #### Scenario: Connect
 
@@ -27,9 +27,9 @@
 
 ### Requirement: A request that cannot be answered says what to do
 
-When the request is missing, expired or unknown, `/connect` SHALL say that the link has expired and to start again in the app, with a link to Home. When the API cannot be reached it SHALL offer to try again.
+When the request is missing or is not one of an app that may connect, `/connect` SHALL say that the link doesn't work and to start again in the app, with a link to Home. When the API cannot be reached it SHALL offer to try again.
 
-#### Scenario: Expired
+#### Scenario: Unknown app
 
 - **WHEN** the API answers 404 for the request
 - **THEN** the page says to start again in the app and shows no Connect button
