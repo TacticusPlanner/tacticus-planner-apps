@@ -432,6 +432,11 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   },
 }))
 
+vi.mock("@/shared/player-data-status", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/player-data-status")>()),
+  usePlayerDataStatus: () => ({ syncNow: vi.fn() }),
+}))
+
 import { CreateGoalSheet } from "./create-goal-sheet"
 
 // The dialog preselects the first character of the unit list (Hero One is the only one here), so

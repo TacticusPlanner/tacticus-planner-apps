@@ -12,6 +12,8 @@ import {
 } from "@/entities/goal"
 import type { GoalKind, ProjectMembership } from "@/entities/goal"
 import { projectQueries } from "@/entities/project"
+import { apiIssue } from "@/shared/api"
+import { usePlayerDataStatus } from "@/shared/player-data-status"
 import { useUnitName } from "@/shared/unit-name"
 
 import { goalCreateErrorText } from "../goal-create-error"
@@ -30,6 +32,8 @@ type SnapshotContext = Omit<
  * in `goal-snapshot-builder.ts`), fires the mutation, and resets or closes the sheet on success.
  * The created goals are written into their cached details; the goal lists and the member lists of
  * the projects they joined are refetched, since a new goal changes both (spec: client-data-freshness).
+ * A `validation` refusal syncs the roster: the API checks the targets against a newer one than this
+ * device may hold, and the form's starts follow the synced unit (see `use-entity-prefill.ts`).
  * Kept out of `use-create-goal-form.ts` so that file stays under the 800-line ceiling; takes the
  * rest of that hook's assembled state as plain params rather than owning any of it itself.
  */
@@ -64,6 +68,7 @@ export function useGoalSubmit({
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const getUnitName = useUnitName()
+  const { syncNow } = usePlayerDataStatus()
   const [createAnother, setCreateAnother] = useState(false)
   const createGoals = useMutation({
     // Builds the request inside the mutation so a builder failure reports like a rejected request.
@@ -107,6 +112,9 @@ export function useGoalSubmit({
       if (!createAnother) {
         onOpenChange(false)
       }
+    },
+    onError: (error) => {
+      if (apiIssue(error, "validation")) syncNow()
     },
   })
   const status = createGoals.isPending
