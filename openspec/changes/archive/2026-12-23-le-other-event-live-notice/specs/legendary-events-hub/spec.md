@@ -6,7 +6,7 @@ While another Legendary Event is live, or was live at the last sync, the event p
 
 Assumptions:
 
-- While an event is live, the Tacticus API can return that event's progress for other events. The planner does not detect or correct the affected values.
+- While an event is live, the Tacticus API can return that event's progress for other events. The planner does not detect which values are affected and corrects only a chest count higher than the unit's shards account for (`legendary-event-reward-projection`), so the note still shows.
 
 #### Scenario: Looking ahead during a live event
 
