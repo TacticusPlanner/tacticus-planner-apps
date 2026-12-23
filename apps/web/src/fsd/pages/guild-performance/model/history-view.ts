@@ -46,6 +46,8 @@ export type HistoryView = {
   player: { id: string; label: string } | null
   /** Newest first. */
   table: HistoryTableRow[]
+  /** Whether the caller's level shows ranks, whatever a response from before a change of level still holds. */
+  seesRank: boolean
 }
 
 export type HistoryAccess = { seesOthers: boolean; seesOwnHits: boolean }
@@ -142,6 +144,7 @@ export function historyView(
       ? { id: single.player.playerId, label: label(single) }
       : null,
     table: tableRows(response, seasons, single ?? null),
+    seesRank: seesOthers,
   }
 }
 
@@ -284,10 +287,11 @@ export function seasonDetails(
         label: name,
         style,
         pi: values[index] ?? null,
-        rank:
-          response.players.find((row) => row.player.playerId === key)?.cells[
-            index
-          ]?.rank ?? null,
+        rank: view.seesRank
+          ? (response.players.find((row) => row.player.playerId === key)?.cells[
+              index
+            ]?.rank ?? null)
+          : null,
       }))
       .toReversed(),
     median: response.seasons[index]?.median ?? null,

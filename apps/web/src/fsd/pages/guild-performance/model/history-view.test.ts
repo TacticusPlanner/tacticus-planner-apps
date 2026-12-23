@@ -224,6 +224,13 @@ describe("seasonDetails", () => {
     })
   })
 
+  it("leaves out a rank still cached from before the caller's level was lowered", () => {
+    const view = historyView(worked, null, MEMBER)
+    expect(seasonDetails(view, worked, 0)?.players).toMatchObject([
+      { label: "A", pi: 1.17, rank: null },
+    ])
+  })
+
   it("tells a season without matching hits from one the player missed", () => {
     const response: GuildRaidHistory = {
       seasons: [

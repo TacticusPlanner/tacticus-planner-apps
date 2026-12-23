@@ -7,11 +7,12 @@ import {
 } from "@/test/fixtures/guild-raid-pages"
 import { act, renderHook } from "@/test/render"
 
+const api = vi.hoisted(() => ({ readiness: vi.fn() }))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
     ...(await importOriginal<typeof import("@/shared/api")>()),
-    apiClient: fakeApiClient(() => new Promise(() => {})),
+    apiClient: fakeApiClient(() => api.readiness()),
   }
 })
 
@@ -37,10 +38,26 @@ function setup(nextMinutes: number) {
     act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
   const elapsed = () => (hook.result.current?.nowMs ?? 0) - AS_OF
   const tokens = () => hook.result.current?.rows[0]?.tokens?.current
-  return { first: () => receive(nextMinutes), receive, pass, elapsed, tokens }
+  const reread = () =>
+    act(async () => {
+      void hook.queryClient.refetchQueries({
+        queryKey: guildRaidPerformanceKeys.readiness,
+      })
+      await vi.advanceTimersByTimeAsync(0)
+    })
+  return {
+    reread,
+    live: () => hook.result.current,
+    first: () => receive(nextMinutes),
+    receive,
+    pass,
+    elapsed,
+    tokens,
+  }
 }
 
 beforeEach(() => {
+  api.readiness.mockReset().mockReturnValue(new Promise(() => {}))
   vi.useFakeTimers()
 })
 afterEach(() => {
@@ -77,6 +94,31 @@ describe("useLiveReadiness", () => {
     expect(live.elapsed()).toBeGreaterThanOrEqual(540_000)
 
     await live.receive(252)
+    expect(live.elapsed()).toBeLessThan(60_000)
+  })
+
+  it("has no figures after a failed first read, and gets them from the next", async () => {
+    api.readiness.mockRejectedValue(new Error("down"))
+    const live = setup(252)
+    await live.pass(1)
+    expect(live.live()).toBeNull()
+
+    api.readiness.mockResolvedValue(response(252))
+    await live.reread()
+    expect(live.tokens()).toBe(2)
+  })
+
+  it("keeps counting through a failed reread, and starts over from the retry", async () => {
+    const live = setup(252)
+    await live.first()
+    api.readiness.mockRejectedValue(new Error("down"))
+    await live.reread()
+    await live.pass(600)
+    expect(live.tokens()).toBe(2)
+    expect(live.elapsed()).toBeGreaterThanOrEqual(540_000)
+
+    api.readiness.mockResolvedValue(response(252))
+    await live.reread()
     expect(live.elapsed()).toBeLessThan(60_000)
   })
 })

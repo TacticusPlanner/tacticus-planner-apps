@@ -25,8 +25,9 @@ export function useRefreshOldHits(hitsObservedAt: string | null | undefined) {
     onMutate: () => raidStatusGuild(queryClient),
     onSuccess: async (status, _variables, startedFor) => {
       await storeRefreshedStatus(queryClient, status, startedFor)
+      // The season summary too: the toolbar can't tell new hits from the status it hadn't loaded yet.
       void queryClient.invalidateQueries({
-        queryKey: guildRaidPerformanceKeys.readiness,
+        queryKey: guildRaidPerformanceKeys.all,
       })
     },
   })

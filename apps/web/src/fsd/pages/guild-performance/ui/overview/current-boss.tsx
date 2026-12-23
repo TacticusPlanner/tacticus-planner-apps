@@ -16,6 +16,7 @@ import {
 import type {
   GuildRaidFilterRequest,
   GuildRaidReadinessTotals,
+  RaidAccessFlags,
 } from "@/entities/guild-raid/performance"
 import { pagePath } from "@/entities/guild-raid/setting"
 import { guildRaidStatusQueries } from "@/entities/guild-raid-status"
@@ -48,6 +49,7 @@ export function CurrentBoss({
   view,
   base,
   totals,
+  flags,
   locale,
 }: {
   /** The URL's view, for the link to the last season's summary. */
@@ -55,6 +57,7 @@ export function CurrentBoss({
   /** The guild's bombs now; null while they load and when the caller's level withholds them. */
   totals: GuildRaidReadinessTotals | null
   base: GuildRaidFilterRequest
+  flags: RaidAccessFlags
   locale: string
 }) {
   const { t } = useTranslation("guildPerformance")
@@ -111,7 +114,7 @@ export function CurrentBoss({
   }
   const { season } = status
   const hits =
-    summary?.season === season.seasonNumber
+    flags.seesTotals && summary?.season === season.seasonNumber
       ? summary.totals?.battleHits
       : undefined
   return (

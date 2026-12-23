@@ -19,12 +19,15 @@ export function OverviewTab() {
   const { t } = useTranslation("guildPerformance")
   const { flags, locale, view, base } = useSeasonlessContext()
   const readiness = useReadiness(flags)
-  const [picked, setPicked] = useState<string | null>(null)
+  const [comp, setPicked] = useState<string | null>(null)
+  // Below Whole guild there is no comp row to clear a comp picked before.
+  const picked = flags.seesOthers ? comp : null
 
   return (
     <div className="flex flex-col gap-4" data-testid="overview-tab">
       <CurrentBoss
         base={base}
+        flags={flags}
         locale={locale}
         totals={readiness.status === "ready" ? readiness.live.totals : null}
         view={view}

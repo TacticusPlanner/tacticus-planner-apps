@@ -5,6 +5,7 @@ import type {
   GuildRaidStatusResult,
 } from "../api/guild-raid-status.api"
 import { guildRaidStatusQueryKey } from "../api/guild-raid-status.queries"
+import { forgetRefreshes } from "./refreshed-recently"
 
 /** How often each client's guild has changed. The status key doesn't name the guild, so a refresh compares this. */
 const guildChanges = new WeakMap<QueryClient, number>()
@@ -32,5 +33,6 @@ export async function storeRefreshedStatus(
 /** Drops the status when another guild becomes the caller's, and whatever a running refresh brings for the old one. */
 export function forgetGuildRaidStatus(client: QueryClient) {
   guildChanges.set(client, raidStatusGuild(client) + 1)
+  forgetRefreshes(client)
   void client.resetQueries({ queryKey: guildRaidStatusQueryKey })
 }

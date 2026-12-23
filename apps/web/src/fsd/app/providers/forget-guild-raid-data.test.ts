@@ -2,7 +2,9 @@ import { QueryClient } from "@tanstack/react-query"
 import { describe, expect, it } from "vitest"
 
 import {
+  guildRaidStatusRefreshKey,
   raidStatusGuild,
+  refreshedRecently,
   storeRefreshedStatus,
 } from "@/entities/guild-raid-status"
 import { forgetGuildRaidDataOnGuildChange } from "./forget-guild-raid-data"
@@ -63,6 +65,22 @@ describe("forgetGuildRaidDataOnGuildChange", () => {
       kind: "observed",
       status: refreshed,
     })
+  })
+
+  it("lets the next guild refresh at once, whatever the former one asked for", async () => {
+    const queryClient = setup()
+    await queryClient
+      .getMutationCache()
+      .build(queryClient, {
+        mutationKey: guildRaidStatusRefreshKey,
+        mutationFn: async () => null,
+      })
+      .execute(undefined)
+    queryClient.setQueryData(current, registered("guild-a"))
+    expect(refreshedRecently(queryClient)).toBe(true)
+
+    queryClient.setQueryData(current, registered("guild-b"))
+    expect(refreshedRecently(queryClient)).toBe(false)
   })
 
   it("drops them when the guild is deleted", () => {

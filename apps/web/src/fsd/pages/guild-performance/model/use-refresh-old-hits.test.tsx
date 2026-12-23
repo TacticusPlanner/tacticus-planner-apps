@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { QueryClientProvider, useQuery } from "@tanstack/react-query"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
@@ -57,6 +57,22 @@ describe("useRefreshOldHits", () => {
   it("refreshes hits that were never read", async () => {
     renderIt(null)
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+  })
+
+  it("has every figure read again, the season summary included", async () => {
+    const { queryClient } = renderIt(undefined)
+    const summary = [...guildRaidPerformanceKeys.all, "summary"]
+    queryClient.setQueryData(summary, {})
+    renderHook(() => useRefreshOldHits(null), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>
+          {children}
+        </QueryClientProvider>
+      ),
+    })
+    await waitFor(() =>
+      expect(queryClient.getQueryState(summary)?.isInvalidated).toBe(true)
+    )
   })
 
   it("leaves recent hits alone, also once they get old while the page is open", async () => {

@@ -166,6 +166,17 @@ describe("History", () => {
     expect(setView).toHaveBeenCalledWith({ player: "id-Bo" })
   })
 
+  it("offers Retry when a hidden page turns out to be visible again", async () => {
+    const user = userEvent.setup()
+    api.history.mockRejectedValueOnce(
+      new ApiError(403, "hidden", { issueCode: "guildRaidPageHidden" })
+    )
+    renderTab("WholeGuild")
+
+    await user.click(await screen.findByRole("button", { name: "Retry" }))
+    expect(await screen.findByTestId("history-chart")).toBeInTheDocument()
+  })
+
   it("tells a Member without a hit in the filter why only the median shows", async () => {
     api.history.mockResolvedValue(response(114, [0.96, 1], []))
     renderTab("OwnAndAggregates")

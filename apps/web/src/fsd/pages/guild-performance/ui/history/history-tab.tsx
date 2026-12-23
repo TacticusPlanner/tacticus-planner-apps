@@ -109,7 +109,7 @@ export function HistoryTab() {
           <HistoryTable
             id={tableId}
             locale={locale}
-            seesRank={flags.seesOthers}
+            seesRank={view.seesRank}
             view={view}
           />
         </>

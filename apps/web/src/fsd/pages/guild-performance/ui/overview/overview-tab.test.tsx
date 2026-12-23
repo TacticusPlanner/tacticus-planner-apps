@@ -234,6 +234,31 @@ describe("Current boss", () => {
     expect(screen.queryByText(/hits logged/)).toBeNull()
   })
 
+  it("drops a cached hit count and a picked comp when the level is lowered", async () => {
+    const user = userEvent.setup({ advanceTimers: () => undefined })
+    api.readiness.mockResolvedValue(
+      readinessResponse([
+        readinessRowOf("Abe", 1, { compIds: ["Neuro"] }),
+        readinessRowOf("Me", 1, { player: playerRef("Me", true) }),
+      ])
+    )
+    const { rerender } = renderTab()
+    expect(await screen.findByText(/386 hits logged/)).toBeInTheDocument()
+    const comps = within(await screen.findByTestId("overview-comps"))
+    await user.click(comps.getAllByRole("radio")[0]!)
+    expect(screen.getAllByTestId("readiness-row")).toHaveLength(1)
+
+    rerender(
+      <RaidPageHarness access="Own">
+        <OverviewTab />
+      </RaidPageHarness>
+    )
+    expect(screen.getByText("Season 114")).toBeInTheDocument()
+    expect(screen.queryByText(/hits logged/)).toBeNull()
+    expect(screen.getAllByTestId("readiness-row")).toHaveLength(1)
+    expect(screen.getByTestId("readiness-row")).toHaveTextContent("Me")
+  })
+
   it("links the newest final season between seasons, keeping readiness", async () => {
     api.status.mockResolvedValue(status(null))
     renderTab()

@@ -15,3 +15,12 @@ export const refreshedRecently = (client: QueryClient) =>
     .getMutationCache()
     .findAll({ mutationKey: guildRaidStatusRefreshKey })
     .some((mutation) => Date.now() - mutation.state.submittedAt < COOLDOWN_MS)
+
+/** Forgets the refreshes asked for so far: the cooldown is per guild, so a former guild's says nothing about the next. */
+export function forgetRefreshes(client: QueryClient) {
+  const cache = client.getMutationCache()
+  for (const mutation of cache.findAll({
+    mutationKey: guildRaidStatusRefreshKey,
+  }))
+    cache.remove(mutation)
+}
