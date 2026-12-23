@@ -1765,7 +1765,7 @@
       "selectAll": "Sélectionner tous les objectifs",
       "selectRow": "Sélectionner {{entity}}",
       "selectMode": "Sélectionner des objectifs",
-      "selectDone": "Terminé",
+      "selectDone": "Arrêter la sélection",
       "removeFromProject": "Retirer du projet",
       "clearSelection": "Effacer la sélection"
     },
@@ -2862,11 +2862,11 @@
         },
         "select": {
           "title": "Sélectionner des objectifs",
-          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
+          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Arrêter la sélection. Sous Terminé, vous pouvez les rouvrir."
         },
         "selectDesktop": {
           "title": "Sélectionner des objectifs",
-          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs."
+          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs. Sous Terminé, vous pouvez les rouvrir."
         },
         "createGoal": {
           "title": "Créer un objectif",
@@ -2882,7 +2882,7 @@
         },
         "list": {
           "title": "Vos objectifs",
-          "content": "Chaque objectif apparaît ci-dessous selon votre ordre de priorité : les actifs et en pause d'abord, puis les atteints. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
+          "content": "Vos objectifs apparaissent ci-dessous par ordre de priorité : les actifs et en pause d'abord, puis les atteints. Les objectifs terminés sont sous le statut Terminé. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
         },
         "seasonFit": {
           "title": "Calage sur la saison",

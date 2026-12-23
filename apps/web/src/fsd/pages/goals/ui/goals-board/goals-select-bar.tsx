@@ -12,11 +12,11 @@ import { FloatingBar } from "@/shared/ui"
  * `top` (desktop): a sticky bar between the toolbar and the list, above every group, like Gmail's.
  * It holds the count, the bulk actions (`children`, disabled until something is picked) and Clear
  * selection. Cards' select mode shows it from the start, with a select-all checkbox (`selectAll`) and
- * Done (`onDone`), which ends the mode. The table shows it only once something is selected; its
+ * Stop selecting (`onDone`), which ends the mode. The table shows it only once something is selected; its
  * select-all is the checkbox in the table header.
  *
  * `bottom` (phones): select mode's pill pinned to the bottom of the viewport: the count, Select all,
- * the bulk actions and Done.
+ * the bulk actions and Stop selecting.
  */
 export function GoalsSelectBar({
   placement,
@@ -95,7 +95,8 @@ export function GoalsSelectBar({
         />
       ) : null}
       {countText}
-      <div className="flex flex-1 flex-wrap items-center gap-1">{children}</div>
+      {/* Sized by its content, so it moves to a line of its own before its actions wrap. */}
+      <div className="grow">{children}</div>
       <Button
         data-testid="goals-select-clear"
         disabled={count === 0}

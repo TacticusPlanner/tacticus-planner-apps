@@ -22,7 +22,7 @@ The Plan section SHALL render its Planning Settings entry point on the Goals sub
 
 ### Requirement: Shared status filter control
 
-Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused, Done — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every Active and Paused goal in scope regardless of attainment, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. A Completed goal (one marked done, see `goal-status-actions`) SHALL be listed under Done only, most recently changed first: no other status lists it, and no other status count and no project count includes it. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
+Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused, Done — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every Active and Paused goal in scope regardless of attainment, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. A Completed goal (one marked done, see `goal-status-actions`) SHALL be listed under Done only, most recently changed first: no other status lists it, and no other status count and no project count includes it. Done goals hold no priority and no estimate, so while Done is selected the toolbar SHALL offer neither Sort nor Season fit; both keep their stored choice for the other statuses. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
 
 #### Scenario: Status filter defaults to All statuses
 
@@ -57,11 +57,17 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 - **WHEN** the user opens Goals
 - **THEN** only the Active goal is listed, All statuses shows a count of 1, Reached a count of 0 and Done a count of 1
 
+#### Scenario: Done has no Sort or Season fit
+
+- **GIVEN** Sort is Finish date and a goal with status `Completed`
+- **WHEN** the user selects Done, then All statuses
+- **THEN** Sort and Season fit are absent under Done, and back under All statuses with Finish date still chosen
+
 #### Scenario: Every goal is done
 
 - **GIVEN** every non-archived goal has status `Completed`
 - **WHEN** the user opens Goals
-- **THEN** the page's empty state says "All goals done", not "No goals yet", and offers **Show done goals**, which selects Done
+- **THEN** the page's empty state says "All goals done", not "No goals yet", and offers **Show done goals**, which selects Done and resets the Type filter in one URL change, so the list it opens is never empty
 
 #### Scenario: Every goal of the scoped project is done
 
@@ -293,7 +299,7 @@ At or above the 768px desktop breakpoint, Goals SHALL render the page toolbar (`
 
 - **GIVEN** desktop Cards view
 - **WHEN** the user presses Select goals
-- **THEN** the select bar appears at the top of the list (the bulk actions join it once a goal is selected), Select goals leaves the toolbar, and Done brings it back
+- **THEN** the select bar appears at the top of the list (the bulk actions join it once a goal is selected), Select goals leaves the toolbar, and Stop selecting brings it back
 
 ### Requirement: Goals list controls are URL state
 

@@ -2862,11 +2862,11 @@
         },
         "select": {
           "title": "Ziele auswählen",
-          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig. Unter Erledigt kannst du sie wieder öffnen."
         },
         "selectDesktop": {
           "title": "Ziele auswählen",
-          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen. Unter Erledigt kannst du sie wieder öffnen."
         },
         "createGoal": {
           "title": "Ziel erstellen",
@@ -2882,7 +2882,7 @@
         },
         "list": {
           "title": "Deine Ziele",
-          "content": "Jedes Ziel erscheint unten in deiner Prioritätsreihenfolge – aktive und pausierte zuerst, danach erreichte. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
+          "content": "Deine Ziele erscheinen unten nach Priorität – aktive und pausierte zuerst, danach erreichte. Erledigte Ziele findest du unter dem Status Erledigt. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
         },
         "seasonFit": {
           "title": "Saison-Passung",

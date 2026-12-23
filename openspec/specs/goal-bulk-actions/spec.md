@@ -185,8 +185,8 @@ Desktop **Cards** view and every view below the mobile breakpoint SHALL keep a s
 
 The select bar uses the shared floating bar surface (`bg-popover`, a `ring-primary` outline, a large shadow):
 
-- **Top (desktop, Table and Cards):** the number of selected goals, the bulk actions as labelled ghost buttons (Pause, Resume, Mark done, Add to project, Delete, and Remove from project while scoped) and **Clear selection**, each disabled while it has nothing to act on. In desktop Cards' select mode it SHALL show from the moment select mode starts, with a select-all checkbox first (Cards have no header to hold it) and **Done** last. In Table view it SHALL show only while something is selected, without a select-all checkbox (the header holds it). There is no select-all menu.
-- **Bottom (below the mobile breakpoint):** a pill pinned to the bottom of the viewport with the number of selected goals in the foreground colour, **Select all goals**, the bulk actions in a row of their own that wraps when the bar is too narrow for it, and **Done**; no action SHALL reach outside the pill; Table view's header SHALL show a select-all checkbox in select mode.
+- **Top (desktop, Table and Cards):** the number of selected goals, the bulk actions as labelled ghost buttons (Pause, Resume, Mark done, Add to project, Delete, and Remove from project while scoped) and **Clear selection**, each disabled while it has nothing to act on. In desktop Cards' select mode it SHALL show from the moment select mode starts, with a select-all checkbox first (Cards have no header to hold it) and **Stop selecting** last. In Table view it SHALL show only while something is selected, without a select-all checkbox (the header holds it). The actions SHALL wrap when the bar is too narrow for them, so none reaches outside it. There is no select-all menu.
+- **Bottom (below the mobile breakpoint):** a pill pinned to the bottom of the viewport with the number of selected goals in the foreground colour, **Select all goals**, the bulk actions in a row of their own that wraps when the bar is too narrow for it, and **Stop selecting**; no action SHALL reach outside the pill; Table view's header SHALL show a select-all checkbox in select mode.
 
 Behaviour:
 
@@ -197,7 +197,7 @@ Behaviour:
 - Switching between Table and Cards view SHALL keep the selection; desktop Cards stays in select mode while anything is selected.
 - A Reached goal SHALL be selectable like any other. Whether each bulk action applies is decided per action (see "Bulk actions are enabled by the selection").
 - Each checkbox SHALL have an accessible name identifying the goal, or the select-all action.
-- Done SHALL end select mode and discard the selection.
+- Stop selecting SHALL end select mode and discard the selection.
 - Below the mobile breakpoint, select mode and reorder mode SHALL be mutually exclusive: entering either SHALL exit the other.
 
 #### Scenario: The desktop table needs no select mode
@@ -222,7 +222,7 @@ Behaviour:
 
 - **GIVEN** desktop Cards view, or any view below the mobile breakpoint
 - **WHEN** the user presses Select goals
-- **THEN** each card or row gains a checkbox and the select bar appears with "0 selected" and the bulk actions disabled: on desktop at the top with the select-all checkbox, Clear selection (disabled) and Done; on phones at the bottom with Select all goals and Done
+- **THEN** each card or row gains a checkbox and the select bar appears with "0 selected" and the bulk actions disabled: on desktop at the top with the select-all checkbox, Clear selection (disabled) and Stop selecting; on phones at the bottom with Select all goals and Stop selecting
 
 #### Scenario: Selecting two goals
 
@@ -242,10 +242,10 @@ Behaviour:
 - **WHEN** the user switches to Table view, and back
 - **THEN** the same two goals are selected and the select bar still reports two each time
 
-#### Scenario: Done discards the selection
+#### Scenario: Stop selecting discards the selection
 
 - **GIVEN** select mode is on with two goals selected
-- **WHEN** the user presses Done
+- **WHEN** the user presses Stop selecting
 - **THEN** select mode ends, no checkbox or select bar remains (Cards, phones), Select goals is back in the toolbar, and re-entering select mode starts with nothing selected
 
 #### Scenario: Entering reorder mode leaves select mode on mobile

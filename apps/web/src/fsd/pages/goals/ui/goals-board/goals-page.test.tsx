@@ -646,6 +646,40 @@ describe("GoalsPage", () => {
       expect(screen.queryByTestId("goals-page-empty")).toBeNull()
     })
 
+    it("shows the done goals from the all-done card whatever the Type filter hides", async () => {
+      listGoals.mockResolvedValue({ goals: [completedGoal] })
+      renderPage("/plan/goals?type=Ability")
+
+      const empty = await screen.findByTestId("goals-page-empty")
+      await userEvent.click(
+        within(empty).getByRole("button", { name: "Show done goals" })
+      )
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.getByTestId("goals-type-filter")).toHaveTextContent(
+        "All goal types"
+      )
+    })
+
+    it("offers Sort and Season fit on every status but Done", async () => {
+      listGoals.mockResolvedValue({ goals: [activeGoal, completedGoal] })
+      const user = userEvent.setup()
+      renderPage("/plan/goals?status=done")
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.queryByTestId("goals-sort")).toBeNull()
+      expect(screen.queryByTestId("goals-season-fit")).toBeNull()
+
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(
+        await screen.findByRole("option", { name: "All statuses (1)" })
+      )
+      expect(await screen.findByTestId("goals-sort")).toBeInTheDocument()
+      expect(screen.getByTestId("goals-season-fit")).toBeInTheDocument()
+    })
+
     it("lists done goals under Done only, where one can be reopened", async () => {
       // Its target is no longer met, as when an Upgrade goal's materials are spent.
       const spentGoal = {
@@ -2109,7 +2143,7 @@ describe("GoalsPage bulk actions", () => {
     )
   })
 
-  it("selects every visible goal from the top bar's select-all in Cards view, ending with Done", async () => {
+  it("selects every visible goal from the top bar's select-all in Cards view, ending with Stop selecting", async () => {
     writePreference(storedPreference("goals", "view"), "Cards")
     const user = userEvent.setup()
     renderPage()
@@ -2384,7 +2418,7 @@ describe("GoalsPage bulk actions", () => {
       writePreference(storedPreference("goals", "view"), "Cards")
     })
 
-    it("enters select mode with a bar showing zero selected and disabled actions, and Done clears it", async () => {
+    it("enters select mode with a bar showing zero selected and disabled actions, and Stop selecting clears it", async () => {
       const user = userEvent.setup()
       renderPage()
       await screen.findByTestId("goals-list-cards")

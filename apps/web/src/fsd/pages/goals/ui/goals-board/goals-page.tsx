@@ -118,8 +118,15 @@ const GOALS_SORT = storedPreference("goals", "sort")
 export function GoalsPage() {
   const { t } = useTranslation()
   const isMobile = useIsMobile()
-  const { tab, setTab, goalType, setGoalType, filtered, clearFilters } =
-    useGoalsListFilters()
+  const {
+    tab,
+    setTab,
+    goalType,
+    setGoalType,
+    filtered,
+    clearFilters,
+    showDone,
+  } = useGoalsListFilters()
   // Persisted per browser so it survives navigating away and a reload instead of resetting to
   // "none" every time.
   const [group, setGroup] = usePersistedSelection(
@@ -607,9 +614,14 @@ export function GoalsPage() {
           <GoalFilters goalType={goalType} onGoalTypeChange={setGoalType} />
         }
         groupBy={<GoalGroupBy group={group} onGroupChange={setGroup} />}
-        sort={<GoalSort onSortChange={changeSort} sort={sort} />}
+        // Done goals hold no priority and no estimate, so neither control could change that list.
+        sort={
+          tab === "done" ? null : (
+            <GoalSort onSortChange={changeSort} sort={sort} />
+          )
+        }
         seasonFit={
-          targeted ? (
+          tab === "done" ? null : targeted ? (
             <SeasonFitSelect
               onValueChange={setTargetedFitChoice}
               projectDeadline
@@ -673,7 +685,7 @@ export function GoalsPage() {
         isLoading={isLoading}
         onClearFilters={filtered ? clearFilters : undefined}
         onRetry={selectedGoals.retry}
-        onShowDone={() => setTab("done")}
+        onShowDone={showDone}
         showEmptyProjectState={showEmptyProjectState}
         showFilteredEmpty={rows.length === 0}
         showPristineEmptyState={showPristineEmptyState}

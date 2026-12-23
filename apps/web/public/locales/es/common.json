@@ -2862,11 +2862,11 @@
         },
         "select": {
           "title": "Seleccionar objetivos",
-          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, márcalos como completados, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo."
+          "content": "Toca Seleccionar objetivos y marca objetivos o usa Seleccionar todos los objetivos. Pausa, reanuda, márcalos como completados, añade a un proyecto o elimina varios a la vez desde la barra inferior y toca Listo. En Completado puedes reabrirlos."
         },
         "selectDesktop": {
           "title": "Seleccionar objetivos",
-          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, marcar como completados, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos."
+          "content": "En la tabla, marca objetivos o usa la casilla de seleccionar todos del encabezado; Mayús + clic marca un rango. Al marcar un objetivo, una barra sobre la lista permite pausar, reanudar, marcar como completados, añadir a un proyecto o eliminar varios a la vez; y pulsa Esc o Borrar selección para empezar de nuevo. En Tarjetas, haz clic primero en Seleccionar objetivos. En Completado puedes reabrirlos."
         },
         "createGoal": {
           "title": "Crear un objetivo",
@@ -2882,7 +2882,7 @@
         },
         "list": {
           "title": "Tus objetivos",
-          "content": "Cada meta aparece abajo según tu orden de prioridad: primero las activas y pausadas, luego las alcanzadas. Usa la acción Editar de una meta para cambiar su objetivo, prioridad, notas o proyectos. Una unidad puede tener varias metas de rango, ascensión, habilidad o mejora, cada una etiquetada con su propio objetivo."
+          "content": "Tus metas aparecen abajo por orden de prioridad: primero las activas y pausadas, luego las alcanzadas. Las completadas están en el estado Completado. Usa la acción Editar de una meta para cambiar su objetivo, prioridad, notas o proyectos. Una unidad puede tener varias metas de rango, ascensión, habilidad o mejora, cada una etiquetada con su propio objetivo."
         },
         "seasonFit": {
           "title": "Ajuste a temporada",

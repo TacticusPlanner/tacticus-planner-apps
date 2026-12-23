@@ -151,8 +151,8 @@ export function GoalsBulkActions({
     <div
       // Six icon buttons fill a phone's bar, and wrap on a narrow one.
       className={cn(
-        "flex items-center",
-        compact ? "flex-wrap gap-x-1 gap-y-2" : "gap-2"
+        "flex flex-wrap items-center gap-y-2",
+        compact ? "gap-x-1" : "gap-x-2"
       )}
       data-testid="goals-bulk-actions"
       role="group"
