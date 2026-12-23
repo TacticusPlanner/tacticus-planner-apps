@@ -6,6 +6,7 @@ import type { OfferEventDates } from "./offer-event-dates"
 import {
   chainTotal,
   chestTotals,
+  eventCount,
   freeToday,
   groupOfferDeals,
   offerSections,
@@ -205,6 +206,12 @@ describe("an event's chests", () => {
     expect(only.map((group) => [group.key, group.status?.phase])).toEqual([
       ["season:holidays_2026:chests", "upcoming"],
     ])
+    expect(eventCount(only)).toBe(1)
+  })
+
+  it("count as one event with its offers", () => {
+    expect(grouped).toHaveLength(3)
+    expect(eventCount(grouped)).toBe(2)
   })
 })
 

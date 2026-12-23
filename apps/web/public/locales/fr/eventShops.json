@@ -235,7 +235,7 @@
     "eventPoints": "Points d'événement",
     "requisitionOrder_one": "Ordre de réquisition",
     "requisitionOrder_other": "Ordres de réquisition",
-    "blessedRequisitionOrder_one": "Ordre de réquisition bénie",
+    "blessedRequisitionOrder_one": "Ordre de réquisition béni",
     "blessedRequisitionOrder_other": "Ordres de réquisition bénis",
     "factionRequisitionOrder_one": "Ordre de réquisition {{faction}}",
     "factionRequisitionOrder_other": "Ordres de réquisition {{faction}}",

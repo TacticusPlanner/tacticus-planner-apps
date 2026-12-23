@@ -21,6 +21,7 @@ import type { OfferEvent } from "../../model/offers/offer-events"
 import {
   chainTotal,
   chestTotals,
+  eventCount,
   freeToday,
   groupOfferDeals,
   offerSections,
@@ -223,7 +224,7 @@ function SectionBlock({
           kind === "always"
             ? "offers.sections.categories"
             : "offers.sections.groups",
-          { count: groups.length }
+          { count: eventCount(groups) }
         )}
         testId="library-offers-section"
         title={<span className="text-lg">{title}</span>}

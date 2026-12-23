@@ -221,7 +221,7 @@ A chest's row SHALL show every reward, its cost and the cost of the chain up to 
 #### Scenario: Second crate
 
 - **WHEN** crate 1 costs 100 and crate 2 costs 120
-- **THEN** crate 2's row shows 120 and "220 in total"
+- **THEN** crate 2's row shows 120 and "220 up to here"
 
 ### Requirement: Event currency has its event's icon
 

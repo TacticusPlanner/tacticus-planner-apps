@@ -1190,6 +1190,7 @@
       "crates": "{{event}}: Kisten",
       "chests": "{{event}}: Truhen",
       "total": "{{total}} insgesamt",
+      "upToHere": "{{total}} bis hier",
       "count_one": "{{count}} Truhe",
       "count_other": "{{count}} Truhen",
       "crateCount_one": "{{count}} Kiste",

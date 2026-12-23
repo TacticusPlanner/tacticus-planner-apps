@@ -467,7 +467,7 @@ describe("Library Offers", () => {
       within(chain)
         .getAllByTestId("library-offer-chest-total")
         .map((total) => total.textContent)
-    ).toEqual(["100 in total", "220 in total"])
+    ).toEqual(["100 up to here", "220 up to here"])
     expect(within(chain).getAllByAltText("HRE currency")).toHaveLength(2)
     expect(
       screen.getByRole("button", { name: /Hero Release Event 47: crates/ })

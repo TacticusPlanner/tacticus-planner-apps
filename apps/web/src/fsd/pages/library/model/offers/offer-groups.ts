@@ -82,6 +82,9 @@ export const offerStatuses = (
     nowMs
   )
 
+/** The key of the group of an event's chests, from its event's. */
+const chestsKey = (eventKey: string) => `${eventKey}:chests`
+
 const isChest = (deal: OfferDeal) => eventChestStep(deal.offer) !== null
 
 /** Chests in the order they open: by week, then by number. */
@@ -159,7 +162,7 @@ export const groupOfferDeals = (
       },
       {
         ...group,
-        key: `${group.key}:chests`,
+        key: chestsKey(group.key),
         chests: true,
         deals: chests.toSorted(byChestOrder),
         status,
@@ -168,6 +171,10 @@ export const groupOfferDeals = (
     ]
     return groups.filter(({ deals }) => deals.length > 0)
   })
+
+/** How many events (or categories) the groups are for: an event's offers and its chests are one. */
+export const eventCount = (groups: readonly OfferGroup[]): number =>
+  new Set(groups.map(({ key, chests }) => (chests ? key : chestsKey(key)))).size
 
 /** The page's sections, in order: what can be bought now first, what is over last. */
 const OFFER_SECTIONS = ["now", "upcoming", "always", "undated", "past"] as const
@@ -248,7 +255,7 @@ export function offerSections(
       ofKind.filter((group) => group.chests).map((group) => [group.key, group])
     )
     const offers = ofKind.filter((group) => !group.chests)
-    const withOffers = new Set(offers.map((group) => `${group.key}:chests`))
+    const withOffers = new Set(offers.map((group) => chestsKey(group.key)))
     // Chests of an event with no other offer listed take the event's place themselves.
     const alone = [...chests.values()].filter(({ key }) => !withOffers.has(key))
     return ofKind.length === 0
@@ -260,7 +267,7 @@ export function offerSections(
               .toSorted(compare[kind])
               .flatMap((group) => [
                 group,
-                ...[chests.get(`${group.key}:chests`)].filter(
+                ...[chests.get(chestsKey(group.key))].filter(
                   (own) => own !== undefined
                 ),
               ]),

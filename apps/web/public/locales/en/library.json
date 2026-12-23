@@ -1190,6 +1190,7 @@
       "crates": "{{event}}: crates",
       "chests": "{{event}}: chests",
       "total": "{{total}} in total",
+      "upToHere": "{{total}} up to here",
       "count_one": "{{count}} chest",
       "count_other": "{{count}} chests",
       "crateCount_one": "{{count}} crate",

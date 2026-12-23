@@ -50,7 +50,7 @@ export function ChestRow({
             className="text-xs text-muted-foreground"
             data-testid="library-offer-chest-total"
           >
-            {t("offers.chests.total", { total: count.format(total) })}
+            {t("offers.chests.upToHere", { total: count.format(total) })}
           </span>
         </span>
       ) : null}
