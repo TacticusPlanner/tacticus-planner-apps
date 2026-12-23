@@ -16,6 +16,7 @@ import {
   MobileReorderBar,
   OrderConflictBanner,
   useGoalAttainmentState,
+  goalDeleteAttainments,
   useGoalsOverviewMetrics,
   usePlanInsights,
   orderRowsByGlobalPriority,
@@ -197,8 +198,10 @@ export function GoalsPage() {
   // Drives the "Unfulfilled" / "Reached" split (plan §3) — computed from synced player
   // progression, not the goal's lifecycle `status`. Archived goals are excluded: attainment isn't
   // meaningful once a goal has been taken out of active planning.
+  const attainmentState = useGoalAttainmentState(nonArchivedGoalIds)
   const { byGoalId: attainmentByGoalId, pending: attainmentPending } =
-    useGoalAttainmentState(nonArchivedGoalIds)
+    attainmentState
+  const deleteAttainmentByGoalId = goalDeleteAttainments(attainmentState)
   const isReached = (goalId: string) =>
     attainmentByGoalId.get(goalId)?.reached ?? false
   const reachedByGoalId = useMemo(
@@ -541,6 +544,7 @@ export function GoalsPage() {
         compact={isMobile}
         projectRemoval={projectRemoval}
         projects={projects.projects}
+        attainmentByGoalId={deleteAttainmentByGoalId}
         reachedByGoalId={reachedByGoalId}
         selectedRows={selectedRows}
       />
@@ -724,6 +728,7 @@ export function GoalsPage() {
                 insights.potentialProgressByGoalId.size === 0
               }
               projectRemoval={projectRemoval}
+              attainmentByGoalId={deleteAttainmentByGoalId}
               reachedByGoalId={reachedByGoalId}
               reorderEnabled={reorderAvailable}
               reorderPending={orderActions.pending}

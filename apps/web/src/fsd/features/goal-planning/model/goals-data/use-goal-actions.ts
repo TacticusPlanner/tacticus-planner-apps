@@ -13,7 +13,12 @@ import {
   MAX_GOALS_PER_TYPE,
   updateGoalsStatus,
 } from "@/entities/goal"
-import type { GoalDetail, GoalListResponse, GoalStatus } from "@/entities/goal"
+import type {
+  GoalDeleteReport,
+  GoalDetail,
+  GoalListResponse,
+  GoalStatus,
+} from "@/entities/goal"
 import { changeProjectMembership, projectQueries } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
 import { apiErrorText } from "@/shared/api"
@@ -284,8 +289,8 @@ export function useGoalActions() {
   ) => transition(targets, status)
 
   /** Deleting renumbers the remaining in-flight goals, and a failure must restore the row, so both
-   *  outcomes refetch the goal lists once. */
-  const remove = async (goalId: string) => {
+   *  outcomes refetch the goal lists once. `report` only feeds analytics. */
+  const remove = async (goalId: string, report: GoalDeleteReport) => {
     if (!isAuthenticated) return false
     addPending(goalId)
     patchRemovalCache(goalId)
@@ -293,7 +298,7 @@ export function useGoalActions() {
       async () => {
         return runCatching(
           async () => {
-            await mutation.mutateAsync(() => deleteGoal(goalId))
+            await mutation.mutateAsync(() => deleteGoal(goalId, report))
             return true
           },
           (error) => {
@@ -311,17 +316,26 @@ export function useGoalActions() {
 
   /** Bulk delete: every row leaves the caches immediately, then one delete per goal runs sequentially.
    *  The goal lists refetch once after the loop (renumbering, and restoring only the failed ids); a
-   *  failure shows one aggregate error toast, success shows none. */
-  const removeMany = async (goalIds: readonly string[]) => {
-    if (!isAuthenticated || goalIds.length === 0) return
+   *  failure shows one aggregate error toast, success shows none. Each goal
+   *  reports its own attainment. */
+  const removeMany = async (
+    goals: readonly (Pick<GoalDeleteReport, "attainment"> & {
+      goalId: string
+    })[],
+    source: GoalDeleteReport["source"]
+  ) => {
+    if (!isAuthenticated || goals.length === 0) return
+    const goalIds = goals.map((goal) => goal.goalId)
     goalIds.forEach(addPending)
     goalIds.forEach(patchRemovalCache)
     return runWithCleanup(
       async () => {
         let succeeded = 0
-        for (const goalId of goalIds) {
+        for (const { goalId, attainment } of goals) {
           try {
-            await mutation.mutateAsync(() => deleteGoal(goalId))
+            await mutation.mutateAsync(() =>
+              deleteGoal(goalId, { attainment, source })
+            )
             succeeded++
           } catch {
             // Counted below; the refetch restores the row.

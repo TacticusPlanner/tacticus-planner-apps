@@ -57,6 +57,7 @@ type GoalRowCellsProps = Pick<
   | "onToggleSelected"
   | "onSelectRange"
   | "reachedByGoalId"
+  | "attainmentByGoalId"
   | "cascadeContext"
   | "projectRemoval"
   | "seasonFit"
@@ -89,6 +90,7 @@ export const GoalRowCells = memo(function GoalRowCells({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   seasonFit,
@@ -196,6 +198,7 @@ export const GoalRowCells = memo(function GoalRowCells({
           >
             <GoalRowActions
               actions={actions}
+              attainment={attainmentByGoalId?.get(row.goalId)}
               cascadeContext={cascadeContext}
               onEdit={onEdit}
               onShowMaterials={onShowMaterials}

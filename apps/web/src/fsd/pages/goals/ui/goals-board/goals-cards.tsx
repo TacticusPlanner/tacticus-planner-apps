@@ -55,6 +55,7 @@ export function GoalsCards({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   selection = EMPTY_SELECTION,
@@ -135,6 +136,7 @@ export function GoalsCards({
             onSelectRange={onSelectRange}
             potentialProgress={potentialProgress}
             projectRemoval={projectRemoval}
+            attainmentByGoalId={attainmentByGoalId}
             reachedByGoalId={reachedByGoalId}
             row={row}
             seasonFit={seasonFit}

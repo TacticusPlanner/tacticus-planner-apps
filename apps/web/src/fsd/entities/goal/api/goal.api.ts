@@ -3,6 +3,7 @@ import { apiClient, unwrap } from "@/shared/api"
 import type {
   CreateCombinedGoalsRequest,
   EditGoalRequest,
+  GoalDeleteReport,
   UpdateGoalsStatusRequest,
 } from "../model/types"
 
@@ -61,10 +62,13 @@ export function updateGoalOrder(goalIds: string[], expectedRevision: number) {
   )
 }
 
-export function deleteGoal(goalId: string) {
+export function deleteGoal(
+  goalId: string,
+  { attainment, source }: GoalDeleteReport
+) {
   return unwrap(
     apiClient().DELETE("/api/v1/goals/{goalId}", {
-      params: { path: { goalId } },
+      params: { path: { goalId }, query: { attainment, source } },
     })
   )
 }
