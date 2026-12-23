@@ -13,6 +13,7 @@ vi.mock("@/entities/goal", () => ({
   useGoalsById: () => ({ ...goalsList, retry: () => {} }),
 }))
 
+import { goalDeleteAttainments } from "./goal-delete-attainment"
 import { useGoalAttainmentState } from "./use-goal-attainment"
 
 function Probe({ goalIds }: { goalIds: string[] }) {
@@ -71,17 +72,33 @@ describe("useGoalAttainmentState", () => {
     )
   })
 
-  it("says whether the roster was ever synced", async () => {
+  it("reports a MoW's Unlock goal as unknown when only characters were synced", async () => {
+    const unlock = (goalId: string, entityType: string) =>
+      [
+        goalId,
+        {
+          goalId,
+          entityType,
+          entityId: goalId,
+          goalType: "Unlock",
+          config: {},
+        },
+      ] as const
     goalsList.loading = false
-    const unsynced = renderHook(() => useGoalAttainmentState(["goal-1"]))
-    await waitFor(() => expect(unsynced.result.current.pending).toBe(false))
-    expect(unsynced.result.current.rosterSynced).toBe(false)
-    unsynced.unmount()
-
+    goalsList.goalsById = new Map([
+      unlock("mow", "Mow"),
+      unlock("character", "Character"),
+    ])
     await seedPlayerData({ characters: [{ unitId: "hero1", rank: "Stone1" }] })
-    const synced = renderHook(() => useGoalAttainmentState(["goal-1"]))
-    await waitFor(() => expect(synced.result.current.pending).toBe(false))
-    expect(synced.result.current.rosterSynced).toBe(true)
+    const { result } = renderHook(() =>
+      useGoalAttainmentState(["mow", "character"])
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+
+    expect([...result.current.unsyncedRosterGoalIds]).toEqual(["mow"])
+    expect([...goalDeleteAttainments(result.current)]).toEqual([
+      ["character", "NotReached"],
+    ])
   })
 
   it("names the unit goals whose unit is missing from a synced roster", async () => {

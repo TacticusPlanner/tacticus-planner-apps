@@ -11,20 +11,23 @@ const REPORTED: Record<GoalAttainment["status"], GoalDeleteAttainment> = {
   unknown: "Unknown",
 }
 
-/** Each goal's attainment as a delete reports it. Empty (so every goal reads `Unknown`) while the
- *  inputs load and before a first roster sync, when an Unlock goal's own status already says
- *  `not-reached`. After that sync, a goal for a unit the player doesn't own is `NotReached`. */
+/** Each goal's attainment as a delete reports it. A goal missing from the map reads `Unknown`: every
+ *  goal while the inputs load, and one whose unit's roster was never synced, since an Unlock goal's own
+ *  status already says `not-reached` then. Once that roster is synced, a goal for a unit the player
+ *  doesn't own is `NotReached`. */
 export function goalDeleteAttainments({
   byGoalId,
   pending,
-  rosterSynced,
+  unsyncedRosterGoalIds,
   unownedUnitGoalIds,
 }: GoalAttainmentState): ReadonlyMap<string, GoalDeleteAttainment> {
-  if (pending || !rosterSynced) return new Map()
+  if (pending) return new Map()
   return new Map(
-    [...byGoalId].map(([goalId, { status }]) => [
-      goalId,
-      unownedUnitGoalIds.has(goalId) ? "NotReached" : REPORTED[status],
-    ])
+    [...byGoalId]
+      .filter(([goalId]) => !unsyncedRosterGoalIds.has(goalId))
+      .map(([goalId, { status }]) => [
+        goalId,
+        unownedUnitGoalIds.has(goalId) ? "NotReached" : REPORTED[status],
+      ])
   )
 }

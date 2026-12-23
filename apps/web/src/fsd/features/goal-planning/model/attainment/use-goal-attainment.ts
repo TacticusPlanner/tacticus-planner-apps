@@ -1,7 +1,7 @@
 import { useMemo } from "react"
 import type { UnitId } from "@workspace/game-domain"
 
-import type { GoalDetail, GoalKind } from "@/entities/goal"
+import type { GoalKind } from "@/entities/goal"
 import { usePlayerChunk } from "@/shared/local-data"
 import { readyData } from "@/shared/lib"
 
@@ -26,8 +26,9 @@ export type GoalAttainmentState = {
    *  placeholder `unknown` entries that will change once it settles. A failed list read or an
    *  empty/unsynced player-data table is settled, not pending. */
   pending: boolean
-  /** False until the player's roster has been synced once. Every account has characters. */
-  rosterSynced: boolean
+  /** Goals whose unit's own roster table (characters or MoWs) was never synced, so whether the player
+   *  owns the unit isn't known. A first sync can bring one table without the other. */
+  unsyncedRosterGoalIds: ReadonlySet<string>
   /** Rank, Ability and Ascension goals whose unit is missing from the synced roster. Their status is
    *  `unknown`, though a unit the player doesn't own can't have reached the target. */
   unownedUnitGoalIds: ReadonlySet<string>
@@ -113,20 +114,24 @@ export function useGoalAttainmentState(
     getMow,
     upgradesById,
   ])
-  const unownedUnitGoalIds = useMemo(() => {
-    const isUnowned = ({ entityType, entityId }: GoalDetail) =>
-      entityType === "Mow"
-        ? playerMows !== undefined && !playerMowById.has(entityId as UnitId)
-        : playerCharacters !== undefined &&
-          !playerCharacterById.has(entityId as UnitId)
-    return new Set(
-      goalIds.filter((goalId) => {
-        const detail = goals.goalsById.get(goalId)
-        return (
-          !!detail && UNIT_GOAL_TYPES.has(detail.goalType) && isUnowned(detail)
-        )
-      })
-    )
+  const { unsyncedRosterGoalIds, unownedUnitGoalIds } = useMemo(() => {
+    const unsynced = new Set<string>()
+    const unowned = new Set<string>()
+    goalIds.forEach((goalId) => {
+      const detail = goals.goalsById.get(goalId)
+      if (!detail) return
+      const [roster, unitById] =
+        detail.entityType === "Mow"
+          ? [playerMows, playerMowById]
+          : [playerCharacters, playerCharacterById]
+      if (!roster) unsynced.add(goalId)
+      else if (
+        UNIT_GOAL_TYPES.has(detail.goalType) &&
+        !unitById.has(detail.entityId as UnitId)
+      )
+        unowned.add(goalId)
+    })
+    return { unsyncedRosterGoalIds: unsynced, unownedUnitGoalIds: unowned }
   }, [
     goalIds,
     goals.goalsById,
@@ -144,7 +149,7 @@ export function useGoalAttainmentState(
   return {
     byGoalId,
     pending,
-    rosterSynced: playerCharacters !== undefined,
+    unsyncedRosterGoalIds,
     unownedUnitGoalIds,
   }
 }
