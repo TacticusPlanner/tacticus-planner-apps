@@ -394,7 +394,11 @@ describe("PlanWizard", () => {
     expect(within(first).getByRole("radio")).toBeChecked()
     expect(first).toHaveTextContent("All ready by Oct 20, in time for run 3.")
     expect(after).toHaveTextContent("Ready by May 1, after run 3.")
+    expect(screen.queryByTestId("plan-wizard-final-late")).toBeNull()
     await userEvent.click(within(after).getByRole("radio"))
+    expect(screen.getByTestId("plan-wizard-final-late")).toHaveTextContent(
+      "Counts upgrades that won’t all be ready when run 3 starts"
+    )
     await userEvent.click(within(first).getByRole("radio"))
     // Pressing the picked one again keeps it.
     await userEvent.click(within(first).getByRole("radio"))

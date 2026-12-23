@@ -1661,7 +1661,8 @@
       "tokens_one": "{{count}} Token",
       "tokens_other": "{{count}} Tokens",
       "runWithInputs": "Durchlauf {{run}}, mit geänderten Annahmen",
-      "afterCreate": "Öffne nach dem Erstellen die heutigen Raids und beginne mit {{name}}."
+      "afterCreate": "Öffne nach dem Erstellen die heutigen Raids und beginne mit {{name}}.",
+      "lateUpgrades": "Zählt Verbesserungen, die zum Start von Durchlauf {{run}} nicht alle fertig sind"
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",

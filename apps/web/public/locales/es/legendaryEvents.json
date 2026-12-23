@@ -1661,7 +1661,8 @@
       "tokens_one": "{{count}} ficha",
       "tokens_other": "{{count}} fichas",
       "runWithInputs": "Ronda {{run}}, con supuestos cambiados",
-      "afterCreate": "Después de crearlo, abre los raids de hoy y empieza con {{name}}."
+      "afterCreate": "Después de crearlo, abre los raids de hoy y empieza con {{name}}.",
+      "lateUpgrades": "Cuenta mejoras que no estarán todas listas cuando empiece la ronda {{run}}"
     },
     "stepsLabel": "Pasos del plan",
     "createBoth": "Crear {{goals}} y {{teams}}",

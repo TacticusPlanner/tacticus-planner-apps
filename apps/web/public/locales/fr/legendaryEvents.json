@@ -1661,7 +1661,8 @@
       "tokens_one": "{{count}} jeton",
       "tokens_other": "{{count}} jetons",
       "runWithInputs": "Manche {{run}}, avec des hypothèses modifiées",
-      "afterCreate": "Après la création, ouvrez les raids du jour et commencez par {{name}}."
+      "afterCreate": "Après la création, ouvrez les raids du jour et commencez par {{name}}.",
+      "lateUpgrades": "Compte des améliorations qui ne seront pas toutes prêtes au début de la manche {{run}}"
     },
     "stepsLabel": "Étapes du plan",
     "createBoth": "Créer {{goals}} et {{teams}}",

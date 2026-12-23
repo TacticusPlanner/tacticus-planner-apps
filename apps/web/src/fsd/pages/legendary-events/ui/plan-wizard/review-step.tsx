@@ -70,8 +70,9 @@ export function ReviewStep({
   const nameOf = draft.inputs.nameOf
   // The goals farmed first go in the plan's order.
   const startWith = draft.chains[0]
-  const readyDate =
-    placement.status === "ready" ? placement[placement.placement].date : null
+  const outcome =
+    placement.status === "ready" ? placement[placement.placement] : null
+  const readyDate = outcome?.date ?? null
 
   const itemLabel = (item: CreateItem) => {
     switch (item.kind) {
@@ -102,6 +103,7 @@ export function ReviewStep({
       <ReviewSummary
         draft={draft}
         goalDays={readyDate === null ? null : daysUntil(readyDate)}
+        late={outcome?.fit?.fits === false}
         writes={writes}
       />
       <GoalPlacementChoice

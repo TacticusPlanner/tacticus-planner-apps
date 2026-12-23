@@ -10,6 +10,7 @@ import {
   Plus,
   Swords,
   Target,
+  TriangleAlert,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { characterIcon } from "@workspace/game-catalog"
@@ -47,11 +48,14 @@ export function ReviewSummary({
   draft,
   writes,
   goalDays,
+  late,
 }: {
   draft: PlanDraft
   writes: PlanWrites
   /** Days until the plan's goals are all done, where they are farmed; null while unknown. */
   goalDays: number | null
+  /** Farmed there, the goals are not all ready before the run starts. */
+  late: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
@@ -102,6 +106,7 @@ export function ReviewSummary({
           </div>
           <FinalVerdict
             draft={draft}
+            late={late}
             toward={facts.kind === "points" ? facts.toward : null}
           />
         </div>
@@ -188,9 +193,11 @@ export function ReviewSummary({
 /** Whether the plan reaches its target, and what the event page says until its upgrades are done. */
 function FinalVerdict({
   draft,
+  late,
   toward,
 }: {
   draft: PlanDraft
+  late: boolean
   /** The next step the upgrades go toward, when the target needs none, and how short they leave it. */
   toward: { step: AscensionStep; short: number } | null
 }) {
@@ -230,6 +237,17 @@ function FinalVerdict({
             )}`
           : null}
       </p>
+      {upgradesCounted && late ? (
+        <p
+          className="flex items-start gap-1.5 text-warning-foreground"
+          data-testid="plan-wizard-final-late"
+        >
+          <TriangleAlert aria-hidden="true" className="size-icon shrink-0" />
+          <span>
+            {t("planWizard.review.lateUpgrades", { run: draft.horizon })}
+          </span>
+        </p>
+      ) : null}
       {upgradesCounted ? (
         // The event page shows today's roster until the counted upgrades are done, so this is what it
         // says right after Create (LE audit 4, N2).
