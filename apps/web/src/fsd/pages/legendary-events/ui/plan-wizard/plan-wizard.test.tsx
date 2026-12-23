@@ -1144,5 +1144,13 @@ describe("PlanWizard", () => {
     ).toBeInTheDocument()
     // The heading already names the announced date.
     expect(screen.queryByTestId("plan-wizard-deadline")).not.toBeInTheDocument()
+    // Review names the same last playable day.
+    await searchOver()
+    await next()
+    await next()
+    await next()
+    expect(screen.getByTestId("plan-wizard-review-summary")).toHaveTextContent(
+      / by Oct 11/
+    )
   })
 })

@@ -95,10 +95,11 @@ export function ReviewSummary({
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <p className="flex min-w-0 items-center gap-2 font-medium">
               <StepIcon step={facts.step} />
-              {runWindow
+              {runWindow && !runWindow.guessed
                 ? t("planWizard.review.stepBy", {
                     step: t(`outlook.steps.${facts.step}`),
-                    date: formatShortDate(runWindow.endMs, dateLocale),
+                    // The last playable day, as the Target step's heading says it.
+                    date: formatShortDate(runWindow.endMs - 1, dateLocale),
                   })
                 : t(`outlook.steps.${facts.step}`)}
             </p>
