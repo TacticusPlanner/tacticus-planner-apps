@@ -38,8 +38,9 @@ export interface DraftTeam {
   objectiveIndexes: number[]
   /** The depth each plan run reaches (the estimate on that run's roster, or a deeper stored one). */
   depthByRun: Partial<Record<LegendaryEventRun, number>>
-  /** The battles each plan run's estimate clears for sure (Safe first order); null where the depth
-   *  was set by hand or stored, which counts as safe throughout. */
+  /** The battles each plan run clears for sure (Safe first order): the estimate's, or a kept team's
+   *  stored depth when deeper; null where the depth itself was set by hand or stored, which counts
+   *  as safe throughout. */
   sureDepthByRun?: Partial<Record<LegendaryEventRun, number | null>>
   /** The depth the user set in the wizard's team editor: every plan run uses it instead of the
    *  estimate, and Create saves it as the manual depth of each plan run. */
@@ -108,7 +109,7 @@ export function storedDrafts(
 
 interface RunDepth {
   depth: number
-  /** The estimate's sure depth; null when the depth isn't the estimate's. */
+  /** The battles that clear for sure; null when the depth isn't the estimate's. */
   sureDepth: number | null
 }
 
@@ -140,7 +141,11 @@ function depthOn(
           inputs.config
         )
   return estimate && estimate.depth > storedDepth
-    ? { depth: estimate.depth, sureDepth: estimate.sureDepth }
+    ? {
+        depth: estimate.depth,
+        // The battles the player recorded stay safe when an upgrade deepens the team.
+        sureDepth: Math.max(estimate.sureDepth, storedDepth),
+      }
     : { depth: storedDepth, sureDepth: null }
 }
 

@@ -239,6 +239,41 @@ describe("kept teams", () => {
     expect(deeper.depthByRun[2]).toBe(estimate + 3)
   })
 
+  it("keeps a kept team's saved battles safe when its estimate is deeper", () => {
+    const { config } = planInputs()
+    const mine = (saved: number | null) => {
+      const inputs = {
+        ...withTeam(storedTeam(STRONG, saved)),
+        config: {
+          ...config,
+          // A strict safe ratio leaves room for a saved depth between safe and estimated.
+          curve: {
+            referencePower: 10_000,
+            exponent: 0,
+            sureRatio: 20,
+            stretchRatio: 1,
+          },
+        },
+      }
+      return createPlanEvaluator(inputs, economy)
+        .evaluate([])
+        .teams.find((team) => team.key === "mine")!
+    }
+    const estimated = mine(null)
+    const depth = estimated.depthByRun[2]!
+    const safe = estimated.sureDepthByRun![2]!
+    expect(safe).toBeLessThan(depth - 1)
+
+    // Between the two, the saved depth is the safe one; below the safe depth it changes nothing.
+    expect(mine(depth - 1)).toMatchObject({
+      depthByRun: { 2: depth },
+      sureDepthByRun: { 2: depth - 1 },
+    })
+    expect(mine(safe).sureDepthByRun?.[2]).toBe(safe)
+    // At the estimate or past it, the whole depth is the player's own.
+    expect(mine(depth).sureDepthByRun?.[2]).toBeNull()
+  })
+
   it("offers to swap a kept team a generated one beats", () => {
     // Saved with one objective, the same units are generated scoring two.
     const inputs = withTeam({
