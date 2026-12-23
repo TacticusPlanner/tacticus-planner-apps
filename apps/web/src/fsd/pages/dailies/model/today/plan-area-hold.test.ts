@@ -26,6 +26,8 @@ describe("planAreaHold", () => {
   it("keeps the first rows of a clipped plan visible", () => {
     expect(hold(300, 800)).toMatchObject({ kind: "clip", height: 288 })
     expect(hold(300, 350, 280)).toBeNull()
+    // Not worth it when the "Show all" strip would hide more than the clip does.
+    expect(hold(100, 300, 316)).toBeNull()
   })
 
   it("keeps cards from below the screen just out of it", () => {

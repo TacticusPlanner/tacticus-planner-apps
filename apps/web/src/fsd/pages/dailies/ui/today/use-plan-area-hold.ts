@@ -27,11 +27,15 @@ const scrollTo = (top: number) => window.scrollTo({ top, behavior: "instant" })
  * that follow it, and `showAllRef` on the strip over a clipped list's end.
  *
  * `listKey` names what the player picks about the list (Group by, Sort, the daily energy) and the
- * day: a list that changed for one of those takes its own height. So does the first list after a
- * loading or empty plan. The hold also ends once the cards below are off the screen or the page
- * changes width; `showAll` ends it on the player's own tap.
+ * day: a list that changed for one of those takes its own height. `hasRaids` says whether the plan
+ * area lists any raid: the first list after a loading or empty plan takes its own height too. The hold
+ * also ends once the cards below are off the screen or the page changes width; `showAll` ends it on
+ * the player's own tap.
  */
-export function usePlanAreaHold(raids: DailyRaidsViewModel, listKey: string) {
+export function usePlanAreaHold(
+  raids: DailyRaidsViewModel,
+  { hasRaids, listKey }: { hasRaids: boolean; listKey: string }
+) {
   const pageRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLDivElement>(null)
   const bonusRef = useRef<HTMLDivElement>(null)
@@ -44,7 +48,7 @@ export function usePlanAreaHold(raids: DailyRaidsViewModel, listKey: string) {
     shops: null,
   })
   const paintedScroll = useRef(0)
-  const shownList = useRef({ listKey, status: raids.status })
+  const shownList = useRef({ hasRaids, listKey })
   const [hold, setHold] = useState<PlanAreaHold | null>(null)
 
   const recordLayout = () => {
@@ -63,11 +67,11 @@ export function usePlanAreaHold(raids: DailyRaidsViewModel, listKey: string) {
     const area = areaRef.current
     if (!page || !area) return
     const previous = shownList.current
-    shownList.current = { listKey, status: raids.status }
+    shownList.current = { hasRaids, listKey }
     // Measured without the previous hold.
     applyHold(area, null)
     if (
-      previous.status !== "ready" ||
+      !previous.hasRaids ||
       raids.status !== "ready" ||
       previous.listKey !== listKey
     ) {
@@ -117,7 +121,7 @@ export function usePlanAreaHold(raids: DailyRaidsViewModel, listKey: string) {
         paintedScroll.current + shopsTop - pageTop - painted.current.shops
       )
     }
-  }, [raids, listKey])
+  }, [raids, hasRaids, listKey])
 
   // After the measuring above: every render records where it left the cards for the next change.
   useLayoutEffect(recordLayout)

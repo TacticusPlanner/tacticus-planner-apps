@@ -616,6 +616,20 @@ describe("TodayDashboard when a sync changes the plan", () => {
     expect(held()).toBeUndefined()
   })
 
+  it("shows the first raids after a plan with nothing left in full", () => {
+    const base = ready()
+    const nothing = { ...base.bonus, entries: [] }
+    syncTo(900, {
+      from: ready({
+        bonus: nothing,
+        raidsLeftToday: nothing,
+        today: { ...base.today, entries: [] },
+      }),
+    })
+
+    expect(held()).toBeUndefined()
+  })
+
   it("keeps the scroll position when a shorter plan ends the page above it", () => {
     const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {})
     const { rerender } = renderDashboard(ready())

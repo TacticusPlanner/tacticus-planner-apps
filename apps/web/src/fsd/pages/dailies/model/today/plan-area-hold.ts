@@ -18,6 +18,8 @@ export type PlanAreaHold = {
 const IGNORED_MOVE = 16
 /** A clipped area still shows its title and first rows. */
 const MIN_CLIPPED_HEIGHT = 288
+/** The strip with "Show all N" over a clipped list's end, on a phone: a clip must hide more than that. */
+const SHOW_ALL_STRIP_HEIGHT = 92
 /** Freed height is kept only up to this share of the screen, so a sync never leaves it empty. */
 const MAX_RESERVED_SHARE = 2 / 3
 
@@ -44,7 +46,7 @@ export function planAreaHold({
     // grow there: scrolling along with it keeps the cards in place (`usePlanAreaHold`).
     if (before <= 0 || before >= viewportHeight) return null
     const height = Math.max(naturalHeight - move, MIN_CLIPPED_HEIGHT)
-    return height < naturalHeight
+    return naturalHeight - height > SHOW_ALL_STRIP_HEIGHT
       ? { kind: "clip", height, naturalHeight }
       : null
   }

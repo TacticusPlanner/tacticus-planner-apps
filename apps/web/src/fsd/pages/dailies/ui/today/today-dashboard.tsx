@@ -69,6 +69,11 @@ export function TodayDashboard({
   const battleDialog = useCampaignBattleDialog()
   // One read for the Shops card and its glance tile.
   const shopRecommendations = useTodayShopRecommendations()
+  const view =
+    raids.status === "ready"
+      ? buildTodayView(raids, { bonusShownCount })
+      : undefined
+  const planAreaCount = view && planAreaRaidCount(view)
   const {
     areaRef,
     bonusRef,
@@ -78,22 +83,16 @@ export function TodayDashboard({
     shopsRef,
     showAll,
     showAllRef,
-  } = usePlanAreaHold(
-    raids,
-    JSON.stringify([
+  } = usePlanAreaHold(raids, {
+    hasRaids: view !== undefined && planAreaCount !== 0,
+    listKey: JSON.stringify([
       day,
       grouping,
       sort,
       raids.status === "ready" ? raids.dailyEnergy : null,
-    ])
-  )
+    ]),
+  })
   const clipped = hold?.kind === "clip"
-  const view =
-    raids.status === "ready"
-      ? buildTodayView(raids, { bonusShownCount })
-      : undefined
-
-  const planAreaCount = view && planAreaRaidCount(view)
 
   // Bonus raids take the plan's place once the energy limit is spent, and whenever the plan shows no
   // node (empty, or every node raided out) but bonus raids are left (as the old lanes showed only
