@@ -178,8 +178,6 @@
     "primeModifiers": "Modificadores de prime",
     "modifiers": "Modificadores",
     "noPrimeModifiers": "Sin modificadores de prime para este jefe.",
-    "modifierReduces": "Reduce {{name}}",
-    "modifierIncreases": "Aumenta {{name}}",
     "stepHealth": "{{health}} PS",
     "abilityTextLevelCaption": "Valores mostrados para el nivel de habilidad {{level}}",
     "adjustedStatsHeading": "Estadísticas ajustadas",

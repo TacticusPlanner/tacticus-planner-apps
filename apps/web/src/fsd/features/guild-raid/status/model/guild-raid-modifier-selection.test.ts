@@ -11,7 +11,12 @@ function modifier(
 ): GuildRaidModifierView {
   return {
     modifierId: "mod-1",
-    description: { kind: "amount", text: "-10%" },
+    effect: {
+      type: "bossStatPctDecrease",
+      target: "dmg",
+      amount: 10,
+      bossUnitSetId: "GuildBoss4Boss1OrksGhazghkull",
+    },
     activation: { kind: "known", remainingHp: 9000, active: false },
     ...overrides,
   }

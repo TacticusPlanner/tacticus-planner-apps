@@ -178,8 +178,6 @@
     "primeModifiers": "Modificateurs de prime",
     "modifiers": "Modificateurs",
     "noPrimeModifiers": "Aucun modificateur de prime pour ce boss.",
-    "modifierReduces": "Réduit {{name}}",
-    "modifierIncreases": "Augmente {{name}}",
     "stepHealth": "{{health}} PV",
     "abilityTextLevelCaption": "Valeurs affichées pour le niveau de compétence {{level}}",
     "adjustedStatsHeading": "Statistiques ajustées",

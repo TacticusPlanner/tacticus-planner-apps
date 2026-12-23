@@ -5,7 +5,9 @@ import type { RaidBossEncounterModifier } from "../model/types"
 // (`{ hpLost, modifierId, type, target, subtarget?, amount }`), so there is no separate lookup table.
 
 /** `subtarget` is a comma-separated list of the ability variables / unit ids a modifier acts on. */
-export function parseSubtargets(modifier: RaidBossEncounterModifier): string[] {
+export function parseSubtargets(
+  modifier: Pick<RaidBossEncounterModifier, "subtarget">
+): string[] {
   return modifier.subtarget ? modifier.subtarget.split(",") : []
 }
 

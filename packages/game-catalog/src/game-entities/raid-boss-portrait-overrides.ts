@@ -113,6 +113,10 @@ export const fieldNpcPortraitOverrides: Record<string, string> = {
     "datamines/atlases/ui_image_RoundPortrait_tyran_barbgaunt_01.webp",
   GuildBoss7Npc1AstraGuardsman:
     "datamines/atlases/ui_image_RoundPortrait_astra_npc_01.webp",
+  GuildBoss7Npc4Mortar:
+    "datamines/atlases/ui_image_RoundPortrait_astra_mortar_01.webp",
+  GuildBoss8Npc1EldarGuardian:
+    "datamines/atlases/ui_image_portrait_aelda_guardian_01.webp",
   GuildBoss8Npc2EldarWarlock:
     "datamines/atlases/ui_image_RoundPortrait_aelda_warlock_01.webp",
   GuildBoss9Npc3ThousRubricMarine:

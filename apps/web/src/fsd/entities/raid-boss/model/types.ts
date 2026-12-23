@@ -53,7 +53,12 @@ type RaidBossPrimeModifiers = {
  */
 export type ModifierContext =
   | { kind: "boss"; primes: RaidBossPrimeModifiers[] }
-  | { kind: "prime"; modifiers: RaidBossEncounterModifier[] }
+  | {
+      kind: "prime"
+      modifiers: RaidBossEncounterModifier[]
+      /** The boss the prime is fought alongside, which the modifiers weaken. */
+      bossUnitSetId: string
+    }
   | { kind: "none" }
 
 /** One prime's panel in the adjusted-stats view: its modifier schedule rescaled to its own HP. */

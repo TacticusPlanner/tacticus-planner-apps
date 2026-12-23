@@ -21,6 +21,7 @@ import {
   ToggleGroupItem,
 } from "@workspace/ui/components/toggle-group"
 
+import { useGuildRaidCatalog } from "@/features/guild-raid/status"
 import { ItemIcon, useItemName } from "@/shared/equipment"
 import { useNumberFormat } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
@@ -34,7 +35,6 @@ import type {
   RaidTarget,
 } from "../../../model/guild-raids/damage/raid-targets"
 import { useGuildRaidDamage } from "../../../model/guild-raids/damage/use-guild-raid-damage"
-import { useGuildRaidCatalog } from "../../../model/guild-raids/use-guild-raid-catalog"
 
 /** Heroes listed before "Show all". */
 const TOP_COUNT = 10

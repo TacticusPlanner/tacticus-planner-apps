@@ -181,8 +181,27 @@ describe("buildModifierContext", () => {
     )
     expect(ctx).toEqual({
       kind: "prime",
+      bossUnitSetId: "the-boss",
       modifiers: [mod({ modifierId: "a" })],
     })
+  })
+
+  it("finds a prime's boss wherever it is in the set, and falls back to the prime without one", () => {
+    const bossOf = (encounters: ReturnType<typeof encounter>[]) => {
+      const season = { tiers: [{ sets: [{ encounters }] }] }
+      return buildModifierContext(
+        { ...withPrimes, seasons: { s1: season } } as never,
+        boss("prime", "prime-a"),
+        2,
+        (id) => id
+      )
+    }
+    const prime = encounter("prime-a", 3, { encounterType: "Crystal" })
+
+    expect(bossOf([prime, encounter("the-boss", 3)])).toMatchObject({
+      bossUnitSetId: "the-boss",
+    })
+    expect(bossOf([prime])).toMatchObject({ bossUnitSetId: "prime-a" })
   })
 
   it("returns none when the unit has no encounter", () => {

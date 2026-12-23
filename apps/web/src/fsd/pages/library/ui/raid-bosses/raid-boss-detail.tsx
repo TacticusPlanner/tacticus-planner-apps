@@ -21,8 +21,8 @@ import {
 } from "@workspace/ui/components/table"
 
 import {
-  describeModifier,
   humanizeToken,
+  useModifierText,
   RaidBossPortrait,
 } from "@/entities/raid-boss"
 import type {
@@ -97,10 +97,14 @@ function RarityTier({
 
 function ModifierRows({
   modifiers,
+  bossUnitSetId,
 }: {
   modifiers: RaidBossEncounterModifier[]
+  bossUnitSetId: string
 }) {
   const { t } = useTranslation("library")
+
+  const modifierText = useModifierText()
 
   // The raw `hpLost` values are an `i/N` fraction of an authoring-time HP baseline, not a usable
   // absolute or percent (see V1's `scaleModifierHpLost`). They only order the schedule, so the row
@@ -110,26 +114,18 @@ function ModifierRows({
   return (
     <ul className="flex flex-col gap-1">
       {modifiers.map((modifier, index) => {
-        const described = describeModifier(modifier)
         return (
           <li
             key={`${modifier.modifierId}-${index}`}
             className="flex justify-between gap-3"
           >
-            <span className="text-muted-foreground">
+            <span className="shrink-0 text-muted-foreground">
               {t("raidBosses.atHpLost", {
                 hpLost: Math.round((100 * (index + 1)) / total),
               })}
             </span>
             <span className="text-right font-medium">
-              {described.kind === "amount"
-                ? described.text
-                : t(
-                    described.direction === "increases"
-                      ? "raidBosses.modifierIncreases"
-                      : "raidBosses.modifierReduces",
-                    { name: described.label }
-                  )}
+              {modifierText({ ...modifier, bossUnitSetId })}
             </span>
           </li>
         )
@@ -397,7 +393,10 @@ export function RaidBossDetail({
           </p>
         ) : modifierContext.kind === "prime" ? (
           modifierContext.modifiers.length > 0 ? (
-            <ModifierRows modifiers={modifierContext.modifiers} />
+            <ModifierRows
+              modifiers={modifierContext.modifiers}
+              bossUnitSetId={modifierContext.bossUnitSetId}
+            />
           ) : (
             <p className="text-sm text-muted-foreground">
               {t("raidBosses.noModifiers")}
@@ -414,7 +413,10 @@ export function RaidBossDetail({
               >
                 <h4 className="mb-2 font-medium">{prime.name}</h4>
                 {prime.modifiers.length > 0 ? (
-                  <ModifierRows modifiers={prime.modifiers} />
+                  <ModifierRows
+                    modifiers={prime.modifiers}
+                    bossUnitSetId={unit.unitSetId}
+                  />
                 ) : (
                   <p className="text-muted-foreground">
                     {t("raidBosses.noModifiers")}

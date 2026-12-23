@@ -178,8 +178,6 @@
     "primeModifiers": "Prime-Modifikatoren",
     "modifiers": "Modifikatoren",
     "noPrimeModifiers": "Keine Prime-Modifikatoren für diesen Boss.",
-    "modifierReduces": "Reduziert {{name}}",
-    "modifierIncreases": "Erhöht {{name}}",
     "stepHealth": "{{health}} LP",
     "abilityTextLevelCaption": "Werte für Fähigkeitsstufe {{level}}",
     "adjustedStatsHeading": "Angepasste Werte",
