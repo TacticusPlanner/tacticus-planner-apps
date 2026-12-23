@@ -177,6 +177,62 @@ describe("runTokenSupply", () => {
     expect(now).toMatchObject({ bonusDelivery: 0, total: 32 })
   })
 
+  describe("a what-if that spends more tokens than the bucket holds", () => {
+    const spending = (tokens: number, runs?: LegendaryEventRunInputs[]) => {
+      const base = worked(runs && { runs })
+      const progress = base.progress!
+      return runTokenSupply({
+        ...base,
+        progress: {
+          ...progress,
+          currentEventTokens: {
+            ...progress.currentEventTokens!,
+            current: 3 - tokens,
+          },
+        },
+      })
+    }
+
+    it("pays with the run's later free tokens first", () => {
+      expect(spending(10)?.[1]).toMatchObject({
+        free: 18,
+        ad: 4,
+        adTodayPending: true,
+        total: 22,
+      })
+      expect(spending(10)?.[1]).not.toHaveProperty("overspend")
+    })
+
+    it("then pays with ad tokens and bonus delivery", () => {
+      expect(spending(30, [premiumRun(2, 10)])?.[1]).toMatchObject({
+        free: 0,
+        ad: 2,
+        bonusDelivery: 6,
+        total: 8,
+        overspend: { ad: 2, bonusDelivery: 0, unpaid: 0 },
+      })
+      expect(spending(34, [premiumRun(2, 10)])?.[1]).toMatchObject({
+        free: 0,
+        ad: 0,
+        adTodayPending: false,
+        bonusDelivery: 4,
+        total: 4,
+        overspend: { ad: 4, bonusDelivery: 2, unpaid: 0 },
+      })
+    })
+
+    it("never supplies fewer than 0 tokens, and leaves the next run alone", () => {
+      const supply = spending(40)
+      expect(supply?.[1]).toMatchObject({
+        free: 0,
+        ad: 0,
+        total: 0,
+        overspend: { ad: 4, bonusDelivery: 0, unpaid: 8 },
+      })
+      expect(supply?.[2]).toMatchObject({ total: 68 })
+    })
+  })
+
   it("adds bonus delivery to a planned run only with paid options on", () => {
     expect(
       runTokenSupply(worked({ runs: [premiumRun(3, 5)] }))?.[2]?.total

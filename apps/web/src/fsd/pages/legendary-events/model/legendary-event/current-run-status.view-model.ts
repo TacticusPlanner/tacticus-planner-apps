@@ -188,7 +188,8 @@ function goalOf(
 }
 
 /** The ad and bonus delivery tokens the run's `tokenInRun`th token counts on: the supply plays its
- *  free tokens first, then the ad tokens, then bonus delivery. */
+ *  free tokens first, then the ad tokens, then bonus delivery. Those a what-if's ticks took count
+ *  too: the player still has to watch or buy them. */
 function countsOn(
   tokenInRun: number,
   supply: RunForecast["supply"]
@@ -196,7 +197,13 @@ function countsOn(
   const beyondFree = tokenInRun - supply.free
   if (beyondFree <= 0) return null
   const ad = Math.min(beyondFree, supply.ad)
-  return { ad, bonusDelivery: beyondFree > ad && supply.bonusDelivery > 0 }
+  const { overspend } = supply
+  return {
+    ad: ad + (overspend?.ad ?? 0),
+    bonusDelivery:
+      (beyondFree > ad && supply.bonusDelivery > 0) ||
+      (overspend?.bonusDelivery ?? 0) > 0,
+  }
 }
 
 /** The plan's open upgrade goals, which the forecast does not count until they are done. */

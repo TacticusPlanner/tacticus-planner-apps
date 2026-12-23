@@ -30,6 +30,28 @@ const ready = (view: ReturnType<typeof buildTokenPlanView>) => {
 }
 
 describe("buildTokenPlanView", () => {
+  it("plans the next run when a what-if spends more tokens than this run has left", () => {
+    const input = workedViewInput()
+    const progress = input.progress as LegendaryEventProgress
+    // Run 2 supplies 32 more tokens; the ticked battles take 40.
+    const view = ready(
+      buildTokenPlanView({
+        ...input,
+        progress: {
+          ...progress,
+          currentEventTokens: { ...progress.currentEventTokens!, current: -37 },
+        },
+      })
+    )
+
+    expect(
+      view.byRun?.sections.map(({ run, start, count }) => [run, start, count])
+    ).toEqual([
+      [2, 0, 0],
+      [3, 0, view.plan.tokens.length],
+    ])
+  })
+
   it("plans the worked Uthar example with its next token, lanes and forecast", () => {
     const view = ready(buildTokenPlanView(workedViewInput()))
 
