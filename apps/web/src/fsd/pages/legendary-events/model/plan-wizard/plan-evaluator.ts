@@ -36,6 +36,13 @@ export const NO_TEAM_ADJUSTMENTS: TeamAdjustments = {
   added: [],
 }
 
+/** Whether the teams differ from the suggested ones by the player's own changes. */
+export const hasTeamAdjustments = (adjustments: TeamAdjustments) =>
+  adjustments.replace ||
+  adjustments.removed.size > 0 ||
+  adjustments.edited.size > 0 ||
+  adjustments.added.length > 0
+
 export interface PlanEvaluation {
   rosters: Map<LegendaryEventRun, ReadonlyMap<string, LegendaryEventRosterUnit>>
   /** In lane order, then team order. */

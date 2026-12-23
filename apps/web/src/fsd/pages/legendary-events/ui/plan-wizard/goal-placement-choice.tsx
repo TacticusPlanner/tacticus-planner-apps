@@ -155,10 +155,25 @@ function OutcomeText({
   if (date === null) {
     return <span>{undatedText ?? t("planWizard.placement.nothingToFarm")}</span>
   }
-  const values = { date: formatEstimateDate(date, dateLocale), run }
-  let text = t("planWizard.placement.ready", values)
-  if (fit?.fits) text = t("planWizard.placement.readyInTime", values)
-  else if (fit) {
+  const values = {
+    date: formatEstimateDate(date, dateLocale, "shortWithYear"),
+    run,
+  }
+  // "All" only when every goal has a date.
+  const some = undated > 0
+  let text = t(
+    some ? "planWizard.placement.readySome" : "planWizard.placement.ready",
+    values
+  )
+  if (fit?.fits) {
+    text = t(
+      some
+        ? "planWizard.placement.readyInTimeSome"
+        : "planWizard.placement.readyInTime",
+      values
+    )
+  }
+  if (fit?.fits === false) {
     text = t(
       fit.duringEvent
         ? "planWizard.placement.readyDuring"
@@ -220,14 +235,18 @@ function MovedPlans({ plans }: { plans: readonly MovedPlan[] }) {
                 {plan.to > plan.from ? (
                   <span className="inline-flex items-center gap-1 tabular-nums">
                     <span className="text-muted-foreground">
-                      {formatEstimateDate(plan.from, dateLocale)}
+                      {formatEstimateDate(
+                        plan.from,
+                        dateLocale,
+                        "shortWithYear"
+                      )}
                     </span>
                     <ArrowRight
                       aria-label={t("planWizard.placement.movesTo")}
                       className="size-icon-sm shrink-0 text-muted-foreground"
                     />
                     <span className="font-medium">
-                      {formatEstimateDate(plan.to, dateLocale)}
+                      {formatEstimateDate(plan.to, dateLocale, "shortWithYear")}
                     </span>
                   </span>
                 ) : null}

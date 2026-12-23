@@ -39,7 +39,10 @@ import {
   showsFooterSummary,
 } from "../../model/plan-wizard/plan-summary.model"
 import type { DraftTeam } from "../../model/plan-wizard/plan-teams"
-import { usePlanWizardTutorial } from "./plan-wizard.tutorial"
+import {
+  usePlanCreatedTutorial,
+  usePlanWizardTutorial,
+} from "./plan-wizard.tutorial"
 import { PlanCreated } from "./plan-created"
 import { ReviewStep } from "./review-step"
 import { TargetStep } from "./target-step"
@@ -126,7 +129,10 @@ export function PlanWizard({
     setStep("teams")
   }
   const [created, setCreated] = useState<CreatedPlan | null>(null)
-  useTourPageSteps(usePlanWizardTutorial())
+  const wizardTour = usePlanWizardTutorial()
+  const createdTour = usePlanCreatedTutorial()
+  // The finish screen replaces everything the wizard's tour points at.
+  useTourPageSteps(created ? createdTour : wizardTour)
   const { captureEvent } = useAnalyticsActions()
   const reported = useRef(false)
   useEffect(() => {
@@ -265,6 +271,7 @@ export function PlanWizard({
     }
     const startUnit = units[0]
     setCreated({
+      action: createAction(sent),
       goals,
       existingGoals,
       teams,
@@ -275,6 +282,7 @@ export function PlanWizard({
           : null,
       readyDate:
         placed.status === "ready" ? placed[placed.placement].date : null,
+      undated: placed.status === "ready" ? placed[placed.placement].undated : 0,
       projectId: result.projectId,
     })
   }

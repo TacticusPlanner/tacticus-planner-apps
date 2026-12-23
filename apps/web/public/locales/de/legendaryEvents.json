@@ -854,6 +854,10 @@
         "footer": {
           "title": "Zurück und Weiter",
           "content": "Hier wechselst du zwischen den Schritten. Der letzte Schritt erstellt Ziele, Projekt und Teams auf einmal."
+        },
+        "created": {
+          "title": "Wie es weitergeht",
+          "content": "Dein Plan ist gespeichert. Von hier kommst du zu den Seiten, die er geändert hat."
         }
       }
     }
@@ -1578,7 +1582,8 @@
       "headingDays_other": "Nutze die verbleibenden {{count}} Tage",
       "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
       "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}.",
-      "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen"
+      "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen",
+      "goToReview": "Weiter zu Prüfen"
     },
     "teams": {
       "yours": "Deins",
@@ -1628,7 +1633,6 @@
         "failed": "Fehlgeschlagen"
       },
       "newProjectNameLabel": "Name des neuen Projekts",
-      "heading": "Bereit zum Erstellen",
       "removeTeam": "{{name}} aus {{lane}} entfernen",
       "updateTeam": "{{name}} in {{lane}} aktualisieren",
       "createTeam": "{{name}} in {{lane}} erstellen",
@@ -1636,8 +1640,8 @@
       "updateTeamNamed": "{{name}} aktualisieren",
       "removeTeamNamed": "{{name}} entfernen",
       "finalOnceDone": "Erreicht mit {{points}} Punkten Reserve, sobald die Verbesserungen fertig sind",
-      "today": "Bis dahin zählt die Eventseite deinen heutigen Kader: {{step}}, {{points}} Punkte",
-      "todayNone": "Bis dahin zählt die Eventseite deinen heutigen Kader: keine neue Stufe, {{points}} Punkte",
+      "today": "Bis die Verbesserungen fertig sind, zählt die Eventseite deinen heutigen Kader: {{step}}, {{points}} Punkte",
+      "todayNone": "Bis die Verbesserungen fertig sind, zählt die Eventseite deinen heutigen Kader: keine neue Stufe, {{points}} Punkte",
       "existingGoals": "Bereits geplant, kommen ins Projekt",
       "noProject": "Keine Ziele zu erstellen, daher entsteht kein Projekt.",
       "unlock": "Freischalten",
@@ -1729,6 +1733,8 @@
       },
       "ready": "Alle fertig bis {{date}}.",
       "readyInTime": "Alle fertig bis {{date}}, rechtzeitig für Durchlauf {{run}}.",
+      "readySome": "Ziele mit Termin sind bis {{date}} fertig.",
+      "readyInTimeSome": "Ziele mit Termin sind bis {{date}} fertig, rechtzeitig für Durchlauf {{run}}.",
       "readyDuring": "Fertig bis {{date}}, während Durchlauf {{run}}.",
       "readyLate": "Fertig bis {{date}}, nach Durchlauf {{run}}.",
       "undated_one": "{{count}} Ziel hat keinen Termin: etwas dafür ist noch nicht farmbar.",
@@ -1748,8 +1754,10 @@
     },
     "created": {
       "heading": "Plan erstellt",
+      "saved": "Plan gespeichert",
       "startWith": "Seine Ziele kommen jetzt zuerst. Öffne die heutigen Raids und beginne mit {{name}}.",
       "readyBy": "Seine Ziele kommen nach deinen anderen Zielen: alle fertig bis {{date}}.",
+      "readyBySome": "Seine Ziele kommen nach deinen anderen Zielen: die mit Termin sind bis {{date}} fertig.",
       "openRaids": "Heutige Raids öffnen",
       "openEvent": "Eventseite öffnen",
       "openProject": "Projekt öffnen",

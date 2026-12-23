@@ -7,6 +7,7 @@ import type {
 import type { ProjectDeadline, ProjectSummary } from "@/entities/project"
 
 import { chainGoalSpecs } from "./plan-create"
+import type { CreateAction } from "./plan-create"
 import type { UnitGoalChain } from "./plan-draft"
 
 /** Where the plan's goals go among the account's goals: farmed before them, or after. */
@@ -158,6 +159,8 @@ export const placementMatters = (
 
 /** What Create made, for the finish screen. */
 export interface CreatedPlan {
+  /** What the Create button did, for the screen's heading. */
+  action: CreateAction
   goals: number
   /** Goals that already existed, added to the project. */
   existingGoals: number
@@ -168,5 +171,7 @@ export interface CreatedPlan {
   startWith: string | null
   /** When the goals are all ready, where known. */
   readyDate: string | null
+  /** How many goals have no date, so "all ready by" would not be true. */
+  undated: number
   projectId: string | null
 }

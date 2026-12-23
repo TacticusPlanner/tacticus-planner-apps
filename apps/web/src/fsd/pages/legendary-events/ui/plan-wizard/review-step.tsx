@@ -97,9 +97,7 @@ export function ReviewStep({
 
   return (
     <section className="flex flex-col gap-5" data-testid="plan-wizard-review">
-      <h2 className="text-lg font-semibold">
-        {t("planWizard.review.heading")}
-      </h2>
+      <h2 className="text-lg font-semibold">{t("planWizard.steps.review")}</h2>
       <ReviewSummary
         draft={draft}
         goalDays={readyDate === null ? null : daysUntil(readyDate)}

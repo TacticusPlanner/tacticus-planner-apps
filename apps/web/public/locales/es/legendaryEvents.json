@@ -854,6 +854,10 @@
         "footer": {
           "title": "Atrás y Siguiente",
           "content": "Muévete entre los pasos desde aquí. El último paso crea los objetivos, el proyecto y los equipos de una vez."
+        },
+        "created": {
+          "title": "Qué hacer ahora",
+          "content": "Tu plan está guardado. Desde aquí puedes ir a las páginas que ha cambiado."
         }
       }
     }
@@ -1578,7 +1582,8 @@
       "headingDays_other": "Aprovecha los {{count}} días que quedan",
       "beyondShort": "Tu plantilla ya alcanza el objetivo. Con estas mejoras quedas a {{points}} puntos de {{step}}.",
       "beyondReached": "Tu plantilla ya alcanza el objetivo. Estas mejoras alcanzan también {{step}}.",
-      "skipTeams": "Usar los equipos sugeridos e ir a Revisar"
+      "skipTeams": "Usar los equipos sugeridos e ir a Revisar",
+      "goToReview": "Ir a Revisar"
     },
     "teams": {
       "yours": "Tuyo",
@@ -1628,7 +1633,6 @@
         "failed": "Fallido"
       },
       "newProjectNameLabel": "Nombre del proyecto nuevo",
-      "heading": "Listo para crear",
       "removeTeam": "Quitar {{name}} de {{lane}}",
       "updateTeam": "Actualizar {{name}} en {{lane}}",
       "createTeam": "Crear {{name}} en {{lane}}",
@@ -1636,8 +1640,8 @@
       "updateTeamNamed": "Actualizar {{name}}",
       "removeTeamNamed": "Quitar {{name}}",
       "finalOnceDone": "Alcanzado con {{points}} puntos de sobra cuando terminen las mejoras",
-      "today": "Hasta entonces, la página del evento cuenta tu plantilla de hoy: {{step}}, {{points}} puntos",
-      "todayNone": "Hasta entonces, la página del evento cuenta tu plantilla de hoy: ningún paso nuevo, {{points}} puntos",
+      "today": "Hasta que las mejoras estén listas, la página del evento cuenta tu plantilla de hoy: {{step}}, {{points}} puntos",
+      "todayNone": "Hasta que las mejoras estén listas, la página del evento cuenta tu plantilla de hoy: ningún paso nuevo, {{points}} puntos",
       "existingGoals": "Ya planificados, se añaden al proyecto",
       "noProject": "No hay objetivos que crear, así que no se crea un proyecto.",
       "unlock": "Desbloquear",
@@ -1729,6 +1733,8 @@
       },
       "ready": "Todos listos para el {{date}}.",
       "readyInTime": "Todos listos para el {{date}}, a tiempo para la ronda {{run}}.",
+      "readySome": "Los objetivos con fecha estarán listos para el {{date}}.",
+      "readyInTimeSome": "Los objetivos con fecha estarán listos para el {{date}}, a tiempo para la ronda {{run}}.",
       "readyDuring": "Listos para el {{date}}, durante la ronda {{run}}.",
       "readyLate": "Listos para el {{date}}, después de la ronda {{run}}.",
       "undated_one": "{{count}} objetivo no tiene fecha: necesita algo que aún no se puede farmear.",
@@ -1748,8 +1754,10 @@
     },
     "created": {
       "heading": "Plan creado",
+      "saved": "Plan guardado",
       "startWith": "Sus objetivos van primero ahora. Abre los raids de hoy y empieza con {{name}}.",
       "readyBy": "Sus objetivos van después de los demás: todos listos para el {{date}}.",
+      "readyBySome": "Sus objetivos van después de los demás: los que tienen fecha estarán listos para el {{date}}.",
       "openRaids": "Abrir los raids de hoy",
       "openEvent": "Abrir la página del evento",
       "openProject": "Abrir el proyecto",

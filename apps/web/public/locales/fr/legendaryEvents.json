@@ -854,6 +854,10 @@
         "footer": {
           "title": "Retour et Suivant",
           "content": "Passez d'une étape à l'autre ici. La dernière étape crée les objectifs, le projet et les équipes en une fois."
+        },
+        "created": {
+          "title": "Et maintenant ?",
+          "content": "Votre plan est enregistré. D’ici, vous pouvez aller aux pages qu’il a modifiées."
         }
       }
     }
@@ -1578,7 +1582,8 @@
       "headingDays_other": "Profitez des {{count}} jours restants",
       "beyondShort": "Votre effectif atteint déjà l'objectif. Avec ces améliorations, il manque {{points}} points pour {{step}}.",
       "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}.",
-      "skipTeams": "Utiliser les équipes suggérées et passer à Vérifier"
+      "skipTeams": "Utiliser les équipes suggérées et passer à Vérifier",
+      "goToReview": "Passer à Vérifier"
     },
     "teams": {
       "yours": "La vôtre",
@@ -1628,7 +1633,6 @@
         "failed": "Échec"
       },
       "newProjectNameLabel": "Nom du nouveau projet",
-      "heading": "Prêt à créer",
       "removeTeam": "Retirer {{name}} de {{lane}}",
       "updateTeam": "Mettre à jour {{name}} dans {{lane}}",
       "createTeam": "Créer {{name}} dans {{lane}}",
@@ -1636,8 +1640,8 @@
       "updateTeamNamed": "Mettre à jour {{name}}",
       "removeTeamNamed": "Retirer {{name}}",
       "finalOnceDone": "Atteint avec {{points}} points de marge une fois les améliorations terminées",
-      "today": "D’ici là, la page de l’événement compte votre effectif du jour : {{step}}, {{points}} points",
-      "todayNone": "D’ici là, la page de l’événement compte votre effectif du jour : aucun nouveau palier, {{points}} points",
+      "today": "Tant que les améliorations ne sont pas terminées, la page de l’événement compte votre effectif du jour : {{step}}, {{points}} points",
+      "todayNone": "Tant que les améliorations ne sont pas terminées, la page de l’événement compte votre effectif du jour : aucun nouveau palier, {{points}} points",
       "existingGoals": "Déjà planifiés, ajoutés au projet",
       "noProject": "Aucun objectif à créer, donc aucun projet n'est créé.",
       "unlock": "Débloquer",
@@ -1729,6 +1733,8 @@
       },
       "ready": "Tous prêts d’ici le {{date}}.",
       "readyInTime": "Tous prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
+      "readySome": "Les objectifs avec une date sont prêts d’ici le {{date}}.",
+      "readyInTimeSome": "Les objectifs avec une date sont prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
       "readyDuring": "Prêts d’ici le {{date}}, pendant la manche {{run}}.",
       "readyLate": "Prêts d’ici le {{date}}, après la manche {{run}}.",
       "undated_one": "{{count}} objectif n’a pas de date : il lui faut quelque chose qui ne se farme pas encore.",
@@ -1748,8 +1754,10 @@
     },
     "created": {
       "heading": "Plan créé",
+      "saved": "Plan enregistré",
       "startWith": "Ses objectifs passent maintenant en premier. Ouvrez les raids du jour et commencez par {{name}}.",
       "readyBy": "Ses objectifs passent après les autres : tous prêts d’ici le {{date}}.",
+      "readyBySome": "Ses objectifs passent après les autres : ceux qui ont une date sont prêts d’ici le {{date}}.",
       "openRaids": "Ouvrir les raids du jour",
       "openEvent": "Ouvrir la page de l’événement",
       "openProject": "Ouvrir le projet",

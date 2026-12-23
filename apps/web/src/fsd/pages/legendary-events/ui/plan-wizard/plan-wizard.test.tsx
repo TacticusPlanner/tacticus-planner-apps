@@ -374,6 +374,13 @@ describe("PlanWizard", () => {
       "/plan/goals?project=project-1"
     )
     expect(screen.queryByTestId("plan-wizard-footer")).not.toBeInTheDocument()
+    // Its own tour: the wizard's points at nothing here.
+    expect(tourSteps).toMatchObject({
+      desktop: [{ target: '[data-testid="plan-wizard-created-actions"]' }],
+    })
+    expect(
+      screen.getByTestId("plan-wizard-created-actions")
+    ).toBeInTheDocument()
   })
 
   it("asks when to farm the goals, starts on First when only that is in time, and sends the order", async () => {
@@ -387,13 +394,16 @@ describe("PlanWizard", () => {
     )
     await next()
     // Straight to Review, with the teams as suggested.
+    expect(screen.getByTestId("plan-wizard-skip-teams")).toHaveTextContent(
+      "Use the suggested teams and go to Review"
+    )
     await userEvent.click(screen.getByTestId("plan-wizard-skip-teams"))
     const first = screen.getByTestId("plan-wizard-placement-first")
     const after = screen.getByTestId("plan-wizard-placement-after")
     expect(calls.at(-1)?.length).toBeGreaterThan(0)
     expect(within(first).getByRole("radio")).toBeChecked()
     expect(first).toHaveTextContent("All ready by Oct 20, in time for run 3.")
-    expect(after).toHaveTextContent("Ready by May 1, after run 3.")
+    expect(after).toHaveTextContent("Ready by May 1, 2027, after run 3.")
     expect(screen.queryByTestId("plan-wizard-final-late")).toBeNull()
     await userEvent.click(within(after).getByRole("radio"))
     expect(screen.getByTestId("plan-wizard-final-late")).toHaveTextContent(
@@ -758,6 +768,18 @@ describe("PlanWizard", () => {
     ).toHaveAttribute("data-step", chosen.dataset.step)
     expect(screen.getByTestId("plan-wizard-summary-moved")).toHaveTextContent(
       ""
+    )
+  })
+
+  it("stops promising the suggested teams once one was changed", async () => {
+    renderWizard()
+    await searchOver()
+    await next()
+    await next()
+    await userEvent.click(screen.getAllByTestId("plan-wizard-team-remove")[0]!)
+    await userEvent.click(screen.getByRole("button", { name: "Back" }))
+    expect(screen.getByTestId("plan-wizard-skip-teams")).toHaveTextContent(
+      /^Go to Review$/
     )
   })
 

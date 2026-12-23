@@ -29,9 +29,11 @@ export function PlanCreated({
     heading.current?.focus({ preventScroll: true })
   }, [])
   const {
+    action,
     goals,
     existingGoals,
     teams,
+    undated,
     placement,
     startWith,
     readyDate,
@@ -40,16 +42,37 @@ export function PlanCreated({
   const made = [
     goals > 0 ? t("planWizard.counts.goals", { count: goals }) : null,
     teams > 0 ? t("planWizard.counts.teams", { count: teams }) : null,
-    existingGoals > 0
+    // The heading already says it when nothing else was made.
+    existingGoals > 0 && action !== "addGoals"
       ? t("planWizard.created.goalsAdded", { count: existingGoals })
       : null,
   ].filter((part) => part !== null)
-  const date = formatEstimateDate(readyDate, dateLocale)
+  const date = formatEstimateDate(readyDate, dateLocale, "shortWithYear")
   let next: string | null = null
   if (placement === "first" && startWith !== null) {
     next = t("planWizard.created.startWith", { name: startWith })
   } else if (placement === "after" && date !== null) {
-    next = t("planWizard.created.readyBy", { date })
+    next = t(
+      undated > 0
+        ? "planWizard.created.readyBySome"
+        : "planWizard.created.readyBy",
+      { date }
+    )
+  }
+  const headline = () => {
+    switch (action) {
+      case "create": {
+        return t("planWizard.created.heading")
+      }
+      case "addGoals": {
+        return t("planWizard.created.goalsAdded", { count: existingGoals })
+      }
+      case "saveRunInputs":
+      case "removeTeams":
+      case "done": {
+        return t("planWizard.created.saved")
+      }
+    }
   }
   return (
     <div
@@ -65,7 +88,7 @@ export function PlanCreated({
           ref={heading}
           tabIndex={-1}
         >
-          {t("planWizard.created.heading")}
+          {headline()}
         </h2>
         {made.length > 0 ? (
           <p className="text-sm text-muted-foreground">{made.join(" · ")}</p>
@@ -76,7 +99,10 @@ export function PlanCreated({
           {next}
         </p>
       )}
-      <div className="flex w-full flex-col gap-2">
+      <div
+        className="flex w-full flex-col gap-2"
+        data-testid="plan-wizard-created-actions"
+      >
         {placement === null ? null : (
           <Button asChild data-testid="plan-wizard-created-raids">
             <Link to="/dailies/raids">{t("planWizard.created.openRaids")}</Link>

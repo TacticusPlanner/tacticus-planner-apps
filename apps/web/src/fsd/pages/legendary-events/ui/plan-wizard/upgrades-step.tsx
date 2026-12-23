@@ -18,6 +18,7 @@ import type {
   ShortfallReason,
   UpgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
+import { hasTeamAdjustments } from "../../model/plan-wizard/plan-evaluator"
 import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
@@ -44,7 +45,7 @@ export function UpgradesStep({
   onSkipTeams,
 }: {
   draft: PlanDraft
-  /** Opens Review with the suggested teams as they are. */
+  /** Opens Review with the teams as they are. */
   onSkipTeams: () => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
@@ -272,7 +273,9 @@ export function UpgradesStep({
         onClick={onSkipTeams}
         variant="link"
       >
-        {t("planWizard.upgrades.skipTeams")}
+        {hasTeamAdjustments(draft.adjustments)
+          ? t("planWizard.upgrades.goToReview")
+          : t("planWizard.upgrades.skipTeams")}
       </Button>
     </section>
   )

@@ -854,6 +854,10 @@
         "footer": {
           "title": "Back and Next",
           "content": "Move between the steps here. The last step creates the goals, the project and the teams in one go."
+        },
+        "created": {
+          "title": "What to do next",
+          "content": "Your plan is saved. Go on from here to the pages it changed."
         }
       }
     }
@@ -1578,7 +1582,8 @@
       "headingDays_other": "Use the {{count}} days left",
       "beyondShort": "Your roster already reaches the target. These upgrades take you within {{points}} points of {{step}}.",
       "beyondReached": "Your roster already reaches the target. These upgrades reach {{step}} too.",
-      "skipTeams": "Use the suggested teams and go to Review"
+      "skipTeams": "Use the suggested teams and go to Review",
+      "goToReview": "Go to Review"
     },
     "teams": {
       "yours": "Yours",
@@ -1628,7 +1633,6 @@
         "failed": "Failed"
       },
       "newProjectNameLabel": "New project name",
-      "heading": "Ready to create",
       "removeTeam": "Remove {{name}} from {{lane}}",
       "updateTeam": "Update {{name}} in {{lane}}",
       "createTeam": "Create {{name}} in {{lane}}",
@@ -1636,8 +1640,8 @@
       "updateTeamNamed": "Update {{name}}",
       "createTeamNamed": "Create {{name}}",
       "finalOnceDone": "Reached with {{points}} points spare once the upgrades are done",
-      "today": "Until then the event page counts today’s roster: {{step}}, {{points}} points",
-      "todayNone": "Until then the event page counts today’s roster: no new step, {{points}} points",
+      "today": "Until the upgrades are done, the event page counts today’s roster: {{step}}, {{points}} points",
+      "todayNone": "Until the upgrades are done, the event page counts today’s roster: no new step, {{points}} points",
       "existingGoals": "Already planned, added to the project",
       "noProject": "No goals to create, so no project is made.",
       "unlock": "Unlock",
@@ -1729,6 +1733,8 @@
       },
       "ready": "All ready by {{date}}.",
       "readyInTime": "All ready by {{date}}, in time for run {{run}}.",
+      "readySome": "Goals with a date are ready by {{date}}.",
+      "readyInTimeSome": "Goals with a date are ready by {{date}}, in time for run {{run}}.",
       "readyDuring": "Ready by {{date}}, during run {{run}}.",
       "readyLate": "Ready by {{date}}, after run {{run}}.",
       "undated_one": "{{count}} goal has no date: something it needs can’t be farmed yet.",
@@ -1748,8 +1754,10 @@
     },
     "created": {
       "heading": "Plan created",
+      "saved": "Plan saved",
       "startWith": "Its goals come first now. Open today’s raids and start with {{name}}.",
       "readyBy": "Its goals come after your other goals: all ready by {{date}}.",
+      "readyBySome": "Its goals come after your other goals: those with a date are ready by {{date}}.",
       "openRaids": "Open today’s raids",
       "openEvent": "Open the event page",
       "openProject": "Open the project",

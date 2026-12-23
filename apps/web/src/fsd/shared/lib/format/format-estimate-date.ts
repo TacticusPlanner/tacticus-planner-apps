@@ -15,12 +15,13 @@ import { dateTimeFormat } from "./format-date-time"
  *
  * Returns null for a value that is not a well-formed `yyyy-mm-dd` date, so callers can fall back to
  * their own empty-state copy rather than rendering "Invalid Date". `full` gives the long form with the
- * weekday and year, for a tooltip on the short date.
+ * weekday and year, for a tooltip on the short date; `shortWithYear` follows `formatShortDate`'s
+ * rule, "Jan 5, 2027" when that is not the viewer's current year.
  */
 export function formatEstimateDate(
   isoDate: string | null | undefined,
   locale: string,
-  style: "short" | "full" = "short"
+  style: "short" | "shortWithYear" | "full" = "short"
 ): string | null {
   if (!isoDate) return null
 
@@ -40,12 +41,20 @@ export function formatEstimateDate(
   if (Number.isNaN(date.getTime())) return null
 
   // `full` ("Tuesday, October 11, 2026") is the short date's tooltip, where the year and weekday fit.
-  return dateTimeFormat(
-    locale,
-    style === "full"
-      ? { dateStyle: "full", timeZone: "UTC" }
-      : { month: "short", day: "numeric", timeZone: "UTC" }
-  ).format(date)
+  if (style === "full") {
+    return dateTimeFormat(locale, {
+      dateStyle: "full",
+      timeZone: "UTC",
+    }).format(date)
+  }
+  const withYear =
+    style === "shortWithYear" && year !== new Date().getFullYear()
+  return dateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    ...(withYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  }).format(date)
 }
 
 /** The `YYYY-MM-DD` an instant falls on in the viewer's own zone, as `formatEstimateDate` reads it. */

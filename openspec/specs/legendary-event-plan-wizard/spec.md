@@ -132,7 +132,7 @@ While the reads load, the page SHALL say it is loading the plan. Until a first s
 
 ### Requirement: Wizard tour and analytics
 
-The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (progress line, run picker, target cards, Assumptions panel, the summary in the bottom bar, the bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with the verdict the upgrade search ended on, one of `reachableNow`, `needsUpgrades`, `close` and `tooAmbitious`, or `stillChecking` when the user leaves before it ends), and creating a plan (with the counts of goals created, existing goals added and teams, whether the goals were put first, after the others or there were none, and, when a part failed, which parts and why, each from a fixed list). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
+The wizard SHALL have a page tour on desktop (stepper, run picker, target cards, Assumptions panel, plan summary rail, footer) and on mobile (progress line, run picker, target cards, Assumptions panel, the summary in the bottom bar, the bottom bar), localized in en/de/es/fr. The run picker step SHALL be skipped when the plan plays one run. The finish screen SHALL have its own one-step tour on its buttons. It SHALL report analytics for opening the wizard (with the entry point), an explicit target choice (with the verdict the upgrade search ended on, one of `reachableNow`, `needsUpgrades`, `close` and `tooAmbitious`, or `stillChecking` when the user leaves before it ends), and creating a plan (with the counts of goals created, existing goals added and teams, whether the goals were put first, after the others or there were none, and, when a part failed, which parts and why, each from a fixed list). The wizard's token plan and forecast SHALL NOT report the event page's expand events.
 
 #### Scenario: Tour on mobile
 
@@ -298,7 +298,7 @@ Each removed team SHALL stay listed, struck through, with its own **Undo**; **Re
 
 ### Requirement: Review lists every write by name
 
-Review SHALL be headed "Ready to create" and open with one card: the target with the last day of its run and its verdict, whether the plan reaches it, a warning when its points count upgrades that are not all ready when the run starts, what the event page counts until the upgrades are done, then one line each for the goals (how many are new and already planned, and the days until all are ready), the teams (how many in how many lanes, and the tokens they play) and the run (its points). A line with writes behind it SHALL open to their names; one without SHALL say so ("No goals to create"). Teams to remove SHALL be counted on the line itself in destructive styling, and listed by name in it; updates and creations are listed by name. Each unit's goals SHALL show only its current and final rank and stars, and Unlock first for a unit not owned. Ticked upgrades that are already goals SHALL be listed as added to the project. The Create button SHALL carry the counts.
+Review SHALL be headed with its step's name and open with one card: the target with the last day of its run and its verdict, whether the plan reaches it, a warning when its points count upgrades that are not all ready when the run starts, what the event page counts until the upgrades are done, then one line each for the goals (how many are new and already planned, and the days until all are ready), the teams (how many in how many lanes, and the tokens they play) and the run (its points). A line with writes behind it SHALL open to their names; one without SHALL say so ("No goals to create"). Teams to remove SHALL be counted on the line itself in destructive styling, and listed by name in it; updates and creations are listed by name. Each unit's goals SHALL show only its current and final rank and stars, and Unlock first for a unit not owned. Ticked upgrades that are already goals SHALL be listed as added to the project. The Create button SHALL carry the counts.
 
 #### Scenario: Named removal and counted Create
 
@@ -581,7 +581,7 @@ A reached target's margin SHALL be labelled **Tight**, with "One lost battle can
 
 ### Requirement: Four steps with a preview before anything is written
 
-The wizard SHALL have four steps in order, each reachable by Next and Back and, once visited, from the desktop stepper: **Target**, **Upgrades**, **Teams**, **Review**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page SHALL NOT ask: the draft is kept (see "The draft survives leaving and reloading"). Next SHALL name the step it opens ("Next: upgrades"). The Upgrades step SHALL link straight to Review with the suggested teams. Each step's content is defined by its own requirement below.
+The wizard SHALL have four steps in order, each reachable by Next and Back and, once visited, from the desktop stepper: **Target**, **Upgrades**, **Teams**, **Review**. Nothing SHALL be written until Create. Changing an earlier step SHALL recompute later steps and keep the user's edits where they still apply. Leaving the page SHALL NOT ask: the draft is kept (see "The draft survives leaving and reloading"). Next SHALL name the step it opens ("Next: upgrades"). The Upgrades step SHALL link straight to Review, "Use the suggested teams and go to Review", or "Go to Review" once the user has changed a team. Each step's content is defined by its own requirement below.
 
 #### Scenario: Nothing written before Create
 
@@ -630,7 +630,7 @@ Review SHALL hold the run forecast and the token plan as sections closed until o
 
 ### Requirement: Choosing when the goals are farmed
 
-Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning, and how many goals have no date. Create SHALL wait until the dates are known; when they can't be worked out the options stay without them.
+Review SHALL ask "When should these goals be farmed?" with two options, each with the date all the plan's goals are ready: **First, before my other goals** and **After my other goals**. The dates SHALL be those of the Goals page for the same order: every Active goal with the new ones, farmed together in priority order. Each SHALL say whether that is in time for the run, during it or after it, the last two as a warning, and how many goals have no date, in which case the date SHALL be given for the goals with one, not for all. Create SHALL wait until the dates are known; when they can't be worked out the options stay without them.
 
 The option picked at first SHALL be First when After leaves the goals late for the run and First does better, else After. **First** SHALL put the plan's goals at the top of the account's order, in the plan's order; **After** SHALL leave the order as it is, the new goals at its end. When both give the same dates and move no other plan, Review SHALL show the one date and no choice. A plan without goals SHALL show nothing here.
 
@@ -664,7 +664,7 @@ First SHALL list every other active project aimed at a Legendary Event run still
 
 ### Requirement: Finish screen says what to do next
 
-After Create the wizard SHALL be replaced by a finish screen with the counts created and links to today's raids (when the plan has goals), the event page and the project (when there is one). With the goals farmed first it SHALL name the unit to start with; with them farmed after, the date they are all ready.
+After Create the wizard SHALL be replaced by a finish screen headed by what was done ("Plan created", "2 goals added to the project" when only existing goals were added, else "Plan saved"), with the counts created and links to today's raids (when the plan has goals), the event page and the project (when there is one). With the goals farmed first it SHALL name the unit to start with; with them farmed after, the date they are all ready.
 
 #### Scenario: Goals farmed first
 
