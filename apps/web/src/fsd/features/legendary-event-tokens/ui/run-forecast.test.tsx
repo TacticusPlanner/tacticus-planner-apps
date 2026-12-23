@@ -117,34 +117,35 @@ describe("RunForecastSection", () => {
     }
   )
 
-  it("shows a block per run, Done with no repeat word, and the leftover line linking to Alpha", () => {
+  it("sums finished runs up in one So far row, then a block per run ahead and the leftover line linking to Alpha", () => {
     renderForecast(buildTokenPlanView(workedViewInput()))
     expand()
 
     const runs = screen.getAllByTestId("run-forecast-run")
-    expect(runs.map((run) => run.dataset.run)).toEqual(["1", "2", "3"])
-    expect(runs[0]).toHaveTextContent("Done")
-    expect(runs[0]).not.toHaveTextContent("Finished")
+    expect(runs.map((run) => run.dataset.run)).toEqual(["2", "3"])
+    const soFar = screen.getByTestId("run-forecast-so-far")
+    expect(soFar).toHaveTextContent(/^So far/)
+    expect(soFar).toHaveTextContent("5,000")
     // The icon summary carries tokens used of the supply, points, chests and shards; the lines
     // below say only what it does not.
     expect(
-      within(runs[1]!).getByTestId("run-forecast-tokens")
+      within(runs[0]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("28 free + 4 ad · 26 left over")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-points")
+      within(runs[0]!).getByTestId("run-forecast-gain-points")
     ).toHaveTextContent("+1,136 points")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-currency")
+      within(runs[0]!).getByTestId("run-forecast-gain-currency")
     ).toHaveTextContent("+175 currency earned · 35 left after chests")
     expect(
-      within(runs[1]!).getByTestId("run-forecast-gain-chests")
+      within(runs[0]!).getByTestId("run-forecast-gain-chests")
     ).toHaveTextContent("+1 chest")
-    expect(within(runs[1]!).getByTestId("run-forecast-step")).toHaveTextContent(
+    expect(within(runs[0]!).getByTestId("run-forecast-step")).toHaveTextContent(
       "Next: Unlock · 125 shards short"
     )
-    expect(runs[1]).not.toHaveTextContent("6,136 points")
+    expect(runs[0]).not.toHaveTextContent("6,136 points")
     expect(
-      within(runs[2]!).getByTestId("run-forecast-tokens")
+      within(runs[1]!).getByTestId("run-forecast-tokens")
     ).toHaveTextContent("68 left over")
     fireEvent.click(
       screen.getByRole("button", {
@@ -157,7 +158,7 @@ describe("RunForecastSection", () => {
       screen.getAllByTestId("run-inputs-slot").map((slot) => slot.textContent)
     ).toEqual(["2", "3"])
     expect(
-      within(runs[1]!).getByTestId("run-forecast-summary")
+      within(runs[0]!).getByTestId("run-forecast-summary")
     ).toHaveTextContent("6/32")
     expect(capture).toHaveBeenCalledWith({
       type: "legendary_event_run_forecast_expanded",
@@ -165,7 +166,7 @@ describe("RunForecastSection", () => {
     })
   })
 
-  it("marks runs 1 and 2 Done and run 3 Next for Uthar between runs", () => {
+  it("shows one So far row and run 3 Next for Uthar between runs", () => {
     renderForecast(buildTokenPlanView(betweenRunsInput(UTHAR_RUN_STARTS)))
     expect(screen.getByTestId("run-forecast-header")).toHaveTextContent(
       /^By the end of run 3:/
@@ -173,10 +174,11 @@ describe("RunForecastSection", () => {
     expand()
 
     const runs = screen.getAllByTestId("run-forecast-run")
-    expect(runs.map((run) => run.dataset.run)).toEqual(["1", "2", "3"])
+    expect(runs.map((run) => run.dataset.run)).toEqual(["3"])
+    expect(screen.getAllByTestId("run-forecast-so-far")).toHaveLength(1)
     expect(
       screen.getAllByTestId("run-forecast-state").map((s) => s.textContent)
-    ).toEqual(["Done", "Done", "Next"])
+    ).toEqual(["Next"])
   })
 
   it("heads an unknown run with the next run and shows one Next block without a run number", () => {
@@ -247,7 +249,7 @@ describe("RunForecastSection", () => {
     const open = screen
       .getAllByTestId("run-forecast-run")
       .map((run) => run.querySelector("details")?.open)
-    expect(open).toEqual([undefined, true, false])
+    expect(open).toEqual([true, false])
   })
 
   it("is hidden without the event's reward ladder", () => {

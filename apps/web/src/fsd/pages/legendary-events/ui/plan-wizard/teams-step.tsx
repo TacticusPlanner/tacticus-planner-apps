@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { Pencil, Plus, Undo2, X } from "lucide-react"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@workspace/ui/components/icon-button"
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -407,24 +408,20 @@ function TeamRow({
         {team.storedId !== null ? (
           <Badge variant="outline">{t("planWizard.teams.yours")}</Badge>
         ) : null}
-        <Button
-          aria-label={t("planWizard.teams.editTeam", { name })}
+        <IconButton
           data-testid="plan-wizard-team-edit"
+          label={t("planWizard.teams.editTeam", { name })}
           onClick={onEdit}
-          size="icon"
-          variant="ghost"
         >
           <Pencil aria-hidden="true" />
-        </Button>
-        <Button
-          aria-label={t("planWizard.teams.removeTeam", { name })}
+        </IconButton>
+        <IconButton
           data-testid="plan-wizard-team-remove"
+          label={t("planWizard.teams.removeTeam", { name })}
           onClick={onRemove}
-          size="icon"
-          variant="ghost"
         >
           <X aria-hidden="true" />
-        </Button>
+        </IconButton>
       </div>
       {covered.length > 0 ? (
         // The first 3 then "+N" (4 shows whole), named in one hint that works on touch and

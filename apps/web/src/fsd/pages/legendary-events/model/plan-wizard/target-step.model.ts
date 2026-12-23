@@ -1,11 +1,13 @@
 import { eventMissions, runInputValues } from "@/entities/legendary-event"
 import type {
+  AscensionStep,
   LegendaryEvent,
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 
-import type { StepTarget } from "./plan-ceiling"
+import type { StepTarget, StepVerdict } from "./plan-ceiling"
 import type { PlanEconomy } from "./plan-inputs"
+import type { PlanDraft } from "./use-plan-draft"
 
 /** One plan run in the Assumptions header: missions planned of the catalog's, and the bundle. */
 export interface RunAssumption {
@@ -57,4 +59,21 @@ export function targetBar(
         ? null
         : share(currentPoints),
   }
+}
+
+/** A step's verdict, or `checking` while run inputs settle or the upgrade search runs. Upgrades only
+ *  add points, so a step reachable now stays settled during the search. */
+export function targetVerdict(
+  draft: Pick<PlanDraft, "options" | "recommendations" | "settling">,
+  step: AscensionStep
+): StepVerdict["kind"] | "checking" {
+  const kind =
+    draft.options.options.find((entry) => entry.target.step === step)?.verdict
+      .kind ?? "tooAmbitious"
+  const searching =
+    draft.recommendations.status === "running" ||
+    draft.recommendations.status === "estimating"
+  return draft.settling || (searching && kind !== "reachableNow")
+    ? "checking"
+    : kind
 }

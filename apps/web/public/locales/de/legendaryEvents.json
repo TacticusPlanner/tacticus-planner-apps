@@ -1187,7 +1187,8 @@
       "gain": "+{{value}}",
       "tokensPlanned_one": "von {{total}} Token geplant",
       "tokensPlanned_other": "von {{total}} Tokens geplant",
-      "goToTeams": "Zu den Teams"
+      "goToTeams": "Zu den Teams",
+      "soFar": "Bisher"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",
@@ -1434,16 +1435,15 @@
       "review": "Prüfen und erstellen"
     },
     "states": {
-      "loading": "Plan wird geladen…",
+      "loading": "Plan wird geladen",
       "error": "Das Event konnte nicht geladen werden.",
-      "retry": "Erneut versuchen",
       "signedOut": "Melde dich an, um dieses Event zu planen.",
       "finished": "Dieses Event ist vorbei, es gibt nichts mehr zu planen.",
-      "noEstimates": "Der 1-Klick-Plan braucht Clear-Schätzungen, die gerade nicht verfügbar sind.",
+      "noEstimates": "Dieser Plan braucht Clear-Schätzungen, die gerade nicht verfügbar sind.",
       "backToEvent": "Zurück zum Event",
       "missing": "Dieses Event wurde nicht gefunden.",
       "backToEvents": "Alle Legendären Events",
-      "noEstimatesMissing": "Der 1-Klick-Plan braucht Clear-Schätzungen. Es fehlt: {{missing}}.",
+      "noEstimatesMissing": "Dieser Plan braucht Clear-Schätzungen. Es fehlt: {{missing}}.",
       "datasets": {
         "unitPower": "Einheitenstärke",
         "hordeModeTiers": "Horde-Modus-Stufen"
@@ -1451,14 +1451,10 @@
       "nothingToReach": {
         "fullyAscended": "{{name}} hat in diesem Event keine Stufe mehr zu erreichen.",
         "noLadder": "Dieses Event hat keine Belohnungsleiter, daher gibt es keine Stufe zu planen."
-      }
-    },
-    "leave": {
-      "title": "Plan verlassen?",
-      "description": "Es wurde noch nichts erstellt. Deine Auswahl in diesem Plan geht verloren.",
-      "stay": "Bleiben",
-      "leave": "Verlassen",
-      "failedDescription": "Einige Einträge sind fehlgeschlagen. Ohne erneuten Versuch verlassen?"
+      },
+      "syncing": "Warten auf die Synchronisierung deines Kaders",
+      "notSynced": "Dein Kader ist noch nicht synchronisiert",
+      "notSyncedDescription": "Der Plan entsteht aus deinen Einheiten und Event-Punkten: Synchronisiere zuerst."
     },
     "target": {
       "heading": "Was soll {{name}} bis zum Ende von Durchlauf {{run}} erreichen?",
@@ -1477,8 +1473,7 @@
         "tooAmbitious": "Zu ehrgeizig",
         "checking": "Wird geprüft…"
       },
-      "estimating": "Prüfe, was Verbesserungen bringen…",
-      "searchProgress": "Suche Upgrade {{round}}",
+      "estimating": "Verbesserungen werden geprüft…",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
       "bestStep": "{{step}} ist die höchste erreichbare Stufe",
       "noStep": "Keine Stufe ist erreichbar",
@@ -1501,7 +1496,7 @@
       "estimating": "Farmzeit wird geschätzt…",
       "unavailable": "Die Farmzeit kann nicht geschätzt werden, daher werden keine Verbesserungen empfohlen.",
       "none": "Keine Verbesserung bringt vor dem Ende dieses Durchlaufs Punkte.",
-      "running": "Suche weiter nach Verbesserungen…",
+      "running": "Verbesserungen werden geprüft…",
       "gain": "+{{points}} Punkte",
       "readyAfter_one": "{{count}} Farmtag · bereit etwa {{date}}",
       "readyAfter_other": "{{count}} Farmtage · bereit etwa {{date}}",
@@ -1524,9 +1519,6 @@
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
       "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
-      "ceilingAfter": "Erreicht {{ceiling}}",
-      "ceilingAfterTarget": "Erreicht {{ceiling}} von {{points}}",
-      "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
       "onslaughtMissing_one": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deinen Onslaught-Sektor fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtMissing_other": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deine Onslaught-Sektoren fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtLink": "Onslaught-Fortschritt festlegen",
@@ -1547,7 +1539,12 @@
         "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
       },
       "onslaughtSummary_one": "Onslaught-Splitter für {{count}} Allianz nicht eingerechnet",
-      "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet"
+      "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet",
+      "total": "Gesamt {{total}}",
+      "totalOver": "Gesamt {{total}} · {{points}} über dem Ziel",
+      "totalShort": "Gesamt {{total}} · {{points}} zu wenig",
+      "totalNote": "Jede Summe zählt alle Verbesserungen darüber als ausgewählt.",
+      "cushion": "Dein Kader erreicht das Ziel bereits. Zusätzliche Reserve: +{{points}} Punkte."
     },
     "teams": {
       "yours": "Deins",
@@ -1575,7 +1572,7 @@
       "objectivesCovered": "Deckt {{objectives}} ab"
     },
     "runs": {
-      "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
+      "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Ziele oben ihnen. Werden beim Erstellen mit dem Plan gespeichert."
     },
     "review": {
       "project": "Projekt",
@@ -1590,7 +1587,8 @@
         "project": "Projekt erstellen",
         "goals": "Ziele für {{name}}",
         "teams": "{{lane}}-Teams",
-        "runs": "Durchlauf-Eingaben"
+        "runs": "Durchlauf-Eingaben",
+        "existingGoals": "Vorhandene Ziele zum Projekt hinzufügen"
       },
       "status": {
         "pending": "Ausstehend",
@@ -1611,14 +1609,28 @@
       "finalOnceDone": "Sobald die Upgrades erledigt sind, bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
       "today": "Mit dem heutigen Kader: {{step}} · {{points}} Punkte",
       "todayNone": "Mit dem heutigen Kader: keine neue Stufe · {{points}} Punkte",
-      "upgradesCaveat": "Hier zählen die behaltenen Upgrades als erledigt. Bis dahin zählt die Event-Seite deinen synchronisierten Kader, ihre Werte starten also niedriger."
+      "upgradesCaveat": "Hier zählen die behaltenen Upgrades als erledigt. Bis dahin zählt die Event-Seite deinen synchronisierten Kader, ihre Werte starten also niedriger.",
+      "existingGoals": "Bereits geplant, kommen ins Projekt",
+      "noProject": "Keine Ziele zu erstellen, daher entsteht kein Projekt.",
+      "unlock": "Freischalten",
+      "failures": {
+        "planChanged": "Der Plan wurde auf einem anderen Gerät geändert. Versuche es erneut, um dies zur neuen Version hinzuzufügen.",
+        "noProject": "Das Projekt konnte nicht erstellt werden.",
+        "network": "Keine Verbindung. Prüfe sie und versuche es erneut.",
+        "server": "Der Server hatte ein Problem. Versuche es gleich erneut."
+      }
     },
     "toast": {
-      "created": "Plan erstellt: {{goals}}, {{teams}}",
-      "openProject": "Projekt öffnen"
+      "created": "Plan erstellt: {{what}}",
+      "openProject": "Projekt öffnen",
+      "saved": "Plan gespeichert",
+      "goalsAdded_one": "{{count}} Ziel zum Projekt hinzugefügt",
+      "goalsAdded_other": "{{count}} Ziele zum Projekt hinzugefügt"
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",
+    "addGoals_one": "{{count}} Ziel zum Projekt hinzufügen",
+    "addGoals_other": "{{count}} Ziele zum Projekt hinzufügen",
     "createOne": "{{what}} erstellen",
     "saveRunInputs": "Durchlauf-Eingaben speichern",
     "counts": {
@@ -1648,7 +1660,16 @@
       "bundle": "Paket",
       "paidOn": "kostenpflichtige Optionen an"
     },
-    "done": "Fertig"
+    "done": "Fertig",
+    "draft": {
+      "newer": "Dein Kader wurde synchronisiert, seit du diesen Plan begonnen hast.",
+      "update": "Plan aktualisieren",
+      "restored": "Das ist der Plan, den du vorhin begonnen hast.",
+      "startOver": "Neu beginnen",
+      "cancel": "Abbrechen",
+      "startOverTitle": "Diesen Plan neu beginnen?",
+      "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

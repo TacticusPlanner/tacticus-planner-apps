@@ -1,6 +1,7 @@
 import type { AscensionStep } from "@/entities/legendary-event"
 
 import type { StepVerdict } from "./plan-ceiling"
+import { targetVerdict } from "./target-step.model"
 import type { PlanDraft } from "./use-plan-draft"
 
 export type PlanSummaryFacts = {
@@ -43,11 +44,7 @@ export function planSummaryFacts(
     (entry) => entry.target.step === chosenTarget.step
   )
   const verdict = option?.verdict.kind ?? "tooAmbitious"
-  const searching =
-    draft.recommendations.status === "running" ||
-    draft.recommendations.status === "estimating"
-  // Upgrades only raise the ceiling, so a step reachable now stays settled while the search runs.
-  const checking = draft.settling || (searching && verdict !== "reachableNow")
+  const checking = targetVerdict(draft, chosenTarget.step) === "checking"
   const base = {
     step: chosenTarget.step,
     verdict,

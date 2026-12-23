@@ -149,10 +149,12 @@ const WRITES: PlanWrites = {
       unitId: "calgar",
       from: undefined,
       steps: [],
-      request: { unitId: "calgar", from: undefined },
+      request: { unitId: "calgar", from: undefined, rankEnd: "Gold1" },
       alreadyPlanned: false,
+      plannedGoalIds: [],
     },
   ],
+  existingGoals: [],
   lanes: [
     {
       laneId: "alpha",
@@ -165,8 +167,13 @@ const WRITES: PlanWrites = {
 }
 
 describe("writeCounts", () => {
-  it("counts goals, created and updated teams, and run inputs", () => {
-    expect(writeCounts(WRITES)).toEqual({ goals: 1, teams: 2, runs: false })
+  it("counts every goal (an unlock and a rank), created and updated teams, and run inputs", () => {
+    expect(writeCounts(WRITES)).toEqual({
+      goals: 2,
+      existingGoals: 0,
+      teams: 2,
+      runs: false,
+    })
   })
 })
 
@@ -213,7 +220,7 @@ describe("PlanSummary", () => {
       "450 points spare with the upgrade you keep"
     )
     expect(screen.getByTestId("plan-wizard-summary-goals")).toHaveTextContent(
-      "1 goal"
+      "2 goals"
     )
     expect(screen.getByTestId("plan-wizard-summary-teams")).toHaveTextContent(
       "1 new team · 1 removed"

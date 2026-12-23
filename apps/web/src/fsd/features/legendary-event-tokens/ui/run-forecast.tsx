@@ -270,11 +270,40 @@ function ForecastRuns({
       </div>
     )
   }
+  if (variant === "collapsible") {
+    // The figures carry over from run to run, so the last finished run's say it all.
+    const last = runs.findLast((run) => run.state === "done")
+    const ahead = runs.filter((run) => run.state !== "done")
+    return (
+      <div className="flex min-w-0 flex-col gap-3">
+        {last ? (
+          <div
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-3 py-2"
+            data-testid="run-forecast-so-far"
+          >
+            <span className="font-semibold">
+              {t("tokenPlan.forecast.soFar")}
+            </span>
+            <RunSummary run={last} />
+          </div>
+        ) : null}
+        {ahead.length > 0 ? (
+          <ol
+            className={cn(
+              "grid min-w-0 grid-cols-1 gap-3",
+              ahead.length === 2 && "md:grid-cols-2",
+              ahead.length > 2 && "md:grid-cols-3"
+            )}
+          >
+            {ahead.map((run) => block(run, false))}
+          </ol>
+        ) : null}
+      </div>
+    )
+  }
   return (
     <ol className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-3">
-      {runs.map((run) =>
-        block(run, variant === "section" && run.run === focus?.run)
-      )}
+      {runs.map((run) => block(run, run.run === focus?.run))}
     </ol>
   )
 }
@@ -671,26 +700,13 @@ function RunBlock({
     )
   }
 
-  // A finished run shows its title and the "Done" state word only.
-  const body =
-    run.state === "done" ? null : (
-      <div className="flex min-w-0 flex-col gap-2">
-        <RunDetails run={run} />
-        {extras}
-      </div>
-    )
-  if (isMobile && run.state === "done") {
-    return (
-      <li
-        className="flex flex-col gap-1 rounded-lg border p-2"
-        data-run={run.run}
-        data-testid="run-forecast-run"
-      >
-        {title}
-        <RunSummary run={run} />
-      </li>
-    )
-  }
+  // Finished runs are the "So far" row, so only runs ahead reach here.
+  const body = (
+    <div className="flex min-w-0 flex-col gap-2">
+      <RunDetails run={run} />
+      {extras}
+    </div>
+  )
   if (isMobile) {
     return (
       <li
@@ -701,7 +717,7 @@ function RunBlock({
         <details open={run.state === "now" || run.state === "next"}>
           <summary className="flex cursor-pointer flex-col gap-1">
             {title}
-            {run.state === "done" ? null : <RunSummary run={run} />}
+            <RunSummary run={run} />
           </summary>
           <div className="flex flex-col gap-3 pt-2">
             {body}
@@ -718,7 +734,6 @@ function RunBlock({
       data-testid="run-forecast-run"
     >
       {title}
-      {/* A finished run keeps its totals (LE audit 4, N5). */}
       <RunSummary run={run} />
       {body}
       {inputsBlock}

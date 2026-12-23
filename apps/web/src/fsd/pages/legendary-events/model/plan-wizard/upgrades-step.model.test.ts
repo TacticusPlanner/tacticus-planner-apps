@@ -48,7 +48,12 @@ describe("upgradeGroups", () => {
 describe("upgradesVerdict", () => {
   it("compares the ceiling with the target", () => {
     expect(upgradesVerdict(null, 5000, 9000)).toBeNull()
-    expect(upgradesVerdict(5000, 6000, 9000)).toEqual({ kind: "notNeeded" })
+    expect(upgradesVerdict(5000, 6000, 6000)).toEqual({ kind: "notNeeded" })
+    // Reached already: the ticked upgrades add spare points, they don't reach anything.
+    expect(upgradesVerdict(5000, 6000, 6964)).toEqual({
+      kind: "cushion",
+      extra: 964,
+    })
     expect(upgradesVerdict(8000, 6000, 9000)).toEqual({
       kind: "reachable",
       spare: 1000,

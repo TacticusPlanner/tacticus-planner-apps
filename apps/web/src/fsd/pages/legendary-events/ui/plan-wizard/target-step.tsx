@@ -10,7 +10,6 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { RunInputsForm } from "@/features/legendary-event-plan"
-import { useAnalyticsActions } from "@/shared/analytics"
 import {
   dateTimeFormat,
   formatDateRangeParts,
@@ -26,6 +25,7 @@ import { CollapsibleSection, CompactProgression } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
+import { RunSyncLine } from "../legendary-event/run-sync-line"
 import { planPotentials } from "../../model/plan-wizard/plan-potential"
 import { TargetCard } from "./target-card"
 import { SearchProgressBar } from "./search-progress-bar"
@@ -47,9 +47,12 @@ const ASSUMPTIONS_OPEN = storedPreference(
 export function TargetStep({
   draft,
   source,
+  onChosen,
 }: {
   draft: PlanDraft
   source: Extract<PlanSource, { status: "ready" }>
+  /** Reports the player's own choice once its verdict is final. */
+  onChosen: (step: AscensionStep) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
@@ -58,7 +61,6 @@ export function TargetStep({
     month: "short",
     year: "numeric",
   })
-  const { captureEvent } = useAnalyticsActions()
   const { runDates } = source
   const name = source.inputs.nameOf(source.event.id)
   const shards = source.inputs.progress?.currentShards
@@ -105,15 +107,8 @@ export function TargetStep({
       ? draft.recommendations.upgradedCeiling
       : syncedCeiling
   const choose = (step: AscensionStep) => {
-    const option = options.find((entry) => entry.target.step === step)
-    if (!option) return
     draft.chooseTarget(step)
-    captureEvent({
-      type: "legendary_event_plan_target_chosen",
-      eventId: source.event.id,
-      step,
-      verdict: option.verdict.kind,
-    })
+    onChosen(step)
   }
   // Arrow keys move the choice within the group, as native radios do.
   const onCardKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
@@ -226,6 +221,10 @@ export function TargetStep({
             })}
           </p>
         )}
+        {/* The plan is only as good as the roster it reads (REQ-344). */}
+        <span className="text-sm text-muted-foreground">
+          <RunSyncLine testId="plan-wizard-sync" />
+        </span>
       </div>
       {runs.length > 1 ? (
         <RunPicker
@@ -236,9 +235,23 @@ export function TargetStep({
           runs={runs}
         />
       ) : null}
-      {busy && options.length > 0 ? (
-        <SearchProgressBar store={draft.searchProgress} />
-      ) : null}
+      {options.length === 0 ? null : (
+        // One line above the cards that is the search's bar, then its result, so nothing moves when
+        // the search ends.
+        <div className="flex min-h-7 items-center">
+          {busy ? (
+            <SearchProgressBar store={draft.searchProgress} />
+          ) : (
+            <p className="text-sm" data-testid="plan-wizard-best-step">
+              {draft.options.best
+                ? t("planWizard.target.bestStep", {
+                    step: t(`outlook.steps.${draft.options.best}`),
+                  })
+                : t("planWizard.target.noStep")}
+            </p>
+          )}
+        </div>
+      )}
       {options.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("planWizard.target.noTargets")}
@@ -285,15 +298,6 @@ export function TargetStep({
           })}
         </div>
       )}
-      <p className="text-sm" data-testid="plan-wizard-best-step">
-        {busy
-          ? t("planWizard.target.estimating")
-          : draft.options.best
-            ? t("planWizard.target.bestStep", {
-                step: t(`outlook.steps.${draft.options.best}`),
-              })
-            : t("planWizard.target.noStep")}
-      </p>
       <Disclosure
         preference={ASSUMPTIONS_OPEN}
         summary={assumptionsSummary}
@@ -313,6 +317,7 @@ export function TargetStep({
               values: draft.runValues,
               change: draft.changeRun,
             }}
+            only={runs}
             runs={source.inputs.resolution}
             touch={isMobile}
           />
