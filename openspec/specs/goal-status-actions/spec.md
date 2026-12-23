@@ -79,13 +79,19 @@ Moving goals out of Archived SHALL first count the loaded non-archived goals of 
 
 ### Requirement: A reached goal can be marked done
 
-A goal whose computed attainment is Reached and whose stored status is Active or Paused SHALL offer **Mark done** in its "⋯" row-actions menu, on desktop and mobile alike, beside its Delete. No other goal's menu SHALL offer it. Mark done SHALL set that goal's status to Completed in one status request carrying only that goal, with no prerequisite cascade and no confirmation, since its toast can undo it (see "Mark done can be undone"). The item SHALL be disabled while a request for the goal is in flight. When the request succeeds the goal SHALL leave the Goals page (see `goals-navigation`); when it fails the goal SHALL stay and one error SHALL be shown.
+A goal whose computed attainment is Reached and whose stored status is Active or Paused SHALL offer **Mark done** in its "⋯" row-actions menu, on desktop and mobile alike, and in its card's footer, beside its Delete in both. No other goal SHALL offer it. Mark done SHALL set that goal's status to Completed in one status request carrying only that goal, with no prerequisite cascade and no confirmation, since its toast can undo it (see "Mark done can be undone"). The item and the button SHALL be disabled while a request for the goal is in flight. When the request succeeds the goal SHALL leave the Goals page (see `goals-navigation`); when it fails the goal SHALL stay and one error SHALL be shown.
 
 #### Scenario: Marking a reached goal done
 
 - **GIVEN** an Active goal whose target is reached
 - **WHEN** the user picks Mark done from its row menu
 - **THEN** one request sets that goal to Completed, and the goal leaves the list without a confirmation
+
+#### Scenario: Marking done from the card
+
+- **GIVEN** the list renders as cards and an Active goal's target is reached
+- **WHEN** the user activates Mark done in the card's footer
+- **THEN** one request sets that goal to Completed, and the Undo toast shows
 
 #### Scenario: A reached Paused goal
 
@@ -107,7 +113,7 @@ A goal whose computed attainment is Reached and whose stored status is Active or
 
 ### Requirement: Mark done can be undone
 
-Every successful Mark done, from a row menu, the select bar or Mark all done, SHALL show one toast with the number of goals marked done and an **Undo** action, for 10 seconds. Undo SHALL give each of those goals the status it had before, then its earlier place in the account-wide goal order: right after the nearest goal that was ahead of it and is still in the order. Goals moved or added since SHALL keep their places. One toast SHALL then say how many goals are back.
+Every successful Mark done, from a row menu, a card, the select bar or Mark all done, SHALL show one toast with the number of goals marked done and an **Undo** action, for 10 seconds. Undo SHALL give each of those goals the status it had before, then its earlier place in the account-wide goal order: right after the nearest goal that was ahead of it and is still in the order. Goals moved or added since SHALL keep their places. One toast SHALL then say how many goals are back.
 
 #### Scenario: Undoing Mark done
 

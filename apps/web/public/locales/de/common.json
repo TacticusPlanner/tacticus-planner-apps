@@ -1746,6 +1746,7 @@
       "markDone": "Als erledigt markieren",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
+      "markDoneGoal": "Als erledigt markieren: {{entity}}",
       "moveToTop": "Ganz nach oben",
       "moveUp": "Nach oben verschieben",
       "moveDown": "Nach unten verschieben",
