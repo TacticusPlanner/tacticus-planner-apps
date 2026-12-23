@@ -849,7 +849,7 @@ describe("shopping list", () => {
       await userEvent.click(screen.getByTestId("event-shop-view-all"))
 
       expect(screen.getByTestId("event-shop-all-week-1")).toHaveTextContent(
-        'days.week:{"week":1}list.freeOver:{"amount":"5"}45'
+        'days.week:{"week":1}45list.freeOverByWeek:{"amount":"5","week":1}'
       )
       expect(screen.getByTestId("event-shop-all-week-2")).toHaveTextContent(
         /^days\.week:\{"week":2\}15$/

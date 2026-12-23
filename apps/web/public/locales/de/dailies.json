@@ -586,7 +586,7 @@
         },
         "listButton": {
           "title": "Einkaufsliste",
-          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt und wie viele Einträge zu prüfen sind."
+          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt oder welche Woche zuerst darüber liegt, und wie viele Einträge zu prüfen sind."
         },
         "planTab": {
           "title": "Einkaufsliste",
@@ -594,7 +594,7 @@
         },
         "listTotal": {
           "title": "Listensumme",
-          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events. Tippe, um deine Einkaufsliste zu öffnen."
+          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events, oder die erste Woche, die darüber liegt. Tippe, um deine Einkaufsliste zu öffnen."
         },
         "coverage": {
           "title": "Abdeckung",

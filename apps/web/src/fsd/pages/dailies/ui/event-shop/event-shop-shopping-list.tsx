@@ -38,7 +38,7 @@ import type {
   EventShopBudget,
   EventShopWeekBudget,
 } from "@/features/shops/event-planner"
-import { EntityIcon, SegmentedControl } from "@/shared/ui"
+import { EntityIcon, HowToRead, SegmentedControl } from "@/shared/ui"
 
 import { DESTRUCTIVE_TEXT, TOUCH_ICON, TOUCH_SM } from "./day-state-style"
 import { Cost } from "./event-shop-slots"
@@ -288,24 +288,22 @@ export function ShoppingList({
             <div className="flex flex-col gap-4" data-testid="event-shop-all">
               {list.all.map((week) => (
                 <div key={week.week} className="flex flex-col gap-3">
-                  <div
-                    className="flex flex-wrap items-center justify-between gap-x-2"
-                    data-testid={`event-shop-all-week-${week.week}`}
-                  >
-                    <h3 className="text-sm font-semibold">
-                      {t("days.week", { week: week.week })}
-                    </h3>
-                    {event.weeks.length > 1 ? (
-                      <span className="inline-flex flex-wrap items-center gap-x-2 text-xs">
-                        <WeekOver
-                          amount={weeksOver.get(week.week)}
-                          format={format}
-                        />
-                        <span className="font-semibold">
+                  <div data-testid={`event-shop-all-week-${week.week}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-sm font-semibold">
+                        {t("days.week", { week: week.week })}
+                      </h3>
+                      {event.weeks.length > 1 ? (
+                        <span className="text-xs font-semibold">
                           {cost(week.spend)}
                         </span>
-                      </span>
-                    ) : null}
+                      ) : null}
+                    </div>
+                    <WeekOver
+                      amount={weeksOver.get(week.week)}
+                      format={format}
+                      week={week.week}
+                    />
                   </div>
                   {week.days.map((group) => (
                     <Group
@@ -422,7 +420,7 @@ function WeekBudgets({
         {format.number(Math.abs(left))}{" "}
         {left < 0 ? t("list.budget.over") : t("list.budget.left")}
       </span>
-      <span className="block text-muted-foreground">
+      <span className="block text-xs text-muted-foreground">
         +{format.number(earned)}
       </span>
     </TableCell>
@@ -431,10 +429,7 @@ function WeekBudgets({
     "h-auto px-1 py-1.5 first:pl-0 last:pr-0 align-bottom whitespace-normal"
   return (
     <div className="mt-1 flex flex-col gap-1 border-t pt-1">
-      <Table
-        aria-label={t("list.budget.byWeek")}
-        className="text-xs tabular-nums"
-      >
+      <Table aria-label={t("list.budget.byWeek")} className="tabular-nums">
         <TableHeader>
           <TableRow>
             <TableHead className={head} scope="col">
@@ -469,25 +464,30 @@ function WeekBudgets({
           ))}
         </TableBody>
       </Table>
-      <p className="text-muted-foreground">{t("list.budget.byWeekHint")}</p>
+      <HowToRead summary={t("list.budget.byWeekHow")}>
+        {t("list.budget.byWeekHint")}
+      </HowToRead>
     </div>
   )
 }
 
-/** "≈ 50 over free income" on a week's heading; nothing for a week that fits. */
+/** "≈ 50 over free income by the end of week 2" on a week's heading, since the amount counts the weeks
+ *  before it too; nothing for a week that fits. */
 function WeekOver({
+  week,
   amount,
   format,
 }: {
+  week: number
   amount: number | undefined
   format: EventShopFormat
 }) {
   const { t } = useTranslation("eventShops")
   if (amount === undefined) return null
   return (
-    <span className="text-warning-foreground">
-      {t("list.freeOver", { amount: format.number(amount) })}
-    </span>
+    <p className="text-xs text-warning-foreground">
+      {t("list.freeOverByWeek", { amount: format.number(amount), week })}
+    </p>
   )
 }
 

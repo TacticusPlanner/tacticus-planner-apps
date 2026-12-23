@@ -167,7 +167,8 @@
       "byWeek": "Budget pro Woche",
       "week": "Woche",
       "list": "Liste",
-      "byWeekHint": "+ ist das geschätzte Einkommen der Woche. Was übrig bleibt, geht in die nächste Woche über."
+      "byWeekHow": "So rechnen sich die Wochen zusammen",
+      "byWeekHint": "+ ist das geschätzte Einkommen der Woche. Was eine Woche übrig lässt oder zu viel ausgibt, geht in die nächste Woche über."
     },
     "view": {
       "label": "Anzeigen",
@@ -197,6 +198,7 @@
     "freeLeft": "≈ {{amount}} gratis übrig",
     "freeOver": "≈ {{amount}} über gratis",
     "freeOverInWeek": "≈ {{amount}} über gratis in Woche {{week}}",
+    "freeOverByWeek": "≈ {{amount}} über gratis bis Ende von Woche {{week}}",
     "missAll": "Rest als verpasst markieren",
     "needsReviewCount": "Zu prüfen ({{count}})",
     "showAll": "Alle {{count}} anzeigen",
