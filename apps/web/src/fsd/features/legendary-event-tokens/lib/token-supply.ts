@@ -169,7 +169,16 @@ function currentRunSupply(
     runEndMs,
     regenMs
   )
-  const free = (bucket?.current ?? 0) + regenTicks * bank.regenAmount
+  // A what-if spends tokens the bucket doesn't hold yet (`current` is then negative): later tokens
+  // pay for them, free ones first, and a run never supplies fewer than 0.
+  const freeLeft = (bucket?.current ?? 0) + regenTicks * bank.regenAmount
+  const free = Math.max(0, freeLeft)
+  let overspent = free - freeLeft
+  const afterOverspend = (tokens: number) => {
+    const spent = Math.min(tokens, overspent)
+    overspent -= spent
+    return tokens - spent
+  }
   const remainingMs = runEndMs - nowMs - 1
   const countsAds = input.watchAds !== false && remainingMs > 0
   // The daily ad resets with the run's days (counted back from the run's end). A flag observed in
@@ -179,20 +188,20 @@ function currentRunSupply(
     progress?.hasUsedAdForExtraTokenToday === true &&
     (progressObservedAtMs === null ||
       adDay(progressObservedAtMs) === adDay(nowMs))
-  const adTodayPending = countsAds && !adUsedToday
   // The ad tokens the rest of the run offers: one a day left, plus today's unless watched.
   const adsLeft =
     remainingMs > 0
       ? Math.floor(remainingMs / DAY_MS) + (adUsedToday ? 0 : 1)
       : 0
-  const ad = countsAds ? adsLeft : 0
+  const ad = afterOverspend(countsAds ? adsLeft : 0)
   const alreadyBought = (progress?.extraCurrencyPerPayout ?? 0) > 0
-  const bonus =
+  const bonus = afterOverspend(
     premiumPlanned(input.runs, run, input.showPaidOptions) && !alreadyBought
       ? BONUS_DELIVERY_TOKENS
       : 0
+  )
   return supply(run, "now", free, ad, bonus, {
-    adTodayPending,
+    adTodayPending: ad > 0 && !adUsedToday,
     unplanned: {
       ad: countsAds ? 0 : adsLeft,
       bonusDelivery: unplannedBonusDelivery(
