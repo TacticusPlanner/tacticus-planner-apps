@@ -14,7 +14,10 @@ import type { GoalMenuMoves } from "@/features/goal-planning"
 import { HintTrigger } from "@/shared/ui"
 import type { SortableRenderProps } from "@/shared/ui"
 import { GoalResourceChipList } from "../shared/goal-resource-chips"
-import { useGoalResourceChips } from "../../model/shared/use-goal-resource-chips"
+import {
+  showsUnreservedStock,
+  useGoalResourceChips,
+} from "../../model/shared/use-goal-resource-chips"
 import type {
   GoalResourceChip,
   GoalResourceChipKind,
@@ -29,6 +32,7 @@ import { GoalCheckpoints } from "../shared/goal-checkpoints"
 import { LevelRequirementLine } from "../shared/level-requirement-display"
 import { ShardProgressBars } from "../shared/shard-progress-bars"
 import { BlockedIndicator, StatusBadge } from "../shared/status-badge"
+import { UnreservedStockNote } from "../shared/unreserved-stock-note"
 import { HreSourceIndicator } from "../shared/hre-source-indicator"
 import { GoalDragHandle } from "./goal-drag-handle"
 import { GoalRowActions } from "./goal-row-actions"
@@ -160,6 +164,9 @@ export const GoalCard = memo(
     ) => (
       <GoalResourceChipList chips={chips.filter(keep)} className={className} />
     )
+    const stockNote = showsUnreservedStock(row.status, chips) ? (
+      <UnreservedStockNote />
+    ) : null
     const rowEndChips = chipRow(
       (chip) => ROW_END_KINDS.has(chip.kind),
       ROW_END_CHIP_CLASS
@@ -249,6 +256,7 @@ export const GoalCard = memo(
               {rowEndChips}
             </div>
           ) : null}
+          {kind === "Ability" && !data.reached ? stockNote : null}
           <div
             className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
             data-testid="goal-card-target-row"
@@ -291,6 +299,7 @@ export const GoalCard = memo(
             // V1's Ascension card: the orbs on their own row, then a labelled bar per shard kind.
             <>
               {chipRow((chip) => chip.kind === "orbs")}
+              {stockNote}
               <ShardProgressBars shardProgress={shardProgress} />
               {chipRow(
                 (chip) =>

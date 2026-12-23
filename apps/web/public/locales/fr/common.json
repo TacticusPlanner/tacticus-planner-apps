@@ -2454,7 +2454,8 @@
       "reachableCeilingReasonLevel": "limité par le niveau",
       "reachableCeilingReasonBoth": "limité par la rareté et le niveau",
       "coveredBy": "Couvert par l'objectif {{type}} → {{target}}",
-      "coveredByPriority": "Couvert par #{{priority}} · {{goal}}"
+      "coveredByPriority": "Couvert par #{{priority}} · {{goal}}",
+      "unreservedStock": "En pause : ce stock n'est pas réservé, les objectifs actifs peuvent l'utiliser."
     },
     "insights": {
       "selectProject": "Sélectionnez un projet",
