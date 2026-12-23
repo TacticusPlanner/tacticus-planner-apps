@@ -1,0 +1,59 @@
+import { useMemo } from "react"
+
+import { useGlobalGoalPlan } from "@/entities/goal"
+
+import { usePlanInsights } from "../insights/use-plan-insights"
+import { goalPlacements, placedOutcomes } from "./goal-placement"
+import type { PlacedOutcome, PlacedUnitGoals } from "./goal-placement"
+
+/** Every Active goal's outcome with the plan's goals placed one way: undefined while it is worked out
+ *  and null when it can't be. */
+export interface GoalPlacementEstimates {
+  first: ReadonlyMap<string, PlacedOutcome> | null | undefined
+  after: ReadonlyMap<string, PlacedOutcome> | null | undefined
+  /** The goals neither placement plans for. */
+  pausedGoalIds: ReadonlySet<string>
+}
+
+/**
+ * The real dates of a plan about to be created, farmed before the account's other goals and after
+ * them, and what each does to the other goals: the engine and inputs of the Goals page
+ * (`usePlanInsights`) run once per placement. No-op without goals.
+ */
+export function useGoalPlacements(
+  units: readonly PlacedUnitGoals[]
+): GoalPlacementEstimates {
+  const { active, inFlight } = useGlobalGoalPlan()
+  const pausedGoalIds = useMemo(
+    () =>
+      new Set(
+        inFlight
+          .filter((goal) => goal.status === "Paused")
+          .map((goal) => goal.goalId)
+      ),
+    [inFlight]
+  )
+  const placements = useMemo(
+    () => goalPlacements(active, units),
+    [active, units]
+  )
+  const key = useMemo(() => JSON.stringify(units), [units])
+  // An empty scope makes a run a no-op.
+  const scope = units.length > 0 ? null : NOTHING
+  const first = usePlanInsights(scope, {
+    entries: placements.first,
+    key: `first:${key}`,
+  })
+  const after = usePlanInsights(scope, {
+    entries: placements.after,
+    key: `after:${key}`,
+  })
+  return { first: outcomesOf(first), after: outcomesOf(after), pausedGoalIds }
+}
+
+const NOTHING: readonly string[] = []
+
+function outcomesOf(run: ReturnType<typeof usePlanInsights>) {
+  if (run.isError) return null
+  return run.loading ? undefined : placedOutcomes(run.result)
+}

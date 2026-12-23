@@ -5,6 +5,7 @@ import type { Rarity } from "@workspace/game-domain"
 import type { GoalStatus } from "@/entities/goal"
 import type {
   CascadeTarget,
+  GoalDeleteAttainment,
   GoalMenuMoves,
   GoalOverviewMetrics,
   GoalRow,
@@ -129,6 +130,8 @@ export type GoalsListProps = {
   onSelectRange?: (goalId: string) => void
   /** Opens the Edit goal dialog for a goal (the row's Edit action). */
   onEdit?: (goalId: string) => void
+  /** Opens a goal's materials list. Absent offers none. */
+  onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
   /** A "Covered by" note's link: shows the covering goal (scroll, flash, focus), or opens it when it
    *  isn't in the list on screen. */
   onJumpToGoal?: (goalId: string) => void
@@ -156,6 +159,8 @@ export type GoalsListProps = {
    *  presentation (`goal-list-layout`) and hides pause/resume. Absent renders every row as
    *  not-reached. */
   reachedByGoalId?: ReadonlyMap<string, boolean>
+  /** What deleting each row's goal reports about it (analytics only). Absent reports `Unknown`. */
+  attainmentByGoalId?: ReadonlyMap<string, GoalDeleteAttainment>
   /** Built once per page render (`buildCascadeContext`) from this list's full, unfiltered row set —
    *  not `rows`, which may be a filtered/grouped subset. Absent disables the cascade entirely. */
   cascadeContext?: CascadeContext
@@ -177,6 +182,7 @@ export type RowSliceProps = Pick<
   | "onToggleSelected"
   | "onSelectRange"
   | "reachedByGoalId"
+  | "attainmentByGoalId"
   | "cascadeContext"
   | "seasonFit"
 > & {
@@ -284,6 +290,7 @@ export function sameRowSlice<P extends RowSliceProps>(
     props.levelChargedXp?.get(id),
     props.levelPoolXpAvailable?.get(id),
     props.reachedByGoalId?.get(id),
+    props.attainmentByGoalId?.get(id),
     props.seasonFit?.fits.get(id),
     props.seasonFit?.deadlineMs,
     ...(props.seasonFit && "kind" in props.seasonFit

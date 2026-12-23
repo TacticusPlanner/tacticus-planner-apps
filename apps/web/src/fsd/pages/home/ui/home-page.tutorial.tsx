@@ -41,7 +41,7 @@ export function useHomePageTutorial() {
       createStep('[data-testid="home-projects-widget"]', "projects"),
       ...calendar,
     ]
-    // The phone layout (phone/phone-home.tsx): search, quick links and carousels.
+    // The phone layout (phone/phone-home.tsx): search, quick links, token tiles, events.
     const mobile: Step[] = [
       createStep('[data-testid="home-search"]', "search"),
       createStep('[data-testid="home-quick-links"]', "quickLinks"),

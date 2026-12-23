@@ -6,9 +6,14 @@ import type { MaterialPlanEstimate } from "@/entities/goal-farming"
 import { DetailsOverlay } from "@/shared/ui"
 
 import type { DailyRaidResourceVisual } from "../model/daily-raids.domain"
+import { exhaustedBattleIdsOf } from "../model/material-details"
 import type { MaterialDetailsSource } from "../model/material-details-context"
 import { useDailyRaids } from "../model/use-daily-raids"
-import { TodaysMaterialDetails } from "./material-details"
+import {
+  MaterialDetails,
+  TodaysMaterialDetails,
+  WithLockedNodes,
+} from "./material-details"
 import { ResourceIcon } from "./resource-icon"
 
 /**
@@ -59,7 +64,9 @@ export function PlannedMaterialDetails({
   )
 }
 
-function PlannedMaterialDetailsBody({
+/** The details on their own, for a page that shows them in place (a goal's materials list opens them
+ *  under the row) rather than in an overlay. */
+export function PlannedMaterialDetailsBody({
   projectId,
   resourceId,
   LockedNodes,
@@ -82,6 +89,33 @@ function PlannedMaterialDetailsBody({
         <Skeleton className="h-4 w-32" />
         <Skeleton className="h-4 w-48" />
       </div>
+    )
+  }
+  // Nothing in the plan to raid (every goal paused, or covered by stock): the sources still hold.
+  if (
+    (raids.status === "no-goals" || raids.status === "no-farmable") &&
+    raids.sourcesByResource
+  ) {
+    const sources = {
+      sourcesByResource: raids.sourcesByResource,
+      eligibleBattleIds: raids.eligibleBattleIds ?? new Set(),
+      locationsByBattleId: raids.locationsByBattleId ?? new Map(),
+      attemptsLeftByBattle: raids.attemptsLeftByBattle ?? new Map(),
+      materialPlan: new Map(),
+    }
+    return (
+      <WithLockedNodes resourceId={resourceId} source={{ LockedNodes }}>
+        {(lockedNodes) => (
+          <MaterialDetails
+            cell={{ resourceId, owned: 0, target: 0, units: [], nodes: [] }}
+            exhaustedBattleIds={exhaustedBattleIdsOf(sources)}
+            lockedNodes={lockedNodes}
+            plan={plan}
+            raids={sources}
+            testId={`material-details-${resourceId}`}
+          />
+        )}
+      </WithLockedNodes>
     )
   }
   if (raids.status !== "ready") {

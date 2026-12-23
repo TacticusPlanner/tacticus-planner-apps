@@ -14,7 +14,7 @@ export function HomeCarousel({
   label,
   "data-testid": testId,
 }: {
-  carousel: "quickLinks" | "rightNow" | "events"
+  carousel: "quickLinks" | "events"
   children: ReactNode
   className?: string
   label: string

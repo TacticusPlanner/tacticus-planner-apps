@@ -30,7 +30,8 @@ import { useUnitName } from "@/shared/unit-name"
 export function useGoalCatalog() {
   const { t } = useTranslation(["characters", "factions"])
 
-  const charactersById = readyData(useCatalogDataset("characters", toById))
+  const charactersRead = useCatalogDataset("characters", toById)
+  const charactersById = readyData(charactersRead)
 
   const upgradesRead = useUpgradesById()
   const upgradesById = readyData(upgradesRead) ?? emptyUpgradesById
@@ -106,7 +107,8 @@ export function useGoalCatalog() {
   // Machines of War (plan §16 phase 6) — no `mows` i18n namespace exists (MoW catalog records already
   // carry a plain display `name`, unlike character ids which key into translated strings), so this
   // groups on the raw catalog name directly rather than going through `t()`.
-  const mowsById = readyData(useCatalogDataset("mows", toById))
+  const mowsRead = useCatalogDataset("mows", toById)
+  const mowsById = readyData(mowsRead)
   const mowGroups = useMemo(
     () =>
       groupByFaction(
@@ -144,12 +146,10 @@ export function useGoalCatalog() {
   // The shared ascension-orb/shard cost ladder + per-rarity unlock-shard table (plan §16 phase 7) —
   // both single catalog-wide tables, not per-character, so no grouping/id-lookup helper beyond the
   // map itself is needed.
-  const ascensionCostsById = readyData(
-    useCatalogDataset("ascension-costs", toById)
-  )
-  const unlockShardCostsById = readyData(
-    useCatalogDataset("unlock-shard-costs", toById)
-  )
+  const ascensionCostsRead = useCatalogDataset("ascension-costs", toById)
+  const ascensionCostsById = readyData(ascensionCostsRead)
+  const unlockShardCostsRead = useCatalogDataset("unlock-shard-costs", toById)
+  const unlockShardCostsById = readyData(unlockShardCostsRead)
 
   // Per-level ability cost ladders, keyed by the level a rung raises an ability to. `undefined` until
   // loaded; a missing/empty dataset just means no ability materials (see `abilityMaterialsNeed`).
@@ -176,17 +176,20 @@ export function useGoalCatalog() {
   // A failed read never becomes ready, so callers that wait on the flags above need this to leave
   // their loading state. A failed override load alone doesn't block (eligibility falls back to
   // synced progress), so it only counts while eligibility isn't ready.
+  const catalogReads = [
+    charactersRead,
+    mowsRead,
+    upgradesRead,
+    campaignBattlesRead,
+    campaignDefinitionsRead,
+    ascensionCostsRead,
+    unlockShardCostsRead,
+  ]
   const catalogReadError =
-    upgradesRead.status === "error" ||
-    campaignBattlesRead.status === "error" ||
-    campaignDefinitionsRead.status === "error" ||
+    catalogReads.some((read) => read.status === "error") ||
     (eligibilityError && !eligibilityReady)
   const retryCatalogReads = () => {
-    for (const read of [
-      upgradesRead,
-      campaignBattlesRead,
-      campaignDefinitionsRead,
-    ]) {
+    for (const read of catalogReads) {
       if (read.status === "error") read.retry()
     }
     retryEligibility()

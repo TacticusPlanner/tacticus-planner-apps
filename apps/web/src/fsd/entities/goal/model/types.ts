@@ -71,6 +71,13 @@ export function isGoalTypeFilterValue(
 // Wire shapes, generated from the API's OpenAPI document (spec: api-contract-sync); never hand-written.
 type S = ApiSchemas
 
+/** What a delete request says about the goal, for the API's `goal_deleted` analytics event only: it
+ *  never changes what gets deleted. */
+export type GoalDeleteReport = {
+  attainment: S["GoalAttainment"]
+  source: S["GoalDeleteSource"]
+}
+
 export type GoalEntityType = S["GoalEntityType"]
 export type GoalKind = S["GoalType"]
 export type FarmingStrategy = S["FarmingStrategy"]

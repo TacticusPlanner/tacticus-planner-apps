@@ -149,6 +149,22 @@ export function stepTargets(
   )
 }
 
+/** The next step up with a points target of its own, for a target the roster already reaches: its
+ *  upgrades go toward that one (spec: use the time left). Null while the target needs upgrades
+ *  itself, and at the top step. */
+export function stepBeyond(
+  targets: readonly StepTarget[],
+  chosen: StepTarget | undefined,
+  syncedCeiling: number
+): Extract<StepTarget, { kind: "points" }> | null {
+  if (chosen?.kind !== "points" || chosen.points > syncedCeiling) return null
+  return (
+    targets
+      .filter((target) => target.kind === "points")
+      .find((target) => target.points > syncedCeiling) ?? null
+  )
+}
+
 /** The most points any reachable step needs; null when no step has a points target. */
 export function highestTargetPoints(
   targets: readonly StepTarget[]
@@ -162,7 +178,13 @@ export function highestTargetPoints(
 export type StepVerdict =
   | { kind: "reachableNow"; spare: number }
   | { kind: "needsUpgrades"; short: number }
+  /** Out of reach by little enough to finish by hand. */
+  | { kind: "close"; short: number }
   | { kind: "tooAmbitious"; short: number | null }
+
+/** A target is close when every recommended upgrade leaves it at most this share of its points short
+ *  (365 of 18,250: a battle or three). */
+const CLOSE_SHARE = 0.02
 
 /** A step's verdict from the synced and the fully upgraded ceilings. */
 export function stepVerdict(
@@ -177,18 +199,21 @@ export function stepVerdict(
     return { kind: "reachableNow", spare: syncedCeiling - target.points }
   }
   const short = target.points - syncedCeiling
-  return target.points <= upgradedCeiling
-    ? { kind: "needsUpgrades", short }
+  if (target.points <= upgradedCeiling) return { kind: "needsUpgrades", short }
+  return target.points - upgradedCeiling <= target.points * CLOSE_SHARE
+    ? { kind: "close", short }
     : { kind: "tooAmbitious", short }
 }
 
-/** The highest step whose verdict is not Too ambitious, or null. */
+/** The highest step the plan reaches with its upgrades (a Close one still needs more), or null. */
 export function bestStepWithinReach(
   verdicts: readonly { step: AscensionStep; verdict: StepVerdict }[]
 ): AscensionStep | null {
   return (
-    verdicts.findLast((entry) => entry.verdict.kind !== "tooAmbitious")?.step ??
-    null
+    verdicts.findLast(
+      ({ verdict }) =>
+        verdict.kind === "reachableNow" || verdict.kind === "needsUpgrades"
+    )?.step ?? null
   )
 }
 

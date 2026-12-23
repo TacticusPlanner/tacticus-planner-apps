@@ -17,6 +17,7 @@ const databaseNames = async () =>
 describe("claimAccountLocalData", () => {
   beforeEach(() => {
     localStorage.clear()
+    sessionStorage.clear()
   })
 
   it("drops a local copy left by a different account, and keeps the public catalog", async () => {
@@ -25,6 +26,8 @@ describe("claimAccountLocalData", () => {
     localStorage.setItem(OWNER_KEY, "account-a")
     localStorage.setItem("tp.user.dailies.quest.progress", "{}")
     localStorage.setItem("theme", "dark")
+    sessionStorage.setItem("tp.user.legendaryEvents.planWizardDrafts", "{}")
+    sessionStorage.setItem("tp.auth.tabId", "tab")
 
     await claimAccountLocalData("account-b")
 
@@ -32,6 +35,10 @@ describe("claimAccountLocalData", () => {
     expect(await databaseNames()).toContain("tacticus-planner-game-catalog")
     expect(localStorage.getItem("tp.user.dailies.quest.progress")).toBeNull()
     expect(localStorage.getItem("theme")).toBe("dark")
+    expect(
+      sessionStorage.getItem("tp.user.legendaryEvents.planWizardDrafts")
+    ).toBeNull()
+    expect(sessionStorage.getItem("tp.auth.tabId")).toBe("tab")
     expect(localStorage.getItem(OWNER_KEY)).toBe("account-b")
   })
 

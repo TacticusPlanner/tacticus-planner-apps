@@ -6,7 +6,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import { createPlanEvaluator } from "./plan-evaluator"
 import type { PlanInputs } from "./plan-inputs"
-import { planInputs } from "./plan.fixtures"
+import { farmOneByOne, planInputs } from "./plan.fixtures"
 import { recommendUpgrades, recommendUpgradesNow } from "./plan-upgrades"
 import { SLICE_BUDGET_MS } from "./run-sliced"
 
@@ -41,7 +41,7 @@ const search = () => ({
   inputs,
   evaluator: createPlanEvaluator(inputs, economy),
   targetPoints: Number.POSITIVE_INFINITY,
-  farmingDays: (_unitId: string, steps: readonly unknown[]) => steps.length * 5,
+  ...farmOneByOne((_, steps) => steps.length * 5),
   alreadyPlanned: () => false,
   masterTotal: () => 0,
   hordeMultiplier: () => 1,

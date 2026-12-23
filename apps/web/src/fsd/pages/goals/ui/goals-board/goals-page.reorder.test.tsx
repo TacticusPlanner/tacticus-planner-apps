@@ -60,6 +60,8 @@ vi.mock(
     useGoalAttainmentState: () => ({
       byGoalId: state.attainment,
       pending: false,
+      unsyncedRosterGoalIds: new Set(),
+      unownedUnitGoalIds: new Set(),
     }),
   })
 )

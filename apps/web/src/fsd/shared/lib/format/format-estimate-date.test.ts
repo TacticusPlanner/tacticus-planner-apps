@@ -38,6 +38,20 @@ describe("formatEstimateDate full style", () => {
   })
 })
 
+describe("formatEstimateDate shortWithYear style", () => {
+  it("adds the year only outside the current one", () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 23) })
+    try {
+      const format = (date: string) =>
+        formatEstimateDate(date, "en", "shortWithYear")
+      expect(format("2026-12-31")).toBe("Dec 31")
+      expect(format("2027-02-22")).toBe("Feb 22, 2027")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe("localIsoDate", () => {
   it("reads the viewer's date, not the UTC one", () => {
     vi.stubEnv("TZ", "America/New_York")

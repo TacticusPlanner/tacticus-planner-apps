@@ -38,7 +38,13 @@ export function usePlanDestination(
   let value: PlanDestination | null = null
   if (!loading) {
     if (selected !== NEW_PROJECT) {
-      value = { kind: "existing", projectId: selected }
+      value = {
+        kind: "existing",
+        projectId: selected,
+        goalIds:
+          linked.find((project) => project.projectId === selected)?.goalIds ??
+          [],
+      }
     } else if (isProjectNameValid(newName)) {
       value = { kind: "new", name: newName.trim() }
     }
