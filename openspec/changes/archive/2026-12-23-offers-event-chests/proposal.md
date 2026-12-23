@@ -19,6 +19,7 @@ None.
 ### Modified Capabilities
 
 - `library-offers`: event chests as a chain, event currency icons.
+- `offers-for-you`: a chest's own value and days of energy are in its details, not its row.
 
 ## Impact
 

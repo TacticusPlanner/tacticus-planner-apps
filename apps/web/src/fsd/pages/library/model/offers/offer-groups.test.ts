@@ -167,7 +167,9 @@ describe("an event's chests", () => {
   const statuses = offerStatuses(all, dates, NOW)
   const totals = chestTotals(all)
   const grouped = groupOfferDeals(all, statuses, NOW)
-  const chests = grouped.find((group) => group.chests)?.deals ?? []
+  const chain = grouped.find((group) => group.chests)
+  if (!chain) throw new Error("no chests")
+  const { deals: chests } = chain
 
   it("are their own group after the event's offers, in the order they open", () => {
     const [upcoming] = offerSections(grouped, {
@@ -189,12 +191,18 @@ describe("an event's chests", () => {
   })
 
   it("add up within a week, and to the whole chain", () => {
-    expect(chests.map((deal) => totals.get(deal.id))).toEqual([30, 65, 140, 30])
-    expect(chainTotal(chests, totals)).toBe(170)
+    expect(chests.map((deal) => totals.upTo.get(deal.id))).toEqual([
+      30, 65, 140, 30,
+    ])
+    expect(chainTotal(chain, totals)).toBe(170)
   })
 
-  it("have no chain total while a filter hides one of them", () => {
-    expect(chainTotal(chests.slice(1), totals)).toBeNull()
+  it.each([
+    ["the first", chests.slice(1)],
+    ["the last of a week", chests.toSpliced(2, 1)],
+    ["a whole week", chests.slice(0, 3)],
+  ])("have no chain total while a filter hides %s", (_, deals) => {
+    expect(chainTotal({ ...chain, deals }, totals)).toBeNull()
   })
 
   it("take the event's place when none of its other offers is listed", () => {

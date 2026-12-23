@@ -40,7 +40,7 @@ In For you prices, energy SHALL count at the price of the last refill the player
 
 ### Requirement: For you values read as days of energy
 
-In For you prices, each offer SHALL also show its value in days of the player's daily energy (value ÷ (daily energy × BS per energy)), and rows, sorting and the offer details SHALL use the player's values.
+In For you prices, each offer SHALL also show its value in days of the player's daily energy (value ÷ (daily energy × BS per energy)), and rows, sorting and the offer details SHALL use the player's values. An event's chest SHALL show both in its details only: a player opens a chain in its order, so its rows are not there to compare values.
 
 #### Scenario: Days of energy
 

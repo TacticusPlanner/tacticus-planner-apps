@@ -98,38 +98,44 @@ const byChestOrder = (a: OfferDeal, b: OfferDeal) => {
 
 const chestCost = (deal: OfferDeal) => deal.offer.cost?.amount ?? 0
 
-/** The event currency each chest takes with the ones before it in its week, by deal id. */
-export type ChestTotals = ReadonlyMap<string, number>
+/** What the chests cost in their event's currency. */
+export type ChestTotals = {
+  /** Each chest with the ones before it in its week, by deal id. */
+  upTo: ReadonlyMap<string, number>
+  /** Each event's whole chain, by the key of its chests' group. */
+  chains: ReadonlyMap<string, { chests: number; total: number }>
+}
 
 /** Read from every deal: a search or filter that hides a chest does not make the next one cheaper. */
 export function chestTotals(allDeals: readonly OfferDeal[]): ChestTotals {
-  const totals = new Map<string, number>()
-  for (const { deals } of dealsByEvent(allDeals)) {
+  const upTo = new Map<string, number>()
+  const chains = new Map<string, { chests: number; total: number }>()
+  for (const { key, deals } of dealsByEvent(allDeals)) {
+    const chests = deals.filter(isChest).toSorted(byChestOrder)
     const byWeek = new Map<number, number>()
-    for (const deal of deals.toSorted(byChestOrder)) {
-      const step = eventChestStep(deal.offer)
-      if (step === null) continue
-      const total = (byWeek.get(step.week) ?? 0) + chestCost(deal)
-      byWeek.set(step.week, total)
-      totals.set(deal.id, total)
+    for (const deal of chests) {
+      const week = eventChestStep(deal.offer)?.week ?? 1
+      const total = (byWeek.get(week) ?? 0) + chestCost(deal)
+      byWeek.set(week, total)
+      upTo.set(deal.id, total)
     }
+    chains.set(chestsKey(key), {
+      chests: chests.length,
+      total: chests.reduce((sum, deal) => sum + chestCost(deal), 0),
+    })
   }
-  return totals
+  return { upTo, chains }
 }
 
-/** The currency a chain of chests takes in all; null while a filter hides some, or with no costs. */
+/** What a group's whole chain costs; null while a filter hides some of it, or with no costs. */
 export function chainTotal(
-  chests: readonly OfferDeal[],
-  totals: ChestTotals
+  { key, deals }: Pick<OfferGroup, "key" | "deals">,
+  { chains }: ChestTotals
 ): number | null {
-  const listed = chests.reduce((sum, deal) => sum + chestCost(deal), 0)
-  const byWeek = new Map<number, number>()
-  for (const deal of chests) {
-    const week = eventChestStep(deal.offer)?.week ?? 1
-    byWeek.set(week, Math.max(byWeek.get(week) ?? 0, totals.get(deal.id) ?? 0))
-  }
-  const whole = [...byWeek.values()].reduce((sum, total) => sum + total, 0)
-  return listed > 0 && listed === whole ? whole : null
+  const chain = chains.get(key)
+  return chain !== undefined && chain.total > 0 && chain.chests === deals.length
+    ? chain.total
+    : null
 }
 
 /**

@@ -117,7 +117,7 @@ export function OfferList({
     }
   }, [deals, statuses, nowMs, categoryLabel, eventName, language, sort, forYou])
   const freeIds = new Set(free.map((deal) => deal.id))
-  const openAll = narrowed && groups.length <= OPEN_GROUPS
+  const openAll = narrowed && eventCount(groups) <= OPEN_GROUPS
   return (
     <div className="flex flex-col gap-3">
       <p
@@ -414,7 +414,7 @@ const ChestRows = ({
           format={formatOf(deal.offer)}
           name={nameOf(deal.offer)}
           onOpen={(button) => onOpen(button, deal)}
-          total={totals.get(deal.id) ?? 0}
+          total={totals.upTo.get(deal.id) ?? 0}
         />
       </li>
     ))}
@@ -446,7 +446,7 @@ function GroupSummary({
   })
   const { status, today, deals, chests } = group
   const best = bestMultiple(deals, forYou)
-  const total = chests ? chainTotal(deals, totals) : null
+  const total = chests ? chainTotal(group, totals) : null
   const [first] = deals
   const text = [
     status === null

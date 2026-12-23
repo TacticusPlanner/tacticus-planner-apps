@@ -480,6 +480,33 @@ describe("Library Offers", () => {
     expect(screen.queryByTestId("library-offer-verdict")).toBeNull()
   })
 
+  it("opens the few events a search finds, chests included", async () => {
+    const event = { category: "HRE", eventKind: "heroReleaseEvent" } as const
+    await renderPage(
+      "/library/offers?q=hero+release",
+      [46, 47].flatMap((eventNumber) => [
+        saleWith(
+          `product_hre_bundle_${eventNumber}`,
+          499,
+          [reward("gems", 1300, 1, "market")],
+          { ...event, eventNumber }
+        ),
+        saleWith(
+          `product_hre_progress_chest_${eventNumber - 45}_01`,
+          0,
+          [reward("gems", 700, 1, "market")],
+          {
+            ...event,
+            eventNumber,
+            cost: { type: "hreCurrency", amount: 100, bs: 154 },
+          }
+        ),
+      ])
+    )
+    await screen.findAllByTestId("library-offers-chests")
+    expect(rowIds()).toHaveLength(4)
+  })
+
   it("finds an offer by the plural name its rewards show", async () => {
     await renderPage("/library/offers?q=Random+Legendary+items", [
       saleWith("product_items", 499, [
