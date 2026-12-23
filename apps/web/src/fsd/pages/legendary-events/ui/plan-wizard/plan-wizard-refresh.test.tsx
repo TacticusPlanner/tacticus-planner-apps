@@ -193,6 +193,7 @@ const WRITES: PlanWrites = {
       request: { unitId: "calgar", from: undefined, rankEnd: "Gold1" },
       alreadyPlanned: false,
       plannedGoalIds: [],
+      plannedStepGoalIds: [],
     },
   ],
   existingGoals: [],
@@ -243,6 +244,7 @@ function summaryDraft(
     lostBattleCost: { now: 0, upgraded: 0, plan: 0 },
     planAnyway: { active: false },
     ticked: new Set([0]),
+    countedUpgrades: 1,
   } as unknown as PlanDraft
 }
 

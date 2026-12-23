@@ -1535,6 +1535,7 @@
       "tickNew": "Les sélectionner",
       "group": "Prête pour la manche {{run}}",
       "groupLater": "Prêtes après le début de la manche {{run}}",
+      "groupUndated": "Pas encore de date",
       "onslaughtMissing_one": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez votre secteur d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
       "onslaughtMissing_other": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez vos secteurs d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
       "onslaughtLink": "Indiquer la progression d'Onslaught",
@@ -1552,21 +1553,29 @@
         "verdictReachable": "Une fois ces améliorations faites : atteignable · {{points}} points de marge",
         "verdictShort": "Une fois ces améliorations faites : il manque {{points}} points",
         "ready_one": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jour de farm.",
-        "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm."
+        "ready_other": "Les améliorations sélectionnées seront toutes prêtes vers le {{date}}, après {{count}} jours de farm.",
+        "readySome_one": "Les améliorations sélectionnées avec une date seront prêtes vers le {{date}}, après {{count}} jour de farm.",
+        "readySome_other": "Les améliorations sélectionnées avec une date seront prêtes vers le {{date}}, après {{count}} jours de farm."
       },
       "onslaughtSummary_one": "Fragments d'Onslaught non comptés pour {{count}} alliance",
       "onslaughtSummary_other": "Fragments d'Onslaught non comptés pour {{count}} alliances",
       "cushion": "Votre effectif atteint déjà l'objectif. Marge supplémentaire : +{{points}} points.",
       "howTo": {
         "summary": "Comment lire cette liste",
-        "picked": "Vos propres améliorations viennent en premier. Les autres sont choisies selon les points gagnés par jour de farm, et chacune d’elles est prête avant la manche qu’elle aide.",
+        "picked": "Vos propres améliorations viennent en premier. Les autres sont choisies selon les points gagnés par jour de farm, parmi celles qui peuvent être prêtes avant la manche si vous les farmez d’abord.",
         "points": "Les points d’une amélioration supposent que celles au-dessus sont faites et ne changent pas quand vous en cochez ou décochez d’autres. Le total de votre sélection est dans le résumé du plan.",
-        "dates": "Les améliorations sélectionnées sont farmées dans cet ordre et partagent votre stock et votre énergie quotidienne : en décocher une peut avancer les autres. Vos autres objectifs ne sont pas comptés ici ; l'étape Vérifier montre les dates avec eux."
+        "dates": "Les améliorations sélectionnées affichent les dates qu’aura votre page Objectifs une fois le plan créé, en comptant votre stock et vos autres objectifs. Les autres suivent les améliorations au-dessus, sans vos autres objectifs."
       },
       "energy": "{{energy}} d’énergie",
       "noEnergy": "Aucune énergie de campagne",
       "inStock": "Votre stock suffit",
       "ready": "Prête vers le {{date}}",
+      "datesFirst": "Les dates placent ces objectifs avant vos autres. Vous pouvez changer cela dans Vérifier.",
+      "datesLate_one": "Dans l’ordre actuel de vos objectifs, {{count}} de ces améliorations est prête trop tard pour la manche {{run}}. Dans Vérifier, vous pouvez farmer ces objectifs d’abord pour l’avoir à temps.",
+      "datesLate_other": "Dans l’ordre actuel de vos objectifs, {{count}} de ces améliorations sont prêtes trop tard pour la manche {{run}}. Dans Vérifier, vous pouvez farmer ces objectifs d’abord pour les avoir à temps.",
+      "datesFailed": "Vos autres objectifs n’ont pas pu être comptés, ces dates sont donc peut-être trop proches.",
+      "needsOrbs": "Pas de date : il lui manque encore des orbes",
+      "notFarmable": "Pas de date : il lui faut quelque chose qui ne se farme pas encore",
       "rankTo": "vers",
       "scarcest_one": "Encore {{amount}} {{name}}",
       "scarcest_other": "Encore {{amount}} {{name}}",
@@ -1694,7 +1703,7 @@
       "tokens_other": "{{count}} jetons",
       "runWithInputs": "Manche {{run}}, avec des hypothèses modifiées",
       "afterCreate": "Après la création, ouvrez les raids du jour et commencez par {{name}}.",
-      "lateUpgrades": "Compte des améliorations qui ne seront pas toutes prêtes au début de la manche {{run}}"
+      "undatedUpgrades": "Compte des améliorations sans date, qui ne seront peut-être pas prêtes au début de la manche {{run}}"
     },
     "stepsLabel": "Étapes du plan",
     "createBoth": "Créer {{goals}} et {{teams}}",
@@ -1766,6 +1775,8 @@
       "readyInTimeSome": "Les objectifs avec une date sont prêts d’ici le {{date}}, à temps pour la manche {{run}}.",
       "readyDuring": "Prêts d’ici le {{date}}, pendant la manche {{run}}.",
       "readyLate": "Prêts d’ici le {{date}}, après la manche {{run}}.",
+      "someInTime_one": "{{count}} objectif sur {{of}} est prêt avant la manche {{run}}.",
+      "someInTime_other": "{{count}} objectifs sur {{of}} sont prêts avant la manche {{run}}.",
       "undated_one": "{{count}} objectif n’a pas de date : il lui faut quelque chose qui ne se farme pas encore.",
       "undated_other": "{{count}} objectifs n’ont pas de date : il leur faut quelque chose qui ne se farme pas encore.",
       "needOrbs_one": "{{count}} objectif n’a pas de date : il lui manque encore des orbes.",

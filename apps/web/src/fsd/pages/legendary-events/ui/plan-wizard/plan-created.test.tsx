@@ -74,6 +74,8 @@ describe("GoalPlacementChoice", () => {
       undated,
       needOrbs,
       fit: null,
+      inTime: 0,
+      of: 2,
     })
     const state = (
       undated: number,

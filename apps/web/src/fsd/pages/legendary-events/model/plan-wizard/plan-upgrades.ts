@@ -20,9 +20,25 @@ import { upgradeHelp } from "./upgrade-help"
 import type { UpgradeHelp } from "./upgrade-help"
 import type { UpgradeSeed } from "./plan-seeds"
 import type { ChainFarming } from "@/features/upgrade-farming"
-import { required } from "@/shared/lib"
+import { DAY_MS, localToday, required } from "@/shared/lib"
 
-const DAY_MS = 24 * 60 * 60 * 1000
+/** When an upgrade done on the nth farming day counts as ready: the end of that day, today being day
+ *  1, the rule the Goals page measures a goal against a run by (`deadlineFit`). One with nothing left
+ *  to farm is ready now, so it adds nothing to a run that has started. */
+export const readyMsOn = (days: number, nowMs: number) =>
+  Math.max(nowMs, dayStartMs(days, nowMs))
+
+const dayStartMs = (daysAhead: number, nowMs: number) =>
+  localToday(new Date(nowMs)).getTime() + daysAhead * DAY_MS
+
+/** The farming day a done-by date is, today being day 1. */
+export const farmingDayOf = (date: string, nowMs: number) =>
+  Math.round((Date.parse(date) - dayStartMs(0, nowMs)) / DAY_MS) + 1
+
+/** The day an upgrade is done (ISO `yyyy-mm-dd`), today being farming day 1, as the Goals page's Done
+ *  by counts it. */
+export const doneByDate = (days: number, nowMs: number): string =>
+  new Date(dayStartMs(Math.max(days, 1) - 1, nowMs)).toISOString().slice(0, 10)
 /** The ready time Plan anyway evaluates a step at: before every run starts, so it counts in every
  *  run's roster (spec: Plan anyway counts every upgrade as done). */
 const READY_FOR_EVERY_RUN = Number.NEGATIVE_INFINITY
@@ -461,13 +477,13 @@ export function runStartsOf(
   })
 }
 
-interface RunStart {
+export interface RunStart {
   run: LegendaryEventRun
   startMs: number
 }
 
 /** The first run that starts once an upgrade is ready; null when every one starts before. */
-const firstRunFor = (readyMs: number, runStarts: readonly RunStart[]) =>
+export const firstRunFor = (readyMs: number, runStarts: readonly RunStart[]) =>
   runStarts.find((entry) => entry.startMs >= readyMs)?.run ?? null
 
 /** When the evaluator counts a step as ready: Plan anyway counts it done for every run. */
@@ -546,7 +562,7 @@ function scoreChain({
   const total = input.farmingDays(unitId, [...earlier, ...steps])
   if (total === null) return "unestimated"
   const farmingDays = Math.max(0, total - before)
-  const readyMs = input.inputs.nowMs + (queueDays + farmingDays) * DAY_MS
+  const readyMs = readyMsOn(queueDays + farmingDays, input.inputs.nowMs)
   const firstRun = firstRunFor(readyMs, runStarts)
   if (firstRun === null && !input.anyway) return "late"
   const evaluation = input.evaluator.evaluate([
@@ -601,7 +617,7 @@ function settle(
   const farming = input.farmTogether([...parts, winner]).at(-1)
   if (!farming) return "unestimated"
   const { days, energy, scarcest } = farming
-  const readyMs = input.inputs.nowMs + days * DAY_MS
+  const readyMs = readyMsOn(days, input.inputs.nowMs)
   const firstRun = firstRunFor(readyMs, runStarts)
   if (firstRun === null && !input.anyway) return "late"
   const settled = { ...winner, readyMs, firstRun, days, energy, scarcest }
@@ -629,7 +645,7 @@ function timeSeed(
   const farming = input.farmTogether([...parts, { unitId, steps }]).at(-1)
   if (!farming) return null
   const { days, energy, scarcest } = farming
-  const readyMs = input.inputs.nowMs + days * DAY_MS
+  const readyMs = readyMsOn(days, input.inputs.nowMs)
   const earlier = parts
     .filter((part) => part.unitId === unitId)
     .flatMap((part) => part.steps)
@@ -772,7 +788,11 @@ export function recommendUpgradesNow(
 export type UpgradeFarming = Pick<
   UpgradeRecommendation,
   "days" | "readyMs" | "firstRun" | "energy" | "scarcest"
->
+> & {
+  /** Why its card shows no date: the Goals page's order is still being worked out, or it gives the
+   *  goal no date. The other figures are then the upgrade's own estimate. */
+  undated?: "pending" | "needsOrbs" | "blocked"
+}
 
 /** A subset of recommendations farmed together in order: without the others' needs, some are ready
  *  sooner, help an earlier run or take less than the search found. */
@@ -786,7 +806,7 @@ export function farmedTogether(
   return recommendations.map((recommendation, index) => {
     const own = farming[index]
     if (!own) return recommendation
-    const readyMs = nowMs + own.days * DAY_MS
+    const readyMs = readyMsOn(own.days, nowMs)
     return {
       days: own.days,
       readyMs,
@@ -821,12 +841,19 @@ export function chosenAsDone(
   }))
 }
 
-/** When the last of the upgrades is ready and the farming days until then; null without any. */
+/** The farming day the last of the upgrades with a date is ready on, its date, and whether that is all
+ *  of them; null while a date is worked out, or without any. */
 export function allReady(
-  farming: readonly Pick<UpgradeFarming, "readyMs">[],
+  farming: readonly Pick<UpgradeFarming, "days" | "undated">[],
   nowMs: number
-): { readyMs: number; days: number } | null {
-  if (farming.length === 0) return null
-  const last = Math.max(...farming.map((entry) => entry.readyMs))
-  return { readyMs: last, days: Math.round((last - nowMs) / DAY_MS) }
+): { date: string; days: number; all: boolean } | null {
+  if (farming.some((entry) => entry.undated === "pending")) return null
+  const dated = farming.filter((entry) => entry.undated === undefined)
+  if (dated.length === 0) return null
+  const days = Math.max(...dated.map((entry) => entry.days))
+  return {
+    date: doneByDate(days, nowMs),
+    days,
+    all: dated.length === farming.length,
+  }
 }

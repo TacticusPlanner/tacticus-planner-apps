@@ -120,6 +120,8 @@ export interface UnitGoalChain {
   alreadyPlanned: boolean
   /** The Active goals that already cover its first steps: they join the plan's project. */
   plannedGoalIds: readonly string[]
+  /** The same goals step by step: the one covering each of its first steps. */
+  plannedStepGoalIds: readonly string[]
 }
 
 /** The farming estimate request for a unit's steps from its synced state. */
@@ -191,14 +193,13 @@ export function goalChains(
   })
   return [...byUnit].map(([unitId, entries]) => {
     const all = entries.flatMap((entry) => entry.steps)
-    const plannedGoalIds = new Set<string>()
-    let done = 0
+    const plannedStepGoalIds: string[] = []
     for (const step of all) {
       const goalId = plannedGoalId(unitId, step)
       if (goalId === undefined) break
-      plannedGoalIds.add(goalId)
-      done += 1
+      plannedStepGoalIds.push(goalId)
     }
+    const done = plannedStepGoalIds.length
     const from =
       all[done - 1]?.unit ?? roster.find((unit) => unit.unitId === unitId)
     const steps = all.slice(done)
@@ -208,7 +209,8 @@ export function goalChains(
       steps,
       request: chainRequest(unitId, from, steps),
       alreadyPlanned: steps.length === 0,
-      plannedGoalIds: [...plannedGoalIds],
+      plannedGoalIds: [...new Set(plannedStepGoalIds)],
+      plannedStepGoalIds,
     }
   })
 }

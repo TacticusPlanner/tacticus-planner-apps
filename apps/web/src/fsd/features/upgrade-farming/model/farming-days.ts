@@ -15,7 +15,6 @@ import {
 import type {
   Progression,
   Rank,
-  Rarity,
   UnitId,
   UpgradeId,
 } from "@workspace/game-domain"
@@ -32,7 +31,7 @@ import {
   createCraftedInventoryPool,
   createUnitCoverage,
   estimatePlanSchedule,
-  isShardResourceId,
+  scarcestResource,
 } from "@/entities/goal-farming"
 import type {
   CraftedInventoryPool,
@@ -41,7 +40,7 @@ import type {
   FarmingCharacter,
   FarmingUpgrade,
   GoalNeed,
-  RaidPlanSchedule,
+  ScarcestResource,
   UnitCoverage,
   UpgradeNeed,
 } from "@/entities/goal-farming"
@@ -80,17 +79,6 @@ export interface ChainFarming {
   /** The resource most of that energy goes to, and how many are still missing; null without raids. */
   scarcest: ScarcestResource | null
 }
-
-export type ScarcestResource = { missing: number } & (
-  | {
-      kind: "upgrade"
-      id: UpgradeId
-      /** The catalog's name, for when the app has no translation. */
-      name: string
-      rarity: Rarity
-    }
-  | { kind: "shards" | "mythicShards" }
-)
 
 /** The memoized estimate, plus:
  *  - `together`: the chains farmed in order from one stock and one day's energy, so nothing is
@@ -452,9 +440,11 @@ function estimateChains(
       if (outcome.date > farming.date) farming.date = outcome.date
       farming.energy += outcome.energyTotal
     }
+    const goalIds = new Set(chain.goals.map((goal) => goal.goalId))
     farming.scarcest = scarcestResource(
-      schedule,
-      new Set(chain.goals.map((goal) => goal.goalId)),
+      schedule.days.flatMap((day) =>
+        day.entries.filter((entry) => goalIds.has(entry.goalId))
+      ),
       inputs.upgradesById
     )
     return farming
@@ -471,57 +461,6 @@ function estimateChains(
     latestByUnit.set(unitId, farming)
     return farming
   })
-}
-
-/** The resource the goals spend most of their energy on, with what is missing when its raids
- *  begin. */
-function scarcestResource(
-  schedule: RaidPlanSchedule,
-  goalIds: ReadonlySet<string>,
-  upgradesById: FarmingDaysInputs["upgradesById"]
-): ScarcestResource | null {
-  const energyBy = new Map<EstimateResourceId, number>()
-  // Per goal and resource: the first raid's need is the whole of it.
-  const missingBy = new Map<string, number>()
-  for (const { entries } of schedule.days) {
-    for (const {
-      goalId,
-      resourceId,
-      energySpent,
-      remainingBefore,
-    } of entries) {
-      if (!goalIds.has(goalId)) continue
-      energyBy.set(resourceId, (energyBy.get(resourceId) ?? 0) + energySpent)
-      const key = `${goalId}|${resourceId}`
-      missingBy.set(key, Math.max(missingBy.get(key) ?? 0, remainingBefore))
-    }
-  }
-  const top = [...energyBy].toSorted(([a, energyA], [b, energyB]) =>
-    energyA === energyB ? compareCodeUnits(a, b) : energyB - energyA
-  )[0]
-  if (!top) return null
-  const [resourceId] = top
-  let total = 0
-  for (const goalId of goalIds) {
-    total += missingBy.get(`${goalId}|${resourceId}`) ?? 0
-  }
-  const missing = Math.ceil(total)
-  if (isShardResourceId(resourceId)) {
-    return {
-      kind: resourceId.startsWith("mythic-shard:") ? "mythicShards" : "shards",
-      missing,
-    }
-  }
-  const upgrade = upgradesById.get(resourceId)
-  return upgrade
-    ? {
-        kind: "upgrade",
-        id: upgrade.id,
-        name: upgrade.label,
-        rarity: upgrade.rarity,
-        missing,
-      }
-    : null
 }
 
 function chainNeeds({

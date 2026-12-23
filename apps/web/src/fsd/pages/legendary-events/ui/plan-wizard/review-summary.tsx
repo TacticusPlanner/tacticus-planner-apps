@@ -48,14 +48,14 @@ export function ReviewSummary({
   draft,
   writes,
   goalDays,
-  late,
+  countsUndated,
 }: {
   draft: PlanDraft
   writes: PlanWrites
   /** Days until the plan's goals are all done, where they are farmed; null while unknown. */
   goalDays: number | null
-  /** Farmed there, the goals are not all ready before the run starts. */
-  late: boolean
+  /** The points count upgrades whose goals have no date, so they may not be ready for the run. */
+  countsUndated: boolean
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
@@ -107,7 +107,7 @@ export function ReviewSummary({
           </div>
           <FinalVerdict
             draft={draft}
-            late={late}
+            countsUndated={countsUndated}
             toward={facts.kind === "points" ? facts.toward : null}
           />
         </div>
@@ -194,11 +194,11 @@ export function ReviewSummary({
 /** Whether the plan reaches its target, and what the event page says until its upgrades are done. */
 function FinalVerdict({
   draft,
-  late,
+  countsUndated,
   toward,
 }: {
   draft: PlanDraft
-  late: boolean
+  countsUndated: boolean
   /** The next step the upgrades go toward, when the target needs none, and how short they leave it. */
   toward: { step: AscensionStep; short: number } | null
 }) {
@@ -238,14 +238,14 @@ function FinalVerdict({
             )}`
           : null}
       </p>
-      {upgradesCounted && late ? (
+      {upgradesCounted && countsUndated ? (
         <p
           className="flex items-start gap-1.5 text-warning-foreground"
-          data-testid="plan-wizard-final-late"
+          data-testid="plan-wizard-final-undated"
         >
           <TriangleAlert aria-hidden="true" className="size-icon shrink-0" />
           <span>
-            {t("planWizard.review.lateUpgrades", { run: draft.horizon })}
+            {t("planWizard.review.undatedUpgrades", { run: draft.horizon })}
           </span>
         </p>
       ) : null}

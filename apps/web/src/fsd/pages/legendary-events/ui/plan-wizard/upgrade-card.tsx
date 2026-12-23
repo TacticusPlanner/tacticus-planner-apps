@@ -101,7 +101,7 @@ export function UpgradeCard({
           from={rankBefore(list, index, inputs.roster)}
           steps={recommendation.steps}
         />
-        <FarmingFacts farming={farming} />
+        <FarmingFacts farming={farming} nowMs={inputs.nowMs} />
         <Help inputs={inputs} recommendation={recommendation} />
       </div>
     </li>

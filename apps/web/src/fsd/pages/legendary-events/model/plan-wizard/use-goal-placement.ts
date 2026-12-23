@@ -1,32 +1,8 @@
-import { useMemo, useState } from "react"
-
-import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { useProjectDeadlines, useProjects } from "@/entities/project"
-import {
-  deadlineFit,
-  placedGoalIds,
-  useGoalPlacements,
-} from "@/features/goal-planning"
-import type {
-  DeadlineGoalFit,
-  GoalPlacementEstimates,
-} from "@/features/goal-planning"
 
-import {
-  defaultPlacement,
-  finishOf,
-  movedPlans,
-  placedUnits,
-  placementMatters,
-} from "./plan-placement"
-import type { GoalPlacement, MovedPlan, PlanFinish } from "./plan-placement"
-import type { PlanDraft } from "./use-plan-draft"
-
-/** One placement's outcome for the plan's goals: when they are done and whether that is in time. */
-export interface PlacementOutcome extends PlanFinish {
-  /** Null when no goal has a date, or the run has none. */
-  fit: DeadlineGoalFit | null
-}
+import { movedPlans, placementMatters } from "./plan-placement"
+import type { GoalPlacement, MovedPlan } from "./plan-placement"
+import type { PlacedGoalsState, PlacementOutcome } from "./use-placed-goals"
 
 /** The farm-first choice on Review (spec: when the goals are farmed). */
 export type GoalPlacementState =
@@ -46,75 +22,32 @@ export type GoalPlacementState =
 
 /**
  * When the plan's goals are farmed: before the player's other goals or after them, each with the date
- * the Goals page will show, and the other Legendary Event plans First would move. Worked out only
- * while `enabled` (the Review step).
+ * the Goals page will show, and the other Legendary Event plans First would move.
  */
 export function useGoalPlacement(
-  draft: Pick<PlanDraft, "chains" | "horizon" | "inputs">,
-  destinationProjectId: string | null,
-  enabled: boolean
-): GoalPlacementState & { choose: (placement: GoalPlacement) => void } {
-  const { chains, horizon, inputs } = draft
-  const [choice, choose] = useState<GoalPlacement | null>(null)
-  const units = useMemo(
-    () => (enabled ? placedUnits(chains) : []),
-    [enabled, chains]
-  )
-  const estimates = useGoalPlacements(units)
+  { status, placement, shown, outcomes, pausedGoalIds }: PlacedGoalsState,
+  destinationProjectId: string | null
+): GoalPlacementState {
   const { projects } = useProjects()
   const deadlines = useProjectDeadlines(projects)
-  if (units.length === 0) return { status: "none", choose }
-  if (!isReady(estimates)) {
-    const failed = estimates.first === null || estimates.after === null
-    return {
-      status: failed ? "failed" : "loading",
-      placement: choice ?? "after",
-      choose,
-    }
+  if (status === "none") return { status }
+  if (status !== "ready" || !shown || !outcomes) {
+    return { status: status === "failed" ? status : "loading", placement }
   }
-  const start = inputs.runStarts.find((entry) => entry.run === horizon)
-  const window = start ? legendaryEventRunWindow(start) : null
-  const goalIds = placedGoalIds(units)
-  const outcomeOf = (placed: (typeof estimates)["first"]): PlacementOutcome => {
-    const finish = finishOf(goalIds, placed)
-    return {
-      ...finish,
-      fit:
-        finish.date === null || window === null
-          ? null
-          : deadlineFit(finish.date, {
-              deadlineMs: window.startMs,
-              endMs: window.endMs,
-            }),
-    }
-  }
-  const first = outcomeOf(estimates.first)
-  const after = outcomeOf(estimates.after)
+  const { first, after } = outcomes
   const moved = movedPlans({
     projects,
     deadlines,
-    estimates,
+    estimates: { first: shown.first, after: shown.after, pausedGoalIds },
     ownProjectId: destinationProjectId,
   })
-  const choosable = placementMatters(first, after, moved)
+  const choosable = placementMatters(shown.goalIds, shown, moved)
   return {
-    status: "ready",
-    placement: choosable
-      ? (choice ?? defaultPlacement(first.fit, after.fit))
-      : "after",
+    status,
+    placement: choosable ? placement : "after",
     first,
     after,
     moved,
     choosable,
-    choose,
   }
-}
-
-function isReady(
-  estimates: GoalPlacementEstimates
-): estimates is GoalPlacementEstimates & {
-  first: NonNullable<GoalPlacementEstimates["first"]>
-  after: NonNullable<GoalPlacementEstimates["after"]>
-} {
-  return Boolean(estimates.first) && Boolean(estimates.after)
 }

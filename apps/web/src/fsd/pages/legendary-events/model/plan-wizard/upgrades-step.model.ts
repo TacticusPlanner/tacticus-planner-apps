@@ -10,31 +10,42 @@ import { localDaysBetween } from "@/shared/lib"
 
 import type {
   RecommendUpgradesStop,
+  UpgradeFarming,
   UpgradeRecommendation,
 } from "./plan-upgrades"
 
 export interface UpgradeGroup {
-  /** Null for the upgrades ready only after every plan run has started (Plan anyway). */
-  run: LegendaryEventRun | null
+  /** `later`: ready only after every run they are planned for has started; `undated`: their goals
+   *  have no date. */
+  run: LegendaryEventRun | "later" | "undated"
   /** Indexes into the recommendation list, in list order. */
   indexes: number[]
 }
 
+const GROUP_ORDER: readonly UpgradeGroup["run"][] = [
+  1,
+  2,
+  3,
+  "later",
+  "undated",
+]
+
 /** The recommendations grouped by the first run they help ("Ready for run N") as of the ready date
- *  their card shows, in run order, then those ready after every run has started; the list order is kept within a group. */
+ *  their card shows, in run order, then those ready after every run has started and those without a
+ *  date; the list order is kept within a group. A date still worked out keeps its card in place. */
 export function upgradeGroups(
-  farming: readonly Pick<UpgradeRecommendation, "firstRun">[]
+  farming: readonly Pick<UpgradeFarming, "firstRun" | "undated">[]
 ): UpgradeGroup[] {
-  const byRun = new Map<LegendaryEventRun | null, number[]>()
-  farming.forEach(({ firstRun }, index) => {
-    byRun.set(firstRun, [...(byRun.get(firstRun) ?? []), index])
-  })
-  return [...byRun]
-    .toSorted(
-      ([a], [b]) =>
-        (a ?? Number.POSITIVE_INFINITY) - (b ?? Number.POSITIVE_INFINITY)
+  const groupOf = ({ firstRun, undated }: (typeof farming)[number]) =>
+    undated === undefined || undated === "pending"
+      ? (firstRun ?? "later")
+      : "undated"
+  return GROUP_ORDER.flatMap((run) => {
+    const indexes = farming.flatMap((entry, index) =>
+      groupOf(entry) === run ? [index] : []
     )
-    .map(([run, indexes]) => ({ run, indexes }))
+    return indexes.length > 0 ? [{ run, indexes }] : []
+  })
 }
 
 /** One reason the recommendations stop short of the target. */

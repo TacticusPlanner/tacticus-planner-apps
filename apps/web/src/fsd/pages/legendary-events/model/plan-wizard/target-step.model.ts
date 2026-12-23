@@ -85,7 +85,7 @@ export function targetPrice(
   )
   return {
     upgrades: needed.length,
-    days: Math.ceil(allReady(needed, nowMs)?.days ?? 0),
+    days: allReady(needed, nowMs)?.days ?? 0,
   }
 }
 

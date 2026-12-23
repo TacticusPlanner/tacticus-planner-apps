@@ -30,6 +30,7 @@ import {
   MAX_PLAN_UPGRADES,
   allReady,
   chosenFrom,
+  doneByDate,
   farmedTogether,
   previewUpgrade,
   recommendUpgrades,
@@ -867,12 +868,43 @@ describe("upgrade recommendations", () => {
 
   it("says when the last of a set of upgrades is ready", () => {
     expect(allReady([], NOW_MS)).toBeNull()
+    expect(allReady([{ days: 7 }, { days: 3 }], NOW_MS)).toEqual({
+      date: "2026-10-12",
+      days: 7,
+      all: true,
+    })
+    // An upgrade without a date is left out, and nothing is said while one is worked out.
+    const orbs = { days: 9, undated: "needsOrbs" } as const
+    expect(allReady([{ days: 3 }, orbs], NOW_MS)).toMatchObject({
+      days: 3,
+      all: false,
+    })
+    expect(allReady([orbs], NOW_MS)).toBeNull()
     expect(
-      allReady(
-        [{ readyMs: NOW_MS + 7 * DAY_MS }, { readyMs: NOW_MS + 3 * DAY_MS }],
-        NOW_MS
-      )
-    ).toEqual({ readyMs: NOW_MS + 7 * DAY_MS, days: 7 })
+      allReady([{ days: 3 }, { days: 9, undated: "pending" }], NOW_MS)
+    ).toBeNull()
+  })
+
+  it("counts today as the first farming day, like the Goals page", () => {
+    expect(doneByDate(0, NOW_MS)).toBe("2026-10-06")
+    expect(doneByDate(1, NOW_MS)).toBe("2026-10-06")
+    expect(doneByDate(2, NOW_MS + 15 * 60 * 60 * 1000)).toBe("2026-10-07")
+  })
+
+  it("has an upgrade done the day before the run ready for it, at any time of day", () => {
+    const upgrade = {
+      unitId: "ultraTitus",
+      steps: [],
+    } as unknown as Parameters<typeof farmedTogether>[0][number]
+    const firstRun = (days: number) =>
+      farmedTogether(
+        [upgrade],
+        () => [{ days, energy: 0, scarcest: null }],
+        NOW_MS + 15 * 60 * 60 * 1000,
+        [{ run: 3, startMs: NOW_MS + 10 * DAY_MS }]
+      )[0]?.firstRun
+    expect(firstRun(10)).toBe(3)
+    expect(firstRun(11)).toBeNull()
   })
 
   it("stops planning anyway once the target is reached", () => {

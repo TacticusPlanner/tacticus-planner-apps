@@ -18,6 +18,7 @@ import type {
   EstimateResourceId,
   MaterialPlanEstimate,
   RankSlotAllocation,
+  ScarcestResource,
 } from "@/entities/goal-farming"
 
 import type { CampaignLockReason } from "../unlock-paths/campaign-track-gate"
@@ -285,6 +286,9 @@ export interface PlanInsightsResult {
   onslaughtTokens: number
   onslaughtDays: number
   estimates: ReadonlyMap<string, EstimateOutcome>
+  /** What most of each goal's raid energy goes to, and how many it still lacks; a goal without raids
+   *  has no entry. */
+  scarcestByGoalId: ReadonlyMap<string, ScarcestResource>
   potentialProgressByGoalId: Map<string, number>
   /** Each Rank goal's upgrade slots as allocated in the one plan (`allocated`: net of applied slots and
    *  slots a higher-priority goal for the same character already claimed) beside the goal's own
@@ -387,6 +391,7 @@ export const EMPTY_PLAN_INSIGHTS_RESULT: PlanInsightsResult = {
   onslaughtTokens: 0,
   onslaughtDays: 0,
   estimates: new Map(),
+  scarcestByGoalId: new Map(),
   potentialProgressByGoalId: new Map(),
   rankSlotsByGoalId: new Map(),
   abilityMaterialsByGoalId: new Map(),

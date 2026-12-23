@@ -20,12 +20,13 @@ import {
 } from "../../model/plan-wizard/upgrades-step.model"
 import type {
   ShortfallReason,
+  UpgradeGroup,
   UpgradesVerdict,
 } from "../../model/plan-wizard/upgrades-step.model"
 import { hasTeamAdjustments } from "../../model/plan-wizard/plan-evaluator"
 import type { TickMode } from "../../model/plan-wizard/plan-draft"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
-import { formatShortDate, useDateLocale, numberFormat } from "@/shared/lib"
+import { formatEstimateDate, useDateLocale, numberFormat } from "@/shared/lib"
 
 import { AddUpgradeDialog } from "./add-upgrade-dialog"
 import { UpgradeCard } from "./upgrade-card"
@@ -67,6 +68,8 @@ export function UpgradesStep({
     planAnyway,
     beyond,
   } = draft
+  // Plan anyway plans for every run, the plan itself up to its horizon.
+  const lateRun = planAnyway.active ? lastRun : draft.horizon
 
   // Days are only worth using on upgrades the list has.
   const hasUpgrades =
@@ -134,6 +137,17 @@ export function UpgradesStep({
     ceiling,
     beyond?.points
   )
+
+  const groupHeading = (run: UpgradeGroup["run"]) => {
+    switch (run) {
+      case "later":
+        return t("planWizard.upgrades.groupLater", { run: lateRun })
+      case "undated":
+        return t("planWizard.upgrades.groupUndated")
+      default:
+        return t("planWizard.upgrades.group", { run })
+    }
+  }
 
   const missingOnslaught = draft.missingOnslaughtAlliances
   const onslaughtNotice =
@@ -215,21 +229,18 @@ export function UpgradesStep({
               </Button>
             </p>
           ) : null}
+          <DatesNote draft={draft} lateRun={lateRun} />
           {upgradeGroups(
             list.map((entry, index) => draft.farmingOf(index) ?? entry)
           ).map((group) => (
             <section
               className="flex flex-col gap-2"
-              data-run={group.run ?? "later"}
+              data-run={group.run}
               data-testid="plan-wizard-upgrade-group"
-              key={group.run ?? "later"}
+              key={group.run}
             >
               <h3 className="text-sm font-semibold">
-                {group.run === null
-                  ? t("planWizard.upgrades.groupLater", {
-                      run: planAnyway.active ? lastRun : draft.horizon,
-                    })
-                  : t("planWizard.upgrades.group", { run: group.run })}
+                {groupHeading(group.run)}
               </h3>
               <ol className="flex flex-col gap-2">
                 {group.indexes.map((index) => (
@@ -279,10 +290,19 @@ export function UpgradesStep({
           className="text-sm text-muted-foreground"
           data-testid="plan-wizard-upgrades-anyway-ready"
         >
-          {t("planWizard.upgrades.anyway.ready", {
-            date: formatShortDate(planAnyway.ready.readyMs, dateLocale),
-            count: Math.ceil(planAnyway.ready.days),
-          })}
+          {t(
+            planAnyway.ready.all
+              ? "planWizard.upgrades.anyway.ready"
+              : "planWizard.upgrades.anyway.readySome",
+            {
+              date: formatEstimateDate(
+                planAnyway.ready.date,
+                dateLocale,
+                "shortWithYear"
+              ),
+              count: planAnyway.ready.days,
+            }
+          )}
         </p>
       ) : null}
       {recommendations.status === "done" ? (
@@ -309,6 +329,42 @@ export function UpgradesStep({
           : t("planWizard.upgrades.skipTeams")}
       </Button>
     </section>
+  )
+}
+
+/** Which order of goals the dates follow, when that is not plain from the Goals page: the plan's goals
+ *  first, or the player's order when it leaves upgrades late that First has in time. Or that they leave
+ *  the other goals out, when those could not be counted. */
+function DatesNote({
+  draft,
+  lateRun,
+}: {
+  draft: PlanDraft
+  /** The run an upgrade that helps none is too late for. */
+  lateRun: LegendaryEventRun
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const { goals, readySoonerFirst } = draft
+  const text = () => {
+    if (goals.status === "failed") return t("planWizard.upgrades.datesFailed")
+    if (goals.status !== "ready") return null
+    if (goals.placement === "first") return t("planWizard.upgrades.datesFirst")
+    return readySoonerFirst > 0
+      ? t("planWizard.upgrades.datesLate", {
+          count: readySoonerFirst,
+          run: lateRun,
+        })
+      : null
+  }
+  const note = text()
+  if (note === null) return null
+  return (
+    <p
+      className="text-sm text-muted-foreground"
+      data-testid="plan-wizard-upgrades-dates"
+    >
+      {note}
+    </p>
   )
 }
 

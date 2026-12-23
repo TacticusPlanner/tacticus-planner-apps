@@ -50,6 +50,7 @@ const chain = (unitId: string, alreadyPlanned: boolean): UnitGoalChain => ({
   request: { unitId, from: undefined },
   alreadyPlanned,
   plannedGoalIds: alreadyPlanned ? [`goal-${unitId}`] : [],
+  plannedStepGoalIds: alreadyPlanned ? [`goal-${unitId}`] : [],
 })
 
 const economy = { runs: [], showPaidOptions: false }

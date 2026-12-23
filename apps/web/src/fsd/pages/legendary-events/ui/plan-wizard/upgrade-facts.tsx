@@ -2,20 +2,27 @@ import { useTranslation } from "react-i18next"
 import { ArrowRight } from "lucide-react"
 import { shardIcon } from "@workspace/game-catalog"
 import type { Rank } from "@workspace/game-domain"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import type { UpgradeStep } from "@/entities/legendary-event"
 import { useGoalLabels } from "@/features/legendary-event-goals"
-import type { ScarcestResource } from "@/features/upgrade-farming"
-import { formatShortDate, numberFormat, useDateLocale } from "@/shared/lib"
+import type { ScarcestResource } from "@/entities/goal-farming"
+import { formatEstimateDate, numberFormat, useDateLocale } from "@/shared/lib"
 import { energyIconUrl, EntityIcon, RankBadge, UpgradeIcon } from "@/shared/ui"
 
+import { doneByDate } from "../../model/plan-wizard/plan-upgrades"
 import type { UpgradeFarming } from "../../model/plan-wizard/plan-upgrades"
 import { recommendationParts } from "../../model/plan-wizard/upgrades-step.model"
 
 /** What an upgrade takes: energy, when it is ready and the resource it lacks most. */
-export function FarmingFacts({ farming }: { farming: UpgradeFarming }) {
+export function FarmingFacts({
+  farming,
+  nowMs,
+}: {
+  farming: UpgradeFarming
+  nowMs: number
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
-  const dateLocale = useDateLocale()
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground tabular-nums">
       {farming.energy > 0 ? (
@@ -32,14 +39,47 @@ export function FarmingFacts({ farming }: { farming: UpgradeFarming }) {
             : t("planWizard.upgrades.inStock")}
         </span>
       )}
-      <span>
-        {t("planWizard.upgrades.ready", {
-          date: formatShortDate(farming.readyMs, dateLocale),
-        })}
-      </span>
+      <ReadyDate farming={farming} nowMs={nowMs} />
       {farming.scarcest ? <Scarcest resource={farming.scarcest} /> : null}
     </div>
   )
+}
+
+/** The day it is done, as the Goals page's Done by says it, or why it has none. */
+function ReadyDate({
+  farming: { days, undated },
+  nowMs,
+}: {
+  farming: UpgradeFarming
+  nowMs: number
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const dateLocale = useDateLocale()
+  switch (undated) {
+    case "pending":
+      return (
+        <>
+          <span className="sr-only">{t("planWizard.placement.loading")}</span>
+          <Skeleton className="h-4 w-32" />
+        </>
+      )
+    case "needsOrbs":
+      return <span>{t("planWizard.upgrades.needsOrbs")}</span>
+    case "blocked":
+      return <span>{t("planWizard.upgrades.notFarmable")}</span>
+    case undefined:
+      return (
+        <span>
+          {t("planWizard.upgrades.ready", {
+            date: formatEstimateDate(
+              doneByDate(days, nowMs),
+              dateLocale,
+              "shortWithYear"
+            ),
+          })}
+        </span>
+      )
+  }
 }
 
 /** "Diamond I → Diamond II" with the rank icons, then what comes first: Unlock and the ascension the

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import type { ProjectDeadline, ProjectSummary } from "@/entities/project"
+import type { DeadlineGoalFit } from "@/features/goal-planning"
 
 import {
   defaultPlacement,
@@ -11,7 +12,13 @@ import {
 } from "./plan-placement"
 
 const done = (date: string) =>
-  ({ days: 1, date, energyTotal: 0, raidsTotal: 0 }) as const
+  ({
+    status: "Estimated",
+    days: 1,
+    date,
+    energyTotal: 0,
+    raidsTotal: 0,
+  }) as const
 const blocked = {
   status: "Blocked",
   reason: "NoSource",
@@ -173,21 +180,76 @@ describe("the placement picked for the player", () => {
     date: "2027-03-23",
   } as const
 
+  const ends = (fit: DeadlineGoalFit | null, ready = 0) => ({
+    fit,
+    inTime: ready,
+  })
+
   it("is First only when After leaves the goals later against the run", () => {
-    expect(defaultPlacement(inTime, late)).toBe("first")
-    expect(defaultPlacement(during, late)).toBe("first")
-    expect(defaultPlacement(inTime, inTime)).toBe("after")
-    expect(defaultPlacement(late, late)).toBe("after")
-    expect(defaultPlacement(null, null)).toBe("after")
+    expect(defaultPlacement(ends(inTime), ends(late), true)).toBe("first")
+    expect(defaultPlacement(ends(during), ends(late), true)).toBe("first")
+    expect(defaultPlacement(ends(inTime), ends(inTime), true)).toBe("after")
+    expect(defaultPlacement(ends(late), ends(late), true)).toBe("after")
+    expect(defaultPlacement(ends(null), ends(null), true)).toBe("after")
+  })
+
+  it("is First when the last goal is late both ways but more make the run", () => {
+    expect(defaultPlacement(ends(late, 4), ends(late, 0), true)).toBe("first")
+    expect(defaultPlacement(ends(late, 4), ends(late, 4), true)).toBe("after")
+    expect(defaultPlacement(ends(late, 4), ends(late, 0), false)).toBe("after")
+  })
+
+  it("leaves goals that all exist already in the player's order", () => {
+    expect(defaultPlacement(ends(inTime), ends(late), false)).toBe("after")
   })
 
   it("is not a choice when both give the same dates", () => {
-    const finish = { date: "2027-01-16", undated: 0, needOrbs: 0 }
-    expect(placementMatters(finish, finish, [])).toBe(false)
+    const matters = (
+      first: [string, ReturnType<typeof done>][],
+      after: [string, ReturnType<typeof done>][]
+    ) =>
+      placementMatters(
+        ["a", "b"],
+        { first: new Map(first), after: new Map(after) },
+        []
+      )
+    const [early, last] = [done("2027-01-10"), done("2027-02-01")]
     expect(
-      placementMatters(finish, { ...finish, date: "2027-02-01" }, [])
+      matters(
+        [
+          ["a", early],
+          ["b", last],
+          ["other", early],
+        ],
+        [
+          ["a", early],
+          ["b", last],
+          ["other", last],
+        ]
+      )
+    ).toBe(false)
+    // The last date is the same: one goal still moves past the run.
+    expect(
+      matters(
+        [
+          ["a", early],
+          ["b", last],
+        ],
+        [
+          ["a", done("2027-01-30")],
+          ["b", last],
+        ]
+      )
     ).toBe(true)
-    expect(placementMatters(finish, { ...finish, undated: 1 }, [])).toBe(true)
+    expect(
+      matters(
+        [["a", early]],
+        [
+          ["a", early],
+          ["b", blocked],
+        ]
+      )
+    ).toBe(true)
   })
 })
 
@@ -204,6 +266,7 @@ describe("placedUnits", () => {
       },
       alreadyPlanned: false,
       plannedGoalIds: ["kept"],
+      plannedStepGoalIds: ["kept"],
     }
     const units = placedUnits([chain, { ...chain, alreadyPlanned: true }])
     expect(units[0]?.existingGoalIds).toEqual(["kept"])

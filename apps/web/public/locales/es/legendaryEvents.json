@@ -1535,6 +1535,7 @@
       "tickNew": "Seleccionarlas",
       "group": "Lista para la ronda {{run}}",
       "groupLater": "Listas después del inicio de la ronda {{run}}",
+      "groupUndated": "Aún sin fecha",
       "onslaughtMissing_one": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tu sector de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtMissing_other": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tus sectores de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtLink": "Indicar progreso de Onslaught",
@@ -1552,21 +1553,29 @@
         "verdictReachable": "Cuando estas mejoras estén hechas: alcanzable · sobran {{points}} puntos",
         "verdictShort": "Cuando estas mejoras estén hechas: faltan {{points}} puntos",
         "ready_one": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} día de farmeo.",
-        "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo."
+        "ready_other": "Las mejoras seleccionadas estarán todas listas hacia el {{date}}, tras {{count}} días de farmeo.",
+        "readySome_one": "Las mejoras seleccionadas con fecha estarán listas hacia el {{date}}, tras {{count}} día de farmeo.",
+        "readySome_other": "Las mejoras seleccionadas con fecha estarán listas hacia el {{date}}, tras {{count}} días de farmeo."
       },
       "onslaughtSummary_one": "Fragmentos de Onslaught sin contar para {{count}} alianza",
       "onslaughtSummary_other": "Fragmentos de Onslaught sin contar para {{count}} alianzas",
       "cushion": "Tu plantilla ya alcanza el objetivo. Margen extra: +{{points}} puntos.",
       "howTo": {
         "summary": "Cómo leer esta lista",
-        "picked": "Tus propias mejoras van primero. Las demás se eligen por puntos ganados por día de farmeo, y cada una de ellas está lista antes de la ronda en la que ayuda.",
+        "picked": "Tus propias mejoras van primero. Las demás se eligen por puntos ganados por día de farmeo, entre las que pueden estar listas antes de la ronda si las farmeas primero.",
         "points": "Los puntos de una mejora suponen que las de arriba están hechas y no cambian al seleccionar o quitar otras. El total de tu selección está en el resumen del plan.",
-        "dates": "Las mejoras seleccionadas se farmean en este orden y comparten tus reservas y tu energía diaria, así que quitar una puede adelantar las demás. Tus otros objetivos no se cuentan aquí; en Revisar verás las fechas con ellos."
+        "dates": "Las mejoras seleccionadas muestran las fechas que tendrá tu página de Objetivos al crear el plan, contando tus reservas y tus otros objetivos. Las demás van después de las mejoras de arriba, sin contar tus otros objetivos."
       },
       "energy": "{{energy}} de energía",
       "noEnergy": "Sin energía de campaña",
       "inStock": "Tus reservas lo cubren",
       "ready": "Lista hacia el {{date}}",
+      "datesFirst": "Las fechas ponen estos objetivos antes que los demás. Puedes cambiarlo en Revisar.",
+      "datesLate_one": "Con el orden actual de tus objetivos, {{count}} de estas mejoras estará lista demasiado tarde para la ronda {{run}}. En Revisar puedes farmear primero estos objetivos y tenerla a tiempo.",
+      "datesLate_other": "Con el orden actual de tus objetivos, {{count}} de estas mejoras estarán listas demasiado tarde para la ronda {{run}}. En Revisar puedes farmear primero estos objetivos y tenerlas a tiempo.",
+      "datesFailed": "No se han podido contar tus otros objetivos, así que estas fechas pueden ser demasiado tempranas.",
+      "needsOrbs": "Sin fecha: aún le faltan orbes",
+      "notFarmable": "Sin fecha: necesita algo que aún no se puede farmear",
       "rankTo": "a",
       "scarcest_one": "Falta {{amount}} {{name}}",
       "scarcest_other": "Faltan {{amount}} {{name}}",
@@ -1694,7 +1703,7 @@
       "tokens_other": "{{count}} fichas",
       "runWithInputs": "Ronda {{run}}, con supuestos cambiados",
       "afterCreate": "Después de crearlo, abre los raids de hoy y empieza con {{name}}.",
-      "lateUpgrades": "Cuenta mejoras que no estarán todas listas cuando empiece la ronda {{run}}"
+      "undatedUpgrades": "Cuenta mejoras sin fecha, que quizá no estén listas cuando empiece la ronda {{run}}"
     },
     "stepsLabel": "Pasos del plan",
     "createBoth": "Crear {{goals}} y {{teams}}",
@@ -1766,6 +1775,8 @@
       "readyInTimeSome": "Los objetivos con fecha estarán listos para el {{date}}, a tiempo para la ronda {{run}}.",
       "readyDuring": "Listos para el {{date}}, durante la ronda {{run}}.",
       "readyLate": "Listos para el {{date}}, después de la ronda {{run}}.",
+      "someInTime_one": "{{count}} de {{of}} objetivos está listo antes de la ronda {{run}}.",
+      "someInTime_other": "{{count}} de {{of}} objetivos están listos antes de la ronda {{run}}.",
       "undated_one": "{{count}} objetivo no tiene fecha: necesita algo que aún no se puede farmear.",
       "undated_other": "{{count}} objetivos no tienen fecha: necesitan algo que aún no se puede farmear.",
       "needOrbs_one": "{{count}} objetivo no tiene fecha: aún le faltan orbes.",

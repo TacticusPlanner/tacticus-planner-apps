@@ -49,6 +49,7 @@ const WRITES: PlanWrites = {
       request: { unitId: "calgar", from: undefined, rankEnd: "Gold1" },
       alreadyPlanned: false,
       plannedGoalIds: [],
+      plannedStepGoalIds: [],
     },
   ],
   existingGoals: [{ unitId: "dante", goalIds: ["goal-dante"] }],

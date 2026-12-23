@@ -29,6 +29,7 @@ import {
   estimatePlanSchedule,
   materialPlanEstimates,
   resourceLabel,
+  scarcestByGoal,
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   computeGoalAcquisition,
@@ -668,6 +669,11 @@ export function computePlanInsights(params: {
     onslaughtTokens,
     onslaughtDays,
     estimates: estimateResults,
+    scarcestByGoalId: scarcestByGoal(
+      schedule.days.flatMap((day) => day.entries),
+      params.upgradesById,
+      allocations
+    ),
     potentialProgressByGoalId,
     rankSlotsByGoalId,
     levelPotentialProgressByGoalId: levelPotential.ratioByGoalId,

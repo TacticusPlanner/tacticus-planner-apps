@@ -49,6 +49,8 @@ import type { RemovedTeam } from "./plan-draft-storage"
 import { seedOf, upgradeSeeds } from "./plan-seeds"
 import type { SeedUpgrade, UpgradeSeed } from "./plan-seeds"
 import type { DraftTeam } from "./plan-teams"
+import { placedFarming } from "./placed-farming"
+import type { GoalPlacement } from "./plan-placement"
 import {
   allReady,
   chosenAsDone,
@@ -72,6 +74,7 @@ import { createSearchProgressTracker } from "./search-progress"
 import type { SearchProgressStore } from "./search-progress"
 import type { PlanSource } from "./use-plan-source"
 import { useDebouncedValue } from "./use-debounced-value"
+import { usePlacedGoals } from "./use-placed-goals"
 import { useUpgradeFarmingDays } from "@/features/upgrade-farming"
 import type { ChainShardSources } from "@/features/upgrade-farming"
 import { compareCodeUnits } from "@/shared/lib"
@@ -429,7 +432,9 @@ export function usePlanDraft(
   source: ReadySource,
   initialTarget: AscensionStep | null,
   /** The account's live Show paid options; the draft follows it once it is known. */
-  showPaidOptions?: boolean
+  showPaidOptions?: boolean,
+  /** Create has run: the goals it makes no longer move the dates. */
+  frozen = false
 ) {
   const { inputs } = source
   // The draft a reload, an app switch or leaving the wizard would otherwise drop.
@@ -702,16 +707,71 @@ export function usePlanDraft(
     () => list.filter((_, index) => tickedSet.has(index)),
     [list, tickedSet]
   )
-  const tickedFarming = useMemo(
+  const chains = useMemo(
     () =>
-      farmedTogether(
-        tickedRecommendations,
-        farmTogether,
-        inputs.nowMs,
-        runStartsOf({ inputs, anyway: anywayActive }, horizonRuns)
-      ),
-    [tickedRecommendations, farmTogether, inputs, anywayActive, horizonRuns]
+      goalChains(
+        list,
+        tickedSet,
+        inputs.roster,
+        (unitId, step) => stepGoal(step, source.goalTargets.get(unitId))?.goalId
+      ).map((chain) => ({
+        ...chain,
+        shardSources: shardSources?.(chain.unitId),
+      })),
+    [list, tickedSet, inputs.roster, source.goalTargets, shardSources]
   )
+
+  const targetSettled = isTargetSettled({
+    settling,
+    recommendations: shown,
+    target: beyond ?? chosenTarget,
+    syncedCeiling,
+    awaitsSeeds: seeds.length > 0,
+  })
+  // The plan's goals among the player's others, as the Goals page dates them. Worked out once the
+  // list is final (goals that all exist already don't depend on it).
+  const goals = usePlacedGoals({
+    chains,
+    horizon,
+    inputs,
+    enabled: targetSettled || chains.every((chain) => chain.alreadyPlanned),
+    frozen,
+  })
+  const farmingBy = useMemo(() => {
+    const runStarts = runStartsOf({ inputs, anyway: anywayActive }, horizonRuns)
+    const own = farmedTogether(
+      tickedRecommendations,
+      farmTogether,
+      inputs.nowMs,
+      runStarts
+    )
+    const placedIn = (placement: GoalPlacement) =>
+      // Without the other goals' dates each upgrade keeps its own.
+      goals.status === "failed"
+        ? own
+        : placedFarming({
+            upgrades: tickedRecommendations,
+            farming: own,
+            chains,
+            placed: goals.shown && {
+              estimates: goals.shown[placement],
+              goalIds: goals.shown.goalIds,
+            },
+            nowMs: inputs.nowMs,
+            runStarts,
+          })
+    return { first: placedIn("first"), after: placedIn("after") }
+  }, [
+    tickedRecommendations,
+    farmTogether,
+    inputs,
+    anywayActive,
+    horizonRuns,
+    goals.status,
+    goals.shown,
+    chains,
+  ])
+  const tickedFarming = farmingBy[goals.placement]
   const evaluation = useMemo(
     () =>
       draftEvaluator.evaluate(chosenFrom(tickedRecommendations, tickedFarming)),
@@ -770,13 +830,6 @@ export function usePlanDraft(
     horizon,
     anywayEvaluation ?? evaluation
   )
-  const targetSettled = isTargetSettled({
-    settling,
-    recommendations: shown,
-    target: beyond ?? chosenTarget,
-    syncedCeiling,
-    awaitsSeeds: seeds.length > 0,
-  })
   // The rest of the search only settles the other steps' verdicts: it runs in idle time.
   useEffect(() => {
     if (targetSettled) lowerPriority()
@@ -801,20 +854,6 @@ export function usePlanDraft(
       }),
     [inputs, evaluation, planEconomy, teamName, source.missions]
   )
-  const chains = useMemo(
-    () =>
-      goalChains(
-        list,
-        tickedSet,
-        inputs.roster,
-        (unitId, step) => stepGoal(step, source.goalTargets.get(unitId))?.goalId
-      ).map((chain) => ({
-        ...chain,
-        shardSources: shardSources?.(chain.unitId),
-      })),
-    [list, tickedSet, inputs.roster, source.goalTargets, shardSources]
-  )
-
   const markDirty = useCallback(() => setDirty(true), [])
   const newKeys = newSuggestionKeys(keys, seenKeys, userTicks)
   const tickManually = (next: ReadonlySet<string>) => {
@@ -910,6 +949,11 @@ export function usePlanDraft(
     /** The upgrade search's progress while it runs (spec: the search shows its progress). */
     searchProgress,
     ticked: tickedSet,
+    /** How many ticked upgrades the plan's points count: those ready for one of its runs, or every
+     *  one with Plan anyway. */
+    countedUpgrades: anywayActive
+      ? tickedFarming.length
+      : tickedFarming.filter((entry) => entry.firstRun !== null).length,
     /** What a unit taken to a rank would add behind the upgrades the player already added, and the
      *  best suggestion to compare it with; null when its farming cannot be estimated, undefined
      *  while the farming inputs load. */
@@ -973,8 +1017,8 @@ export function usePlanDraft(
     /** Which quick action the ticks still match; null once the user ticked by hand, and while they are
      *  those of the plan created last. */
     tickMode: followsCreated && !userTicks ? null : tickMode(userTicks, keys),
-    /** When a listed upgrade is ready and what it takes: a ticked one with the other ticked ones
-     *  farmed in order, an unticked one as the search found it, after every upgrade above it. */
+    /** When a listed upgrade is ready and what it takes: a ticked one as its goals are on the Goals
+     *  page, an unticked one as the search found it, after every upgrade above it. */
     farmingOf: (index: number): UpgradeFarming | undefined => {
       const recommendation = list[index]
       if (!recommendation) return undefined
@@ -982,6 +1026,20 @@ export function usePlanDraft(
       return tickedFarming[at] ?? recommendation
     },
     chains,
+    /** When the plan's goals are farmed among the player's others, which the ticked upgrades' dates
+     *  follow. */
+    goals,
+    /** The ticked upgrades ready too late in the player's order of goals that First has in time. */
+    readySoonerFirst:
+      goals.placement === "after"
+        ? farmingBy.after.filter(
+            (entry, index) =>
+              entry.undated === undefined &&
+              entry.firstRun === null &&
+              farmingBy.first[index]?.undated === undefined &&
+              farmingBy.first[index]?.firstRun !== null
+          ).length
+        : 0,
     adjustments,
     evaluation,
     tokenView,
