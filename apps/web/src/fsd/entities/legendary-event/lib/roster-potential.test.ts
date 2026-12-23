@@ -53,6 +53,33 @@ describe("laneRosterPotential (spec worked example)", () => {
     })
   })
 
+  it("never drops when an objective factor lowers the five strongest", () => {
+    // Certus, the weakest of six, is the only one outside the factor's units.
+    const ids = [
+      "ultraCalgar",
+      "ultraTigurius",
+      "ultraTitus",
+      "ultraApothecary",
+    ]
+    const hard = {
+      ...WORKED_CONFIG,
+      coverageFactors: [
+        { unitIds: new Set([...ids, "ultraInceptorSgt"]), factor: 0.2 },
+      ],
+    }
+    const before = potentialOf({ config: hard })
+    const after = potentialOf({
+      config: hard,
+      roster: new Map([
+        ...rosterOf([...ids, "ultraEliminatorSgt"]),
+        // A new unit of the factor's, stronger than Certus.
+        ...rosterOf(["ultraInceptorSgt"]),
+      ]),
+    })
+    expect(before.defeatAllDepth).toBe(6)
+    expect(after.defeatAllDepth).toBe(6)
+  })
+
   it("needs three units for an objective", () => {
     const potential = potentialOf({
       roster: rosterOf(["ultraCalgar", "ultraTitus", "ultraTigurius"]),

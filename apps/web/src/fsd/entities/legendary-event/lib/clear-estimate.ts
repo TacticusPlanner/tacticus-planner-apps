@@ -10,7 +10,7 @@ import {
 import type { HordeModeTierList } from "./horde-tier-list"
 import { npcAdjustedBattlePower, npcTierMultipliers } from "./npc-tier-list"
 import type { NpcTierListRecord, NpcTieredBattle } from "./npc-tier-list"
-import { teamCoverageFactor } from "./objective-factors"
+import { ownedCoverageFactor } from "./objective-factors"
 import type { CoverageFactor } from "./objective-factors"
 import { required } from "@/shared/lib"
 
@@ -518,7 +518,11 @@ export function teamClearEstimate(
   }
   const power = teamEffectivePower(memberUnitIds, roster, config)
   if (power === null) return null
-  const coverage = teamCoverageFactor(memberUnitIds, config.coverageFactors)
+  const coverage = ownedCoverageFactor(
+    memberUnitIds,
+    roster,
+    config.coverageFactors
+  )
   const powers = config.teamBalance
     ? memberPowers(memberUnitIds, roster, config.unitPower)
     : null

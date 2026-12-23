@@ -4,7 +4,7 @@ import type {
   LegendaryEventLaneId,
   LegendaryEventUnit,
 } from "../model/types"
-import type { ClearEstimateConfig } from "./clear-estimate"
+import type { ClearEstimateConfig, ClearEstimateRoster } from "./clear-estimate"
 import { objectivesSatisfied } from "./objective-match"
 
 /**
@@ -72,4 +72,15 @@ export function teamCoverageFactor(
   return (factors ?? [])
     .filter(({ unitIds }) => memberUnitIds.every((id) => unitIds.has(id)))
     .reduce((product, { factor }) => product * factor, 1)
+}
+
+/** `teamCoverageFactor` of the members the player owns: a locked one adds no power, so it can't lift
+ *  the factor either. 1 when none is owned. */
+export function ownedCoverageFactor(
+  memberUnitIds: readonly string[],
+  roster: ClearEstimateRoster,
+  factors: ClearEstimateConfig["coverageFactors"]
+): number {
+  const owned = memberUnitIds.filter((id) => roster.has(id))
+  return owned.length > 0 ? teamCoverageFactor(owned, factors) : 1
 }

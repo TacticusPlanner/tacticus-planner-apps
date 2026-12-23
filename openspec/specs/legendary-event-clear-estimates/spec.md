@@ -147,7 +147,7 @@ The ratios SHALL be web constants, refitted from logged results, and every chang
 
 ### Requirement: Objective factors lower the teams that cover a hard objective
 
-A lane's objective SHALL be able to carry a power factor below 1, listed by event, lane and objective index. A team whose members all satisfy that objective SHALL compare its effective power × the factor with the curve; a team covering several listed objectives multiplies their factors. A team with a member that does not satisfy the objective, and a single unit's estimated clears, SHALL NOT be changed. Every team estimate on the lane SHALL use the factor (team cards, token plan, bonus attempts, suggestions, roster potential, upgrade impact, master table and plan wizard), while the power shown and logged stays the team's own.
+A lane's objective SHALL be able to carry a power factor below 1, listed by event, lane and objective index. A team whose owned members all satisfy that objective SHALL compare its effective power × the factor with the curve; a team covering several listed objectives multiplies their factors. A locked member adds no power and SHALL NOT lift the factor. A team with an owned member that does not satisfy the objective, and a single unit's estimated clears, SHALL NOT be changed. Every team estimate on the lane SHALL use the factor (team cards, token plan, bonus attempts, suggestions, roster potential, upgrade impact, master table and plan wizard), while the power shown and logged stays the team's own.
 
 An objective SHALL be listed only when at least 100 logged battles of teams covering it cleared 15 points or more below the curve's chance. The list holds Lysander Beta's Psyker objective at 0.55.
 
@@ -162,6 +162,12 @@ An objective SHALL be listed only when at least 100 logged battles of teams cove
 - **GIVEN** the same team with one psyker swapped for a unit without the trait
 - **WHEN** its depth is estimated
 - **THEN** no factor applies
+
+#### Scenario: Four psykers and a locked unit
+
+- **GIVEN** the same team with one psyker swapped for a unit without the trait that the player does not own
+- **WHEN** its depth is estimated
+- **THEN** the factor applies
 
 #### Scenario: Another event's psykers
 

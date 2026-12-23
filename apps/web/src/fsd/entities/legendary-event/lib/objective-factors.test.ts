@@ -73,6 +73,14 @@ describe("objective factors", () => {
     expect(estimate(mixed)).toEqual(estimate(mixed, base))
   })
 
+  it("still lowers a team whose only other member is locked", () => {
+    const owned = new Map([...roster].filter(([unitId]) => unitId !== other))
+    const members = [...psykers.slice(0, 4), other]
+    const plain = teamClearEstimate(members, POWERS, owned, base)!
+    const lowered = teamClearEstimate(members, POWERS, owned, laneConfig)!
+    expect(lowered.balanceFactor).toBeCloseTo(plain.balanceFactor * 0.55, 9)
+  })
+
   it("has none on the event's other lanes or on other events", () => {
     expect(
       laneEstimateConfig(
