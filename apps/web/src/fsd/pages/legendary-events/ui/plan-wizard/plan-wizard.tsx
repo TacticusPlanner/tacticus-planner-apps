@@ -52,6 +52,8 @@ import type { CreatedPlan } from "../../model/plan-wizard/plan-placement"
 import { useGoalPlacement } from "../../model/plan-wizard/use-goal-placement"
 import type { GoalPlacementState } from "../../model/plan-wizard/use-goal-placement"
 import { usePlanCreate } from "../../model/plan-wizard/use-plan-create"
+import { saveCreatedPlan } from "../../model/plan-wizard/created-plan-storage"
+import type { CreatedPlanRecord } from "../../model/plan-wizard/created-plan-storage"
 import {
   clearPlanDraft,
   dropWrittenTeams,
@@ -72,6 +74,8 @@ interface CreateSnapshot {
   placement: GoalPlacementState
   /** Each unit's goals that existed, in the plan's order. */
   units: { unitId: string; goalIds: readonly string[] }[]
+  /** What the wizard starts from when it is opened again. */
+  record: CreatedPlanRecord | null
 }
 
 export type PlanWizardEntry =
@@ -224,10 +228,11 @@ export function PlanWizard({
           unitId: chain.unitId,
           goalIds: chain.plannedGoalIds,
         })),
+        record: draft.createdRecord(),
       }
       setSnapshot(frozen)
     }
-    const { writes: sent, placement: placed, units, ...rest } = frozen
+    const { writes: sent, placement: placed, units, record, ...rest } = frozen
     const place = placed.status === "none" ? null : placed.placement
     const result = await create.run({
       ...rest,
@@ -257,6 +262,9 @@ export function PlanWizard({
     // The plan is written: a later visit starts a fresh draft (LE audit 4, W1).
     clearPlanDraft(source.event.id)
     const action = createAction(sent, place === "first")
+    if (record) {
+      saveCreatedPlan(source.event.id, source.inputs.roster, record)
+    }
     // Done with nothing to write (LE audit 4, N3) just returns to the event.
     if (action === "done") {
       void navigate(eventPath)

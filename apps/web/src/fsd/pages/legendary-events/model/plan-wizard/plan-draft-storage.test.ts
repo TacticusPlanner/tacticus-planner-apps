@@ -46,6 +46,9 @@ describe("plan draft storage", () => {
     },
     removedTeams: new Map([["alpha:x,y,z", { team: TEAM, name: "Melee" }]]),
     skippedSwaps: new Set(["stored"]),
+    ownUpgrades: [{ unitId: "bloodDante", rank: "Diamond1" as const }],
+    skippedUnits: ["astarLysander"],
+    leftCreated: true,
   }
 
   it("keeps the whole draft, team edits included, across a reload", () => {

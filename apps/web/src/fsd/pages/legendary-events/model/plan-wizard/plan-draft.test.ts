@@ -51,6 +51,7 @@ const recommendation = (
   gain: 100,
   ceilingAfter,
   alreadyPlanned,
+  own: false,
 })
 
 const points = (value: number): StepTarget => ({

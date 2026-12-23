@@ -15,6 +15,7 @@ import { useUnitName } from "@/shared/unit-name"
 import { PlanWizard } from "./plan-wizard"
 import type { PlanWizardEntry } from "./plan-wizard"
 import { OtherEventLiveNotice } from "../shared/other-event-live-notice"
+import { clearCreatedPlan } from "../../model/plan-wizard/created-plan-storage"
 import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
 
@@ -42,6 +43,7 @@ function PlanWizardPageContent({ eventId }: { eventId: string }) {
   const target = params.get("target")
   const startOver = () => {
     clearPlanDraft(eventId)
+    clearCreatedPlan(eventId)
     setOpening((current) => current + 1)
     setParams(
       (current) => {

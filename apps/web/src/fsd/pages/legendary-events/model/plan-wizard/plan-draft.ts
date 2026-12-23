@@ -166,7 +166,7 @@ const stepTarget = (step: UpgradeStep) =>
 
 /** A recommendation's identity across explorations: its unit and the targets of its steps (a
  *  unit's later recommendation continues from its earlier one, so this is unique). */
-export const recommendationKey = (recommendation: UpgradeRecommendation) =>
+export const recommendationKey = (recommendation: UpgradePart) =>
   `${recommendation.unitId}:${recommendation.steps.map(stepTarget).join(">")}`
 
 /**

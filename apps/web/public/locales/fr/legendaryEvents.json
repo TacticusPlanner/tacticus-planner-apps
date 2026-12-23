@@ -1559,7 +1559,7 @@
       "cushion": "Votre effectif atteint déjà l'objectif. Marge supplémentaire : +{{points}} points.",
       "howTo": {
         "summary": "Comment lire cette liste",
-        "picked": "Choisies selon les points gagnés par jour de farm. Chacune est prête avant la manche qu’elle aide.",
+        "picked": "Vos propres améliorations viennent en premier. Les autres sont choisies selon les points gagnés par jour de farm, et chacune d’elles est prête avant la manche qu’elle aide.",
         "points": "Les points d’une amélioration supposent que celles au-dessus sont faites et ne changent pas quand vous en cochez ou décochez d’autres. Le total de votre sélection est dans le résumé du plan.",
         "dates": "Les améliorations sélectionnées sont farmées dans cet ordre et partagent votre stock et votre énergie quotidienne : en décocher une peut avancer les autres. Vos autres objectifs ne sont pas comptés ici ; l'étape Vérifier montre les dates avec eux."
       },
@@ -1583,7 +1583,26 @@
       "beyondShort": "Votre effectif atteint déjà l'objectif. Avec ces améliorations, il manque {{points}} points pour {{step}}.",
       "beyondReached": "Votre effectif atteint déjà l'objectif. Ces améliorations atteignent aussi {{step}}.",
       "skipTeams": "Utiliser les équipes suggérées et passer à Vérifier",
-      "goToReview": "Passer à Vérifier"
+      "goToReview": "Passer à Vérifier",
+      "own": {
+        "badge": "La vôtre",
+        "remove": "Retirer {{name}}",
+        "add": "Ajouter une amélioration",
+        "title": "Ajouter votre propre amélioration",
+        "description": "Voyez ce qu'une unité apporte avant de l'ajouter au plan.",
+        "unit": "Unité",
+        "pickUnit": "Choisir une unité",
+        "noMatch": "Aucune unité ne correspond.",
+        "rank": "Monter jusqu'au rang",
+        "confirm": "Ajouter au plan",
+        "notEstimated": "Son temps de farm ne peut pas être estimé, elle ne peut donc pas être ajoutée.",
+        "late": "Prête après le début de la manche {{run}}, elle n'ajoute donc aucun point à ce plan.",
+        "noGain": "Aucun point à elle seule. Elle peut tout de même aider avec une autre amélioration que vous ajoutez.",
+        "top": "Meilleure suggestion"
+      },
+      "skip": "Ne pas suggérer {{name}}",
+      "skipped": "Non suggérées :",
+      "unskip": "Suggérer à nouveau {{name}}"
     },
     "teams": {
       "yours": "La vôtre",
@@ -1608,7 +1627,16 @@
       "replace_one": "Remplacer par les générées",
       "replace_other": "Remplacer par les générées",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Couvre {{objectives}}"
+      "objectivesCovered": "Couvre {{objectives}}",
+      "upgraded": "Affichées au rang prévu : {{names}}",
+      "gap": {
+        "needUnits_one": "Il manque {{count}} unité qui convient à {{lane}}.",
+        "needUnits_other": "Il manque {{count}} unités qui conviennent à {{lane}}.",
+        "tooWeak": "Vos unités les plus fortes qui conviennent à {{lane}} ne peuvent pas encore gagner le premier combat.",
+        "nothingToGain": "Aucune équipe de vos unités n'ajoute de points dans {{lane}}.",
+        "notEstimated": "Ses combats ne peuvent pas encore être estimés.",
+        "link": "Voir les unités de {{lane}}"
+      }
     },
     "runs": {
       "description": "Les missions et les options payantes changent les points atteignables, donc les objectifs ci-dessus en dépendent. Enregistrées avec le plan quand vous appuyez sur Créer."

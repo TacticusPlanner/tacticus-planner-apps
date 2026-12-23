@@ -8,6 +8,11 @@ import { createTestI18n, i18nWrapper } from "@/test/i18n"
 import { render, screen } from "@/test/render"
 
 import { PlanWizardPage } from "./plan-wizard-page"
+import {
+  readCreatedPlan,
+  saveCreatedPlan,
+} from "../../model/plan-wizard/created-plan-storage"
+import { planInputs } from "../../model/plan-wizard/plan.fixtures"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 
 let source: PlanSource = { status: "loading" }
@@ -16,7 +21,9 @@ vi.mock("../../model/plan-wizard/use-plan-source", () => ({
   usePlanSource: () => source,
 }))
 vi.mock("./plan-wizard", () => ({
-  PlanWizard: () => <div data-testid="plan-wizard" />,
+  PlanWizard: ({ onStartOver }: { onStartOver: () => void }) => (
+    <button data-testid="plan-wizard" onClick={onStartOver} type="button" />
+  ),
 }))
 vi.mock("../shared/other-event-live-notice", () => ({
   OtherEventLiveNotice: ({ eventId }: { eventId: string }) => (
@@ -104,6 +111,23 @@ describe("PlanWizardPage", () => {
       screen.getByRole("button", { name: "Sync with Tacticus" })
     )
     expect(syncNow).toHaveBeenCalledOnce()
+  })
+
+  it("starts over from nothing, the plan created last included", async () => {
+    const { roster } = planInputs()
+    source = {
+      status: "ready",
+      event: utharEvent,
+    } as Extract<PlanSource, { status: "ready" }>
+    saveCreatedPlan(utharEvent.id, roster, {
+      target: "fiveStars",
+      horizon: 3,
+      upgrades: [],
+      removedTeams: [],
+    })
+    renderPage()
+    await userEvent.click(screen.getByTestId("plan-wizard"))
+    expect(readCreatedPlan(utharEvent.id, roster)).toBeNull()
   })
 
   it("offers Retry when a read failed", async () => {
