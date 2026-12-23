@@ -44,9 +44,7 @@ describe("liveRunSeen", () => {
 
   it("has no forecast while the plan spends no token", () => {
     expect(seen({ tokenPlan: plan(0) })?.forecastPoints).toBeNull()
-    expect(
-      seen({ tokenPlan: { kind: "noTeams" } as TokenPlanView })?.forecastPoints
-    ).toBeNull()
+    expect(seen({ tokenPlan: { kind: "loading" } })?.forecastPoints).toBeNull()
   })
 
   it("sees nothing between runs or before the status is synced", () => {
