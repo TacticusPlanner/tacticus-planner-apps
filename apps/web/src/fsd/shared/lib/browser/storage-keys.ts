@@ -118,6 +118,7 @@ export const storageKeys = {
   userLegendaryEventShownTokens: "tp.user.legendaryEvents.shownTokens",
   userLegendaryEventMarkDepths: "tp.user.legendaryEvents.markDepths",
   userLegendaryEventBonusMisses: "tp.user.legendaryEvents.bonusMisses",
+  userLegendaryEventRuns: "tp.user.legendaryEvents.runs",
   userLegendaryEventTeamOrigins: "tp.user.legendaryEvents.teamOrigins",
   userLegendaryEventCreatedPlans: "tp.user.legendaryEvents.createdPlans",
   userV1ImportPendingMaterialSteps: "tp.user.v1Import.pendingMaterialSteps",

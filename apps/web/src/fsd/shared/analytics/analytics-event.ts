@@ -365,6 +365,26 @@ type LegendaryEventLastRunViewedEvent = {
   deltaCount: number
 }
 
+/** The event page opened for the first time after a run ended (once per run and browser): how the
+ *  run went against its plan. Points are rounded to the nearest hundred. */
+type LegendaryEventRunCompletedEvent = {
+  type: "legendary_event_run_completed"
+  eventId: string
+  run: number
+  /** The event points at the run's last synced progress. */
+  points: number
+  /** The points of the project planned for this run; null without one. */
+  targetPoints: number | null
+  /** The run's end points when the token plan first forecast them; null when the page never showed
+   *  a plan during the run in this browser. */
+  forecastPoints: number | null
+  /** Tokens held at the last sync the page saw during the run; null when it saw none. */
+  tokensLeft: number | null
+  /** How many whole hours the run still had at that sync. */
+  hoursLeftAtSync: number | null
+  teamCount: number
+}
+
 /** The Earlier runs list of an archived or upcoming event was opened. */
 type LegendaryEventEarlierRunsExpandedEvent = {
   type: "legendary_event_earlier_runs_expanded"
@@ -914,6 +934,7 @@ export type AnalyticsEvent =
   | LegendaryEventMasterTableViewedEvent
   | LegendaryEventMasterTableChangedEvent
   | LegendaryEventLastRunViewedEvent
+  | LegendaryEventRunCompletedEvent
   | LegendaryEventEarlierRunsExpandedEvent
   | LegendaryEventTierListViewedEvent
   | LegendaryEventTierListUnitOpenedEvent

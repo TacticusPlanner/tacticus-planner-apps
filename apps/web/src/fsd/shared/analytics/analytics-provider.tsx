@@ -424,6 +424,18 @@ export function useAnalyticsActions() {
             delta_count: event.deltaCount,
           })
           break
+        case "legendary_event_run_completed":
+          client.capture(event.type, {
+            event_id: event.eventId,
+            run: event.run,
+            points: event.points,
+            target_points: event.targetPoints,
+            forecast_points: event.forecastPoints,
+            tokens_left: event.tokensLeft,
+            hours_left_at_sync: event.hoursLeftAtSync,
+            team_count: event.teamCount,
+          })
+          break
         case "legendary_event_earlier_runs_expanded":
           client.capture(event.type, {
             event_id: event.eventId,
