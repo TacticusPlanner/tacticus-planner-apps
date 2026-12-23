@@ -672,7 +672,7 @@ The quick filter SHALL be remembered per device (in this browser's storage) inst
 
 Search and filters SHALL NOT be remembered beyond the URL: opening `/my-game/collection` without query parameters shows every unit that matches the remembered quick filter (every unit when none is remembered).
 
-Has goals SHALL be held as `goals=has`. While the player's goals load, a list opened with it SHALL show its loading state; when they are not available (signed out, or the read failed) the value SHALL stay in the URL without narrowing the list.
+Has goals SHALL be held as `goals=has`. While the player's goals load, a list opened with it SHALL show its loading state; when they are not available (signed out, offline before they were read, or the read failed) the value SHALL stay in the URL without narrowing the list.
 
 Owned only SHALL be held as `owned=owned`. Unlike the sort, layout and grouping, it SHALL NOT be remembered in the browser: it applies only while the URL carries it.
 

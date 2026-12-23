@@ -7,7 +7,7 @@ import type { GoalDetail } from "@/entities/goal"
 
 /**
  * The units the player has goals for, for Collection's Has goals filter: `loading` while the goals
- * are read, `unavailable` signed out or when they could not be read (the filter is then neither
+ * are read, `unavailable` signed out, offline or when they could not be read (the filter is then neither
  * offered nor applied, but `?goals=` is kept: sign-in can still be starting up on a reload), else
  * `ready`.
  */
@@ -33,13 +33,15 @@ export function goalUnitIds(
 /** The signed-in player's units with goals; a guest has none and requests none. */
 export function useCollectionGoals(): CollectionGoalsState {
   const isAuthenticated = useIsAuthenticated()
-  const { data, isError } = useQuery({
+  const { data, isError, fetchStatus } = useQuery({
     ...goalQueries.list(false),
     enabled: isAuthenticated,
   })
+  // Offline the request waits for the connection rather than failing; the list must not wait too.
+  const unreadable = isError || fetchStatus === "paused"
   return useMemo<CollectionGoalsState>(() => {
     if (!isAuthenticated) return NO_GOALS
     if (data) return { status: "ready", unitIds: goalUnitIds(data.goals) }
-    return isError ? NO_GOALS : LOADING
-  }, [isAuthenticated, data, isError])
+    return unreadable ? NO_GOALS : LOADING
+  }, [isAuthenticated, data, unreadable])
 }

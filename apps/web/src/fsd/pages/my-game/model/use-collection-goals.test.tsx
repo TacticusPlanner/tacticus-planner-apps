@@ -10,6 +10,7 @@ const goalsQuery = vi.hoisted(() => ({
   current: { data: undefined, isError: false } as {
     data: { goals: Pick<GoalDetail, "entityId" | "status">[] } | undefined
     isError: boolean
+    fetchStatus?: "fetching" | "paused" | "idle"
   },
   options: undefined as { enabled?: boolean } | undefined,
 }))
@@ -57,6 +58,30 @@ describe("useCollectionGoals", () => {
     goalsQuery.current = { data: undefined, isError: true }
     const { result } = renderHook(() => useCollectionGoals())
     expect(result.current).toEqual({ status: "unavailable" })
+  })
+
+  it("is unavailable offline, until the waiting request goes through", () => {
+    goalsQuery.current = {
+      data: undefined,
+      isError: false,
+      fetchStatus: "paused",
+    }
+    const { result, rerender } = renderHook(() => useCollectionGoals())
+    expect(result.current).toEqual({ status: "unavailable" })
+
+    goalsQuery.current = { data: { goals }, isError: false }
+    rerender()
+    expect(result.current.status).toBe("ready")
+  })
+
+  it("keeps the goals already read while offline", () => {
+    goalsQuery.current = {
+      data: { goals },
+      isError: false,
+      fetchStatus: "paused",
+    }
+    const { result } = renderHook(() => useCollectionGoals())
+    expect(result.current.status).toBe("ready")
   })
 
   it("is unavailable signed out, and requests nothing", () => {
