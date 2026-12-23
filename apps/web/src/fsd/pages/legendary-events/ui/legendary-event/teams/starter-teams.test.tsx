@@ -17,15 +17,28 @@ vi.mock("../../../model/legendary-event/teams/lane-suggestions", () => ({
   useLaneSuggestionStates: () => states.current,
 }))
 
+const sync = vi.hoisted(() => ({
+  isSyncing: false,
+  statusText: "Never synced",
+  syncDisabled: false,
+  syncNow: vi.fn(),
+}))
+vi.mock("@/features/player-data-sync", () => ({
+  usePlayerDataSyncStatus: () => sync,
+}))
+
 let i18n: I18n
 
-const ready = (depth: number): TeamSuggestionsState => ({
+const ready = (
+  depth: number,
+  reserveUnitId: string | null = null
+): TeamSuggestionsState => ({
   kind: "ready",
   suggestions: [
     {
       objectiveIndexes: [0],
       memberUnitIds: ["ultraCalgar", "ultraTigurius", "ultraTitus"],
-      reserveUnitId: null,
+      reserveUnitId,
       coveredObjectiveIndexes: [0],
       depth,
       gainPoints: 500,
@@ -34,7 +47,7 @@ const ready = (depth: number): TeamSuggestionsState => ({
   ],
 })
 
-function renderStarters() {
+function renderStarters({ synced = true } = {}) {
   const createTeam = vi.fn().mockResolvedValue("saved")
   const onCreateTeam = vi.fn()
   render(
@@ -48,6 +61,7 @@ function renderStarters() {
           {
             eventId: utharEvent.id,
             run: 1,
+            state: { kind: "ready", roster: synced ? [] : undefined },
             actions: { createTeam },
             goals: { goalUnitIds: new Set() },
           } as unknown as TeamsViewModel
@@ -79,6 +93,9 @@ describe("StarterTeams", () => {
     expect(rows.map((row) => row.dataset.lane)).toEqual(["alpha", "beta"])
     expect(rows[0]).toHaveTextContent("Clears ~7 battles")
     expect(rows[1]).toHaveTextContent("Clears ~1 battle")
+    expect(screen.getByTestId("starter-team-none")).toHaveTextContent(
+      "GammaNo team can earn points here right now"
+    )
 
     fireEvent.click(screen.getByRole("button", { name: "Use these teams" }))
     expect(createTeam.mock.calls.map(([laneId]) => laneId)).toEqual([
@@ -96,18 +113,55 @@ describe("StarterTeams", () => {
     ).toHaveAttribute("href", "/legendary-events/votanUthar/plan/edit?from=run")
   })
 
-  it("leads to the plan wizard or an empty team when nothing can be suggested", () => {
+  it("shows the reserve it saves, labelled", () => {
+    states.current = {
+      ...states.current,
+      alpha: ready(7, "ultraEliminatorSgt"),
+    }
+    renderStarters()
+
+    const reserves = screen.getAllByTestId("starter-team-reserve")
+    expect(reserves).toHaveLength(1)
+    expect(reserves[0]).toHaveTextContent("Reserve")
+  })
+
+  it("speaks of one team when one lane has one", () => {
+    const none = { kind: "ready", suggestions: [] }
+    states.current = { alpha: ready(7), beta: none, gamma: none }
+    renderStarters()
+
+    expect(screen.getByTestId("starter-teams")).toHaveTextContent(
+      "You can change it later on Teams."
+    )
+    expect(
+      screen.getByRole("button", { name: "Use this team" })
+    ).toBeInTheDocument()
+  })
+
+  it("asks for a sync when the roster isn't synced", () => {
     const needs = { kind: "needsEstimates" }
     states.current = { alpha: needs, beta: needs, gamma: needs }
+    renderStarters({ synced: false })
+
+    const empty = screen.getByTestId("starter-teams-not-synced")
+    expect(empty).toHaveTextContent("Your roster isn't synced yet")
+    expect(empty).toHaveTextContent("Never synced")
+    expect(screen.queryByRole("button", { name: "Create team" })).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: "Sync with Tacticus" }))
+    expect(sync.syncNow).toHaveBeenCalledOnce()
+  })
+
+  it("offers an empty team when nothing can be suggested", () => {
+    const none = { kind: "ready", suggestions: [] }
+    states.current = { alpha: none, beta: none, gamma: none }
     const { onCreateTeam } = renderStarters()
 
     expect(screen.queryByTestId("starter-teams-use")).toBeNull()
     expect(screen.getByTestId("starter-teams-empty")).toHaveTextContent(
       "No token plan yet"
     )
-    expect(
-      screen.getByRole("link", { name: "Plan this event" })
-    ).toBeInTheDocument()
+    // The tab strip has Plan this event already.
+    expect(screen.queryByRole("link", { name: "Plan this event" })).toBeNull()
     fireEvent.click(screen.getByRole("button", { name: "Create team" }))
     expect(onCreateTeam).toHaveBeenCalledWith("alpha")
   })

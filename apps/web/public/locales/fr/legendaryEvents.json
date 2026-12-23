@@ -963,7 +963,9 @@
   },
   "starterTeams": {
     "title": "Premières équipes suggérées",
-    "description": "La meilleure équipe de votre effectif pour chaque voie. Vous pourrez les modifier plus tard dans Équipes.",
+    "description_one": "La meilleure équipe de votre effectif. Vous pourrez la modifier plus tard dans Équipes.",
+    "description_other": "La meilleure équipe de votre effectif pour chaque voie. Vous pourrez les modifier plus tard dans Équipes.",
+    "noTeam": "Aucune équipe ne peut gagner de points ici pour le moment",
     "clears_one": "Franchit ~{{count}} combat",
     "clears_other": "Franchit ~{{count}} combats",
     "use_one": "Utiliser cette équipe",

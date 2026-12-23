@@ -963,7 +963,9 @@
   },
   "starterTeams": {
     "title": "Primeros equipos sugeridos",
-    "description": "El mejor equipo de tu plantilla para cada carril. Puedes cambiarlos más tarde en Equipos.",
+    "description_one": "El mejor equipo de tu plantilla. Puedes cambiarlo más tarde en Equipos.",
+    "description_other": "El mejor equipo de tu plantilla para cada carril. Puedes cambiarlos más tarde en Equipos.",
+    "noTeam": "Ningún equipo puede conseguir puntos aquí ahora mismo",
     "clears_one": "Supera ~{{count}} batalla",
     "clears_other": "Supera ~{{count}} batallas",
     "use_one": "Usar este equipo",

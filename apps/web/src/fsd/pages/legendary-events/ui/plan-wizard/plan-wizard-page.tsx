@@ -1,13 +1,10 @@
 import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
-import { RefreshCw } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
-import { Spinner } from "@workspace/ui/components/spinner"
 
 import { ASCENSION_STEPS } from "@/entities/legendary-event"
 import type { AscensionStep } from "@/entities/legendary-event"
-import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import { useSignInRedirect } from "@/shared/auth"
 import { EmptyState, ErrorAlert, PageLoading } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
@@ -15,6 +12,7 @@ import { useUnitName } from "@/shared/unit-name"
 import { PlanWizard } from "./plan-wizard"
 import type { PlanWizardEntry } from "./plan-wizard"
 import { OtherEventLiveNotice } from "../shared/other-event-live-notice"
+import { SyncAction } from "../shared/sync-action"
 import { clearCreatedPlan } from "../../model/plan-wizard/created-plan-storage"
 import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
@@ -167,27 +165,5 @@ function SignInAction() {
     <Button disabled={disabled} onClick={signIn}>
       {t(checkingSignIn ? "auth.checkingSignIn" : "myGame.collection.signIn")}
     </Button>
-  )
-}
-
-/** Sync with Tacticus and what the last sync said, for a roster that never arrived. */
-function SyncAction() {
-  const { t } = useTranslation("common")
-  const { isSyncing, statusText, syncDisabled, syncNow } =
-    usePlayerDataSyncStatus()
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <Button disabled={syncDisabled} onClick={() => syncNow()}>
-        {isSyncing ? (
-          <Spinner aria-hidden="true" />
-        ) : (
-          <RefreshCw aria-hidden="true" />
-        )}
-        {t("nav.syncWithTacticus")}
-      </Button>
-      <span className="text-xs text-muted-foreground" role="status">
-        {statusText}
-      </span>
-    </div>
   )
 }

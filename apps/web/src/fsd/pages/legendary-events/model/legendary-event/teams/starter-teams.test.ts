@@ -4,6 +4,7 @@ import { utharEvent } from "@/test/fixtures/legendary-events"
 
 import {
   createStarterTeams,
+  lanesWithoutStarter,
   starterTeamDraft,
   starterTeams,
 } from "./starter-teams"
@@ -35,6 +36,7 @@ describe("starter teams", () => {
       ["alpha", 9],
       ["beta", 3],
     ])
+    expect(lanesWithoutStarter(teams)).toEqual(["gamma"])
   })
 
   it("offers nothing without estimates", () => {

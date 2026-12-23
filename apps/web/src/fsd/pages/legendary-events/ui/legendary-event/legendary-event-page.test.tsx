@@ -1421,19 +1421,31 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       success.mockRestore()
     })
 
-    it("leads to the plan wizard or a first team when there are no teams", async () => {
+    it("leads to a first team when there are no teams and none to suggest", async () => {
       await seedProgress(runOneProgress)
       renderPage("/legendary-events/astarLysander")
 
       const empty = await screen.findByTestId("starter-teams-empty")
       expect(
-        within(empty).getByRole("link", { name: "Plan this event" })
-      ).toHaveAttribute(
-        "href",
-        "/legendary-events/astarLysander/plan/edit?from=run"
-      )
-      expect(
         within(empty).getByRole("button", { name: "Create team" })
+      ).toBeInTheDocument()
+      // Plan this event is on the tab strip.
+      expect(
+        within(empty).queryByRole("link", { name: "Plan this event" })
+      ).toBeNull()
+      expect(
+        screen.getByTestId("legendary-event-plan-wizard")
+      ).toBeInTheDocument()
+    })
+
+    it("asks for a sync when there are no teams and no roster", async () => {
+      await resetTestDatabases()
+      await seedCatalog()
+      renderPage("/legendary-events/astarLysander")
+
+      const empty = await screen.findByTestId("starter-teams-not-synced")
+      expect(
+        within(empty).getByRole("button", { name: "Sync with Tacticus" })
       ).toBeInTheDocument()
     })
 

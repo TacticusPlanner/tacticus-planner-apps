@@ -31,6 +31,15 @@ export function starterTeams(
   })
 }
 
+/** The lanes `starterTeams` left out, in lane order, so the card can name them. */
+export function lanesWithoutStarter(
+  starters: readonly StarterTeam[]
+): LegendaryEventLaneId[] {
+  return LEGENDARY_EVENT_LANE_IDS.filter((laneId) =>
+    starters.every((starter) => starter.laneId !== laneId)
+  )
+}
+
 /** The team Create would save from a proposal: the name the editor would give it, and no depth of
  *  its own, so it follows the clear estimate. */
 export function starterTeamDraft(

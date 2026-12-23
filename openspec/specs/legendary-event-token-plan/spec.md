@@ -532,12 +532,12 @@ The best attempt SHALL show as the card's token (lane, "Battle N", points, objec
 
 ### Requirement: The Next token card suggests the first teams
 
-While the event has no team and is not archived, the Next token card SHALL show, in place of the token, the best team of each lane from the player's roster (`data-testid="starter-teams"`): the first proposal of the lane's Suggest teams list, with its default toggles, that adds points. Each lane's row SHALL name the lane, how many battles the team clears by its estimate and the objectives it covers, then show the team's units. A lane without such a proposal SHALL be left out.
+While the event has no team and is not archived, the Next token card SHALL show, in place of the token, the best team of each lane from the player's roster (`data-testid="starter-teams"`): the first proposal of the lane's Suggest teams list, with its default toggles, that adds points. Each lane's row SHALL name the lane, how many battles the team clears by its estimate and the objectives it covers, then show the team's units and its reserve, labelled as one. A lane without such a proposal SHALL be listed with "No team can earn points here right now" in place of a team, and SHALL NOT be saved.
 
 - **Use these teams** ("Use this team" for one) SHALL save every shown team through the plan's write queue: the members, the reserve and the covered objectives of the proposal, the name the team editor would give it, and no depth of its own, so the team follows the clear estimate. It SHALL say how many teams were created, and each SHALL be reported as created from a suggestion.
 - **Plan this event** SHALL open the 1-click plan wizard, reported with the source `run`.
 
-When no lane has such a proposal (no synced roster, or nothing in it scores), the card SHALL show "No token plan yet" with **Plan this event** and **Create team**, which opens Alpha's Teams section.
+Without a synced roster the card SHALL say "Your roster isn't synced yet" and offer the sync, with its status. When the roster is synced and no lane has such a proposal, the card SHALL show "No token plan yet" with **Create team**, which opens Alpha's Teams section; it SHALL NOT repeat **Plan this event**, which the tab strip already shows.
 
 #### Scenario: One tap to a token plan
 
@@ -549,10 +549,16 @@ When no lane has such a proposal (no synced roster, or nothing in it scores), th
 
 - **GIVEN** a roster with a scoring team on Alpha and Beta only
 - **WHEN** the card renders
-- **THEN** it lists Alpha and Beta, and Use these teams saves those two
+- **THEN** it lists Alpha's and Beta's teams, says no team can earn points on Gamma, and Use these teams saves those two
 
 #### Scenario: No synced roster
 
-- **GIVEN** no team and no clear estimates
+- **GIVEN** no team and no synced roster
 - **WHEN** the card renders
-- **THEN** it shows "No token plan yet" with Plan this event and Create team
+- **THEN** it shows "Your roster isn't synced yet" with Sync with Tacticus, and no Plan this event or Create team
+
+#### Scenario: Nothing in the roster scores
+
+- **GIVEN** a synced roster, no team and no proposal that adds points
+- **WHEN** the card renders
+- **THEN** it shows "No token plan yet" with Create team only

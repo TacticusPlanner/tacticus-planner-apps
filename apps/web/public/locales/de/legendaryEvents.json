@@ -963,7 +963,9 @@
   },
   "starterTeams": {
     "title": "Vorgeschlagene erste Teams",
-    "description": "Das beste Team für jede Bahn aus deinem Kader. Du kannst sie später unter Teams ändern.",
+    "description_one": "Das beste Team aus deinem Kader. Du kannst es später unter Teams ändern.",
+    "description_other": "Das beste Team für jede Bahn aus deinem Kader. Du kannst sie später unter Teams ändern.",
+    "noTeam": "Hier kann gerade kein Team Punkte holen",
     "clears_one": "Schafft ~{{count}} Kampf",
     "clears_other": "Schafft ~{{count}} Kämpfe",
     "use_one": "Dieses Team verwenden",

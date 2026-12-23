@@ -4,6 +4,7 @@ import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { toast } from "@workspace/ui/lib/toast"
+import { cn } from "@workspace/ui/lib/utils"
 
 import {
   EventUnitChip,
@@ -21,17 +22,19 @@ import { useUnitName } from "@/shared/unit-name"
 import { useLaneSuggestionStates } from "../../../model/legendary-event/teams/lane-suggestions"
 import {
   createStarterTeams,
+  lanesWithoutStarter,
   starterTeamDraft,
   starterTeams,
 } from "../../../model/legendary-event/teams/starter-teams"
 import type { StarterTeam } from "../../../model/legendary-event/teams/starter-teams"
+import { SyncAction } from "../../shared/sync-action"
 import type { TeamsViewModel } from "./teams-section"
 
 /**
  * The Next token card before the event has a team: the best team of each lane from the player's
- * roster, saved with one tap, and the plan wizard beside it. Without a suggestion (no synced roster,
- * nothing that scores) it leads to the plan wizard or an empty team instead. Mounted only then, so
- * the suggestions are not worked out for a player who has teams.
+ * roster, saved with one tap, and the plan wizard beside it. Without a synced roster it asks for a
+ * sync; with one where nothing scores it offers an empty team (Plan this event is on the tab strip).
+ * Mounted only then, so the suggestions are not worked out for a player who has teams.
  */
 export function StarterTeams({
   event,
@@ -70,28 +73,30 @@ export function StarterTeams({
     nameOfUnit
   )
   const starters = starterTeams(states)
-  const planLink = (
-    <Link data-testid="starter-teams-plan" to={planHref}>
-      {t("planWizard.open")}
-    </Link>
-  )
+  if (teams.state.kind === "ready" && !teams.state.roster) {
+    return (
+      <EmptyState
+        actions={<SyncAction />}
+        // Inside the card already: no second (dashed) box around it.
+        className="border-0 py-6"
+        description={t("planWizard.states.notSyncedDescription")}
+        testId="starter-teams-not-synced"
+        title={t("planWizard.states.notSynced")}
+      />
+    )
+  }
   if (starters.length === 0) {
     return (
       <EmptyState
         actions={
-          <>
-            <Button asChild>{planLink}</Button>
-            <Button
-              data-testid="starter-teams-create"
-              onClick={() => onCreateTeam(LEGENDARY_EVENT_LANE_IDS[0])}
-              type="button"
-              variant="outline"
-            >
-              {t("teams.add")}
-            </Button>
-          </>
+          <Button
+            data-testid="starter-teams-create"
+            onClick={() => onCreateTeam(LEGENDARY_EVENT_LANE_IDS[0])}
+            type="button"
+          >
+            {t("teams.add")}
+          </Button>
         }
-        // Inside the card already: no second (dashed) box around it.
         className="border-0 py-6"
         description={t("planTab.empty.description")}
         testId="starter-teams-empty"
@@ -120,7 +125,7 @@ export function StarterTeams({
       <div className="flex flex-col gap-1">
         <h3 className="font-semibold">{t("starterTeams.title")}</h3>
         <p className="text-sm text-muted-foreground">
-          {t("starterTeams.description")}
+          {t("starterTeams.description", { count: starters.length })}
         </p>
       </div>
       <ul className="flex flex-col divide-y">
@@ -131,6 +136,19 @@ export function StarterTeams({
             key={team.laneId}
             team={team}
           />
+        ))}
+        {lanesWithoutStarter(starters).map((laneId) => (
+          <li
+            className="flex flex-wrap gap-x-3 gap-y-1 py-3 text-sm last:pb-0"
+            data-lane={laneId}
+            data-testid="starter-team-none"
+            key={laneId}
+          >
+            <span className="font-semibold">{t(`lanes.${laneId}`)}</span>
+            <span className="text-muted-foreground">
+              {t("starterTeams.noTeam")}
+            </span>
+          </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
@@ -144,7 +162,9 @@ export function StarterTeams({
           {t("starterTeams.use", { count: starters.length })}
         </Button>
         <Button asChild variant="outline">
-          {planLink}
+          <Link data-testid="starter-teams-plan" to={planHref}>
+            {t("planWizard.open")}
+          </Link>
         </Button>
       </div>
     </div>
@@ -188,13 +208,36 @@ function StarterTeamRow({
           )
         })}
       </p>
-      {/* Five across, as the Next token shows its team. */}
-      <ul className="grid min-w-0 grid-cols-5 gap-1 md:grid-cols-[repeat(5,minmax(0,7rem))]">
+      {/* Five across, as the Next token shows its team, and the reserve as a sixth. */}
+      <ul
+        className={cn(
+          "grid min-w-0 items-start gap-1",
+          suggestion.reserveUnitId
+            ? "grid-cols-[repeat(6,minmax(0,7rem))]"
+            : "grid-cols-[repeat(5,minmax(0,7rem))]"
+        )}
+      >
         {suggestion.memberUnitIds.map((unitId) => (
           <li className="flex min-w-0 flex-col" key={unitId}>
             <EventUnitChip card focusable unit={chipOf(unitId)} />
           </li>
         ))}
+        {suggestion.reserveUnitId ? (
+          <li
+            className="col-start-6 flex min-w-0 flex-col items-center"
+            data-testid="starter-team-reserve"
+          >
+            <EventUnitChip
+              card
+              className="border border-dashed border-muted-foreground/60"
+              focusable
+              unit={chipOf(suggestion.reserveUnitId)}
+            />
+            <span className="text-xs text-muted-foreground">
+              {t("teams.reserve")}
+            </span>
+          </li>
+        ) : null}
       </ul>
     </li>
   )
