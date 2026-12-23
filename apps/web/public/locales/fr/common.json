@@ -260,7 +260,7 @@
     "craftedUpgrades": "Améliorations fabriquées nécessaires",
     "energyEach": "Énergie l'unité",
     "energyTotal": "Énergie totale",
-    "craftEnergyHint": "Énergie pour farmer les composants d'une amélioration fabriquée, chaque composant à la bataille la moins chère qui le donne, atteinte ou non. Le total compte celles qui manquent encore. « + » signifie qu'un composant qu'aucune bataille ne donne n'est pas compté.",
+    "craftEnergyHint": "Énergie pour farmer les composants d'une amélioration fabriquée, chaque composant à la bataille la moins chère qui le donne, atteinte ou non. Le total compte tous les exemplaires, ou seulement ceux qui manquent quand « Inclure mes améliorations » est activé. « + » signifie qu'un composant qu'aucune bataille ne donne n'est pas compté.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Aucune bataille ne donne ses composants",
     "alreadyApplied": "Déjà appliqué",
