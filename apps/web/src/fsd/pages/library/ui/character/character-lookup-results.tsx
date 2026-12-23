@@ -42,8 +42,8 @@ export function CharacterLookupResults({
   eventInsights: CampaignInsight[]
   isMobile: boolean
   /** Whether to show the Owned/Missing columns (table) or fields (cards) in the Base Upgrades
-   *  section below — hidden while signed out, since Owned is always 0 and Missing always equals
-   *  Count in that state (see character-lookup-page.tsx's effectiveIncludeOwned). */
+   *  section below — only while "Include my upgrades" is on, since otherwise Owned is always 0 and
+   *  Missing always equals Count. */
   showOwned: boolean
 }) {
   const { t } = useTranslation()

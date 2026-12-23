@@ -106,7 +106,7 @@ export function CharacterLookupDesktopPage({
           campaignInsights={campaignInsights}
           eventInsights={eventInsights}
           isMobile={false}
-          showOwned={!includeOwnedDisabled}
+          showOwned={includeOwned}
         />
       </div>
     </div>

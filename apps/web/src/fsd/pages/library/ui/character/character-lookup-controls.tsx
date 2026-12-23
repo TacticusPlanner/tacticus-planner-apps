@@ -185,7 +185,27 @@ export function CharacterLookupControls({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <Button
+          className="flex-1"
+          data-testid="lookup-apply-button"
+          disabled={applyDisabled}
+          onClick={onApply}
+        >
+          {t("unitLookup.apply")}
+        </Button>
+        <Button
+          data-testid="lookup-share-button"
+          onClick={handleShare}
+          variant="outline"
+        >
+          <Share2 data-icon="inline-start" />
+          {t("unitLookup.share.action")}
+        </Button>
+      </div>
+
+      {/* Below Apply on purpose: this one changes the results at once and never needs it. */}
+      <div className="flex flex-col gap-1 border-t pt-5">
         <div className="flex items-center gap-2">
           <Switch
             id="include-owned"
@@ -208,25 +228,6 @@ export function CharacterLookupControls({
             {t("unitLookup.includeOwnedUpgradesSignInRequired")}
           </p>
         ) : null}
-      </div>
-
-      <div className="flex items-center gap-2">
-        <Button
-          className="flex-1"
-          data-testid="lookup-apply-button"
-          disabled={applyDisabled}
-          onClick={onApply}
-        >
-          {t("unitLookup.apply")}
-        </Button>
-        <Button
-          data-testid="lookup-share-button"
-          onClick={handleShare}
-          variant="outline"
-        >
-          <Share2 data-icon="inline-start" />
-          {t("unitLookup.share.action")}
-        </Button>
       </div>
     </div>
   )
