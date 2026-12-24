@@ -145,6 +145,7 @@ export function buildTodayView(
         : (raids.resourceProgressByDay.get(1) ?? new Map()),
       resourceUrgencyByGoalAndResource: raids.resourceUrgencyByGoalAndResource,
       resourceVisuals: raids.resourceVisuals,
+      poolsByGoalId: raids.poolsByGoalId,
     },
     planNodeCount: visibleRows(selection.planEntries),
     hasPlannedRaids: raids.planDays.some((day) => day.entries.length > 0),

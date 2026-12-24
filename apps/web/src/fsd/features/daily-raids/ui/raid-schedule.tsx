@@ -1,12 +1,16 @@
 import type { ReactNode } from "react"
+import { useTranslation } from "react-i18next"
 import type { BattleId } from "@workspace/game-domain"
 
 import type { RaidBreakdownEntry } from "@/entities/goal-farming"
+import { ProjectColorDot } from "@/entities/project"
+import { TruncatedText } from "@/shared/ui"
 
 import { dailyRaidResourceKey } from "../model/daily-raids.domain"
 import type {
   DailyRaidGoalViewModel,
   DailyRaidLocationViewModel,
+  DailyRaidPool,
   DailyRaidResourceProgress,
   DailyRaidResourceUrgency,
   DailyRaidResourceVisual,
@@ -28,10 +32,11 @@ import { ScheduleLocationRow } from "./schedule-location-row"
 // Stable default so callers that never use "location" emphasis (Raids Plan) don't need to pass
 // this prop, and don't allocate a new Map identity on every render.
 const NO_ATTEMPTS_LEFT_DATA: ReadonlyMap<BattleId, number> = new Map()
+const NO_POOLS: ReadonlyMap<string, DailyRaidPool> = new Map()
 const NO_RESOURCE_URGENCY_DATA: ReadonlyMap<string, DailyRaidResourceUrgency> =
   new Map()
 
-type GoalGroup = ReturnType<typeof groupEntries>[number]
+type GoalGroup = RaidGroup
 
 export function RaidSchedule({
   entries,
@@ -46,6 +51,7 @@ export function RaidSchedule({
   resourceProgress,
   resourceUrgencyByGoalAndResource = NO_RESOURCE_URGENCY_DATA,
   resourceVisuals,
+  poolsByGoalId = NO_POOLS,
   emphasis = "material",
   onCantRaid,
   onShowLocation,
@@ -71,6 +77,8 @@ export function RaidSchedule({
     DailyRaidResourceUrgency
   >
   resourceVisuals: ReadonlyMap<string, DailyRaidResourceVisual>
+  /** The block each goal is farmed in: a block is one group, headed by its project. */
+  poolsByGoalId?: ReadonlyMap<string, DailyRaidPool>
   emphasis?: "material" | "location"
   /** Offers "Can't raid this?" on each card, opening the battle progress dialog. */
   onCantRaid?: (battleId: BattleId) => void
@@ -97,7 +105,8 @@ export function RaidSchedule({
           groupedEntries,
           goalsById,
           resourceUrgencyByGoalAndResource,
-          locationsByBattleId
+          locationsByBattleId,
+          poolsByGoalId
         )
     ).map((goalGroup) => ({
       ...goalGroup,
@@ -120,7 +129,7 @@ export function RaidSchedule({
   )
 
   const renderGroup = (
-    { goal, resources }: GoalGroup,
+    { goal, pool, resources }: GoalGroup,
     keyPrefix: string,
     header?: ReactNode,
     footer?: ReactNode
@@ -133,9 +142,11 @@ export function RaidSchedule({
     const combinesShardIdentity =
       !byCampaign &&
       grouping === "goal" &&
+      !pool &&
       onlyVisual?.kind === "shard" &&
       onlyVisual.unitId === goal.unitId
     const progressOf = (resourceId: string) =>
+      pool?.resourceTotals.get(resourceId) ??
       resourceProgress.get(
         grouping === "combined"
           ? resourceId
@@ -153,7 +164,9 @@ export function RaidSchedule({
         className="space-y-2 md:space-y-3"
       >
         {header}
-        {grouping === "goal" && !combinesShardIdentity ? (
+        {pool ? (
+          <PoolHeader pool={pool} />
+        ) : grouping === "goal" && !combinesShardIdentity ? (
           <GoalHeader goal={goal} />
         ) : null}
         <div
@@ -274,14 +287,48 @@ function GoalHeader({ goal }: { goal: DailyRaidGoalViewModel }) {
   )
 }
 
-const COMBINED_GROUP: DailyRaidGoalViewModel = {
-  goalId: "combined",
-  priority: 0,
+/** A combined project's block, or the goals of a Combined account beside one. */
+function PoolHeader({ pool }: { pool: DailyRaidPool }) {
+  const { t } = useTranslation("dailies")
+  return (
+    <div className="border-b pb-2 leading-tight">
+      <h3 className="flex min-w-0 items-center gap-2 font-semibold">
+        {pool.project ? (
+          <>
+            <ProjectColorDot color={pool.project.color} />
+            <TruncatedText className="min-w-0">
+              {pool.project.name}
+            </TruncatedText>
+          </>
+        ) : (
+          t("today.combinedGoals")
+        )}
+      </h3>
+      <p className="text-xs text-muted-foreground md:text-sm">
+        {t("today.combinedBlock")}
+      </p>
+    </div>
+  )
+}
+
+/** Stands in for the goal of a group that serves several. */
+const combinedGroup = (
+  goalId: string,
+  priority: number
+): DailyRaidGoalViewModel => ({
+  goalId,
+  priority,
   unitId: "combined" as never,
   unitType: "Character",
   unitLabel: "",
   targetLabel: "",
   goalKind: "Unlock",
+})
+
+type RaidGroup = {
+  goal: DailyRaidGoalViewModel
+  pool?: DailyRaidPool
+  resources: { resourceId: string; entries: RaidBreakdownEntry[] }[]
 }
 
 /** Combine goals: every entry in one group, resources in the order they first appear. */
@@ -295,7 +342,7 @@ function combineEntries(entries: RaidBreakdownEntry[]): GoalGroup[] {
   if (resources.size === 0) return []
   return [
     {
-      goal: COMBINED_GROUP,
+      goal: combinedGroup("combined", 0),
       resources: [...resources].map(([resourceId, resourceEntries]) => ({
         resourceId,
         entries: resourceEntries,
@@ -311,58 +358,57 @@ function groupEntries(
     string,
     DailyRaidResourceUrgency
   >,
-  locationsByBattleId: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
-) {
+  locationsByBattleId: ReadonlyMap<BattleId, DailyRaidLocationViewModel>,
+  poolsByGoalId: ReadonlyMap<string, DailyRaidPool>
+): GoalGroup[] {
+  const poolsById = new Map(
+    [...poolsByGoalId.values()].map((pool) => [pool.poolId, pool])
+  )
   const byGoal = new Map<string, Map<string, RaidBreakdownEntry[]>>()
   for (const entry of entries) {
+    const groupId = poolsByGoalId.get(entry.goalId)?.poolId ?? entry.goalId
     const resources =
-      byGoal.get(entry.goalId) ?? new Map<string, RaidBreakdownEntry[]>()
+      byGoal.get(groupId) ?? new Map<string, RaidBreakdownEntry[]>()
     const resourceEntries = resources.get(entry.resourceId) ?? []
     resourceEntries.push(entry)
     resources.set(entry.resourceId, resourceEntries)
-    byGoal.set(entry.goalId, resources)
+    byGoal.set(groupId, resources)
   }
-  return [...byGoal]
-    .map(([goalId, resources]) => ({
-      goal: goalsById.get(goalId) ?? {
-        goalId,
-        priority: Number.MAX_SAFE_INTEGER,
-        unitId: goalId as never,
-        unitType: "Character" as const,
-        unitLabel: goalId,
-        targetLabel: "",
-        goalKind: "Unlock" as const,
-      },
-      // Longest to finish first, then most energy; then same-campaign upgrades of similar energy
-      // are pulled together so the player stays in one campaign.
-      resources: clusterByCampaign(
-        [...resources]
-          .map(([resourceId, resourceEntries]) => ({
-            resourceId,
-            entries: resourceEntries,
-          }))
-          .toSorted((left, right) => {
-            const leftUrgency = resourceUrgencyByGoalAndResource.get(
-              dailyRaidResourceKey(goalId, left.resourceId)
-            )
-            const rightUrgency = resourceUrgencyByGoalAndResource.get(
-              dailyRaidResourceKey(goalId, right.resourceId)
-            )
-            const byDays =
-              (rightUrgency?.days ?? -1) - (leftUrgency?.days ?? -1)
-            if (byDays !== 0) return byDays
-            const byEnergy =
-              (rightUrgency?.energyTotal ?? -1) -
-              (leftUrgency?.energyTotal ?? -1)
-            if (byEnergy !== 0) return byEnergy
-            return left.resourceId.localeCompare(right.resourceId)
-          }),
-        (resource) => upgradeCampaignKey(resource.entries, locationsByBattleId),
-        (resource) =>
-          resourceUrgencyByGoalAndResource.get(
-            dailyRaidResourceKey(goalId, resource.resourceId)
-          )?.energyTotal
-      ),
-    }))
-    .toSorted((left, right) => left.goal.priority - right.goal.priority)
+  const urgencyOf = (groupId: string, resourceId: string) =>
+    poolsById.get(groupId)?.urgencyByResource.get(resourceId) ??
+    resourceUrgencyByGoalAndResource.get(
+      dailyRaidResourceKey(groupId, resourceId)
+    )
+  const groups = [...byGoal].map(([groupId, resources]) => ({
+    pool: poolsById.get(groupId),
+    goal: goalsById.get(groupId) ?? {
+      ...combinedGroup(groupId, Number.MAX_SAFE_INTEGER),
+      unitLabel: groupId,
+    },
+    // Longest to finish first, then most energy; then same-campaign upgrades of similar energy
+    // are pulled together so the player stays in one campaign.
+    resources: clusterByCampaign(
+      [...resources]
+        .map(([resourceId, resourceEntries]) => ({
+          resourceId,
+          entries: resourceEntries,
+        }))
+        .toSorted((left, right) => {
+          const leftUrgency = urgencyOf(groupId, left.resourceId)
+          const rightUrgency = urgencyOf(groupId, right.resourceId)
+          const byDays = (rightUrgency?.days ?? -1) - (leftUrgency?.days ?? -1)
+          if (byDays !== 0) return byDays
+          const byEnergy =
+            (rightUrgency?.energyTotal ?? -1) - (leftUrgency?.energyTotal ?? -1)
+          if (byEnergy !== 0) return byEnergy
+          return left.resourceId.localeCompare(right.resourceId)
+        }),
+      (resource) => upgradeCampaignKey(resource.entries, locationsByBattleId),
+      (resource) => urgencyOf(groupId, resource.resourceId)?.energyTotal
+    ),
+  }))
+  // The entries come in the order the day's energy is spent, which alone tells where a block stands.
+  return poolsById.size > 0
+    ? groups
+    : groups.toSorted((a, b) => a.goal.priority - b.goal.priority)
 }

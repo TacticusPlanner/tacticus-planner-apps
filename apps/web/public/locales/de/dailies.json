@@ -223,6 +223,8 @@
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",
     "planMetaCombined_one": "{{count}} Knoten · alle Ziele als eine Liste",
     "planMetaCombined_other": "{{count}} Knoten · alle Ziele als eine Liste",
+    "planMetaPartCombined_one": "{{count}} Knoten · einige Ziele kombiniert",
+    "planMetaPartCombined_other": "{{count}} Knoten · einige Ziele kombiniert",
     "energyUsage": {
       "label": "Genutzte Tagesenergie",
       "value": "{{percent}}% der Tagesenergie genutzt"
@@ -250,7 +252,9 @@
       "possible_other": "+{{count}} möglich",
       "nothingToBuy": "Heute nichts",
       "tileLink": "{{label}}: {{value}}"
-    }
+    },
+    "combinedGoals": "Kombinierte Ziele",
+    "combinedBlock": "Als eine Liste gefarmt"
   },
   "schedule": {
     "raids_one": "{{count}} Versuch verbraucht",
@@ -342,8 +346,10 @@
       "last": "Tag {{day}} →",
       "hint": "Klicke auf eine Einheit, um ihre Verbesserungen an allen Tagen hervorzuheben."
     },
-    "visitNote": "In Raids gewählte Planoptionen ändern diesen Plan für diesen Besuch: {{options}}. Zieltermine folgen deinen Planungseinstellungen.",
-    "visitChange": "In Raids ändern"
+    "visitNote": "In Raids gewählte Planoptionen ändern diesen Plan für diesen Besuch: {{options}}. Zieltermine folgen deinen Planungseinstellungen und der Raid-Reihenfolge deiner Projekte.",
+    "visitChange": "In Raids ändern",
+    "combinedPartNote_one": "{{names}} wird als eine Liste gefarmt, die Anzahlen umfassen also alle zugehörigen Ziele.",
+    "combinedPartNote_other": "Jedes davon wird als eigene Liste gefarmt, und die Anzahlen umfassen alle zugehörigen Ziele: {{names}}."
   },
   "tour": {
     "guildRaids": {
@@ -402,7 +408,7 @@
         },
         "quickFilters": {
           "title": "Planoptionen",
-          "content": "Ändere den Plan für diesen Besuch. Jede Option bewirkt das Gegenteil deiner Planungseinstellungen: Ziele kombinieren farmt zum Beispiel die Materialien aller Ziele wie ein einziges Ziel und heißt Nach Priorität, wenn dein Konto sie schon kombiniert. Plan › Zeitplan folgt ebenfalls; Zieltermine folgen den Planungseinstellungen."
+          "content": "Ändere den Plan für diesen Besuch. Jede Option bewirkt das Gegenteil deiner Planungseinstellungen: Ziele kombinieren farmt zum Beispiel die Materialien aller Ziele wie ein einziges Ziel und heißt Nach Priorität, wenn dein Konto sie schon kombiniert. Plan › Zeitplan folgt ebenfalls; Zieltermine folgen den Planungseinstellungen und der Raid-Reihenfolge deiner Projekte."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -721,11 +727,11 @@
     },
     "help": {
       "fewerRaids": "Wenn mehrere Orte gleich viel Energie pro Gegenstand kosten, nur die mit der meisten Energie pro Kampf raiden. Gleiche Materialien für gleiche Energie, mit weniger Raids. Praktisch, wenn Raid-Tickets knapp sind.",
-      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids und Plan › Zeitplan, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
+      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids und Plan › Zeitplan, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert. Auch Projekte mit eigener Raid-Reihenfolge kommen in diese Liste.",
       "raidableOnly": "Lässt Kämpfe weg, die du noch nicht raiden kannst (weniger als 3 Medaillen), und raidet andere Orte für dieselben Materialien. Ein Material ohne raidbaren Ort wird als blockiert angezeigt.",
       "ceNodesOnly": "Kurzbefehl für Filter › Orte › Typen: Standard und Extremis, die Schlachten des Kampagnen-Events. Ausschalten leert die Typen.",
       "tiedLocations": "Deine Planungseinstellungen nutzen Weniger Raids. Hiermit wird jeder Ort mit gleicher Energie pro Gegenstand geraidet, nicht nur die mit der meisten Energie pro Kampf.",
-      "byPriority": "Deine Planungseinstellungen fassen alle Ziele zu einer Liste zusammen. Hiermit wird stattdessen Ziel für Ziel nach Priorität geplant.",
+      "byPriority": "Deine Planungseinstellungen fassen alle Ziele zu einer Liste zusammen. Hiermit wird stattdessen Ziel für Ziel nach Priorität geplant. Das gilt auch für kombinierte Projekte.",
       "withManual": "Deine Planungseinstellungen lassen Kämpfe weg, die du noch nicht raiden kannst (weniger als 3 Medaillen). Hiermit zählen sie mit und sind als manuell zu spielen markiert."
     },
     "note": {
@@ -737,7 +743,7 @@
       "byPriority": "Nach Priorität: Die Ziele werden eins nach dem anderen nach Priorität geplant.",
       "withManual": "Mit manuellen Kämpfen: Kämpfe, die du selbst spielen musst, zählen mit."
     },
-    "visitOnly": "Diese Optionen ändern Raids, HSE, HRE und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen."
+    "visitOnly": "Diese Optionen ändern Raids, HSE, HRE und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen und der Raid-Reihenfolge deiner Projekte."
   },
   "hse": {
     "title": "Startbildschirm-Event",

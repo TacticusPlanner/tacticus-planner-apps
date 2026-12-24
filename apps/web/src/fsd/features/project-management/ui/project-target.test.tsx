@@ -83,7 +83,8 @@ describe("Project Related to", () => {
         eventId: "votanUthar",
         run: null,
         points: null,
-      }
+      },
+      "Account"
     )
   })
 

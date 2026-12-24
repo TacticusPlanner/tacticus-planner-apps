@@ -59,12 +59,15 @@ export interface PlacedGoalsState {
  */
 export function usePlacedGoals({
   chains,
+  projectId,
   horizon,
   inputs,
   enabled,
   frozen,
 }: {
   chains: readonly UnitGoalChain[]
+  /** The existing project the goals go into; null for a new one. */
+  projectId: string | null
   horizon: LegendaryEventRun
   inputs: Pick<PlanInputs, "runStarts">
   enabled: boolean
@@ -76,7 +79,7 @@ export function usePlacedGoals({
     () => (enabled && !frozen ? placedUnits(chains) : []),
     [enabled, frozen, chains]
   )
-  const { first, after, pausedGoalIds } = useGoalPlacements(units)
+  const { first, after, pausedGoalIds } = useGoalPlacements(units, projectId)
   const ready = units.length > 0 && Boolean(first) && Boolean(after)
   if (
     ready &&

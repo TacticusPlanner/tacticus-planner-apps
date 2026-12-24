@@ -62,6 +62,57 @@ export type EstimatePlanParams = {
    *  spend each day's energy on one pool of every goal's remaining need (all stages),
    *  longest-to-finish first, as if every goal were one, instead of goal by goal in priority order. */
   combineGoals?: boolean
+  /** Goals whose project has its own raid order, whatever the account's is: the key of the pool a goal
+   *  is farmed in, or null for a goal farmed on its own. A goal without an entry follows
+   *  `combineGoals`. */
+  poolByGoalId?: RaidPools
+}
+
+/** Pool key per goal; null for a goal that is farmed on its own. */
+export type RaidPools = ReadonlyMap<string, string | null>
+
+/** The pool of every goal that follows a Combined account. */
+const ACCOUNT_POOL = "account"
+
+/** The pool `goalId` is farmed in; null when it is farmed on its own. */
+export function raidPoolOf(
+  goalId: string,
+  {
+    combineGoals,
+    poolByGoalId,
+  }: Pick<EstimatePlanParams, "combineGoals" | "poolByGoalId">
+): string | null {
+  const own = poolByGoalId?.get(goalId)
+  return own === undefined ? (combineGoals ? ACCOUNT_POOL : null) : own
+}
+
+/** Who spends the day's energy next: one goal on its own, or a pool of goals. */
+type RaidTurn = { pooled: boolean; goals: GoalNeed[] }
+
+/**
+ * The day's turns at the energy: `goals` in priority order, with each pool taking its turn, as one
+ * block, where its highest-priority goal that still farms (`isFarming`) stands. A goal that only waits
+ * for Onslaught or shop supply doesn't pull its pool ahead; a pool of only such goals goes last.
+ */
+function raidTurns(
+  goals: readonly GoalNeed[],
+  order: Pick<EstimatePlanParams, "combineGoals" | "poolByGoalId">,
+  isFarming: (goalId: string) => boolean
+): RaidTurn[] {
+  const turns: RaidTurn[] = []
+  const pools = new Map<string, RaidTurn>()
+  for (const goal of goals) {
+    const pool = raidPoolOf(goal.goalId, order)
+    if (pool === null) {
+      turns.push({ pooled: false, goals: [goal] })
+      continue
+    }
+    const turn = pools.get(pool) ?? { pooled: true, goals: [] }
+    pools.set(pool, turn)
+    turn.goals.push(goal)
+    if (!turns.includes(turn) && isFarming(goal.goalId)) turns.push(turn)
+  }
+  return [...new Set([...turns, ...pools.values()])]
 }
 
 type StageState = {
@@ -105,8 +156,8 @@ function toCheckpoints(
 }
 
 /**
- * One day of the Combined raid order: every pending goal's remaining need, summed per resource
- * across all its stages, is spent as one pool by `spendDay` (longest-to-finish resource first). A
+ * One pool's turn on one day (raid order Combined, for the account or a project): its pending goals'
+ * remaining need, summed per resource across all their stages, is spent as one pool by `spendDay` (longest-to-finish resource first). A
  * resource is farmed at the nodes picked for the highest-priority goal that needs it; what it yields
  * is taken off the goals' stages in priority order, and each raid entry is credited to that same
  * highest-priority goal so Today keeps its per-goal grouping. Stages a day empties are dropped.
@@ -212,6 +263,7 @@ function runPlanSchedule(
     fewerRaids = false,
     preferredBattleIds,
     combineGoals = false,
+    poolByGoalId,
   }: EstimatePlanParams,
   maxDays: number
 ): RaidPlanSchedule & { filteredOut: FilteredOutNeed[] } {
@@ -404,6 +456,12 @@ function runPlanSchedule(
     }
   }
 
+  /** Whether the goal still has a need that energy can buy. */
+  const isFarming = (goalId: string) =>
+    (stagesByGoal.get(goalId) ?? []).some(({ remaining, nodesById }) =>
+      [...remaining.keys()].some((id) => (nodesById.get(id) ?? []).length > 0)
+    )
+
   while (pending.size > 0 && days < maxDays) {
     days++
     const dayBudget =
@@ -419,14 +477,12 @@ function runPlanSchedule(
     const shopEntries: ShopScheduleEntry[] = []
     const onslaughtEntries: OnslaughtScheduleEntry[] = []
 
-    for (const goal of ordered) {
-      if (!pending.has(goal.goalId)) continue
+    const pendingGoals = ordered.filter((goal) => pending.has(goal.goalId))
+    for (const goal of pendingGoals) {
       const stages = required(
         stagesByGoal.get(goal.goalId),
         `stages of goal ${goal.goalId}`
       )
-      let goalEnergySpent = 0
-      let goalRaids = 0
 
       // Flat suppliers (a shop offer, Onslaught) are energy-free — apply them to the goal's current
       // stage before spending the shared daily energy pool, and regardless of whether that pool is
@@ -498,12 +554,47 @@ function runPlanSchedule(
           )
         }
       }
+    }
 
-      for (
-        let stage = stages[0];
-        !combineGoals && stage && energy > 0;
-        stage = stages[0]
-      ) {
+    for (const turn of raidTurns(
+      pendingGoals,
+      { combineGoals, poolByGoalId },
+      isFarming
+    )) {
+      if (turn.pooled) {
+        const spent = spendPooledDay(
+          turn.goals,
+          stagesByGoal,
+          energy,
+          dailyEnergy,
+          attemptsUsedByBattle,
+          days === 1 ? attemptsLeftByBattle : undefined
+        )
+        energy -= spent.energySpent
+        for (const entry of spent.entries) {
+          addGoalTotals(entry.goalId, entry.energySpent, entry.raidsPerformed)
+        }
+        // A goal fed from a resource another goal owns is raided for too, though no entry is its own.
+        for (const goalId of spent.fedGoalIds) {
+          if (!firstRaidDayByGoal.has(goalId))
+            firstRaidDayByGoal.set(goalId, days)
+        }
+        // The pool spends the day as one, so a checkpoint reached today is credited all of it.
+        for (const { goalId, stage } of spent.doneStages) {
+          reachCheckpoint(goalId, stage, energyTotalByGoal.get(goalId) ?? 0)
+        }
+        entries.push(...spent.entries)
+        for (const goal of turn.goals) completeIfDone(goal)
+        continue
+      }
+      const goal = required(turn.goals[0], "the goal whose turn it is")
+      const stages = required(
+        stagesByGoal.get(goal.goalId),
+        `stages of goal ${goal.goalId}`
+      )
+      let goalEnergySpent = 0
+      let goalRaids = 0
+      for (let stage = stages[0]; stage && energy > 0; stage = stages[0]) {
         const spent = spendDay(
           stage.remaining,
           stage.nodesById,
@@ -527,35 +618,7 @@ function runPlanSchedule(
         )
       }
       addGoalTotals(goal.goalId, goalEnergySpent, goalRaids)
-      if (!combineGoals) completeIfDone(goal)
-    }
-
-    if (combineGoals) {
-      const spent = spendPooledDay(
-        ordered.filter((goal) => pending.has(goal.goalId)),
-        stagesByGoal,
-        energy,
-        dailyEnergy,
-        attemptsUsedByBattle,
-        days === 1 ? attemptsLeftByBattle : undefined
-      )
-      energy -= spent.energySpent
-      for (const entry of spent.entries) {
-        addGoalTotals(entry.goalId, entry.energySpent, entry.raidsPerformed)
-      }
-      // A goal fed from a resource another goal owns is raided for too, though no entry is its own.
-      for (const goalId of spent.fedGoalIds) {
-        if (!firstRaidDayByGoal.has(goalId))
-          firstRaidDayByGoal.set(goalId, days)
-      }
-      // The pool spends the day as one, so a checkpoint reached today is credited all of it.
-      for (const { goalId, stage } of spent.doneStages) {
-        reachCheckpoint(goalId, stage, energyTotalByGoal.get(goalId) ?? 0)
-      }
-      entries.push(...spent.entries)
-      for (const goal of ordered) {
-        if (pending.has(goal.goalId)) completeIfDone(goal)
-      }
+      completeIfDone(goal)
     }
 
     scheduleDays.push({

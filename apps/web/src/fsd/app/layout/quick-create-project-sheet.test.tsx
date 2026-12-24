@@ -35,7 +35,8 @@ describe("QuickCreateProjectSheet", () => {
       "Plan",
       null,
       expect.stringMatching(/^#[\da-f]{6}$/),
-      null
+      null,
+      "Account"
     )
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })

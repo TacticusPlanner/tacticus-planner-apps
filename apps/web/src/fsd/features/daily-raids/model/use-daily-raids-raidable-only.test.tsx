@@ -11,7 +11,7 @@ import { useDailyRaids } from "./use-daily-raids"
 import { useHomeScreenEventLocations } from "./use-home-screen-event-locations"
 
 const { api, goal } = vi.hoisted(() => ({
-  api: { preferences: [] as string[] },
+  api: { preferences: [] as string[], projects: [] as unknown[] },
   goal: {
     goalId: "g1",
     status: "Active",
@@ -19,7 +19,7 @@ const { api, goal } = vi.hoisted(() => ({
     entityType: "Character",
     entityId: "ultraCato",
     globalPriority: 1,
-    projectIds: [],
+    projectIds: ["event"],
     config: {} as Record<string, unknown>,
   },
 }))
@@ -35,7 +35,9 @@ vi.mock("@/shared/api", async (importOriginal) => {
             preferences: api.preferences,
             revision: 1,
           }
-        : { battles: [], progress: [], revision: 1 }
+        : call.path === "/api/v1/projects"
+          ? { projects: api.projects }
+          : { battles: [], progress: [], revision: 1 }
     ),
   }
 })
@@ -185,6 +187,52 @@ describe("Raidable only in the raid plan (Today, Schedule, Home)", () => {
       schedule: ["N1"],
       reached: ["N1", "N2"],
     })
+  })
+})
+
+describe("Raid order of the account, a project and the visit's chip", () => {
+  // Combined is one list; the plan's only goal is in the project.
+  const combined = async (
+    account: "ByPriority" | "Combined",
+    project: "Account" | "ByPriority" | "Combined",
+    chipOn = false
+  ) => {
+    api.preferences = account === "Combined" ? ["PlanCombineGoals"] : []
+    api.projects = [
+      {
+        projectId: "event",
+        name: "Event",
+        color: null,
+        status: "Active",
+        isDefault: false,
+        raidOrder: project,
+      },
+    ]
+    const quickFilters = {
+      fewerRaids: false,
+      raidableOnly: false,
+      combineGoals: account !== "Combined",
+    }
+    const { result, unmount } = renderHook(
+      () => useDailyRaids(undefined, chipOn ? { quickFilters } : undefined),
+      { auth: { authenticated: true } }
+    )
+    await waitFor(() => expect(result.current.status).toBe("ready"))
+    if (result.current.status !== "ready") throw new Error("not ready")
+    const value = result.current.combineGoals
+    unmount()
+    return value
+  }
+
+  it("farms a project in its own order, whatever the account's is", async () => {
+    expect(await combined("ByPriority", "Account")).toBe(false)
+    expect(await combined("ByPriority", "Combined")).toBe(true)
+    expect(await combined("Combined", "ByPriority")).toBe(false)
+  })
+
+  it("plans the project the chip's way for the visit", async () => {
+    expect(await combined("ByPriority", "ByPriority", true)).toBe(true)
+    expect(await combined("Combined", "Combined", true)).toBe(false)
   })
 })
 

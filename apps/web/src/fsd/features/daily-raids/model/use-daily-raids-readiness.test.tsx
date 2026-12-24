@@ -9,6 +9,10 @@ import { useDailyRaids } from "./use-daily-raids"
 // Everything but the Onslaught rewards resolves from the (empty) real stores; the rewards are the
 // variable under test (spec: daily-raids-today — "Empty rewards dataset keeps Today loading").
 
+vi.mock("@/entities/project", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/project")>()),
+  useProjects: () => ({ projects: [], loading: false, failed: false }),
+}))
 vi.mock("@/entities/player-data-override", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/player-data-override")>()),
   battleProgressQueries: {

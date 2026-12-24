@@ -128,6 +128,7 @@ describe("Schedule page", () => {
 
   it("plans with the account's raid order and offers to change it", async () => {
     raidSettings.account = { ...raidSettings.account, combineGoals: true }
+    useDailyRaids.mockReturnValue({ ...ready(), combineGoals: true })
     const user = userEvent.setup()
     render(<SchedulePage />, { route: "/plan/schedule" })
 
@@ -143,6 +144,34 @@ describe("Schedule page", () => {
     expect(
       await screen.findByTestId("planning-settings-dialog")
     ).toBeInTheDocument()
+  })
+
+  it("names the combined projects when only some goals are combined", () => {
+    const block = (
+      poolId: string,
+      project?: { name: string; color: null }
+    ) => ({
+      poolId,
+      project,
+      resourceTotals: new Map(),
+      progressByDay: new Map(),
+      urgencyByResource: new Map(),
+    })
+    const event = block("p1", { name: "Event prep", color: null })
+    useDailyRaids.mockReturnValue({
+      ...ready(),
+      combineGoals: false,
+      poolsByGoalId: new Map([
+        ["a", event],
+        ["b", event],
+        ["c", block("account")],
+      ]),
+    })
+    render(<SchedulePage />, { route: "/plan/schedule" })
+
+    expect(screen.getByTestId("schedule-combined-note")).toHaveTextContent(
+      "Each of these is farmed as its own list, and its counts cover all of its goals: Event prep, Combined goals."
+    )
   })
 
   it("follows the options picked in Raids for this visit, with a note", () => {

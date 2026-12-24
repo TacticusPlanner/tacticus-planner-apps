@@ -211,6 +211,115 @@ describe("raid schedule breakdown", () => {
     expect(plan.outcomes.get("b")).toMatchObject({ firstRaidDay: 1 })
   })
 
+  describe("goals with their own raid order (poolByGoalId)", () => {
+    // One raid a day, one unit a raid: the days show whose turn it is.
+    const plan = (options: {
+      combineGoals?: boolean
+      poolByGoalId?: ReadonlyMap<string, string | null>
+    }) => {
+      const { days } = estimatePlanSchedule({
+        goals: [
+          {
+            goalId: "a",
+            priority: 1,
+            needs: [{ id: upgradeId("U1"), count: 1 }],
+          },
+          {
+            goalId: "b",
+            priority: 2,
+            needs: [{ id: upgradeId("U2"), count: 2 }],
+          },
+          {
+            goalId: "c",
+            priority: 3,
+            needs: [{ id: upgradeId("U3"), count: 3 }],
+          },
+        ],
+        upgradesById: resources(["U1", "B1"], ["U2", "B2"], ["U3", "B3"]),
+        battlesById: new Map([battle("B1"), battle("B2"), battle("B3")]),
+        dailyEnergy: 10,
+        inventory: [],
+        referenceDate,
+        ...options,
+      })
+      return days
+        .flatMap((day) => day.entries.map((entry) => entry.goalId))
+        .join("")
+    }
+
+    it("takes a pool's turn at its highest-priority goal, longest material first", () => {
+      expect(plan({})).toBe("abbccc")
+      const pooled = plan({
+        poolByGoalId: new Map([
+          ["a", "p"],
+          ["c", "p"],
+        ]),
+      })
+      // Once "a" is done the pool's next goal is "c", behind "b".
+      expect(pooled).toBe("ccabbc")
+    })
+
+    it("doesn't pull a pool ahead for a goal that only waits for shop shards", () => {
+      const { days } = estimatePlanSchedule({
+        goals: [
+          {
+            goalId: "waits",
+            priority: 1,
+            needs: [{ id: upgradeId("U1"), count: 4 }],
+            flatSuppliers: [
+              {
+                key: "offer",
+                resourceId: upgradeId("U1"),
+                supplyOnDay: () => 1,
+              },
+            ],
+          },
+          {
+            goalId: "b",
+            priority: 2,
+            needs: [{ id: upgradeId("U2"), count: 1 }],
+          },
+          {
+            goalId: "c",
+            priority: 3,
+            needs: [{ id: upgradeId("U3"), count: 1 }],
+          },
+        ],
+        // The battle that drops U1 is not reached.
+        upgradesById: resources(["U1", "B9"], ["U2", "B2"], ["U3", "B3"]),
+        battlesById: new Map([battle("B2"), battle("B3")]),
+        dailyEnergy: 10,
+        inventory: [],
+        referenceDate,
+        poolByGoalId: new Map([
+          ["waits", "p"],
+          ["c", "p"],
+        ]),
+      })
+      expect(
+        days.map((day) => day.entries.map((entry) => entry.goalId).join(""))
+      ).toEqual(["b", "c", "", ""])
+    })
+
+    it("lets a goal out of a Combined account's pool", () => {
+      expect(
+        plan({ combineGoals: true, poolByGoalId: new Map([["a", null]]) })
+      ).toMatch(/^ac/)
+    })
+
+    it("equals the combined run when all goals share one pool", () => {
+      expect(
+        plan({
+          poolByGoalId: new Map([
+            ["a", "p"],
+            ["b", "p"],
+            ["c", "p"],
+          ]),
+        })
+      ).toBe(plan({ combineGoals: true }))
+    })
+  })
+
   it("uses Today as the completion date for a one-day plan", () => {
     const plan = estimatePlanSchedule({
       goals: [

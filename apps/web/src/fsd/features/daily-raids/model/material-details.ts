@@ -112,6 +112,7 @@ export function todaysMaterialCell(
     | "goalsById"
     | "resourceProgressByDay"
     | "combinedProgressByDay"
+    | "poolsByGoalId"
     | "resourceTotals"
     | "goalIdsByResource"
     | "attemptsLeftByBattle"

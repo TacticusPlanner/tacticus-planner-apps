@@ -30,7 +30,7 @@ const UNITS: PlacedUnitGoals[] = [
 
 describe("goalPlacements", () => {
   const active = [goal("a", 1), goal("b", 2), goal("c", 5)]
-  const { first, after } = goalPlacements(active, UNITS)
+  const { first, after } = goalPlacements(active, UNITS, null)
   const order = (entries: typeof first) =>
     entries.map(({ goal: entry }) => [entry.goalId, entry.globalPriority])
 
@@ -49,6 +49,22 @@ describe("goalPlacements", () => {
       ["b", 2],
       ["c", 3],
       ["preview:calgar:0", 4],
+    ])
+  })
+
+  it("puts the plan's goals in the project they go into, and no other goal", () => {
+    const placed = goalPlacements(
+      active.map((entry) => ({ ...entry, projectIds: ["own"] })),
+      UNITS,
+      "event"
+    ).after
+    expect(
+      placed.map(({ goal: entry }) => [entry.goalId, entry.projectIds])
+    ).toEqual([
+      ["a", ["own", "event"]],
+      ["b", ["own"]],
+      ["c", ["own", "event"]],
+      ["preview:calgar:0", ["event"]],
     ])
   })
 

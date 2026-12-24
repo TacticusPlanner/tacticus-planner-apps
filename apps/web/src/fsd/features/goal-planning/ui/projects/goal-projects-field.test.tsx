@@ -24,6 +24,7 @@ const project = (
   isDefault: false,
   revision: 1,
   goalIds: [],
+  raidOrder: "Account",
   target: null,
   createdAt: "2026-01-01T00:00:00Z",
   updatedAt: "2026-01-01T00:00:00Z",

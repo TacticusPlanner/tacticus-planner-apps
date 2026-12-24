@@ -15,6 +15,7 @@ function project(
     status,
     isDefault: false,
     goalIds: [],
+    raidOrder: "Account",
     target: null,
     revision: 0,
     createdAt: "2026-01-01T00:00:00Z",

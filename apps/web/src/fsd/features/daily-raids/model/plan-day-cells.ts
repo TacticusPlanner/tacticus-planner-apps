@@ -62,6 +62,7 @@ type PlanSource = Pick<
   | "goalsById"
   | "resourceProgressByDay"
   | "combinedProgressByDay"
+  | "poolsByGoalId"
   | "goalIdsByResource"
   | "attemptsLeftByBattle"
   | "shopOffersById"
@@ -140,7 +141,9 @@ export function unitsOfGoals(
 /**
  * A day's cells, one per material. Each counts the goals it raids for, toward the milestone they are
  * farming. With Combine goals (`combinedProgressByDay`) it counts every goal instead, as Raids does,
- * and the cells keep the pooled run's order, since goal priority doesn't apply.
+ * and the cells keep the pooled run's order, since goal priority doesn't apply. A combined project
+ * beside other goals (`poolsByGoalId`) counts as one goal: its own have/need, in its block's place, which
+ * only the order of the day's entries tells.
  */
 export function buildPlanDayCells(
   day: RaidDaySchedule,
@@ -167,6 +170,12 @@ export function buildPlanDayCells(
 
   const priorityOf = (goalId: string) =>
     source.goalsById.get(goalId)?.priority ?? UNKNOWN_GOAL_PRIORITY
+  const hasBlocks = (source.poolsByGoalId?.size ?? 0) > 0
+  const groupOf = (goalId: string) =>
+    source.poolsByGoalId?.get(goalId)?.poolId ?? goalId
+  const turns = [...new Set(day.entries.map(({ goalId }) => groupOf(goalId)))]
+  const turnOf = (goalId: string) =>
+    hasBlocks ? turns.indexOf(groupOf(goalId)) : priorityOf(goalId)
 
   const cells = [...byResource].map(
     ([resourceId, { goalIds: raidedFor, nodes }], index) => {
@@ -174,10 +183,16 @@ export function buildPlanDayCells(
       const goalIds = new Set([...raidedFor, ...(pooled?.goalIds ?? [])])
       let owned = 0
       let target = 0
-      for (const goalId of goalIds) {
-        const value = progress?.get(dailyRaidResourceKey(goalId, resourceId))
+      for (const goalId of raidedFor) {
+        const block = source.poolsByGoalId
+          ?.get(goalId)
+          ?.progressByDay.get(day.day)
+          ?.get(resourceId)
+        const value =
+          block ?? progress?.get(dailyRaidResourceKey(goalId, resourceId))
         owned += value?.owned ?? 0
         target += value?.target ?? 0
+        for (const id of block?.goalIds ?? []) goalIds.add(id)
       }
       const cell: PlanCell = {
         resourceId,
@@ -201,7 +216,7 @@ export function buildPlanDayCells(
       return {
         cell,
         index,
-        priority: combined ? 0 : Math.min(...[...goalIds].map(priorityOf)),
+        priority: combined ? 0 : Math.min(...[...raidedFor].map(turnOf)),
       }
     }
   )

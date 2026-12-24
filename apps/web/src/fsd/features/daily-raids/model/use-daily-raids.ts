@@ -29,6 +29,7 @@ import {
   toOnslaughtRunsPerDay,
 } from "@/entities/goal-farming"
 import { useHreShardSources } from "@/entities/hre-mission"
+import { projectRaidPools, useProjects } from "@/entities/project"
 import { readyData, useCampaignDisplay } from "@/shared/lib"
 import {
   toById,
@@ -97,6 +98,8 @@ export function useDailyRaids(
   const { raid: accountRaidSettings } = useStoredPlanRaidSettings()
   const { fewerRaids, combineGoals, raidableOnly } =
     options?.quickFilters ?? accountRaidSettings
+  // The raid order chip plans every goal its way for this visit, the projects' own orders included.
+  const orderSwitched = combineGoals !== accountRaidSettings.combineGoals
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -111,6 +114,23 @@ export function useDailyRaids(
   } = useCampaignDisplay()
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useScopedGoalPlan(projectId)
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+  } = useProjects()
+  // A run for one project farms its goals in that project's order, also those in another project.
+  const orderingProjects = useMemo(
+    () =>
+      projectId
+        ? projects.toSorted(
+            (a, b) =>
+              Number(b.projectId === projectId) -
+              Number(a.projectId === projectId)
+          )
+        : projects,
+    [projects, projectId]
+  )
 
   const charactersRead = useCatalogDataset("characters", toById)
   const mowsRead = useCatalogDataset("mows", toById)
@@ -362,6 +382,7 @@ export function useDailyRaids(
 
   const failed =
     globalPlan.isError ||
+    projectsFailed ||
     onslaughtProgressQuery.isError ||
     eligibilityError ||
     localReadFailed
@@ -407,7 +428,8 @@ export function useDailyRaids(
       playerCharacterById &&
       playerMowById &&
       inventoryShardById &&
-      !settingsLoading
+      !settingsLoading &&
+      !projectsLoading
     if (!ready) return null
     const planMission = (
       calculation: DailyRaidsCalculationViewModel | null
@@ -483,6 +505,13 @@ export function useDailyRaids(
       raidsFilters,
       filterBattlesById,
       raidSettings: { fewerRaids, combineGoals },
+      projectPools: {
+        poolByGoalId: projectRaidPools(
+          details,
+          orderSwitched ? [] : orderingProjects
+        ),
+        projects,
+      },
       attemptsLeftByBattle,
       energyUsedToday: realEnergyUsedToday,
       eventFarm: farm
@@ -559,7 +588,11 @@ export function useDailyRaids(
     onslaughtRewards,
     onslaughtRunsPerDay,
     painted,
+    orderingProjects,
+    orderSwitched,
     planLoading,
+    projects,
+    projectsLoading,
     playerCharacterById,
     playerMowById,
     raidsFilters,

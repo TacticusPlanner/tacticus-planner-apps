@@ -21,7 +21,9 @@ export interface GoalPlacementEstimates {
  * (`usePlanInsights`) run once per placement. No-op without goals.
  */
 export function useGoalPlacements(
-  units: readonly PlacedUnitGoals[]
+  units: readonly PlacedUnitGoals[],
+  /** The existing project the plan's goals go into; null for a new one. */
+  projectId: string | null
 ): GoalPlacementEstimates {
   const { active, inFlight } = useGlobalGoalPlan()
   const pausedGoalIds = useMemo(
@@ -34,10 +36,13 @@ export function useGoalPlacements(
     [inFlight]
   )
   const placements = useMemo(
-    () => goalPlacements(active, units),
-    [active, units]
+    () => goalPlacements(active, units, projectId),
+    [active, units, projectId]
   )
-  const key = useMemo(() => JSON.stringify(units), [units])
+  const key = useMemo(
+    () => JSON.stringify([projectId, units]),
+    [projectId, units]
+  )
   // An empty scope makes a run a no-op.
   const scope = units.length > 0 ? null : NOTHING
   const first = usePlanInsights(scope, {

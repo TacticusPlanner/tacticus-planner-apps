@@ -8,7 +8,7 @@ Makes Projects a list/detail pair of routes: `/goals/projects` for browsing, cre
 
 ### Requirement: Creating and editing a project uses a form dialog
 
-The list route SHALL provide a "Create project" affordance and, on each project row, an "Edit" action. Both SHALL open the same form (name, description, color and, for a non-Default project, Related to — see `project-event-target`) in a form-width dialog (centered at or above 768px, a bottom sheet below) — "Create project" with empty fields except the color, "Edit" pre-filled with that row's project. The dialog SHALL end with Cancel and the primary action (Create project or Save project). Submitting the form SHALL save the change and close the dialog without navigating away from the current route; Cancel SHALL close it without saving. The Projects page SHALL be the only surface offering a Create project action; the Legendary Event plan wizard MAY create a project with an event target as part of the plan it creates.
+The list route SHALL provide a "Create project" affordance and, on each project row, an "Edit" action. Both SHALL open the same form (name, description, color, for a non-Default project Related to — see `project-event-target` — and Raid order, see `project-raid-order`) in a form-width dialog (centered at or above 768px, a bottom sheet below) — "Create project" with empty fields except the color and Raid order set to Same as account, "Edit" pre-filled with that row's project. The dialog SHALL end with Cancel and the primary action (Create project or Save project). Submitting the form SHALL save the change and close the dialog without navigating away from the current route; Cancel SHALL close it without saving. The Projects page SHALL be the only surface offering a Create project action; the Legendary Event plan wizard MAY create a project with an event target as part of the plan it creates.
 
 #### Scenario: Creating a project
 
@@ -30,6 +30,11 @@ The list route SHALL provide a "Create project" affordance and, on each project 
 
 - **WHEN** the user opens the Goals page at either breakpoint
 - **THEN** no New project or Create project action is rendered there
+
+#### Scenario: Raid order
+
+- **WHEN** the user opens a project's form, picks Combined under Raid order and saves
+- **THEN** the hint under the choice says what Combined does, and raid plans and goal dates follow the project's new order
 
 ### Requirement: No bulk pause/resume on Projects
 

@@ -12,6 +12,7 @@ import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
 import { useXpPerDay } from "@/entities/planning-setting"
+import { projectRaidPools, useProjects } from "@/entities/project"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
 import { estimateNewGoalsForProject } from "./per-project-estimate"
@@ -84,6 +85,11 @@ export function usePerProjectEstimates({
   const hasQuery = enabled && isAuthenticated && selectedProjectIds.length > 0
 
   const globalPlan = useGlobalGoalPlan()
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+  } = useProjects()
   const members = globalPlan.active.map((goal) => ({
     goalId: goal.goalId,
     priority: goal.globalPriority ?? Number.MAX_SAFE_INTEGER,
@@ -91,7 +97,11 @@ export function usePerProjectEstimates({
   const projectGoalsReady =
     !hasQuery || (!globalPlan.loading && !globalPlan.isError)
 
-  const detailsReady = projectGoalsReady && !globalPlan.loading
+  const detailsReady =
+    projectGoalsReady &&
+    !globalPlan.loading &&
+    !projectsLoading &&
+    !projectsFailed
 
   // Upgrades and eligible battles start out as empty maps (see `useGoalCatalog`).
   const catalogReady =
@@ -117,13 +127,24 @@ export function usePerProjectEstimates({
         `${detail.goalId}:${detail.goalType}:${JSON.stringify(detail.config)}`
     )
     .join(",")
+  // The new goals will be in the selected projects, so they follow those projects' raid order.
+  const poolByGoalId = projectRaidPools(
+    [
+      ...globalPlan.active,
+      ...newDetails.map(({ goalId }) => ({
+        goalId,
+        projectIds: selectedProjectIds,
+      })),
+    ],
+    projects
+  )
   // Which nodes are farmable: progress and event changes alter it without touching the goals.
   const eligibleBattlesKey = useMemo(
     () => [...battlesById.keys()].toSorted(compareCodeUnits).join(","),
     [battlesById]
   )
   // The Onslaught cadence too, so a catalog refresh that changes it re-estimates.
-  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}|${raidSettings.combineGoals}|${raidSettings.fewerRaids}|${xpPerDay}`
+  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}|${raidSettings.combineGoals}|${raidSettings.fewerRaids}|${xpPerDay}|${JSON.stringify([...poolByGoalId])}`
 
   const [state, setState] = useState<{
     key: string
@@ -215,6 +236,7 @@ export function usePerProjectEstimates({
           getCharacter,
           dailyEnergy,
           combineGoals: raidSettings.combineGoals,
+          poolByGoalId,
           fewerRaids: raidSettings.fewerRaids,
           inventoryXpBooks,
           levelRules,
@@ -253,23 +275,22 @@ export function usePerProjectEstimates({
       projectGoalsReady,
       detailsReady,
       catalogReady,
-      memberKey,
-      newDetailsKey,
+      currentKey,
       dailyEnergy,
-      onslaughtRunsPerDay,
-      eligibleBattlesKey,
       raidSettings,
       inventoryXpBooks,
       levelRules,
-      xpPerDay,
       upgradesById,
       charactersById,
     ]
   )
 
   if (!hasQuery || newDetails.length === 0) return new Map()
-  // A failed catalog read never becomes ready: say there's no estimate rather than load forever.
-  if ((catalogReadError || xpPerDayRead.status === "error") && !catalogReady) {
+  // A failed read never becomes ready: say there's no estimate rather than load forever.
+  if (
+    projectsFailed ||
+    ((catalogReadError || xpPerDayRead.status === "error") && !catalogReady)
+  ) {
     return new Map(
       selectedProjectIds.map((projectId) => [
         projectId,

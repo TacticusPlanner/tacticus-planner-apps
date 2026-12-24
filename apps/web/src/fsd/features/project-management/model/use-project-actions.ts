@@ -19,7 +19,7 @@ import { ApiError, apiErrorText, apiIssue } from "@/shared/api"
 import { runCatching, runWithCleanup } from "@/shared/lib"
 
 /**
- * Project-level mutations: create, save (name/description/color/status/target) and delete. Reordering goals is a
+ * Project-level mutations: create, save (name/description/color/status/target/raid order) and delete. Reordering goals is a
  * move on the account-wide order and lives in `features/goal-planning`; there is no bulk pause/resume
  * (project-management: "No bulk pause/resume on Projects"). Response-first (spec: client-data-freshness):
  * the returned project is written into the cached project list; nothing about goals changes, so no goal
@@ -98,7 +98,8 @@ export function useProjectActions() {
     name: string,
     description: string | null,
     color: string | null,
-    target: ProjectTarget | null = null
+    target: ProjectTarget | null = null,
+    raidOrder: ProjectSummary["raidOrder"] = "Account"
   ) => {
     if (!isAuthenticated) return null
     // At the cap the API refuses the create (projectLimitReached); the loaded list says so first.
@@ -112,7 +113,13 @@ export function useProjectActions() {
     // Typed by assertion: assigned in the callback, so `ProjectSummary | null` must not narrow to null.
     let created = null as ProjectSummary | null
     const ok = await run(async () => {
-      created = await createProject({ name, description, color, target })
+      created = await createProject({
+        name,
+        description,
+        color,
+        target,
+        raidOrder,
+      })
       return created
     })
     if (ok) toast.success(t("goals.toasts.projectCreated"))
@@ -124,7 +131,8 @@ export function useProjectActions() {
     changes: Pick<
       ProjectSummary,
       "name" | "description" | "color" | "status" | "target"
-    >
+    > &
+      Partial<Pick<ProjectSummary, "raidOrder">>
   ) => {
     if (!isAuthenticated) return false
     const ok = await run(() =>
@@ -135,6 +143,8 @@ export function useProjectActions() {
         status: changes.status,
         // The server clears an absent target, so archive and restore resend the current one.
         target: changes.target ?? null,
+        // Absent for a project cached before it had an order; the server keeps what it has.
+        raidOrder: changes.raidOrder,
         revision: project.revision,
       })
     )

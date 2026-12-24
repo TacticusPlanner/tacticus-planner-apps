@@ -1454,8 +1454,8 @@
       "raidOrder": "Orden de incursiones",
       "raidOrderByPriority": "Por prioridad",
       "raidOrderCombined": "Combinado",
-      "raidOrderByPriorityHint": "La energía va a tus objetivos uno a uno, por orden de prioridad.",
-      "raidOrderCombinedHint": "Todos los objetivos comparten una lista y primero van los materiales que más tardan en completarse. Se ignora la prioridad de los objetivos.",
+      "raidOrderByPriorityHint": "La energía va a tus objetivos uno a uno, por orden de prioridad. Un proyecto puede tener su propio orden.",
+      "raidOrderCombinedHint": "Todos los objetivos comparten una lista y primero van los materiales que más tardan en completarse. Se ignora la prioridad de los objetivos. Un proyecto puede tener su propio orden.",
       "fewerRaids": "Menos incursiones",
       "fewerRaidsHint": "Cuando varios lugares cuestan la misma energía por objeto, usa solo los de más energía por batalla: los mismos materiales con menos tickets de incursión.",
       "locations": "Lugares de incursión",
@@ -2030,7 +2030,15 @@
           "ended": "terminado"
         }
       },
-      "eventOpenProject": "Abrir proyecto"
+      "eventOpenProject": "Abrir proyecto",
+      "raidOrder": "Orden de incursiones",
+      "raidOrderAccount": "De la cuenta",
+      "raidOrderAccountHint": "Sigue el orden de incursiones de tus ajustes de planificación.",
+      "raidOrderByPriorityHint": "Cada objetivo de este proyecto recibe energía por separado, por orden de prioridad.",
+      "raidOrderCombinedHint": "Los objetivos de este proyecto comparten una lista; primero va lo que más tarda.",
+      "raidOrderInfo": "Cómo funciona el orden de incursiones de un proyecto",
+      "raidOrderTurn": "La lista ocupa el turno del objetivo con más prioridad del proyecto que aún necesita energía. Un objetivo que solo espera fragmentos de Onslaught o de tiendas no adelanta la lista.",
+      "raidOrderShared": "Un objetivo que está en varios proyectos sigue al primero de ellos, en la página Proyectos, que tenga su propio orden."
     },
     "toasts": {
       "statusConflict": "No se pudo cambiar {{goal}}: {{reason}}",

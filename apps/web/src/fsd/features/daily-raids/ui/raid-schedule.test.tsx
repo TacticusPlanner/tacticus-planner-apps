@@ -124,6 +124,59 @@ describe("RaidSchedule combined grouping", () => {
   })
 })
 
+describe("RaidSchedule with a combined project", () => {
+  it("shows the project as one group with its own counts, where the day's energy reaches it", () => {
+    const pool = {
+      poolId: "p1",
+      project: { name: "Event prep", color: "#ff0000" },
+      resourceTotals: new Map([["upgrade2", { owned: 4, target: 30 }]]),
+      progressByDay: new Map(),
+      urgencyByResource: new Map(),
+    }
+    render(
+      <RaidSchedule
+        attemptsUsedByBattle={new Map()}
+        entries={[bonusEntry(b2, 1), entry(b1, 1)]}
+        goalsById={
+          new Map([
+            ["g1", goal],
+            ["g2", bonusGoal],
+          ])
+        }
+        locationsByBattleId={
+          new Map([
+            [b1, location("B1", "Indomitus", "Elite 4")],
+            [b2, location("B2", "Fall of Cadia", "Standard 7")],
+          ])
+        }
+        poolsByGoalId={
+          new Map([
+            ["g2", pool],
+            ["g3", pool],
+          ])
+        }
+        resourceLabels={new Map()}
+        resourceProgress={
+          new Map([
+            [
+              dailyRaidResourceKey("g2", "upgrade2" as never),
+              { owned: 1, target: 2 },
+            ],
+          ])
+        }
+        resourceVisuals={new Map()}
+        testId="schedule"
+      />
+    )
+
+    expect(
+      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)
+    ).toEqual(["Event prep", "Hero One"])
+    expect(screen.queryByText("Hero Two")).not.toBeInTheDocument()
+    expect(screen.getByTestId("schedule")).toHaveTextContent("4 / 30")
+  })
+})
+
 describe("RaidSchedule location emphasis", () => {
   it("orders resources by duration, energy, then resource identity within a goal", () => {
     const resources = [

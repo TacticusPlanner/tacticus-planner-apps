@@ -12,6 +12,7 @@ import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
 import { usePlanningSettings, useXpPerDay } from "@/entities/planning-setting"
+import { projectRaidPools, useProjects } from "@/entities/project"
 import {
   hreShardReasons,
   toOnslaughtRunsPerDay,
@@ -77,6 +78,12 @@ export function usePlanInsights(
 ) {
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useGlobalGoalPlan()
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+    retry: retryProjects,
+  } = useProjects()
   const {
     upgradesById,
     battlesById,
@@ -146,6 +153,11 @@ export function usePlanInsights(
   const [runAttempt, setRunAttempt] = useState(0)
 
   const activeMembers = whatIf?.entries ?? globalPlan.entries
+  // A combined project's goals are farmed as one, so the project a goal is in changes its date.
+  const poolByGoalId = projectRaidPools(
+    activeMembers.map((member) => member.goal),
+    projects
+  )
   const scopeIds = scopeGoalIds ? new Set(scopeGoalIds) : undefined
   const scopeKey = scopeGoalIds
     ? scopeGoalIds.toSorted(compareCodeUnits).join(",")
@@ -213,6 +225,7 @@ export function usePlanInsights(
       material,
       [...types],
     ]),
+    [...poolByGoalId],
   ])
   const calculationKey = `${whatIf?.key ?? ""}:${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}:${raidSettingsKey}`
   // A project scope that holds none of the plan's Active goals has nothing to report.
@@ -231,7 +244,10 @@ export function usePlanInsights(
     onslaughtProgressQuery.dataUpdatedAt,
   ].join(",")
   const serverDataReady =
-    !globalPlan.loading && onslaughtProgressQuery.isSuccess
+    !globalPlan.loading &&
+    !projectsLoading &&
+    !projectsFailed &&
+    onslaughtProgressQuery.isSuccess
   // A failed goals/progress or catalog read would otherwise leave `loading` true forever.
   // So does a run that threw: without this it would sit on "loading" with nothing to retry.
   // An empty dataset the run needs is as final as a failed read once the catalog has synced.
@@ -251,6 +267,7 @@ export function usePlanInsights(
   const isError =
     hasQuery &&
     (globalPlan.isError ||
+      projectsFailed ||
       onslaughtProgressQuery.isError ||
       catalogReadError ||
       failedReads.length > 0 ||
@@ -258,6 +275,7 @@ export function usePlanInsights(
   const retry = () => {
     if (runFailed) setRunAttempt((attempt) => attempt + 1)
     if (globalPlan.isError) globalPlan.retry()
+    if (projectsFailed) retryProjects()
     if (onslaughtProgressQuery.isError) void onslaughtProgressQuery.refetch()
     if (catalogReadError) retryCatalogReads()
     for (const { read } of failedReads) read.retry()
@@ -376,6 +394,7 @@ export function usePlanInsights(
             campaignFullLabel,
             dailyEnergy: planningSettings.dailyEnergy,
             combineGoals: raidSettings.combineGoals,
+            poolByGoalId,
             fewerRaids: raidSettings.fewerRaids,
             onslaughtProgress,
             hreShardReasons: hreReasons,

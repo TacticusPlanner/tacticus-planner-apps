@@ -53,6 +53,7 @@ function renderPage() {
         color: null,
         status: "Active",
         isDefault: false,
+        raidOrder: "Account",
         goalIds: [] as string[],
         target: null,
         revision: 1,

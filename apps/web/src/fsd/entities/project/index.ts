@@ -12,6 +12,7 @@ export {
   projectLastMembership,
   projectMembershipConflict,
 } from "./model/project-membership-conflict"
+export { projectRaidPools } from "./model/project-raid-pools"
 export { projectGoals } from "./model/project-goals"
 export {
   isAtProjectLimit,

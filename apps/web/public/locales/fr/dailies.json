@@ -223,6 +223,8 @@
     "planMeta_other": "{{count}} nœuds · par priorité d'objectif",
     "planMetaCombined_one": "{{count}} nœud · tous les objectifs en une seule liste",
     "planMetaCombined_other": "{{count}} nœuds · tous les objectifs en une seule liste",
+    "planMetaPartCombined_one": "{{count}} nœud · certains objectifs combinés",
+    "planMetaPartCombined_other": "{{count}} nœuds · certains objectifs combinés",
     "energyUsage": {
       "label": "Énergie quotidienne utilisée",
       "value": "{{percent}} % de l'énergie quotidienne utilisée"
@@ -250,7 +252,9 @@
       "possible_other": "+{{count}} possibles",
       "nothingToBuy": "Rien aujourd'hui",
       "tileLink": "{{label}} : {{value}}"
-    }
+    },
+    "combinedGoals": "Objectifs combinés",
+    "combinedBlock": "Farmés comme une seule liste"
   },
   "schedule": {
     "raids_one": "{{count}} tentative utilisée",
@@ -342,8 +346,10 @@
       "last": "Jour {{day}} →",
       "hint": "Cliquez sur une unité pour mettre en évidence ses améliorations sur tous les jours."
     },
-    "visitNote": "Les options du plan choisies dans Raids changent ce plan pour cette visite : {{options}}. Les dates d'objectifs suivent vos paramètres de planification.",
-    "visitChange": "Modifier dans Raids"
+    "visitNote": "Les options du plan choisies dans Raids changent ce plan pour cette visite : {{options}}. Les dates d'objectifs suivent vos paramètres de planification et l'ordre des raids de vos projets.",
+    "visitChange": "Modifier dans Raids",
+    "combinedPartNote_one": "{{names}} est farmé comme une seule liste, ses nombres couvrent donc tous ses objectifs.",
+    "combinedPartNote_other": "Chacun de ceux-ci est farmé comme sa propre liste, et ses nombres couvrent tous ses objectifs : {{names}}."
   },
   "tour": {
     "guildRaids": {
@@ -402,7 +408,7 @@
         },
         "quickFilters": {
           "title": "Options du plan",
-          "content": "Changez le plan pour cette visite. Chaque option fait l'inverse de vos paramètres de planification : par exemple, Combiner les objectifs farme les matériaux de tous les objectifs comme un seul, et s'appelle Par priorité quand votre compte les combine déjà. Plan › Calendrier les suit aussi ; les dates d'objectifs suivent les paramètres de planification."
+          "content": "Changez le plan pour cette visite. Chaque option fait l'inverse de vos paramètres de planification : par exemple, Combiner les objectifs farme les matériaux de tous les objectifs comme un seul, et s'appelle Par priorité quand votre compte les combine déjà. Plan › Calendrier les suit aussi ; les dates d'objectifs suivent les paramètres de planification et l'ordre des raids de vos projets."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -721,11 +727,11 @@
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
-      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
+      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée. Les projets qui ont leur propre ordre des raids rejoignent aussi cette liste.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
       "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types.",
       "tiedLocations": "Vos paramètres de planification utilisent Moins de raids. Ceci raide tous les lieux qui coûtent la même énergie par objet, pas seulement ceux qui coûtent le plus d'énergie par combat.",
-      "byPriority": "Vos paramètres de planification réunissent tous les objectifs en une seule liste. Ceci planifie plutôt objectif par objectif, par ordre de priorité.",
+      "byPriority": "Vos paramètres de planification réunissent tous les objectifs en une seule liste. Ceci planifie plutôt objectif par objectif, par ordre de priorité. Les projets combinés aussi.",
       "withManual": "Vos paramètres de planification écartent les combats que vous ne pouvez pas encore raider (moins de 3 médailles). Ceci les compte aussi, marqués comme à jouer manuellement."
     },
     "note": {
@@ -737,7 +743,7 @@
       "byPriority": "Par priorité : les objectifs sont planifiés un par un, par ordre de priorité.",
       "withManual": "Avec les combats manuels : les combats que vous devez jouer vous-même comptent aussi."
     },
-    "visitOnly": "Ces options changent Raids, HSE, HRE et Plan › Calendrier pour cette visite seulement. Les dates d'objectifs suivent vos paramètres de planification."
+    "visitOnly": "Ces options changent Raids, HSE, HRE et Plan › Calendrier pour cette visite seulement. Les dates d'objectifs suivent vos paramètres de planification et l'ordre des raids de vos projets."
   },
   "hse": {
     "title": "Événement d'écran d'accueil",

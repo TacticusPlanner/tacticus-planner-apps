@@ -223,6 +223,8 @@
     "planMeta_other": "{{count}} nodes · goal priority order",
     "planMetaCombined_one": "{{count}} node · all goals as one list",
     "planMetaCombined_other": "{{count}} nodes · all goals as one list",
+    "planMetaPartCombined_one": "{{count}} node · some goals combined",
+    "planMetaPartCombined_other": "{{count}} nodes · some goals combined",
     "energyUsage": {
       "label": "Daily energy used",
       "value": "{{percent}}% of daily energy used"
@@ -250,7 +252,9 @@
       "possible_other": "+{{count}} possible",
       "nothingToBuy": "Nothing today",
       "tileLink": "{{label}}: {{value}}"
-    }
+    },
+    "combinedGoals": "Combined goals",
+    "combinedBlock": "Farmed as one list"
   },
   "schedule": {
     "raids_one": "{{count}} attempt used",
@@ -342,8 +346,10 @@
       "last": "Day {{day}} →",
       "hint": "Click a unit to highlight its upgrades across all days."
     },
-    "visitNote": "Plan options picked in Raids change this plan for this visit: {{options}}. Goal dates follow your planning settings.",
-    "visitChange": "Change it in Raids"
+    "visitNote": "Plan options picked in Raids change this plan for this visit: {{options}}. Goal dates follow your planning settings and your projects' raid order.",
+    "visitChange": "Change it in Raids",
+    "combinedPartNote_one": "{{names}} is farmed as one list, so its counts cover all of its goals.",
+    "combinedPartNote_other": "Each of these is farmed as its own list, and its counts cover all of its goals: {{names}}."
   },
   "tour": {
     "guildRaids": {
@@ -402,7 +408,7 @@
         },
         "quickFilters": {
           "title": "Plan options",
-          "content": "Switch the plan for this visit. Each option does the opposite of your planning settings: for example Combine goals farms all goals' materials as if they were one goal, and reads By priority when your account already combines them. Plan › Schedule follows these too; goal dates follow Planning settings."
+          "content": "Switch the plan for this visit. Each option does the opposite of your planning settings: for example Combine goals farms all goals' materials as if they were one goal, and reads By priority when your account already combines them. Plan › Schedule follows these too; goal dates follow Planning settings and your projects' raid order."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -721,11 +727,11 @@
     },
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
-      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
+      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored. Projects with their own raid order join that list too.",
       "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
       "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types.",
       "tiedLocations": "Your planning settings use Fewer raids. This raids every location that costs the same energy per item, not only the ones with the most energy per battle.",
-      "byPriority": "Your planning settings combine all goals into one list. This plans goal by goal instead, in priority order.",
+      "byPriority": "Your planning settings combine all goals into one list. This plans goal by goal instead, in priority order. Combined projects are planned that way too.",
       "withManual": "Your planning settings leave out battles you can't raid yet (fewer than 3 medals). This counts them too, marked “Play manually”."
     },
     "note": {
@@ -737,7 +743,7 @@
       "byPriority": "By priority: goals are planned one by one, in priority order.",
       "withManual": "With manual battles: battles you have to play yourself count too."
     },
-    "visitOnly": "These options change Raids, HSE, HRE and Plan › Schedule for this visit only. Goal dates follow your planning settings."
+    "visitOnly": "These options change Raids, HSE, HRE and Plan › Schedule for this visit only. Goal dates follow your planning settings and your projects' raid order."
   },
   "hse": {
     "title": "Home Screen Event",

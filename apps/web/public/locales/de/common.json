@@ -1454,8 +1454,8 @@
       "raidOrder": "Raid-Reihenfolge",
       "raidOrderByPriority": "Nach Priorität",
       "raidOrderCombined": "Kombiniert",
-      "raidOrderByPriorityHint": "Die Energie geht an deine Ziele, eins nach dem anderen nach Priorität.",
-      "raidOrderCombinedHint": "Alle Ziele teilen sich eine Liste, und die Materialien mit der längsten Restdauer kommen zuerst. Die Zielpriorität wird ignoriert.",
+      "raidOrderByPriorityHint": "Die Energie geht an deine Ziele, eins nach dem anderen nach Priorität. Ein Projekt kann eine eigene Reihenfolge haben.",
+      "raidOrderCombinedHint": "Alle Ziele teilen sich eine Liste, und die Materialien mit der längsten Restdauer kommen zuerst. Die Zielpriorität wird ignoriert. Ein Projekt kann eine eigene Reihenfolge haben.",
       "fewerRaids": "Weniger Raids",
       "fewerRaidsHint": "Wenn Orte gleich viel Energie pro Gegenstand kosten, werden nur die mit der meisten Energie pro Kampf genutzt: dieselben Materialien für weniger Raid-Tickets.",
       "locations": "Raid-Orte",
@@ -2030,7 +2030,15 @@
           "ended": "beendet"
         }
       },
-      "eventOpenProject": "Projekt öffnen"
+      "eventOpenProject": "Projekt öffnen",
+      "raidOrder": "Raid-Reihenfolge",
+      "raidOrderAccount": "Wie Konto",
+      "raidOrderAccountHint": "Folgt der Raid-Reihenfolge in deinen Planungseinstellungen.",
+      "raidOrderByPriorityHint": "Jedes Ziel dieses Projekts bekommt Energie für sich, nach Priorität.",
+      "raidOrderCombinedHint": "Die Ziele dieses Projekts teilen sich eine Liste, längste Restdauer zuerst.",
+      "raidOrderInfo": "So funktioniert die Raid-Reihenfolge eines Projekts",
+      "raidOrderTurn": "Die Liste ist an der Reihe, wenn das Ziel mit der höchsten Priorität im Projekt dran ist, das noch Energie braucht. Ein Ziel, das nur auf Splitter aus Onslaught oder Shops wartet, zieht die Liste nicht vor.",
+      "raidOrderShared": "Ein Ziel in mehreren Projekten folgt dem ersten davon auf der Projektseite, das eine eigene Reihenfolge hat."
     },
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",

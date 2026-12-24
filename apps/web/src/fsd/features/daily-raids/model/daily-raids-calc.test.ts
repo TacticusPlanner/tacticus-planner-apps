@@ -2025,10 +2025,12 @@ describe("Upgrade goals in the plan", () => {
     details: GoalDetail[],
     inventoryUpgrades: { upgradeId: typeof baseA; amount: number }[] = [],
     dailyEnergy = 100,
-    combineGoals = false
+    combineGoals = false,
+    projectPools?: Parameters<typeof calculateDailyRaids>[0]["projectPools"]
   ) => {
     const result = calculateDailyRaids({
       raidSettings: { fewerRaids: false, combineGoals },
+      projectPools,
       members: details.map((detail) => ({ goal: detail })),
       details,
       playerCharacterById: new Map(),
@@ -2136,6 +2138,83 @@ describe("Upgrade goals in the plan", () => {
       target: 12,
     })
     expect(combined.goalIdsByResource.get(baseB)).toEqual(["low", "last"])
+  })
+
+  describe("a project with its own raid order", () => {
+    const goals = [
+      upgradeGoal("alone", baseB, 3, 2),
+      upgradeGoal("event-a", baseA, 5, 1),
+      upgradeGoal("event-b", baseB, 4, 3),
+    ]
+    const projects = [{ projectId: "event", name: "Event", color: null }]
+    const pools = (poolByGoalId: [string, string | null][]) => ({
+      poolByGoalId: new Map(poolByGoalId),
+      projects,
+    })
+
+    it("farms a combined project as one block and leaves the other goals on their own", () => {
+      const result = ready(
+        goals,
+        [],
+        30,
+        false,
+        pools([
+          ["event-a", "event"],
+          ["event-b", "event"],
+        ])
+      )
+
+      expect(result.combineGoals).toBe(false)
+      expect(result.combinedProgressByDay).toBeUndefined()
+      const block = result.poolsByGoalId?.get("event-a")
+      expect(block).toMatchObject({
+        poolId: "event",
+        project: { name: "Event" },
+      })
+      expect(result.poolsByGoalId?.get("event-b")).toBe(block)
+      expect(result.poolsByGoalId?.has("alone")).toBe(false)
+      expect([...block!.resourceTotals]).toEqual([
+        [baseA, { owned: 0, target: 5 }],
+        [baseB, { owned: 0, target: 4 }],
+      ])
+      // The block stands at its first goal, so "alone" waits for all nine of its raids.
+      expect(
+        result.planDays.map((day) => farmedFor(day.entries, "alone"))
+      ).toEqual([0, 0, 0, 3])
+    })
+
+    it("keeps a by-priority project out of a Combined account's list", () => {
+      const result = ready(
+        goals,
+        [],
+        30,
+        true,
+        pools([
+          ["event-a", null],
+          ["event-b", null],
+        ])
+      )
+
+      expect(result.combineGoals).toBe(false)
+      expect(result.poolsByGoalId?.get("alone")?.project).toBeUndefined()
+      expect(result.poolsByGoalId?.has("event-a")).toBe(false)
+    })
+
+    it("is the plain combined list when every goal is in the project", () => {
+      const result = ready(
+        goals,
+        [],
+        30,
+        false,
+        pools(goals.map(({ goalId }) => [goalId, "event"]))
+      )
+
+      expect(result.combineGoals).toBe(true)
+      expect(result.poolsByGoalId?.size ?? 0).toBe(0)
+      expect(result.combinedProgressByDay).toEqual(
+        ready(goals, [], 30, true).combinedProgressByDay
+      )
+    })
   })
 
   it("is absent when inventory covers it", () => {
