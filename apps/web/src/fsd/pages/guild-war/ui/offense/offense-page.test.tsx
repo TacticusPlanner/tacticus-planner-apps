@@ -69,7 +69,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
 import { GuildWarLayout } from "../guild-war-layout"
 import { OffensePage } from "./offense-page"
 import { storedPreference, writePreference } from "@/shared/lib"
-import { saveLinkWarMap } from "@/entities/guild-war"
+import { saveLinkWarMap } from "@/entities/guild-war/war"
 
 const CHARACTERS = [
   "ultraCalgar",

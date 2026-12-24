@@ -48,7 +48,7 @@ import { useGuildWarNames } from "../../model/use-guild-war-names"
 import { buffCopies, zoneBuffOptions } from "../../model/zone-buffs"
 import { useOverlayContainer } from "../use-overlay-container"
 import { MapPicker } from "./map-picker"
-import { useLinkWarMap } from "@/entities/guild-war"
+import { useLinkWarMap } from "@/entities/guild-war/war"
 import { useGuildWarContext } from "../../model/guild-war-context"
 import { warBoardId } from "../../model/link-war"
 

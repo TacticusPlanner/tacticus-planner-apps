@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
-import { guildWarsQueryKey } from "@/entities/guild-war"
+import { guildWarsQueryKey } from "@/entities/guild-war/war"
 
 import { getCurrentWar, listPastWars } from "./guild-war.api"
 

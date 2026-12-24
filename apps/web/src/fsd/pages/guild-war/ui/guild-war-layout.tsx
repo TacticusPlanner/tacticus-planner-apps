@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 
-import { calendarSeasonId } from "@/entities/guild-war"
+import { calendarSeasonId } from "@/entities/guild-war/season"
 import { useCurrentGuildWar } from "../model/use-guild-war"
 import { useCatalogDataset } from "@/shared/local-data"
 import { EmptyState, LocalReadFailure } from "@/shared/ui"

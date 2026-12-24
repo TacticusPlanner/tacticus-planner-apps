@@ -3,11 +3,8 @@ import { getDatasetRecords } from "@workspace/game-catalog/queries"
 import { extractLinkSections, LinkFileError } from "@workspace/link-extractor"
 import type { LinkExtraction } from "@workspace/link-extractor"
 
-import {
-  guildWarsQueryKey,
-  linkWarSeasonId,
-  saveLinkWarMap,
-} from "@/entities/guild-war"
+import { linkWarSeasonId } from "@/entities/guild-war/season"
+import { guildWarsQueryKey, saveLinkWarMap } from "@/entities/guild-war/war"
 import {
   playerDataOverrideKey,
   postLinkSync,

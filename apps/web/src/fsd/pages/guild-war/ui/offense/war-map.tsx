@@ -16,7 +16,7 @@ import { Badge } from "@workspace/ui/components/badge"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { cn } from "@workspace/ui/lib/utils"
 
-import type { StoredLinkWarMap } from "@/entities/guild-war"
+import type { StoredLinkWarMap } from "@/entities/guild-war/war"
 import { formatRelativeTime, useNow, useNumberFormat } from "@/shared/lib"
 import { EntityIcon } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"

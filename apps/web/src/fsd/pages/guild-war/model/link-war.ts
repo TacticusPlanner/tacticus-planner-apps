@@ -1,4 +1,4 @@
-import type { StoredLinkWarMap } from "@/entities/guild-war"
+import type { StoredLinkWarMap } from "@/entities/guild-war/war"
 
 import type { GuildWar } from "./types"
 

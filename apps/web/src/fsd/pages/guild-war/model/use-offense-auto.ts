@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-import { useLinkWarMap } from "@/entities/guild-war"
+import { useLinkWarMap } from "@/entities/guild-war/war"
 import { linkPlatform, useLinkAutoSync } from "@/features/player-data-sync"
 import { isTacticusLinkEnabled } from "@/shared/config"
 
