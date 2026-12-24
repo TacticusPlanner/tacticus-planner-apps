@@ -7,7 +7,7 @@ import type { AnalyticsEvent } from "@/shared/analytics"
 
 import { withLocationAllowed } from "./raid-location-rules"
 import type { RaidLocation } from "./raid-location-rules"
-import { normalizeXpBookRarity } from "./types"
+import { excludedLocationsOf, normalizeXpBookRarity } from "./types"
 import type { PlanningSettings } from "./types"
 import { usePlanPreference } from "./use-plan-preference"
 import { usePlanningSettings } from "./use-planning-settings"
@@ -43,7 +43,7 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
     normalizeXpBookRarity(settings.xpBookRarity)
   )
   const [excludedLocations, setExcludedLocations] = useState<RaidLocation[]>(
-    () => settings.excludedRaidLocations
+    () => excludedLocationsOf(settings)
   )
   // Every edited value, so a write after a failed one still sends what the failed one carried.
   const edited = useRef<Partial<Edit>>({})

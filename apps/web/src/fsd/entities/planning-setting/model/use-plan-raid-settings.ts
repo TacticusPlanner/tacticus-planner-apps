@@ -9,7 +9,7 @@ import type {
 import { planningSettingsQueries } from "../api/planning-settings.queries"
 import { buildRaidLocationRules } from "./raid-location-rules"
 import type { RaidLocationRules } from "./raid-location-rules"
-import { hasPreference } from "./types"
+import { excludedLocationsOf, hasPreference } from "./types"
 import type { PlanningSettings } from "./types"
 
 /** The account's on/off choices every raid plan follows, all off by default. */
@@ -52,12 +52,9 @@ export function useStoredPlanRaidSettings(): {
   }
 }
 
-const selectExcluded = (settings: PlanningSettings) =>
-  settings.excludedRaidLocations
-
 /**
  * The account's raid locations matrix as rules to mark the catalog with (`withLocationRules`), or
- * `null` while it allows everything. A settings read cached before the matrix existed allows all.
+ * `null` while it allows everything.
  */
 export function useRaidLocationRules(
   battles: readonly CampaignBattleStorageModel[] | undefined,
@@ -67,7 +64,7 @@ export function useRaidLocationRules(
   const { data: excluded } = useQuery({
     ...planningSettingsQueries.current(),
     enabled: isAuthenticated,
-    select: selectExcluded,
+    select: excludedLocationsOf,
   })
   return useMemo(
     () => buildRaidLocationRules(excluded ?? [], battles, definitions),

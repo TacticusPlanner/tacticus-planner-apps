@@ -35,6 +35,13 @@ export function hasPreference(
   return (settings.preferences ?? []).includes(flag)
 }
 
+/** The raid locations no plan may use. A settings read cached before they were served allows all. */
+export function excludedLocationsOf(
+  settings: Partial<Pick<PlanningSettings, "excludedRaidLocations">>
+): PlanningSettings["excludedRaidLocations"] {
+  return settings.excludedRaidLocations ?? []
+}
+
 /** Whether the player watches the daily Legendary Event ad (on unless Skip daily ads is). */
 export function watchesDailyAds(
   settings: Pick<PlanningSettings, "preferences">
