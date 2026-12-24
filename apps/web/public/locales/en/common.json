@@ -2030,7 +2030,8 @@
       "raidOrderAccount": "Same as account",
       "raidOrderAccountHint": "Follows the raid order in your Planning settings.",
       "raidOrderByPriorityHint": "Each of this project's goals gets energy on its own, in priority order.",
-      "raidOrderCombinedHint": "This project's goals share one list, and the materials that take longest to finish come first. The list takes its turn at the project's highest-priority goal."
+      "raidOrderCombinedHint": "This project's goals share one list, and the materials that take longest to finish come first. The list takes its turn at the project's highest-priority goal.",
+      "raidOrderShared": "A goal in several projects follows the first of them on the Projects page that has its own order."
     },
     "toasts": {
       "statusConflict": "{{goal}} could not change: {{reason}}",

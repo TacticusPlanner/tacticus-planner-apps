@@ -232,6 +232,9 @@ function ProjectForm({
             />
             <p className="text-sm text-muted-foreground">
               {t(`goals.project.raidOrder${raidOrder}Hint`)}
+              {raidOrder === "Account"
+                ? null
+                : ` ${t("goals.project.raidOrderShared")}`}
             </p>
           </div>
         </form>

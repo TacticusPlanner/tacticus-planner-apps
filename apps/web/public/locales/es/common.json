@@ -2030,7 +2030,8 @@
       "raidOrderAccount": "Como la cuenta",
       "raidOrderAccountHint": "Sigue el orden de incursiones de tus ajustes de planificación.",
       "raidOrderByPriorityHint": "Cada objetivo de este proyecto recibe energía por separado, por orden de prioridad.",
-      "raidOrderCombinedHint": "Los objetivos de este proyecto comparten una lista y primero van los materiales que más tardan en completarse. La lista ocupa el turno del objetivo con más prioridad del proyecto."
+      "raidOrderCombinedHint": "Los objetivos de este proyecto comparten una lista y primero van los materiales que más tardan en completarse. La lista ocupa el turno del objetivo con más prioridad del proyecto.",
+      "raidOrderShared": "Un objetivo que está en varios proyectos sigue al primero de ellos, en la página Proyectos, que tenga su propio orden."
     },
     "toasts": {
       "statusConflict": "No se pudo cambiar {{goal}}: {{reason}}",

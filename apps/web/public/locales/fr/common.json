@@ -2030,7 +2030,8 @@
       "raidOrderAccount": "Comme le compte",
       "raidOrderAccountHint": "Suit l'ordre des raids de vos paramètres de planification.",
       "raidOrderByPriorityHint": "Chaque objectif de ce projet reçoit de l'énergie séparément, par ordre de priorité.",
-      "raidOrderCombinedHint": "Les objectifs de ce projet partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La liste passe au tour de l'objectif le plus prioritaire du projet."
+      "raidOrderCombinedHint": "Les objectifs de ce projet partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La liste passe au tour de l'objectif le plus prioritaire du projet.",
+      "raidOrderShared": "Un objectif présent dans plusieurs projets suit le premier d'entre eux, sur la page Projets, qui a son propre ordre."
     },
     "toasts": {
       "statusConflict": "{{goal}} n'a pas pu être modifié : {{reason}}",

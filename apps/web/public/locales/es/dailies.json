@@ -725,11 +725,11 @@
     },
     "help": {
       "fewerRaids": "Cuando varios lugares cuestan la misma energía por objeto, incursiona solo en los de más energía por batalla. Mismos materiales con la misma energía, en menos incursiones. Útil cuando te quedan pocos tickets de incursión.",
-      "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy y Plan › Calendario como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad. Los proyectos con su propio orden de incursiones lo mantienen.",
+      "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy y Plan › Calendario como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad. Los proyectos con su propio orden de incursiones también entran en esa lista.",
       "raidableOnly": "Omite las batallas que aún no puedes incursionar (menos de 3 medallas) e incursiona otras ubicaciones para los mismos materiales. Un material sin ubicación incursionable aparece como bloqueado.",
       "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos.",
       "tiedLocations": "Tus ajustes de planificación usan Menos incursiones. Con esto se incursiona en todos los lugares que cuestan la misma energía por objeto, no solo en los de más energía por batalla.",
-      "byPriority": "Tus ajustes de planificación combinan todos los objetivos en una lista. Con esto se planifica objetivo por objetivo, por orden de prioridad.",
+      "byPriority": "Tus ajustes de planificación combinan todos los objetivos en una lista. Con esto se planifica objetivo por objetivo, por orden de prioridad. También los proyectos combinados.",
       "withManual": "Tus ajustes de planificación omiten las batallas que aún no puedes incursionar (menos de 3 medallas). Con esto también cuentan, marcadas para jugarlas manualmente."
     },
     "note": {

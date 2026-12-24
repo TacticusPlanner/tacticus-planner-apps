@@ -18,10 +18,10 @@ A project SHALL hold a raid order, set in its Create/Edit form and stored with t
 
 - A block SHALL take its turn where its highest-priority goal that is still being farmed stands in the account-wide goal order. Goals outside it keep their own turns.
 - While the account's order is Combined, the goals that follow it SHALL form one block of their own.
-- A goal in several projects SHALL follow the first project, in the order of the Projects list, whose raid order is not Same as account. A plan scoped to one project SHALL ask that project first. Archived projects SHALL NOT count.
+- A goal in several projects SHALL follow the first project, in the order of the Projects list, whose raid order is not Same as account. A plan scoped to one project SHALL ask that project first. Archived projects SHALL NOT count. The form SHALL say so while the project has its own order.
 - Today and Bonus raids, Plan > Schedule, the Home raids widget, goal and project dates, Plan > Insights and the estimates in the goal forms SHALL follow it. A new goal's estimate SHALL use the projects selected in the form.
 - The HSE and HRE tabs' tie-breaks SHALL keep following the account's order.
-- The Combine goals / By priority chip on Dailies > Raids SHALL replace only the account's order; a project's own order stays.
+- While the raid order chip on Dailies > Raids is on, every goal SHALL be planned its way for the visit, also those in a project with its own order.
 
 #### Scenario: One combined project
 
@@ -39,6 +39,12 @@ A project SHALL hold a raid order, set in its Create/Edit form and stored with t
 
 - **GIVEN** a goal in a By priority project placed above a Combined project
 - **THEN** the goal is farmed on its own
+
+#### Scenario: The chip for one visit
+
+- **GIVEN** the account's order is Combined and one project is By priority or Combined
+- **WHEN** the player turns on the By priority chip in Raids
+- **THEN** Raids and Schedule plan every goal on its own, in priority order, and goal dates stay as they were
 
 #### Scenario: Every goal is in the project
 

@@ -98,6 +98,8 @@ export function useDailyRaids(
   const { raid: accountRaidSettings } = useStoredPlanRaidSettings()
   const { fewerRaids, combineGoals, raidableOnly } =
     options?.quickFilters ?? accountRaidSettings
+  // The raid order chip plans every goal its way for this visit, the projects' own orders included.
+  const orderSwitched = combineGoals !== accountRaidSettings.combineGoals
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -499,7 +501,10 @@ export function useDailyRaids(
       filterBattlesById,
       raidSettings: { fewerRaids, combineGoals },
       projectPools: {
-        poolByGoalId: projectRaidPools(details, orderingProjects),
+        poolByGoalId: projectRaidPools(
+          details,
+          orderSwitched ? [] : orderingProjects
+        ),
         projects,
       },
       attemptsLeftByBattle,
@@ -579,6 +584,7 @@ export function useDailyRaids(
     onslaughtRunsPerDay,
     painted,
     orderingProjects,
+    orderSwitched,
     planLoading,
     projects,
     projectsLoading,

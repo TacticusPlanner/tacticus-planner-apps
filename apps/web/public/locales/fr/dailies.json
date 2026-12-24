@@ -725,11 +725,11 @@
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
-      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée. Les projets qui ont leur propre ordre des raids le gardent.",
+      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée. Les projets qui ont leur propre ordre des raids rejoignent aussi cette liste.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
       "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types.",
       "tiedLocations": "Vos paramètres de planification utilisent Moins de raids. Ceci raide tous les lieux qui coûtent la même énergie par objet, pas seulement ceux qui coûtent le plus d'énergie par combat.",
-      "byPriority": "Vos paramètres de planification réunissent tous les objectifs en une seule liste. Ceci planifie plutôt objectif par objectif, par ordre de priorité.",
+      "byPriority": "Vos paramètres de planification réunissent tous les objectifs en une seule liste. Ceci planifie plutôt objectif par objectif, par ordre de priorité. Les projets combinés aussi.",
       "withManual": "Vos paramètres de planification écartent les combats que vous ne pouvez pas encore raider (moins de 3 médailles). Ceci les compte aussi, marqués comme à jouer manuellement."
     },
     "note": {
