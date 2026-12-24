@@ -14,7 +14,7 @@ import type {
   PlanInsightsBottleneck,
   PlanUpgradeMaterial,
 } from "@/features/goal-planning"
-import { isShardResourceId } from "@/entities/goal-farming"
+import { isShardResourceId, lacksFarmLocation } from "@/entities/goal-farming"
 import { numberFormat } from "@/shared/lib"
 
 import { FarmUnlockPaths } from "../shared/farm-unlock-paths"
@@ -134,7 +134,7 @@ export function InsightsHoldingBack({
                         </span>
                       )}
                     </div>
-                    {blocker.reason === "NoFarmLocation" &&
+                    {lacksFarmLocation(blocker.reason) &&
                     blocker.resourceId !== null ? (
                       <div className="text-xs">
                         <FarmUnlockPaths
@@ -143,7 +143,7 @@ export function InsightsHoldingBack({
                         />
                       </div>
                     ) : null}
-                    {blocker.reason === "NoFarmLocation" &&
+                    {lacksFarmLocation(blocker.reason) &&
                     blocker.resourceId !== null &&
                     isShardResourceId(blocker.resourceId) ? (
                       <p

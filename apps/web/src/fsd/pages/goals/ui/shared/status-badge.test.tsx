@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-const manual = vi.hoisted(() => ({ ids: new Set<string>() }))
+const reached = vi.hoisted(() => ({ byId: new Map<string, object>() }))
 vi.mock("@/features/goal-planning/model/shared/use-goal-catalog", () => ({
   useGoalCatalog: () => ({
     upgradesById: new Map([
@@ -26,7 +26,7 @@ vi.mock("@/features/goal-planning/model/shared/use-goal-catalog", () => ({
     ]),
     charactersById: new Map(),
     battlesById: new Map(),
-    manualBattleIds: manual.ids,
+    availableBattlesById: reached.byId,
     // Fall of Cadia Elite 23: the player's frontier on that track is battle index 15.
     allBattlesById: new Map([
       [
@@ -86,7 +86,7 @@ describe("BlockedIndicator", () => {
   })
 
   it("says a battle Raidable only left out needs 3 medals", async () => {
-    manual.ids.add("elite2-22")
+    reached.byId.set("elite2-22", {})
     render(
       <BlockedIndicator
         blockers={{
@@ -111,7 +111,7 @@ describe("BlockedIndicator", () => {
     expect(
       await screen.findByTestId("goal-unlock-paths-upgHpM004")
     ).toHaveTextContent("needs 3 medals")
-    manual.ids.clear()
+    reached.byId.clear()
   })
 
   it("renders nothing when not blocked", () => {
@@ -315,6 +315,34 @@ describe("BlockedIndicator", () => {
     expect(screen.getByTestId("goal-unavailable-materials")).toHaveTextContent(
       "Venerable Battle Mark ×6"
     )
+  })
+
+  it("says what unlocks a material whose reached locations the planning settings leave out", async () => {
+    render(
+      <BlockedIndicator
+        blockers={{
+          reasons: [{ kind: "EstimateBlocked", reason: "LocationRules" }],
+          isBlocked: true,
+        }}
+        estimate={{
+          status: "Blocked",
+          reason: "LocationRules",
+          resourceIds: ["upgHpM004" as never],
+          actionableResourceIds: [],
+          blockers: [
+            {
+              resourceId: "upgHpM004" as never,
+              reason: "LocationRules",
+              remaining: 6,
+            },
+          ],
+        }}
+      />
+    )
+    await userEvent.click(screen.getByTestId("goal-blocked-indicator"))
+    expect(
+      await screen.findByRole("list", { name: "Unlocks at" })
+    ).toHaveTextContent("Fall of Cadia Elite 23 · 8 battles to go")
   })
 
   it("shows a duplicate-text reason only once, when two different prerequisite goals produce the same generic sentence", async () => {

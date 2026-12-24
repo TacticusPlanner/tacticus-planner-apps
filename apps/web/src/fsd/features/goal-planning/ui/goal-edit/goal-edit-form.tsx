@@ -237,7 +237,7 @@ export function GoalEditForm({
     <GoalEditFarmingFields
       acquisition={acquisition}
       allLocations={allLocations}
-      battlesById={catalog.battlesById}
+      battlesById={catalog.availableBattlesById}
       detail={detail}
       onLocationsChange={(farmingLocationIds) => edit({ farmingLocationIds })}
       overrideValid={overrideValid}

@@ -737,7 +737,7 @@
       "byPriority": "Por prioridad: los objetivos se planifican uno a uno, por orden de prioridad.",
       "withManual": "Con batallas manuales: también cuentan las batallas que tienes que jugar tú."
     },
-    "visitOnly": "Estas opciones cambian Incursiones y Plan › Calendario solo durante esta visita. Las fechas de los objetivos siguen tus ajustes de planificación."
+    "visitOnly": "Estas opciones cambian Incursiones, HSE, HRE y Plan › Calendario solo durante esta visita. Las fechas de los objetivos siguen tus ajustes de planificación."
   },
   "hse": {
     "title": "Evento de pantalla de inicio",

@@ -1,6 +1,7 @@
 import type { BattleId, CampaignId } from "@workspace/game-domain"
 
 import { dropRate } from "@/entities/campaign-insight"
+import { lacksFarmLocation } from "@/entities/goal-farming"
 import type {
   EstimateOutcome,
   EstimateResourceId,
@@ -80,7 +81,7 @@ export function computeCampaignProgression(params: {
     if (estimate?.status === "Blocked") {
       for (const blocker of estimate.blockers ?? []) {
         blockedIds.add(blocker.resourceId)
-        if (blocker.reason === "NoFarmLocation") {
+        if (lacksFarmLocation(blocker.reason)) {
           add(blocked, blocker.resourceId, blocker.remaining, goal.goalId)
         }
       }
