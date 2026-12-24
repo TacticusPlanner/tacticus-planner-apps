@@ -8,28 +8,16 @@
     }
   },
   "Aliance_Chaos": {
-    "description": "Factions du Chaos :\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Black Legion, Death Guard, Thousand Sons, World Eaters, Emperor's Children"
-      ]
-    }
+    "description": "Factions du Chaos :\n\n<style=\"Faction_BlackLegion\">Black Legion</style>, <style=\"Faction_DeathGuard\">Death Guard</style>, <style=\"Faction_ThousandSons\">Thousand Sons</style>, <style=\"Faction_WorldEaters\">World Eaters</style>, <style=\"Faction_EmperorsChildren\">Emperor's Children</style>",
+    "variables": {}
   },
   "Aliance_Imperial": {
-    "description": "Factions impériales :\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Ultramarines, Adepta Sororitas, Astra Militarum, Black Templars, Space Wolves, Dark Angels, Adeptus Mechanicus, Blood Angels, Adeptus Custodes"
-      ]
-    }
+    "description": "Factions impériales :\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Black Templars</style>, <style=\"Faction_SpaceWolves\">Space Wolves</style>, <style=\"Faction_DarkAngels\">Dark Angels</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Blood Angels</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
   },
   "Aliance_Xenos": {
-    "description": "Factions xénos :\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Nécrons, Tyranides, Orks, Aeldari, Empire T'au, Cultes Genestealers, Ligues de Votann"
-      ]
-    }
+    "description": "Factions xénos :\n\n<style=\"Faction_Necrons\">Nécrons</style>, <style=\"Faction_Tyranids\">Tyranides</style>, <style=\"Faction_Orks\">Orks</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">Empire T'au</style>, <style=\"Faction_Genestealers\">Cultes Genestealers</style>, <style=\"Faction_LeaguesOfVotann\">Ligues de Votann</style>",
+    "variables": {}
   },
   "Battle_Fatigue": {
     "name": "Épuisement du combat",
@@ -482,7 +470,28 @@
   "Summon": {
     "name": "Invocation",
     "description": "Attaque et se déplace automatiquement au début de son tour.",
-    "variables": {}
+    "variables": {},
+    "unitNames": [
+      "Aggressor",
+      "Boyz orks",
+      "Chevalier Deathwing",
+      "Destroyer Ophydien",
+      "Drone Sniper MV71",
+      "Drones Snipers MV71",
+      "Dépeceur",
+      "Guerrier Nécron",
+      "Hellblaster",
+      "Inceptor",
+      "Intercessor Lourd",
+      "Intercessor à réacteur dorsal",
+      "Nuée de Scarabées",
+      "Nuées de Voraces",
+      "Patrouilleur Skitarii",
+      "Technaugure",
+      "Termagants",
+      "Traqueur",
+      "Électro-prêtre"
+    ]
   },
   "Suppressive_Fire": {
     "name": "Tir de suppression",

@@ -11,6 +11,7 @@ type Entry = {
   name?: string
   description: string
   variables: Record<string, (string | number)[]>
+  unitNames?: string[]
 }
 const locales = { de, en, es, fr } as Record<string, Record<string, Entry>>
 
@@ -59,14 +60,35 @@ describe("game keyword descriptions", () => {
     )
   })
 
+  it("tells the unit names in the Summon style from the term", () => {
+    // Every inflection the shipped text uses for the term itself; anything else has to be a name.
+    const term = /summon|beschw[oö]r|invoca|invo[cq]/i
+    for (const [code, entries] of Object.entries(locales)) {
+      const wordings = new Set<string>()
+      for (const [path, file] of Object.entries(rulesText))
+        if (path.includes(`/locales/${code}/`))
+          for (const [, words] of file.matchAll(
+            /<style=\\?"?Summon\\?"?>([^<]+)<\/style>/gi
+          ))
+            wordings.add((words ?? "").trim())
+      const names = [...wordings].filter((words) => !term.test(words))
+      expect(names.length, code).toBeGreaterThan(0)
+      expect(entries.Summon?.unitNames, code).toEqual(
+        names.toSorted(compareCodeUnits)
+      )
+    }
+    expect(en.Summon.unitNames).toContain("Ork Boyz")
+    expect(en.Summon.unitNames).not.toContain("Summons")
+  })
+
   it("carries the game's localized text and values", () => {
     expect(de.Debuff_Pinned.name).toBe("Unterdrückt")
     for (const locale of [de, es, fr])
       expect(locale.Healing.description).not.toBe(en.Healing.description)
     expect(en.DMG_Flame.variables.piercingDmgPct).toEqual([25])
-    const [chaos] = en.Aliance_Chaos.variables.FACTIONS
-    expect(chaos).toContain("Black Legion")
-    expect(chaos).toContain("Death Guard")
+    const chaos = en.Aliance_Chaos.description
+    expect(chaos).toContain('<style="Faction_BlackLegion">Black Legion</style>')
+    expect(chaos).toContain('<style="Faction_DeathGuard">Death Guard</style>')
     expect(chaos).not.toMatch(/Ultramarines|Necrons|Lost and the Damned/)
   })
 })

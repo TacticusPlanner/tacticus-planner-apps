@@ -3,9 +3,11 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import i18next from "i18next"
 import { I18nextProvider, initReactI18next } from "react-i18next"
 import { describe, expect, it } from "vitest"
+import { factionIcon } from "@workspace/game-catalog"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
 import enKeywords from "../../../../public/locales/en/gameKeywords.json"
+import { required } from "../lib"
 import { AbilityText } from "./ability-text-renderer"
 
 const SUPPRESSES = 'It <style="Debuff_Pinned">Suppresses</style> the target.'
@@ -73,6 +75,7 @@ describe("AbilityText terms", () => {
     const tooltip = screen.getByRole("tooltip")
     expect(tooltip).toHaveTextContent("Overwatching")
     expect(within(tooltip).queryByRole("button")).not.toBeInTheDocument()
+    expect(document.body).not.toContainHTML("border-bottom")
     expect(screen.getAllByRole("button")).toHaveLength(1)
   })
 
@@ -103,10 +106,33 @@ describe("AbilityText terms", () => {
     ],
     ["the unit's own name", '<style="Character">{[UnitName]}</style>'],
     ["a term the game does not describe", '<style="KEY">Unknown</style>'],
+    [
+      "a unit name in a term's style with no faction",
+      '<style="Summon">Ork Boyz</style>',
+    ],
   ])("leaves %s alone", async (_, text) => {
     const { container } = await renderText(text)
     expect(container).toHaveTextContent(/\S/)
+    expect(container).not.toContainHTML("border-bottom")
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
+  })
+
+  it("explains a style's own word where it also wraps unit names", async () => {
+    await renderText('Friendly <style="Summon">Summons</style> move.')
+    focus(screen.getByRole("button", { name: "Summons" }))
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      /Summon.*Moves and attacks automatically/
+    )
+  })
+
+  it("lists an alliance's factions with their icons", async () => {
+    await renderText('A <style="Aliance_Chaos">Chaos</style> unit.')
+    focus(screen.getByRole("button", { name: "Chaos" }))
+    const popup = screen.getByRole("tooltip")
+    expect(popup).toHaveTextContent("Black Legion, Death Guard")
+    expect(popup).not.toHaveTextContent("<style")
+    for (const id of ["BlackLegion", "DeathGuard"])
+      expect(popup).toContainHTML(required(factionIcon(id), id))
   })
 
   it("never nests one term in another", async () => {
@@ -136,8 +162,9 @@ describe("AbilityText terms", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 
-  it("explains nothing with explainTerms off", async () => {
-    await renderText(SUPPRESSES, { explainTerms: false })
+  it("explains nothing with explainTerms off, and keeps the plain underline", async () => {
+    const { container } = await renderText(SUPPRESSES, { explainTerms: false })
+    expect(container).toContainHTML("border-bottom")
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
   })
 })

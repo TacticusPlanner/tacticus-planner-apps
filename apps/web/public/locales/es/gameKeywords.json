@@ -8,28 +8,16 @@
     }
   },
   "Aliance_Chaos": {
-    "description": "Facciones del Caos:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Legión Negra, Guardia de la Muerte, Mil hijos, Devoradores de Mundos, Hijos del Emperador"
-      ]
-    }
+    "description": "Facciones del Caos:\n\n<style=\"Faction_BlackLegion\">Legión Negra</style>, <style=\"Faction_DeathGuard\">Guardia de la Muerte</style>, <style=\"Faction_ThousandSons\">Mil hijos</style>, <style=\"Faction_WorldEaters\">Devoradores de Mundos</style>, <style=\"Faction_EmperorsChildren\">Hijos del Emperador</style>",
+    "variables": {}
   },
   "Aliance_Imperial": {
-    "description": "Facciones Imperiales:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Ultramarines, Adepta Sororitas, Astra Militarum, Templarios Negros, Lobos espaciales, Ángeles Oscuros, Adeptus Mechanicus, Ángeles Sangrientos, Adeptus Custodes"
-      ]
-    }
+    "description": "Facciones Imperiales:\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Templarios Negros</style>, <style=\"Faction_SpaceWolves\">Lobos espaciales</style>, <style=\"Faction_DarkAngels\">Ángeles Oscuros</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Ángeles Sangrientos</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
   },
   "Aliance_Xenos": {
-    "description": "Facciones Xenos:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Necrones, Tiránidos, Orkos, Aeldari, Imperio T'au, Cultos Genestealer, Ligas de los Votann"
-      ]
-    }
+    "description": "Facciones Xenos:\n\n<style=\"Faction_Necrons\">Necrones</style>, <style=\"Faction_Tyranids\">Tiránidos</style>, <style=\"Faction_Orks\">Orkos</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">Imperio T'au</style>, <style=\"Faction_Genestealers\">Cultos Genestealer</style>, <style=\"Faction_LeaguesOfVotann\">Ligas de los Votann</style>",
+    "variables": {}
   },
   "Battle_Fatigue": {
     "name": "Fatiga de batalla",
@@ -482,7 +470,28 @@
   "Summon": {
     "name": "Invocación",
     "description": "Se mueve y ataca de forma automática al inicio de su turno.",
-    "variables": {}
+    "variables": {},
+    "unitNames": [
+      "Agresor",
+      "Caballero del Ala de Muerte",
+      "Chikoz Orkoz",
+      "Desollador",
+      "Destructor Ofidiano",
+      "Dron francotirador MV71",
+      "Drones francotiradores MV71",
+      "Electrosacerdote",
+      "Enjambre de Escarabajos",
+      "Enjambres devoradores",
+      "Guerrero Necrón",
+      "Inceptor",
+      "Intercesor Pesado",
+      "Intercesor con propulsor de salto",
+      "Omnicida",
+      "Revientainfiernos",
+      "Tecnosacerdote Visioingeniero",
+      "Termagantes",
+      "Vanguardia Skitarii"
+    ]
   },
   "Suppressive_Fire": {
     "name": "Fuego de supresión",

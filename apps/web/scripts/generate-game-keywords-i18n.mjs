@@ -1,5 +1,5 @@
 // Generator for the game's own descriptions of the terms its rules text highlights:
-//   public/locales/{en,de,es,fr}/gameKeywords.json   term -> { name?, description, variables }
+//   public/locales/{en,de,es,fr}/gameKeywords.json   term -> { name?, description, variables, unitNames? }
 // It reads, and never writes, public/locales/en/gameKeywordGaps.json: the highlighted styles the game
 // describes nowhere (an ability's own effect names, summons, KEY, which only its link explains).
 // Edit that list by hand when a refresh changes one; the apps test checks the committed files against it.
@@ -65,6 +65,15 @@ const NAME_KEYS = {
   Tile_Trench: "Tiles/Trench",
 }
 
+// The game also wraps bare unit names in the Summon style ("Ork Boyz", "Termagants"). A Summon run is the
+// term only when it uses the locale's own word for it, in any inflection; every other wording is a name.
+const SUMMON_WORD = {
+  en: /summon/i,
+  de: /beschw[oö]r/i,
+  es: /invoca/i,
+  fr: /invo[cq]/i,
+}
+
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"))
 const config = (path) => readJson(`${datamine}/raw/gameconfig/${path}`)
 
@@ -93,16 +102,24 @@ const traitVariables = traitVariablesFrom(globalValues)
 const STYLE_RE = /<style="?([^"<>{}]+)"?>/gi
 const LINK_RE = /<link="tooltip:Keywords\/([^"]+)">/gi
 
+const SUMMON_RE = /<style="?Summon"?>([^<]+)<\/style>/gi
+
 const styles = new Set()
 const links = new Set()
+const summonedUnits = Object.fromEntries(
+  LOCALES.map((locale) => [locale, new Set()])
+)
 
-function scan(text) {
+function scan(text, locale) {
   for (const [, style] of text.matchAll(STYLE_RE)) styles.add(style)
   for (const [, link] of text.matchAll(LINK_RE)) links.add(link)
+  for (const [, words] of text.matchAll(SUMMON_RE))
+    if (!SUMMON_WORD[locale].test(words))
+      summonedUnits[locale].add(words.trim())
 }
-function scanEntries(entries) {
+function scanEntries(entries, locale) {
   for (const entry of Object.values(entries)) {
-    scan(typeof entry === "string" ? entry : entry.description)
+    scan(typeof entry === "string" ? entry : entry.description, locale)
     // `<style={[DamageProfileTypeStyle]}>` takes its style from the ability's damage profile.
     for (const [key, value] of Object.entries(entry.constants ?? {}))
       if (/^damageProfile(_\d+)?$/.test(key.trim())) styles.add(`DMG_${value}`)
@@ -113,9 +130,9 @@ for (const locale of LOCALES) {
   const dir = `${localesDir}/${locale}`
   for (const folder of ["npcAbilityText", "raidBossAbilityText"])
     for (const file of readdirSync(`${dir}/${folder}`))
-      scanEntries(readJson(`${dir}/${folder}/${file}`))
+      scanEntries(readJson(`${dir}/${folder}/${file}`), locale)
   for (const file of ["npcTraitText", "raidBossTraitText", "mythicQuestTasks"])
-    scanEntries(readJson(`${dir}/${file}.json`))
+    scanEntries(readJson(`${dir}/${file}.json`), locale)
 }
 
 // ---- descriptions ------------------------------------------------------------------------------------
@@ -152,20 +169,22 @@ function descriptionKey(style) {
 const TOKEN_RE = /\{\[(.+?)\]\}/g
 const lowerFirst = (text) => text[0].toLowerCase() + text.slice(1)
 
+/** An alliance's factions, each in its own style so the app draws its emblem and colour. */
+function factionList(key, locale) {
+  const alliance = key.replace("Keywords/Alliance_", "")
+  return Object.entries(factions)
+    .filter(
+      ([, faction]) =>
+        faction.traits?.includes(alliance) && !faction.collectionFaction
+    )
+    .map(([id]) => `<style="Faction_${id}">${factionNames[locale][id]}</style>`)
+    .join(", ")
+}
+
 /** The value of one `{[token]}` in the description under `key`. */
 function valueOf(token, key, locale) {
   if (token === "piercingDmgPct")
     return damageProfiles[key.replace("Keywords/DMG_", "")]?.PiercingRatio
-  if (token === "FACTIONS") {
-    const alliance = key.replace("Keywords/Alliance_", "")
-    return Object.entries(factions)
-      .filter(
-        ([, faction]) =>
-          faction.traits?.includes(alliance) && !faction.collectionFaction
-      )
-      .map(([id]) => factionNames[locale][id])
-      .join(", ")
-  }
   const trait = /^Traits\/(.+)_Description$/.exec(key)?.[1]
   if (trait) return traitVariables(trait)[token]?.[0]
   return unitEffectVariables[lowerFirst(token)]
@@ -186,6 +205,8 @@ function entryOf(id, key, locale) {
   const description = term(locale, key)
     .replaceAll(/\s*\{\[S\/[^\]]+\]\}/g, "")
     .trim()
+    // Written into the text itself: tags in a variable's value would show as they are.
+    .replaceAll("{[FACTIONS]}", () => factionList(key, locale))
   const variables = {}
   for (const [, token] of description.matchAll(TOKEN_RE)) {
     const value = valueOf(token, key, locale)
@@ -194,7 +215,13 @@ function entryOf(id, key, locale) {
     variables[token] = [value]
   }
   const name = nameOf(id, key, locale)
-  return { ...(name ? { name } : {}), description, variables }
+  const unitNames = id === "Summon" ? [...summonedUnits[locale]].sort() : []
+  return {
+    ...(name ? { name } : {}),
+    description,
+    variables,
+    ...(unitNames.length > 0 ? { unitNames } : {}),
+  }
 }
 
 const keywords = Object.fromEntries(LOCALES.map((locale) => [locale, {}]))

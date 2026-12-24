@@ -33,7 +33,7 @@ to a description. The description SHALL be in the active language, falling back 
 ### Requirement: Explanations carry resolved values
 
 An explanation SHALL never show an unresolved placeholder. A damage type SHALL state its pierce ratio, and an
-alliance SHALL list its factions by name.
+alliance SHALL list its factions, each with its icon before its name.
 
 Assumptions:
 
@@ -54,20 +54,21 @@ Assumptions:
 
 ### Requirement: Text that is not an explained term is unchanged
 
-Plain stats, numbers outside a term, unit names and faction names SHALL keep their colour and icon, with no dotted
+Plain stats, numbers outside a term, unit names and faction names SHALL keep their colour and icon, with no
 underline and no popup, even when the game wraps a unit's name in a term's style. A highlighted term the game does
-not describe SHALL do the same. While the descriptions are loading, or when they fail to load, all rules text SHALL
-read as it does without this capability, with no error shown.
+not describe SHALL do the same, so on these pages an underline always marks a term that opens. While the descriptions
+are loading, or when they fail to load, all rules text SHALL stay readable with its colours and icons, with no
+underline and no error shown.
 
 #### Scenario: Plain stat
 
 - **WHEN** an ability says "+20 Damage"
-- **THEN** it has no dotted underline and hovering it shows nothing
+- **THEN** it has no underline and hovering it shows nothing
 
 #### Scenario: Unit name in a term's style
 
-- **WHEN** the text names the Forgefiend inside a "Machine of War" style
-- **THEN** the name is not an explained term
+- **WHEN** the text names the Forgefiend inside a "Machine of War" style, or "Ork Boyz" directly in a "Summon" style
+- **THEN** the name has no underline and is not an explained term
 
 #### Scenario: Descriptions fail to load
 
@@ -79,7 +80,8 @@ read as it does without this capability, with no error shown.
 
 Each explained term SHALL be reachable and operable by keyboard, and its explanation SHALL be announced as the
 term's description by assistive technology. Escape SHALL close it. Highlighted terms inside an explanation SHALL keep
-their colour and icon but SHALL NOT be interactive.
+their colour and icon but SHALL NOT be underlined or interactive. An explanation SHALL open only when the visitor
+points at, focuses or taps its term, never because a popup holding the term opened.
 
 #### Scenario: Mouse
 
@@ -95,6 +97,11 @@ their colour and icon but SHALL NOT be interactive.
 
 - **WHEN** a visitor taps a term on a phone and then taps elsewhere
 - **THEN** the explanation opens on the tap, stays open after the finger lifts, and closes on the second tap
+
+#### Scenario: Term inside a trait's popup
+
+- **WHEN** a visitor opens an NPC's Living Metal trait, whose text mentions a described term
+- **THEN** only the trait's text shows, and the term's explanation opens when the visitor points at, tabs to or taps it
 
 #### Scenario: Term inside an explanation
 

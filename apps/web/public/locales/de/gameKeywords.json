@@ -8,28 +8,16 @@
     }
   },
   "Aliance_Chaos": {
-    "description": "Chaos-Fraktionen:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Black Legion, Death Guard, Thousand Sons, World Eaters, Emperor's Children"
-      ]
-    }
+    "description": "Chaos-Fraktionen:\n\n<style=\"Faction_BlackLegion\">Black Legion</style>, <style=\"Faction_DeathGuard\">Death Guard</style>, <style=\"Faction_ThousandSons\">Thousand Sons</style>, <style=\"Faction_WorldEaters\">World Eaters</style>, <style=\"Faction_EmperorsChildren\">Emperor's Children</style>",
+    "variables": {}
   },
   "Aliance_Imperial": {
-    "description": "Imperiale Fraktionen:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Ultramarines, Adepta Sororitas, Astra Militarum, Black Templars, Space Wolves, Dark Angels, Adeptus Mechanicus, Blood Angels, Adeptus Custodes"
-      ]
-    }
+    "description": "Imperiale Fraktionen:\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Black Templars</style>, <style=\"Faction_SpaceWolves\">Space Wolves</style>, <style=\"Faction_DarkAngels\">Dark Angels</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Blood Angels</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
   },
   "Aliance_Xenos": {
-    "description": "Xenos-Fraktionen:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Necrons, Tyraniden, Orks, Aeldari, Sternenreich der T'au, Symbiontenkulte, Konglomerate der Votann"
-      ]
-    }
+    "description": "Xenos-Fraktionen:\n\n<style=\"Faction_Necrons\">Necrons</style>, <style=\"Faction_Tyranids\">Tyraniden</style>, <style=\"Faction_Orks\">Orks</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">Sternenreich der T'au</style>, <style=\"Faction_Genestealers\">Symbiontenkulte</style>, <style=\"Faction_LeaguesOfVotann\">Konglomerate der Votann</style>",
+    "variables": {}
   },
   "Battle_Fatigue": {
     "name": "Kampfmüdigkeit",
@@ -482,7 +470,28 @@
   "Summon": {
     "name": "Beschwörung",
     "description": "Bewegt sich und greift zu Beginn des Zugs automatisch an.",
-    "variables": {}
+    "variables": {},
+    "unitNames": [
+      "Absorberschwärme",
+      "Aggressor",
+      "Albtraum",
+      "Deathwing-Ritter",
+      "Elektropriester",
+      "Inceptor",
+      "Intercessor mit Sprungmodul",
+      "MV71-Jagddrohne",
+      "MV71-Jagddrohnen",
+      "Maschinenseher-Techpriester",
+      "Necronkrieger",
+      "Neurojäger",
+      "Ophys-Destruktor",
+      "Orkboys",
+      "Plasma-Interfector",
+      "Schweren Intercessor",
+      "Skarabäus-Schwarm",
+      "Skitarii-Strahlenkrieger",
+      "Termaganten"
+    ]
   },
   "Suppressive_Fire": {
     "name": "Unterdrückendes Feuer",

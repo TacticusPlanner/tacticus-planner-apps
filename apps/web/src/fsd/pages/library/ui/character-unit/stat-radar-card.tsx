@@ -227,7 +227,12 @@ export function StatRadarCard({
                         )}
                       >
                         <span
-                          className="absolute inset-y-0 left-0 rounded-r-full bg-(--chart-1)"
+                          className={cn(
+                            "absolute inset-y-0 left-0 bg-(--chart-1)",
+                            // Round only where the fill ends, not where it carries on past 50%.
+                            (rounded[index] ?? 0) < from + 50 &&
+                              "rounded-r-full"
+                          )}
                           style={{
                             width: `${Math.min(Math.max(((rounded[index] ?? 0) - from) * 2, 0), 100)}%`,
                           }}

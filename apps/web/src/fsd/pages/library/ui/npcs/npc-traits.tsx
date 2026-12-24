@@ -14,6 +14,13 @@ import { EntityIcon } from "@/shared/ui"
 
 import { RulesTextNote } from "@/widgets/ability-panel"
 
+/** Focuses the popover itself: the first focusable element is a term in the rules text, and focus
+ *  opens its description over the trait's own. */
+function focusPopover(event: Event) {
+  event.preventDefault()
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+}
+
 /**
  * Trait chips: icon + localized name, always visible — an icon-only chip is unreadable on touch.
  *
@@ -60,7 +67,11 @@ function TraitChip({
             {chip}
           </Pressable>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-72">
+        <PopoverContent
+          align="start"
+          className="w-72"
+          onOpenAutoFocus={focusPopover}
+        >
           <p className="mb-1 text-sm font-medium">{label}</p>
           {text ? (
             <AbilityText

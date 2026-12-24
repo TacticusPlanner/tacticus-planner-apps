@@ -8,28 +8,16 @@
     }
   },
   "Aliance_Chaos": {
-    "description": "Chaos factions:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Black Legion, Death Guard, Thousand Sons, World Eaters, Emperor's Children"
-      ]
-    }
+    "description": "Chaos factions:\n\n<style=\"Faction_BlackLegion\">Black Legion</style>, <style=\"Faction_DeathGuard\">Death Guard</style>, <style=\"Faction_ThousandSons\">Thousand Sons</style>, <style=\"Faction_WorldEaters\">World Eaters</style>, <style=\"Faction_EmperorsChildren\">Emperor's Children</style>",
+    "variables": {}
   },
   "Aliance_Imperial": {
-    "description": "Imperial factions:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Ultramarines, Adepta Sororitas, Astra Militarum, Black Templars, Space Wolves, Dark Angels, Adeptus Mechanicus, Blood Angels, Adeptus Custodes"
-      ]
-    }
+    "description": "Imperial factions:\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Black Templars</style>, <style=\"Faction_SpaceWolves\">Space Wolves</style>, <style=\"Faction_DarkAngels\">Dark Angels</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Blood Angels</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
   },
   "Aliance_Xenos": {
-    "description": "Xenos factions:\n\n{[FACTIONS]}",
-    "variables": {
-      "FACTIONS": [
-        "Necrons, Tyranids, Orks, Aeldari, T'au Empire, Genestealer Cults, Leagues of Votann"
-      ]
-    }
+    "description": "Xenos factions:\n\n<style=\"Faction_Necrons\">Necrons</style>, <style=\"Faction_Tyranids\">Tyranids</style>, <style=\"Faction_Orks\">Orks</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">T'au Empire</style>, <style=\"Faction_Genestealers\">Genestealer Cults</style>, <style=\"Faction_LeaguesOfVotann\">Leagues of Votann</style>",
+    "variables": {}
   },
   "Battle_Fatigue": {
     "name": "Battle Fatigue",
@@ -482,7 +470,28 @@
   "Summon": {
     "name": "Summon",
     "description": "Moves and attacks automatically at the beginning of its turn",
-    "variables": {}
+    "variables": {},
+    "unitNames": [
+      "Aggressor",
+      "Deathmark",
+      "Deathwing Knight",
+      "Electro-priest",
+      "Flayed One",
+      "Heavy Intercessor",
+      "Hellblaster",
+      "Inceptor",
+      "Jump Pack Intercessor",
+      "MV71 Sniper Drone",
+      "MV71 Sniper Drones",
+      "Necron Warrior",
+      "Ophydian Destroyer",
+      "Ork Boyz",
+      "Ripper Swarms",
+      "Scarab Swarm",
+      "Skitarii Vanguard",
+      "Tech-Priest Enginseer",
+      "Termagants"
+    ]
   },
   "Suppressive_Fire": {
     "name": "Suppressive Fire",

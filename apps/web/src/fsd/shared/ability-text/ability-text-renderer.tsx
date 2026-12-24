@@ -34,7 +34,8 @@ import { useGameKeywords } from "./use-ability-text"
 // after it names the same thing.
 //
 // A token the game describes (`useGameKeywords`) is also a term: a dotted underline, and the
-// description in a tooltip.
+// description in a tooltip. Where terms are explained nothing else is underlined, so an underline
+// always means it opens.
 
 // Level-dependent values, highlighted on request (unit pages): emphasis only, the number is the
 // content.
@@ -69,23 +70,32 @@ const isOnlyName = (node: StyledNode): boolean =>
       (child.type === "styled" && isOnlyName(child))
   )
 
-/** Set inside an explained term: a term within it stays plain, as one button can't hold another. */
+/** The literal words of a styled run, without its nested runs and values. */
+const wordsOf = (node: StyledNode): string =>
+  node.children
+    .map((child) => (child.type === "text" ? child.value : ""))
+    .join("")
+    .trim()
+
+/** Set inside an explained term and its popup: a term there stays plain, as one button can't hold
+ *  another and a popup opens no other popup. */
 const InsideTermContext = createContext(false)
 
 /** A styled run's words: with a dotted underline and the game's description on hover, focus or tap
- *  when it has one, else as `plain`. */
+ *  when it has one, else as they are. */
 function ExplainedTerm({
   id,
-  plain,
+  words,
   children,
 }: {
   id: string
-  plain: ReactNode
+  /** The run's literal text, to tell a unit's name from the term. */
+  words: string
   children: ReactNode
 }) {
   const entry = useGameKeywords().text(id)
   const insideTerm = useContext(InsideTermContext)
-  if (!entry || insideTerm) return plain
+  if (!entry || insideTerm || entry.unitNames?.includes(words)) return children
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -103,20 +113,18 @@ function ExplainedTerm({
         collisionPadding={8}
         className="flex-col items-start gap-1"
       >
-        <span className="text-sm font-medium first-letter:uppercase">
-          {/* Without the game's own name, the heading repeats the term's words: still no term in it. */}
-          <InsideTermContext.Provider value={true}>
+        <InsideTermContext.Provider value={true}>
+          <span className="text-sm font-medium first-letter:uppercase">
             {entry.name ?? children}
-          </InsideTermContext.Provider>
-        </span>
-        <AbilityText
-          text={entry.description}
-          level={1}
-          variables={entry.variables}
-          rarity={undefined}
-          explainTerms={false}
-          className="text-xs/relaxed whitespace-pre-line text-muted-foreground"
-        />
+          </span>
+          <AbilityText
+            text={entry.description}
+            level={1}
+            variables={entry.variables}
+            rarity={undefined}
+            className="text-xs/relaxed whitespace-pre-line text-muted-foreground"
+          />
+        </InsideTermContext.Provider>
       </TooltipContent>
     </Tooltip>
   )
@@ -144,13 +152,13 @@ function renderStyled(
     highlight,
     explain
   )
-  const withTerm = (plain: ReactNode, words: ReactNode) =>
+  const withTerm = (content: ReactNode) =>
     isTerm ? (
-      <ExplainedTerm id={node.link ?? styleName} plain={plain}>
-        {words}
+      <ExplainedTerm id={node.link ?? styleName} words={wordsOf(node)}>
+        {content}
       </ExplainedTerm>
     ) : (
-      plain
+      content
     )
 
   const icon = styleIcon(styleName)
@@ -167,7 +175,7 @@ function renderStyled(
     return (
       <span key={keyPrefix}>
         {iconNode}
-        {withTerm(children, children)}
+        {withTerm(children)}
       </span>
     )
   }
@@ -185,23 +193,24 @@ function renderStyled(
 
   const content = spec.overrideText ?? children
 
-  const plain = spec.underline ? (
-    <span
-      style={{
-        borderBottom: "1px solid currentColor",
-        paddingBottom: "1px",
-      }}
-    >
-      {content}
-    </span>
-  ) : (
-    content
-  )
+  const text =
+    spec.underline && !explain ? (
+      <span
+        style={{
+          borderBottom: "1px solid currentColor",
+          paddingBottom: "1px",
+        }}
+      >
+        {content}
+      </span>
+    ) : (
+      content
+    )
 
   return (
     <span key={keyPrefix} style={outerStyle}>
       {iconNode}
-      {withTerm(plain, content)}
+      {withTerm(text)}
     </span>
   )
 }
