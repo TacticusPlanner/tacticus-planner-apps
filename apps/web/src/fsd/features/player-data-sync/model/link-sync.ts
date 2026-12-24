@@ -20,20 +20,30 @@ export type LinkSectionOutcome = {
   skipped: number
 }
 
+/** The request for a parsed file. The Guild War section goes only with the season the app read
+ *  for it from the catalog (`guildWarSeasonId`); without one it is left out. */
 export function buildLinkSyncRequest(
   extraction: LinkExtraction,
   meta: {
     source: LinkSyncSource
     linkVersion: string | null
     fileWrittenAt: string
+    guildWarSeasonId?: string | null
   }
 ): LinkSyncRequest {
+  const { guildWar, ...sections } = extraction.sections
   return {
     contractVersion: LINK_CONTRACT_VERSION,
     source: meta.source,
     linkVersion: meta.linkVersion,
     fileWrittenAt: meta.fileWrittenAt,
-    sections: extraction.sections,
+    sections: {
+      ...sections,
+      guildWar:
+        guildWar && meta.guildWarSeasonId
+          ? { ...guildWar, seasonId: meta.guildWarSeasonId }
+          : null,
+    },
   }
 }
 

@@ -66,6 +66,7 @@ const attack = (overrides: Partial<GuildWarAttack> = {}): GuildWarAttack => ({
   result: "lost",
   lostUnitIds: [],
   notes: null,
+  source: null,
   enemy,
   previousAttackId: null,
   row: null,
@@ -81,6 +82,7 @@ const war = (attacks: GuildWarAttack[]): GuildWar => ({
   startedAt: "2026-11-27T10:00:00Z",
   endedAt: null,
   tokensUsed: attacks.length,
+  sync: null,
   deployedUnitIds: [],
   attacks,
 })

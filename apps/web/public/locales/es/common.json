@@ -3579,7 +3579,8 @@
     "sections": {
       "incursion": "Incursión",
       "campaigns": "Campañas",
-      "onslaught": "Onslaught"
+      "onslaught": "Onslaught",
+      "guildWar": "Guerra de gremios"
     },
     "outcome": {
       "updated_one": "{{count}} entrada actualizada",

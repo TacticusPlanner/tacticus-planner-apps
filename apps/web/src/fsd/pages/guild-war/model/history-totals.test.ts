@@ -39,6 +39,7 @@ const attack = (
   result,
   lostUnitIds: result === "won" ? ["b"] : null,
   notes: null,
+  source: null,
   enemy:
     result === "lost"
       ? {
@@ -65,6 +66,7 @@ const war = (
   startedAt: "2026-11-20T10:00:00Z",
   endedAt: "2026-11-22T10:00:00Z",
   tokensUsed: attacks.length,
+  sync: null,
   deployedUnitIds: [],
   attacks,
 })

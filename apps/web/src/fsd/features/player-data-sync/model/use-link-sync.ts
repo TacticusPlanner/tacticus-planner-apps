@@ -1,30 +1,13 @@
 import { useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { extractLinkSections, LinkFileError } from "@workspace/link-extractor"
-import type { LinkExtraction } from "@workspace/link-extractor"
 
-import {
-  playerDataOverrideKey,
-  postLinkSync,
-} from "@/entities/player-data-override"
 import { useAnalyticsActions } from "@/shared/analytics"
-import { reportError } from "@/shared/lib"
 
 import { readGameFileFromLink } from "./link-client"
-import {
-  buildLinkSyncRequest,
-  hasSectionsToSend,
-  isOtherAccount,
-  summarizeLinkSync,
-} from "./link-sync"
+import { isOtherAccount } from "./link-sync"
 import type { LinkSectionOutcome, LinkSyncSource } from "./link-sync"
-
-type ReadFile = {
-  extraction: LinkExtraction
-  source: LinkSyncSource
-  linkVersion: string | null
-  fileWrittenAt: string
-}
+import { afterGameFileSent, parseGameFile, sendGameFile } from "./link-sync-run"
+import type { LinkReadFile as ReadFile } from "./link-sync-run"
 
 export type LinkSyncPhase =
   | { phase: "idle" }
@@ -42,31 +25,6 @@ export type LinkSyncPhase =
   | { phase: "failed" }
 
 type SyncResult = "done" | "notRunning" | "noGameFile" | "badFile" | "failed"
-
-/** Sends the file's sections (when any) and summarises the result; null when the upload failed. React
- *  Compiler skips hooks with branches inside try/catch, so the try/catch lives out here. */
-async function sendFile(file: ReadFile): Promise<LinkSectionOutcome[] | null> {
-  const request = hasSectionsToSend(file.extraction)
-    ? buildLinkSyncRequest(file.extraction, file)
-    : null
-  try {
-    const response = request ? await postLinkSync(request) : null
-    return summarizeLinkSync(file.extraction, response)
-  } catch (error) {
-    reportError(error)
-    return null
-  }
-}
-
-/** The file's sections, or null when the text is not a game file. */
-async function parseFile(text: string): Promise<LinkExtraction | null> {
-  try {
-    return await extractLinkSections(text)
-  } catch (error) {
-    if (!(error instanceof LinkFileError)) reportError(error)
-    return null
-  }
-}
 
 /** The picked file's text, or null when the browser can't read it (gone, or being rewritten). */
 async function readUpload(file: File): Promise<string | null> {
@@ -103,7 +61,7 @@ export function useLinkSync(syncedPlayerName: string | null) {
 
   const send = async (file: ReadFile) => {
     setState({ phase: "working" })
-    const outcomes = await sendFile(file)
+    const outcomes = await sendGameFile(file)
     if (!outcomes) {
       report(file.source, "failed", file.linkVersion)
       setState({ phase: "failed" })
@@ -116,12 +74,11 @@ export function useLinkSync(syncedPlayerName: string | null) {
       outcomes.filter((outcome) => outcome.kind === "updated").length
     )
     setState({ phase: "done", outcomes })
-    // The sync rewrites Incursion, battle and Onslaught overrides and the sync state under one key.
-    await queryClient.invalidateQueries({ queryKey: playerDataOverrideKey })
+    await afterGameFileSent(file, queryClient)
   }
 
   const accept = async (text: string, meta: Omit<ReadFile, "extraction">) => {
-    const extraction = await parseFile(text)
+    const extraction = await parseGameFile(text)
     if (!extraction) {
       report(meta.source, "badFile", meta.linkVersion)
       setState({ phase: "badFile" })

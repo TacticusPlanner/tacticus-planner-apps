@@ -3579,7 +3579,8 @@
     "sections": {
       "incursion": "Incursion",
       "campaigns": "Kampagnen",
-      "onslaught": "Onslaught"
+      "onslaught": "Onslaught",
+      "guildWar": "Gildenkrieg"
     },
     "outcome": {
       "updated_one": "{{count}} Eintrag aktualisiert",
