@@ -119,7 +119,7 @@ export interface paths {
     put?: never
     /**
      * Selectively imports integration data, progress, and goals from V1.
-     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes. The planningSettings part sets the account's daily energy to V1's, or to the closest supported amount.
+     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes. The planningSettings part sets the account's daily energy (or the closest supported amount), raid order and raid locations to V1's.
      */
     post: operations["TacticusPlannerApiFeaturesV1ImportImportV1ProfileEndpoint"]
     delete?: never
@@ -6233,6 +6233,17 @@ export interface components {
       expectedRevision: null | number
       entries: null | components["schemas"]["EventShopCartEntryRequest"][]
     }
+    /** @enum {string} */
+    RaidCampaignType:
+      "Elite" | "Extremis" | "Standard" | "Mirror" | "Normal" | "Early"
+    RaidLocation: {
+      material: components["schemas"]["RaidMaterial"]
+      campaignType: components["schemas"]["RaidCampaignType"]
+    }
+    RaidLocationArray: components["schemas"]["RaidLocation"][]
+    /** @enum {string} */
+    RaidMaterial:
+      "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic" | "Shard"
     RankEndTargetRequest: {
       /** Format: int32 */
       end: number
@@ -6687,6 +6698,7 @@ export interface components {
       preferences?: null | components["schemas"]["UserPreference"][]
       legendaryEventTileHidden?:
         null | components["schemas"]["LegendaryEventTilePart"][]
+      excludedRaidLocations?: null | components["schemas"]["RaidLocation"][]
     }
     UpgradeMaterialTargetRequest: {
       upgradeId: string
@@ -6731,6 +6743,8 @@ export interface components {
       | "LegendaryEventSkipDailyAds"
       | "GuildRaidHideReadiness"
       | "PlanRaidableOnly"
+      | "PlanCombineGoals"
+      | "PlanFewerRaids"
     UserPreferenceArray: components["schemas"]["UserPreference"][]
     UserSettingsResponse: {
       /** Format: int32 */
@@ -6740,6 +6754,7 @@ export interface components {
       /** Format: int64 */
       revision: number
       legendaryEventTileHidden: components["schemas"]["LegendaryEventTilePartArray"]
+      excludedRaidLocations: components["schemas"]["RaidLocationArray"]
     }
     V1GoalOutcome: {
       status: components["schemas"]["V1GoalOutcomeStatus"]

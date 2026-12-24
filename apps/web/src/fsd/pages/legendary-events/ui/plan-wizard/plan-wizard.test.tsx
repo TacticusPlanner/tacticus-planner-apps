@@ -41,7 +41,7 @@ const FARMING: { status: string; estimate: () => unknown } = {
         scarcest: null,
       })),
     missingOnslaughtAlliances: MISSING_ONSLAUGHT,
-    manualOnlyUnitIds: new Set<string>(),
+    leftOutUnitIds: new Set<string>(),
     shardSources: () => undefined,
   }),
 }
@@ -56,7 +56,7 @@ const FARMING_RAIDABLE_ONLY = {
         scarcest: null,
       })),
     missingOnslaughtAlliances: new Set<string>(),
-    manualOnlyUnitIds: new Set(["ultraCalgar", "ultraTitus"]),
+    leftOutUnitIds: new Set(["ultraCalgar", "ultraTitus"]),
     shardSources: () => undefined,
   }),
 }
@@ -1354,15 +1354,17 @@ describe("PlanWizard", () => {
     ).toHaveAttribute("href", "/my-game/onslaught")
   })
 
-  it("says how many units Raidable only left out, until it is turned off from there", async () => {
+  it("says how many units the planning settings left out, until it is turned off from there", async () => {
     api.preferences = ["PlanRaidableOnly"]
     renderWizard(SOURCE, "", { authenticated: true })
     await userEvent.click(screen.getByTestId("plan-wizard-horizon-3"))
     await searchOver()
     await next()
-    const note = screen.getByTestId("plan-wizard-upgrades-raidable-only")
+    const note = screen.getByTestId("plan-wizard-upgrades-left-out")
     await userEvent.click(
-      within(note).getByText("Raidable only left out upgrades for 2 units")
+      within(note).getByText(
+        "Your planning settings left out upgrades for 2 units"
+      )
     )
     await userEvent.click(
       within(note).getByRole("button", { name: "Open planning settings" })
@@ -1374,7 +1376,7 @@ describe("PlanWizard", () => {
 
     await waitFor(() =>
       expect(
-        screen.queryByTestId("plan-wizard-upgrades-raidable-only")
+        screen.queryByTestId("plan-wizard-upgrades-left-out")
       ).not.toBeInTheDocument()
     )
     // Still on the step, with the dialog open until the player closes it.

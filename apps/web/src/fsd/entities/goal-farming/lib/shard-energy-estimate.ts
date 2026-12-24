@@ -17,6 +17,7 @@ export function estimateRemainingShardEnergy(params: {
   battlesById: Parameters<typeof estimateGoal>[0]["battlesById"]
   farmingLocationIds: readonly string[]
   dailyEnergy: number
+  fewerRaids?: boolean
 }): EstimateOutcome | null {
   if (params.remainingShards <= 0) return null
 
@@ -28,6 +29,7 @@ export function estimateRemainingShardEnergy(params: {
     ]),
     battlesById: params.battlesById,
     dailyEnergy: params.dailyEnergy,
+    fewerRaids: params.fewerRaids,
     farmingLocationIds:
       params.farmingLocationIds.length > 0
         ? params.farmingLocationIds

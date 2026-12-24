@@ -68,6 +68,7 @@ export function useCreateGoalForm({
     mowsById,
     upgradesById,
     battlesById,
+    raidSettings,
     ascensionCostsById,
     unlockShardCostsById,
     characterGroups,
@@ -330,6 +331,7 @@ export function useCreateGoalForm({
       upgradesById,
       battlesById,
       dailyEnergy: planningSettings.dailyEnergy,
+      fewerRaids: raidSettings.fewerRaids,
     })
 
   const mythicMaterialSelection = useMythicMaterialSelection({
@@ -766,6 +768,7 @@ function useCreationPreview(params: CreationPreviewParams) {
     upgradesById,
     battlesById,
     dailyEnergy,
+    fewerRaids,
   } = params
   return useMemo(
     () =>
@@ -788,6 +791,7 @@ function useCreationPreview(params: CreationPreviewParams) {
         upgradesById,
         battlesById,
         dailyEnergy,
+        fewerRaids,
       }),
     [
       entityType,
@@ -808,6 +812,7 @@ function useCreationPreview(params: CreationPreviewParams) {
       upgradesById,
       battlesById,
       dailyEnergy,
+      fewerRaids,
     ]
   )
 }

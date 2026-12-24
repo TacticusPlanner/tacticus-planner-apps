@@ -8,7 +8,8 @@ import {
 import { seedGameCatalog, seedPlayerData } from "@/test/seed"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
 
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async () => ({
+  ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   normalizeXpBookRarity: () => "Legendary",
   usePlanningSettings: () => ({
     settings: { dailyEnergy: 288, revision: 1 },

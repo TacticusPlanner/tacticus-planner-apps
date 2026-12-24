@@ -7,6 +7,7 @@ const { save, settings } = vi.hoisted(() => ({
     dailyEnergy: 538,
     xpBookRarity: "Epic",
     preferences: [] as string[],
+    excludedRaidLocations: [] as unknown[],
     revision: 7,
   },
 }))
@@ -70,6 +71,7 @@ describe("PlanningSettingsDialog", () => {
       )
     onOpenChange.mockReset()
     settings.dailyEnergy = 538
+    settings.excludedRaidLocations = []
   })
 
   it("shows the synchronized energy and rarity and saves nothing on open", async () => {
@@ -94,6 +96,7 @@ describe("PlanningSettingsDialog", () => {
         dailyEnergy: 538,
         xpBookRarity: "Legendary",
         preferences: [],
+        excludedRaidLocations: [],
         revision: 7,
       })
     })
@@ -176,5 +179,56 @@ describe("PlanningSettingsDialog", () => {
       "goals.planningSettings.error"
     )
     await waitFor(() => expect(toggle).not.toBeChecked())
+  })
+
+  it("saves the raid order and Fewer raids for every plan", async () => {
+    await openDialog()
+    const combined = screen.getByRole("radio", {
+      name: "goals.planningSettings.raidOrderCombined",
+    })
+    expect(combined).not.toBeChecked()
+
+    fireEvent.click(combined)
+    fireEvent.click(
+      screen.getByRole("switch", { name: "goals.planningSettings.fewerRaids" })
+    )
+
+    await waitFor(() => expect(save).toHaveBeenCalledTimes(2))
+    expect(save).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        preferences: ["PlanCombineGoals", "PlanFewerRaids"],
+      })
+    )
+  })
+
+  it("leaves a campaign type out for one rarity, and allows everything again", async () => {
+    await openDialog()
+    expect(
+      screen.getByTestId("planning-settings-locations-summary")
+    ).toHaveTextContent("goals.planningSettings.locationsAll")
+    fireEvent.click(screen.getByTestId("planning-settings-locations-toggle"))
+    const cell = screen.getByTestId("planning-settings-location-Common-Elite")
+    expect(cell).toBeChecked()
+
+    fireEvent.click(cell)
+
+    expect(cell).not.toBeChecked()
+    await waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          excludedRaidLocations: [
+            { material: "Common", campaignType: "Elite" },
+          ],
+        })
+      )
+    )
+
+    fireEvent.click(screen.getByTestId("planning-settings-locations-reset"))
+    expect(cell).toBeChecked()
+    await waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith(
+        expect.objectContaining({ excludedRaidLocations: [] })
+      )
+    )
   })
 })

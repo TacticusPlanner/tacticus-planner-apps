@@ -267,6 +267,8 @@ export type EstimateBlockedReason =
   | "NoFarmLocation"
   | "FarmingOverrideUnavailable"
   | "InsufficientDailyEnergy"
+  /** Every farm node is of a campaign type the account's planning settings rule out for the material. */
+  | "LocationRules"
   | "SimulationLimit"
   | "UnsupportedCost"
   /** Every farm node failed the caller's `FarmNodeFilter` (Today/Bonus Raids Filters only). */

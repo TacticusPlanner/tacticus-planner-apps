@@ -47,6 +47,7 @@ export function computeCreationPreview(params: {
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
   battlesById: Parameters<typeof estimateGoal>[0]["battlesById"]
   dailyEnergy?: number
+  fewerRaids?: boolean
 }): {
   missingUpgrades: MissingUpgradeEntry[]
   snapshotUpgrades: MissingUpgradeEntry[]
@@ -102,6 +103,7 @@ export function computeCreationPreview(params: {
           upgradesById: params.upgradesById,
           battlesById: params.battlesById,
           dailyEnergy: params.dailyEnergy ?? 288,
+          fewerRaids: params.fewerRaids,
         })
       : null
 

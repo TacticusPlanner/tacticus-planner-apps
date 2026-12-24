@@ -1,3 +1,4 @@
+import type { PlanRaidSettings } from "@/entities/planning-setting"
 import type {
   AscensionCostStorageModel,
   CharacterStorageModel,
@@ -71,7 +72,6 @@ import type {
   DailyRaidResourceLabels,
 } from "./daily-raids.domain"
 import { dailyRaidResourceKey, shardResourceLabel } from "./daily-raids.domain"
-import type { TodayQuickFilterOptions } from "./today-quick-filters/today-quick-filters"
 
 type PlayerCharacter = PlayerDataChunkDto<"characters">[number]
 type PlayerMow = PlayerDataChunkDto<"mows">[number]
@@ -101,7 +101,8 @@ export type DailyRaidsCalculationInput = {
   filterBattlesById?: ReadonlyMap<string, RaidsFilterBattle>
   /** Today's quick filters. Fewer raids changes Today and Bonus Raids only, like the Raids Filters;
    *  Combine goals changes the Plan too, so Plan > Schedule matches Today. */
-  quickFilters?: TodayQuickFilterOptions
+  /** The plan's raid order and "Fewer raids". */
+  raidSettings?: Pick<PlanRaidSettings, "combineGoals" | "fewerRaids">
   /** The player's real attempts left today per node (none synced: every node is fresh). Today,
    *  Bonus Raids and the Plan's day 1 cap each node at it, so a need whose nodes were raided out
    *  today moves to tomorrow instead of being planned again at an exhausted node. */
@@ -371,8 +372,8 @@ export function calculateDailyRaids(
   const filteredCalculation: EstimatePlanParams = {
     ...calculation,
     nodeFilter,
-    fewerRaids: params.quickFilters?.fewerRaids,
-    combineGoals: params.quickFilters?.combineGoals,
+    fewerRaids: params.raidSettings?.fewerRaids,
+    combineGoals: params.raidSettings?.combineGoals,
   }
   const { today, filteredOut } = estimateTodayRun(filteredCalculation)
   const bonus = estimateBonusRaids(filteredCalculation)
@@ -380,9 +381,10 @@ export function calculateDailyRaids(
     ...filteredCalculation,
     attemptsLeftByBattle: params.attemptsLeftByBattle ?? new Map(),
   })
-  const combineGoals = params.quickFilters?.combineGoals ?? false
+  const combineGoals = params.raidSettings?.combineGoals ?? false
   const plan: RaidPlanSchedule = estimatePlanSchedule({
     ...calculation,
+    fewerRaids: params.raidSettings?.fewerRaids,
     combineGoals,
   })
   const eventFarm = params.eventFarm
@@ -392,8 +394,8 @@ export function calculateDailyRaids(
         upgradesById,
         battlesById: params.battlesById,
         nodeFilter,
-        fewerRaids: params.quickFilters?.fewerRaids,
-        combineGoals: params.quickFilters?.combineGoals,
+        fewerRaids: params.raidSettings?.fewerRaids,
+        combineGoals: params.raidSettings?.combineGoals,
         ...params.eventFarm,
       })
     : undefined

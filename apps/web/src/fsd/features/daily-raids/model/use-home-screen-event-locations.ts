@@ -1,3 +1,4 @@
+import { useStoredPlanRaidSettings } from "@/entities/planning-setting"
 import { useMemo } from "react"
 import type { BattleId } from "@workspace/game-domain"
 
@@ -64,7 +65,8 @@ export function useHomeScreenEventLocations(
     order = "points",
   }: { quickFilters?: TodayQuickFilterOptions; order?: EventFarmOrder } = {}
 ): HomeScreenEventLocationsState {
-  const fewerRaids = quickFilters?.fewerRaids ?? false
+  const { raid: accountRaidSettings } = useStoredPlanRaidSettings()
+  const { fewerRaids, raidableOnly } = quickFilters ?? accountRaidSettings
   const {
     campaignName: campaignDisplayName,
     difficultyLabel: campaignDifficultyLabel,
@@ -90,7 +92,7 @@ export function useHomeScreenEventLocations(
     farmableBattles,
     todaysBattleAttempts,
     ready: eligibilityReady,
-  } = useEligibleCampaignBattles(battles, campaignDefinitions)
+  } = useEligibleCampaignBattles(battles, campaignDefinitions, { raidableOnly })
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
   const inventoryShardsRead = usePlayerChunk("inventory-shards")
   const inventoryUpgrades =

@@ -310,6 +310,7 @@ export function estimateGoal({
   dailyEnergy,
   farmingLocationIds,
   flatSuppliers,
+  fewerRaids = false,
   referenceDate = localToday(),
 }: {
   needs: UpgradeNeed[]
@@ -320,6 +321,8 @@ export function estimateGoal({
   /** Selected non-campaign acquisition sources (shop offers, Onslaught) — see `FlatSupplier`. A
    *  need with no campaign farm location is estimable, not blocked, when a supplier covers it. */
   flatSuppliers?: readonly FlatSupplier[]
+  /** The "Fewer raids" planning setting (see `EstimatePlanParams`). */
+  fewerRaids?: boolean
   referenceDate?: Date
 }): EstimateOutcome {
   const remaining = new Map<EstimateResourceId, number>()
@@ -337,7 +340,9 @@ export function estimateGoal({
       upgradesById,
       battlesById,
       farmingLocationIds,
-      dailyEnergy
+      dailyEnergy,
+      undefined,
+      fewerRaids
     )
     if (blocker) {
       blockers.push({

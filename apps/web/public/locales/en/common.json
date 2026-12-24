@@ -1443,14 +1443,37 @@
     "createButton": "Create goal",
     "planningSettings": {
       "title": "Planning settings",
-      "description": "Choose the daily energy budget and the battles used for daily raid planning and broader goal estimates.",
+      "description": "Choose the daily energy budget and how raids are planned. Every plan and goal date follows these settings.",
       "dailyEnergy": "Energy per day",
       "xpBookRarity": "XP-book rarity",
       "xpBookRarityHint": "Required-level guidance shows its additional book count in this rarity.",
       "raidableOnly": "Raidable only",
       "raidableOnlyHint": "Leaves out battles with fewer than 3 medals from every plan and date. A goal with no raidable location shows as blocked.",
       "done": "Done",
-      "error": "Planning settings could not be saved."
+      "error": "Planning settings could not be saved.",
+      "raidOrder": "Raid order",
+      "raidOrderByPriority": "By priority",
+      "raidOrderCombined": "Combined",
+      "raidOrderByPriorityHint": "Energy goes to your goals one by one, in priority order.",
+      "raidOrderCombinedHint": "All goals share one list, and the materials that take longest to finish come first. Goal priority is ignored.",
+      "fewerRaids": "Fewer raids",
+      "fewerRaidsHint": "When locations cost the same energy per item, uses only the ones with the most energy per battle: the same materials for fewer raid tickets.",
+      "locations": "Raid locations",
+      "locationsHint": "Clear a box to keep that kind of battle out of every plan and date for that rarity. Locations you pick on a goal still count.",
+      "locationsAll": "All allowed",
+      "locationsLeftOut_one": "{{count}} left out",
+      "locationsLeftOut_other": "{{count}} left out",
+      "locationsReset": "Allow all",
+      "locationsCell": "{{material}}, {{type}}",
+      "shards": "Shards",
+      "campaignTypes": {
+        "Elite": "Elite",
+        "Extremis": "Extremis",
+        "Standard": "Standard",
+        "Mirror": "Mirror",
+        "Normal": "Normal",
+        "Early": "Early"
+      }
     },
     "v1Import": {
       "menu": "Import from V1",
@@ -1465,7 +1488,7 @@
         "userId": "Tacticus user ID",
         "guildKey": "Guild API key",
         "goals": "Goals",
-        "planningSettings": "Daily energy",
+        "planningSettings": "Raid settings",
         "onslaughtProgress": "Onslaught progress",
         "campaignEventProgress": "Campaign event progress",
         "legendaryEventPlans": "Legendary Event plans",
@@ -1475,7 +1498,7 @@
       "partDescriptions": {
         "userId": "Links your planner account to your in-game player, which guild features need.",
         "guildKey": "Used only if you're your guild's Leader or Co-Leader: it registers your guild in the planner so every member can use guild features.",
-        "planningSettings": "The energy per day from your V1 raid settings. It replaces the amount in Planning Settings, so goal dates can change.",
+        "planningSettings": "Energy per day, raid order, fewest raid tickets and custom locations from your V1 raid settings. They replace your Planning settings, so goal dates can change.",
         "legendaryEventPlans": "Hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows, plus your unit tile view. Cleared battles aren't copied from V1: they come from your Tacticus API sync.",
         "rosterSnapshots": "Your V1 roster snapshots, newest first, up to the snapshot limit. Total XP and applied upgrades were not recorded in V1, so comparisons leave them out.",
         "teams": "Your teams from V1's Teams page, up to 50, with their War Offense and War Defense modes. Teams already in the planner are kept. V1's deployed-units list and War Defense slot picks are not imported."
@@ -1614,7 +1637,7 @@
           "personalTacticusApiKey": "API key",
           "tacticusUserId": "Tacticus user ID",
           "guildApiToken": "Guild API key",
-          "planningSettings": "Daily energy",
+          "planningSettings": "Raid settings",
           "onslaughtProgress": "Onslaught progress",
           "campaignEventProgress": "Campaign event progress"
         },
@@ -1624,9 +1647,10 @@
         "invalidTacticusUserId": "The V1 Tacticus user ID isn't a valid user ID, so it wasn't imported.",
         "tacticusUserIdConflict": "This Tacticus user ID is already linked to another planner account, so it wasn't imported.",
         "dailyEnergyAdjusted": "V1's amount isn't one the planner offers, so the closest one was set.",
-        "missingPlanningSettings": "Your V1 profile has no saved daily energy.",
-        "invalidPlanningSettings": "Your V1 daily energy couldn't be read.",
-        "planningSettingsConflict": "Your planning settings changed during the import. Try again."
+        "missingPlanningSettings": "Your V1 profile has no saved raid settings.",
+        "invalidPlanningSettings": "Your V1 raid settings couldn't be read.",
+        "planningSettingsConflict": "Your planning settings changed during the import. Try again.",
+        "allLocationsNotSupported": "V2 has no “All locations” strategy, so your plans use the cheapest locations."
       },
       "rosterSnapshots": {
         "title": "Roster snapshots",
@@ -2268,7 +2292,8 @@
         "UnsupportedCost": "The planner can't estimate the cost of this goal yet.",
         "FilteredOut": "Every farming location is excluded by your raid filters.",
         "HreRunning": "Comes from the Hero Release Event running now.",
-        "HreUpcoming": "Comes from an upcoming Hero Release Event."
+        "HreUpcoming": "Comes from an upcoming Hero Release Event.",
+        "LocationRules": "Your planning settings leave out every location that drops a required resource."
       },
       "shardSourcesHint": "Get these shards from a shop or Onslaught? Turn that source on under Acquisition sources in Edit goal.",
       "unlockAt": "Unlocks at",

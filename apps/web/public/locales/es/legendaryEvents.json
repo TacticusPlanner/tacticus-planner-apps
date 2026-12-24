@@ -1556,10 +1556,6 @@
       "onslaughtMissing_one": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tu sector de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtMissing_other": "Las mejoras de estrellas de unidades {{alliances}} se omiten o parecen más lentas de lo que son: indica tus sectores de Onslaught para que el planificador cuente los fragmentos de Onslaught.",
       "onslaughtLink": "Indicar progreso de Onslaught",
-      "raidableOnlySummary_one": "«Solo incursionables» omitió mejoras de {{count}} unidad",
-      "raidableOnlySummary_other": "«Solo incursionables» omitió mejoras de {{count}} unidades",
-      "raidableOnlyLeftOut": "Estas mejoras necesitan materiales que, entre las batallas que has alcanzado, solo se consiguen donde tienes menos de 3 medallas. Consigue 3 medallas allí o desactiva «Solo incursionables» para contar esas batallas.",
-      "raidableOnlySettings": "Abrir ajustes de planificación",
       "stopLate_one": "La lista se detiene aquí: las mejoras de {{count}} unidad más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
       "stopLate_other": "La lista se detiene aquí: las mejoras de {{count}} unidades más no estarían listas a tiempo para la ronda {{run}}. Las fechas se acumulan, porque los objetivos se farmean uno tras otro.",
       "stopUnestimated_one": "No se puede estimar el tiempo de farmeo de las mejoras de {{count}} unidad más, así que se omiten.",
@@ -1632,7 +1628,11 @@
       },
       "skip": "No sugerir a {{name}}",
       "skipped": "Sin sugerir:",
-      "unskip": "Volver a sugerir a {{name}}"
+      "unskip": "Volver a sugerir a {{name}}",
+      "leftOutSummary_one": "Tus ajustes de planificación omitieron mejoras de {{count}} unidad",
+      "leftOutSummary_other": "Tus ajustes de planificación omitieron mejoras de {{count}} unidades",
+      "leftOutBody": "Estas mejoras necesitan materiales que, entre las batallas que has alcanzado, solo se consiguen en batallas que tus ajustes de planificación omiten: las de menos de 3 medallas con «Solo incursionables» activado, o los tipos desmarcados en «Lugares de incursión». Cambia esos ajustes para contarlas.",
+      "leftOutSettings": "Abrir ajustes de planificación"
     },
     "teams": {
       "yours": "Tuyo",

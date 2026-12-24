@@ -1,84 +1,80 @@
 import { useCallback, useMemo } from "react"
-import { useTranslation } from "react-i18next"
-import { toast } from "@workspace/ui/lib/toast"
 
-import { usePlanRaidableOnly } from "@/entities/planning-setting"
+import { useStoredPlanRaidSettings } from "@/entities/planning-setting"
+import type { PlanRaidSettings } from "@/entities/planning-setting"
+import { useAnalyticsActions } from "@/shared/analytics"
 
 import { useRaidsFilters } from "../raids-filters/use-raids-filters"
 import {
   CE_NODE_CAMPAIGN_TYPES,
-  TODAY_QUICK_FILTERS,
   isCeNodesOnly,
-  parseTodayQuickFilters,
-  serializeTodayQuickFilters,
+  visitOptions,
+  planChipsOn,
+  quickFilterCopy,
 } from "./today-quick-filters"
-import type { TodayQuickFilter } from "./today-quick-filters"
-import {
-  storedPreference,
-  useStoredPreference,
-  writePreference,
-} from "@/shared/lib"
+import type {
+  TodayQuickFilter,
+  TodayQuickFilterOptions,
+} from "./today-quick-filters"
+import { setVisitRaidOptions, useVisitRaidOptions } from "./visit-raid-options"
 
-/** Where this browser remembers the chips, as a comma-separated list. */
-const QUICK_FILTERS_PREFERENCE = storedPreference("dailies", "quickFilters")
-
-const parseStored = (stored: unknown): TodayQuickFilter[] =>
-  parseTodayQuickFilters(typeof stored === "string" ? stored : null)
+export type TodayQuickFilters = {
+  /** The chips that are on. */
+  value: TodayQuickFilter[]
+  onChange: (next: readonly TodayQuickFilter[]) => void
+  /** The account's settings: each chip offers the opposite of its one. */
+  account: PlanRaidSettings
+  /** What Raids and Plan › Schedule plan with (stable until a setting or chip changes). */
+  options: TodayQuickFilterOptions
+}
 
 /**
- * Today's quick filters (shared with the HSE and HRE tabs), remembered in this browser so they
- * survive navigating away and reloading. "CE nodes only" is a shortcut to the Raids Filters: it is
- * on while their locations are exactly Standard and Extremis (the campaign event tracks), turning
- * it on sets those locations and turning it off clears the locations. "Raidable only" is the account
- * setting every plan follows (spec: plan-raidable-only): turning it on or off saves it there, and a
- * value an older version stored in this browser is ignored.
+ * Today's quick filters, shared with the HSE and HRE tabs and Plan › Schedule. Fewer raids, Combine
+ * goals and Raidable only are account settings (Planning settings); their chips switch them to the
+ * opposite for this visit only, without saving. "CE nodes only" is a shortcut to the Raids Filters:
+ * it is on while their locations are exactly Standard and Extremis (the campaign event tracks),
+ * turning it on sets those locations and turning it off clears the locations.
  */
-export function useTodayQuickFilters(): [
-  TodayQuickFilter[],
-  (next: readonly TodayQuickFilter[]) => void,
-] {
-  const { t } = useTranslation("dailies")
-  const [stored] = useStoredPreference(QUICK_FILTERS_PREFERENCE, parseStored)
-  const { on: raidableOnly, setOn: setRaidableOnly } = usePlanRaidableOnly()
+export function useTodayQuickFilters(): TodayQuickFilters {
+  const { captureEvent } = useAnalyticsActions()
+  const { raid: account } = useStoredPlanRaidSettings()
+  const visit = useVisitRaidOptions()
   const [raidsFilters, setRaidsFilters] = useRaidsFilters()
   const ceNodesOnly = isCeNodesOnly(raidsFilters.campaignTypes)
-  const filters = useMemo(
-    () =>
-      TODAY_QUICK_FILTERS.filter((quick) => {
-        if (quick === "ceNodesOnly") return ceNodesOnly
-        if (quick === "raidableOnly") return raidableOnly
-        return stored.includes(quick)
-      }),
-    [stored, ceNodesOnly, raidableOnly]
+  const options = useMemo(() => ({ ...account, ...visit }), [account, visit])
+  const value = useMemo(
+    (): TodayQuickFilter[] => [
+      ...planChipsOn(account, options),
+      ...(ceNodesOnly ? (["ceNodesOnly"] as const) : []),
+    ],
+    [account, options, ceNodesOnly]
   )
-  const setFilters = useCallback(
+  const onChange = useCallback(
     (next: readonly TodayQuickFilter[]) => {
-      writePreference(
-        QUICK_FILTERS_PREFERENCE,
-        serializeTodayQuickFilters(next) ?? undefined
-      )
-      const nextRaidableOnly = next.includes("raidableOnly")
-      if (nextRaidableOnly !== raidableOnly) {
-        setRaidableOnly(nextRaidableOnly).catch(() => {
-          toast.error(t("quickFilters.saveFailed"))
+      const changed = [
+        ...next.filter((quick) => !value.includes(quick)),
+        ...value.filter((quick) => !next.includes(quick)),
+      ]
+      for (const quick of changed) {
+        captureEvent({
+          type: "daily_raids_plan_option_toggled",
+          option: quickFilterCopy(quick, account),
+          isOn: next.includes(quick),
         })
       }
-      const nextCeNodesOnly = next.includes("ceNodesOnly")
-      if (nextCeNodesOnly !== ceNodesOnly) {
+      if (changed.some((quick) => quick !== "ceNodesOnly")) {
+        setVisitRaidOptions(visitOptions(account, next))
+      }
+      if (changed.includes("ceNodesOnly")) {
         setRaidsFilters({
           ...raidsFilters,
-          campaignTypes: nextCeNodesOnly ? [...CE_NODE_CAMPAIGN_TYPES] : [],
+          campaignTypes: next.includes("ceNodesOnly")
+            ? [...CE_NODE_CAMPAIGN_TYPES]
+            : [],
         })
       }
     },
-    [
-      ceNodesOnly,
-      raidableOnly,
-      raidsFilters,
-      setRaidableOnly,
-      setRaidsFilters,
-      t,
-    ]
+    [account, captureEvent, raidsFilters, setRaidsFilters, value]
   )
-  return [filters, setFilters]
+  return { value, onChange, account, options }
 }

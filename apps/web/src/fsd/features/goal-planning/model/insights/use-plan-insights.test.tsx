@@ -53,6 +53,12 @@ const stable = vi.hoisted(() => ({
     unlockShardCostsById: new Map(),
     releaseTypeByGroupId: new Map(),
     getCharacter: () => undefined,
+    locationRules: null,
+    raidSettings: {
+      combineGoals: false,
+      fewerRaids: false,
+      raidableOnly: false,
+    },
   },
   gate: {},
 }))
@@ -67,7 +73,8 @@ vi.mock("@/entities/player-data-override", () => ({
     }),
   },
 }))
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async () => ({
+  ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   usePlanningSettings: () => stable.settings,
 }))
 vi.mock("@/entities/goal-farming", () => ({

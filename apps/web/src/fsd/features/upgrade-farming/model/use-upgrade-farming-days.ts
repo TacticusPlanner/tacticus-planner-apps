@@ -14,7 +14,13 @@ import {
   mapCharacterStorageToDomain,
   mapUpgradeStorageToDomain,
 } from "@/entities/rank-lookup"
-import { usePlanningSettings } from "@/entities/planning-setting"
+import {
+  usePlanningSettings,
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import { combineReadStates } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
@@ -84,6 +90,11 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     campaignDefinitionsRead.status === "ready"
       ? campaignDefinitionsRead.data
       : undefined
+  const locationRules = useRaidLocationRules(
+    campaignBattles,
+    campaignDefinitions
+  )
+  const { raid: raidSettings } = useStoredPlanRaidSettings()
   const { farmableBattles, availableBattles } = useEligibleCampaignBattles(
     campaignBattles,
     campaignDefinitions
@@ -104,7 +115,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
   // The tuple is new every render, so the memo below keys on each read's own data instead.
   const data = read.status === "ready" ? read.data : undefined
   const [
-    charactersById,
+    catalogCharactersById,
     upgrades,
     ,
     ,
@@ -115,6 +126,12 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     inventoryShards,
     inventoryUpgrades,
   ] = data ?? []
+  const charactersById = useMemo(
+    () =>
+      catalogCharactersById &&
+      withShardLocationRules(catalogCharactersById, locationRules),
+    [catalogCharactersById, locationRules]
+  )
   const loading =
     read.status === "loading" || settingsLoading || onslaughtLoading
 
@@ -152,11 +169,14 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     const estimate = createFarmingDaysEstimator({
       charactersById,
       getCharacter,
-      upgradesById: new Map(
-        upgrades.map((upgrade) => [
-          upgrade.id,
-          mapUpgradeStorageToDomain(upgrade),
-        ])
+      upgradesById: withLocationRules(
+        new Map(
+          upgrades.map((upgrade) => [
+            upgrade.id,
+            mapUpgradeStorageToDomain(upgrade),
+          ])
+        ),
+        locationRules
       ),
       battlesById: new Map(
         farmableBattles.map((battle) => [
@@ -183,6 +203,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
       ),
       inventoryUpgrades: inventoryUpgrades ?? [],
       dailyEnergy: settings.dailyEnergy,
+      fewerRaids: raidSettings.fewerRaids,
       onslaughtProgress,
       onslaughtRewards,
       onslaughtRunsPerDay,
@@ -201,6 +222,8 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     inventoryShards,
     inventoryUpgrades,
     settings.dailyEnergy,
+    locationRules,
+    raidSettings,
     onslaughtProgress,
     onslaughtRewards,
     onslaughtRunsPerDay,

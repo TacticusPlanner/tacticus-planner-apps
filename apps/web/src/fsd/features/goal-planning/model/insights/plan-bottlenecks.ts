@@ -105,6 +105,7 @@ export function computeBottlenecks(params: {
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
   charactersById: ReadonlyMap<string, CharacterStorageModel>
   dailyEnergy: number
+  fewerRaids?: boolean
 }): {
   bottlenecks: PlanInsightsBottleneck[]
   blockers: PlanInsightsBlocker[]
@@ -179,7 +180,9 @@ export function computeBottlenecks(params: {
         { id, count },
         params.combinedUpgradesById,
         params.battlesById,
-        goal.farmingLocationIds
+        goal.farmingLocationIds,
+        undefined,
+        params.fewerRaids
       )
       const spread = spreadRuns(count, mostEfficient(nodes))
       if (spread.length === 0) continue

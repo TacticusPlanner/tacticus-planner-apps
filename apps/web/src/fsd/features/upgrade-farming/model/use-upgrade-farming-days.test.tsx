@@ -113,7 +113,7 @@ describe("useUpgradeFarmingDays with Raidable only", () => {
       upgrades: [upgrade],
       "ascension-costs": [{ id: "Common:TwoStars", shards: 1, orbs: 0 }],
       "unlock-shard-costs": [{ id: "Common", shards: 3 }],
-      shops: [{ id: "shop", offers: [] }],
+      shops: [{ id: "shop", slots: [] }],
       "onslaught-rewards": [
         { id: "Stone-1", sector: "Stone", tier: 1, regular: [], mythic: {} },
       ],
@@ -133,11 +133,11 @@ describe("useUpgradeFarmingDays with Raidable only", () => {
     api.preferences = []
     const off = await estimator()
     expect(off(request)?.days).toBe(1)
-    expect(off.manualOnlyUnitIds.size).toBe(0)
+    expect(off.leftOutUnitIds.size).toBe(0)
 
     api.preferences = ["PlanRaidableOnly"]
     const on = await estimator()
     expect(on(request)).toBeNull()
-    expect([...on.manualOnlyUnitIds]).toEqual(["hero1"])
+    expect([...on.leftOutUnitIds]).toEqual(["hero1"])
   })
 })

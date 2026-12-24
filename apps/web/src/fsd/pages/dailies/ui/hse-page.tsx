@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect } from "react"
 import { useOutletContext, useSearchParams } from "react-router"
 import { homeScreenEventPointsIcon } from "@workspace/game-catalog"
 
@@ -12,7 +12,6 @@ import {
   HseSortControl,
   resolveHomeScreenEventSelection,
   selectListTarget,
-  todayQuickFilterOptions,
   useActiveHomeScreenEvent,
   useTodayQuickFilters,
 } from "@/features/daily-raids"
@@ -63,15 +62,10 @@ export function HsePage() {
   const context = useOutletContext<DailiesOutletContext>()
   const [searchParams, setSearchParams] = useSearchParams()
   const state = useActiveHomeScreenEvent()
-  const [quickFilters, setQuickFilters] = useTodayQuickFilters()
+  const quickFilters = useTodayQuickFilters()
   // The battle dialog's open state lives outside this page, so a location's info button
   // re-renders only the dialog.
   const battleDialog = useCampaignBattleDialog()
-  // One object per selection, so the memoised farm list does not re-render on a keystroke.
-  const quickOptions = useMemo(
-    () => todayQuickFilterOptions(quickFilters),
-    [quickFilters]
-  )
   const requestedOrder = searchParams.get(ORDER_PARAM)
   const listOrder = requestedOrder === "energy" ? "energy" : "points"
   // `?order=ignoreGoals` is the link shape from when Ignore goals was a Sort option.
@@ -170,7 +164,6 @@ export function HsePage() {
           raidRule
             ? {
                 quickFilters,
-                onQuickFiltersChange: setQuickFilters,
                 hiddenQuickFilters: HSE_HIDDEN_QUICK_FILTERS,
                 extraChips: (
                   <HseIgnoreGoalsChip
@@ -218,7 +211,7 @@ export function HsePage() {
               onShowLocation={battleDialog.show}
               order={listOrder}
               pointsIcon={pointsIcon}
-              quickFilters={quickOptions}
+              quickFilters={quickFilters.options}
               rule={raidRule}
             />
           ) : (
@@ -227,7 +220,7 @@ export function HsePage() {
               order={listOrder}
               pointsIcon={pointsIcon}
               projectId={context.projectId}
-              quickFilters={quickOptions}
+              quickFilters={quickFilters.options}
               rule={raidRule}
             />
           )}

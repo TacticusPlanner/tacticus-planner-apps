@@ -34,7 +34,7 @@ export function dropRate(location: FarmLocation): number {
 /**
  * The farm node(s) to raid for one material need: every location restricted to `farmingLocationIds`
  * when the goal pins specific nodes, otherwise the least-`energyPerItem` node(s) across all its drop
- * locations that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, raidable nodes
+ * locations the account's planning settings allow and that pass `nodeFilter`, every node tied on two-decimal `energyPerItem`, raidable nodes
  * before ones that must be played by hand (`manual`, tacticus-planner-apps#722), then higher
  * `expectedGold` first (a port of V1 `CampaignsService.selectBestLocations`, which sorts
  * `['energyPerItem', 'expectedGold']` ascending then descending — a location with no `expectedGold`
@@ -46,14 +46,16 @@ export function selectFarmNodes(
   upgradesById: ReadonlyMap<EstimateResourceId, EstimateUpgrade>,
   battlesById: ReadonlyMap<BattleId, Battle>,
   farmingLocationIds?: readonly string[] | null,
-  nodeFilter?: FarmNodeFilter
+  nodeFilter?: FarmNodeFilter,
+  fewerRaids = false
 ): FarmNode[] {
   return pickFarmNodes(
     need,
     upgradesById,
     battlesById,
     farmingLocationIds,
-    nodeFilter
+    nodeFilter,
+    fewerRaids
   ).nodes
 }
 
@@ -62,7 +64,7 @@ export function selectFarmNodes(
  * the pick among those that pass it. The filter runs before the pick, so excluding the cheapest node
  * falls back to the cheapest node that passes (V1's Custom locations: e.g. Mirror instead of Elite for
  * Common materials). A goal's pinned locations are filtered like any other set; a material is only
- * filtered out when no candidate passes. `fewerRaids` (Today's "Fewer raids" quick filter) keeps only
+ * filtered out when no candidate passes. `fewerRaids` (the "Fewer raids" setting) keeps only
  * the costliest per battle of the tied cheapest nodes; pinned locations are used as chosen.
  * `preferredBattleIds` (the HRE mission's cheap nodes) narrows the pick to those nodes when
  * any of them passes, even at a worse energy per item; the material falls back to the usual pick
@@ -120,7 +122,8 @@ function pickFarmNodes(
 /**
  * Every raidable node of one material: a battle in `battlesById` with an energy cost and a drop rate
  * above 0, drop rates of a battle listed twice summed, optionally restricted to the goal's pinned
- * `farmingLocationIds`. The shared base of Today's pick and the Dailies > HSE farm list, so node
+ * `farmingLocationIds`. Without pins, locations the account's planning settings rule out (`excluded`)
+ * are left out; a pin wins over those rules. The shared base of Today's pick and the Dailies > HSE farm list, so node
  * eligibility cannot drift between them.
  */
 export function collectFarmNodes(
@@ -136,7 +139,11 @@ export function collectFarmNodes(
     const rate = dropRate(location)
     if (rate <= 0) continue
 
-    if (farmingLocationIds && !farmingLocationIds.includes(location.battleId)) {
+    if (
+      farmingLocationIds
+        ? !farmingLocationIds.includes(location.battleId)
+        : location.excluded
+    ) {
       continue
     }
 

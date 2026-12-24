@@ -174,7 +174,16 @@ export function planEventFarm(input: PlanEventFarmInput): EventFarm {
   for (const [resourceId, goalIds] of goalIdsByResource) {
     const upgrade = input.upgradesById.get(resourceId)
     if (!upgrade) continue
-    const nodes = collectFarmNodes(upgrade, input.battlesById)
+    // Locations the planning settings rule out count only for the goals that name them.
+    const pinned = goalIds.flatMap((goalId) => pinsByGoal.get(goalId) ?? [])
+    const allowedNodes = collectFarmNodes(upgrade, input.battlesById)
+    const allowedIds = new Set(allowedNodes.map((node) => node.battleId))
+    const nodes = [
+      ...allowedNodes,
+      ...collectFarmNodes(upgrade, input.battlesById, pinned).filter(
+        (node) => !allowedIds.has(node.battleId)
+      ),
+    ]
     const efficiencyOf = dropEfficiency(
       nodes.filter(
         (node) => input.nodeFilter?.(node.battleId, resourceId) ?? true
@@ -189,7 +198,9 @@ export function planEventFarm(input: PlanEventFarmInput): EventFarm {
       if (attempts <= 0) continue
       const serving = goalIds.filter((goalId) => {
         const pins = pinsByGoal.get(goalId)
-        return !pins || pins.includes(node.battleId)
+        return pins
+          ? pins.includes(node.battleId)
+          : allowedIds.has(node.battleId)
       })
       if (serving.length === 0) continue
 

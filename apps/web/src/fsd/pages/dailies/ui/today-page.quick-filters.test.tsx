@@ -2,22 +2,20 @@ import { MemoryRouter, Outlet, Route, Routes, useLocation } from "react-router"
 import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { render, screen, waitFor } from "@/test/render"
+import { render, screen } from "@/test/render"
 import { ready } from "@/test/fixtures/daily-raids"
 
-import { emptyRaidsFilters } from "@/features/daily-raids"
+import { emptyRaidsFilters, setVisitRaidOptions } from "@/features/daily-raids"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { TodayPage } from "./today-page"
 import { readPreference, storedPreference, writePreference } from "@/shared/lib"
 
-const { dailyRaidsArgs, plan, api, toastError } = vi.hoisted(() => ({
+const { dailyRaidsArgs, plan, api } = vi.hoisted(() => ({
   dailyRaidsArgs: [] as unknown[][],
   plan: { hasActiveEventBattles: false },
   api: { getSettings: vi.fn(), putSettings: vi.fn() },
-  toastError: vi.fn(),
 }))
 
-vi.mock("@workspace/ui/lib/toast", () => ({ toast: { error: toastError } }))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
   return {
@@ -109,8 +107,8 @@ const lastQuickFilters = () =>
 describe("Today quick filters", () => {
   beforeEach(() => {
     dailyRaidsArgs.length = 0
+    setVisitRaidOptions({})
     plan.hasActiveEventBattles = false
-    toastError.mockReset()
     api.getSettings.mockReset().mockResolvedValue(stored)
     api.putSettings
       .mockReset()
@@ -127,6 +125,7 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
+      raidableOnly: false,
     })
     expect(
       screen.queryByTestId("today-quick-filter-note-fewerRaids")
@@ -134,7 +133,7 @@ describe("Today quick filters", () => {
     expect(screen.getByTestId("search")).toHaveTextContent("")
   })
 
-  it("turns chips on together, explains each and remembers them on this device", async () => {
+  it("turns chips on together, explains each and saves nothing", async () => {
     const user = userEvent.setup()
     renderToday()
 
@@ -142,48 +141,41 @@ describe("Today quick filters", () => {
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: true,
+      raidableOnly: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-combineGoals")
     ).toBeInTheDocument()
     expect(screen.getByTestId("search")).toHaveTextContent("")
-    expect(readPreference(storedPreference("dailies", "quickFilters"))).toBe(
-      "combineGoals"
-    )
 
     await user.click(screen.getByTestId("today-quick-filter-fewerRaids"))
     expect(lastQuickFilters()).toEqual({
       fewerRaids: true,
       combineGoals: true,
+      raidableOnly: false,
     })
     expect(
       screen.getByTestId("today-quick-filter-note-fewerRaids")
     ).toBeInTheDocument()
-    expect(readPreference(storedPreference("dailies", "quickFilters"))).toBe(
-      "fewerRaids,combineGoals"
-    )
 
     await user.click(screen.getByTestId("today-quick-filter-combineGoals"))
     await user.click(screen.getByTestId("today-quick-filter-fewerRaids"))
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
+      raidableOnly: false,
     })
-    expect(
-      readPreference(storedPreference("dailies", "quickFilters"))
-    ).toBeUndefined()
   })
 
-  it("restores the remembered chips when Today opens again", () => {
-    writePreference(
-      storedPreference("dailies", "quickFilters"),
-      "fewerRaids,nope"
-    )
+  it("keeps the chips when Today opens again in the same visit", async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderToday()
+    await user.click(screen.getByTestId("today-quick-filter-fewerRaids"))
+    unmount()
+
     renderToday()
-    expect(lastQuickFilters()).toEqual({
-      fewerRaids: true,
-      combineGoals: false,
-    })
+
+    expect(lastQuickFilters()).toMatchObject({ fewerRaids: true })
     expect(screen.getByTestId("today-quick-filter-fewerRaids")).toHaveAttribute(
       "data-state",
       "on"
@@ -208,70 +200,36 @@ describe("Today quick filters", () => {
     ).toBeInTheDocument()
   })
 
-  it("saves Raidable only to the account, not to this browser", async () => {
-    const user = userEvent.setup()
-    renderToday()
-    const chip = screen.getByTestId("today-quick-filter-raidableOnly")
-    expect(chip).toHaveAttribute("data-state", "off")
-    await user.click(screen.getByTestId("today-quick-filter-fewerRaids"))
-
-    await user.click(chip)
-
-    await waitFor(() =>
-      expect(api.putSettings).toHaveBeenCalledWith({
-        ...stored,
-        preferences: ["PlanRaidableOnly"],
-      })
-    )
-    expect(chip).toHaveAttribute("data-state", "on")
-    expect(readPreference(storedPreference("dailies", "quickFilters"))).toBe(
-      "fewerRaids"
-    )
-    // The plan reads the account setting itself.
-    expect(lastQuickFilters()).toEqual({
-      fewerRaids: true,
-      combineGoals: false,
-    })
-  })
-
-  it("shows the account's Raidable only and ignores a value this browser stored", async () => {
-    writePreference(
-      storedPreference("dailies", "quickFilters"),
-      "raidableOnly,fewerRaids"
-    )
-    const { unmount } = renderToday()
-    await waitFor(() => expect(api.getSettings).toHaveBeenCalled())
-    expect(
-      screen.getByTestId("today-quick-filter-raidableOnly")
-    ).toHaveAttribute("data-state", "off")
-    expect(screen.getByTestId("today-quick-filter-fewerRaids")).toHaveAttribute(
-      "data-state",
-      "on"
-    )
-    unmount()
-
+  it("starts from the account's settings, and each chip switches one to its opposite for this visit", async () => {
     api.getSettings.mockResolvedValue({
       ...stored,
-      preferences: ["PlanRaidableOnly"],
+      preferences: ["PlanCombineGoals", "PlanRaidableOnly"],
     })
-    renderToday()
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("today-quick-filter-raidableOnly")
-      ).toHaveAttribute("data-state", "on")
-    )
-  })
-
-  it("turns Raidable only back and says so when it can't be saved", async () => {
-    api.putSettings.mockRejectedValue(new Error("network"))
     const user = userEvent.setup()
     renderToday()
-    const chip = screen.getByTestId("today-quick-filter-raidableOnly")
 
-    await user.click(chip)
+    const byPriority = await screen.findByRole("button", {
+      name: "By priority",
+    })
+    expect(byPriority).toHaveAttribute("data-state", "off")
+    expect(lastQuickFilters()).toEqual({
+      fewerRaids: false,
+      combineGoals: true,
+      raidableOnly: true,
+    })
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledOnce())
-    await waitFor(() => expect(chip).toHaveAttribute("data-state", "off"))
+    await user.click(byPriority)
+    await user.click(
+      screen.getByRole("button", { name: "With manual battles" })
+    )
+
+    expect(lastQuickFilters()).toEqual({
+      fewerRaids: false,
+      combineGoals: false,
+      raidableOnly: false,
+    })
+    expect(byPriority).toHaveAttribute("data-state", "on")
+    expect(api.putSettings).not.toHaveBeenCalled()
   })
 
   it("offers CE nodes only while a campaign event with reached nodes is running, as a shortcut to the locations filter", async () => {
@@ -296,13 +254,11 @@ describe("Today quick filters", () => {
       slots: [5],
       campaignTypes: ["Extremis", "Standard"],
     })
-    // Not a planning option: nothing is stored with the other chips or passed to the plan.
-    expect(
-      readPreference(storedPreference("dailies", "quickFilters"))
-    ).toBeUndefined()
+    // Not a planning option: nothing is passed to the plan.
     expect(lastQuickFilters()).toEqual({
       fewerRaids: false,
       combineGoals: false,
+      raidableOnly: false,
     })
     expect(chip).toHaveAttribute("data-state", "on")
 

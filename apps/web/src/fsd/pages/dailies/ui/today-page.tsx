@@ -3,7 +3,6 @@ import { useOutletContext } from "react-router"
 
 import {
   BattleProgressDialog,
-  todayQuickFilterOptions,
   useDailyRaids,
   useRaidsFilters,
   useTodayQuickFilters,
@@ -20,8 +19,8 @@ import { useTodayTutorial } from "./today.tutorial"
 /**
  * Dailies > Raids is the Today page itself (the multi-day plan is Plan > Schedule): one controls row
  * (quick filters, the Dailies-wide project selector, Raids Filters, the shared Planning Settings
- * dialog), then the dashboard of glance tiles and cards. Raids Filters and the quick filters (both
- * remembered per browser) change Today's plan and Bonus raids only.
+ * dialog), then the dashboard of glance tiles and cards. The quick filters switch planning settings for
+ * this visit; Raids Filters (remembered per browser) change Today's plan and Bonus raids only.
  */
 export function TodayPage() {
   const context = useOutletContext<DailiesOutletContext>()
@@ -29,15 +28,16 @@ export function TodayPage() {
   const [cantRaidBattleId, setCantRaidBattleId] = useState<BattleId | null>(
     null
   )
-  const [quickFilters, setQuickFilters] = useTodayQuickFilters()
+  const quickFilters = useTodayQuickFilters()
   const raids = useDailyRaids(context.projectId, {
-    quickFilters: todayQuickFilterOptions(quickFilters),
+    quickFilters: quickFilters.options,
   })
   const [raidsFilters] = useRaidsFilters()
   // "CE nodes only" is offered only while a campaign event with reached nodes is running, or while on.
   const ready = raids.status === "ready" ? raids : null
   const hiddenQuickFilters = [
-    ...(ready?.hasActiveEventBattles || quickFilters.includes("ceNodesOnly")
+    ...(ready?.hasActiveEventBattles ||
+    quickFilters.value.includes("ceNodesOnly")
       ? []
       : (["ceNodesOnly"] as const)),
   ]
@@ -48,7 +48,7 @@ export function TodayPage() {
   // new plan's height.
   const selectionKey = JSON.stringify([
     context.projectId ?? null,
-    quickFilters,
+    quickFilters.options,
     raidsFilters,
   ])
 
@@ -58,7 +58,6 @@ export function TodayPage() {
         context={context}
         onOpenSettings={() => setSettingsOpen(true)}
         hiddenQuickFilters={hiddenQuickFilters}
-        onQuickFiltersChange={setQuickFilters}
         quickFilters={quickFilters}
       />
       <TodayDashboard

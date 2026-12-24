@@ -7,7 +7,7 @@ import {
   RaidsFiltersTrigger,
   TodayQuickFilterChips,
 } from "@/features/daily-raids"
-import type { useTodayQuickFilters } from "@/features/daily-raids"
+import type { TodayQuickFilters } from "@/features/daily-raids"
 import {
   PageHeaderSettings,
   PageSettingsButton,
@@ -15,8 +15,6 @@ import {
 } from "@/shared/ui"
 
 import type { DailiesOutletContext } from "../dailies-layout"
-
-type QuickFilters = ReturnType<typeof useTodayQuickFilters>[0]
 
 /**
  * Today's page toolbar (ui-style-guide rule 2). Find: the project selector and Filters (Raids
@@ -28,14 +26,12 @@ export function TodayControls({
   context,
   hiddenQuickFilters,
   onOpenSettings,
-  onQuickFiltersChange,
   quickFilters,
 }: {
   context: DailiesOutletContext
-  hiddenQuickFilters?: readonly QuickFilters[number][]
+  hiddenQuickFilters?: readonly TodayQuickFilters["value"][number][]
   onOpenSettings: () => void
-  onQuickFiltersChange: (next: QuickFilters) => void
-  quickFilters: QuickFilters
+  quickFilters: TodayQuickFilters
 }) {
   const { t } = useTranslation("dailies")
 
@@ -51,8 +47,9 @@ export function TodayControls({
         chips={
           <TodayQuickFilterChips
             hidden={hiddenQuickFilters}
-            onChange={onQuickFiltersChange}
-            value={quickFilters}
+            account={quickFilters.account}
+            onChange={quickFilters.onChange}
+            value={quickFilters.value}
           />
         }
         find={

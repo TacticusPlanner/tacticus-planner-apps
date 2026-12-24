@@ -9,10 +9,17 @@ export {
   type RaidsFilters,
 } from "./model/raids-filters/raids-filters.domain"
 export { useRaidsFilters } from "./model/raids-filters/use-raids-filters"
-// Today's quick filters (Fewer raids, Combine goals): remembered per browser.
+// Today's quick filters: each switches an account raid setting to its opposite for this visit.
 export { TodayQuickFilterChips } from "./ui/today-quick-filters/today-quick-filter-chips"
-export { useTodayQuickFilters } from "./model/today-quick-filters/use-today-quick-filters"
-export { todayQuickFilterOptions } from "./model/today-quick-filters/today-quick-filters"
+export {
+  useTodayQuickFilters,
+  type TodayQuickFilters,
+} from "./model/today-quick-filters/use-today-quick-filters"
+export { setVisitRaidOptions } from "./model/today-quick-filters/visit-raid-options"
+export {
+  planChipsOn,
+  quickFilterCopy,
+} from "./model/today-quick-filters/today-quick-filters"
 // Raid list grouping (by upgrade or by campaign): picked on Today, remembered per browser, followed
 // by every raid list inside this slice.
 export { RaidGroupingSwitch } from "./ui/raid-grouping-switch"

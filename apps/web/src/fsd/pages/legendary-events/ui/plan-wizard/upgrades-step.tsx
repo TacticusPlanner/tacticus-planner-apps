@@ -221,17 +221,17 @@ function UpgradesStepContent({
           onOff={() => draft.setPlanAnyway(false)}
         />
       ) : null}
-      {draft.manualOnlyUnits > 0 ? (
+      {draft.leftOutUnits > 0 ? (
         <HowToRead
-          data-testid="plan-wizard-upgrades-raidable-only"
-          summary={t("planWizard.upgrades.raidableOnlySummary", {
-            count: draft.manualOnlyUnits,
+          data-testid="plan-wizard-upgrades-left-out"
+          summary={t("planWizard.upgrades.leftOutSummary", {
+            count: draft.leftOutUnits,
           })}
         >
           <div className="flex flex-col items-start gap-2">
-            {t("planWizard.upgrades.raidableOnlyLeftOut")}
+            {t("planWizard.upgrades.leftOutBody")}
             <Button onClick={onOpenSettings} size="sm" variant="outline">
-              {t("planWizard.upgrades.raidableOnlySettings")}
+              {t("planWizard.upgrades.leftOutSettings")}
             </Button>
           </div>
         </HowToRead>

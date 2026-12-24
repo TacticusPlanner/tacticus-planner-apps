@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@/test/render"
+import { defaultPlanRaidSettings } from "@/test/fixtures/plan-raid-settings"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
@@ -101,7 +102,8 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   },
 }))
 
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async () => ({
+  ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   normalizeXpBookRarity: (rarity: string | null | undefined) =>
     rarity ?? "Legendary",
   usePlanningSettings: () => ({
@@ -115,6 +117,7 @@ vi.mock("@/shared/unit-name", () => ({
 }))
 vi.mock("../../model/shared/use-goal-catalog", () => ({
   useGoalCatalog: () => ({
+    raidSettings: defaultPlanRaidSettings,
     getEntityName: (_type: string, id: string) => `Entity ${id}`,
     upgradesById: new Map([
       [

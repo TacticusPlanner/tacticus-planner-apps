@@ -1,3 +1,5 @@
+import { RAIDS_CAMPAIGN_TYPES } from "@/shared/lib"
+import type { RaidsCampaignType } from "@/shared/lib"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { X } from "lucide-react"
@@ -36,14 +38,10 @@ import { toById, useCatalogDataset } from "@/shared/local-data"
 import { listEnemyTraits } from "../../model/battle-enemy-traits"
 import {
   emptyRaidsFilters,
-  RAIDS_CAMPAIGN_TYPES,
   RAIDS_SLOT_OPTIONS,
   RAIDS_UPGRADE_RARITIES,
 } from "../../model/raids-filters/raids-filters.domain"
-import type {
-  RaidsCampaignType,
-  RaidsFilters,
-} from "../../model/raids-filters/raids-filters.domain"
+import type { RaidsFilters } from "../../model/raids-filters/raids-filters.domain"
 import {
   pruneFactions,
   toFactionAlliance,

@@ -15,7 +15,7 @@ import {
   planFarmableBattles,
 } from "./campaign-event-eligibility"
 import { useQuery } from "@tanstack/react-query"
-import { useStoredPlanRaidableOnly } from "@/entities/planning-setting/@x/player-data-override"
+import { useStoredPlanRaidSettings } from "@/entities/planning-setting/@x/player-data-override"
 import { battleProgressQueries } from "../api/battle-progress.queries"
 import { campaignEventProgressQueries } from "../api/campaign-event-progress.queries"
 import { buildEffectiveCampaignEventProgress } from "./campaign-event-progress"
@@ -40,7 +40,11 @@ import {
  */
 export function useEligibleCampaignBattles(
   battles: CampaignBattleStorageModel[] | undefined,
-  campaignDefinitions: CampaignDefinitionStorageModel[] | undefined
+  campaignDefinitions: CampaignDefinitionStorageModel[] | undefined,
+  options?: {
+    /** Replaces the account's "Raidable only" (Raids' chip for this visit). */
+    raidableOnly?: boolean
+  }
 ) {
   const isAuthenticated = useIsAuthenticated()
   const liveProgressRead = usePlayerChunk("live-progress")
@@ -114,8 +118,8 @@ export function useEligibleCampaignBattles(
       campaignProgressByKey,
     ]
   )
-  const { on: raidableOnly, ready: raidableOnlyReady } =
-    useStoredPlanRaidableOnly()
+  const { raid, ready: raidSettingsReady } = useStoredPlanRaidSettings()
+  const raidableOnly = options?.raidableOnly ?? raid.raidableOnly
   const battleOverrides = battleOverridesQuery.data?.battles
   const manualIds = useMemo(
     () =>
@@ -140,7 +144,7 @@ export function useEligibleCampaignBattles(
   )
   return {
     /** What every plan and estimate farms: the reached battles, without the manual ones while the
-     *  account's "Raidable only" is on, else with each marked `manual` so it loses ties. */
+     *  plan's "Raidable only" is on, else with each marked `manual` so it loses ties. */
     farmableBattles,
     /** Every reached battle, manual ones included: for lists of places, never for planning. */
     availableBattles: reachedBattles,
@@ -153,7 +157,7 @@ export function useEligibleCampaignBattles(
       liveProgressRead.status === "ready" &&
       campaignProgressRead.status === "ready" &&
       campaignEventProgress.ready &&
-      raidableOnlyReady &&
+      raidSettingsReady &&
       (!isAuthenticated ||
         battleOverridesQuery.isSuccess ||
         battleOverridesQuery.isError),

@@ -61,6 +61,7 @@ export function farmUnlockPaths(params: {
   const seen = new Set<BattleId>()
   for (const location of params.farmLocations) {
     const { battleId } = location
+    if (location.excluded) continue
     if (seen.has(battleId) || params.eligibleBattleIds.has(battleId)) continue
     const battle = params.allBattlesById.get(battleId)
     if (!battle || battle.energyCost <= 0 || !dropsSomething(location)) continue

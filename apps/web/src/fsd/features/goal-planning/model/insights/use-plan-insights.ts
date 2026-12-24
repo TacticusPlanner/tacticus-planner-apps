@@ -84,6 +84,8 @@ export function usePlanInsights(
     allBattlesById,
     campaignProgressByKey,
     campaignDefinitions,
+    locationRules,
+    raidSettings,
     charactersById,
     mowsById,
     ascensionCostsById,
@@ -200,7 +202,15 @@ export function usePlanInsights(
     powerLevel,
     eliteCampaignMinPowerLevel,
   ].join("|")
-  const calculationKey = `${whatIf?.key ?? ""}:${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}`
+  // What the account's planning settings change about the run besides energy.
+  const raidSettingsKey = JSON.stringify([
+    raidSettings,
+    [...(locationRules?.excluded ?? [])].map(([material, types]) => [
+      material,
+      [...types],
+    ]),
+  ])
+  const calculationKey = `${whatIf?.key ?? ""}:${scopeKey}:${memberKey}:${inventoryKey}:${onslaughtRunsPerDay}:${progressionKey}:${eligibleBattlesKey}:${reachedBattlesKey}:${hreKey}:${raidSettingsKey}`
   // A project scope that holds none of the plan's Active goals has nothing to report.
   const hasQuery =
     isAuthenticated &&
@@ -358,6 +368,8 @@ export function usePlanInsights(
             campaignName,
             campaignFullLabel,
             dailyEnergy: planningSettings.dailyEnergy,
+            combineGoals: raidSettings.combineGoals,
+            fewerRaids: raidSettings.fewerRaids,
             onslaughtProgress,
             hreShardReasons: hreReasons,
             currentOnslaughtTokens,

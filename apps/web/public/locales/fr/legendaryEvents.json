@@ -1556,10 +1556,6 @@
       "onslaughtMissing_one": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez votre secteur d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
       "onslaughtMissing_other": "Les améliorations d'étoiles des unités {{alliances}} sont omises ou semblent plus lentes qu'elles ne le sont : indiquez vos secteurs d'Onslaught pour que le planificateur compte les fragments d'Onslaught.",
       "onslaughtLink": "Indiquer la progression d'Onslaught",
-      "raidableOnlySummary_one": "« Raidables seulement » a écarté des améliorations pour {{count}} unité",
-      "raidableOnlySummary_other": "« Raidables seulement » a écarté des améliorations pour {{count}} unités",
-      "raidableOnlyLeftOut": "Ces améliorations demandent des matériaux qui, parmi les combats que vous avez atteints, ne s'obtiennent que là où vous avez moins de 3 médailles. Obtenez-y 3 médailles ou désactivez « Raidables seulement » pour compter ces combats.",
-      "raidableOnlySettings": "Ouvrir les paramètres de planification",
       "stopLate_one": "La liste s'arrête ici : les améliorations de {{count}} unité de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
       "stopLate_other": "La liste s'arrête ici : les améliorations de {{count}} unités de plus ne seraient pas prêtes à temps pour la manche {{run}}. Les dates s'additionnent, car les objectifs sont farmés l'un après l'autre.",
       "stopUnestimated_one": "Le temps de farm des améliorations de {{count}} unité de plus ne peut pas être estimé, elles sont donc ignorées.",
@@ -1632,7 +1628,11 @@
       },
       "skip": "Ne pas suggérer {{name}}",
       "skipped": "Non suggérées :",
-      "unskip": "Suggérer à nouveau {{name}}"
+      "unskip": "Suggérer à nouveau {{name}}",
+      "leftOutSummary_one": "Vos paramètres de planification ont écarté des améliorations pour {{count}} unité",
+      "leftOutSummary_other": "Vos paramètres de planification ont écarté des améliorations pour {{count}} unités",
+      "leftOutBody": "Ces améliorations demandent des matériaux qui, parmi les combats que vous avez atteints, ne s'obtiennent que dans des combats écartés par vos paramètres de planification : ceux avec moins de 3 médailles quand « Raidables seulement » est activé, ou les types décochés dans « Lieux de raid ». Modifiez ces paramètres pour les compter.",
+      "leftOutSettings": "Ouvrir les paramètres de planification"
     },
     "teams": {
       "yours": "La vôtre",

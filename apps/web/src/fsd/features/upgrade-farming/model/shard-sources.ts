@@ -8,6 +8,7 @@ import type { AcquisitionSource } from "@/entities/goal"
 import { progressForAlliance } from "@/entities/player-data-override"
 import type { OnslaughtProgress } from "@/entities/player-data-override"
 import type { estimatePlan } from "@/entities/goal-farming"
+import type { FarmLocation } from "@/shared/lib"
 
 /** Where a unit's Unlock and Ascension goals get their shards, as saved on the goals. Null is the
  *  goals page's own default: every campaign node, nothing else. */
@@ -18,11 +19,14 @@ export interface ChainShardSources {
 
 /** Whether one of the account's eligible nodes drops the unit's regular shards. */
 export function hasReachableShardNode(
-  character: CharacterStorageModel,
+  character: { shardLocations: readonly FarmLocation[] },
   battlesById: Parameters<typeof estimatePlan>[0]["battlesById"]
 ): boolean {
   return character.shardLocations.some(
-    (location) => !location.isMythic && battlesById.has(location.battleId)
+    (location) =>
+      !location.isMythic &&
+      !location.excluded &&
+      battlesById.has(location.battleId)
   )
 }
 

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
 import shapes from "./campaign-battle-shapes.fixture.json"
-import { buildRaidsFilterBattles, raidsCampaignTypeOf } from "./campaign-type"
-import { RAIDS_CAMPAIGN_TYPES } from "./raids-filters.domain"
+import { RAIDS_CAMPAIGN_TYPES, raidsCampaignTypeOf } from "@/shared/lib"
+
+import { buildRaidsFilterBattles } from "./campaign-type"
 
 // `campaign-battle-shapes.fixture.json` is every distinct (campaign group, type, energy cost) the
 // served `campaign-battles` dataset holds (1316 battles, game version 1.42) with its group's release type.

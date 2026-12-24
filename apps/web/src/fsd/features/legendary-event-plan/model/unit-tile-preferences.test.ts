@@ -18,6 +18,7 @@ const settings = (
   preferences,
   revision: 3,
   legendaryEventTileHidden,
+  excludedRaidLocations: [],
 })
 
 describe("unitTileViewOf", () => {

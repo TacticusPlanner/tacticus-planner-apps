@@ -1,29 +1,8 @@
-## ADDED Requirements
-
-### Requirement: The Raidable only chip is the account setting
-
-The "Raidable only" chip on Today, HSE and HRE SHALL show and change the account's "Raidable only" setting (`plan-raidable-only`). It SHALL be offered whenever the page shows the chip row, whether or not the current plan has a manual battle. Its tooltip and the note shown while it is on SHALL say that it applies to every plan and goal date, not only to this page. When saving a change fails, the chip SHALL return to the stored value and an error message SHALL be shown. Quick repeated changes SHALL end on the last one chosen.
-
-#### Scenario: Turning the chip on
-
-- **WHEN** the player turns "Raidable only" on on Today
-- **THEN** Today is planned without manual battles, and so are Schedule, Goals and the HSE and HRE raid lists
-
-#### Scenario: No manual battle today
-
-- **GIVEN** today's plan raids no manual battle and the setting is off
-- **THEN** Today still offers the chip
-
-#### Scenario: Save fails
-
-- **WHEN** the player turns the chip on and saving fails
-- **THEN** the chip shows off again, an error message is shown and no plan changes
-
 ## MODIFIED Requirements
 
 ### Requirement: Only the active campaign event is farmable
 
-Standing campaign battles SHALL be eligible for raid calculations only once the player has reached them: a battle's `battleIndex` (the zero-based index `campaign-progress` payloads are keyed against for that battle's `{campaignGroupId, type}` track — distinct from the display-only `nodeNumber`) SHALL be at most that track's `highestCompletedBattleIndex`, per the `campaign-progress` chunk. That synced value is the highest index in the Tacticus API's `battles[]` list, which runs up to and including the frontier battle — the next battle not beaten yet. The frontier is eligible but SHALL be marked as a manual battle (it cannot be raided until it has 3 medals), as SHALL every battle the player's battle progress overrides record with fewer than 3 medals; the API carries no medal data. Manual battles stay eligible by default and carry a "Play manually" marker; the account's "Raidable only" setting (`plan-raidable-only`) removes them from the eligible set of every planner. A track with no `campaign-progress` entry yet SHALL be treated as not reached (no battle eligible). Unlike event campaigns, `campaign-progress` carries no separate completed-challenge-ids list, so a standing challenge battle SHALL be gated by the same `battleIndex` comparison as every other battle in its track, not treated as reachable in any order. An unreached standing battle SHALL be excluded from raid calculations the same way an unreached event-campaign battle already is: it SHALL NOT be scheduled a real raid, and a resource whose only farm location is such a battle SHALL have no farmable location today — the same outcome, not a distinct status or fallback presentation.
+Standing campaign battles SHALL be eligible for raid calculations only once the player has reached them: a battle's `battleIndex` (the zero-based index `campaign-progress` payloads are keyed against for that battle's `{campaignGroupId, type}` track — distinct from the display-only `nodeNumber`) SHALL be at most that track's `highestCompletedBattleIndex`, per the `campaign-progress` chunk. That synced value is the highest index in the Tacticus API's `battles[]` list, which runs up to and including the frontier battle — the next battle not beaten yet. The frontier is eligible but SHALL be marked as a manual battle (it cannot be raided until it has 3 medals), as SHALL every battle the player's battle progress overrides record with fewer than 3 medals; the API carries no medal data. Manual battles stay eligible by default and carry a "Play manually" marker; Raidable only (`plan-raid-settings`) removes them from the eligible set of every planner. A track with no `campaign-progress` entry yet SHALL be treated as not reached (no battle eligible). Unlike event campaigns, `campaign-progress` carries no separate completed-challenge-ids list, so a standing challenge battle SHALL be gated by the same `battleIndex` comparison as every other battle in its track, not treated as reachable in any order. An unreached standing battle SHALL be excluded from raid calculations the same way an unreached event-campaign battle already is: it SHALL NOT be scheduled a real raid, and a resource whose only farm location is such a battle SHALL have no farmable location today — the same outcome, not a distinct status or fallback presentation.
 
 A battle belonging to an event campaign SHALL be eligible only when both:
 
@@ -146,7 +125,7 @@ Assumptions this requirement depends on:
 - **AND** a needed material's only farm location is the Standard track's battle at `battleIndex: 10`
 - **WHEN** Today calculates the schedule
 - **THEN** that battle remains eligible and is marked "Play manually", since it is the frontier and has not been beaten yet
-- **AND** with the "Raidable only" setting on, it is excluded and that material has no farmable location today
+- **AND** with Raidable only on, it is excluded and that material has no farmable location today
 
 #### Scenario: A cleared standing node remains eligible
 
@@ -171,19 +150,31 @@ Assumptions this requirement depends on:
 
 ### Requirement: Today quick filters
 
-Today SHALL show a quick-filter chip row, captioned "Plan options" (they change how today's plan is built, not which rows are shown, so they are not called filters), on the page toolbar's chip row below the Find and View controls, with two chips: **Fewer raids** and **Combine goals**. Either, both or neither MAY be on. The row also holds the "Raidable only" chip, which is an account setting and follows its own rules (see "The Raidable only chip is the account setting"); "the chips" below means Fewer raids and Combine goals. Each chip SHALL carry a tooltip explaining what it does, and while a chip is on Today SHALL show one line under the row stating what it changes. The state SHALL be remembered per device (in this browser's storage, not the URL), so reload and opening Today again from the navigation restore the last chips chosen on this device; the HSE and HRE tabs show the same chips. It SHALL NOT be read from or written to the URL; unknown stored values are ignored.
+Today SHALL show a quick-filter chip row, captioned "Plan options" (they change how today's plan is built, not which rows are shown, so they are not called filters), on the page toolbar's chip row below the Find and View controls, with one chip per account raid setting (`plan-raid-settings`): raid order, Fewer raids and Raidable only. Any of them MAY be on together. The HSE and HRE tabs SHALL show the same chips.
 
-The chips SHALL change only Today's plan and Bonus Raids (including the raids-left list after the daily energy limit). Plan > Schedule, Goals estimates and dates, Insights, the HSE and HRE tabs and the Home raids widget SHALL be computed as if both chips were off. The chips combine with the applied Raids Filters.
+Each chip SHALL offer the opposite of the account's setting and SHALL be named after what it does when on:
+
+| Setting       | Account's value | Chip                |
+| ------------- | --------------- | ------------------- |
+| Raid order    | By priority     | Combine goals       |
+| Raid order    | Combined        | By priority         |
+| Fewer raids   | off             | Fewer raids         |
+| Fewer raids   | on              | All tied locations  |
+| Raidable only | off             | Raidable only       |
+| Raidable only | on              | With manual battles |
+
+A chip that is on SHALL change the plan for this visit only: it SHALL save nothing to the account, the browser or the URL, SHALL hold while the player moves between pages, and SHALL be off again after a reload. When the account's setting changes to the value a chip gives, that chip SHALL no longer be on. Each chip SHALL carry a tooltip explaining what it does, and while a chip is on Today SHALL show one line under the row stating what it changes, and one line saying that the options last for this visit and that Planning settings changes them for every plan. Chips remembered in a browser before this rule SHALL be ignored and removed.
+
+The chips SHALL change Today's plan and Bonus Raids (including the raids-left list after the daily energy limit), the HSE and HRE tabs' lists, Plan > Schedule and the "In your plan" line of the material details on those pages. Goals estimates and dates, Insights, the Legendary Event plan wizard and the Home raids widget SHALL follow the account's settings, whatever the chips say. The chips combine with the applied Raids Filters.
 
 **Fewer raids**: after the preferred nodes are chosen (least energy per item among nodes that pass the Raids Filters), only the node(s) with the highest energy cost per battle SHALL be kept. Tied nodes left after that keep the expected-gold ordering. A goal's pinned farm locations SHALL be used as chosen.
 
-**Combine goals** (in the spirit of V1's "By total materials" farm order): Today SHALL plan raids as if every in-scope goal (all goals, or the selected project's goals) were one goal, ignoring goal priority when spending energy. Inventory SHALL still be allocated to goals in priority order, and shop and Onslaught supply SHALL still be applied per goal in priority order. The remaining need of every in-scope goal, summed per resource across all of the goal's stages, SHALL form one pool, and the day's energy SHALL be spent on that pool longest-to-finish resource first (then greatest energy cost), with each node's daily attempt cap shared as usual. A resource SHALL be farmed at the nodes chosen for the highest-priority goal that needs it. Each raid entry SHALL be credited to the highest-priority goal still needing that resource (for goal totals). Today's plan and Bonus Raids SHALL then be shown as one combined list with no goal headers, ordered by each resource's pooled urgency: the days to finish it, longest first, then the energy to clear the resource's whole pooled need at the nodes it is farmed at, most first (the same order a goal group uses), with same-campaign upgrades of similar energy kept together as described under "Today and Bonus Raids prioritize long-running resources". Bonus Raids' top-entries cut SHALL be taken from that order. Each resource card SHALL show the have/need over every in-scope goal. This overrides "Today and Bonus Raids prioritize long-running resources" and goal-by-goal spending while the chip is on.
+**Combined order** (the account's raid order Combined, or the Combine goals chip; in the spirit of V1's "By total materials" farm order): Today SHALL plan raids as if every in-scope goal (all goals, or the selected project's goals) were one goal, ignoring goal priority when spending energy. Inventory SHALL still be allocated to goals in priority order, and shop and Onslaught supply SHALL still be applied per goal in priority order. The remaining need of every in-scope goal, summed per resource across all of the goal's stages, SHALL form one pool, and the day's energy SHALL be spent on that pool longest-to-finish resource first (then greatest energy cost), with each node's daily attempt cap shared as usual. A resource SHALL be farmed at the nodes chosen for the highest-priority goal that needs it. Each raid entry SHALL be credited to the highest-priority goal still needing that resource (for goal totals). The Today's plan card's header SHALL then say "all goals as one list" instead of "goal priority order". Today's plan and Bonus Raids SHALL then be shown as one combined list with no goal headers, ordered by each resource's pooled urgency: the days to finish it, longest first, then the energy to clear the resource's whole pooled need at the nodes it is farmed at, most first (the same order a goal group uses), with same-campaign upgrades of similar energy kept together as described under "Today and Bonus Raids prioritize long-running resources". Bonus Raids' top-entries cut SHALL be taken from that order. Each resource card SHALL show the have/need over every in-scope goal. This overrides "Today and Bonus Raids prioritize long-running resources" and goal-by-goal spending while the order is Combined.
 
 #### Scenario: Chips off
 
-- **GIVEN** no chip has been turned on on this device
-- **WHEN** Today loads
-- **THEN** the schedule is identical to the schedule without this requirement
+- **WHEN** Today loads and no chip has been turned on in this visit
+- **THEN** its plan follows the account's raid settings
 
 #### Scenario: Fewer raids picks the costlier tied node
 
@@ -195,7 +186,7 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 
 - **GIVEN** goal A (priority 1) needs a material that finishes in 2 days and goal B (priority 2) needs a Legendary material that takes 9 days, and the day's energy covers only one of them
 - **WHEN** Combine goals is on
-- **THEN** Today raids goal B's Legendary material, listed first in one combined list with no goal headers, and the note under the row says Plan and Goals dates still follow goal priority
+- **THEN** Today raids goal B's Legendary material, listed first in one combined list with no goal headers, and the note under the row says so
 
 #### Scenario: Combine goals pools all stages
 
@@ -208,12 +199,122 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 - **WHEN** Fewer raids and Combine goals are both on
 - **THEN** the pooled schedule uses the Fewer raids node choice
 
+#### Scenario: The account combines goals
+
+- **GIVEN** the account's raid order is Combined
+- **WHEN** Today loads
+- **THEN** it shows one combined list, and the chip reads "By priority" and is off
+- **WHEN** the player turns "By priority" on
+- **THEN** Today and Plan > Schedule are planned goal by goal, and the account's raid order stays Combined
+
 #### Scenario: Other surfaces ignore the chips
 
-- **GIVEN** Fewer raids or Combine goals is on
-- **THEN** Plan > Schedule, Goals, Insights, the HSE and HRE tabs and the Home raids widget are unchanged
+- **GIVEN** the account's settings are the defaults
+- **WHEN** the player turns on every chip
+- **THEN** Goals, Insights, the Legendary Event plan wizard and the Home raids widget are unchanged
 
 #### Scenario: State remembered per device
 
+- **GIVEN** the player turned on Fewer raids on Today
+- **WHEN** they open Plan > Schedule and come back
+- **THEN** the chip is still on and the URL has not changed
+- **WHEN** they reload the page
+- **THEN** the chip is off
+
+### Requirement: Today lays out its sections as a dashboard
+
+On Dailies › Raids, Today SHALL show, from top to bottom: the page toolbar, a row of glance tiles (see "Today shows glance tiles"), and a grid of cards: Today's plan, Bonus raids, Shop recommendations, Onslaught and Today's attempts. Each card SHALL be a named region with its own level-2 heading.
+
+The page toolbar SHALL hold, in its first row, the project selector and the Raids Filters trigger (Find) and Group by (View); the "Plan options" caption and its chips SHALL take the row below. Planning settings is the page header's Settings button. When a row is too narrow it SHALL wrap without hiding or truncating any control. While a chip is on, its one-line note SHALL appear on its own line directly below the chips.
+
+The card grid SHALL size its tracks from the width of the page content, not the viewport, so an open or collapsed section menu is accounted for:
+
+- at least 84rem: four equal tracks. Today's plan spans tracks 1–2, the third track stacks Bonus raids then Shop recommendations, and the fourth stacks Onslaught then Today's attempts;
+- at least 42rem: two tracks. Today's plan spans both, and the two stacks form the second row side by side in the same pairs;
+- below 42rem: one track, with every card stacked.
+
+Cards SHALL keep their own height, except Today's plan while it is held (see "The cards below Today's plan stay in place"). A card that sits under another in a stack SHALL start directly below it, and a card that is not rendered SHALL let the next card in its stack move up. The reading and keyboard focus order SHALL be Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts at every track count, and it SHALL match the visual order.
+
+On this page only, the content width cap SHALL be 150rem (2400px) instead of the app's default 100rem (1600px).
+
+Assumptions:
+
+- One resource card needs 20rem to stay readable, so no track is narrower than 20rem except in the one-track layout on a phone.
+- The 768px desktop/mobile breakpoint is the app's existing `useIsMobile()` split. Below it this change renders the same cards in the one-track layout; a dedicated mobile form is a separate change.
+
+#### Scenario: Four tracks on a wide monitor
+
+- **GIVEN** a 2560px-wide window with the section menu open
+- **WHEN** the user opens Dailies › Raids
+- **THEN** the content is at most 2400px wide, Today's plan spans the first two of four tracks, Bonus raids sits above Shop recommendations in the third, and Onslaught sits above Today's attempts in the fourth
+
+#### Scenario: Two tracks on a narrow desktop
+
+- **GIVEN** the page content is between 42rem and 84rem wide (for example a 1024px window with the section menu open)
+- **WHEN** Today renders
+- **THEN** Today's plan spans the full width, and below it the Bonus raids / Shop recommendations stack and the Onslaught / Today's attempts stack sit side by side
+
+#### Scenario: One track on a phone
+
+- **GIVEN** a 390px-wide viewport
+- **WHEN** Today renders
+- **THEN** the cards stack in the order Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts, with no horizontal scroll
+
+#### Scenario: Focus order follows the cards
+
+- **WHEN** a keyboard user tabs through Today at any width
+- **THEN** focus moves through Today's plan, then Bonus raids, then Shop recommendations, then Onslaught, then Today's attempts
+
+#### Scenario: Missing cards close up
+
+- **GIVEN** there are no Bonus raids entries below the energy limit and no goal needs an Onslaught run today
+- **WHEN** Today renders with four tracks
+- **THEN** Shop recommendations is at the top of the third track and Today's attempts is at the top of the fourth, with no empty space reserved above them
+
+#### Scenario: Wider cap applies to Raids only
+
+- **WHEN** the user opens Dailies › HSE on the same 2560px window
+- **THEN** its content is still capped at 1600px
+
+#### Scenario: Controls wrap without truncation
+
+- **GIVEN** the German UI and a page content width too narrow for the controls on one line
+- **WHEN** Today renders
+- **THEN** Group by wraps under the Find controls, still at the right, and every label is shown in full
+
+#### Scenario: Quick filter note under the row
+
 - **WHEN** the player turns on Combine goals
-- **THEN** the URL does not change; reloading keeps the chip on, and opening Today from the navigation on the same device shows Combine goals on
+- **THEN** its one-line note appears directly below the chips
+
+#### Scenario: Tour steps point at the cards
+
+- **WHEN** a user runs the Today tour on desktop or mobile
+- **THEN** the schedule step highlights the Today's plan area (Bonus raids in its place at the energy limit), the energy step highlights the Daily energy used tile, the campaign event step highlights the Campaign event tile, and the Today's attempts and Onslaught steps highlight their cards
+- **AND** the navigation step highlights the section menu on desktop (its reopen toggle when collapsed) and the section tabs on mobile
+- **AND** a step whose card is left out today (Onslaught, or the shop offer groups when nothing is worth buying) is dropped from the tour rather than left without a target
+
+### Requirement: CE nodes only quick filter
+
+Today's quick filters SHALL include a **CE nodes only** chip. It SHALL be offered only while live progress names an active campaign event and the player has reached at least one of its nodes (per "Only the active campaign event is farmable"), and also while it is on so it can be turned off. It SHALL carry a tooltip and show a note line while on, like the other chips.
+
+It is a real quick filter, not a planning option (Severyn, 2026-11): a shortcut to the Raids Filters' Locations › Types. It SHALL be on exactly while the applied types are Standard and Extremis (the campaign event tracks) and nothing else. Turning it on SHALL set the types to Standard and Extremis, and turning it off SHALL clear the types; the other Raids Filters SHALL be kept either way. It SHALL NOT be one of the visit's plan options, and it SHALL NOT change how the plan picks nodes beyond what that filter does. The HSE tab SHALL hide it. It replaced "CE nodes first"; a stored "CE nodes first" choice is an unknown value and is dropped.
+
+#### Scenario: Turning it on sets the location types
+
+- **GIVEN** a campaign event is running and the player has reached a node of it, and the Raids Filters keep 5-slot Mirror nodes
+- **WHEN** the player turns on CE nodes only
+- **THEN** the Raids Filters keep 5-slot Standard and Extremis nodes
+- **WHEN** the player turns it off
+- **THEN** the Raids Filters keep 5-slot nodes of every type
+
+#### Scenario: Set from the Raids Filters
+
+- **GIVEN** the player picks Standard and Extremis as the only types in the Raids Filters
+- **THEN** the CE nodes only chip shows as on
+
+#### Scenario: No running event
+
+- **GIVEN** live progress names no active campaign event
+- **WHEN** Today loads with CE nodes only off
+- **THEN** the chip is not offered

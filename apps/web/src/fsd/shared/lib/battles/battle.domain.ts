@@ -21,6 +21,9 @@ export interface FarmLocation {
   // type-checking without new per-call-site normalization; a consumer that cares about the
   // distinction (only `selectFarmNodes`'s tie-break) treats an absent key the same as `null`.
   expectedGold?: number | null
+  // The account's planning settings rule this battle out for this resource (`withLocationRules`): a
+  // plan farms it only when a goal names it.
+  excluded?: boolean
 }
 
 export interface Battle {

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { act, renderHook, waitFor } from "@/test/render"
 
-import { usePlanRaidableOnly } from "./use-plan-raidable-only"
+import { usePlanPreference } from "./use-plan-preference"
 
 const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }))
 vi.mock("@/shared/api", async (importOriginal) => {
@@ -32,9 +32,11 @@ beforeEach(() => {
 })
 
 const renderSetting = () =>
-  renderHook(() => usePlanRaidableOnly(), { auth: { authenticated: true } })
+  renderHook(() => usePlanPreference("PlanRaidableOnly"), {
+    auth: { authenticated: true },
+  })
 
-describe("usePlanRaidableOnly", () => {
+describe("usePlanPreference", () => {
   it("saves two quick changes in turn and ends on the last one", async () => {
     const { result } = renderSetting()
 

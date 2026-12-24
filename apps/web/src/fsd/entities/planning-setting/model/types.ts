@@ -15,6 +15,7 @@ export const defaultPlanningSettings: PlanningSettings = {
   preferences: [],
   revision: 0,
   legendaryEventTileHidden: [],
+  excludedRaidLocations: [],
 }
 
 /** An on/off account preference (spec: user preference flags): listed in `preferences` when on. Every

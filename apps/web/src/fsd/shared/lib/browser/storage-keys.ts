@@ -34,7 +34,7 @@ export const preferenceRecords = {
     "sort",
     "insightsMaterials",
   ],
-  dailies: ["quickFilters", "raidGrouping", "raidSort", "raidsFilters"],
+  dailies: ["raidGrouping", "raidSort", "raidsFilters"],
   guildRaid: ["highlightMe"],
   guildWar: ["zone", "level", "picksWar", "rarity", "cell"],
   home: [

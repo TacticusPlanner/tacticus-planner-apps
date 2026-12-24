@@ -1,0 +1,126 @@
+import { useState } from "react"
+import { useTranslation } from "react-i18next"
+import { shardIcon } from "@workspace/game-catalog"
+import { Button } from "@workspace/ui/components/button"
+import { Checkbox } from "@workspace/ui/components/checkbox"
+
+import { RAIDS_CAMPAIGN_TYPES } from "@/shared/lib"
+import { CollapsibleSection, EntityIcon, RarityIcon } from "@/shared/ui"
+
+import { isLocationAllowed, RAID_MATERIALS } from "../model/raid-location-rules"
+import type { RaidLocation, RaidMaterial } from "../model/raid-location-rules"
+
+/**
+ * Which campaign battles plans may use, per upgrade rarity and for shards (V1's Custom locations
+ * matrix). Everything is allowed until a box is cleared. Closed by default, its summary saying how
+ * many boxes are cleared.
+ */
+export function RaidLocationsField({
+  excluded,
+  onAllowedChange,
+  onAllowAll,
+}: {
+  excluded: readonly RaidLocation[]
+  onAllowedChange: (cell: RaidLocation, allowed: boolean) => void
+  onAllowAll: () => void
+}) {
+  const { t } = useTranslation(["common", "progression"])
+  const [open, setOpen] = useState(false)
+  const materialName = (material: RaidMaterial) =>
+    material === "Shard"
+      ? t("goals.planningSettings.shards")
+      : t(`progression:rarities.${material}`)
+
+  return (
+    <CollapsibleSection
+      headingLevel="h3"
+      onOpenChange={setOpen}
+      open={open}
+      summary={
+        excluded.length === 0
+          ? t("goals.planningSettings.locationsAll")
+          : t("goals.planningSettings.locationsLeftOut", {
+              count: excluded.length,
+            })
+      }
+      summaryTestId="planning-settings-locations-summary"
+      testId="planning-settings-locations"
+      title={t("goals.planningSettings.locations")}
+      toggleTestId="planning-settings-locations-toggle"
+    >
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-sm text-muted-foreground">
+          {t("goals.planningSettings.locationsHint")}
+        </p>
+        <table className="w-full table-fixed">
+          <thead>
+            <tr>
+              <th className="w-7" />
+              {RAIDS_CAMPAIGN_TYPES.map((type) => (
+                <th
+                  className="pb-1 text-center text-xs font-normal text-muted-foreground"
+                  key={type}
+                  scope="col"
+                >
+                  {t(`goals.planningSettings.campaignTypes.${type}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {RAID_MATERIALS.map((material) => (
+              <tr key={material}>
+                <th scope="row">
+                  {material === "Shard" ? (
+                    <EntityIcon
+                      alt={materialName(material)}
+                      size="icon"
+                      src={shardIcon("Regular")}
+                    />
+                  ) : (
+                    <RarityIcon rarity={material} />
+                  )}
+                </th>
+                {RAIDS_CAMPAIGN_TYPES.map((campaignType) => {
+                  const cell = { material, campaignType }
+                  return (
+                    <td key={campaignType}>
+                      <div className="flex h-9 items-center justify-center">
+                        <Checkbox
+                          aria-label={t(
+                            "goals.planningSettings.locationsCell",
+                            {
+                              material: materialName(material),
+                              type: t(
+                                `goals.planningSettings.campaignTypes.${campaignType}`
+                              ),
+                            }
+                          )}
+                          checked={isLocationAllowed(excluded, cell)}
+                          data-testid={`planning-settings-location-${material}-${campaignType}`}
+                          onCheckedChange={(checked) =>
+                            onAllowedChange(cell, checked === true)
+                          }
+                        />
+                      </div>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {excluded.length > 0 ? (
+          <Button
+            data-testid="planning-settings-locations-reset"
+            onClick={onAllowAll}
+            size="sm"
+            variant="outline"
+          >
+            {t("goals.planningSettings.locationsReset")}
+          </Button>
+        ) : null}
+      </div>
+    </CollapsibleSection>
+  )
+}

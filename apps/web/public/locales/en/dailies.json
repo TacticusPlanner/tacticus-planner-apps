@@ -291,8 +291,8 @@
     "shards": "{{unit}} shards"
   },
   "plan": {
-    "combinedNote": "Combine goals is on: this plan treats all goals as one list, as Dailies › Raids does. Each count covers every goal. Goals dates still follow goal priority.",
-    "combinedChange": "Change it in Raids",
+    "combinedNote": "The raid order is Combined: this plan treats all goals as one list, so each count covers every goal.",
+    "combinedChange": "Change it in Planning settings",
     "summary": {
       "days": "Total days",
       "energy": "Total energy",
@@ -341,7 +341,9 @@
       "first": "← Day {{day}}",
       "last": "Day {{day}} →",
       "hint": "Click a unit to highlight its upgrades across all days."
-    }
+    },
+    "visitNote": "Plan options picked in Raids change this plan for this visit: {{options}}. Goal dates follow your planning settings.",
+    "visitChange": "Change it in Raids"
   },
   "tour": {
     "guildRaids": {
@@ -400,7 +402,7 @@
         },
         "quickFilters": {
           "title": "Plan options",
-          "content": "Switch today's plan for a day. Fewer raids uses the locations that need fewer raid tickets for the same materials. Combine goals combines all goals' materials and farms them as if they were one goal. Plan › Schedule follows Combine goals too; Goals dates are not affected."
+          "content": "Switch the plan for this visit. Each option does the opposite of your planning settings: for example Combine goals farms all goals' materials as if they were one goal, and reads By priority when your account already combines them. Plan › Schedule follows these too; goal dates follow Planning settings."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -702,31 +704,40 @@
     "rarity": "Rarity",
     "help": {
       "time": "Upgrades that take longest to finish first. Applies to Today and Bonus raids on this device.",
-      "rarity": "Shards first, then highest rarity (Mythic to Common), then time to finish. Turn on Combine goals to sort across all goals. Only the order changes, not what gets raided."
+      "rarity": "Shards first, then highest rarity (Mythic to Common), then time to finish. Combine goals to sort across all goals. Only the order changes, not what gets raided."
     }
   },
   "quickFilters": {
     "label": "Plan options",
     "helpLabel": "What the plan options do",
-    "saveFailed": "Raidable only could not be saved.",
     "chip": {
       "fewerRaids": "Fewer raids",
       "combineGoals": "Combine goals",
       "raidableOnly": "Raidable only",
-      "ceNodesOnly": "CE nodes only"
+      "ceNodesOnly": "CE nodes only",
+      "tiedLocations": "All tied locations",
+      "byPriority": "By priority",
+      "withManual": "With manual battles"
     },
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
       "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
       "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
-      "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types."
+      "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types.",
+      "tiedLocations": "Your planning settings use Fewer raids. This raids every location that costs the same energy per item, not only the ones with the most energy per battle.",
+      "byPriority": "Your planning settings combine all goals into one list. This plans goal by goal instead, in priority order.",
+      "withManual": "Your planning settings leave out battles you can't raid yet (fewer than 3 medals). This counts them too, marked “Play manually”."
     },
     "note": {
       "fewerRaids": "Fewer raids: tied locations with more energy per battle are used, so the same materials take fewer raids.",
-      "combineGoals": "Combine goals: today's raids and Plan › Schedule treat all goals as one list, the materials that take longest to finish first. Goals dates still follow goal priority.",
+      "combineGoals": "Combine goals: all goals are one list, the materials that take longest to finish first.",
       "raidableOnly": "Raidable only: battles that need to be played manually are replaced with raidable locations.",
-      "ceNodesOnly": "CE nodes only: Filters › Locations › Types is set to Standard and Extremis."
-    }
+      "ceNodesOnly": "CE nodes only: Filters › Locations › Types is set to Standard and Extremis.",
+      "tiedLocations": "All tied locations: every location that costs the same energy per item is used.",
+      "byPriority": "By priority: goals are planned one by one, in priority order.",
+      "withManual": "With manual battles: battles you have to play yourself count too."
+    },
+    "visitOnly": "These options change Raids and Plan › Schedule for this visit only. Goal dates follow your planning settings."
   },
   "hse": {
     "title": "Home Screen Event",

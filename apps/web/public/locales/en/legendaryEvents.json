@@ -1556,10 +1556,6 @@
       "onslaughtMissing_one": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sector so the planner can count Onslaught shards.",
       "onslaughtMissing_other": "Star upgrades for {{alliances}} units are left out or look slower than they are: set your Onslaught sectors so the planner can count Onslaught shards.",
       "onslaughtLink": "Set Onslaught progress",
-      "raidableOnlySummary_one": "Raidable only left out upgrades for {{count}} unit",
-      "raidableOnlySummary_other": "Raidable only left out upgrades for {{count}} units",
-      "raidableOnlyLeftOut": "These upgrades need materials that, among the battles you've reached, drop only where you have fewer than 3 medals. Get 3 medals there, or turn Raidable only off to count those battles.",
-      "raidableOnlySettings": "Open planning settings",
       "stopLate_one": "The list stops here: {{count}} more unit's upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
       "stopLate_other": "The list stops here: {{count}} more units' upgrades wouldn't be ready in time for run {{run}}. Ready dates add up, because the goals are farmed one after another.",
       "stopUnestimated_one": "Farming time can't be estimated for {{count}} more unit's upgrades, so they're left out.",
@@ -1632,7 +1628,11 @@
       },
       "skip": "Don't suggest {{name}}",
       "skipped": "Not suggested:",
-      "unskip": "Suggest {{name}} again"
+      "unskip": "Suggest {{name}} again",
+      "leftOutSummary_one": "Your planning settings left out upgrades for {{count}} unit",
+      "leftOutSummary_other": "Your planning settings left out upgrades for {{count}} units",
+      "leftOutBody": "These upgrades need materials that, among the battles you've reached, drop only at battles your planning settings leave out: ones with fewer than 3 medals while Raidable only is on, or types cleared under Raid locations. Change those settings to count them.",
+      "leftOutSettings": "Open planning settings"
     },
     "teams": {
       "yours": "Yours",

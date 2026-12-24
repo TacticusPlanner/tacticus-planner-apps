@@ -387,7 +387,7 @@ describe("createFarmingDaysEstimator", () => {
 
       expect(estimate(rankUp)).toBeNull()
       expect(estimate({ ...rankUp, rankEnd: "Stone3" })).toBeNull()
-      expect([...estimate.manualOnlyUnitIds]).toEqual(["hero1"])
+      expect([...estimate.leftOutUnitIds]).toEqual(["hero1"])
     })
 
     it("does not count a material no reached battle drops", () => {
@@ -399,7 +399,7 @@ describe("createFarmingDaysEstimator", () => {
       )
 
       expect(estimate(rankUp)).toBeNull()
-      expect(estimate.manualOnlyUnitIds.size).toBe(0)
+      expect(estimate.leftOutUnitIds.size).toBe(0)
     })
 
     it("does not count a unit that also needs a locked material", () => {
@@ -436,7 +436,7 @@ describe("createFarmingDaysEstimator", () => {
       )
 
       expect(estimate(rankUp)).toBeNull()
-      expect(estimate.manualOnlyUnitIds.size).toBe(0)
+      expect(estimate.leftOutUnitIds.size).toBe(0)
     })
   })
 

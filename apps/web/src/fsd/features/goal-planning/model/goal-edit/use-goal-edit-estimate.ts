@@ -152,6 +152,7 @@ export function useGoalEditEstimate({
             upgradesById: catalog.upgradesById,
             battlesById: catalog.battlesById,
             dailyEnergy,
+            fewerRaids: catalog.raidSettings.fewerRaids,
             flatSuppliers: suppliers,
           })
         : null,
@@ -161,6 +162,7 @@ export function useGoalEditEstimate({
       suppliers,
       catalog.upgradesById,
       catalog.battlesById,
+      catalog.raidSettings,
       dailyEnergy,
     ]
   )

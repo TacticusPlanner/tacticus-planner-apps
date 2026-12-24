@@ -61,7 +61,6 @@ export const preferenceMoves: readonly PreferenceMove[] = [
   move("goals.overview.targetedFit", "goals", "targetedFit"),
   move("goals.overview.sort", "goals", "sort"),
   move("goals.insights.materials-show.v1", "goals", "insightsMaterials"),
-  move("dailies.quick-filters.v1", "dailies", "quickFilters"),
   move("dailies.raid-grouping.v1", "dailies", "raidGrouping"),
   move("raids-filters.v1", "dailies", "raidsFilters", "json"),
   move("guildWar.zone", "guildWar", "zone"),
@@ -179,12 +178,13 @@ export const accountMoves: readonly (readonly [string[], StorageKey])[] = [
 const oldShownTokensPrefix = "tp.session.lre.shownTokens."
 
 /** Keys nothing reads any more: the Arena Dailies page, the project detail view, the beta promo,
- *  and the device-wide redirect marker that moved to `sessionStorage`. */
+ *  Raids' plan option chips (account settings since), and the device-wide redirect marker that moved to `sessionStorage`. */
 export const removedKeys: readonly string[] = [
   "tp.auth.pendingRedirect",
   "tp.dailies.arena.mode",
   "tp.dailies.arena.preferences",
   "goals.projectDetail.group",
+  "dailies.quick-filters.v1",
   "home-beta-promo-dismissed",
 ]
 

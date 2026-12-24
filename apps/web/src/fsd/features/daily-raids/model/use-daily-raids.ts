@@ -12,7 +12,13 @@ import {
   onslaughtProgressQueries,
   useEligibleCampaignBattles,
 } from "@/entities/player-data-override"
-import { usePlanningSettings } from "@/entities/planning-setting"
+import {
+  usePlanningSettings,
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import {
   mapCampaignBattleStorageToDomain,
   mapCharacterStorageToDomain,
@@ -82,13 +88,15 @@ export function useDailyRaids(
     /** The HSE farm list's order (`planEventFarm`); points per energy by default. */
     eventFarmOrder?: EventFarmOrder
     missionRaids?: MissionRaidsRequest
+    /** The raid settings with this visit's chips (`useTodayQuickFilters`); the account's by default. */
     quickFilters?: TodayQuickFilterOptions
   }
 ): DailyRaidsViewModel {
   const homeScreenEventRule = options?.homeScreenEventRule
   const missionRequest = options?.missionRaids
-  const fewerRaids = options?.quickFilters?.fewerRaids ?? false
-  const combineGoals = options?.quickFilters?.combineGoals ?? false
+  const { raid: accountRaidSettings } = useStoredPlanRaidSettings()
+  const { fewerRaids, combineGoals, raidableOnly } =
+    options?.quickFilters ?? accountRaidSettings
   const eventFarmOrder = options?.eventFarmOrder ?? "points"
   const { t } = useTranslation([
     "dailies",
@@ -124,11 +132,25 @@ export function useDailyRaids(
   const playerCharactersRead = usePlayerChunk("characters", toByUnitId)
   const playerMowsRead = usePlayerChunk("mows", toByUnitId)
   const inventoryShardsRead = usePlayerChunk("inventory-shards", toByUnitId)
-  const charactersById = readyData(charactersRead)
+  const catalogCharactersById = readyData(charactersRead)
   const mowsById = readyData(mowsRead)
-  const upgradesById = readyData(upgradesRead)
+  const catalogUpgradesById = readyData(upgradesRead)
   const battles = readyData(battlesRead)
   const campaignDefinitions = readyData(campaignDefinitionsRead)
+  // The account's raid locations matrix, carried by the farm locations themselves.
+  const locationRules = useRaidLocationRules(battles, campaignDefinitions)
+  const upgradesById = useMemo(
+    () =>
+      catalogUpgradesById &&
+      withLocationRules(catalogUpgradesById, locationRules),
+    [catalogUpgradesById, locationRules]
+  )
+  const charactersById = useMemo(
+    () =>
+      catalogCharactersById &&
+      withShardLocationRules(catalogCharactersById, locationRules),
+    [catalogCharactersById, locationRules]
+  )
   const {
     farmableBattles,
     availableBattles,
@@ -137,7 +159,7 @@ export function useDailyRaids(
     todaysBattleAttempts,
     ready: eligibilityReady,
     isError: eligibilityError,
-  } = useEligibleCampaignBattles(battles, campaignDefinitions)
+  } = useEligibleCampaignBattles(battles, campaignDefinitions, { raidableOnly })
   const ascensionCostsById = readyData(ascensionCostsRead)
   const unlockShardCostsById = readyData(unlockShardCostsRead)
   const onslaughtRewards = readyData(onslaughtRewardsRead)
@@ -205,7 +227,7 @@ export function useDailyRaids(
     [battles]
   )
   // Eligibility-restricted — only this map feeds the scheduling/estimate engine (calculateDailyRaids).
-  // With the account's "Raidable only" on, the battles that must be played manually are not in it, so
+  // With "Raidable only" on, the battles that must be played manually are not in it, so
   // the plan swaps in raidable nodes for the same materials (or reports them blocked when none is left).
   const battlesById = useMemo(
     () =>
@@ -460,7 +482,7 @@ export function useDailyRaids(
       dailyEnergy,
       raidsFilters,
       filterBattlesById,
-      quickFilters: { fewerRaids, combineGoals },
+      raidSettings: { fewerRaids, combineGoals },
       attemptsLeftByBattle,
       energyUsedToday: realEnergyUsedToday,
       eventFarm: farm

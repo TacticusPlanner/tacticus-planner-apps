@@ -1,3 +1,4 @@
+import { Button } from "@workspace/ui/components/button"
 import { useMemo, useState } from "react"
 import { BatteryLow, CalendarClock, CalendarDays } from "lucide-react"
 import { raidTicketIcon } from "@workspace/game-catalog"
@@ -14,6 +15,8 @@ import {
   PlanUnitFilter,
   RaidState,
   useDailyRaids,
+  planChipsOn,
+  quickFilterCopy,
   useTodayQuickFilters,
 } from "@/features/daily-raids"
 import type { DailyRaidsReadyViewModel } from "@/features/daily-raids"
@@ -37,9 +40,9 @@ import { useScheduleTutorial } from "./schedule-page.tutorial"
 /**
  * Plan > Schedule: the day-by-day continuation of Today's raid plan (formerly Dailies > Raids >
  * Raids Plan). Its project selection (default: all goals) is the shared, remembered one Dailies and
- * Insights use, in the page toolbar's Find slot. Dailies > Raids' Combine goals applies here too, so
- * both pages plan and count the same (a note says so while it is on); its other plan options only
- * change today. The page carries its own
+ * Insights use, in the page toolbar's Find slot. It plans with the account's raid settings and
+ * the options picked in Dailies > Raids for this visit, so both pages plan and count the same (a note
+ * says so while goals are combined or an option is on). The page carries its own
  * Planning Settings (the page header's Settings button) since every total here depends on daily
  * energy. The dailies namespace is kept for its copy - it is
  * preloaded app-wide (see nav-items.ts) and the keys did not change meaning by moving sections.
@@ -49,11 +52,10 @@ export function SchedulePage() {
   const projects = useProjects()
   const [projectId, setProjectId] = useSelectedProjectId(projects)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [quickFilters] = useTodayQuickFilters()
-  const combineGoals = quickFilters.includes("combineGoals")
-  const raids = useDailyRaids(projectId, {
-    quickFilters: { fewerRaids: false, combineGoals },
-  })
+  const quickFilters = useTodayQuickFilters()
+  const { account, options } = quickFilters
+  const visitOptions = planChipsOn(account, options)
+  const raids = useDailyRaids(projectId, { quickFilters: options })
   useScheduleTutorial()
 
   return (
@@ -79,17 +81,43 @@ export function SchedulePage() {
         }
         testId="schedule-toolbar"
       />
-      {combineGoals ? (
+      {options.combineGoals ? (
         <p
           className="text-xs text-muted-foreground"
           data-testid="schedule-combined-note"
         >
-          {t("plan.combinedNote")}{" "}
+          {t("plan.combinedNote")}
+          {account.combineGoals ? (
+            <>
+              {" "}
+              <Button
+                className="h-auto p-0 text-xs"
+                onClick={() => setSettingsOpen(true)}
+                variant="link"
+              >
+                {t("plan.combinedChange")}
+              </Button>
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      {visitOptions.length > 0 ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="schedule-visit-note"
+        >
+          {t("plan.visitNote", {
+            options: visitOptions
+              .map((chip) =>
+                t(`quickFilters.chip.${quickFilterCopy(chip, account)}`)
+              )
+              .join(", "),
+          })}{" "}
           <Link
             className="font-medium text-foreground underline-offset-4 hover:underline"
             to="/dailies/raids"
           >
-            {t("plan.combinedChange")}
+            {t("plan.visitChange")}
           </Link>
         </p>
       ) : null}

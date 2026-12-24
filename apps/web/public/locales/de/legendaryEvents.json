@@ -1556,10 +1556,6 @@
       "onslaughtMissing_one": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deinen Onslaught-Sektor fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtMissing_other": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deine Onslaught-Sektoren fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtLink": "Onslaught-Fortschritt festlegen",
-      "raidableOnlySummary_one": "„Nur raidbar“ hat Upgrades für {{count}} Einheit ausgelassen",
-      "raidableOnlySummary_other": "„Nur raidbar“ hat Upgrades für {{count}} Einheiten ausgelassen",
-      "raidableOnlyLeftOut": "Diese Upgrades brauchen Materialien, die du unter den erreichten Kämpfen nur dort bekommst, wo du weniger als 3 Medaillen hast. Hole dort 3 Medaillen oder schalte „Nur raidbar“ aus, um diese Kämpfe mitzuzählen.",
-      "raidableOnlySettings": "Planungseinstellungen öffnen",
       "stopLate_one": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheit wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
       "stopLate_other": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheiten wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
       "stopUnestimated_one": "Für die Upgrades von {{count}} weiteren Einheit lässt sich die Farmzeit nicht schätzen, daher werden sie ausgelassen.",
@@ -1632,7 +1628,11 @@
       },
       "skip": "{{name}} nicht vorschlagen",
       "skipped": "Nicht vorgeschlagen:",
-      "unskip": "{{name}} wieder vorschlagen"
+      "unskip": "{{name}} wieder vorschlagen",
+      "leftOutSummary_one": "Deine Planungseinstellungen haben Upgrades für {{count}} Einheit ausgelassen",
+      "leftOutSummary_other": "Deine Planungseinstellungen haben Upgrades für {{count}} Einheiten ausgelassen",
+      "leftOutBody": "Diese Upgrades brauchen Materialien, die du unter den erreichten Kämpfen nur bei Kämpfen bekommst, die deine Planungseinstellungen auslassen: solche mit weniger als 3 Medaillen, solange „Nur raidbar“ an ist, oder unter „Raid-Orte“ abgewählte Typen. Ändere diese Einstellungen, um sie mitzuzählen.",
+      "leftOutSettings": "Planungseinstellungen öffnen"
     },
     "teams": {
       "yours": "Deins",

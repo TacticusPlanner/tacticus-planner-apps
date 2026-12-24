@@ -1,53 +1,58 @@
+import type { PlanRaidSettings } from "@/entities/planning-setting"
+
+/** The chips that switch an account planning setting to its opposite for this visit. */
+const PLAN_CHIPS = ["fewerRaids", "combineGoals", "raidableOnly"] as const
+export type PlanChip = (typeof PLAN_CHIPS)[number]
+
 /** Today's quick filters, in display order (daily-raids-today spec: *Today quick filters*). */
-export const TODAY_QUICK_FILTERS = [
-  "fewerRaids",
-  "combineGoals",
-  "raidableOnly",
-  "ceNodesOnly",
-] as const
+export const TODAY_QUICK_FILTERS = [...PLAN_CHIPS, "ceNodesOnly"] as const
 export type TodayQuickFilter = (typeof TODAY_QUICK_FILTERS)[number]
 
-/** The engine options the quick filters switch on; both off is the default schedule. "Raidable only"
- *  has none: every plan reads that account setting itself (`farmableBattles`). Nor has "CE nodes
- *  only": it is a shortcut to the Raids Filters' locations (`use-today-quick-filters`). */
-export type TodayQuickFilterOptions = {
-  fewerRaids: boolean
-  combineGoals: boolean
-}
+/** The raid settings a plan runs with: the account's, with the chips that are on applied. "CE nodes
+ *  only" has none: it is a shortcut to the Raids Filters' locations (`use-today-quick-filters`). */
+export type TodayQuickFilterOptions = PlanRaidSettings
 
 export const isTodayQuickFilter = (value: string): value is TodayQuickFilter =>
   (TODAY_QUICK_FILTERS as readonly string[]).includes(value)
 
-/** The stored quick filters as a comma list: unknown values are dropped, display order kept. */
-export function parseTodayQuickFilters(
-  value: string | null
-): TodayQuickFilter[] {
-  const values = new Set((value ?? "").split(","))
-  return TODAY_QUICK_FILTERS.filter((quick) => values.has(quick))
+/** What a chip is named after: what turning it on does. A chip offers the opposite of the account's
+ *  setting, so with goals combined by default it reads "By priority". */
+const OPPOSITE_COPY = {
+  fewerRaids: "tiedLocations",
+  combineGoals: "byPriority",
+  raidableOnly: "withManual",
+} as const satisfies Record<PlanChip, string>
+export type QuickFilterCopy =
+  TodayQuickFilter | (typeof OPPOSITE_COPY)[PlanChip]
+
+export function quickFilterCopy(
+  quick: TodayQuickFilter,
+  account: PlanRaidSettings
+): QuickFilterCopy {
+  return quick !== "ceNodesOnly" && account[quick]
+    ? OPPOSITE_COPY[quick]
+    : quick
 }
 
-/** The chips this browser remembers. "Raidable only" is the account's and "CE nodes only" reads from
- *  the Raids Filters, so neither is stored here. */
-const isDeviceQuickFilter = (quick: TodayQuickFilter): boolean =>
-  quick !== "raidableOnly" && quick !== "ceNodesOnly"
+/** The plan chips that are on: every setting this visit uses differently from the account. */
+export function planChipsOn(
+  account: PlanRaidSettings,
+  options: PlanRaidSettings
+): PlanChip[] {
+  return PLAN_CHIPS.filter((chip) => options[chip] !== account[chip])
+}
 
-/** The stored value for `filters`, or `null` when none of the remembered ones is on. */
-export function serializeTodayQuickFilters(
-  filters: readonly TodayQuickFilter[]
-): string | null {
-  const ordered = TODAY_QUICK_FILTERS.filter(
-    (quick) => isDeviceQuickFilter(quick) && filters.includes(quick)
+/** What `chips` change for this visit: the opposite of the account's value, for the ones that are on. */
+export function visitOptions(
+  account: PlanRaidSettings,
+  chips: readonly TodayQuickFilter[]
+): Partial<PlanRaidSettings> {
+  return Object.fromEntries(
+    PLAN_CHIPS.filter((chip) => chips.includes(chip)).map((chip) => [
+      chip,
+      !account[chip],
+    ])
   )
-  return ordered.length > 0 ? ordered.join(",") : null
-}
-
-export function todayQuickFilterOptions(
-  filters: readonly TodayQuickFilter[]
-): TodayQuickFilterOptions {
-  return {
-    fewerRaids: filters.includes("fewerRaids"),
-    combineGoals: filters.includes("combineGoals"),
-  }
 }
 
 /** The Raids Filters locations "CE nodes only" sets: the campaign event tracks. */

@@ -52,16 +52,15 @@ export type EstimatePlanParams = {
    *  a need whose nodes were raided out today moves to the next day instead of being "farmed" again
    *  at an exhausted node. */
   energyUsedToday?: number
-  /** Today quick filter "Fewer raids": among nodes tied on least energy per item, keep only the
-   *  costliest per battle. Only Today and Bonus Raids pass it. */
+  /** "Fewer raids" (planning setting, or Raids' chip): among nodes tied on least energy per item, keep
+   *  only the costliest per battle. */
   fewerRaids?: boolean
   /** Nodes a material is farmed at when any of them drops it (cheapest among them), instead of at
    *  a cheaper other node. Only the HRE mission's run passes it (its cheap nodes). */
   preferredBattleIds?: ReadonlySet<BattleId>
-  /** Today switch "Combine goals" (like V1's "By total materials" farm order): spend each day's
-   *  energy on one pool of every goal's remaining need (all stages), longest-to-finish first, as if
-   *  every goal were one, instead of goal by goal in priority order. Only Dailies > Raids and
-   *  Plan > Schedule pass it. */
+  /** Raid order "Combined" (planning setting, or Raids' chip; V1's "By total materials" farm order):
+   *  spend each day's energy on one pool of every goal's remaining need (all stages),
+   *  longest-to-finish first, as if every goal were one, instead of goal by goal in priority order. */
   combineGoals?: boolean
 }
 
@@ -106,7 +105,7 @@ function toCheckpoints(
 }
 
 /**
- * One day of the "Combine goals" switch: every pending goal's remaining need, summed per resource
+ * One day of the Combined raid order: every pending goal's remaining need, summed per resource
  * across all its stages, is spent as one pool by `spendDay` (longest-to-finish resource first). A
  * resource is farmed at the nodes picked for the highest-priority goal that needs it; what it yields
  * is taken off the goals' stages in priority order, and each raid entry is credited to that same
