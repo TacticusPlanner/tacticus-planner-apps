@@ -166,6 +166,8 @@ export function PlanningSettingsDialog({
         <XpIncomeField
           bookRarity={editor.xpBookRarity}
           income={editor.xpIncome}
+          settingsStatus={editor.settingsStatus}
+          onRetrySettings={editor.retrySettings}
           onChange={(income) => change(() => editor.changeXpIncome(income))}
         />
 

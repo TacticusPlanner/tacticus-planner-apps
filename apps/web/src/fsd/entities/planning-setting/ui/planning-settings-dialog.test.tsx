@@ -1,7 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from "@/test/render"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { save, readSettings, settings } = vi.hoisted(() => ({
+const { save, readSettings, settings, roster } = vi.hoisted(() => ({
+  /** The roster chunk's read. */
+  roster: {
+    status: "ready",
+    data: [] as unknown[] | null,
+    retry: vi.fn(),
+  },
   save: vi.fn(),
   readSettings: vi.fn(),
   settings: {
@@ -17,8 +23,12 @@ const onOpenChange = vi.fn()
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, values?: { xp?: string }) =>
-      values?.xp ? `${key} ${values.xp} XP` : key,
+    t: (key: string, values?: { xp?: string; field?: string }) =>
+      values?.xp
+        ? `${key} ${values.xp} XP`
+        : values?.field
+          ? `${key}: ${values.field}`
+          : key,
     i18n: { resolvedLanguage: "en" },
   }),
 }))
@@ -39,7 +49,7 @@ vi.mock("@/shared/local-data", async () => {
     useCatalogDataset: (key: string, select?: (value: unknown[]) => unknown) =>
       ready(records[key] ?? [], select),
     usePlayerChunk: (_key: string, select?: (value: unknown) => unknown) =>
-      ready([], select),
+      roster.status === "ready" ? ready(roster.data, select) : { ...roster },
   }
 })
 
@@ -54,6 +64,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
 })
 
 import { usePlanningSettings } from "../model/use-planning-settings"
+import { DEFAULT_XP_ANSWERS } from "../model/xp-income"
 import { PlanningSettingsDialog } from "./planning-settings-dialog"
 
 async function pickRarity(rarity: string) {
@@ -89,6 +100,8 @@ describe("PlanningSettingsDialog", () => {
     settings.dailyEnergy = 538
     settings.excludedRaidLocations = []
     settings.xpIncome = { xpPerDay: null, calculator: null }
+    roster.status = "ready"
+    roster.data = []
   })
 
   it("shows the synchronized energy and rarity and saves nothing on open", async () => {
@@ -300,7 +313,7 @@ describe("PlanningSettingsDialog", () => {
 
     fireEvent.click(
       screen.getByRole("button", {
-        name: "goals.planningSettings.xpIncome.crusadeBooksPerWeek +",
+        name: "goals.planningSettings.xpIncome.increase: goals.planningSettings.xpIncome.crusadeBooksPerWeek",
       })
     )
     await waitFor(() =>
@@ -314,6 +327,70 @@ describe("PlanningSettingsDialog", () => {
     await waitFor(() => expect(lastIncome()?.xpPerDay).toBe(calculated))
     // The answers stay for the next time.
     expect(lastIncome()?.calculator.crusadeBooksPerWeek).toBe(1)
+  })
+
+  it("keeps the books input when a saved amount is cleared", async () => {
+    settings.xpIncome = { xpPerDay: 5000, calculator: null }
+    await openDialog()
+
+    const books = screen.getByTestId("planning-settings-xp-books")
+    fireEvent.change(books, { target: { value: "" } })
+    fireEvent.blur(books)
+
+    await waitFor(() => expect(lastIncome()?.xpPerDay).toBe(0))
+    expect(screen.getByTestId("planning-settings-xp-books")).toHaveValue("")
+  })
+
+  it("offers no income to edit until the calculator's data is read, and retries a failed read", async () => {
+    const calculator = { ...DEFAULT_XP_ANSWERS, crusadeBooksPerWeek: 2 }
+    settings.xpIncome = { xpPerDay: null, calculator }
+    roster.status = "error"
+    await openDialog()
+
+    const field = within(screen.getByTestId("planning-settings-xp-income"))
+    expect(field.queryByRole("radio")).not.toBeInTheDocument()
+    fireEvent.click(field.getByTestId("local-read-retry"))
+    expect(roster.retry).toHaveBeenCalled()
+  })
+
+  it("offers no income to edit before the account's settings arrive", async () => {
+    let answer = () => {}
+    readSettings.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(settings)
+        })
+    )
+    settings.xpIncome = { xpPerDay: 5000, calculator: null }
+    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />, {
+      auth: { authenticated: true },
+    })
+    expect(
+      screen.getByTestId("planning-settings-xp-income-loading")
+    ).toBeInTheDocument()
+
+    answer()
+    expect(await screen.findByTestId("planning-settings-xp-books")).toHaveValue(
+      "2"
+    )
+  })
+
+  it("asks for a sync when no roster has been read, and for no next tier at the last one", async () => {
+    roster.data = null
+    settings.xpIncome = {
+      xpPerDay: null,
+      calculator: {
+        ...DEFAULT_XP_ANSWERS,
+        buysBooksFromRogueTrader: true,
+        raidClearRarity: "Mythic",
+      },
+    }
+    await openDialog()
+
+    expect(
+      screen.getByText("goals.planningSettings.xpIncome.rosterNotSynced")
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId("xp-income-extraRaidBosses")).toBeNull()
   })
 
   it("opens on settings cached before XP income was served", async () => {

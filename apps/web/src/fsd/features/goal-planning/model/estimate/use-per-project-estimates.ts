@@ -74,7 +74,8 @@ export function usePerProjectEstimates({
   // The new goals' levels take XP books too, as in the plan's own dates.
   const inventoryXpBooks = readyData(usePlayerChunk("inventory", toXpBooks))
   const levelRules = useLevelRules()
-  const xpPerDay = useXpPerDay()
+  const xpPerDayRead = useXpPerDay()
+  const xpPerDay = readyData(xpPerDayRead)
   const { data: onslaughtProgress } = useQuery({
     ...onslaughtProgressQueries.current(),
     enabled: isAuthenticated,
@@ -101,6 +102,7 @@ export function usePerProjectEstimates({
     onslaughtRewards !== undefined &&
     onslaughtRewards.length > 0 &&
     onslaughtRunsPerDay !== undefined &&
+    xpPerDayRead.status === "ready" &&
     !!ascensionCostsById &&
     !!unlockShardCostsById
 
@@ -267,7 +269,7 @@ export function usePerProjectEstimates({
 
   if (!hasQuery || newDetails.length === 0) return new Map()
   // A failed catalog read never becomes ready: say there's no estimate rather than load forever.
-  if (catalogReadError && !catalogReady) {
+  if ((catalogReadError || xpPerDayRead.status === "error") && !catalogReady) {
     return new Map(
       selectedProjectIds.map((projectId) => [
         projectId,

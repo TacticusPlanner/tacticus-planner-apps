@@ -1474,6 +1474,7 @@
         "Normal": "Normal",
         "Early": "Inicial"
       },
+      "loadFailed": "No se pudieron cargar tus ajustes.",
       "xpIncome": {
         "label": "Ingresos de XP",
         "modes": {
@@ -1488,14 +1489,16 @@
         },
         "booksPerDay": "Libros de XP por día ({{rarity}})",
         "xpPerDay": "= {{xp}} XP por día",
+        "decrease": "Reducir: {{field}}",
+        "increase": "Aumentar: {{field}}",
         "calculatorTitle": "Tus fuentes de XP",
         "total": "{{books}} libros por día ({{rarity}}, {{xp}} XP)",
-        "booksPerWeek": "{{books}} libros / semana",
+        "booksPerWeek": "{{books}} libros / semana ({{rarity}})",
         "sources": {
           "arena": "Arena",
-          "guildRaid": "Tienda de Guild Raid",
-          "trader": "Rogue Trader",
-          "crusade": "Tienda de Crusade",
+          "guildRaid": "Tienda de gremio",
+          "trader": "Comerciante independiente",
+          "crusade": "Tienda de cruzada",
           "other": "Otras fuentes"
         },
         "arenaLeague": "Liga más alta que mantienes",
@@ -1510,11 +1513,12 @@
         "extraBossesAfterLoops": "Jefes tras la última vuelta",
         "raidClearRarity": "Nivel más alto completado",
         "extraRaidBosses": "Jefes vencidos del siguiente nivel",
-        "buysBooksFromRogueTrader": "Gastar la moneda de Rogue Trader en libros de XP",
-        "blueStarCharacters": "Fragmentos extra contados de tu plantel: {{names}}.",
+        "buysBooksFromRogueTrader": "Gastar la moneda del comerciante independiente en libros de XP",
+        "blueStarShards": "Fragmentos extra contados de tu plantel:",
         "noBlueStarCharacters": "Ningún personaje con fragmentos semanales gratuitos tiene aún una estrella azul, así que no se cuenta ninguno.",
-        "hasBlueStarMow": "Máquina de guerra de Incursion con estrella azul",
-        "incursionLevel": "Nivel de Incursion que completas",
+        "rosterNotSynced": "Sincroniza tu plantel para contar los personajes con estrella azul.",
+        "hasBlueStarMow": "Máquina de guerra de Incursión con estrella azul",
+        "incursionLevel": "Nivel de Incursión que completas",
         "incursionLevels": {
           "Legendary10": "Legendario 10",
           "Legendary12": "Legendario 12",

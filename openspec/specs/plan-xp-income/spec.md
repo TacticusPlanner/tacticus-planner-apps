@@ -8,7 +8,7 @@ Defines how a plan counts XP: the income a player sets or works out in Planning 
 
 ### Requirement: Planning Settings holds the account's XP income
 
-Planning Settings SHALL offer an XP income with three choices: Not counted (the default), Books per day, and Calculator. Books per day takes a number, decimals allowed, of books of the chosen XP-book rarity and SHALL show it as XP per day. The account stores XP, so changing the rarity keeps the income. Switching from the calculator to Books per day SHALL start from the calculator's figure, and the calculator's answers SHALL stay saved.
+Planning Settings SHALL offer an XP income with three choices: Not counted (the default), Books per day, and Calculator. Books per day takes a number, decimals allowed, of books of the chosen XP-book rarity and SHALL show it as XP per day. The account stores XP, so changing the rarity keeps the income. Switching from the calculator to Books per day SHALL start from the calculator's figure, and the calculator's answers SHALL stay saved. Clearing the typed amount SHALL count no XP and keep the field. The choices SHALL wait until the account's settings and the calculator's data are read, and a failed read SHALL offer a retry in their place.
 
 #### Scenario: Books per day
 
@@ -32,8 +32,8 @@ Planning Settings SHALL offer an XP income with three choices: Not counted (the 
 The calculator SHALL add up, per week, the books from the arena league, the Guild Raid shop, Rogue Trader, the Crusade shop and other sources, show each source's books, and divide the total by seven. Its figures are V1's:
 
 - Arena crates: Honor Guard 18 Epic and 7 Legendary; Captain 20 Epic, 4 Legendary and 1 Mythic; Chapter Master 22 Epic, 5 Legendary and 1 Mythic.
-- Guild Raid: 1,000 credits per boss, 1,500 credits per Mythic book, two weeks per season, at most 18 Mythic books a week. A loop is seven bosses.
-- Rogue Trader: 57 currency per Mythic book, counted only when the player says they buy books with it. Weekly free shards count for the roster's characters at a blue star or above, without asking.
+- Guild Raid: 1,000 credits per boss, 1,500 credits per Mythic book, two weeks per season, at most 18 Mythic books a week. A loop is seven bosses. Bosses of the next tier count only while a tier follows the one cleared.
+- Rogue Trader: 57 currency per Mythic book, counted only when the player says they buy books with it. Weekly free shards count for the roster's characters at a blue star or above, without asking; until a roster has synced the calculator asks for a sync.
 - Crusade shop: the Mythic books the player says they buy per week. V1 has no such source.
 
 #### Scenario: A guild that loops
@@ -50,7 +50,7 @@ The calculator SHALL add up, per week, the books from the arena league, the Guil
 
 ### Requirement: Goal dates wait for the XP their levels need
 
-With an XP income, a goal's date SHALL be the later of its materials and its XP, on the Goals page, in Insights, in project dates and in the preview while creating goals. The XP date counts the owned books first and then the income, both spent in global priority order, and a unit's levels once across its goals. A character Ability goal, whose badges and orbs have no estimate, SHALL be dated by its XP alone. A blocked goal stays blocked. Schedule lists raids only, so XP does not change it. Without an income, dates SHALL stay the materials' dates.
+With an XP income, a goal's date SHALL be the later of its materials and its XP, on the Goals page, in Insights, in project dates and in the preview while creating goals. The XP date counts the owned books first and then the income, both spent in global priority order, and a unit's levels once across its goals. A locked character starts at level 1. A farming-strategy checkpoint SHALL wait for the XP of its own level the same way. Dates SHALL wait for the income to be read instead of being shown as if there were none. A character Ability goal, whose badges and orbs have no estimate, SHALL be dated by its XP alone. A blocked goal stays blocked. Schedule lists raids only, so XP does not change it. Without an income, dates SHALL stay the materials' dates.
 
 #### Scenario: XP takes longer than the materials
 
@@ -70,9 +70,15 @@ With an XP income, a goal's date SHALL be the later of its materials and its XP,
 - **WHEN** a Rank goal misses XP books
 - **THEN** its date is its materials' date, and the date's hint says that XP books are not counted
 
+#### Scenario: A checkpoint before the target
+
+- **GIVEN** a Rank goal with a checkpoint whose materials are ready on day 2 and whose level's XP takes 3 days of income
+- **WHEN** the plan is dated
+- **THEN** the checkpoint shows day 3
+
 ### Requirement: A goal can leave its XP to the player
 
-Create goal, on a Rank or character Ability target that needs levels, and Edit goal, on any Rank or character Ability goal, SHALL offer "Manually farm XP", off by default. Such a goal SHALL claim no XP books, have no XP date, and show "Manual XP" in place of its book count. Other goals of the unit SHALL start from the level it leaves the unit at. A goal read from a cache without the choice counts as off.
+Create goal, on a Rank or character Ability target that needs levels (its last milestone's, when it has any), and Edit goal, on any Rank or character Ability goal, SHALL offer "Manually farm XP", off by default. Such a goal SHALL claim no XP books, have no XP date, and show "Manual XP" in place of its book count. Other goals of the unit SHALL start from the level it leaves the unit at. A goal read from a cache without the choice counts as off.
 
 #### Scenario: Books stay free for the next goal
 

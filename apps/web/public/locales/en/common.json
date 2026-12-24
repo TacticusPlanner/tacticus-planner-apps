@@ -1474,6 +1474,7 @@
         "Normal": "Normal",
         "Early": "Early"
       },
+      "loadFailed": "Couldn't load your settings.",
       "xpIncome": {
         "label": "XP income",
         "modes": {
@@ -1488,12 +1489,14 @@
         },
         "booksPerDay": "{{rarity}} XP books per day",
         "xpPerDay": "= {{xp}} XP per day",
+        "decrease": "Decrease: {{field}}",
+        "increase": "Increase: {{field}}",
         "calculatorTitle": "Your XP sources",
         "total": "{{books}} {{rarity}} books per day ({{xp}} XP)",
-        "booksPerWeek": "{{books}} books / week",
+        "booksPerWeek": "{{books}} {{rarity}} books / week",
         "sources": {
           "arena": "Arena",
-          "guildRaid": "Guild Raid shop",
+          "guildRaid": "Guild shop",
           "trader": "Rogue Trader",
           "crusade": "Crusade shop",
           "other": "Other sources"
@@ -1511,8 +1514,9 @@
         "raidClearRarity": "Highest tier fully cleared",
         "extraRaidBosses": "Bosses beaten in the next tier",
         "buysBooksFromRogueTrader": "Spend Rogue Trader currency on XP books",
-        "blueStarCharacters": "Extra shards counted from your roster: {{names}}.",
+        "blueStarShards": "Extra shards counted from your roster:",
         "noBlueStarCharacters": "No character with free weekly shards is at a blue star yet, so none are counted.",
+        "rosterNotSynced": "Sync your roster to count characters at a blue star.",
         "hasBlueStarMow": "Incursion Machine of War at a blue star",
         "incursionLevel": "Incursion level you clear",
         "incursionLevels": {

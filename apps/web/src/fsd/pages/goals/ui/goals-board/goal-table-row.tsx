@@ -287,7 +287,11 @@ export const GoalRowCells = memo(function GoalRowCells({
           <ReachedDash />
         ) : estimates ? (
           <div className="grid gap-0.5">
-            <EstimateCell estimate={estimates.get(row.goalId)} stacked />
+            <EstimateCell
+              estimate={estimates.get(row.goalId)}
+              stacked
+              xpBookRarity={xpBook?.rarity}
+            />
             <SeasonFitLabel goalId={row.goalId} seasonFit={seasonFit} />
           </div>
         ) : null}

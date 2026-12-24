@@ -53,6 +53,10 @@ const ARENA_BOOKS: Readonly<
 const BOSSES_THROUGH: Readonly<
   Record<XpIncomeCalculator["raidClearRarity"], number>
 > = { Common: 4, Uncommon: 8, Rare: 12, Epic: 17, Legendary: 22, Mythic: 24 }
+/** Whether a tier follows this one; a saved boss count for the next tier means nothing at the last. */
+export const hasNextRaidTier = (
+  rarity: XpIncomeCalculator["raidClearRarity"]
+): boolean => rarity !== "Mythic"
 /** A loop starts again at the first Legendary boss: five Legendary bosses and two Mythic. */
 export const BOSSES_PER_LOOP = 7
 const CREDITS_PER_BOSS = 1000
@@ -111,7 +115,8 @@ export function weeklyXpBySource(
     ? BOSSES_THROUGH.Legendary +
       answers.raidLoops * BOSSES_PER_LOOP +
       answers.extraBossesAfterLoops
-    : BOSSES_THROUGH[answers.raidClearRarity] + answers.extraRaidBosses
+    : BOSSES_THROUGH[answers.raidClearRarity] +
+      (hasNextRaidTier(answers.raidClearRarity) ? answers.extraRaidBosses : 0)
   const raidBooks = Math.min(
     (bosses * CREDITS_PER_BOSS) /
       CREDITS_PER_MYTHIC_BOOK /

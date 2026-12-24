@@ -500,6 +500,7 @@ export function computePlanInsights(params: {
   })
   const datedResults = withXpDates(estimateResults, {
     incomeXpByGoalId: levelPotential.incomeXpByGoalId,
+    checkpointIncomeXpByGoalId: levelPotential.checkpointIncomeXpByGoalId,
     manualXpGoalIds: levelPotential.manualXpGoalIds,
     xpPerDay: params.xpPerDay,
     referenceDate,

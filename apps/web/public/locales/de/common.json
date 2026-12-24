@@ -1474,6 +1474,7 @@
         "Normal": "Normal",
         "Early": "Früh"
       },
+      "loadFailed": "Deine Einstellungen konnten nicht geladen werden.",
       "xpIncome": {
         "label": "XP-Einkommen",
         "modes": {
@@ -1488,14 +1489,16 @@
         },
         "booksPerDay": "XP-Bücher pro Tag ({{rarity}})",
         "xpPerDay": "= {{xp}} XP pro Tag",
+        "decrease": "Verringern: {{field}}",
+        "increase": "Erhöhen: {{field}}",
         "calculatorTitle": "Deine XP-Quellen",
         "total": "{{books}} Bücher pro Tag ({{rarity}}, {{xp}} XP)",
-        "booksPerWeek": "{{books}} Bücher / Woche",
+        "booksPerWeek": "{{books}} Bücher / Woche ({{rarity}})",
         "sources": {
           "arena": "Arena",
-          "guildRaid": "Guild-Raid-Shop",
-          "trader": "Rogue Trader",
-          "crusade": "Crusade-Shop",
+          "guildRaid": "Gildenshop",
+          "trader": "Freihändler",
+          "crusade": "Kreuzzugsshop",
           "other": "Andere Quellen"
         },
         "arenaLeague": "Höchste Liga, die du hältst",
@@ -1510,9 +1513,10 @@
         "extraBossesAfterLoops": "Bosse nach der letzten Runde",
         "raidClearRarity": "Höchste ganz geschaffte Stufe",
         "extraRaidBosses": "Besiegte Bosse der nächsten Stufe",
-        "buysBooksFromRogueTrader": "Rogue-Trader-Währung für XP-Bücher ausgeben",
-        "blueStarCharacters": "Zusätzliche Splitter aus deinem Roster: {{names}}.",
+        "buysBooksFromRogueTrader": "Freihändler-Währung für XP-Bücher ausgeben",
+        "blueStarShards": "Zusätzliche Splitter aus deinem Roster:",
         "noBlueStarCharacters": "Noch kein Charakter mit kostenlosen wöchentlichen Splittern hat einen blauen Stern, daher werden keine gezählt.",
+        "rosterNotSynced": "Synchronisiere deinen Roster, damit Charaktere mit blauem Stern zählen.",
         "hasBlueStarMow": "Incursion-Kriegsmaschine mit blauem Stern",
         "incursionLevel": "Incursion-Stufe, die du schaffst",
         "incursionLevels": {

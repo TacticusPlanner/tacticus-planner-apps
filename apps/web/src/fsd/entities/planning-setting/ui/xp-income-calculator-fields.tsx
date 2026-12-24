@@ -1,6 +1,8 @@
 import { useId, useState } from "react"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { characterIcon } from "@workspace/game-catalog"
+import { unitIdSchema } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 import {
   Select,
@@ -12,12 +14,19 @@ import {
 import { Switch } from "@workspace/ui/components/switch"
 
 import { numberFormat } from "@/shared/lib"
-import { CollapsibleSection, NumberStepper } from "@/shared/ui"
+import {
+  CollapsibleSection,
+  EntityIcon,
+  HintTrigger,
+  NumberStepper,
+  RarityIcon,
+} from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import {
   BOSSES_PER_LOOP,
   ELITE_RAID_ENERGY,
+  hasNextRaidTier,
   NON_ELITE_RAID_ENERGY,
 } from "../model/xp-income"
 import type { XpIncomeCalculator, XpSource } from "../model/xp-income"
@@ -59,6 +68,7 @@ type XpIncomeText =
   | "raidClearRarity"
   | "buysBooksFromRogueTrader"
   | "noBlueStarCharacters"
+  | "rosterNotSynced"
   | "hasBlueStarMow"
   | "incursionLevel"
   | "onslaughtsMythicWinged"
@@ -74,7 +84,8 @@ export function XpIncomeCalculatorFields({
   onChange,
 }: {
   answers: XpIncomeCalculator
-  blueStarCharacterIds: readonly string[]
+  /** Null until a roster has synced. */
+  blueStarCharacterIds: readonly string[] | null
   bookRarity: Rarity
   /** The XP one book of `bookRarity` gives. */
   bookXp: number
@@ -83,7 +94,6 @@ export function XpIncomeCalculatorFields({
   onChange: (answers: XpIncomeCalculator) => void
 }) {
   const { t, i18n } = useTranslation(["common", "progression"])
-  const unitName = useUnitName()
   const [open, setOpen] = useState(true)
   const set = (edit: Partial<XpIncomeCalculator>) =>
     onChange({ ...answers, ...edit })
@@ -94,7 +104,12 @@ export function XpIncomeCalculatorFields({
       books: numberFormat(i18n.resolvedLanguage, {
         maximumFractionDigits: 1,
       }).format(bookXp > 0 ? weekly[source] / bookXp : 0),
+      rarity: t(`progression:rarities.${bookRarity}`),
     })
+  const stepLabels = (field: string) => ({
+    decrease: t("goals.planningSettings.xpIncome.decrease", { field }),
+    increase: t("goals.planningSettings.xpIncome.increase", { field }),
+  })
   const stepper = (
     key: CountedAnswer,
     value: number,
@@ -107,8 +122,7 @@ export function XpIncomeCalculatorFields({
         data-testid={`xp-income-${key}`}
         labels={{
           value: text(key),
-          decrease: `${text(key)} −`,
-          increase: `${text(key)} +`,
+          ...stepLabels(text(key)),
         }}
         max={max}
         min={0}
@@ -180,17 +194,20 @@ export function XpIncomeCalculatorFields({
                   options={xpBookRarityOptions.map((value) => ({
                     value,
                     label: t(`progression:rarities.${value}`),
+                    icon: <RarityIcon rarity={value} />,
                   }))}
                   testId="xp-income-raidClearRarity"
                   value={answers.raidClearRarity}
                 />
               </Row>
-              {stepper(
-                "extraRaidBosses",
-                answers.extraRaidBosses,
-                BOSSES_PER_LOOP - 1,
-                (extraRaidBosses) => set({ extraRaidBosses })
-              )}
+              {hasNextRaidTier(answers.raidClearRarity)
+                ? stepper(
+                    "extraRaidBosses",
+                    answers.extraRaidBosses,
+                    BOSSES_PER_LOOP - 1,
+                    (extraRaidBosses) => set({ extraRaidBosses })
+                  )
+                : null}
             </>
           )}
         </Source>
@@ -206,15 +223,17 @@ export function XpIncomeCalculatorFields({
           />
           {answers.buysBooksFromRogueTrader ? (
             <>
-              <p className="text-sm text-muted-foreground">
-                {blueStarCharacterIds.length > 0
-                  ? t("goals.planningSettings.xpIncome.blueStarCharacters", {
-                      names: blueStarCharacterIds
-                        .map((id) => unitName("Character", id))
-                        .join(", "),
-                    })
-                  : text("noBlueStarCharacters")}
-              </p>
+              {blueStarCharacterIds && blueStarCharacterIds.length > 0 ? (
+                <BlueStarCharacters unitIds={blueStarCharacterIds} />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {text(
+                    blueStarCharacterIds
+                      ? "noBlueStarCharacters"
+                      : "rosterNotSynced"
+                  )}
+                </p>
+              )}
               <ToggleRow
                 checked={answers.hasBlueStarMow}
                 label={text("hasBlueStarMow")}
@@ -283,8 +302,7 @@ export function XpIncomeCalculatorFields({
               data-testid="xp-income-otherXpPerWeek"
               labels={{
                 value: text("sources.other"),
-                decrease: `${text("sources.other")} −`,
-                increase: `${text("sources.other")} +`,
+                ...stepLabels(text("sources.other")),
               }}
               max={MAX_OTHER_BOOKS}
               min={0}
@@ -299,6 +317,38 @@ export function XpIncomeCalculatorFields({
         </Source>
       </div>
     </CollapsibleSection>
+  )
+}
+
+const SHOWN_PORTRAITS = 3
+
+/** The characters whose free weekly shards count: the first portraits, all the names on hover or tap. */
+function BlueStarCharacters({ unitIds }: { unitIds: readonly string[] }) {
+  const { t } = useTranslation()
+  const unitName = useUnitName()
+  const names = unitIds.map((id) => unitName("Character", id)).join(", ")
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <span className="text-sm text-muted-foreground">
+        {t("goals.planningSettings.xpIncome.blueStarShards")}
+      </span>
+      <HintTrigger className="gap-1" label={names} touchTarget>
+        {unitIds.slice(0, SHOWN_PORTRAITS).map((id) => (
+          <EntityIcon
+            alt=""
+            className="shrink-0 rounded-full"
+            key={id}
+            size="portrait-sm"
+            src={characterIcon(unitIdSchema.parse(id))}
+          />
+        ))}
+        {unitIds.length > SHOWN_PORTRAITS ? (
+          <span className="text-sm text-muted-foreground">
+            +{unitIds.length - SHOWN_PORTRAITS}
+          </span>
+        ) : null}
+      </HintTrigger>
+    </div>
   )
 }
 
@@ -369,18 +419,23 @@ function Choice<TValue extends string>({
 }: {
   label: string
   value: TValue
-  options: readonly { value: TValue; label: string }[]
+  options: readonly { value: TValue; label: string; icon?: ReactNode }[]
   onChange: (value: TValue) => void
   testId: string
 }) {
   return (
     <Select onValueChange={(next) => onChange(next as TValue)} value={value}>
-      <SelectTrigger aria-label={label} className="w-40" data-testid={testId}>
+      <SelectTrigger
+        aria-label={label}
+        className="min-w-40"
+        data-testid={testId}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
           <SelectItem key={option.value} value={option.value}>
+            {option.icon}
             {option.label}
           </SelectItem>
         ))}

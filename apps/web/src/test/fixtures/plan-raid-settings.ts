@@ -15,7 +15,7 @@ export const planRaidSettingsMock = {
     ready: true,
   }),
   useRaidLocationRules: () => null,
-  useXpPerDay: () => null,
+  useXpPerDay: () => ({ status: "ready", data: null, retry: () => {} }),
   withLocationRules: <T>(items: T) => items,
   withShardLocationRules: <T>(items: T) => items,
 }

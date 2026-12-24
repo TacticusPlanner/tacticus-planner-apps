@@ -52,6 +52,12 @@ describe("weeklyXpBySource", () => {
     ).toBeCloseTo((20 / 1.5 / 2) * 5)
   })
 
+  it("ignores a saved next-tier boss count once the last tier is cleared", () => {
+    const books = (extraRaidBosses: number) =>
+      legendaryBooks({ raidClearRarity: "Mythic", extraRaidBosses }).guildRaid
+    expect(books(3)).toBe(books(0))
+  })
+
   it("counts seven bosses per loop up to the shop's weekly limit", () => {
     const looped = { loopsRaids: true, raidLoops: 2, extraBossesAfterLoops: 3 }
     expect(legendaryBooks(looped).guildRaid).toBeCloseTo((39 / 1.5 / 2) * 5)

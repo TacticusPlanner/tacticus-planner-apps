@@ -50,6 +50,22 @@ export function seasonFitOffset(
   return Math.min(passed, 3) as SeasonFitOffset
 }
 
+/** Active, not Reached, with a "Done by" date. A character Ability goal has one only with an XP income,
+ *  for the levels it needs. */
+export function hasPendingDate(
+  row: Pick<GoalRow, "status">,
+  estimate: EstimateOutcome | undefined,
+  reached: boolean
+): estimate is EstimateOutcome & { date: string } {
+  return (
+    row.status === "Active" &&
+    !reached &&
+    !!estimate &&
+    estimate.status !== "Blocked" &&
+    !!estimate.date
+  )
+}
+
 /** Active, not Reached, not a character Ability goal (excluded by rule, as V1's badge goals were),
  *  with a successful estimate. Machine of War Ability goals farm components with energy, so they
  *  have a real finish date and stay eligible, as V1's MoW goals did. */
@@ -59,12 +75,8 @@ export function isSeasonFitEligible(
   reached: boolean
 ): estimate is EstimateOutcome & { date: string } {
   return (
-    row.status === "Active" &&
     (row.goalType !== "Ability" || row.entityType === "Mow") &&
-    !reached &&
-    !!estimate &&
-    estimate.status !== "Blocked" &&
-    !!estimate.date
+    hasPendingDate(row, estimate, reached)
   )
 }
 
