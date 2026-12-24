@@ -27,6 +27,7 @@ import {
 } from "@/entities/player-data-override"
 
 import { legendaryEventPlanQueries } from "@/entities/legendary-event"
+import { planningSettingsQueries } from "@/entities/planning-setting"
 import { rosterSnapshotQueries } from "@/entities/roster-snapshot"
 import { teamQueries } from "@/entities/team"
 
@@ -127,6 +128,11 @@ export function V1ImportPanel({
   async function refreshAfterImport() {
     if (refreshCurrentUserOnSuccess) {
       await queryClient.invalidateQueries({ queryKey: accountQueries.all() })
+    }
+    if (selection.planningSettings) {
+      await queryClient.invalidateQueries({
+        queryKey: planningSettingsQueries.current().queryKey,
+      })
     }
     if (selection.onslaughtProgress) {
       await queryClient.invalidateQueries({

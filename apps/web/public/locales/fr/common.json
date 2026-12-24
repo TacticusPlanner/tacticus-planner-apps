@@ -1463,6 +1463,7 @@
         "userId": "ID utilisateur Tacticus",
         "guildKey": "Clé API de guilde",
         "goals": "Objectifs",
+        "planningSettings": "Énergie quotidienne",
         "onslaughtProgress": "Progression de l'Onslaught",
         "campaignEventProgress": "Progression des événements de campagne",
         "legendaryEventPlans": "Plans des Événements Légendaires",
@@ -1472,6 +1473,7 @@
       "partDescriptions": {
         "userId": "Relie votre compte du planificateur à votre joueur en jeu, ce dont les fonctions de guilde ont besoin.",
         "guildKey": "Utilisé uniquement si vous êtes chef ou co-chef de votre guilde : il enregistre votre guilde dans le planificateur pour que tous les membres puissent utiliser les fonctions de guilde.",
+        "planningSettings": "L'énergie par jour de vos réglages de raids V1. Elle remplace la valeur des paramètres de planification, les dates d'objectifs peuvent donc changer.",
         "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît, ainsi que l'affichage de vos tuiles d'unité. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
         "rosterSnapshots": "Vos instantanés du roster de V1, du plus récent au plus ancien, jusqu'à la limite d'instantanés. V1 n'enregistrait ni l'XP totale ni les améliorations appliquées, les comparaisons les ignorent donc.",
         "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50, avec leurs modes Attaque de guerre et Défense de guerre. Les équipes déjà présentes dans le planificateur sont conservées. La liste des unités déployées et les emplacements choisis en Défense de guerre de V1 ne sont pas importés."
@@ -1610,6 +1612,7 @@
           "personalTacticusApiKey": "Clé API",
           "tacticusUserId": "ID utilisateur Tacticus",
           "guildApiToken": "Clé API de guilde",
+          "planningSettings": "Énergie quotidienne",
           "onslaughtProgress": "Progression Onslaught",
           "campaignEventProgress": "Progression des événements de campagne"
         },
@@ -1617,7 +1620,11 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "L'ID utilisateur Tacticus de V1 n'est pas valide, il n'a donc pas été importé.",
-        "tacticusUserIdConflict": "Cet ID utilisateur Tacticus est déjà lié à un autre compte du planificateur, il n'a donc pas été importé."
+        "tacticusUserIdConflict": "Cet ID utilisateur Tacticus est déjà lié à un autre compte du planificateur, il n'a donc pas été importé.",
+        "dailyEnergyAdjusted": "Le planificateur ne propose pas la valeur de V1, la plus proche a donc été choisie.",
+        "missingPlanningSettings": "Votre profil V1 n'a pas d'énergie quotidienne enregistrée.",
+        "invalidPlanningSettings": "Votre énergie quotidienne V1 n'a pas pu être lue.",
+        "planningSettingsConflict": "Vos paramètres de planification ont changé pendant l'import. Réessayez."
       },
       "rosterSnapshots": {
         "title": "Instantanés du roster",

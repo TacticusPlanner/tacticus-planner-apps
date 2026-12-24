@@ -1463,6 +1463,7 @@
         "userId": "Tacticus user ID",
         "guildKey": "Guild API key",
         "goals": "Goals",
+        "planningSettings": "Daily energy",
         "onslaughtProgress": "Onslaught progress",
         "campaignEventProgress": "Campaign event progress",
         "legendaryEventPlans": "Legendary Event plans",
@@ -1472,6 +1473,7 @@
       "partDescriptions": {
         "userId": "Links your planner account to your in-game player, which guild features need.",
         "guildKey": "Used only if you're your guild's Leader or Co-Leader: it registers your guild in the planner so every member can use guild features.",
+        "planningSettings": "The energy per day from your V1 raid settings. It replaces the amount in Planning Settings, so goal dates can change.",
         "legendaryEventPlans": "Hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows, plus your unit tile view. Cleared battles aren't copied from V1: they come from your Tacticus API sync.",
         "rosterSnapshots": "Your V1 roster snapshots, newest first, up to the snapshot limit. Total XP and applied upgrades were not recorded in V1, so comparisons leave them out.",
         "teams": "Your teams from V1's Teams page, up to 50, with their War Offense and War Defense modes. Teams already in the planner are kept. V1's deployed-units list and War Defense slot picks are not imported."
@@ -1610,6 +1612,7 @@
           "personalTacticusApiKey": "API key",
           "tacticusUserId": "Tacticus user ID",
           "guildApiToken": "Guild API key",
+          "planningSettings": "Daily energy",
           "onslaughtProgress": "Onslaught progress",
           "campaignEventProgress": "Campaign event progress"
         },
@@ -1617,7 +1620,11 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "The V1 Tacticus user ID isn't a valid user ID, so it wasn't imported.",
-        "tacticusUserIdConflict": "This Tacticus user ID is already linked to another planner account, so it wasn't imported."
+        "tacticusUserIdConflict": "This Tacticus user ID is already linked to another planner account, so it wasn't imported.",
+        "dailyEnergyAdjusted": "V1's amount isn't one the planner offers, so the closest one was set.",
+        "missingPlanningSettings": "Your V1 profile has no saved daily energy.",
+        "invalidPlanningSettings": "Your V1 daily energy couldn't be read.",
+        "planningSettingsConflict": "Your planning settings changed during the import. Try again."
       },
       "rosterSnapshots": {
         "title": "Roster snapshots",

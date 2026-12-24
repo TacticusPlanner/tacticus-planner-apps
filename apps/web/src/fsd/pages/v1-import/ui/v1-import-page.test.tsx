@@ -58,6 +58,7 @@ describe("V1ImportPage", () => {
       tacticusUserId: false,
       guildApiToken: false,
       goals: false,
+      planningSettings: false,
       onslaughtProgress: false,
       campaignEventProgress: false,
       legendaryEventPlans: false,

@@ -119,7 +119,7 @@ export interface paths {
     put?: never
     /**
      * Selectively imports integration data, progress, and goals from V1.
-     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes.
+     * @description V1 credentials are used once and never persisted. After profile retrieval, each selected part is applied independently and reports Imported, Skipped, or Failed. Goals are created directly by this operation, in V1 priority order — the response carries one outcome per source V1 goal (created, skipped, or failed), one per linked unit when a pre-farm goal fans out, plus one per automatically added prerequisite. The goals part is refused (no goals created) when the account has no player data snapshot. The legendaryEventPlans part creates one Legendary Event plan per V1 event (never touching a plan that already has teams) and reports one outcome per V1 event in legendaryEventOutcomes; it also copies V1's Legendary Event unit tile view onto the account's legendaryEventTileHidden setting. The rosterSnapshots part rebuilds V1 roster snapshots and stores the live ones as V1Import personal snapshots, newest first within the manual limit, skipping ones an earlier run imported; it reports one outcome per V1 snapshot in rosterSnapshotOutcomes. The teams part imports V1 teams2 as personal teams, after the existing ones and within the team limit, keeping each team as V1 had it even when it breaks a team rule; it skips teams an earlier run imported (even renamed ones) and names already taken, and reports one outcome per V1 team in teamOutcomes. The planningSettings part sets the account's daily energy to V1's, or to the closest supported amount.
      */
     post: operations["TacticusPlannerApiFeaturesV1ImportImportV1ProfileEndpoint"]
     delete?: never
@@ -1489,7 +1489,7 @@ export interface paths {
     put?: never
     /**
      * Creates one goal, or several linked goals for one entity, in one call.
-     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal.
+     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal. A start below the unit's current synced level is raised to it.
      */
     post: operations["TacticusPlannerApiFeaturesGoalsCreateCombinedGoalsEndpoint"]
     delete?: never
@@ -3206,6 +3206,7 @@ export interface components {
       eligibleEquipment: components["schemas"]["IReadOnlyListOfGameCatalogEquipmentSlot"]
       summons: string
       abilities: components["schemas"]["IReadOnlyListOfGameCatalogUnitAbility"]
+      addedInVersion?: null | string
     }
     GameCatalogDamageProfileModifier: {
       damageType: string
@@ -3714,6 +3715,7 @@ export interface components {
       staminaShopTiers: components["schemas"]["IReadOnlyListOfGameCatalogStaminaShopTier"]
       /** Format: int32 */
       eliteCampaignMinPowerLevel: number
+      maxStaminaByPowerLevel: components["schemas"]["IReadOnlyListOfInt32"]
     }
     GameCatalogGuildRaidMetaBossView: {
       bossUnitSetId: string
@@ -5587,6 +5589,7 @@ export interface components {
       rosterSnapshotOutcomes: components["schemas"]["IReadOnlyListOfV1RosterSnapshotOutcome"]
       teams: components["schemas"]["ImportPartResult"]
       teamOutcomes: components["schemas"]["IReadOnlyListOfV1TeamOutcome"]
+      planningSettings: components["schemas"]["ImportPartResult"]
       /** Format: uuid */
       importProjectId: null | string
       /** Format: uuid */
@@ -5613,6 +5616,8 @@ export interface components {
       rosterSnapshots?: boolean
       /** @default false */
       teams?: boolean
+      /** @default false */
+      planningSettings?: boolean
     }
     IncursionBattleProgressOverrideRequest: {
       mowId: string
@@ -12568,17 +12573,8 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description Guild access, synchronization, token, or a prior observation is not ready. */
+      /** @description Guild access, synchronization or token is not ready, or there is no observation the current game catalog can show: force a refresh. */
       409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ApiProblem"]
-        }
-      }
-      /** @description The retained Guild Raid observation could not be projected. */
-      502: {
         headers: {
           [name: string]: unknown
         }

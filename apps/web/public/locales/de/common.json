@@ -1463,6 +1463,7 @@
         "userId": "Tacticus-Benutzer-ID",
         "guildKey": "Gilden-API-Schlüssel",
         "goals": "Ziele",
+        "planningSettings": "Tägliche Energie",
         "onslaughtProgress": "Onslaught-Fortschritt",
         "campaignEventProgress": "Kampagnen-Event-Fortschritt",
         "legendaryEventPlans": "Pläne für Legendäre Events",
@@ -1472,6 +1473,7 @@
       "partDescriptions": {
         "userId": "Verknüpft dein Planer-Konto mit deinem Spieler im Spiel. Gildenfunktionen benötigen das.",
         "guildKey": "Wird nur genutzt, wenn du Anführer oder Ko-Anführer deiner Gilde bist: Er registriert deine Gilde im Planer, damit alle Mitglieder die Gildenfunktionen nutzen können.",
+        "planningSettings": "Die Energie pro Tag aus deinen V1-Raid-Einstellungen. Sie ersetzt den Wert in den Planungseinstellungen, daher können sich Zieltermine ändern.",
         "legendaryEventPlans": "Selbst erstellte Teams, Notizen, Missions- und Paketeingaben pro Durchlauf sowie „Vielleicht schaffbar“-/„Hier aufhören“-Markierungen für die Events, die der Planer kennt, und deine Einheitenkachel-Ansicht. Abgeschlossene Kämpfe werden nicht aus V1 kopiert: Sie kommen aus deiner Tacticus-API-Synchronisierung.",
         "rosterSnapshots": "Deine V1-Kader-Snapshots, die neuesten zuerst, bis zum Snapshot-Limit. Gesamt-EP und angewendete Upgrades wurden in V1 nicht gespeichert, daher lassen Vergleiche sie aus.",
         "teams": "Deine Teams von der V1-Teamseite, bis zu 50, mit ihren Modi Kriegsangriff und Kriegsverteidigung. Teams, die bereits im Planer sind, bleiben erhalten. Die Liste der eingesetzten Einheiten und die Platzwahl der Kriegsverteidigung aus V1 werden nicht importiert."
@@ -1610,6 +1612,7 @@
           "personalTacticusApiKey": "API-Schlüssel",
           "tacticusUserId": "Tacticus-Benutzer-ID",
           "guildApiToken": "Gilden-API-Schlüssel",
+          "planningSettings": "Tägliche Energie",
           "onslaughtProgress": "Onslaught-Fortschritt",
           "campaignEventProgress": "Kampagnen-Event-Fortschritt"
         },
@@ -1617,7 +1620,11 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "Die Tacticus-Benutzer-ID aus V1 ist ungültig und wurde daher nicht importiert.",
-        "tacticusUserIdConflict": "Diese Tacticus-Benutzer-ID ist bereits mit einem anderen Planner-Konto verknüpft und wurde daher nicht importiert."
+        "tacticusUserIdConflict": "Diese Tacticus-Benutzer-ID ist bereits mit einem anderen Planner-Konto verknüpft und wurde daher nicht importiert.",
+        "dailyEnergyAdjusted": "Den Wert aus V1 bietet der Planer nicht an, daher wurde der nächstliegende gesetzt.",
+        "missingPlanningSettings": "Dein V1-Profil hat keine gespeicherte tägliche Energie.",
+        "invalidPlanningSettings": "Deine tägliche Energie aus V1 konnte nicht gelesen werden.",
+        "planningSettingsConflict": "Deine Planungseinstellungen haben sich während des Imports geändert. Versuche es erneut."
       },
       "rosterSnapshots": {
         "title": "Kader-Snapshots",
