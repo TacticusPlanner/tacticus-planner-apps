@@ -254,7 +254,7 @@ interface EstimateResult {
   xp?: GoalXpEstimate
 }
 
-export interface EstimateDate {
+interface EstimateDate {
   days: number
   /** ISO `yyyy-mm-dd`. */
   date: string

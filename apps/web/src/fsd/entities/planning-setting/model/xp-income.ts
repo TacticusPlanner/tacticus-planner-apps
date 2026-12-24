@@ -75,7 +75,7 @@ const CURRENCY_PER_NON_ELITE_RAID = 3 / 7
 
 /** Characters whose shards the player gets every week without farming them, and how many. At a blue
  *  star the shards turn into Rogue Trader currency. */
-export const WEEKLY_SHARD_CHARACTERS: ReadonlyMap<string, number> = new Map([
+const WEEKLY_SHARD_CHARACTERS: ReadonlyMap<string, number> = new Map([
   ["orksRuntherd", 28], // Salvage Run
   ["deathBlightlord", 17], // Guild Raid bosses
   ["orksKillaKan", 17], // Arena crates
