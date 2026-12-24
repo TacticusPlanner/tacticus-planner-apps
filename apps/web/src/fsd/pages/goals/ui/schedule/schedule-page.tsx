@@ -90,10 +90,9 @@ export function SchedulePage() {
           data-testid="schedule-combined-note"
         >
           {t("plan.combinedPartNote", {
+            count: blocks.length,
             names: blocks
-              .map(
-                ({ project }) => project?.name ?? t("plan.combinedFollowers")
-              )
+              .map(({ project }) => project?.name ?? t("today.combinedGoals"))
               .join(", "),
           })}
         </p>

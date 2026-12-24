@@ -473,7 +473,6 @@ export function calculateDailyRaids(
     const pool: DailyRaidPool = {
       poolId,
       ...(project && { project: { name: project.name, color: project.color } }),
-      priority: Math.min(...poolGoals.map((goal) => goal.priority)),
       resourceTotals: poolTotals,
       progressByDay: projectCombinedProgress(
         plan.days.map((day) => ({

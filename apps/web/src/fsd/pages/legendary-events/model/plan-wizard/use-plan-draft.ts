@@ -442,7 +442,9 @@ export function usePlanDraft(
   /** The account's live Show paid options; the draft follows it once it is known. */
   showPaidOptions?: boolean,
   /** Create has run: the goals it makes no longer move the dates. */
-  frozen = false
+  frozen = false,
+  /** The existing project the goals go into, whose raid order moves their dates; null for a new one. */
+  destinationProjectId: string | null = null
 ) {
   const { inputs } = source
   // The draft a reload, an app switch or leaving the wizard would otherwise drop.
@@ -741,6 +743,7 @@ export function usePlanDraft(
   // list is final (goals that all exist already don't depend on it).
   const goals = usePlacedGoals({
     chains,
+    projectId: destinationProjectId,
     horizon,
     inputs,
     enabled: targetSettled || chains.every((chain) => chain.alreadyPlanned),

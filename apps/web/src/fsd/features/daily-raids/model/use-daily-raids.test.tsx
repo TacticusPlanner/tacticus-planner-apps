@@ -29,6 +29,10 @@ vi.mock("./use-scoped-goal-plan", () => ({
 const getGoal = vi.hoisted(() => vi.fn())
 vi.mock("@/entities/goal/api/goal.api", () => ({ getGoal, listGoals: vi.fn() }))
 
+vi.mock("@/entities/project", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/project")>()),
+  useProjects: () => ({ projects: [], loading: false, failed: false }),
+}))
 vi.mock("@/entities/player-data-override", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/player-data-override")>()),
   onslaughtProgressQueries: {

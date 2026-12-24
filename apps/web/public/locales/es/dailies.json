@@ -223,6 +223,8 @@
     "planMeta_other": "{{count}} nodos · por prioridad de objetivo",
     "planMetaCombined_one": "{{count}} nodo · todos los objetivos como una lista",
     "planMetaCombined_other": "{{count}} nodos · todos los objetivos como una lista",
+    "planMetaPartCombined_one": "{{count}} nodo · algunos objetivos combinados",
+    "planMetaPartCombined_other": "{{count}} nodos · algunos objetivos combinados",
     "energyUsage": {
       "label": "Energía diaria usada",
       "value": "{{percent}}% de la energía diaria usada"
@@ -344,10 +346,10 @@
       "last": "Día {{day}} →",
       "hint": "Haz clic en una unidad para resaltar sus mejoras en todos los días."
     },
-    "visitNote": "Las opciones del plan elegidas en Incursiones cambian este plan durante esta visita: {{options}}. Las fechas de los objetivos siguen tus ajustes de planificación.",
+    "visitNote": "Las opciones del plan elegidas en Incursiones cambian este plan durante esta visita: {{options}}. Las fechas de los objetivos siguen tus ajustes de planificación y el orden de incursiones de tus proyectos.",
     "visitChange": "Cambiar en Incursiones",
-    "combinedPartNote": "Se farmean como una sola lista, así que cada cantidad incluye todos sus objetivos: {{names}}.",
-    "combinedFollowers": "objetivos que siguen tus ajustes de planificación"
+    "combinedPartNote_one": "{{names}} se farmea como una sola lista, así que sus cantidades incluyen todos sus objetivos.",
+    "combinedPartNote_other": "Cada uno de estos se farmea como su propia lista, y sus cantidades incluyen todos sus objetivos: {{names}}."
   },
   "tour": {
     "guildRaids": {
@@ -406,7 +408,7 @@
         },
         "quickFilters": {
           "title": "Opciones del plan",
-          "content": "Cambia el plan durante esta visita. Cada opción hace lo contrario de tus ajustes de planificación: por ejemplo, Combinar objetivos farmea los materiales de todos los objetivos como si fueran uno solo, y se llama Por prioridad cuando tu cuenta ya los combina. Plan › Calendario también las sigue; las fechas de los objetivos siguen los ajustes de planificación."
+          "content": "Cambia el plan durante esta visita. Cada opción hace lo contrario de tus ajustes de planificación: por ejemplo, Combinar objetivos farmea los materiales de todos los objetivos como si fueran uno solo, y se llama Por prioridad cuando tu cuenta ya los combina. Plan › Calendario también las sigue; las fechas de los objetivos siguen los ajustes de planificación y el orden de incursiones de tus proyectos."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -741,7 +743,7 @@
       "byPriority": "Por prioridad: los objetivos se planifican uno a uno, por orden de prioridad.",
       "withManual": "Con batallas manuales: también cuentan las batallas que tienes que jugar tú."
     },
-    "visitOnly": "Estas opciones cambian Incursiones, HSE, HRE y Plan › Calendario solo durante esta visita. Las fechas de los objetivos siguen tus ajustes de planificación."
+    "visitOnly": "Estas opciones cambian Incursiones, HSE, HRE y Plan › Calendario solo durante esta visita. Las fechas de los objetivos siguen tus ajustes de planificación y el orden de incursiones de tus proyectos."
   },
   "hse": {
     "title": "Evento de pantalla de inicio",

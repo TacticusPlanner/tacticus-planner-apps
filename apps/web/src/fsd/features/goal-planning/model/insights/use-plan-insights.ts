@@ -78,7 +78,12 @@ export function usePlanInsights(
 ) {
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useGlobalGoalPlan()
-  const { projects, loading: projectsLoading } = useProjects()
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+    retry: retryProjects,
+  } = useProjects()
   const {
     upgradesById,
     battlesById,
@@ -239,7 +244,10 @@ export function usePlanInsights(
     onslaughtProgressQuery.dataUpdatedAt,
   ].join(",")
   const serverDataReady =
-    !globalPlan.loading && !projectsLoading && onslaughtProgressQuery.isSuccess
+    !globalPlan.loading &&
+    !projectsLoading &&
+    !projectsFailed &&
+    onslaughtProgressQuery.isSuccess
   // A failed goals/progress or catalog read would otherwise leave `loading` true forever.
   // So does a run that threw: without this it would sit on "loading" with nothing to retry.
   // An empty dataset the run needs is as final as a failed read once the catalog has synced.
@@ -259,6 +267,7 @@ export function usePlanInsights(
   const isError =
     hasQuery &&
     (globalPlan.isError ||
+      projectsFailed ||
       onslaughtProgressQuery.isError ||
       catalogReadError ||
       failedReads.length > 0 ||
@@ -266,6 +275,7 @@ export function usePlanInsights(
   const retry = () => {
     if (runFailed) setRunAttempt((attempt) => attempt + 1)
     if (globalPlan.isError) globalPlan.retry()
+    if (projectsFailed) retryProjects()
     if (onslaughtProgressQuery.isError) void onslaughtProgressQuery.refetch()
     if (catalogReadError) retryCatalogReads()
     for (const { read } of failedReads) read.retry()

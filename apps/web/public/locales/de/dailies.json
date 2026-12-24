@@ -223,6 +223,8 @@
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",
     "planMetaCombined_one": "{{count}} Knoten · alle Ziele als eine Liste",
     "planMetaCombined_other": "{{count}} Knoten · alle Ziele als eine Liste",
+    "planMetaPartCombined_one": "{{count}} Knoten · einige Ziele kombiniert",
+    "planMetaPartCombined_other": "{{count}} Knoten · einige Ziele kombiniert",
     "energyUsage": {
       "label": "Genutzte Tagesenergie",
       "value": "{{percent}}% der Tagesenergie genutzt"
@@ -344,10 +346,10 @@
       "last": "Tag {{day}} →",
       "hint": "Klicke auf eine Einheit, um ihre Verbesserungen an allen Tagen hervorzuheben."
     },
-    "visitNote": "In Raids gewählte Planoptionen ändern diesen Plan für diesen Besuch: {{options}}. Zieltermine folgen deinen Planungseinstellungen.",
+    "visitNote": "In Raids gewählte Planoptionen ändern diesen Plan für diesen Besuch: {{options}}. Zieltermine folgen deinen Planungseinstellungen und der Raid-Reihenfolge deiner Projekte.",
     "visitChange": "In Raids ändern",
-    "combinedPartNote": "Als eine Liste gefarmt, jede Anzahl umfasst also alle zugehörigen Ziele: {{names}}.",
-    "combinedFollowers": "Ziele, die deinen Planungseinstellungen folgen"
+    "combinedPartNote_one": "{{names}} wird als eine Liste gefarmt, die Anzahlen umfassen also alle zugehörigen Ziele.",
+    "combinedPartNote_other": "Jedes davon wird als eigene Liste gefarmt, und die Anzahlen umfassen alle zugehörigen Ziele: {{names}}."
   },
   "tour": {
     "guildRaids": {
@@ -406,7 +408,7 @@
         },
         "quickFilters": {
           "title": "Planoptionen",
-          "content": "Ändere den Plan für diesen Besuch. Jede Option bewirkt das Gegenteil deiner Planungseinstellungen: Ziele kombinieren farmt zum Beispiel die Materialien aller Ziele wie ein einziges Ziel und heißt Nach Priorität, wenn dein Konto sie schon kombiniert. Plan › Zeitplan folgt ebenfalls; Zieltermine folgen den Planungseinstellungen."
+          "content": "Ändere den Plan für diesen Besuch. Jede Option bewirkt das Gegenteil deiner Planungseinstellungen: Ziele kombinieren farmt zum Beispiel die Materialien aller Ziele wie ein einziges Ziel und heißt Nach Priorität, wenn dein Konto sie schon kombiniert. Plan › Zeitplan folgt ebenfalls; Zieltermine folgen den Planungseinstellungen und der Raid-Reihenfolge deiner Projekte."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -741,7 +743,7 @@
       "byPriority": "Nach Priorität: Die Ziele werden eins nach dem anderen nach Priorität geplant.",
       "withManual": "Mit manuellen Kämpfen: Kämpfe, die du selbst spielen musst, zählen mit."
     },
-    "visitOnly": "Diese Optionen ändern Raids, HSE, HRE und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen."
+    "visitOnly": "Diese Optionen ändern Raids, HSE, HRE und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen und der Raid-Reihenfolge deiner Projekte."
   },
   "hse": {
     "title": "Startbildschirm-Event",

@@ -59,7 +59,10 @@ import {
   dropWrittenTeams,
 } from "../../model/plan-wizard/plan-draft-storage"
 import type { PlanProjectTarget } from "../../model/plan-wizard/use-plan-create"
-import { usePlanDestination } from "../../model/plan-wizard/use-plan-destination"
+import {
+  useDestinationChoice,
+  usePlanDestination,
+} from "../../model/plan-wizard/use-plan-destination"
 import { usePlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 import { usePlanSteps } from "../../model/plan-wizard/use-plan-steps"
@@ -112,14 +115,20 @@ export function PlanWizard({
   // The first Create freezes what is sent: creating goals and teams refreshes the reads the draft is
   // built from, so Retry failed resends exactly the first attempt's items.
   const [snapshot, setSnapshot] = useState<CreateSnapshot | null>(null)
+  const destinationChoice = useDestinationChoice(source)
   const draft = usePlanDraft(
     source,
     initialTarget,
     paid.loading ? undefined : paid.showPaidOptions,
-    snapshot !== null
+    snapshot !== null,
+    destinationChoice.projectId
   )
   const create = usePlanCreate(source.event.id)
-  const destination = usePlanDestination(source, draft.target)
+  const destination = usePlanDestination(
+    source,
+    draft.target,
+    destinationChoice
+  )
   const isMobile = useIsMobile()
   const [created, setCreated] = useState<CreatedPlan | null>(null)
   const {

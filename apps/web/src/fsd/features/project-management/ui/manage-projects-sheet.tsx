@@ -12,6 +12,7 @@ import {
 } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
 import {
+  InfoPopover,
   ResponsiveDialog,
   ResponsiveDialogBody,
   ResponsiveDialogDescription,
@@ -230,11 +231,19 @@ function ProjectForm({
               testId="project-raid-order"
               value={raidOrder}
             />
-            <p className="text-sm text-muted-foreground">
+            <p className="flex items-center gap-1 text-sm text-muted-foreground">
               {t(`goals.project.raidOrder${raidOrder}Hint`)}
-              {raidOrder === "Account"
-                ? null
-                : ` ${t("goals.project.raidOrderShared")}`}
+              {raidOrder === "Account" ? null : (
+                <InfoPopover
+                  data-testid="project-raid-order-info"
+                  label={t("goals.project.raidOrderInfo")}
+                >
+                  {raidOrder === "Combined" ? (
+                    <p>{t("goals.project.raidOrderTurn")}</p>
+                  ) : null}
+                  <p>{t("goals.project.raidOrderShared")}</p>
+                </InfoPopover>
+              )}
             </p>
           </div>
         </form>

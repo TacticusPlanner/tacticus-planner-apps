@@ -51,14 +51,21 @@ const inOrder = (goals: readonly GoalDetail[]) =>
 /**
  * The account's Active goals (in global order) once the plan's goals are created, placed both ways:
  * `first` moves the plan's goals to the top in the plan's order, `after` leaves every goal where it is
- * and adds the new ones at the end, as the API does.
+ * and adds the new ones at the end, as the API does. The plan's goals also join `projectId`, whose raid
+ * order may be its own.
  */
 export function goalPlacements(
   active: readonly GoalDetail[],
-  units: readonly PlacedUnitGoals[]
+  units: readonly PlacedUnitGoals[],
+  projectId: string | null
 ): Record<"first" | "after", { goal: GoalDetail }[]> {
   const created = newGoalDetails(units)
-  const all = [...active, ...created]
+  const planned = new Set(placedGoalIds(units))
+  const all = [...active, ...created].map((goal) =>
+    projectId !== null && planned.has(goal.goalId)
+      ? { ...goal, projectIds: [...new Set([...goal.projectIds, projectId])] }
+      : goal
+  )
   const byId = new Map(all.map((goal) => [goal.goalId, goal]))
   const placed = placedGoalIds(units).flatMap((goalId) => {
     const goal = byId.get(goalId)

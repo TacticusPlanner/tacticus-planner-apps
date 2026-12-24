@@ -40,6 +40,8 @@ export function useProjects() {
     projects,
     defaultProjectId: defaultProject?.projectId,
     loading: isAuthenticated && query.isPending,
+    /** The read failed with nothing cached: `projects` is empty, not the account's. */
+    failed: isAuthenticated && query.isError && query.data === undefined,
     retry: () => {
       void query.refetch()
     },

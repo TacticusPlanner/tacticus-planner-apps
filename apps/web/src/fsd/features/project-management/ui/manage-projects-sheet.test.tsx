@@ -50,8 +50,14 @@ describe("ManageProjectsSheet", () => {
       })
     )
     expect(
-      screen.getByText(/raidOrderCombinedHint goals.project.raidOrderShared/)
+      screen.getByText("goals.project.raidOrderCombinedHint")
     ).toBeInTheDocument()
+    await user.click(screen.getByTestId("project-raid-order-info"))
+    expect(screen.getByText("goals.project.raidOrderTurn")).toBeInTheDocument()
+    expect(
+      screen.getByText("goals.project.raidOrderShared")
+    ).toBeInTheDocument()
+    await user.keyboard("{Escape}")
     await user.click(screen.getByText("goals.project.save"))
 
     expect(actions.save).toHaveBeenCalledWith(

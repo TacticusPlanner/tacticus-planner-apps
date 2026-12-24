@@ -114,7 +114,6 @@ describe("buildPlanDayCells", () => {
     const pool = {
       poolId: "p1",
       project: { name: "Event", color: null },
-      priority: 1,
       resourceTotals: new Map(),
       progressByDay: new Map([
         [
@@ -127,7 +126,7 @@ describe("buildPlanDayCells", () => {
       urgencyByResource: new Map(),
     }
     const cells = buildPlanDayCells(
-      schedule(2, [entry("calgar2", "other"), entry("tigurius", "seal")]),
+      schedule(2, [entry("tigurius", "seal"), entry("calgar2", "other")]),
       {
         ...source(
           [],
@@ -148,7 +147,7 @@ describe("buildPlanDayCells", () => {
       }
     )
 
-    // The block stands at its highest-priority goal, ahead of the goal with priority 2.
+    // The day's energy went to the block before the goal that stands above "tigurius".
     expect(
       cells.actionable.map(({ resourceId, owned, target }) => [
         resourceId,

@@ -114,7 +114,11 @@ export function useDailyRaids(
   } = useCampaignDisplay()
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useScopedGoalPlan(projectId)
-  const { projects, loading: projectsLoading } = useProjects()
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+  } = useProjects()
   // A run for one project farms its goals in that project's order, also those in another project.
   const orderingProjects = useMemo(
     () =>
@@ -378,6 +382,7 @@ export function useDailyRaids(
 
   const failed =
     globalPlan.isError ||
+    projectsFailed ||
     onslaughtProgressQuery.isError ||
     eligibilityError ||
     localReadFailed

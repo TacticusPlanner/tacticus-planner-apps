@@ -4,6 +4,7 @@ import type { BattleId } from "@workspace/game-domain"
 
 import type { RaidBreakdownEntry } from "@/entities/goal-farming"
 import { ProjectColorDot } from "@/entities/project"
+import { TruncatedText } from "@/shared/ui"
 
 import { dailyRaidResourceKey } from "../model/daily-raids.domain"
 import type {
@@ -295,7 +296,9 @@ function PoolHeader({ pool }: { pool: DailyRaidPool }) {
         {pool.project ? (
           <>
             <ProjectColorDot color={pool.project.color} />
-            <span className="truncate">{pool.project.name}</span>
+            <TruncatedText className="min-w-0">
+              {pool.project.name}
+            </TruncatedText>
           </>
         ) : (
           t("today.combinedGoals")
@@ -376,39 +379,36 @@ function groupEntries(
     resourceUrgencyByGoalAndResource.get(
       dailyRaidResourceKey(groupId, resourceId)
     )
-  return [...byGoal]
-    .map(([groupId, resources]) => ({
-      pool: poolsById.get(groupId),
-      goal: goalsById.get(groupId) ?? {
-        ...combinedGroup(
-          groupId,
-          poolsById.get(groupId)?.priority ?? Number.MAX_SAFE_INTEGER
-        ),
-        unitLabel: groupId,
-      },
-      // Longest to finish first, then most energy; then same-campaign upgrades of similar energy
-      // are pulled together so the player stays in one campaign.
-      resources: clusterByCampaign(
-        [...resources]
-          .map(([resourceId, resourceEntries]) => ({
-            resourceId,
-            entries: resourceEntries,
-          }))
-          .toSorted((left, right) => {
-            const leftUrgency = urgencyOf(groupId, left.resourceId)
-            const rightUrgency = urgencyOf(groupId, right.resourceId)
-            const byDays =
-              (rightUrgency?.days ?? -1) - (leftUrgency?.days ?? -1)
-            if (byDays !== 0) return byDays
-            const byEnergy =
-              (rightUrgency?.energyTotal ?? -1) -
-              (leftUrgency?.energyTotal ?? -1)
-            if (byEnergy !== 0) return byEnergy
-            return left.resourceId.localeCompare(right.resourceId)
-          }),
-        (resource) => upgradeCampaignKey(resource.entries, locationsByBattleId),
-        (resource) => urgencyOf(groupId, resource.resourceId)?.energyTotal
-      ),
-    }))
-    .toSorted((left, right) => left.goal.priority - right.goal.priority)
+  const groups = [...byGoal].map(([groupId, resources]) => ({
+    pool: poolsById.get(groupId),
+    goal: goalsById.get(groupId) ?? {
+      ...combinedGroup(groupId, Number.MAX_SAFE_INTEGER),
+      unitLabel: groupId,
+    },
+    // Longest to finish first, then most energy; then same-campaign upgrades of similar energy
+    // are pulled together so the player stays in one campaign.
+    resources: clusterByCampaign(
+      [...resources]
+        .map(([resourceId, resourceEntries]) => ({
+          resourceId,
+          entries: resourceEntries,
+        }))
+        .toSorted((left, right) => {
+          const leftUrgency = urgencyOf(groupId, left.resourceId)
+          const rightUrgency = urgencyOf(groupId, right.resourceId)
+          const byDays = (rightUrgency?.days ?? -1) - (leftUrgency?.days ?? -1)
+          if (byDays !== 0) return byDays
+          const byEnergy =
+            (rightUrgency?.energyTotal ?? -1) - (leftUrgency?.energyTotal ?? -1)
+          if (byEnergy !== 0) return byEnergy
+          return left.resourceId.localeCompare(right.resourceId)
+        }),
+      (resource) => upgradeCampaignKey(resource.entries, locationsByBattleId),
+      (resource) => urgencyOf(groupId, resource.resourceId)?.energyTotal
+    ),
+  }))
+  // The entries come in the order the day's energy is spent, which alone tells where a block stands.
+  return poolsById.size > 0
+    ? groups
+    : groups.toSorted((a, b) => a.goal.priority - b.goal.priority)
 }

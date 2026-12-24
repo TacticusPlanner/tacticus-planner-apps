@@ -153,7 +153,6 @@ describe("Schedule page", () => {
     ) => ({
       poolId,
       project,
-      priority: 1,
       resourceTotals: new Map(),
       progressByDay: new Map(),
       urgencyByResource: new Map(),
@@ -171,7 +170,7 @@ describe("Schedule page", () => {
     render(<SchedulePage />, { route: "/plan/schedule" })
 
     expect(screen.getByTestId("schedule-combined-note")).toHaveTextContent(
-      "Event prep, goals that follow your Planning settings"
+      "Each of these is farmed as its own list, and its counts cover all of its goals: Event prep, Combined goals."
     )
   })
 

@@ -87,8 +87,6 @@ export type DailyRaidPool = {
   poolId: string
   /** The project; absent for the account's goals. */
   project?: { name: string; color: string | null }
-  /** Its highest-priority goal's: where the block stands among the other goals. */
-  priority: number
   /** Have/need per resource over the block's goals, now. */
   resourceTotals: ReadonlyMap<string, DailyRaidResourceProgress>
   /** The same at the start of each plan day, for the resources raided for the block that day. */

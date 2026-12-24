@@ -91,26 +91,28 @@ type RaidTurn = { pooled: boolean; goals: GoalNeed[] }
 
 /**
  * The day's turns at the energy: `goals` in priority order, with each pool taking its turn, as one
- * block, where its highest-priority goal stands.
+ * block, where its highest-priority goal that still farms (`isFarming`) stands. A goal that only waits
+ * for Onslaught or shop supply doesn't pull its pool ahead; a pool of only such goals goes last.
  */
 function raidTurns(
   goals: readonly GoalNeed[],
-  order: Pick<EstimatePlanParams, "combineGoals" | "poolByGoalId">
+  order: Pick<EstimatePlanParams, "combineGoals" | "poolByGoalId">,
+  isFarming: (goalId: string) => boolean
 ): RaidTurn[] {
   const turns: RaidTurn[] = []
   const pools = new Map<string, RaidTurn>()
   for (const goal of goals) {
     const pool = raidPoolOf(goal.goalId, order)
-    const joined = pool === null ? undefined : pools.get(pool)
-    if (joined) {
-      joined.goals.push(goal)
+    if (pool === null) {
+      turns.push({ pooled: false, goals: [goal] })
       continue
     }
-    const turn = { pooled: pool !== null, goals: [goal] }
-    turns.push(turn)
-    if (pool !== null) pools.set(pool, turn)
+    const turn = pools.get(pool) ?? { pooled: true, goals: [] }
+    pools.set(pool, turn)
+    turn.goals.push(goal)
+    if (!turns.includes(turn) && isFarming(goal.goalId)) turns.push(turn)
   }
-  return turns
+  return [...new Set([...turns, ...pools.values()])]
 }
 
 type StageState = {
@@ -454,6 +456,12 @@ function runPlanSchedule(
     }
   }
 
+  /** Whether the goal still has a need that energy can buy. */
+  const isFarming = (goalId: string) =>
+    (stagesByGoal.get(goalId) ?? []).some(({ remaining, nodesById }) =>
+      [...remaining.keys()].some((id) => (nodesById.get(id) ?? []).length > 0)
+    )
+
   while (pending.size > 0 && days < maxDays) {
     days++
     const dayBudget =
@@ -548,10 +556,11 @@ function runPlanSchedule(
       }
     }
 
-    for (const turn of raidTurns(pendingGoals, {
-      combineGoals,
-      poolByGoalId,
-    })) {
+    for (const turn of raidTurns(
+      pendingGoals,
+      { combineGoals, poolByGoalId },
+      isFarming
+    )) {
       if (turn.pooled) {
         const spent = spendPooledDay(
           turn.goals,

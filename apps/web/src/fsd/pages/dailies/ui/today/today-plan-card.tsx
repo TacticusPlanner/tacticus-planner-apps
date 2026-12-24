@@ -17,6 +17,15 @@ import type { TodayView } from "../../model/today/today-view-model"
 // Resource cards inside a card read as items one step darker than the card around them.
 export const INSET_CARDS_CLASS_NAME = "**:data-[slot=card]:bg-background"
 
+/** How the plan orders its goals: as one list, some of them as one, or by priority. */
+function planMetaKey(raids: DailyRaidsViewModel) {
+  if (raids.status !== "ready") return "planMeta"
+  if (raids.combinedProgressByDay) return "planMetaCombined"
+  return raids.poolsByGoalId && raids.poolsByGoalId.size > 0
+    ? "planMetaPartCombined"
+    : "planMeta"
+}
+
 /**
  * Today's plan: the raids the daily energy covers, goal by goal. While the raids load or fail, it
  * holds that state, so the dashboard keeps its shape.
@@ -38,12 +47,7 @@ export function TodayPlanCard({
     <TodayCard
       meta={
         view && view.planNodeCount > 0
-          ? t(
-              raids.status === "ready" && raids.combinedProgressByDay
-                ? "today.planMetaCombined"
-                : "today.planMeta",
-              { count: view.planNodeCount }
-            )
+          ? t(`today.${planMetaKey(raids)}`, { count: view.planNodeCount })
           : undefined
       }
       title={t("today.plan")}

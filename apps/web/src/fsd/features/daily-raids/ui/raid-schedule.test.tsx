@@ -125,11 +125,10 @@ describe("RaidSchedule combined grouping", () => {
 })
 
 describe("RaidSchedule with a combined project", () => {
-  it("shows the project as one group with its own counts, at its first goal's place", () => {
+  it("shows the project as one group with its own counts, where the day's energy reaches it", () => {
     const pool = {
       poolId: "p1",
       project: { name: "Event prep", color: "#ff0000" },
-      priority: 0,
       resourceTotals: new Map([["upgrade2", { owned: 4, target: 30 }]]),
       progressByDay: new Map(),
       urgencyByResource: new Map(),
@@ -137,7 +136,7 @@ describe("RaidSchedule with a combined project", () => {
     render(
       <RaidSchedule
         attemptsUsedByBattle={new Map()}
-        entries={[entry(b1, 1), bonusEntry(b2, 1)]}
+        entries={[bonusEntry(b2, 1), entry(b1, 1)]}
         goalsById={
           new Map([
             ["g1", goal],

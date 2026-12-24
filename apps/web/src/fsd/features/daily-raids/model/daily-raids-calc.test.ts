@@ -2170,7 +2170,6 @@ describe("Upgrade goals in the plan", () => {
       expect(block).toMatchObject({
         poolId: "event",
         project: { name: "Event" },
-        priority: 1,
       })
       expect(result.poolsByGoalId?.get("event-b")).toBe(block)
       expect(result.poolsByGoalId?.has("alone")).toBe(false)

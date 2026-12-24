@@ -85,7 +85,11 @@ export function usePerProjectEstimates({
   const hasQuery = enabled && isAuthenticated && selectedProjectIds.length > 0
 
   const globalPlan = useGlobalGoalPlan()
-  const { projects, loading: projectsLoading } = useProjects()
+  const {
+    projects,
+    loading: projectsLoading,
+    failed: projectsFailed,
+  } = useProjects()
   const members = globalPlan.active.map((goal) => ({
     goalId: goal.goalId,
     priority: goal.globalPriority ?? Number.MAX_SAFE_INTEGER,
@@ -94,7 +98,10 @@ export function usePerProjectEstimates({
     !hasQuery || (!globalPlan.loading && !globalPlan.isError)
 
   const detailsReady =
-    projectGoalsReady && !globalPlan.loading && !projectsLoading
+    projectGoalsReady &&
+    !globalPlan.loading &&
+    !projectsLoading &&
+    !projectsFailed
 
   // Upgrades and eligible battles start out as empty maps (see `useGoalCatalog`).
   const catalogReady =
@@ -268,23 +275,22 @@ export function usePerProjectEstimates({
       projectGoalsReady,
       detailsReady,
       catalogReady,
-      memberKey,
-      newDetailsKey,
+      currentKey,
       dailyEnergy,
-      onslaughtRunsPerDay,
-      eligibleBattlesKey,
       raidSettings,
       inventoryXpBooks,
       levelRules,
-      xpPerDay,
       upgradesById,
       charactersById,
     ]
   )
 
   if (!hasQuery || newDetails.length === 0) return new Map()
-  // A failed catalog read never becomes ready: say there's no estimate rather than load forever.
-  if ((catalogReadError || xpPerDayRead.status === "error") && !catalogReady) {
+  // A failed read never becomes ready: say there's no estimate rather than load forever.
+  if (
+    projectsFailed ||
+    ((catalogReadError || xpPerDayRead.status === "error") && !catalogReady)
+  ) {
     return new Map(
       selectedProjectIds.map((projectId) => [
         projectId,

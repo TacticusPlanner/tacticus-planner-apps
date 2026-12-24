@@ -16,6 +16,7 @@ const reads = vi.hoisted(() => ({
   shops: undefined as unknown,
   onslaughtRewards: undefined as unknown,
   xpPerDay: undefined as unknown,
+  projects: undefined as unknown,
 }))
 const compute = vi.hoisted(() => vi.fn())
 // Every other read returns the same objects on each render, as the real memoised hooks do.
@@ -38,6 +39,7 @@ const stable = vi.hoisted(() => ({
   },
   settings: { settings: { xpBookRarity: "Common", dailyEnergy: 288 } },
   levelRules: { status: "ready", data: {}, retry: () => {} },
+  projects: { projects: [], loading: false, failed: false, retry: () => {} },
   xpPerDay: { status: "ready", data: null, retry: () => {} },
   display: { name: () => "", fullLabel: () => "" },
   dataset: { status: "ready", data: [{}], retry: () => {} } as unknown,
@@ -67,6 +69,10 @@ const stable = vi.hoisted(() => ({
 
 vi.mock("@azure/msal-react", () => ({ useIsAuthenticated: () => true }))
 vi.mock("@/entities/goal", () => ({ useGlobalGoalPlan: () => stable.plan }))
+vi.mock("@/entities/project", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/project")>()),
+  useProjects: () => reads.projects ?? stable.projects,
+}))
 vi.mock("@/entities/player-data-override", () => ({
   onslaughtProgressQueries: {
     current: () => ({
@@ -134,6 +140,7 @@ describe("usePlanInsights", () => {
     reads.shops = undefined
     reads.onslaughtRewards = undefined
     reads.xpPerDay = undefined
+    reads.projects = undefined
     retryCatalogReads.mockReset()
     compute.mockReset()
     compute.mockImplementation(() => ({
@@ -231,6 +238,8 @@ describe("usePlanInsights", () => {
   it.each([
     ["shops", { status: "error" }],
     ["xpPerDay", { status: "error" }],
+    // Without them the plan would ignore their raid orders.
+    ["projects", { projects: [], loading: false, failed: true }],
     // Synced, yet nothing in it: it never fills up on its own.
     ["onslaughtRewards", { status: "ready", data: [] }],
   ] as const)(
