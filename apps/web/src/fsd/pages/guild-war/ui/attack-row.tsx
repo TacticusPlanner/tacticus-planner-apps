@@ -19,6 +19,7 @@ import { asCell } from "../lib/battlefield"
 import type { GuildWarSeason } from "../lib/season"
 import { lineupUnitView } from "../model/capped-view"
 import { enemyBuffs } from "../model/enemy-draft"
+import { LINK_SOURCE } from "../model/lineup-edit"
 import { startingHealth } from "../model/repeat-attack"
 import type {
   GuildWarAttack,
@@ -29,7 +30,6 @@ import { useGuildWarNames } from "../model/use-guild-war-names"
 import { useCellLabel } from "./offense/use-cell-label"
 
 /** The `source` of an attack a Link sync logged. */
-const LINK_SOURCE = "link"
 
 function LineupPortrait({
   unit,

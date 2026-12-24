@@ -1,6 +1,7 @@
 import { guildWarEventSchema, guildWarModuleSchema } from "./guild-war-schemas"
 import type {
   GuildWarLogRaw,
+  GuildWarLogUnitRaw,
   GuildWarModule,
   GuildWarSlotRaw,
   GuildWarTeam,
@@ -24,7 +25,9 @@ export type LinkGuildWarEnemyUnit = {
   progressionIndex: number
   rank: number | null
   healthMax: number | null
-  killed: boolean
+  /** Whether this attack killed it; null when the file can't tell (it was dead before the
+   *  battle, or the battle has left the log). */
+  killed: boolean | null
 }
 
 export type LinkGuildWarAttack = {
@@ -166,14 +169,31 @@ function placedZones(team: GuildWarTeam): PlacedZone[] {
   )
 }
 
-function enemyUnits(slot: GuildWarSlotRaw): LinkGuildWarEnemyUnit[] {
+/** The slot's defenders. A dead one's killer comes from the attack's battle log: without it, the
+ *  file can't tell this attack's kill from an earlier one's (`killed: null`). */
+function enemyUnits(
+  slot: GuildWarSlotRaw,
+  log: GuildWarLogRaw | undefined
+): LinkGuildWarEnemyUnit[] {
+  const fought = new Map(log?.defender.units.map((unit) => [unit.unitId, unit]))
   return slot.defendingUnits.map((unit) => ({
     unitId: unit.unitInfo.id,
     progressionIndex: unit.unitInfo.progressionIndex ?? 0,
     rank: unit.unitInfo.rank ?? 0,
     healthMax: unit.maxHp || null,
-    killed: !unit.remainingHp,
+    killed: log
+      ? killedIn(fought.get(unit.unitInfo.id))
+      : unit.remainingHp
+        ? false
+        : null,
   }))
+}
+
+/** Whether a defender died in the logged battle: it started it alive and ended it dead. Null when
+ *  it was already dead (or the log does not list it). */
+function killedIn(unit: GuildWarLogUnitRaw | undefined): boolean | null {
+  if (!unit || unit.remainingHPBefore === undefined) return null
+  return unit.remainingHPAfter === undefined
 }
 
 function enemyMow(slot: GuildWarSlotRaw): LinkGuildWarEnemyUnit | null {
@@ -307,7 +327,7 @@ function readAttacks(
                 attackedAt: null,
               }),
           enemy: {
-            characters: enemyUnits(slot),
+            characters: enemyUnits(slot, log?.log),
             mow: enemyMow(slot),
             buffs,
             boardId,
@@ -324,21 +344,13 @@ function readAttacks(
     )?.warZoneSlots[ref.slot]
     if (!slot) continue
     const { boardId, buffs, ...where } = target(ref)
-    const killed = new Set(
-      log.defender.units
-        .filter((unit) => !unit.startHPAfter)
-        .map((unit) => unit.unitId)
-    )
     attacks.push({
       key: `${slotKey(ref)}:${log.createdOn}`,
       result: "lost",
       ...where,
       ...lineup(log),
       enemy: {
-        characters: enemyUnits(slot).map((unit) => ({
-          ...unit,
-          killed: killed.has(unit.unitId),
-        })),
+        characters: enemyUnits(slot, log),
         mow: enemyMow(slot),
         buffs,
         boardId,

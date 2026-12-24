@@ -49,7 +49,7 @@ import { newAttackDetails, survivingEnemy } from "../../model/repeat-attack"
 import {
   attackPicks,
   editedLineup,
-  lineupHasCharacter,
+  lineupFits,
   loggedUnit,
   takenByOtherAttacks,
 } from "../../model/lineup-edit"
@@ -438,6 +438,7 @@ export function LogAttackDialog({
         />
         {lineupOpen ? (
           <LineupEditor
+            emptyAllowed={lineupFits(new Map(), editing)}
             onDone={() => setLineupOpen(false)}
             onPicksChange={setPicks}
             picks={picks}
@@ -567,7 +568,7 @@ export function LogAttackDialog({
           {t("log.cancel")}
         </Button>
         <Button
-          disabled={pending || !saveTarget || !lineupHasCharacter(picks)}
+          disabled={pending || !saveTarget || !lineupFits(picks, editing)}
           onClick={save}
         >
           {editing ? t("log.saveEdit") : t("log.save")}

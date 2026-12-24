@@ -23,6 +23,15 @@ An attack SHALL take the player's lineup, Machine of War, lost units and time fr
 - **WHEN** the battle log holds the player's battle on a slot someone else beat
 - **THEN** the section holds a lost attack for that slot with the player's lineup
 
+### Requirement: Kills come from the battle log
+
+A defender SHALL be sent as killed only when the attack's battle log shows it alive before the battle and dead after. A defender dead before the logged battle, or dead on a beaten slot whose battle has left the log, SHALL be sent with `killed: null`: the file can't tell who killed it.
+
+#### Scenario: A win after a guildmate's attack
+
+- **WHEN** the player beat a slot where one defender was already dead before their logged battle
+- **THEN** that defender is sent with `killed: null` and the others as killed
+
 ### Requirement: The war's season and the local war map
 
 The sync SHALL send the section with the season whose map pool holds every board of the war, else the calendar's season at the war's start; with no season it SHALL leave the section out. After a sync the war map (both front lines, without player ids or names) SHALL be kept in local storage for the signed-in account only, and SHALL never be sent.

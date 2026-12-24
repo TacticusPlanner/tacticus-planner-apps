@@ -70,6 +70,8 @@ const logUnitSchema = z.looseObject({
   unitId: z.string().min(1),
   progressionIndex: count.optional(),
   rank: count.optional(),
+  /** Absent when the unit was already dead before the battle. */
+  remainingHPBefore: count.optional(),
   /** Absent when the unit died. */
   remainingHPAfter: count.optional(),
   startHPAfter: count.optional(),
@@ -128,3 +130,4 @@ export type GuildWarTeam = GuildWarModule["team1"]
 export type GuildWarZoneRaw = z.infer<typeof warZoneSchema>
 export type GuildWarSlotRaw = z.infer<typeof slotSchema>
 export type GuildWarLogRaw = z.infer<typeof activityLogSchema>
+export type GuildWarLogUnitRaw = z.infer<typeof logUnitSchema>

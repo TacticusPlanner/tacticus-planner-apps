@@ -66,12 +66,36 @@ describe("guild war section", () => {
         column: 2,
       })
       expect(attack.enemy.boardId).toBe("EC1_09")
-      expect(attack.enemy.characters.every((unit) => unit.killed)).toBe(true)
+      // Every defender is dead; only the battle log tells whether this attack killed it.
+      const kills = attack.enemy.characters.map((unit) => unit.killed)
+      expect(kills).toEqual(
+        kills.map(() => (attack.characters === null ? null : true))
+      )
       expect(attack.enemy.buffs).toEqual([
         { id: "EnvArmourSupplies_Regional", count: 1 },
         { id: "EnvDefenderHealthBuff2_Global", count: 2 },
       ])
     }
+  })
+
+  it("leaves a defender dead before the logged battle unattributed", async () => {
+    const text = mutated((module) => {
+      for (const log of module.activityLogs) {
+        if (log.type === "battleFinished")
+          delete log.defender.units[0].remainingHPBefore
+      }
+    })
+    const result = await extractLinkSections(text)
+    const logged = result.sections.guildWar?.attacks.find(
+      (attack) => attack.key === "HQ:0:4"
+    )
+    expect(logged?.enemy.characters.map((unit) => unit.killed)).toEqual([
+      null,
+      true,
+      true,
+      true,
+      true,
+    ])
   })
 
   it("takes the lineup and lost units from the battle log", async () => {

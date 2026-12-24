@@ -11,7 +11,7 @@ On Windows with the Link flag on, Offense SHALL offer an Auto switch, saved per 
 
 ### Requirement: A synced war is read-only where it comes from the game
 
-In Auto, and on a device without Link for a war synced on the PC, the battlefield level SHALL be read-only, Start new war SHALL be hidden, every used token not won SHALL count as lost, and the number of used tokens without an attack in the log SHALL be shown. Attacks a sync logged SHALL be marked "From game". Logging and editing attacks by hand SHALL stay available.
+In Auto, and on a device without Link for a war synced on the PC, the battlefield level SHALL be read-only, Start new war SHALL be hidden, every used token not won SHALL count as lost, and the number of used tokens without an attack in the log SHALL be shown. Attacks a sync logged SHALL be marked "From game", and one with no lineup SHALL save without a character. Logging and editing attacks by hand SHALL stay available.
 
 #### Scenario: More tokens than logged attacks
 

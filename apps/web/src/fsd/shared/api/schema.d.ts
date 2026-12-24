@@ -5545,7 +5545,7 @@ export interface components {
     GuildWarSyncResponse: {
       gameWarId: string
       /** Format: date-time */
-      endsAt: null | string
+      endsAt: string
       /** Format: int32 */
       tokensUsed: number
       usedUnitIds: components["schemas"]["IReadOnlyListOfString"]

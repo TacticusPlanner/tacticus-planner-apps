@@ -20043,7 +20043,7 @@
             "type": "string"
           },
           "endsAt": {
-            "type": ["null", "string"],
+            "type": "string",
             "format": "date-time"
           },
           "tokensUsed": {
