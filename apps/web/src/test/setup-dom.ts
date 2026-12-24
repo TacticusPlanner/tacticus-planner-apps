@@ -5,8 +5,9 @@ import { cleanup, configure } from "@testing-library/react"
 import { afterEach, vi } from "vitest"
 
 // The file, not the `@/shared/lib` barrel: loading the barrel here would load modules (such as
-// react-i18next users) before a test file's `vi.mock` of their dependencies applies.
-import { forgetUnsavedPreferences } from "@/shared/lib/browser/stored-preference"
+// react-i18next users) before a test file's `vi.mock` of their dependencies applies. Keep the app
+// imports here minimal: a change to any module they reach makes `vitest --changed` run every test.
+import { unsavedPreferences } from "@/shared/lib/browser/unsaved-preferences"
 
 import "./i18n-instance"
 
@@ -57,5 +58,5 @@ document.head.append(noMotion)
 afterEach(() => {
   cleanup()
   window.localStorage.clear()
-  forgetUnsavedPreferences()
+  unsavedPreferences.clear()
 })
