@@ -5,6 +5,7 @@ import type { LegendaryEventRosterUnit } from "@/entities/legendary-event"
 import {
   leaderboardRowPrefill,
   prefillGoalType,
+  stepGoal,
   stepInGoals,
   upgradeStepPrefill,
 } from "./create-goal-prefill"
@@ -100,5 +101,24 @@ describe("stepInGoals", () => {
     expect(stepInGoals(ascension, target)).toBe(false)
     expect(stepInGoals(ascension, undefined)).toBe(false)
     expect(stepInGoals({ kind: "unlock", unit }, target)).toBe(true)
+  })
+})
+
+describe("stepGoal", () => {
+  it("names the covering goal that ends closest to the step", () => {
+    const target = {
+      unitId: "ultraTigurius",
+      goals: [
+        { goalId: "far", kind: "Rank" as const, rankEnd: "Diamond3" as const },
+        { goalId: "near", kind: "Rank" as const, rankEnd: "Gold3" as const },
+        { goalId: "below", kind: "Rank" as const, rankEnd: "Gold1" as const },
+      ],
+    }
+    expect(
+      stepGoal({ kind: "rank", rank: "Gold2", unit }, target)?.goalId
+    ).toBe("near")
+    expect(
+      stepGoal({ kind: "rank", rank: "Adamantine1", unit }, target)
+    ).toBeUndefined()
   })
 })

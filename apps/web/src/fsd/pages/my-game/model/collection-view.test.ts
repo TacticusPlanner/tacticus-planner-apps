@@ -1143,6 +1143,72 @@ describe("buildCollectionView with a query", () => {
     })
   })
 
+  describe("Goals filter", () => {
+    const roster = signedIn({
+      characters: [
+        character("ultraTitus"),
+        character("ultraTigurius", { rank: "Gold1" }),
+      ],
+      mows: [],
+      shards: [],
+    })
+    const listed = (
+      overrides: Partial<CollectionQuery>,
+      goalUnitIds?: ReadonlySet<string>
+    ) =>
+      buildCollectionView(
+        catalog,
+        roster,
+        labels,
+        query({ goals: "with", ...overrides }),
+        { goalUnitIds }
+      )
+    const withGoals = new Set([
+      "ultraTigurius",
+      "blackAbaddon",
+      "ultraDreadnought",
+    ])
+
+    it("lists only units with goals, owned or not, characters and Machines of War", () => {
+      const view = listed({}, withGoals)
+      expect(ids(view).toSorted((a, b) => a.localeCompare(b))).toEqual([
+        "blackAbaddon",
+        "ultraDreadnought",
+        "ultraTigurius",
+      ])
+      expect(view).toMatchObject({ total: 3, owned: 1, filtered: true })
+    })
+
+    it("combines with a quick filter, the other filters and Owned only", () => {
+      expect(ids(listed({ quick: "needToAscend" }, withGoals))).toEqual([
+        "ultraTigurius",
+      ])
+      expect(ids(listed({ kind: "mow" }, withGoals))).toEqual([
+        "ultraDreadnought",
+      ])
+      expect(ids(listed({ hideUnowned: true }, withGoals))).toEqual([
+        "ultraTigurius",
+      ])
+    })
+
+    it("lists only units without goals, owned or not", () => {
+      const all = ids(listed({ goals: null }, withGoals))
+      const without = ids(listed({ goals: "without" }, withGoals))
+      expect(without).toEqual(all.filter((id) => !withGoals.has(id)))
+      expect(without).toContain("ultraTitus")
+      expect(without).toContain("ultraCalgar")
+      expect(
+        ids(listed({ goals: "without", hideUnowned: true }, withGoals))
+      ).toEqual(["ultraTitus"])
+    })
+
+    it("lists no unit with goals, and every unit without, for a player with none", () => {
+      const every = listed({ goals: null }).total
+      expect(listed({}, new Set()).total).toBe(0)
+      expect(listed({ goals: "without" }, new Set()).total).toBe(every)
+    })
+  })
+
   describe("Teams filter", () => {
     const teams = [
       {

@@ -6,7 +6,11 @@ import {
   useProjectActions,
 } from "@/features/project-management"
 
-import type { useGoalActions, GoalRow } from "@/features/goal-planning"
+import type {
+  GoalDeleteAttainment,
+  GoalRow,
+  useGoalActions,
+} from "@/features/goal-planning"
 import { DeleteGoalDialog } from "./delete-goal-dialog"
 import { GoalsBulkActions } from "./goals-bulk-actions"
 import { ProjectMultiPickerDialog } from "./project-multi-picker-dialog"
@@ -15,11 +19,15 @@ import type { ProjectRemoval } from "./project-removal-flow"
 type Props = {
   selectedRows: readonly GoalRow[]
   reachedByGoalId?: ReadonlyMap<string, boolean>
+  /** What deleting each goal reports about it (analytics only). Absent reports `Unknown`. */
+  attainmentByGoalId?: ReadonlyMap<string, GoalDeleteAttainment>
   actions: ReturnType<typeof useGoalActions>
   projects: readonly ProjectSummary[]
   /** Discards the selection once an action has finished (or, for Delete, been confirmed). */
   clearSelection: () => void
   compact?: boolean
+  /** The list shows goals marked done. */
+  doneList?: boolean
   /** Present while the page is scoped to a project; adds bulk "Remove from project". */
   projectRemoval?: ProjectRemoval
 }
@@ -31,10 +39,12 @@ type Props = {
 export function GoalsBulkControls({
   selectedRows,
   reachedByGoalId,
+  attainmentByGoalId,
   actions,
   projects,
   clearSelection,
   compact,
+  doneList,
   projectRemoval,
 }: Props) {
   const projectActions = useProjectActions()
@@ -66,6 +76,13 @@ export function GoalsBulkControls({
         onResume={(targets) =>
           void actions.setStatusMany(targets, "Active").then(clearSelection)
         }
+        onMarkDone={(targets) =>
+          void actions.markDone(targets).then(clearSelection)
+        }
+        onReopen={(goalIds) =>
+          void actions.reopen(goalIds).then(clearSelection)
+        }
+        doneList={doneList}
         pendingIds={actions.pendingIds}
         projectRemoval={projectRemoval}
         reachedByGoalId={reachedByGoalId}
@@ -74,10 +91,13 @@ export function GoalsBulkControls({
       <DeleteGoalDialog
         count={selectedRows.length}
         onConfirm={() => {
-          const ids = selectedRows.map((row) => row.goalId)
+          const goals = selectedRows.map(({ goalId }) => ({
+            goalId,
+            attainment: attainmentByGoalId?.get(goalId) ?? ("Unknown" as const),
+          }))
           setDeleteOpen(false)
           clearSelection()
-          void actions.removeMany(ids)
+          void actions.removeMany(goals, "Bulk")
         }}
         onOpenChange={setDeleteOpen}
         open={deleteOpen}

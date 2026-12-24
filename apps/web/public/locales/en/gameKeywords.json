@@ -1,0 +1,597 @@
+{
+  "Act_Of_Faith": {
+    "name": "Act of Faith",
+    "description": "This unit gets +{[extraCritChance]}% <style=\"Stat_Chance\">Crit Chance</style> and increases their <style=\"Stat_CritDamage\">Crit Damage</style> by {[extraCritDmgPct]}% each time a friendly <style=\"Aliance_Imperial\">Imperial</style> unit dies or kills an enemy unit. Once this unit crits, this bonus resets.",
+    "variables": {
+      "extraCritChance": [10],
+      "extraCritDmgPct": [25]
+    }
+  },
+  "Aliance_Chaos": {
+    "description": "Chaos factions:\n\n<style=\"Faction_BlackLegion\">Black Legion</style>, <style=\"Faction_DeathGuard\">Death Guard</style>, <style=\"Faction_ThousandSons\">Thousand Sons</style>, <style=\"Faction_WorldEaters\">World Eaters</style>, <style=\"Faction_EmperorsChildren\">Emperor's Children</style>",
+    "variables": {}
+  },
+  "Aliance_Imperial": {
+    "description": "Imperial factions:\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Black Templars</style>, <style=\"Faction_SpaceWolves\">Space Wolves</style>, <style=\"Faction_DarkAngels\">Dark Angels</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Blood Angels</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
+  },
+  "Aliance_Xenos": {
+    "description": "Xenos factions:\n\n<style=\"Faction_Necrons\">Necrons</style>, <style=\"Faction_Tyranids\">Tyranids</style>, <style=\"Faction_Orks\">Orks</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">T'au Empire</style>, <style=\"Faction_Genestealers\">Genestealer Cults</style>, <style=\"Faction_LeaguesOfVotann\">Leagues of Votann</style>",
+    "variables": {}
+  },
+  "Battle_Fatigue": {
+    "name": "Battle Fatigue",
+    "description": "If a friendly unit is defeated in an adjacent hex, there’s a <style=\"Stat_Chance\">{[chance]}% chance</style> that this unit flees and is removed from the battle. <style=\"Stat_Chance\">+{[chance_2]}%</style> if it was <style=\"Overkill\">overkilled</style>.",
+    "variables": {
+      "chance": [10],
+      "chance_2": [40]
+    }
+  },
+  "Big_Target": {
+    "name": "Big Target",
+    "description": "Due to its size, this unit benefits less from cover but also provides some obstruction to enemy sighting. Does not get any bonuses from <style=\"Tile_Grass\">Tall Grass</style> and <style=\"Tile_Trench\">Trenches</style>. Adjacent friendly units receive <style=\"Stat_Hits\">-1 hit</style> from <style=\"Stat_Range\">ranged</style> attacks, to a minimum of 1. Cannot be displaced.",
+    "variables": {}
+  },
+  "BlessingsOfKhorne": {
+    "name": "Blessings of Khorne",
+    "description": "Deals <style=\"Stat\">{[extraDmgPct]}%</style> more damage and receives <style=\"Stat\">{[dmgPctReduction]}%</style> less <style=\"DMG_Psychic\">Psychic Damage</style> for each unit that was defeated in melee this battle. Counts up to a maximum of {[nrOfHeroes]} defeated units.",
+    "variables": {
+      "extraDmgPct": [3],
+      "dmgPctReduction": [8],
+      "nrOfHeroes": [8]
+    }
+  },
+  "Buff_Infiltrate": {
+    "name": "Infiltrate",
+    "description": "Infiltrating units don’t trigger Overwatch",
+    "variables": {}
+  },
+  "Buff_MachineVengeance": {
+    "name": "Machine Vengeance",
+    "description": "Can only affect <style=\"Mechanical\">Mechanical</style> units. Affected units deal <style=\"DMG\">+5% Damage</style> for each level of Machine Vengeance they have.",
+    "variables": {}
+  },
+  "Buff_Overwatching": {
+    "name": "Overwatching",
+    "description": "An Overwatching unit will attack the first enemy who moves into range, unless that unit has the Infiltrate trait",
+    "variables": {}
+  },
+  "Buff_Shield": {
+    "description": "No <style=\"Stat_Damage\">Damage</style> is dealt to the unit until the Shield is destroyed. The Shield has no <style=\"Stat_Armor\">Armour</style>.",
+    "variables": {}
+  },
+  "Camouflage": {
+    "name": "Camouflage",
+    "description": "<style=\"Stat_Range\">Ranged</style> attacks against this character score <style=\"Stat_Hits\">-1 hit</style>. This increases to <style=\"Stat_Hits\">-2 hits</style> if this character is more than 2 hexes away from the attacker or to <style=\"Stat_Hits\">-3 hits</style> when in <style=\"Tile_Grass\">Tall Grass</style>. Attackers always score at least <style=\"Stat_Hits\">1 hit</style>.",
+    "variables": {}
+  },
+  "Character": {
+    "description": "All units in the collection screen, except Machines of War are considered \"characters\". That includes the same units when used as enemies in the campaign or as boss adjutants during Guild Raids. All other units (for example <style=\"Summon\">Summons</style> or the Guild Raid Bosses) are classified as \"non-characters\".",
+    "variables": {}
+  },
+  "Charging": {
+    "description": "A unit is charging when it has moved adjacent to its melee target this turn and started the movement not being adjacent to it",
+    "variables": {}
+  },
+  "ContagionsOfNurgle": {
+    "name": "Contagions of Nurgle",
+    "description": "This unit is surrounded by an aura that expands over time. Enemies have {[armorReduction]}% <style=\"Stat_Armor\">Armour</style> while in this aura. If they stand in two or more overlapping enemy auras, they have {[armorReduction2]}% <style=\"Stat_Armor\">Armour</style> instead.\n\nAura:\nRound 1-2: <style=\"Stat_Range\">range 1</style>\nRound 3-4: <style=\"Stat_Range\">range 2</style>\nRound 5+: <style=\"Stat_Range\">range 3</style>",
+    "variables": {
+      "armorReduction": [-20],
+      "armorReduction2": [-40]
+    }
+  },
+  "Cooldown": {
+    "description": "Number of rounds or turns you have to wait before you can use an ability.",
+    "variables": {}
+  },
+  "DMG_Bio": {
+    "name": "Bio Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [30]
+    }
+  },
+  "DMG_Blast": {
+    "name": "Blast Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Can hit multiple members of Swarms or 2-man Teams",
+    "variables": {
+      "piercingDmgPct": [15]
+    }
+  },
+  "DMG_Bolter": {
+    "name": "Bolter Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [20]
+    }
+  },
+  "DMG_Chain": {
+    "name": "Chain Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio.",
+    "variables": {
+      "piercingDmgPct": [20]
+    }
+  },
+  "DMG_Direct": {
+    "name": "Direct Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_DirectDamage": {
+    "name": "Direct Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_Energy": {
+    "name": "Energy Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [30]
+    }
+  },
+  "DMG_Eviscerate": {
+    "name": "Eviscerating Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [50]
+    }
+  },
+  "DMG_Flame": {
+    "name": "Flame Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Sets target hex on Fire",
+    "variables": {
+      "piercingDmgPct": [25]
+    }
+  },
+  "DMG_Gauss": {
+    "name": "Molecular Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [60]
+    }
+  },
+  "DMG_Heavy": {
+    "name": "Heavy Round Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [55]
+    }
+  },
+  "DMG_HeavyRound": {
+    "name": "Heavy Round Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [55]
+    }
+  },
+  "DMG_Las": {
+    "name": "Las Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Has +50% Pierce ratio if the unit has the Emplacement or Heavy Weapon traits",
+    "variables": {
+      "piercingDmgPct": [10]
+    }
+  },
+  "DMG_Melta": {
+    "name": "Melta Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Deals +50% damage against <style=\"Vehicle\">Vehicle</style> units",
+    "variables": {
+      "piercingDmgPct": [75]
+    }
+  },
+  "DMG_Particle": {
+    "name": "Particle Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [35]
+    }
+  },
+  "DMG_Physical": {
+    "name": "Physical Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [1]
+    }
+  },
+  "DMG_Piercing": {
+    "name": "Piercing Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [80]
+    }
+  },
+  "DMG_Plasma": {
+    "name": "Plasma Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [65]
+    }
+  },
+  "DMG_Power": {
+    "name": "Power Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [40]
+    }
+  },
+  "DMG_Projectile": {
+    "name": "Projectile Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio",
+    "variables": {
+      "piercingDmgPct": [15]
+    }
+  },
+  "DMG_Psychic": {
+    "name": "Psychic Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Cannot be blocked",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_Toxic": {
+    "name": "Toxic Damage",
+    "description": "{[piercingDmgPct]}% pierce ratio. Has a 25% chance to apply <style=\"Tile_Contamination\">Contaminated</style> to the target hex",
+    "variables": {
+      "piercingDmgPct": [70]
+    }
+  },
+  "Daemon": {
+    "name": "Daemon",
+    "description": "This unit has an additional <style=\"Stat_Chance\">{[blockChance]}% chance</style> to <style=\"Stat_Block\">Block</style> up to {[blockDmgPct]}% of its own current <style=\"Stat_Damage\">Damage</style> stat.",
+    "variables": {
+      "blockChance": [25],
+      "blockDmgPct": [50]
+    }
+  },
+  "Debuff_Markerlight": {
+    "name": "Markerlight",
+    "description": "This unit is marked. Ranged attacks from <style=\"FactionIcon_Tau\">T'au Empire</style> units deal <style=\"Stat_Damage\">+{[markerlightDmgBonusPct]}% Damage</style> against it. <style=\"Healing\">Healing</style> removes the effect.",
+    "variables": {
+      "markerlightDmgBonusPct": [15]
+    }
+  },
+  "Debuff_Neuroparasite": {
+    "name": "Neuroparasite",
+    "description": "Infected Units take more <style=\"DMG_Psychic\">Psychic Damage</style> from the Neurothrope. <style=\"Healing\">Healing</style> removes the effect.",
+    "variables": {}
+  },
+  "Debuff_Pinned": {
+    "name": "Suppressed",
+    "description": "Suppressed units deal -30% <style=\"Stat_Damage\">Damage</style>, have -1 Movement and stop <style=\"Buff_Overwatching\">Overwatching</style>. <style=\"Healing\">Healing</style> removes the effect, but does not enable Overwatch again in the same turn.",
+    "variables": {}
+  },
+  "Debuff_Poisoned": {
+    "name": "Poisoned",
+    "description": "<i>Poisoned</i> units take <style=\"Stat_Hits\">1x</style> <style=\"DMG_Toxic\">Toxic Damage</style> at the start and end of each of their turns. The Damage is determined by the different sources of <i>Poisoned</i>. Applying the same source of <i>Poisoned</i> again refreshes the duration of the effect, but does not increase the Damage further. <style=\"Healing\">Healing</style> or <style=\"Repairing\">repairing</style> removes the effect.",
+    "variables": {}
+  },
+  "Debuff_Revealed": {
+    "name": "Revealed",
+    "description": "<style=\"Debuff_Revealed\">Revealed</style> Units are more susceptible to damage in certain situations",
+    "variables": {}
+  },
+  "Debuff_Stunned": {
+    "name": "Stunned",
+    "description": "This unit has only <style=\"Stat_Movement\">1 Movement</style>, deals less Damage and cannot use active Abilities. <style=\"Healing\">Healing</style> removes the effect.",
+    "variables": {}
+  },
+  "Debuff_Taunted": {
+    "name": "Taunted",
+    "description": "Taunted units can only target the taunting unit. They can't move away, use their Active Ability, Heal, Repair, or target another unit. Attacks that are not targeted may still hit other units. <style=\"Healing\">Healing</style> removes the effect.",
+    "variables": {}
+  },
+  "Decoy": {
+    "description": "Will be destroyed if stepped on or if damaged, but cannot be targeted. <style=\"Ambush\">Ambush</style> units can resurrect here.",
+    "variables": {}
+  },
+  "Displacement": {
+    "description": "Push, Pull and Throw are displacement effects and do not count as movement. Units can only be displaced onto free adjacent hexes unless otherwise specified. If there is no free adjacent hex, they instead receive 20% of their maximum <style=\"Stat_Health\">Health</style> as damage, except units with <style=\"Immune\">Immune</style> or <style=\"Big_Target\">Big Target</style>.",
+    "variables": {}
+  },
+  "Effect_Fire": {
+    "name": "Fire",
+    "description": "Units entering a hex on Fire end their movement, excluding <style=\"Flying\">Flying</style> and <style=\"Unstoppable\">Unstoppable</style> units. Units starting their turn on a Fire hex take 20% of their initial <style=\"Stat_Health\">Health</style> as <style=\"DMG_Flame\">Flame</style> Damage. Fire disappears after 2 rounds but may spread in Tall Grass",
+    "variables": {}
+  },
+  "Effect_Ice": {
+    "name": "Ice",
+    "description": "Units entering a hex with Ice end their movement, excluding <style=\"Flying\">Flying</style> and <style=\"Unstoppable\">Unstoppable</style> units. Units on hexes with Ice take 25% more Crit Damage. Ice disappears after 2 rounds.",
+    "variables": {}
+  },
+  "Emplacement": {
+    "name": "Emplacement",
+    "description": "This unit always deals <style=\"Stat_Damage\">{[damageModifier]}% Damage</style> in <style=\"Stat_Melee\">melee</style> and its <style=\"Stat_Range\">ranged</style> attacks deal <style=\"Stat_Damage\">+{[damageModifier_2]}% Damage</style> if it has not moved this turn.",
+    "variables": {
+      "damageModifier": [-50],
+      "damageModifier_2": [50]
+    }
+  },
+  "Explodes": {
+    "name": "Explodes",
+    "description": "This unit <style=\"Explodes\">explodes</style> on death, dealing <style=\"Stat\">25%</style> of its max <style=\"Stat_Health\">Health</style> as <style=\"DMG_Direct\">Direct Damage</style> to all adjacent units",
+    "variables": {}
+  },
+  "FinalJustice": {
+    "name": "Final Vengeance",
+    "description": "When this unit loses its last <style=\"Stat_Health\">Health</style>, it immediately performs a <style=\"NormalAttack\">normal attack</style> on an eligible target and is then defeated as normal, unless <style=\"Overkill\">Overkilled</style>",
+    "variables": {}
+  },
+  "FloatingDeath": {
+    "description": "Has +1 <style=\"Stat_Movement\">Movement</style> when starting its turn within <style=Synapse\">Synapse</style> range. This unit explodes when it attacks or if it or an adjacent friendly <style=\"Faction_Tyranids\">Spore Mine</style> is defeated, and deals <style=\"DMG_Toxic\">Toxic Damage</style> to all adjacent enemies. Does not explode when <style=\"Overkill\">overkilled</style>.",
+    "variables": {}
+  },
+  "Flying": {
+    "name": "Flying",
+    "description": "Can traverse impassable hexes and enemies and move between any elevation.",
+    "variables": {}
+  },
+  "Healing": {
+    "description": "Healing restores a unit's <style=\"Stat_Health\">Health</style> and removes certain negative effects like <style=\"Debuff_Taunted\">Taunted</style>, <style=\"Debuff_Pinned\">Suppressed</style> or <style=\"Debuff_Markerlight\">Markerlight</style>. No effect on <style=\"Mechanical\">Mechanical</style> units.",
+    "variables": {}
+  },
+  "Heavy_Weapon": {
+    "name": "Heavy Weapon",
+    "description": "When this unit has not moved this turn, it deals <style=\"Stat_Damage\">+{[extraDmgPct]}% Damage</style> with ranged attacks.",
+    "variables": {
+      "extraDmgPct": [25]
+    }
+  },
+  "HexEffect": {
+    "description": "Traversable hexes can have temporary hex effects that provide a unique effect. Hexes can have only one hex effect at a time. Hex effects include <style=\"Effect_Fire\">Fire</style>, <style=\"Effect_Ice\">Ice</style>, <style=\"Tile_Contamination\">Contaminated</style> and <style=\"Tile_DespoiledGround\">Despoiled Ground</style>.",
+    "variables": {}
+  },
+  "Immune": {
+    "name": "Immune",
+    "description": "This unit is immune to special hexes and <style=\"HexEffect\">hex effects</style>, and cannot have its <style=\"Stat_Armor\">Armour</style>, <style=\"Stat_Hits\">hits</style>, <style=\"Stat_Movement\">Movement</style> or <style=\"Stat_Range\">Range</style> reduced.\n\nAdditionally, this unit cannot be <style=\"Debuff_Stunned\">Stunned</style>, <style=\"Debuff_Pinned\">Suppressed</style> or <style=\"Debuff_Taunted\">Taunted</style>, and does not receive knockback damage.",
+    "variables": {}
+  },
+  "Indirect_Fire": {
+    "name": "Indirect Fire",
+    "description": "Can fire over <style=\"Out_Of_Sight\">obscuring</style> hexes and hit targets in <style=\"Tile_Trench\">Trenches</style>",
+    "variables": {}
+  },
+  "Infiltrate": {
+    "name": "Infiltrate",
+    "description": "This unit does not trigger <style=\"Overwatch\">Overwatch</style>",
+    "variables": {}
+  },
+  "Instinctive_Behaviour": {
+    "name": "Instinctive Behaviour",
+    "description": "This unit always tries to attack the closest enemy unit. If there are targets in range, this unit does not move before attacking.",
+    "variables": {}
+  },
+  "Living_Metal": {
+    "name": "Living Metal",
+    "description": "<style=\"Regenerate\">Regenerates</style> <style=\"Stat\">{[hpPct]}%</style> of its max <style=\"Stat_Health\">Health</style> at the start of the players' turn. This unit is also <style=\"Mechanical\">Mechanical</style>",
+    "variables": {
+      "hpPct": [10]
+    }
+  },
+  "Mechanic": {
+    "name": "Mechanic",
+    "description": "Can <style=\"Repairing\">repair</style> a friendly <style=\"Mechanical\">Mechanical</style> unit as its action.\nThe amount of <style=\"Stat_Health\">Health</style> restored equals the <style=\"Mechanic\">Mechanic</style>'s Damage multiplied by the highest number of <style=\"Stat_Hits\">hits</style> of any of their weapons.",
+    "variables": {}
+  },
+  "Mechanical": {
+    "name": "Mechanical",
+    "description": "Cannot be <style=\"Healing\">healed</style>, but can be <style=\"Repairing\">repaired</style> instead.\n<i>Note: units with the <style=\"Living_Metal\">Living Metal</style> trait also count as being <style=\"Mechanical\">Mechanical</style></i>",
+    "variables": {}
+  },
+  "Mk_Gravis": {
+    "name": "Mk X Gravis",
+    "description": "Any incoming <style=\"Stat_Damage\">Damage</style> has to go through <style=\"Stat_Armor\">Armour</style> a second time. Does not apply to <style=\"Stat_CritDamage\">Crits</style>",
+    "variables": {}
+  },
+  "MoW": {
+    "name": "Machine of War",
+    "description": "<style=\"MoW\">Machines of War</style> stand beside the battlefield and provide two additional powerful abilities to use multiple times during the battle. Some of them cost <style=\"Resource_MachinesOfWarAmmo\">Munitions</style> and some have a <style=\"Cooldown\">cooldown</style> before you can use them. Machines of War cannot be targeted in their off-battlefield position and are destroyed when a battle is lost. \n\nNot every game mode allows to field Machines of War!",
+    "variables": {}
+  },
+  "NonCharacter": {
+    "description": "All units in the collection screen, except Machines of War are considered \"characters\". That includes the same units when used as enemies in the campaign or as boss adjutants during Guild Raids. All other units (for example <style=\"Summon\">Summons</style> or the Guild Raid Bosses) are classified as \"non-characters\".",
+    "variables": {}
+  },
+  "NormalAttack": {
+    "description": "Normal attacks use the damage stat, hits and pierce ratio of a unit. Additional hits are considered part of the normal attack. <i>Attacks triggered from abilities are not considered normal attacks unless stated otherwise</i>.",
+    "variables": {}
+  },
+  "Object": {
+    "name": "Object",
+    "description": "Automatically takes its action, if any, at the beginning of the turn. Cannot be <style=\"Healing\">healed</style> or <style=\"Repairing\">repaired</style>. A player loses the battle if their only remaining units are <style=\"Object\">Objects</style>",
+    "variables": {}
+  },
+  "Obliterated": {
+    "description": "Units defeated by this attack cannot be revived and count as <style=\"Overkill\">overkilled</style>, even if they normally cannot be overkilled.",
+    "variables": {}
+  },
+  "Out_Of_Sight": {
+    "description": "A +2 (or higher) elevation <i>next</i> to the shooter and/or target always blocks shooting, unless the two units are within 1 hex of each other. Does not apply to attacks with the Indirect Fire trait",
+    "variables": {}
+  },
+  "Overkill": {
+    "description": "If a unit is defeated by a <style=\"Stat_CritDamage\">Crit</style> or if the damage of the attack that defeats it is more than double its remaining <style=\"Stat_Health\">Health</style>, the unit is Overkilled. Overkills can interact with other effects like <style=\"Battle_Fatigue\">Battle Fatigue</style> or <i>Reanimation Protocols</i>.",
+    "variables": {}
+  },
+  "Overwatch": {
+    "name": "Overwatch",
+    "description": "If this unit has not attacked during its turn, nor after that, it attacks when an enemy moves within range during the enemy's turn",
+    "variables": {}
+  },
+  "Piercing_Ratio": {
+    "description": "This portion of the Damage ignores Armour",
+    "variables": {}
+  },
+  "PrioritisedEfficiency": {
+    "name": "Prioritised Efficiency",
+    "description": "This unit deals <style=\"Stat_Damage\">+{[extraDmgPct]}% Damage</style> with all attacks and takes <style=\"Stat_Damage\">-{[dmgReductionPct]}% Damage</style>. If it traverses 3 or more hexes during its turn, it loses this effect until the start of its next turn.",
+    "variables": {
+      "extraDmgPct": [25],
+      "dmgReductionPct": [25]
+    }
+  },
+  "Psyker": {
+    "name": "Psyker",
+    "description": "When this unit performs a <style=\"NormalAttack\">normal ranged attack</style>, it also deals {[extraDmgPct]}% of its <style=\"Stat_Damage\">Damage</style> to a random enemy adjacent to the target.",
+    "variables": {
+      "extraDmgPct": [50]
+    }
+  },
+  "RangedSpecialist": {
+    "name": "Ranged Specialist",
+    "description": "If this unit did not start its turn adjacent to an enemy unit, it deals <style=\"Stat_Damage\">+{[extraDmgPct]}% Damage</style> with ranged attacks.",
+    "variables": {
+      "extraDmgPct": [33]
+    }
+  },
+  "RapidAssault": {
+    "name": "Rapid Assault",
+    "description": "This unit has <style=\"Stat_Movement\">+1 Movement</style> until it makes either a melee or ranged attack. Its first attack each battle and all following attacks it makes in the same turn deal <style=\"Stat_Damage\">+{[extraDmgPct]}% Damage</style>.",
+    "variables": {
+      "extraDmgPct": [25]
+    }
+  },
+  "Regenerate": {
+    "description": "Regenerating effects restore <style=\"Stat_Health\">Health</style> but do not remove any negative effects.",
+    "variables": {}
+  },
+  "Repairing": {
+    "description": "Repairing restores a <style=\"Mechanical\">Mechanical</style> unit's <style=\"Stat_Health\">Health</style> and removes certain negative effects like <style=\"Debuff_Taunted\">Taunted</style>, <style=\"Debuff_Pinned\">Suppressed</style> or <style=\"Debuff_Markerlight\">Markerlight</style>.",
+    "variables": {}
+  },
+  "Steppable": {
+    "name": "Steppable",
+    "description": "Will be destroyed if stepped on or if damaged, but cannot be targeted.",
+    "variables": {}
+  },
+  "Summon": {
+    "name": "Summon",
+    "description": "Moves and attacks automatically at the beginning of its turn",
+    "variables": {},
+    "unitNames": [
+      "Aggressor",
+      "Deathmark",
+      "Deathwing Knight",
+      "Electro-priest",
+      "Flayed One",
+      "Heavy Intercessor",
+      "Hellblaster",
+      "Inceptor",
+      "Jump Pack Intercessor",
+      "MV71 Sniper Drone",
+      "MV71 Sniper Drones",
+      "Necron Warrior",
+      "Ophydian Destroyer",
+      "Ork Boyz",
+      "Ripper Swarms",
+      "Scarab Swarm",
+      "Skitarii Vanguard",
+      "Tech-Priest Enginseer",
+      "Termagants"
+    ]
+  },
+  "Suppressive_Fire": {
+    "name": "Suppressive Fire",
+    "description": "An enemy hit by this unit’s ranged attack becomes <style=\"Debuff_Pinned\">Suppressed</style>.",
+    "variables": {}
+  },
+  "Synapse": {
+    "name": "Synapse",
+    "description": "Friendly units within 2 hexes ignore the effects of <style=\"Instinctive_Behaviour\">Instinctive Behaviour</style> and <style=\"Battle_Fatigue\">Battle Fatigue</style>.",
+    "variables": {}
+  },
+  "Teleport_Strike": {
+    "name": "Deep Strike",
+    "description": "This unit starts the battle in Deep Strike. Units in Deep Strike can move to any free hex on the battlefield that is not adjacent to an enemy, but then cannot perform ranged attacks until the end of their turn, or they can move normally from their current position. Units in Deep Strike cannot be targeted or damaged until they have taken an action or ended their turn.",
+    "variables": {}
+  },
+  "Teleport_Strike_short": {
+    "description": "Units in Deep Strike can move to any free hex on the battlefield that is not adjacent to an enemy, or they can move normally from their current position. They cannot be targeted or damaged until they have taken an action or ended their turn.",
+    "variables": {}
+  },
+  "Terminator_Armor": {
+    "name": "Terminator Armour",
+    "description": "The first attack each turn against this unit deals <style=\"Stat\">{[dmgPctReduction]}% Damage</style>. <style=\"Stat_Hits\">Hits</style> dealing <style=\"DMG_Psychic\">Psychic</style> or <style=\"DMG_Direct\">Direct</style> Damage are excluded. This unit cannot be <style=\"Debuff_Pinned\">Suppressed</style>.",
+    "variables": {
+      "dmgPctReduction": [-75]
+    }
+  },
+  "ThrillSeekers": {
+    "name": "Thrill Seekers",
+    "description": "Each turn, when this unit loses <style=\"Stat_Health\">Health</style> or targets an enemy with full <style=\"Stat_Health\">Health</style>, it becomes <i>Thrilled</i> for {[nrOfRounds]} round. While <i>Thrilled</i>, its <style=\"Stat_CritChance\">Crit Chance</style> is increased by <style=\"Stat\">+{[extraCritChance]}%</style> and if it defeats an enemy with a <style=\"Stat_CritDamage\">Crit</style>, that enemy is <style=\"Obliterated\">always overkilled</style>.",
+    "variables": {
+      "nrOfRounds": [1],
+      "extraCritChance": [15]
+    }
+  },
+  "Tile_Contamination": {
+    "name": "Contamination",
+    "description": "Units standing or starting on a <style=\"Tile_Contamination\">Contaminated</style> hex have <style=\"Stat_Armor\">-30% armor</style> for 1 round. <style=\"Mechanical\">Mechanical</style> and <style=\"ContagionsOfNurgle\">Contagions of Nurgle</style> units are not affected. Contamination disappears after 2 rounds.",
+    "variables": {}
+  },
+  "Tile_DespoiledGround": {
+    "name": "Despoiled Ground",
+    "description": "Units starting their turn on a <style=\"Tile_DespoiledGround\">Despoiled Ground</style> hex take {[DespoiledGroundMinDmgPct]}-{[DespoiledGroundMaxDmgPct]}% of their initial <style=\"Stat_Health\">Health</style> as <style=\"DMG_Direct\">Direct Damage</style>. Affected <style=\"Aliance_Chaos\">Chaos</style> units also deal <style=\"Stat_Damage\">+{[DespoiledGroundExtraDmgPct]}% Damage</style> to <style=\"Aliance_Xenos\">Xenos</style> or <style=\"Aliance_Imperial\">Imperial</style> enemies. Despoiled Ground disappears after 2 rounds.",
+    "variables": {
+      "DespoiledGroundMinDmgPct": [6],
+      "DespoiledGroundMaxDmgPct": [9],
+      "DespoiledGroundExtraDmgPct": [15]
+    }
+  },
+  "Tile_Floe": {
+    "name": "Broken Ice",
+    "description": "Units passing over Broken Ice need to stop, excluding <style=\"Flying\">Flying</style> and <style=\"Unstoppable\">Unstoppable</style> units.",
+    "variables": {}
+  },
+  "Tile_Grass": {
+    "name": "Tall Grass",
+    "description": "Units in this hex receive fewer hits from any <style=\"Stat_Range\">ranged</style> attacks, down to a minimum of 1.\n\nFire has a chance to spread among Tall Grass.",
+    "variables": {}
+  },
+  "Tile_Trench": {
+    "name": "Trench",
+    "description": "Units in Trenches take less Damage from attacks passing over a trench edge. Does not apply to attacks with the Indirect Fire trait. Elevation has no effect on units in trenches.",
+    "variables": {}
+  },
+  "Unstoppable": {
+    "name": "Unstoppable",
+    "description": "This unit does not have to stop on special hexes and <style=\"HexEffect\">hex effects</style> that would normally force a unit to end their <style=\"Stat_Movement\">Movement</style>.",
+    "variables": {}
+  },
+  "Vehicle": {
+    "name": "Vehicle",
+    "description": "This unit does not have to stop on special hexes and <style=\"HexEffect\">hex effects</style> that would normally force a unit to end their <style=\"Stat_Movement\">Movement</style>. Does not get any bonuses from <style=\"Tile_Grass\">Tall Grass</style> and <style=\"Tile_Trench\">Trenches</style>. This unit is also <style=\"Mechanical\">Mechanical</style>.",
+    "variables": {}
+  },
+  "BannerOfTheEmperorVictorious": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> targets a friendly unit within 2 hexes that has not moved this turn. It gains <style=\"Stat_Movement\">+1 Movement</style> until the end of this turn.",
+    "variables": {}
+  },
+  "ColumnFromTheMajorAltar": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> targets a friendly unit within 2 hexes. It takes less <style=\"Stat_Damage\">Damage</style> until the start of its next turn. The amount of <style=\"Stat_Damage\">Damage</style> reduced depends on the level of <i>Temple Relics</i>.",
+    "variables": {}
+  },
+  "HighGround": {
+    "description": "Units attacking from a higher elevation level than the target of their attack deal <style=\"Stat_Damage\">+50% Damage</style> with this attack.",
+    "variables": {}
+  },
+  "Lifewards": {
+    "description": "If <style=\"Faction_Sisterhood\">Celestine</style> is in an adjacent hex and takes Damage, that post-Armour Damage is taken as <style=\"DMG_Direct\">Direct Damage</style> by the <style=\"Summon\">Geminae Superia</style> instead.",
+    "variables": {}
+  },
+  "RelentlessMarch": {
+    "description": "Gives +1 Movement to all friendly units that start their turn in an adjacent hex and repairs affected Mechanical units",
+    "variables": {}
+  },
+  "TwistedMirage": {
+    "description": "When an adjacent friendly <style=\"Faction_ThousandSons\">Thousand Sons</style> <style=\"Character\">character</style> loses <style=\"Stat_Health\">Health</style>, that <style=\"Stat_Health\">Health</style> is lost by this unit instead.",
+    "variables": {}
+  },
+  "WaterFromTheStoupOfElucidation": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> targets a friendly unit within 2 hexes. It immediately performs a <style=\"NormalAttack\">normal attack</style> against an enemy in range.",
+    "variables": {}
+  }
+}

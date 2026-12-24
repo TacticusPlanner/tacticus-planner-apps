@@ -47,7 +47,7 @@ export function TokenMarkButtons({
     )
   return (
     <div
-      className={cn("flex gap-2", isMobile ? "flex-col" : "shrink-0 flex-row")}
+      className={cn("flex gap-2", isMobile ? "flex-col" : "flex-row flex-wrap")}
     >
       <ActionButton
         ariaLabel={t("tokenPlan.nextToken.actions.maybeLabel", labels)}

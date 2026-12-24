@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url"
 import { format, resolveConfig } from "prettier"
 
 import { ensureDatamine } from "./datamine.mjs"
+import { traitVariablesFrom } from "./trait-variables.mjs"
 
 const here = dirname(fileURLToPath(import.meta.url))
 const datamine = ensureDatamine()
@@ -43,110 +44,9 @@ const languages = Object.fromEntries(
 /** The game's text for a language key, falling back to English. */
 const term = (locale, key) => languages[locale][key] ?? languages.en[key]
 
-// Trait descriptions carry `{[varName]}` placeholders whose values come from global game constants
-// (traits do not level, so each resolves to a single-element array). Build-time only, so shipped app
-// code reads already-resolved values. They come from the game's `globalValues.traitVariables`, plus
-// three of its top-level values under V1's names; the game config has no source for the last three,
-// which keep V1's values.
-const globalValues = readJson(`${datamine}/raw/gameconfig/globalValues.json`)
-const TRAIT_GLOBAL_VARIABLES = {
-  ...globalValues.traitVariables,
-  battleFatigueChance: globalValues.battleFatigueFleeChance,
-  battleFatigueChance_2: globalValues.battleFatigueFleeChanceOverkill,
-  terrifyingDefensePct: globalValues.terrifyingBonus,
-  damagedMachineDestroyChanceIncrease: 50,
-  actOfFaithExtraCritChance: 10,
-  actOfFaithExtraCritDmgPct: 25,
-}
-
-const TRAIT_VARIABLE_MAP = {
-  ActOfFaith: {
-    extraCritChance: "actOfFaithExtraCritChance",
-    extraCritDmgPct: "actOfFaithExtraCritDmgPct",
-  },
-  BattleFatigue: {
-    chance: "battleFatigueChance",
-    chance_2: "battleFatigueChance_2",
-  },
-  BeastSlayer: {
-    extraDmgPct: "beastSlayerExtraDmgPct",
-    blockChance: "beastSlayerBlockChance",
-  },
-  BeastSnagga: {
-    extraDmgPct: "beastSnaggaDmgBonus",
-    blockChance: "beastSnaggaBlockChance",
-    blockDmgPct: "beastSnaggaDmgAsMaxHpPct",
-  },
-  BlessingsOfKhorne: {
-    extraDmgPct: "blessingsOfKhorneExtraDmgPct",
-    dmgPctReduction: "blessingsOfKhorneDmgPctReduction",
-    nrOfHeroes: "blessingsOfKhorneMaxDefeatedUnits",
-  },
-  BossAdjutant: {
-    damagePctReduction: "bossAdjutantDmgReductionPct",
-    damagePct: "bossAdjutantDmgPct",
-  },
-  CloseCombatWeakness: {
-    dmgPctReduction: "closeCombatWeaknessMeleeDmgPctReduction",
-    dmgPctReduction_2: "closeCombatWeaknessRangeDmgPctReduction",
-  },
-  ContagionsOfNurgle: {
-    armorReduction: "contagionsOfNurgleArmorOneAura",
-    armorReduction2: "contagionsOfNurgleArmorTwoOrMoreAuras",
-  },
-  CrushingStrike: { extraDmgPct: "crushingStrikeExtraDmgPct" },
-  Daemon: {
-    blockChance: "daemonBlockChance",
-    blockDmgPct: "daemonBlockDamagePercentage",
-  },
-  Dakka: { extraHit: "dakkaExtraHits" },
-  Diminutive: { hitsReduction: "diminutiveHitReduction" },
-  Emplacement: {
-    damageModifier: "emplacementMeleeDmgModifier",
-    damageModifier_2: "emplacementRangedDmgModifier",
-  },
-  GetStuckIn: {
-    chance: "getStuckInChance",
-    chance_2: "getStuckInChance_2",
-  },
-  HeavyWeapon: { extraDmgPct: "heavyWeaponExtraDmg" },
-  LetTheGalaxyBurn: { chance: "LetTheGalaxyBurnChancePct" },
-  LivingMetal: { hpPct: "livingMetalHp" },
-  MartialKatah: {
-    dmgReductionPct: "martialKatahDmgReductionPct",
-    extraDmgPct: "martialKatahExtraDmgPct",
-  },
-  Parry: { hitsReduction: "parryHitReduction" },
-  PrioritisedEfficiency: {
-    extraDmgPct: "prioritisedEfficiencyExtraDmgPct",
-    dmgReductionPct: "prioritisedEfficiencyDmgReductionPct",
-  },
-  Psyker: { extraDmgPct: "psykerExtraDmg" },
-  PutridExplosion: { extraDmgPct: "putridExplosionDmgPct" },
-  RangedSpecialist: { extraDmgPct: "rangedSpecialistDmgPct" },
-  RapidAssault: { extraDmgPct: "rapidAssaultExtraDmgPct" },
-  ShadowInTheWarp: {
-    range: "shadowInTheWarpRange",
-    dmgPct: "shadowInTheWarpDmgModifier",
-  },
-  TerminatorArmour: { dmgPctReduction: "terminatorArmourDmgReduction" },
-  Terrifying: { defensePct: "terrifyingDefensePct" },
-  ThrillSeekers: {
-    nrOfRounds: "thrillSeekersNrOfRounds",
-    extraCritChance: "thrillSeekersExtraCritChance",
-  },
-}
-
-function getTraitVariables(traitId) {
-  const map = TRAIT_VARIABLE_MAP[traitId]
-  if (!map) return {}
-  return Object.fromEntries(
-    Object.entries(map).map(([variableName, globalKey]) => [
-      variableName,
-      [TRAIT_GLOBAL_VARIABLES[globalKey]],
-    ])
-  )
-}
+const getTraitVariables = traitVariablesFrom(
+  readJson(`${datamine}/raw/gameconfig/globalValues.json`)
+)
 
 const FACTION_PREFIXES = [
   "Tyran",

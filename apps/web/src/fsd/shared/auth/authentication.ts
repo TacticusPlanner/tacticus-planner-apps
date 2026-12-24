@@ -51,7 +51,7 @@ import {
 import {
   fetchSessionAccount,
   SessionEndedError,
-  sessionsEnabled,
+  apiSignInAvailable,
   sessionSignInUrl,
 } from "./session-api"
 import type { SessionSignIn } from "./session-api"
@@ -780,7 +780,7 @@ async function startInteraction(): Promise<void> {
     return waitForOtherTabThenReload()
   }
   claimAutoRedirect()
-  const throughApi = await sessionsEnabled()
+  const throughApi = await apiSignInAvailable()
   recordInteractiveRedirect("auto", {
     method: method ?? "unknown",
     freshLogin: Boolean(freshLoginPrompt().prompt),
@@ -980,7 +980,7 @@ async function renewQuietly(
     void waitForRedirectLock().then(reloadPage)
     return "redirecting"
   }
-  const throughApi = await sessionsEnabled()
+  const throughApi = await apiSignInAvailable()
   safeStorage.set(QUIET_RENEWAL_KEY, String(Date.now()))
   recordAuthStep({
     step: "quiet_renewal_started",

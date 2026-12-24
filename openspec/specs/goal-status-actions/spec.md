@@ -75,4 +75,84 @@ Moving goals out of Archived SHALL first count the loaded non-archived goals of 
 #### Scenario: Restoring past the cap
 
 - **WHEN** the account has 200 non-archived Rank goals and the user unarchives a Rank goal
-- **THEN** no request is sent and a toast says the account already has 200 Rank goals that are not archived
+- **THEN** no request is sent and a toast says the account already has 200 Rank goals, including done ones
+
+### Requirement: A reached goal can be marked done
+
+A goal whose computed attainment is Reached and whose stored status is Active or Paused SHALL offer **Mark done** in its "⋯" row-actions menu, on desktop and mobile alike, and in its card's footer, beside its Delete in both. No other goal SHALL offer it. Mark done SHALL set that goal's status to Completed in one status request carrying only that goal, with no prerequisite cascade and no confirmation, since its toast can undo it (see "Mark done can be undone"). The item and the button SHALL be disabled while a request for the goal is in flight. When the request succeeds the goal SHALL move to the Done status (see `goals-navigation`); when it fails the goal SHALL stay and one error SHALL be shown.
+
+#### Scenario: Marking a reached goal done
+
+- **GIVEN** an Active goal whose target is reached
+- **WHEN** the user picks Mark done from its row menu
+- **THEN** one request sets that goal to Completed, and the goal leaves the list without a confirmation
+
+#### Scenario: Marking done from the card
+
+- **GIVEN** the list renders as cards and an Active goal's target is reached
+- **WHEN** the user activates Mark done in the card's footer
+- **THEN** one request sets that goal to Completed, and the Undo toast shows
+
+#### Scenario: A reached Paused goal
+
+- **GIVEN** a Paused goal whose target is reached
+- **WHEN** its row menu is opened
+- **THEN** it lists Mark done and Delete, and neither Pause nor Resume
+
+#### Scenario: An unreached goal has no Mark done
+
+- **GIVEN** an Active goal that has not reached its target
+- **WHEN** its row menu is opened
+- **THEN** it does not list Mark done
+
+#### Scenario: Prerequisites are left alone
+
+- **GIVEN** reached goal B lists Active goal A in its `dependsOn`
+- **WHEN** the user marks B done
+- **THEN** the request carries B only and A's status is unchanged
+
+### Requirement: Mark done can be undone
+
+Every successful Mark done, from a row menu, a card, the select bar or Mark all done, SHALL show one toast with the number of goals marked done and an **Undo** action, for 10 seconds. Undo SHALL give each of those goals the status it had before, then its earlier place in the account-wide goal order: right after the nearest goal that was ahead of it and is still in the order. Goals moved or added since SHALL keep their places. A goal deleted since SHALL be left out, and the others still come back. One toast SHALL then say how many goals are back.
+
+#### Scenario: Undoing Mark done
+
+- **GIVEN** the order A (Active), B (Paused), C and the user marks A and B done
+- **WHEN** the user activates Undo in the toast
+- **THEN** A is Active and B is Paused again, the order is A, B, C, and a toast says 2 goals are back on the list
+
+#### Scenario: Failed Mark done
+
+- **WHEN** the request that marks a goal done fails
+- **THEN** one error toast shows and no Undo is offered
+
+### Requirement: Requests that change the goal order run one at a time
+
+Marking done, Undo, archiving, unarchiving and deleting goals SHALL be sent one after another, each status request carrying the order revision the one before it left. A goal's row SHALL show its action as pending from the moment the user picks it.
+
+#### Scenario: Two goals marked done quickly
+
+- **GIVEN** the user marks goal A done
+- **WHEN** the user marks goal B done before A's response arrives
+- **THEN** B's request is sent after A's finishes, with the new order revision, and both goals move to Done without an error
+
+### Requirement: A done goal can be reopened
+
+A goal with status Completed SHALL offer **Reopen** in its "⋯" row-actions menu, on desktop and mobile alike, beside its Delete, and neither Pause, Resume nor Mark done. Its row or card SHALL read "Done", in the look of a Reached one, whatever its computed attainment, and SHALL show no blocked indicator. Reopen SHALL set the goal to Active in one status request with no confirmation and no prerequisite cascade; the goal SHALL take the last place in the account-wide goal order, leave the Done list, and one toast SHALL say it is back on the list. When the request fails the goal SHALL stay and one error SHALL be shown.
+
+#### Scenario: Reopening a done goal
+
+- **GIVEN** the Done status lists goal A
+- **WHEN** the user picks Reopen from A's row menu
+- **THEN** one request sets A to Active, A leaves the Done list, and it is last in the goal order
+
+#### Scenario: Materials spent since
+
+- **GIVEN** an Upgrade goal was marked done and its materials have been spent since
+- **WHEN** the Done status lists it
+- **THEN** its row reads "Done" and shows no progress or blocked indicator
+
+#### Scenario: Deleting a done goal
+
+- **WHEN** the user picks Delete from a done goal's row menu
+- **THEN** the goal is deleted without a confirmation and no longer counts toward the limit of goals per type

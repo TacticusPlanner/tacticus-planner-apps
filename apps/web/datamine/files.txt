@@ -14,6 +14,7 @@ raw/gameconfig/shop/productViewConfigs.json
 raw/gameconfig/shop/productViewLayoutConfigs.json
 raw/gameconfig/shop/realMoneyProducts.json
 raw/gameconfig/units/abilities.json
+raw/gameconfig/units/damageProfiles.json
 raw/gameconfig/units/factions.json
 raw/gameconfig/units/lineup.json
 raw/gameconfig/units/npc.json

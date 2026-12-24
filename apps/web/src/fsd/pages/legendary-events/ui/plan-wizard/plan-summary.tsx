@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next"
 import { TriangleAlert } from "lucide-react"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Button } from "@workspace/ui/components/button"
-import { cn } from "@workspace/ui/lib/utils"
 
 import { writeCounts } from "../../model/plan-wizard/plan-create"
 import type { PlanWrites } from "../../model/plan-wizard/plan-create"
@@ -58,29 +57,52 @@ export function PlanSummary({
 
   if (!facts) return null
   const stepName = t(`outlook.steps.${facts.step}`)
-  const headline = t("planWizard.summary.target", {
-    step: stepName,
-    verdict: facts.checking
-      ? t("planWizard.target.verdicts.checking")
-      : t(`planWizard.target.verdicts.${facts.verdict}`),
-  })
+  // Tight is about the chosen target, so it sits with it, not beside the next step's points.
+  const headline = [
+    t("planWizard.summary.target", {
+      step: stepName,
+      verdict: facts.checking
+        ? t("planWizard.target.verdicts.checking")
+        : t(`planWizard.target.verdicts.${facts.verdict}`),
+    }),
+    facts.kind !== "unreachable" && facts.tight
+      ? t("planWizard.target.tight")
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
   let ceiling: string
   if (facts.kind === "unreachable") {
     ceiling = t("planWizard.target.unreachable")
-  } else if (facts.ceiling >= facts.points) {
-    ceiling = t(
-      facts.withTicked
-        ? "planWizard.summary.spareWithTicked"
-        : "planWizard.summary.spare",
-      {
-        points: number.format(facts.ceiling - facts.points),
-        count: facts.tickedCount,
-      }
-    )
   } else {
-    ceiling = t("planWizard.summary.short", {
-      points: number.format(facts.points - facts.ceiling),
-    })
+    const spare = facts.ceiling - facts.points
+    const margin =
+      spare >= 0
+        ? t("planWizard.summary.spare", { points: number.format(spare) })
+        : t("planWizard.summary.short", { points: number.format(-spare) })
+    // A target already reached with upgrades ticked: the step they go toward is the news.
+    const toward =
+      facts.toward &&
+      t(
+        facts.toward.short > 0
+          ? "planWizard.summary.shortOf"
+          : "planWizard.summary.reachesToo",
+        {
+          step: t(`outlook.steps.${facts.toward.step}`),
+          points: number.format(facts.toward.short),
+        }
+      )
+    ceiling = [
+      toward ?? margin,
+      facts.countedUpgrades > 0
+        ? t("planWizard.summary.fromUpgrades", {
+            points: number.format(facts.fromUpgrades),
+            count: facts.countedUpgrades,
+          })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" · ")
   }
   const goalsText = t("planWizard.summary.goals", { count: counts.goals })
   const best = draft.options.best
@@ -142,9 +164,9 @@ export function PlanSummary({
   )
 
   if (mobile) {
-    // Phones: the summary opens from a button in the wizard's footer (audit W1); a Too ambitious
-    // target turns the button's headline to the warning colour (LE audit 3, W6), and the sheet
-    // carries the warning with Change target.
+    // Phones: the summary opens from a button in the wizard's footer (audit W1), and its sheet
+    // carries a Too ambitious target's warning with Change target. The headline stays neutral, as
+    // the verdict does on its card.
     return (
       <>
         <Button
@@ -157,14 +179,7 @@ export function PlanSummary({
           type="button"
           variant="ghost"
         >
-          <span
-            className={cn(
-              "max-w-full truncate font-medium",
-              facts.tooAmbitious && "text-warning-foreground"
-            )}
-          >
-            {headline}
-          </span>
+          <span className="max-w-full truncate font-medium">{headline}</span>
           {hideCeiling ? (
             <span className="max-w-full truncate text-muted-foreground">
               {goalsText}

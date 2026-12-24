@@ -28,6 +28,7 @@ import type { GoalDetail, ProgressionTarget } from "@/entities/goal"
 type Progression = ProgressionTarget["start"]
 
 import type { Battle } from "@/entities/goal-farming"
+import { upgradeNeedsBehind } from "./goal-materials"
 import { computePlanInsights } from "./plan-insights-calc"
 import { levelRules } from "@/test/fixtures/level-rules"
 
@@ -457,6 +458,69 @@ describe("computePlanInsights", () => {
     })
   })
 
+  it("gives each goal its own share of a base material's stock, in priority order", () => {
+    const config = {
+      ...goalDetail({}).config,
+      rank: {
+        start: rankIndex(Rank.Stone1),
+        startPointFive: false,
+        startAppliedUpgrades: 0,
+        end: rankIndex(Rank.Stone2),
+        endPointFive: false,
+        endAppliedUpgrades: 0,
+      },
+    }
+    const details = [
+      goalDetail({ goalId: "first", entityId: "hero-a", config }),
+      goalDetail({ goalId: "second", entityId: "hero-b", config }),
+    ] as const
+    const inventoryUpgrades = [{ upgradeId: upgrade.id, amount: 3 }]
+    const twoPieces = {
+      ...character,
+      rankUpUpgrades: [
+        { rank: Rank.Stone1, upgradeIds: [upgrade.id, upgrade.id] },
+      ],
+    }
+    const result = computePlanInsights({
+      levelRules,
+      ...baseParams,
+      details: [...details],
+      getCharacter: () => twoPieces,
+      inventoryUpgrades,
+      priorityByGoalId: new Map([
+        ["first", 2],
+        ["second", 1],
+      ]),
+    })
+
+    expect(result.upgradeNeedsByGoalId.get("second")).toEqual([
+      { id: upgrade.id, need: 2, short: 0 },
+    ])
+    expect(result.upgradeNeedsByGoalId.get("first")).toEqual([
+      { id: upgrade.id, need: 2, short: 1 },
+    ])
+    // The Edit goal dialog works out one goal without a plan run: the figures must be the same.
+    const needParams = (detail: GoalDetail) => ({
+      detail,
+      character: twoPieces,
+      characterView,
+      mow: undefined,
+      playerCharacter: undefined,
+      playerMow: undefined,
+      inventoryShard: undefined,
+      upgradesById: baseParams.upgradesById,
+      ascensionCostsById: baseParams.ascensionCostsById,
+      unlockShardCostsById: baseParams.unlockShardCostsById,
+    })
+    expect(
+      upgradeNeedsBehind(
+        [needParams(details[1])],
+        needParams(details[0]),
+        inventoryUpgrades
+      ).needs
+    ).toEqual(result.upgradeNeedsByGoalId.get("first"))
+  })
+
   describe("ability materials against inventory (goal-remaining-resources)", () => {
     const abilityGoal = (goalId: string, start: number, end: number) =>
       goalDetail({
@@ -627,6 +691,14 @@ describe("computePlanInsights", () => {
       short: 2,
       goalIds: ["second"],
     })
+    // The same split goal by goal: the first goal takes the crafted item, the second farms.
+    expect(result.upgradeNeedsByGoalId.get("first")).toEqual([
+      { id: craftedId, need: 1, short: 0 },
+    ])
+    expect(result.upgradeNeedsByGoalId.get("second")).toEqual([
+      { id: baseId, need: 2, short: 2 },
+      { id: craftedId, need: 1, short: 1 },
+    ])
   })
 
   describe("overlapping Rank milestones for one character", () => {
@@ -688,6 +760,23 @@ describe("computePlanInsights", () => {
         status: "Estimated",
         energyTotal: 0,
       })
+    })
+
+    it("tells how much of a goal's upgrades goals ranked ahead cover", () => {
+      const nearFirst = plan(
+        [milestone("near", 1), milestone("far", 2)],
+        ["near", "far"]
+      )
+      expect(nearFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["far", "partial"]])
+      )
+      const farFirst = plan(
+        [milestone("far", 2), milestone("near", 1)],
+        ["far", "near"]
+      )
+      expect(farFirst.upgradeCoverageByGoalId).toEqual(
+        new Map([["near", "full"]])
+      )
     })
 
     it("counts one canonical goal once even when several projects list it", () => {
@@ -1174,6 +1263,42 @@ describe("computePlanInsights", () => {
         neededByRarity: { Uncommon: 4 },
         availableByRarity: { Uncommon: 0 },
       })
+    })
+
+    it("shares one alliance's orbs between a Machine of War and a Character, with no farm source selected", () => {
+      const base = params(0, 14)
+      const step = {
+        start: "Common:None" as const,
+        end: "Common:OneStar" as const,
+      }
+      const result = computePlanInsights({
+        ...base,
+        details: [
+          goalDetail({
+            goalId: "mow",
+            entityType: "Mow",
+            entityId: "mow1",
+            goalType: "Ascension",
+            config: {
+              ...goalDetail({}).config,
+              progression: step,
+              acquisitionSources: [],
+            },
+          }),
+          ascension("hero", step.start, step.end),
+        ],
+        priorityByGoalId: new Map([
+          ["mow", 1],
+          ["hero", 2],
+        ]),
+        mowsById: new Map([
+          ["mow1", { id: "mow1", alliance: "Xenos" } as MowStorageModel],
+        ]),
+      })
+      const available = (goalId: string) =>
+        result.planNetByGoalId.get(goalId)?.orbPool?.availableByRarity
+      expect(available("mow")).toEqual({ Uncommon: 14 })
+      expect(available("hero")).toEqual({ Uncommon: 4 })
     })
   })
 

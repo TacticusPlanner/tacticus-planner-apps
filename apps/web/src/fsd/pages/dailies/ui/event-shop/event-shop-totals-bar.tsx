@@ -11,7 +11,7 @@ import { totalsBarView } from "../../model/event-shop/totals-bar.view-model"
 /**
  * The sticky bottom control: on tablet the "Shopping list" button that opens the drawer, on phone the
  * "List total" bar that opens Plan. Both show the list total (bought + still to buy), how it compares
- * with the event's free income, and the Needs review count.
+ * with the event's free income (or the first week that goes over it), and the Needs review count.
  */
 export function EventShopShoppingListTotalsBar({
   controller,
@@ -25,7 +25,11 @@ export function EventShopShoppingListTotalsBar({
   onActivate: () => void
 }) {
   const { t } = useTranslation("eventShops")
-  const view = totalsBarView(controller.event, controller.list.totals)
+  const view = totalsBarView(
+    controller.event,
+    controller.list,
+    controller.todayIndex
+  )
   const amount = format.number(view.total)
   const review = controller.list.needsReview.length
   const icon = (
@@ -76,15 +80,20 @@ export function EventShopShoppingListTotalsBar({
           <span
             className={cn(
               "text-xs font-normal",
-              view.freeLeft < 0
+              view.freeLeft < 0 || view.weekOver
                 ? "text-warning-foreground"
                 : "text-muted-foreground"
             )}
             data-testid="event-shop-list-total-free"
           >
-            {t(view.freeLeft < 0 ? "list.freeOver" : "list.freeLeft", {
-              amount: format.number(Math.abs(view.freeLeft)),
-            })}
+            {view.weekOver
+              ? t("list.freeOverInWeek", {
+                  amount: format.number(view.weekOver.over),
+                  week: view.weekOver.week,
+                })
+              : t(view.freeLeft < 0 ? "list.freeOver" : "list.freeLeft", {
+                  amount: format.number(Math.abs(view.freeLeft)),
+                })}
           </span>
         )}
         {review > 0 ? (

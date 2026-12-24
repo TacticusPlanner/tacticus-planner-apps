@@ -102,6 +102,31 @@ describe("buildCurrentRunStatusModel", () => {
     })
   })
 
+  it("counts on the ad and bonus tokens a what-if's ticks took too", () => {
+    const goalWith = (supply: Record<string, unknown>) =>
+      buildCurrentRunStatusModel(
+        syncedRunStatus,
+        currentRunView({ run: { supply }, stepAt: 4 })
+      ).goal
+
+    expect(
+      goalWith({
+        free: 0,
+        ad: 2,
+        bonusDelivery: 6,
+        overspend: { ad: 2, bonusDelivery: 0, unpaid: 0 },
+      })
+    ).toMatchObject({ countsOn: { ad: 4, bonusDelivery: true } })
+    expect(
+      goalWith({
+        free: 0,
+        ad: 0,
+        bonusDelivery: 6,
+        overspend: { ad: 4, bonusDelivery: 0, unpaid: 0 },
+      })
+    ).toMatchObject({ countsOn: { ad: 4, bonusDelivery: true } })
+  })
+
   it("reads every step reached once the ladder is done", () => {
     const view = currentRunView({
       run: {

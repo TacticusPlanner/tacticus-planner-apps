@@ -21,7 +21,7 @@ export function MythicMaterialSourceField({
   showSpend = true,
 }: {
   selection: MythicMaterialSelection
-  /** The Edit goal dialog shows no estimate, so it hides the currency-spend preview. */
+  /** The Edit goal dialog hides the currency-spend preview: it lists the needs before the stock. */
   showSpend?: boolean
 }) {
   const { t } = useTranslation(["common", "shops"])

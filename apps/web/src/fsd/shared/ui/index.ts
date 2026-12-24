@@ -30,7 +30,8 @@ export { TruncatedText } from "./truncated-text"
 export { energyIconUrl } from "./energy-icon"
 export { UpgradeIcon } from "./upgrade-icon"
 export { RankBadge } from "./rank-badge"
-export { UnconfirmedChip } from "./unconfirmed-chip"
+export { UnconfirmedChip, UnconfirmedNote } from "./unconfirmed-chip"
+export type { UnconfirmedReason } from "./unconfirmed-chip"
 export { RarityIcon } from "./rarity-icon"
 export { UnitCombobox } from "./unit-combobox"
 export {
@@ -109,6 +110,8 @@ export {
   SegmentedControl,
   ToolbarField,
 } from "./page-toolbar"
+export { OffersLink } from "./offers-link"
+export { offersPath } from "./offers-path"
 export { useViewPlacement } from "./view-placement"
 export { ObjectiveIcon } from "./objective-icon"
 export type { ObjectiveIconSpec } from "./objective-icon"

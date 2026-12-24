@@ -88,6 +88,7 @@ describe("activeFilterCount", () => {
     const query: CollectionQuery = {
       search: "ti",
       teams: ["team-1"],
+      goals: "with",
       alliance: "Imperial",
       factions: ["Ultramarines"],
       rarities: ["Epic"],
@@ -142,6 +143,15 @@ describe("activeFilterCount", () => {
     expect(panelFilterCount(query)).toBe(1)
     expect(activeFilterCount(query)).toBe(1)
     expect(activeUnitFilterCount(query)).toBe(0)
+  })
+
+  it("counts the Goals filter once in the panel and overall", () => {
+    const query: CollectionQuery = {
+      ...defaultCollectionQuery,
+      goals: "without",
+    }
+    expect(panelFilterCount(query)).toBe(1)
+    expect(activeFilterCount(query)).toBe(1)
   })
 
   it("does not count Hide unowned as a filter", () => {

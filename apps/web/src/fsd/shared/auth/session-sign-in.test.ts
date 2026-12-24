@@ -54,25 +54,23 @@ const account = {
 }
 
 type Api = {
-  flags?: string[] | "down"
+  canSignIn?: boolean | "down"
   session?: typeof sessionDto | null | "down"
   status?: number
 }
 
 /** Answers the API's routes; every request made is returned, oldest first. */
-function stubApi({ flags = ["SignInSessions"], session, status = 200 }: Api) {
+function stubApi({ canSignIn = true, session, status = 200 }: Api) {
   const requests: Request[] = []
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const request = new Request(input, init)
     requests.push(request)
     const { pathname } = new URL(request.url)
-    if (pathname === "/api/v1/feature-flags") {
-      if (flags === "down") throw new TypeError("Failed to fetch")
-      return Response.json({ enabled: flags })
-    }
     if (pathname === "/api/v1/auth/session") {
-      if (session === "down") throw new TypeError("Failed to fetch")
-      return Response.json({ session: session ?? null })
+      if (session === "down" || canSignIn === "down") {
+        throw new TypeError("Failed to fetch")
+      }
+      return Response.json({ session: session ?? null, canSignIn })
     }
     return Response.json({}, { status })
   })
@@ -308,9 +306,9 @@ describe("signing in through the API", () => {
     })
 
     it.each<[string, Api]>([
-      ["is off", { flags: [] }],
-      ["can't be read", { flags: "down" }],
-    ])("stays in the browser while the flag %s", async (_, api) => {
+      ["is not set up", { canSignIn: false }],
+      ["can't be reached", { canSignIn: "down" }],
+    ])("stays in the browser while the API's sign-in %s", async (_, api) => {
       signedInWithMsal(emailAccount)
       stubApi(api)
       await load("/home")

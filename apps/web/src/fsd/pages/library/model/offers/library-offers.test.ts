@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   DEFAULT_LIBRARY_OFFERS_QUERY,
-  filterLibraryOffers,
+  activeOfferFilters,
   isFreeOffer,
   libraryOffersQueryNarrows,
   offerCategories,
@@ -10,11 +10,12 @@ import {
   offerCategoryKey,
   offerNameParts,
   offerPriceUsd,
-  offerSpendTier,
+  offerDealId,
   offerWorthUsd,
   readLibraryOffersQuery,
   rewardValueBs,
   rewardsByValue,
+  shownPrices,
   writeLibraryOffersQuery,
 } from "./library-offers"
 import type {
@@ -56,12 +57,12 @@ const offer = (
 })
 
 describe("offer value", () => {
-  it("converts Blackstone to dollars at 130 per dollar", () => {
-    expect(offerWorthUsd({ valueBs: 2600 })).toBe(20)
+  it("converts Blackstone to dollars at 125 per dollar", () => {
+    expect(offerWorthUsd({ valueBs: 2500 })).toBe(20)
   })
 
   it("is worth over price, and none for a free offer", () => {
-    expect(offerMultiple({ valueBs: 5200, priceUsdCents: 1999 })).toBeCloseTo(
+    expect(offerMultiple({ valueBs: 5000, priceUsdCents: 1999 })).toBeCloseTo(
       2.001,
       3
     )
@@ -71,7 +72,7 @@ describe("offer value", () => {
   it("prices a shop product by its cost in Blackstone", () => {
     const blackstone = { type: "gems", amount: 300, bs: 300 }
     expect(offerPriceUsd({ priceUsdCents: 0, cost: blackstone })).toBeCloseTo(
-      300 / 130
+      300 / 125
     )
     expect(
       offerMultiple({ valueBs: 900, priceUsdCents: 0, cost: blackstone })
@@ -184,68 +185,32 @@ describe("offers query", () => {
   })
 })
 
-const searchText = (o: LibraryOffer) =>
-  [o.id, ...o.rewards.map((r) => r.type)].join(" ")
+describe("the Filters count and the prices shown", () => {
+  it("counts the filters, not the search", () => {
+    expect(
+      activeOfferFilters({
+        ...DEFAULT_LIBRARY_OFFERS_QUERY,
+        q: "pass",
+        event: "hre",
+        unit: "orksWeirdboy",
+      })
+    ).toBe(2)
+  })
 
-describe("filterLibraryOffers", () => {
+  it("is For you for a signed-in player until they pick List, and List signed out", () => {
+    expect(shownPrices({ prices: "" }, true)).toBe("forYou")
+    expect(shownPrices({ prices: "list" }, true)).toBe("list")
+    expect(shownPrices({ prices: "forYou" }, false)).toBe("list")
+  })
+})
+
+describe("offer categories", () => {
   const offers = [
     offer("cheap", 499, 1300, "Blackstone"),
-    offer("rich", 999, 8525, "Battle Pass", [reward("upgHpR017C", 3, 90)]),
+    offer("rich", 999, 8525, "Battle Pass"),
     offer("free", 0, 50, "Bundles"),
-    offer("mid", 1999, 5200, "Bundles", [
-      reward("shards_orksWeirdboy", 102, 35),
-    ]),
+    offer("mid", 1999, 5200, "Bundles"),
   ]
-  const ids = (query: Partial<typeof DEFAULT_LIBRARY_OFFERS_QUERY>) =>
-    filterLibraryOffers(
-      offers,
-      { ...DEFAULT_LIBRARY_OFFERS_QUERY, ...query },
-      searchText,
-      "en"
-    ).map((o) => o.id)
-
-  it("sorts by multiple by default, free offers last", () => {
-    expect(ids({})).toEqual(["rich", "cheap", "mid", "free"])
-  })
-
-  it("ranks a shop product by its Blackstone cost against real-money prices", () => {
-    const shop: LibraryOffer = {
-      ...offer("shop", 0, 3900, "Blackstone Shop"),
-      cost: { type: "gems", amount: 1300, bs: 1300 },
-    }
-    const listed = filterLibraryOffers(
-      [...offers, shop],
-      { ...DEFAULT_LIBRARY_OFFERS_QUERY, sort: "price" },
-      searchText,
-      "en"
-    ).map((o) => o.id)
-    // 1,300 Blackstone is $10: between the $9.99 pass and the $19.99 bundle.
-    expect(listed).toEqual(["mid", "shop", "rich", "cheap", "free"])
-  })
-
-  it("sorts by value or price, highest first", () => {
-    expect(ids({ sort: "value" })).toEqual(["rich", "mid", "cheap", "free"])
-    expect(ids({ sort: "price" })).toEqual(["mid", "rich", "cheap", "free"])
-  })
-
-  it("keeps one category", () => {
-    expect(ids({ category: "Bundles" })).toEqual(["mid", "free"])
-  })
-
-  it("searches the id and reward types, ignoring case", () => {
-    expect(ids({ q: "WEIRDBOY" })).toEqual(["mid"])
-    expect(ids({ q: " ric " })).toEqual(["rich"])
-  })
-
-  it("keeps offers paying a unit's shards", () => {
-    expect(ids({ unit: "orksWeirdboy" })).toEqual(["mid"])
-    expect(ids({ unit: "astraYarrick" })).toEqual([])
-  })
-
-  it("keeps offers paying a reward kind", () => {
-    expect(ids({ reward: "upgrades" })).toEqual(["rich"])
-    expect(ids({ reward: "orbs" })).toEqual([])
-  })
 
   it("lists each category once, by name", () => {
     expect(offerCategories(offers, "en")).toEqual([
@@ -400,8 +365,45 @@ describe("offer names", () => {
     ).toBe(words)
   })
 
-  it("reads the spend tier from the id's last part", () => {
-    expect(offerSpendTier("realMoneyProduct_hreBundle_w2_47_SHD")).toBe("SHD")
-    expect(offerSpendTier("product_bp_44")).toBeUndefined()
+  it.each<[string, OfferNameParts]>([
+    [
+      "product_homescreen_event_warp_surge_tier_high_playmore_v2_SHD",
+      { kind: "hse", event: "warp_surge", offer: "playmore" },
+    ],
+    [
+      "product_seasonal_event_crescendo_01_final_push_HD",
+      {
+        kind: "season",
+        season: "crescendo",
+        edition: "01",
+        offer: "finalPush",
+      },
+    ],
+    [
+      "product_legendary_event_pass_12",
+      { kind: "legendaryEventPass", number: 12 },
+    ],
+    [
+      "product_loyalty_program_one_time_3",
+      { kind: "loyalty", offer: "oneTime" },
+    ],
+  ])("reads the event offer %s", (id, parts) => {
+    expect(offerNameParts(id, isUnit)).toEqual(parts)
+  })
+
+  it.each([
+    [
+      "realMoneyProduct_hreBundle_w2_47_SHD",
+      "realMoneyProduct_hreBundle_w2_47",
+    ],
+    ["product_leg_bundle_LD_v2", "product_leg_bundle_v2"],
+    ["product_astartes_hd_alt", "product_astartes_alt"],
+    [
+      "product_homescreen_event_warp_surge_tier_mid_bundle",
+      "product_homescreen_event_warp_surge_tiers_bundle",
+    ],
+    ["product_bp_44", "product_bp_44"],
+  ])("drops the size from %s", (id, deal) => {
+    expect(offerDealId(id)).toBe(deal)
   })
 })

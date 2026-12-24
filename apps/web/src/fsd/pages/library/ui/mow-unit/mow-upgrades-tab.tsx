@@ -16,7 +16,7 @@ import { Switch } from "@workspace/ui/components/switch"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
-import { EntityIcon, UnconfirmedChip, UpgradeIcon } from "@/shared/ui"
+import { EntityIcon, UnconfirmedNote, UpgradeIcon } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
 import { LevelSelect, RecipeIcons } from "./mow-upgrades-controls"
@@ -153,10 +153,7 @@ export function MowUpgradesTab({
               />
             </div>
             {isPredictedAbilityLevel("Mow", ranges[ability].to) ? (
-              <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <UnconfirmedChip reason="abilityLevel" />
-                {t("progression:unconfirmed.abilityLevel")}
-              </p>
+              <UnconfirmedNote reason="abilityLevel" />
             ) : null}
           </fieldset>
         ))}

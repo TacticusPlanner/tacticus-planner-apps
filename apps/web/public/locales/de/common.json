@@ -260,7 +260,7 @@
     "craftedUpgrades": "Benötigte hergestellte Upgrades",
     "energyEach": "Energie pro Stück",
     "energyTotal": "Energie gesamt",
-    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt die noch fehlenden. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
+    "craftEnergyHint": "Energie, um die Teile eines hergestellten Upgrades zu farmen, jedes Teil in der günstigsten Schlacht, die es fallen lässt, ob erreicht oder nicht. Gesamt zählt alle Exemplare, oder nur die fehlenden, wenn „Meine Verbesserungen einbeziehen“ an ist. „+“ bedeutet, dass ein Teil, das keine Schlacht fallen lässt, nicht mitgezählt ist.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Keine Schlacht lässt seine Teile fallen",
     "alreadyApplied": "Bereits angewendet",
@@ -506,6 +506,12 @@
         "allTeams": "Alle Einheiten",
         "searchTeams": "Teams suchen",
         "noTeams": "Kein passendes Team",
+        "goals": "Ziele",
+        "goalsAll": "Alle Einheiten",
+        "goalPresences": {
+          "with": "Mit Zielen",
+          "without": "Ohne Ziele"
+        },
         "kindAll": "Alle Einheitentypen",
         "character": "Charaktere",
         "mow": "Kriegsmaschinen",
@@ -1049,6 +1055,14 @@
         "warHistory": "Kriegsverlauf"
       },
       "cappedCount": "{{count}} voll",
+      "tokenDue": "Bereit",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Raid",
+        "bombTokens": "Bomben",
+        "onslaught": "Ansturm",
+        "salvageRun": "Beute"
+      },
       "events": "Events",
       "calendar": "Kalender",
       "upcoming": "Demnächst",
@@ -1658,6 +1672,9 @@
     "empty": {
       "title": "Noch keine Ziele",
       "description": "Erstelle ein Ziel, um den Fortschritt zu einem Charakter-, Kriegsmaschinen- oder Upgrade-Ziel zu verfolgen.",
+      "doneTitle": "Alle Ziele erledigt",
+      "doneDescription": "Erstelle ein Ziel, um die nächsten Schritte zu planen.",
+      "showDone": "Erledigte Ziele anzeigen",
       "createButton": "Erstelle dein erstes Ziel",
       "filtered": "Keine Ziele in dieser Ansicht."
     },
@@ -1680,7 +1697,8 @@
       "reached": "Erreicht",
       "blocked": "Blockiert",
       "active": "Aktiv",
-      "paused": "Pausiert"
+      "paused": "Pausiert",
+      "done": "Erledigt"
     },
     "columns": {
       "entity": "Charakter",
@@ -1700,7 +1718,7 @@
       "Draft": "Entwurf",
       "Active": "Aktiv",
       "Paused": "Pausiert",
-      "Completed": "Abgeschlossen",
+      "Completed": "Erledigt",
       "Archived": "Archiviert",
       "Reached": "Erreicht"
     },
@@ -1733,8 +1751,11 @@
       "openMenu": "Zielaktionen öffnen",
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "delete": "Löschen",
       "deleteGoal": "Ziel für {{entity}} löschen",
+      "markDoneGoal": "Als erledigt markieren: {{entity}}",
       "moveToTop": "Ganz nach oben",
       "moveUp": "Nach oben verschieben",
       "moveDown": "Nach unten verschieben",
@@ -1745,11 +1766,14 @@
       "moveToPriorityConfirm": "Ziel verschieben",
       "moveToPriorityCancel": "Abbrechen",
       "movedTo": "Auf Priorität {{position}} von {{total}} verschoben.",
-      "edit": "Bearbeiten"
+      "edit": "Bearbeiten",
+      "materials": "Materialien"
     },
     "bulk": {
       "pause": "Pausieren",
       "resume": "Fortsetzen",
+      "markDone": "Als erledigt markieren",
+      "reopen": "Wieder öffnen",
       "addToProject": "Zu Projekt hinzufügen",
       "delete": "Löschen",
       "selected_one": "{{count}} ausgewählt",
@@ -1761,6 +1785,7 @@
       "removeFromProject": "Aus Projekt entfernen",
       "clearSelection": "Auswahl aufheben"
     },
+    "markAllDone": "Alle als erledigt markieren",
     "delete": {
       "title_one": "Dieses Ziel löschen?",
       "title_other": "{{count}} Ziele löschen?",
@@ -1847,6 +1872,7 @@
       "dashboardIntro": "Ein Projekt ist eine benannte Auswahl deiner Ziele. Lege mehrere an, um Verschiedenes zu bündeln – einen Kaderausbau, ein Event, einen langfristigen Aufbau – und durchsuche jedes für sich. Die Priorität ist eine einzige Reihenfolge für alle Ziele und wird auf der Seite „Ziele“ verwaltet.",
       "emptyProjectTitle": "Dieses Projekt hat noch keine Ziele",
       "emptyProjectDescription": "Füge über „Ziele verwalten“ auf der Projektseite vorhandene Ziele hinzu oder erstelle mit „Ziel erstellen“ ein neues.",
+      "allDoneTitle": "Alle Ziele in diesem Projekt sind erledigt",
       "scopeAll": "Alle Ziele",
       "reorderGoals": "Neu anordnen",
       "reorderDone": "Fertig",
@@ -1919,6 +1945,11 @@
     "toasts": {
       "statusConflict": "{{goal}} konnte nicht geändert werden: {{reason}}",
       "deleted": "Ziel gelöscht.",
+      "markedDone_one": "Ziel als erledigt markiert.",
+      "markedDone_other": "{{count}} Ziele als erledigt markiert.",
+      "reopened_one": "Das Ziel ist wieder in deiner Liste.",
+      "reopened_other": "{{count}} Ziele sind wieder in deiner Liste.",
+      "undo": "Rückgängig",
       "actionError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
       "projectCreated": "Projekt erstellt.",
       "projectUpdated": "Projekt aktualisiert.",
@@ -2282,9 +2313,12 @@
         "off": "Keine Saison-Passung",
         "battlePass": "Battle Pass",
         "guildRaid": "Gildenraid",
-        "guildWar": "Gildenkrieg"
+        "guildWar": "Gildenkrieg",
+        "legendaryEvent": "Nächstes LE"
       },
+      "nextEvent": "Nächstes LE · {{name}}",
       "unavailable": "Noch keine Saisondaten verfügbar",
+      "unavailableEvent": "Noch nicht angekündigt",
       "fit": {
         "thisSeason": "Diese Saison",
         "nextSeason": "Nächste Saison",
@@ -2420,7 +2454,8 @@
       "reachableCeilingReasonLevel": "begrenzt durch Stufe",
       "reachableCeilingReasonBoth": "begrenzt durch Seltenheit und Stufe",
       "coveredBy": "Abgedeckt durch das Ziel {{type}} → {{target}}",
-      "coveredByPriority": "Abgedeckt durch #{{priority}} · {{goal}}"
+      "coveredByPriority": "Abgedeckt durch #{{priority}} · {{goal}}",
+      "unreservedStock": "Pausiert: Dieser Bestand ist nicht reserviert, aktive Ziele können ihn nutzen."
     },
     "insights": {
       "selectProject": "Wähle ein Projekt",
@@ -2531,6 +2566,32 @@
       },
       "planEvents": "Kampagnen-Events planen"
     },
+    "materials": {
+      "title": "Materialien für {{unit}}",
+      "description": "Was dieses Ziel braucht und was du dafür hast.",
+      "descriptionPaused": "Dieses Ziel ist pausiert, daher zählt dein ganzer Bestand dafür.",
+      "loadError": "Die Materialien dieses Ziels konnten nicht berechnet werden.",
+      "show": "Anzeigen",
+      "base": "Basis",
+      "crafted": "Hergestellt",
+      "missingOnly": "Nur fehlende",
+      "showAll": "Alle anzeigen",
+      "ready": "{{ready}} von {{total}} bereit",
+      "rowReady": "Bereit",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} fehlt",
+      "missing_other": "{{amount}} fehlen",
+      "takenAhead_one": "{{amount}} weiteres im Bestand, von Zielen mit höherer Priorität belegt",
+      "takenAhead_other": "{{amount}} weitere im Bestand, von Zielen mit höherer Priorität belegt",
+      "craftedCounted": "Bereits hergestellte Upgrades sind von diesen Mengen abgezogen.",
+      "partlyCovered": "Upgrades, die ein Ziel mit höherer Priorität schon abdeckt, sind nicht aufgeführt.",
+      "covered": "Ein Ziel mit höherer Priorität deckt bereits alles ab, was dieses braucht.",
+      "nothing": "Dieses Ziel braucht keine weiteren Upgrade-Materialien.",
+      "allCrafted": "Deine hergestellten Upgrades decken alles ab, was dieses Ziel braucht.",
+      "noneMissing": "Nichts fehlt: Du hast alles, was dieses Ziel braucht.",
+      "alsoNeeds": "Außerdem benötigt",
+      "acrossGoals": "Über alle deine Ziele"
+    },
     "target": {
       "title": "Ziel",
       "startedFrom": "Gestartet bei",
@@ -2620,6 +2681,7 @@
       "estimate": {
         "title": "Schätzung für dieses Ziel",
         "days": "≈ {{days}} Tage ab dem Startpunkt dieses Ziels",
+        "disclaimer": "Die Tage können sich je nach Energie und Shop-Angeboten, die deine anderen Ziele nutzen, und der gewählten Farming-Strategie ändern.",
         "loading": "Schätzung wird berechnet…",
         "failed": "Die Schätzung konnte nicht berechnet werden.",
         "nothing": "Für dieses Ziel gibt es nichts mehr zu farmen."
@@ -2651,8 +2713,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Du hast bereits {{max}} nicht archivierte Ziele vom Typ {{type}}. Archiviere oder lösche zuerst einige.",
-      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} nicht archivierte Ziele eines Typs haben. Archiviere oder lösche zuerst einige.",
+      "goalLimitReached": "Du hast bereits {{max}} Ziele vom Typ {{type}}, erledigte eingeschlossen. Lösche zuerst einige.",
+      "goalLimitReachedGeneric": "Du kannst höchstens {{max}} Ziele eines Typs haben, erledigte eingeschlossen. Lösche zuerst einige.",
       "projectLimitReached": "Du hast bereits {{max}} nicht archivierte Projekte. Archiviere eines, um Platz zu schaffen."
     },
     "view": {
@@ -2839,7 +2901,7 @@
         },
         "statusFilter": {
           "title": "Nach Status filtern",
-          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv oder pausiert."
+          "content": "Filtere Ziele nach unerfüllt, erreicht, blockiert, aktiv, pausiert oder erledigt. Unter „Erreicht“ verschiebt „Alle als erledigt markieren“ deine fertigen Ziele zu „Erledigt“."
         },
         "filters": {
           "title": "Zieltyp",
@@ -2847,11 +2909,11 @@
         },
         "select": {
           "title": "Ziele auswählen",
-          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig."
+          "content": "Tippe auf Ziele auswählen und hake dann Ziele an oder nutze Alle Ziele auswählen. Pausiere, setze fort, markiere sie als erledigt, füge sie einem Projekt hinzu oder lösche sie gemeinsam über die Leiste unten, und tippe auf Fertig. Unter Erledigt kannst du sie wieder öffnen."
         },
         "selectDesktop": {
           "title": "Ziele auswählen",
-          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen."
+          "content": "Hake in der Tabelle Ziele an oder nutze das Kästchen zum Auswählen aller in der Kopfzeile; Umschalt-Klick hakt einen Bereich an. Sobald ein Ziel angehakt ist, pausiert, setzt fort, markiert als erledigt, fügt einem Projekt hinzu oder löscht eine Leiste über der Liste sie gemeinsam; und drücke Esc oder Auswahl aufheben, um neu zu beginnen. In der Kartenansicht klicke zuerst auf Ziele auswählen. Unter Erledigt kannst du sie wieder öffnen."
         },
         "createGoal": {
           "title": "Ziel erstellen",
@@ -2867,11 +2929,11 @@
         },
         "list": {
           "title": "Deine Ziele",
-          "content": "Jedes Ziel erscheint unten in deiner Prioritätsreihenfolge – aktive und pausierte zuerst, danach erreichte. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
+          "content": "Deine Ziele erscheinen unten nach Priorität – aktive und pausierte zuerst, danach erreichte. Erledigte Ziele findest du unter dem Status Erledigt. Mit der Aktion „Bearbeiten“ eines Ziels änderst du Zielwert, Priorität, Notizen oder Projekte. Eine Einheit kann mehrere Rang-, Aufstiegs-, Fähigkeits- oder Upgrade-Ziele haben, jedes mit eigenem Ziel gekennzeichnet."
         },
         "seasonFit": {
           "title": "Saison-Passung",
-          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele in die nächste Saison rutschen."
+          "content": "Wähle eine Battle-Pass-, Gildenraid- oder Gildenkriegs-Saison oder das nächste Legendäre Event, um zu sehen, welche Ziele rechtzeitig fertig werden. Eine Linie zeigt, ab wo Ziele zu spät fertig werden."
         },
         "deadlineFit": {
           "title": "Projektfrist",
@@ -3527,5 +3589,6 @@
       "formatChanged": "Nach einem Spielupdate nicht lesbar",
       "absent": "Gerade nicht in der Datei"
     }
-  }
+  },
+  "offersLink": "Angebote ansehen"
 }

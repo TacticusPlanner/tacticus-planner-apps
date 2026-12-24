@@ -1,11 +1,11 @@
 /** The item slot types (a catalog item's `type`, a character's `equipmentSlots[]` entry), in the
- *  order the pages list them: the two weapon-like slots, their boosters, then Defensive. */
+ *  order the game lists them on its Items and Reclaim screens, so players can follow along. */
 export const ITEM_SLOT_TYPES = [
   "I_Crit",
   "I_Block",
+  "I_Defensive",
   "I_Booster_Crit",
   "I_Booster_Block",
-  "I_Defensive",
 ] as const
 
 export type ItemSlotType = (typeof ITEM_SLOT_TYPES)[number]

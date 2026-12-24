@@ -204,16 +204,19 @@ export function GoalEditForm({
     () => ({
       character: unitProgression.character,
       mow: unitProgression.mow,
-      inventoryUpgrades,
     }),
-    [unitProgression.character, unitProgression.mow, inventoryUpgrades]
+    [unitProgression.character, unitProgression.mow]
   )
   const previews = useGoalEditEstimate({
     detail,
     target: draft.target,
     catalog,
     acquisition,
+    mythicMaterials,
     dailyEnergy: planningSettings.dailyEnergy,
+    linkedGoalIds: draft.linkedGoalIds,
+    priorityPosition: draft.priorityPosition,
+    plan,
     live,
   })
 

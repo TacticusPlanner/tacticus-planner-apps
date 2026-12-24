@@ -62,20 +62,6 @@ vi.mock("@/entities/legendary-event", () => ({
   useLegendaryEvents: () => ({ status: "loading", retry: () => {}, nowMs: 0 }),
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {
-    errors?: Record<string, string[]>
-    constructor(
-      _status: number,
-      message: string,
-      problem: { errors?: Record<string, string[]> } = {}
-    ) {
-      super(message)
-      this.errors = problem.errors
-    }
-  },
-}))
-
 import { ApiError } from "@/shared/api"
 
 import { V1_IMPORT_PARTS } from "../model/parts"

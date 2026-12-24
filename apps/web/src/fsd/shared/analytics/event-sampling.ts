@@ -3,13 +3,15 @@ import type { CaptureResult, Properties } from "posthog-js"
 /**
  * Share of users whose events of each high-volume stream are sent (spec: product-analytics,
  * "High-volume events are sampled per user"). The project is on PostHog's free tier, capped at
- * 1M events a month; these three streams were a third of all events and answer their questions
- * just as well from a sample.
+ * 1M events a month; these are its highest-volume streams, and they answer their questions just as
+ * well from a sample.
  */
 export const SAMPLE_RATES = {
   webVitals: 0.25,
   routineAuthStep: 0.05,
   nextTokenShown: 0.2,
+  legendaryEventTabViewed: 0.25,
+  mobileNavTapped: 0.1,
 } as const
 
 // Steps that only say the cached sign-in worked as usual (about 59% of auth_step). Failures,
@@ -31,6 +33,12 @@ export function sampleRateOf(event: string, properties: Properties): number {
     }
     case "legendary_event_next_token_shown": {
       return SAMPLE_RATES.nextTokenShown
+    }
+    case "legendary_event_tab_viewed": {
+      return SAMPLE_RATES.legendaryEventTabViewed
+    }
+    case "mobile_nav_tapped": {
+      return SAMPLE_RATES.mobileNavTapped
     }
     case "auth_step": {
       return isRoutineAuthStep(properties) ? SAMPLE_RATES.routineAuthStep : 1

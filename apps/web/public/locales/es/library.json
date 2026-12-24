@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Ofertas",
-      "description": "Cada oferta, de pago, comprada con Blackstone o divisa de evento, o gratis, valorada en Blackstone y dólares."
+      "description": "Mira qué ofertas valen la pena y qué es gratis."
     }
   },
   "loading": "Cargando registros de la biblioteca…",
@@ -609,7 +609,8 @@
     "statsByRank": {
       "title": "Estadísticas por rango",
       "footnote": "Línea discontinua = rango mostrado ({{rank}}). Pasa el cursor por un gráfico para leer cualquier rango.",
-      "yours": " (el tuyo)",
+      "yours": "el tuyo",
+      "aboveCapNote": "por encima del límite",
       "aboveCap": " (por encima del límite para estas estrellas)",
       "capFootnote": "Los rangos atenuados están por encima de {{rank}}, el límite para estas estrellas.",
       "caption": "{{stat}} pasa de {{from}} en {{firstRank}} a {{to}} en {{lastRank}}.",
@@ -637,7 +638,7 @@
         },
         "ability": {
           "title": "Habilidades",
-          "content": "Cambia el nivel para leer el texto de reglas en ese nivel; el gráfico muestra cómo crece cada valor."
+          "content": "Cambia el nivel para leer el texto de reglas en ese nivel; el gráfico muestra cómo crece cada valor. Abre un término subrayado para leer qué significa."
         },
         "compare": {
           "title": "Comparado con otros personajes",
@@ -730,7 +731,7 @@
         },
         "ability": {
           "title": "Habilidades",
-          "content": "El texto de reglas de cada habilidad y cómo crece con el nivel, cuando el texto del juego esté en el planificador."
+          "content": "El texto de reglas de cada habilidad y cómo crece con el nivel, cuando el texto del juego esté en el planificador. Abre un término subrayado para leer qué significa."
         },
         "upgrades": {
           "title": "Mejoras de habilidades",
@@ -858,26 +859,32 @@
       "priceModes": {
         "list": "Lista",
         "forYou": "Para ti"
-      }
+      },
+      "allUnits": "Todas las unidades"
     },
     "howToRead": {
       "summary": "Cómo se valoran las ofertas",
-      "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 19,99 $. «×» es ese valor dividido entre el precio de la oferta. Una oferta comprada con Blackstone o divisa de evento se compara con su coste en Blackstone; una suscripción cuenta la entrega de cada día.",
+      "rate": "Cada recompensa se valora en Blackstone y el total se pasa a dólares a {{rate}} Blackstone por dólar, la tasa del paquete de Blackstone de 9,99 $. «×» es ese valor dividido entre el precio de la oferta. Una oferta comprada con Blackstone o moneda de fidelidad se compara con su coste en Blackstone; una suscripción cuenta la entrega de cada día.",
       "prices": "Los precios salen de las tiendas de Blackstone del juego cuando vende el objeto, si no de un objeto parecido, y del contenido medio de un cofre o tirada. Las recompensas sin un precio justo (puntos de evento, fichas de modo) no cuentan en el valor.",
-      "forYou": "Cambia Precios a «Para ti» para valorar las ofertas para ti: los fragmentos que necesitan tus objetivos a tu precio más barato (la energía de un nodo de campaña que puedes asaltar, o el precio de lista), los fragmentos que ningún objetivo necesita a lo que paga el Rogue Trader ({{surplus}} Blackstone), y la energía al precio de la última recarga que compra tu ajuste de energía diaria. Los días son ese valor en días de tu energía diaria."
+      "forYou": "Los precios «Para ti» siguen tus objetivos. Lo que necesitan cuenta a su precio de lista (los fragmentos, a tu precio más barato: la energía de un nodo de campaña que puedes asaltar, o el precio de lista). Lo que no necesitan cuenta a una cuarta parte (en fragmentos, los {{surplus}} Blackstone que paga el Rogue Trader), y un héroe que ya tienes no cuenta nada. La energía cuesta lo que la última recarga de tu ajuste de energía diaria, y los días son el valor en días de tu energía diaria.",
+      "sizes": "El juego decide qué ofertas y qué tamaño de cada una ve cada jugador, así que la tuya puede costar más o menos que aquí, o no aparecer.",
+      "verdicts": "«Genial» vale al menos {{great}}× su precio, «Justa» al menos su precio, «Mala» menos de lo que cuesta. «Al menos» significa que algunas recompensas no tienen precio. Los cofres y cajas que se compran con la moneda propia de un evento no se valoran, porque esa moneda se consigue jugando."
     },
     "row": {
       "multiple": "{{multiple}}×",
       "free": "Gratis",
-      "worth": "vale {{worth}}",
-      "unpriced_one": "{{count}} recompensa sin precio",
-      "unpriced_other": "{{count}} recompensas sin precio",
       "moreRewards": "+{{count}}",
-      "valueForMoney": "relación calidad-precio",
       "hiddenRewards": "También: {{rewards}}",
       "days_one": "{{days}} día de energía",
       "days_other": "{{days}} días de energía",
-      "costBs": "valor"
+      "costBs": "valor",
+      "atLeast": "al menos {{multiple}}×",
+      "multipleRange": "{{from}}–{{to}}×",
+      "notValued": "Sin valorar",
+      "sizes": "El juego te muestra uno de estos tamaños: {{prices}}",
+      "forYou": "para ti",
+      "owned": "Obtenido",
+      "versions": "El juego te muestra una de {{count}} versiones a este precio"
     },
     "showMore": "Mostrar {{count}} más",
     "details": {
@@ -911,11 +918,21 @@
       "days_other": "Vale {{days}} días de tu energía diaria.",
       "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
       "forYou": {
-        "goal": "Tus objetivos necesitan {{needed}} · tu precio más barato",
-        "surplus": "Ningún objetivo los necesita · tasa del Rogue Trader",
-        "goalAndSurplus": "Tus objetivos necesitan {{needed}} · el resto a la tasa del Rogue Trader",
-        "energy": "Energía a tu precio de recarga"
-      }
+        "goal": "Tus objetivos necesitan {{needed}} de {{amount}}",
+        "surplus": "Ningún objetivo lo necesita · una cuarta parte del precio de lista",
+        "goalAndSurplus": "Tus objetivos necesitan {{needed}} de {{amount}} · el resto a una cuarta parte del precio de lista",
+        "energy": "Energía a tu precio de recarga",
+        "goalShards": "Tus objetivos necesitan {{needed}} de {{amount}} · tu precio más barato",
+        "surplusShards": "Ningún objetivo los necesita · tasa del Rogue Trader",
+        "goalAndSurplusShards": "Tus objetivos necesitan {{needed}} de {{amount}} · el resto a la tasa del Rogue Trader",
+        "owned": "Obtenido · ya tienes a este héroe"
+      },
+      "size": "Tamaño",
+      "sizeOption": "{{price}} · {{value}} Blackstone",
+      "sizeNumbered": "{{size}} ({{number}})",
+      "sizesNote": "El juego te muestra uno de estos tamaños.",
+      "openUnit": "Abrir {{unit}}",
+      "openEvent": "Abrir {{event}}"
     },
     "empty": {
       "title": "Aún no hay ofertas",
@@ -929,17 +946,85 @@
     "tour": {
       "find": {
         "title": "Buscar una oferta",
-        "content": "Busca por nombre, evento o recompensa, elige un tipo de evento, una categoría, un tipo de recompensa o una unidad cuyos fragmentos quieres, y ordena por relación calidad-precio, valor en Blackstone o precio."
+        "content": "Busca por nombre, evento o recompensa, y abre Filtros para un tipo de evento, una categoría, un tipo de recompensa o una unidad cuyos fragmentos quieres. Ordena por relación calidad-precio, valor en Blackstone o precio."
       },
       "event": {
         "title": "Abrir un evento",
-        "content": "Las ofertas se agrupan por el evento que las vende. Abre uno para ver sus ofertas y luego abre una oferta para ver cuánto vale cada recompensa."
+        "content": "Lo que está en curso va primero, agrupado por el evento que lo vende. Abre una oferta para ver cuánto vale cada recompensa."
       }
     },
     "reward": {
       "heroUnlock": "Desbloquear {{unit}}",
       "factionUpgrade": "Mejora de {{faction}} para {{rank}}",
-      "factionUpgradeCrafted": "Mejora fabricada de {{faction}} para {{rank}}"
+      "factionUpgradeCrafted": "Mejora fabricada de {{faction}} para {{rank}}",
+      "factionUpgradeRange": "Mejora de {{faction}} para {{from}} a {{to}}",
+      "randomItem_one": "Objeto {{rarity}} aleatorio",
+      "randomItem_other": "Objetos aleatorios ({{rarity}})",
+      "randomItemOfType": "{{type}} ({{rarity}})",
+      "itemType": {
+        "I_Crit_one": "Objeto de crítico aleatorio",
+        "I_Crit_other": "Objetos de crítico aleatorios",
+        "I_Block_one": "Objeto de bloqueo aleatorio",
+        "I_Block_other": "Objetos de bloqueo aleatorios",
+        "I_Booster_Crit_one": "Potenciador de crítico aleatorio",
+        "I_Booster_Crit_other": "Potenciadores de crítico aleatorios",
+        "I_Booster_Block_one": "Potenciador de bloqueo aleatorio",
+        "I_Booster_Block_other": "Potenciadores de bloqueo aleatorios",
+        "I_Defensive_one": "Objeto defensivo aleatorio",
+        "I_Defensive_other": "Objetos defensivos aleatorios"
+      },
+      "range": "{{from}} a {{to}}",
+      "randomBadge_one": "Insignia de habilidad aleatoria ({{of}})",
+      "randomBadge_other": "Insignias de habilidad aleatorias ({{of}})",
+      "randomOrb_one": "Orbe de ascensión aleatorio ({{of}})",
+      "randomOrb_other": "Orbes de ascensión aleatorios ({{of}})",
+      "allianceCrate": "Contenedor {{alliance}} ({{of}})",
+      "randomShards": "Fragmentos de héroe aleatorios",
+      "ownedShards": "Fragmentos aleatorios de un héroe que tienes",
+      "mowShards": "Fragmentos de máquina de guerra aleatorios",
+      "randomShardsOf": "Fragmentos de héroe aleatorios ({{of}})",
+      "upgradeChest": "Cofre de mejoras",
+      "upgradeChestOf": "Cofre de mejoras ({{of}})",
+      "spaceMarines": "Space Marines",
+      "forGuild": "{{reward}} para tu gremio",
+      "fixed": {
+        "avatar_one": "Avatar",
+        "avatar_other": "Avatares",
+        "avatarFrame_one": "Marco de avatar",
+        "avatarFrame_other": "Marcos de avatar",
+        "profileOrnament_one": "Adorno de perfil",
+        "profileOrnament_other": "Adornos de perfil",
+        "eventCurrencyBonus": "Bonificación de moneda de evento",
+        "guildWarBonus": "Bonificación de moneda de Guerra de Gremios",
+        "eventCurrencyPerObjective": "Moneda de evento por objetivo",
+        "eventPoints": "Puntos de evento",
+        "battlePassPoints": "Puntos del pase de batalla",
+        "premiumMissions": "Misiones prémium",
+        "starterPass": "Pase de batalla inicial",
+        "tokenRefresh": "Recarga de fichas",
+        "pickResources": "Recursos a elegir",
+        "legendaryEventToken_one": "Ficha de evento legendario",
+        "legendaryEventToken_other": "Fichas de evento legendario",
+        "arenaToken_one": "Ficha de Arena",
+        "arenaToken_other": "Fichas de Arena",
+        "mowEventToken_one": "Ficha de evento de máquina de guerra",
+        "mowEventToken_other": "Fichas de evento de máquina de guerra",
+        "redemptionToken_one": "Ficha de canje",
+        "redemptionToken_other": "Fichas de canje",
+        "loyaltyCurrency": "Moneda de fidelidad",
+        "crusadeBomb_one": "Bomba de cruzada",
+        "crusadeBomb_other": "Bombas de cruzada",
+        "heroShards": "Fragmentos del héroe del evento",
+        "hreCurrency": "Moneda HRE",
+        "legendaryEventCurrency": "Moneda del evento legendario",
+        "gold": "Oro",
+        "intel": "Inteligencia",
+        "xpBooks_one": "Libro de EXP aleatorio",
+        "xpBooks_other": "Libros de EXP aleatorios",
+        "mowTokenPick": "Fichas de máquina de guerra, alianza a elegir"
+      },
+      "randomHero_one": "Héroe {{rarity}} aleatorio",
+      "randomHero_other": "Héroes aleatorios ({{rarity}})"
     },
     "categories": {
       "seasonalOffers": "Ofertas de temporada",
@@ -1005,7 +1090,9 @@
         "blackstoneWeek": "Semana de Blackstone, día {{day}}"
       },
       "season": {
-        "holidays": "fiestas"
+        "holidays": "fiestas",
+        "crescendo": "Crescendo",
+        "summer_deal": "oferta de verano"
       },
       "powerLevel": "Nivel de poder {{level}}",
       "variant": "{{name}} ({{variant}})",
@@ -1034,6 +1121,29 @@
       "refill": {
         "gold": "Paquete de oro {{pack}}, compra {{step}}",
         "energy": "Recarga de energía {{step}}"
+      },
+      "freeGift": "{{name}}, regalo gratis",
+      "hse": {
+        "booster": "Potenciador de {{event}}",
+        "bundle": "Paquete de {{event}}",
+        "playmore": "Paquete de batallas de {{event}}"
+      },
+      "seasonOffer": {
+        "pass": "Pase de {{season}}",
+        "playmore": "Paquete de batallas de {{season}}",
+        "avatar": "Oferta de avatar de {{season}}",
+        "webstore": "Oferta de la tienda web de {{season}}",
+        "bundle": "Paquete especial de {{season}}",
+        "finalPush": "Empujón final de {{season}}"
+      },
+      "legendaryEventPass": "Pase del evento legendario {{number}}",
+      "loyalty": {
+        "free": "Regalo gratis de fidelidad",
+        "daily": "Oferta diaria de fidelidad",
+        "weekly": "Oferta semanal de fidelidad",
+        "monthly": "Oferta mensual de fidelidad",
+        "oneTime": "Oferta única de fidelidad",
+        "rankUp": "Oferta por subir de rango de fidelidad"
       }
     },
     "events": {
@@ -1057,33 +1167,63 @@
         "quest": "Evento de misión {{number}}",
         "hre": "Hero Release Event {{number}}",
         "legendaryEvent": "Evento legendario {{number}}",
-        "withHero": "{{name}} ({{hero}})"
+        "withHero": "{{name}} ({{hero}})",
+        "eleventhEdition": "11.ª edición"
       },
       "offers_one": "{{count}} oferta",
       "offers_other": "{{count}} ofertas",
-      "days_one": "{{count}} día",
-      "days_other": "{{count}} días",
       "best": "hasta {{multiple}}×",
       "shown_one": "{{shown}} de {{total}} ofertas en {{count}} grupo",
       "shown_other": "{{shown}} de {{total}} ofertas en {{count}} grupos",
-      "headings": {
-        "season": "Eventos de temporada",
-        "advent": "Calendarios de Adviento",
-        "blackstoneWeek": "Semana de Blackstone",
-        "battlePass": "Pases de batalla",
-        "hre": "Hero Release Events",
-        "quest": "Eventos de misión",
-        "legendaryEvent": "Eventos legendarios",
-        "campaignEvent": "Eventos de campaña",
-        "hse": "Eventos de pantalla de inicio",
-        "none": "Sin evento"
-      },
       "status": {
         "running": "Termina el {{date}}",
         "upcoming": "Empieza el {{date}}",
         "ended": "Terminó el {{date}}",
         "endedUndated": "Terminado"
+      },
+      "day": "Día {{day}} de {{total}}",
+      "hseVariants": {
+        "run-2": "ronda 2",
+        "october-2026": "octubre de 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}}: cajas",
+      "chests": "{{event}}: cofres",
+      "total": "{{total}} en total",
+      "upToHere": "{{total}} hasta aquí",
+      "count_one": "{{count}} cofre",
+      "count_other": "{{count}} cofres",
+      "crateCount_one": "{{count}} caja",
+      "crateCount_other": "{{count}} cajas"
+    },
+    "verdicts": {
+      "great": "Genial",
+      "fair": "Justa",
+      "poor": "Mala",
+      "mixed": "Según el tamaño"
+    },
+    "sections": {
+      "now": "En curso",
+      "upcoming": "Próximamente",
+      "always": "Sin evento",
+      "undated": "Aún sin fecha",
+      "past": "Eventos pasados",
+      "groups_one": "{{count}} evento",
+      "groups_other": "{{count}} eventos",
+      "categories_one": "{{count}} categoría",
+      "categories_other": "{{count}} categorías"
+    },
+    "freeToday": {
+      "title": "Gratis hoy"
+    },
+    "days": {
+      "showOther_one": "Mostrar {{count}} oferta de otros días",
+      "showOther_other": "Mostrar {{count}} ofertas de otros días"
+    },
+    "forYou": {
+      "noNeeds": "Tus objetivos no necesitan nada ahora, así que las recompensas mantienen su precio de lista.",
+      "failed": "No se pudieron leer tus objetivos, así que estos son precios de lista."
     }
   }
 }

@@ -5,4 +5,5 @@
  * environment's Azure App Configuration store (`appcs-tp-stg`,
  * `appcs-tp-prod`). Delete it once the feature has shipped everywhere.
  */
-export type FeatureFlag = "SignInSessions"
+// No feature is hidden right now.
+export type FeatureFlag = never

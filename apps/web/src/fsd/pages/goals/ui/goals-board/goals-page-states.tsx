@@ -14,19 +14,30 @@ export function GoalsPageStates({
   onRetry,
   showPristineEmptyState,
   showEmptyProjectState,
+  allDone,
   showFilteredEmpty,
   onClearFilters,
+  onShowDone,
 }: {
   isLoading: boolean
   fetchError: string | null
   onRetry: () => void
   showPristineEmptyState: boolean
   showEmptyProjectState: boolean
+  /** The empty page or project does have goals, all marked done: its card says so instead. */
+  allDone: boolean
   showFilteredEmpty: boolean
   /** Shown as "Clear filters" on the filtered-empty line while a status or Type filter is set. */
   onClearFilters?: () => void
+  /** Opens the Done status, from the "all done" card. */
+  onShowDone: () => void
 }) {
   const { t } = useTranslation()
+  const showDone = allDone ? (
+    <Button onClick={onShowDone} variant="outline">
+      {t("goals.empty.showDone")}
+    </Button>
+  ) : undefined
   return (
     <>
       {isLoading ? (
@@ -42,17 +53,29 @@ export function GoalsPageStates({
 
       {showPristineEmptyState ? (
         <EmptyState
-          description={t("goals.empty.description")}
+          actions={showDone}
+          description={t(
+            allDone ? "goals.empty.doneDescription" : "goals.empty.description"
+          )}
           testId="goals-page-empty"
-          title={t("goals.empty.title")}
+          title={t(allDone ? "goals.empty.doneTitle" : "goals.empty.title")}
         />
       ) : null}
 
       {showEmptyProjectState ? (
         <EmptyState
-          description={t("goals.project.emptyProjectDescription")}
+          actions={showDone}
+          description={t(
+            allDone
+              ? "goals.empty.doneDescription"
+              : "goals.project.emptyProjectDescription"
+          )}
           testId="goals-page-empty-project"
-          title={t("goals.project.emptyProjectTitle")}
+          title={t(
+            allDone
+              ? "goals.project.allDoneTitle"
+              : "goals.project.emptyProjectTitle"
+          )}
         />
       ) : null}
 

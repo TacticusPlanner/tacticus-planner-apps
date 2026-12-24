@@ -4,6 +4,8 @@ import type { Rarity } from "@workspace/game-domain"
 
 import type { GoalStatus } from "@/entities/goal"
 import type {
+  CascadeTarget,
+  GoalDeleteAttainment,
   GoalMenuMoves,
   GoalOverviewMetrics,
   GoalRow,
@@ -79,6 +81,9 @@ export function toggleGoalStatus(
 
 export type GoalsListProps = {
   rows: GoalRow[]
+  /** Ends the list container's DOM id, which names it in web vitals attribution. Each list of a
+   *  grouped page needs its own, so the ids stay unique. */
+  idSuffix?: string
   /** The plan's progress estimates are still on their way (nothing computed yet). */
   progressPending?: boolean
   /** The Season fit being shown (goal-season-fit), or in a targeted scope the project deadline fit
@@ -125,6 +130,8 @@ export type GoalsListProps = {
   onSelectRange?: (goalId: string) => void
   /** Opens the Edit goal dialog for a goal (the row's Edit action). */
   onEdit?: (goalId: string) => void
+  /** Opens a goal's materials list. Absent offers none. */
+  onShowMaterials?: (goalId: string, opener: HTMLElement | null) => void
   /** A "Covered by" note's link: shows the covering goal (scroll, flash, focus), or opens it when it
    *  isn't in the list on screen. */
   onJumpToGoal?: (goalId: string) => void
@@ -152,6 +159,8 @@ export type GoalsListProps = {
    *  presentation (`goal-list-layout`) and hides pause/resume. Absent renders every row as
    *  not-reached. */
   reachedByGoalId?: ReadonlyMap<string, boolean>
+  /** What deleting each row's goal reports about it (analytics only). Absent reports `Unknown`. */
+  attainmentByGoalId?: ReadonlyMap<string, GoalDeleteAttainment>
   /** Built once per page render (`buildCascadeContext`) from this list's full, unfiltered row set —
    *  not `rows`, which may be a filtered/grouped subset. Absent disables the cascade entirely. */
   cascadeContext?: CascadeContext
@@ -173,6 +182,7 @@ export type RowSliceProps = Pick<
   | "onToggleSelected"
   | "onSelectRange"
   | "reachedByGoalId"
+  | "attainmentByGoalId"
   | "cascadeContext"
   | "seasonFit"
 > & {
@@ -280,6 +290,7 @@ export function sameRowSlice<P extends RowSliceProps>(
     props.levelChargedXp?.get(id),
     props.levelPoolXpAvailable?.get(id),
     props.reachedByGoalId?.get(id),
+    props.attainmentByGoalId?.get(id),
     props.seasonFit?.fits.get(id),
     props.seasonFit?.deadlineMs,
     ...(props.seasonFit && "kind" in props.seasonFit
@@ -302,6 +313,31 @@ export function isReachedRow(
   reachedByGoalId: ReadonlyMap<string, boolean> | undefined
 ): boolean {
   return reachedByGoalId?.get(row.goalId) ?? false
+}
+
+/** Whether a goal can be marked done: its target is reached and it is still Active or Paused. */
+export function canMarkDone(row: GoalRow, reached: boolean): boolean {
+  return reached && isInFlightStatus(row.status)
+}
+
+/** Whether the player marked the goal done: listed under the Done status only. */
+export function isDoneRow(row: Pick<GoalRow, "status">): boolean {
+  return row.status === "Completed"
+}
+
+/** The goals of `rows` that marking done would act on, leaving out any with a request in flight. */
+export function markDoneTargets(
+  rows: readonly GoalRow[],
+  reachedByGoalId: ReadonlyMap<string, boolean> | undefined,
+  pendingIds: ReadonlySet<string>
+): CascadeTarget[] {
+  return rows
+    .filter(
+      (row) =>
+        !pendingIds.has(row.goalId) &&
+        canMarkDone(row, isReachedRow(row, reachedByGoalId))
+    )
+    .map((row) => ({ goalId: row.goalId, previousStatus: row.status }))
 }
 
 /** The user's selected XP-book rarity and the XP one book of it gives. */

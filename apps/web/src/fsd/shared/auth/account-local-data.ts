@@ -1,21 +1,31 @@
 import { clearPlayerDataDb, deletePlayerDataDb } from "@workspace/player-data"
 
-import { safeStorage, storageKeys, userStoragePrefix } from "../lib"
+import {
+  safeSessionStorage,
+  safeStorage,
+  storageKeys,
+  userStoragePrefix,
+} from "../lib"
 import { clearLocalDataCache } from "../local-data"
 
 // Which account the browser's local copy (player-data database, `tp.user.*` keys) belongs to.
 // Under the prefix itself, so clearing the copy also forgets its owner.
 const OWNER_KEY = storageKeys.userOwner
 
+function removeUserKeys() {
+  safeStorage.removeByPrefix(userStoragePrefix)
+  safeSessionStorage.removeByPrefix(userStoragePrefix)
+}
+
 /**
  * Deletes the browser's local copy of an account's data: the player-data database, the in-memory
- * local-data cache, and every `tp.user.*` key. The game catalog is public data shared by every
+ * local-data cache, and every `tp.user.*` key, this tab's session storage included. The game catalog is public data shared by every
  * visitor, so it stays (spec: redirect-authentication).
  */
 export async function clearAccountLocalData(): Promise<void> {
   await deletePlayerDataDb()
   clearLocalDataCache()
-  safeStorage.removeByPrefix(userStoragePrefix)
+  removeUserKeys()
 }
 
 /**
@@ -34,7 +44,7 @@ export async function claimAccountLocalData(
     // Emptied, not deleted: unlike sign-out, the app keeps running on this database.
     await clearPlayerDataDb()
     clearLocalDataCache()
-    safeStorage.removeByPrefix(userStoragePrefix)
+    removeUserKeys()
   }
 
   safeStorage.set(OWNER_KEY, accountId)

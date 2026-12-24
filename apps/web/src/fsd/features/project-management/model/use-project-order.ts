@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import { projectQueries, updateProjectOrder } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
-import { ApiError, apiIssue } from "@/shared/api"
+import { apiErrorText, apiIssue } from "@/shared/api"
 import { useIsAuthenticated } from "@/shared/auth"
 import { applyProjectOrder } from "./project-order"
 
@@ -49,9 +49,7 @@ export function useProjectOrder() {
       toast.error(
         stale
           ? t("goals.project.orderStale")
-          : error instanceof ApiError
-            ? error.message
-            : t("goals.toasts.actionError")
+          : apiErrorText(error, t("goals.toasts.actionError"))
       )
     },
   })

@@ -1,9 +1,9 @@
 import userEvent from "@testing-library/user-event"
 import { battleIdSchema } from "@workspace/game-domain"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { DailyRaidsViewModel } from "@/features/daily-raids"
-import { render, screen, within } from "@/test/render"
+import { act, fireEvent, render, screen, within } from "@/test/render"
 import { battle, offPlanBattle, ready } from "@/test/fixtures/daily-raids"
 
 import { TodayDashboard } from "./today-dashboard"
@@ -83,6 +83,49 @@ describe("TodayDashboard", () => {
       "items-start"
     )
     expect(screen.getByTestId("today-plan-area")).toHaveClass("@2xl:col-span-2")
+  })
+
+  it("shows the Onslaught card and tile when Onslaught is the only thing left to farm (REQ-360)", () => {
+    const base = withOnslaught()
+    const none = { entries: [], energyTotal: 0, raidsTotal: 0 }
+    renderDashboard(
+      ready({
+        today: { ...base.today, ...none },
+        bonus: { ...base.bonus, ...none },
+        raidsLeftToday: { ...base.raidsLeftToday, ...none },
+        planDays: [{ ...base.today, ...none }],
+      })
+    )
+
+    expect(
+      screen.getByRole("region", { name: "Onslaught" })
+    ).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: /^Onslaught: / })).toHaveAttribute(
+      "href",
+      "#today-onslaught"
+    )
+    expect(
+      within(planCard()!).getByText(
+        "None of your active goals have farmable campaign needs."
+      )
+    ).toBeInTheDocument()
+  })
+
+  it("says no raids are left for today, beside the Onslaught card, when the plan raids again tomorrow", () => {
+    const base = withOnslaught()
+    renderDashboard(
+      ready({
+        today: { ...base.today, entries: [] },
+        bonus: { ...base.bonus, entries: [] },
+      })
+    )
+
+    expect(
+      within(planCard()!).getByText("No raids left for today.")
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("region", { name: "Onslaught" })
+    ).toBeInTheDocument()
   })
 
   it("puts the bonus card in the plan's place at the energy limit, with its caption and every entry", () => {
@@ -245,6 +288,14 @@ describe("TodayDashboard", () => {
     ).toBeInTheDocument()
   })
 
+  it("does not claim goal priority order in the plan card's header with Combine goals", () => {
+    renderDashboard(ready({ combinedProgressByDay: new Map() }))
+
+    expect(
+      within(planCard()!).getByText("2 nodes · all goals as one list")
+    ).toBeInTheDocument()
+  })
+
   it("lists today's attempts as compact rows with a header total", () => {
     const nodes = ["N1", "N2", "N3"].map((id) => battleIdSchema.parse(id))
     renderDashboard(
@@ -389,5 +440,266 @@ describe("TodayDashboard", () => {
     expect(card.getByTestId("today-onslaught-bellator")).toBeInTheDocument()
     // 1.2 expected runs need 2 whole tokens.
     expect(card.getByText("2")).toBeInTheDocument()
+  })
+})
+
+describe("TodayDashboard when a sync changes the plan", () => {
+  // jsdom has no layout. Here the plan area is `plan` tall unless held; Bonus raids and Shops are
+  // 200 tall and follow it 14px apart, or sit beside it on four tracks. The screen is 768px tall.
+  const layout = { plan: 500, width: 390, fourTracks: false }
+  const heightOf = (element: HTMLElement) => {
+    if (element.dataset.testid !== "today-plan-area") return 200
+    const { height, minHeight } = element.style
+    return height
+      ? Number.parseFloat(height)
+      : Math.max(layout.plan, Number.parseFloat(minHeight || "0"))
+  }
+  const offsetOf = (element: HTMLElement) => {
+    const testId = element.dataset.testid ?? ""
+    if (!["today-bonus-slot", "today-shops-slot"].includes(testId)) return 0
+    const first = layout.fourTracks
+      ? 0
+      : heightOf(screen.getByTestId("today-plan-area")) + 14
+    return testId === "today-shops-slot" &&
+      screen.queryByTestId("today-bonus-slot")
+      ? first + 214
+      : first
+  }
+  let onResize = () => {}
+
+  beforeEach(() => {
+    Object.assign(layout, { plan: 500, width: 390, fourTracks: false })
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(200)
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockImplementation(
+      () => layout.width
+    )
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        const top = offsetOf(this) - window.scrollY
+        return new DOMRect(0, top, layout.width, heightOf(this))
+      }
+    )
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          onResize = callback
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    )
+  })
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    window.scrollY = 0
+  })
+
+  function syncTo(
+    plan: number,
+    { from = ready(), scroll = 0, to = ready() } = {}
+  ) {
+    const { rerender } = renderDashboard(from)
+    if (scroll > 0) scrollTo(scroll)
+    layout.plan = plan
+    rerender(<TodayDashboard raids={to} />)
+    return (raids: DailyRaidsViewModel) =>
+      rerender(<TodayDashboard raids={raids} />)
+  }
+  function scrollTo(top: number) {
+    window.scrollY = top
+    fireEvent.scroll(window)
+  }
+  const withoutBonus = () => ready({ bonus: { ...ready().bonus, entries: [] } })
+  const planArea = () => screen.getByTestId("today-plan-area")
+  const held = () => planArea().dataset.hold
+  const showAll = () => screen.queryByRole("button", { name: /^Show all/ })
+
+  it("keeps the height of a plan that got shorter", () => {
+    syncTo(300)
+
+    expect(planArea()).toHaveStyle({ minHeight: "500px" })
+    expect(showAll()).not.toBeInTheDocument()
+  })
+
+  it("clips a plan that got longer until the player asks for all of it", async () => {
+    syncTo(900)
+
+    expect(planArea()).toHaveStyle({ height: "500px" })
+    expect(showAll()).toHaveTextContent("Show all 2")
+    await userEvent.click(showAll()!)
+
+    expect(planArea().style.height).toBe("")
+    expect(showAll()).not.toBeInTheDocument()
+    // The button is gone, so focus goes on in the list.
+    expect(planArea()).toContainElement(document.activeElement as HTMLElement)
+  })
+
+  it("leaves a plan that reaches below the screen alone", () => {
+    layout.plan = 900
+    syncTo(1400)
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("leaves the plan alone on four tracks, where the cards sit beside it", () => {
+    layout.fourTracks = true
+    syncTo(900, { from: withoutBonus() })
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("doesn't take a new Bonus raids card's height from the plan", () => {
+    syncTo(500, { from: withoutBonus() })
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("gives the plan area the height of a Bonus raids card that takes the plan's place", () => {
+    syncTo(1200, { to: ready({ realEnergyUsedToday: 300 }) })
+
+    // The plan's 500px and the Bonus raids card's 200px with its 14px gap.
+    expect(planArea()).toHaveStyle({ height: "714px" })
+    expect(showAll()).toHaveTextContent("Show all 6")
+  })
+
+  it("names no total for Bonus raids cut to its top 3 in the plan's place", () => {
+    const base = ready()
+    syncTo(1200, {
+      to: ready({ today: { ...base.today, entries: [] } }),
+    })
+
+    expect(held()).toBe("clip")
+    expect(showAll()).not.toBeInTheDocument()
+    expect(
+      within(planArea()).getByRole("button", { name: "Show more" })
+    ).toBeInTheDocument()
+  })
+
+  it("lets the plan go once the cards below are off the screen", () => {
+    layout.plan = 1000
+    syncTo(800, { scroll: 400 })
+    // Bonus raids is off the screen now, but its place without the hold is not.
+    scrollTo(200)
+    expect(held()).toBe("reserve")
+    scrollTo(0)
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("lets the plan go when the page changes width", () => {
+    syncTo(900)
+    layout.width = 700
+    act(() => onResize())
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("shows a list the player changed in full: Group by, daily energy, a first goal", () => {
+    const update = syncTo(900)
+    expect(held()).toBe("clip")
+    act(() => {
+      writePreference(storedPreference("dailies", "raidGrouping"), "upgrade")
+    })
+    expect(held()).toBeUndefined()
+
+    layout.plan = 1200
+    update(ready({ dailyEnergy: 500 }))
+    expect(held()).toBeUndefined()
+
+    layout.plan = 300
+    update({ ...ready(), status: "no-goals" } as DailyRaidsViewModel)
+    layout.plan = 900
+    update(ready())
+    expect(held()).toBeUndefined()
+  })
+
+  it("shows the first raids after a plan with nothing left in full", () => {
+    const base = ready()
+    const nothing = { ...base.bonus, entries: [] }
+    syncTo(900, {
+      from: ready({
+        bonus: nothing,
+        raidsLeftToday: nothing,
+        today: { ...base.today, entries: [] },
+      }),
+    })
+
+    expect(held()).toBeUndefined()
+  })
+
+  it("keeps the scroll position when a shorter plan ends the page above it", () => {
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+    const { rerender } = renderDashboard(ready())
+    scrollTo(400)
+    layout.plan = 300
+    // The browser has pulled the shorter page's scroll position up already.
+    window.scrollY = 200
+    rerender(<TodayDashboard raids={ready()} />)
+
+    expect(planArea()).toHaveStyle({ minHeight: "500px" })
+    expect(scroll).toHaveBeenCalledWith({ top: 400, behavior: "instant" })
+  })
+
+  it.each([
+    { anchoring: false, scrolls: [[{ top: 1000, behavior: "instant" }]] },
+    { anchoring: true, scrolls: [] },
+  ])(
+    "scrolls along with a plan that grew above the screen (scroll anchoring: $anchoring)",
+    ({ anchoring, scrolls }) => {
+      vi.stubGlobal("CSS", { supports: () => anchoring })
+      const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+      const { rerender } = renderDashboard(ready())
+      scrollTo(600)
+      layout.plan = 900
+      rerender(<TodayDashboard raids={ready()} />)
+
+      expect(held()).toBeUndefined()
+      expect(scroll.mock.calls).toEqual(scrolls)
+    }
+  )
+
+  it("shows the whole list when keyboard focus reaches a row past its end", () => {
+    syncTo(900)
+    const strip = showAll()!.parentElement!
+    const rows = within(planArea())
+      .getAllByRole("button")
+      .filter((button) => !strip.contains(button))
+    const at = (element: HTMLElement, top: number) => {
+      element.getBoundingClientRect = () => new DOMRect(0, top, 100, 40)
+    }
+    at(strip, 410)
+    at(rows[0]!, 300)
+    at(rows[1]!, 420)
+
+    act(() => rows[0]!.focus())
+    expect(held()).toBe("clip")
+    act(() => showAll()!.focus())
+    expect(held()).toBe("clip")
+    act(() => rows[1]!.focus())
+    expect(held()).toBeUndefined()
+  })
+})
+
+describe("TodayDashboard at the daily reset", () => {
+  it("opens Bonus raids on its top 3 again without starting the page over", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-12-23T23:59:30Z") })
+    try {
+      renderDashboard(ready())
+      const page = screen.getByTestId("today-page")
+      fireEvent.click(screen.getByRole("button", { name: "Show 1 more" }))
+      expect(screen.getByTestId("raid-upgrade-g2-B4")).toBeInTheDocument()
+      act(() => {
+        vi.advanceTimersByTime(60_000)
+      })
+
+      expect(screen.queryByTestId("raid-upgrade-g2-B4")).not.toBeInTheDocument()
+      // An open battle or material drawer belongs to the page, so it stays open.
+      expect(screen.getByTestId("today-page")).toBe(page)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

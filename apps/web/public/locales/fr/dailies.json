@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Raidez là où l'événement d'écran d'accueil en cours rapporte des points.",
     "hre": "HRE",
-    "hreDescription": "Raidez pour vos missions de l'événement de sortie de héros avec le moins d'énergie possible.",
+    "hreDescription": "Voyez quel palier vous atteindrez et ce qu'il demande.",
     "quest": "Quêtes",
     "questDescription": "Planifiez votre score de quête et le butin dont vous avez besoin.",
     "eventShop": "Boutique d'événement",
@@ -216,8 +216,13 @@
   },
   "today": {
     "plan": "Plan du jour",
+    "showAll": "Tout afficher ({{count}})",
+    "showMore": "Afficher plus",
+    "noRaidsLeft": "Il ne reste aucun raid pour aujourd'hui.",
     "planMeta_one": "{{count}} nœud · par priorité d'objectif",
     "planMeta_other": "{{count}} nœuds · par priorité d'objectif",
+    "planMetaCombined_one": "{{count}} nœud · tous les objectifs en une seule liste",
+    "planMetaCombined_other": "{{count}} nœuds · tous les objectifs en une seule liste",
     "energyUsage": {
       "label": "Énergie quotidienne utilisée",
       "value": "{{percent}} % de l'énergie quotidienne utilisée"
@@ -286,6 +291,8 @@
     "shards": "Fragments de {{unit}}"
   },
   "plan": {
+    "combinedNote": "Combiner les objectifs est activé : ce plan traite tous les objectifs comme une seule liste, comme Quotidiennes › Raids. Chaque nombre couvre tous les objectifs. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
+    "combinedChange": "Modifier dans Raids",
     "summary": {
       "days": "Jours au total",
       "energy": "Énergie totale",
@@ -393,7 +400,7 @@
         },
         "quickFilters": {
           "title": "Options du plan",
-          "content": "Modifiez le plan du jour pour une journée. Moins de raids utilise les lieux qui demandent moins de tickets de raid pour les mêmes matériaux. Combiner les objectifs combine les matériaux de tous les objectifs et les farme comme un seul objectif. Les dates de Plan et Objectifs ne changent pas."
+          "content": "Modifiez le plan du jour pour une journée. Moins de raids utilise les lieux qui demandent moins de tickets de raid pour les mêmes matériaux. Combiner les objectifs combine les matériaux de tous les objectifs et les farme comme un seul objectif. Plan › Calendrier suit aussi Combiner les objectifs ; les dates d'Objectifs ne changent pas."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -482,6 +489,34 @@
         "pace": {
           "title": "Rythme de l'événement",
           "content": "Saisissez vos points d'événement et votre rang, et si vous voulez ce que vous avez maintenant, pour estimer la monnaie, le niveau de coffre et les fragments, et choisissez un objectif pour voir les points par jour nécessaires."
+        },
+        "payoff": {
+          "title": "Où l'événement se termine",
+          "content": "Le palier que votre héros atteint et les fragments qui manquent encore. Réglez vos dépenses, votre rang et vos points juste en dessous. Une fois l'événement lancé, saisissez vos points pour voir la projection."
+        },
+        "needed": {
+          "title": "Points nécessaires par palier",
+          "content": "Les points que demande chaque palier. Touchez-en un pour en faire votre objectif et voir ce qu'il demande par jour."
+        },
+        "getReady": {
+          "title": "Se préparer",
+          "content": "L'énergie et les jetons à garder avant le début, et les points qu'ils rapportent le jour 1."
+        },
+        "today": {
+          "title": "Aujourd'hui",
+          "content": "Votre prochaine caisse et la prochaine mission de chaque chaîne. Marquez-les ici au fur et à mesure."
+        },
+        "progress": {
+          "title": "Ma progression",
+          "content": "Missions faites, caisses ouvertes et monnaie détenue. Corrigez-les ici si vous avez oublié une étape."
+        },
+        "earnable": {
+          "title": "Points que vous pouvez gagner",
+          "content": "Ce que rapporte environ une journée de raids, d'Arène et de raids de guilde, et le palier atteint à la fin. Choisissez vos recharges pour comparer."
+        },
+        "chains": {
+          "title": "Chaînes de missions",
+          "content": "Où vous finissez avec et sans les chaînes, et ce que chacune ajoute. Ouvrez-en une pour voir ses missions."
         }
       }
     },
@@ -561,7 +596,7 @@
         },
         "listButton": {
           "title": "Liste d'achats",
-          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits et combien d'éléments sont à vérifier."
+          "content": "Ouvrez votre liste d'achats et la couverture. Le bouton indique le total de votre liste, sa comparaison avec les revenus gratuits ou la première semaine qui les dépasse, et combien d'éléments sont à vérifier."
         },
         "planTab": {
           "title": "Liste d'achats",
@@ -569,7 +604,7 @@
         },
         "listTotal": {
           "title": "Total de la liste",
-          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement. Touchez pour ouvrir votre liste d'achats."
+          "content": "Ce que coûte votre liste d'achats, acheté plus reste à acheter, face aux revenus gratuits de l'événement, ou la première semaine qui les dépasse. Touchez pour ouvrir votre liste d'achats."
         },
         "coverage": {
           "title": "Couverture",
@@ -681,13 +716,13 @@
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
-      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
+      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
       "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types."
     },
     "note": {
       "fewerRaids": "Moins de raids : les lieux à égalité qui coûtent plus d'énergie par combat sont utilisés, donc les mêmes matériaux demandent moins de raids.",
-      "combineGoals": "Combiner les objectifs : les raids du jour traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates de Plan et Objectifs suivent toujours la priorité des objectifs.",
+      "combineGoals": "Combiner les objectifs : les raids du jour et Plan › Calendrier traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
       "raidableOnly": "Raidables seulement : les combats à jouer manuellement sont remplacés par des lieux raidables.",
       "ceNodesOnly": "Événement de campagne uniquement : Filtres › Lieux › Types est sur Standard et Extremis."
     }

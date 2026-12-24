@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useIsAuthenticated } from "@/shared/auth"
 import { projectQueries } from "../api/project.queries"
 import type { ProjectSummary } from "./types"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 type FetchState =
   | { status: "idle" }
@@ -25,10 +25,7 @@ export function useProjects() {
   if (query.isError) {
     fetchState = {
       status: "error",
-      message:
-        query.error instanceof ApiError
-          ? query.error.message
-          : t("goals.loadError"),
+      message: apiErrorText(query.error, t("goals.loadError")),
     }
   } else if (query.data) {
     fetchState = { status: "success", projects }

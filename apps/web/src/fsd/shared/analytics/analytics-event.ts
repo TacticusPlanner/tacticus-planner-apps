@@ -64,6 +64,38 @@ type LibraryUnitCreateGoalOpenedEvent = {
   goalType: "Unlock" | null
 }
 
+/** A Library offer's details were opened from its row: with which prices, for an offer of which kind of
+ *  event (`none` for one no event sells), and what verdict the row showed (null for a free offer and
+ *  one with no value to judge). */
+type LibraryOfferDetailsOpenedEvent = {
+  type: "library_offer_details_opened"
+  prices: "list" | "forYou"
+  eventKind:
+    | "season"
+    | "advent"
+    | "blackstoneWeek"
+    | "battlePass"
+    | "quest"
+    | "hre"
+    | "legendaryEvent"
+    | "hse"
+    | "campaignEvent"
+    | "none"
+  verdict: "great" | "fair" | "poor" | "mixed" | null
+}
+
+/** A Library offers filter was set (not cleared). Which filter only, never its value. */
+type LibraryOffersFilterSetEvent = {
+  type: "library_offers_filter_set"
+  filter: "event" | "category" | "reward" | "unit"
+}
+
+/** The Library offers' Prices were switched between list prices and the player's own. */
+type LibraryOffersPricesChangedEvent = {
+  type: "library_offers_prices_changed"
+  prices: "list" | "forYou"
+}
+
 /** Bulk goal creation finished a run (a first Create or a Retry failed), from Collection's select
  *  mode or a team on the Teams page. Counts only: the units sent, the goals they asked for, and the
  *  units whose request failed. */
@@ -197,12 +229,12 @@ type LegendaryEventRunInputsSavedEvent = {
   closeShards: number
 }
 
-/** The 1-click plan wizard opened, from the Overview button, the Plan tab empty state, the Suggest
- *  teams link or a link. */
+/** The 1-click plan wizard opened, from the Overview button, the Plan tab empty state, the run
+ *  tab before the first team, the Suggest teams link or a link. */
 type LegendaryEventPlanWizardOpenedEvent = {
   type: "legendary_event_plan_wizard_opened"
   eventId: string
-  source: "overview" | "plan" | "suggestions" | "home" | "link"
+  source: "overview" | "plan" | "run" | "suggestions" | "home" | "link"
 }
 
 /** A step of the 1-click plan wizard was shown (its `?step=` is stripped from page views), so a
@@ -210,7 +242,7 @@ type LegendaryEventPlanWizardOpenedEvent = {
 type LegendaryEventPlanWizardStepEvent = {
   type: "legendary_event_plan_wizard_step_viewed"
   eventId: string
-  step: "target" | "upgrades" | "teams" | "runs" | "review"
+  step: "target" | "upgrades" | "teams" | "review"
 }
 
 /** An event page tab was shown: on opening the page and on each tab change, which page views
@@ -223,21 +255,37 @@ type LegendaryEventTabViewedEvent = {
   isDefault: boolean
 }
 
-/** A target step was chosen in the 1-click plan wizard, with its verdict at that moment. */
+/** A target step was chosen in the 1-click plan wizard, with its verdict once the upgrade search was
+ *  over; `stillChecking` when the player left the wizard before that. Only the last choice made while
+ *  the search runs is sent. */
 type LegendaryEventPlanTargetChosenEvent = {
   type: "legendary_event_plan_target_chosen"
   eventId: string
   step: string
-  verdict: "reachableNow" | "needsUpgrades" | "tooAmbitious"
+  verdict:
+    | "reachableNow"
+    | "needsUpgrades"
+    | "close"
+    | "tooAmbitious"
+    | "stillChecking"
 }
 
-/** The 1-click plan wizard's Create finished (`ok` false when an item failed). */
+/** The 1-click plan wizard's Create finished (`ok` false when an item failed). `goals` counts the
+ *  goals created and `existingGoals` those that already existed and joined the project. The failed
+ *  parts and the reasons are in the same order, one per failed item, to say what stops a plan. */
 type LegendaryEventPlanCreatedEvent = {
   type: "legendary_event_plan_created"
   eventId: string
   goals: number
+  existingGoals: number
   teams: number
   ok: boolean
+  /** The goals were put before the player's other goals, after them, or there were none. */
+  goalPlacement: "first" | "after" | "none"
+  failedParts: (
+    "project" | "existingGoals" | "goals" | "goalOrder" | "teams" | "runs"
+  )[]
+  failureReasons: string[]
 }
 
 /** The account's Show paid options (Legendary Event settings) was turned on or off. */
@@ -299,11 +347,11 @@ type LegendaryEventMasterTableViewedEvent = {
   pointsMode: "remaining" | "all" | "estimated"
 }
 
-/** A master table control changed: `value` is the new unit set, points mode or sort (an event id,
- *  or "total"); for the event picker `eventCount` carries the new selection size instead. */
+/** A master table control changed: `value` is the new unit set, points mode, sort (an event id,
+ *  or "total") or "on" / "off" for the new characters filter; for the event picker `eventCount` carries the new selection size instead. */
 type LegendaryEventMasterTableChangedEvent = {
   type: "legendary_event_master_table_changed"
-  control: "events" | "unitSet" | "pointsMode" | "sort"
+  control: "events" | "unitSet" | "pointsMode" | "sort" | "onlyNew"
   value: string | null
   eventCount: number | null
 }
@@ -315,6 +363,26 @@ type LegendaryEventLastRunViewedEvent = {
   run: number
   teamCount: number
   deltaCount: number
+}
+
+/** The event page opened for the first time after a run ended (once per run and browser): how the
+ *  run went against its plan. Points are rounded to the nearest hundred. */
+type LegendaryEventRunCompletedEvent = {
+  type: "legendary_event_run_completed"
+  eventId: string
+  run: number
+  /** The event points at the run's last synced progress. */
+  points: number
+  /** The points of the project planned for this run; null without one. */
+  targetPoints: number | null
+  /** The run's end points when the token plan first forecast them; null when the page never showed
+   *  a plan during the run in this browser. */
+  forecastPoints: number | null
+  /** Tokens held at the last sync the page saw during the run; null when it saw none. */
+  tokensLeft: number | null
+  /** How many whole hours the run still had at that sync. */
+  hoursLeftAtSync: number | null
+  teamCount: number
 }
 
 /** The Earlier runs list of an archived or upcoming event was opened. */
@@ -405,8 +473,9 @@ type HreTabViewedEvent = {
   eventState: HreEventState
   /** The current mission of a running event; null for a preview or a past event. */
   mission: number | null
-  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one. */
-  layout: "payoff" | "tracker"
+  /** "payoff" for a 1.45 event (mission chains), "tracker" for an older one with missions, and
+   *  "oldFormat" for an older one that shows its header only. */
+  layout: "payoff" | "tracker" | "oldFormat"
 }
 
 /** A Survival tab of Plan > Survival. */
@@ -476,11 +545,41 @@ type HrePayoffRankChosenEvent = {
   rank: number | null
 }
 
-/** A 1.45 HRE chain's "missions done" was stepped in My progress. */
+/** A 1.45 HRE chain's "missions done" changed: "Mark done" in Today, or a step in My progress. */
 type HreChainProgressChangedEvent = {
   type: "hre_chain_progress_changed"
   chain: string
   premium: boolean
+  source: "today" | "progress"
+}
+
+/** The next HRE crate was marked opened in Today. */
+type HreCrateOpenedEvent = {
+  type: "hre_crate_opened"
+}
+
+/** A tier was made the HRE target in Points needed; null when the target was cleared. */
+type HrePayoffTargetChosenEvent = {
+  type: "hre_payoff_target_chosen"
+  tier: string | null
+}
+
+/** Event points were typed on the HRE tab (never their value): the points planned before the start,
+ *  or the points earned so far. */
+type HrePayoffPointsSetEvent = {
+  type: "hre_payoff_points_set"
+  points: "planned" | "earned"
+}
+
+/** The HRE tab's link to the event's offers in the Library was followed. */
+type HreOffersOpenedEvent = {
+  type: "hre_offers_opened"
+}
+
+/** "Create goal" was pressed on an ended HRE, with the goal type it starts on. */
+type HreGoalOpenedEvent = {
+  type: "hre_goal_opened"
+  goalType: string | null
 }
 
 /** Where the install offer was opened from. */
@@ -683,7 +782,7 @@ type HomeItemTappedEvent = {
 /** A phone Home carousel was swiped, once per carousel per Home visit. */
 type HomeCarouselScrolledEvent = {
   type: "home_carousel_scrolled"
-  carousel: "quickLinks" | "rightNow" | "events"
+  carousel: "quickLinks" | "events"
 }
 
 /** An error nothing else handled (spec: client-error-reporting), sent as PostHog's `$exception` so
@@ -723,12 +822,16 @@ type RageTapEvent = {
 }
 
 /** An API call failed and left a query with nothing to show, or a mutation in its error state (see
- *  `shared/api/api-error-watch.ts`). The API route template, never the URL. */
+ *  `shared/api/api-error-watch.ts`). The API route template, never the URL, and the paths of the
+ *  fields a validation failure names, never their values or messages. `networkCause` says why a
+ *  status 0 got no response. */
 type ApiErrorShownEvent = {
   type: "api_error_shown"
   apiRoute: string
   status: number
   issueCode: string | null
+  invalidFields: string[]
+  networkCause: "offline" | "timeout" | "network" | null
   kind: "query" | "mutation"
   routePattern: string | null
   routeGroup: string
@@ -808,6 +911,9 @@ export type AnalyticsEvent =
   | LegendaryEventGoalsPreviewToggledEvent
   | LegendaryEventCreateGoalOpenedEvent
   | LibraryUnitCreateGoalOpenedEvent
+  | LibraryOfferDetailsOpenedEvent
+  | LibraryOffersFilterSetEvent
+  | LibraryOffersPricesChangedEvent
   | BulkGoalsCreatedEvent
   | LegendaryEventUpgradeImpactExpandedEvent
   | LegendaryEventTeamSuggestionsOpenedEvent
@@ -830,6 +936,7 @@ export type AnalyticsEvent =
   | LegendaryEventMasterTableViewedEvent
   | LegendaryEventMasterTableChangedEvent
   | LegendaryEventLastRunViewedEvent
+  | LegendaryEventRunCompletedEvent
   | LegendaryEventEarlierRunsExpandedEvent
   | LegendaryEventTierListViewedEvent
   | LegendaryEventTierListUnitOpenedEvent
@@ -851,6 +958,11 @@ export type AnalyticsEvent =
   | HrePayoffPresetChosenEvent
   | HrePayoffRankChosenEvent
   | HreChainProgressChangedEvent
+  | HreCrateOpenedEvent
+  | HrePayoffTargetChosenEvent
+  | HrePayoffPointsSetEvent
+  | HreOffersOpenedEvent
+  | HreGoalOpenedEvent
   | AppInstallGuideOpenedEvent
   | AppInstallPromptAnsweredEvent
   | AppInstallCardDismissedEvent

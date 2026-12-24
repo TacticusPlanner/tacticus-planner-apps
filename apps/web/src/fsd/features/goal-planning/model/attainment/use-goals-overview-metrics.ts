@@ -27,10 +27,15 @@ import { useStableMap } from "../shared/use-stable-map"
 import { useGoalsFor } from "./use-goals-for"
 import { splitUpgradeGoalStock } from "./upgrade-goal-stock"
 import type { UpgradeMaterialHolder, GoalProgress } from "./goal-progress"
+import { standaloneOrbs } from "../insights/orb-potential-allocation"
 import { withStandaloneAvailable } from "../insights/plan-ability-materials"
 import type { PlanNetResources } from "../insights/use-plan-insights.domain"
 import { useGoalCatalog } from "../shared/use-goal-catalog"
-import { chunkOrUndefined, toAbilityMaterials } from "../shared/read-data"
+import {
+  chunkOrUndefined,
+  toAbilityMaterials,
+  toOrbs,
+} from "../shared/read-data"
 import {
   computeGoalAttainment,
   isPlayerDataUnavailable,
@@ -126,6 +131,7 @@ function useComputedGoalsOverviewMetrics(
   const abilityInventory = readyData(
     usePlayerChunk("inventory", toAbilityMaterials)
   )
+  const inventoryOrbs = readyData(usePlayerChunk("inventory", toOrbs))
 
   const playerCharacterById =
     readyData(usePlayerChunk("characters", toByUnitId)) ?? emptyById
@@ -318,8 +324,16 @@ function useComputedGoalsOverviewMetrics(
       const alliance = (
         detail.entityType === "Mow" ? mowsById : charactersById
       )?.get(detail.entityId)?.alliance
+      // A paused Ascension goal is outside the plan's orb allocation: its need against the full stock.
+      const pausedOrbs =
+        detail.goalType === "Ascension" &&
+        detail.status === "Paused" &&
+        withMaterials &&
+        inventoryOrbs
+          ? standaloneOrbs(withMaterials.orbsByType, inventoryOrbs, alliance)
+          : null
       const remaining = withMaterials
-        ? { ...withMaterials, ...planNet, alliance }
+        ? { ...withMaterials, ...pausedOrbs, ...planNet, alliance }
         : withMaterials
 
       const estimateBlock = splitEstimateBlock(
@@ -375,6 +389,7 @@ function useComputedGoalsOverviewMetrics(
     inventoryUpgrades,
     inventoryItems,
     abilityInventory,
+    inventoryOrbs,
     playerCharacterById,
     playerMowById,
     inventoryShardByEntity,

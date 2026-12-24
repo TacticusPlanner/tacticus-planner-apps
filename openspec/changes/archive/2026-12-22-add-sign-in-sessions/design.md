@@ -12,9 +12,9 @@ About 110 files import MSAL's hooks or types, and the API client attaches a bear
 
 `tp.auth.session` holds the account's id, username, email and sign-in method, the same facts MSAL keeps today and no secret. The app opens signed in from it without waiting for a request, also offline. The first API call that answers 401 says the session has ended; the account stays until the redirect it starts has returned, as MSAL's does. The `storage` event keeps other tabs in step.
 
-### The flag is read when a sign-in starts
+### The API is asked when a sign-in starts
 
-Reading it at startup would delay every launch by a request. At sign-in the page is about to leave anyway. If the flag cannot be read, the browser flow is used.
+`auth/session` says whether sign-in is configured there. Asking at startup would delay every launch by a request; at sign-in the page is about to leave anyway. Without a yes, the browser flow is used, which keeps local stacks without the client secret working.
 
 ### The outcome comes back in the address
 

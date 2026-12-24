@@ -5,6 +5,7 @@ import {
   buildLanePointsModel,
   buildMasterTable,
   buildSyncedLaneProgress,
+  laneEstimateConfig,
   laneThresholdPowers,
   resolveLegendaryEventRunsAt,
   unitHordeMultiplier,
@@ -30,6 +31,8 @@ import { useShowPaidOptions } from "@/features/legendary-event-plan"
 import { useTokenMissionsSource } from "@/features/legendary-event-tokens"
 import type { TokenPlanMissionsSource } from "@/features/legendary-event-tokens"
 import { useIsAuthenticated } from "@/shared/auth"
+import { useLocalDataRefreshing } from "@/shared/local-data"
+import { usePlayerDataStatus } from "@/shared/player-data-status"
 import { useUnitName } from "@/shared/unit-name"
 import { useUnitPowerContext } from "@/shared/unit-power"
 
@@ -54,6 +57,10 @@ export type PlanSource =
   /** The event id is not in the catalog. */
   | { status: "missing" }
   | { status: "signedOut" }
+  /** The first roster sync is still running: planning now would plan an empty roster. */
+  | { status: "syncing" }
+  /** No roster has ever synced and none is on its way. */
+  | { status: "notSynced"; event: LegendaryEvent }
   /** The event is archived or finished: nothing to plan. */
   | { status: "finished"; event: LegendaryEvent }
   | {
@@ -78,6 +85,8 @@ export type PlanSource =
       goalTargets: ReadonlyMap<string, LegendaryEventGoalTarget>
       /** What the Runs and tokens step's Missions order reads; absent until its reads are in. */
       missions?: TokenPlanMissionsSource
+      /** Set once a sync brought a newer roster or progress than the plan uses: plans again on it. */
+      update?: () => void
     }
 
 function useAllowedUnitIds(event: LegendaryEvent | undefined) {
@@ -98,7 +107,7 @@ function useAllowedUnitIds(event: LegendaryEvent | undefined) {
  * Every read the 1-click plan needs (catalog event and events, synced progress and roster, unit
  * power, battles, the stored plan, goal targets), gathered into the generation's inputs once they
  * have settled. The clock is frozen when the wizard opens so the plan does not regenerate every
- * minute.
+ * minute. A later sync does not restart the plan either: it offers `update`.
  */
 export function usePlanSource(eventId: string): PlanSource {
   const isAuthenticated = useIsAuthenticated()
@@ -116,13 +125,17 @@ export function usePlanSource(eventId: string): PlanSource {
   const unitName = useUnitName()
   const eventData = event.status === "ready" ? event.data : undefined
   const goalTargets = useLegendaryEventGoalTargets(useAllowedUnitIds(eventData))
-  const [nowMs] = useState(() => Date.now())
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  const sync = usePlayerDataStatus()
+  // A finished sync refreshes the reads one by one: its time can arrive before its event progress.
+  const refreshing = useLocalDataRefreshing()
 
   const reads = [event, events, progress, units, roster, battles] as const
   const failed = reads.find((read) => read.status === "error")
   const settled =
     reads.every((read) => read.status === "ready") &&
     config.status !== "loading" &&
+    syncTimes.status !== "loading" &&
     plan.status !== "pending" &&
     !paid.loading &&
     !paid.failed &&
@@ -137,6 +150,11 @@ export function usePlanSource(eventId: string): PlanSource {
   const battlesData = battles.status === "ready" ? battles.data : undefined
   const missions = useTokenMissionsSource(eventData, unitsData, battlesData)
   const progressData = progress.status === "ready" ? progress.data : undefined
+  const syncedAtMs =
+    syncTimes.status === "ready" ? syncTimes.data.syncedAtMs : null
+  // A sync stores the roster before the event progress: until one finished, a roster alone would plan
+  // the event as if no point had been scored.
+  const neverSynced = syncTimes.status === "ready" && syncedAtMs === null
   const progressObservedAtMs =
     syncTimes.status === "ready" ? syncTimes.data.progressObservedAtMs : null
   // Re-derived every minute; kept while its window is unchanged so the draft does not restart.
@@ -150,13 +168,13 @@ export function usePlanSource(eventId: string): PlanSource {
       !eventsData ||
       !unitsData ||
       !battlesData ||
+      !rosterData ||
       config.status !== "ready" ||
       !plan.data
     ) {
       return null
     }
     const synced = typeof progressData === "object" ? progressData : undefined
-    const rosterUnits = rosterData ?? []
     const resolution = resolveLegendaryEventRunsAt(eventData, synced, nowMs)
     const runDates = legendaryEventRunDates(eventData, eventsData)
     const unitsById = new Map(unitsData.map((unit) => [unit.id, unit]))
@@ -178,17 +196,24 @@ export function usePlanSource(eventId: string): PlanSource {
               battlesData,
               config.config
             ) ?? [],
+          config: laneEstimateConfig(
+            config.config,
+            eventData.id,
+            laneId,
+            eventData[laneId],
+            unitsData
+          ),
         }
       }),
       units: unitsData,
-      roster: rosterUnits,
+      roster: rosterData,
       config: config.config,
       lifecycle,
       resolution,
       nowMs,
       progress: synced,
       progressObservedAtMs,
-      eventUnit: rosterUnits.find((unit) => unit.unitId === eventData.id),
+      eventUnit: rosterData.find((unit) => unit.unitId === eventData.id),
       plan: { ...plan.data, showPaidOptions: paid.showPaidOptions },
       runStarts: runDates.starts,
       initialRarityOf: (unitId) =>
@@ -205,7 +230,7 @@ export function usePlanSource(eventId: string): PlanSource {
     const masterTable = buildMasterTable({
       events: eventsData.map((entry) => ({ event: entry })),
       units: unitsData,
-      roster: rosterUnits,
+      roster: rosterData,
       unitSet: "all",
       pointsMode: "all",
     })
@@ -243,6 +268,7 @@ export function usePlanSource(eventId: string): PlanSource {
     PlanSource,
     { status: "ready" }
   > | null>(null)
+  const [frozenSyncMs, setFrozenSyncMs] = useState<number | null>(null)
   const plannable =
     event.lifecycle?.state !== undefined &&
     event.lifecycle.state !== "archived" &&
@@ -252,6 +278,8 @@ export function usePlanSource(eventId: string): PlanSource {
     !frozen &&
     plannable &&
     ready &&
+    !neverSynced &&
+    !refreshing &&
     eventData &&
     goalTargets.status !== "loading"
   ) {
@@ -262,14 +290,35 @@ export function usePlanSource(eventId: string): PlanSource {
       goalTargets:
         goalTargets.status === "ready" ? goalTargets.byUnit : NO_GOAL_TARGETS,
     })
+    setFrozenSyncMs(syncedAtMs)
   }
+  // A sync that ended after the freeze and changed what the plan reads. Data that only refetched is
+  // not newer: the sync time tells the two apart.
+  const outdated =
+    frozen !== null &&
+    ready !== null &&
+    syncedAtMs !== null &&
+    syncedAtMs !== frozenSyncMs &&
+    (ready.inputs.roster !== frozen.inputs.roster ||
+      ready.inputs.progress !== frozen.inputs.progress)
 
   // The missions source lands after the freeze when the NPC dataset is slower; it only feeds the
   // Missions order, so it joins the frozen inputs without restarting anything.
-  const frozenSource = useMemo(
-    () => (frozen && missions ? { ...frozen, missions } : frozen),
-    [frozen, missions]
-  )
+  const frozenSource = useMemo(() => {
+    if (!frozen || (!missions && !outdated)) return frozen
+    return {
+      ...frozen,
+      ...(missions ? { missions } : {}),
+      ...(outdated
+        ? {
+            update: () => {
+              setNowMs(Date.now())
+              setFrozen(null)
+            },
+          }
+        : {}),
+    }
+  }, [frozen, missions, outdated])
 
   if (!isAuthenticated) return { status: "signedOut" }
   if (frozen && frozenSource) {
@@ -314,9 +363,15 @@ export function usePlanSource(eventId: string): PlanSource {
   if (config.status === "ready" && !config.config.unitPower) {
     return { status: "noEstimates", event: eventData, missing: ["unitPower"] }
   }
-  if (!ready || goalTargets.status !== "ready") {
+  if (neverSynced || (roster.status === "ready" && rosterData === undefined)) {
+    // A finished sync's roster is read a moment after its status.
+    return sync.status === "syncing" || sync.status === "ready"
+      ? { status: "syncing" }
+      : { status: "notSynced", event: eventData }
+  }
+  if (!ready || refreshing || goalTargets.status !== "ready") {
     // A failed goal read plans without reusing goals rather than blocking the wizard.
-    if (ready && goalTargets.status === "failed") {
+    if (ready && !refreshing && goalTargets.status === "failed") {
       return {
         status: "ready",
         event: eventData,

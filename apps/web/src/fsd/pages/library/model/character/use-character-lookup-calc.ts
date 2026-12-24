@@ -216,10 +216,10 @@ export function useCharacterLookupCalc({
   )
 
   // Base-upgrade-id → owned amount (applied to the character + inventory, both base and crafted
-  // expanded through their recipe) — empty unless the toggle is on and there's synced player data to
-  // draw from, so every downstream read (`owned ?? 0`) is a no-op fallback to today's behavior.
+  // expanded through their recipe) — empty unless the toggle is on. The inventory counts for any
+  // character, also one the player hasn't unlocked (which just has nothing applied).
   const ownedBaseUpgrades = useMemo(() => {
-    if (!effectiveIncludeOwned || !characterForCalc || !playerCharacter) {
+    if (!effectiveIncludeOwned) {
       return new Map<string, number>()
     }
     const owned = aggregateOwnedBaseUpgrades(
@@ -231,14 +231,7 @@ export function useCharacterLookupCalc({
       upgradesById
     )
     return new Map(owned.map((entry) => [entry.id, entry.count]))
-  }, [
-    effectiveIncludeOwned,
-    characterForCalc,
-    playerCharacter,
-    appliedIds,
-    inventoryUpgrades,
-    upgradesById,
-  ])
+  }, [effectiveIncludeOwned, appliedIds, inventoryUpgrades, upgradesById])
 
   // The crafted upgrades the range's slots take, highest rarity first, with what is owned of each
   // (applied to its slots or crafted in the inventory, when the toggle is on) and the energy to farm

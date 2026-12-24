@@ -369,6 +369,13 @@ shows on touch or to keyboard users. Pick the wrapper by what carries the name:
   only, since a tap picks it); give touch users one `HintTrigger` beside the group.
 - The app's `TooltipProvider` waits 300 ms before the first tooltip, then
   opens the next ones instantly while the pointer moves between triggers.
+- A game term in rules text (Suppressed, Overkill): `AbilityText`
+  (`@/shared/ability-text`) marks each term the game describes with a dotted
+  underline and opens the description on hover, focus and tap; nothing else in
+  that text is underlined. Don't wrap terms by hand. In a popover or dialog, send
+  the opening focus to the container (`onOpenAutoFocus`), or the first term's
+  description opens with it. It uses `TooltipContent variant="card"`, the look for a tooltip whose
+  content carries its own colours.
 - Anything else (a portrait, a chip, a bar segment): wrap it in `Tooltip`. The
   `no-restricted-syntax` lint rule rejects `title` on DOM elements and on
   `Button`, `Badge`, `ToggleGroupItem`, `Link`, `DropdownMenuItem` and

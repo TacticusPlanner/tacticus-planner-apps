@@ -1,6 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { characterIcon } from "@workspace/game-catalog"
-import type { UnitId } from "@workspace/game-domain"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import {
   Select,
@@ -10,9 +8,8 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
-import { EntityIcon } from "@/shared/ui"
-
 import type { EventTargetOption } from "../model/event-target-options"
+import { EventPortrait } from "./event-portrait"
 
 const NO_TARGET = "__none__"
 
@@ -63,22 +60,5 @@ export function ProjectTargetField({
         </SelectContent>
       </Select>
     </Field>
-  )
-}
-
-function EventPortrait({ eventId }: { eventId: string }) {
-  const portrait = characterIcon(eventId as UnitId)
-  return portrait ? (
-    <EntityIcon
-      size="icon"
-      alt=""
-      className="shrink-0 rounded-full object-cover"
-      src={portrait}
-    />
-  ) : (
-    <span
-      aria-hidden="true"
-      className="size-5 shrink-0 rounded-full bg-muted"
-    />
   )
 }

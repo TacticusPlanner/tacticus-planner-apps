@@ -13,6 +13,7 @@ export function RaidState({
   onRetry,
   variant = "card",
   noGoalsMessage,
+  noFarmableMessage,
 }: {
   state: Exclude<DailyRaidsViewModel["status"], "ready">
   onRetry?: () => void
@@ -20,6 +21,8 @@ export function RaidState({
   variant?: "card" | "inline"
   /** Replaces the no-goals sentence, for a page that is not Today. */
   noGoalsMessage?: string
+  /** Replaces the no-farmable sentence, for a day without raids in a plan that has some. */
+  noFarmableMessage?: string
 }) {
   const { t } = useTranslation("dailies")
   if (state === "loading") {
@@ -40,7 +43,7 @@ export function RaidState({
         className={variant === "inline" ? "border-0" : undefined}
         description={
           state === "no-farmable"
-            ? t("empty.noFarmable")
+            ? (noFarmableMessage ?? t("empty.noFarmable"))
             : (noGoalsMessage ?? t("empty.noGoals"))
         }
         testId={`dailies-${state}`}

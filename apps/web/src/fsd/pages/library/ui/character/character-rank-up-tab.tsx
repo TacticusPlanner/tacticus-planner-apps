@@ -116,11 +116,9 @@ export function CharacterRankUpTab({
 
   // Whether to net the player's already-applied/owned upgrades out of the required totals below —
   // deliberately local (not part of useLookupSelection's URL-synced state), since "include my
-  // personal inventory" isn't something that should travel in a shareable link. Derived (not
-  // reset via an effect) so a disabled toggle can never be shown "on": whenever signed out,
-  // `effectiveIncludeOwned` reads false regardless of the raw switch state underneath.
+  // personal inventory" isn't something that should travel in a shareable link. It takes effect at
+  // once, without Apply.
   const [includeOwned, setIncludeOwned] = useState(false)
-  const effectiveIncludeOwned = includeOwned && isAuthenticated
 
   // Whole inventory-upgrades chunk (not a single record — we don't know in advance which ids the
   // player owns), used only once includeOwned is on; harmless/unused otherwise.
@@ -129,6 +127,15 @@ export function CharacterRankUpTab({
     inventoryUpgradesRead.status === "ready"
       ? (inventoryUpgradesRead.data ?? undefined)
       : undefined
+  const nothingSynced =
+    inventoryUpgradesRead.status === "ready" &&
+    !inventoryUpgrades &&
+    playerCharacterRead.status === "ready" &&
+    !playerCharacter
+
+  // Derived (not reset via an effect) so a disabled toggle can never be shown "on".
+  const includeOwnedDisabled = !isAuthenticated || nothingSynced
+  const effectiveIncludeOwned = includeOwned && !includeOwnedDisabled
 
   const characterId = applied.characterId ?? unitId
 
@@ -165,7 +172,7 @@ export function CharacterRankUpTab({
     pointFive: draft.pointFive,
     pointFiveDisabled: isAdamantineRank(draft.rankEnd),
     includeOwned: effectiveIncludeOwned,
-    includeOwnedDisabled: !isAuthenticated,
+    includeOwnedDisabled,
     loading,
     profile,
     craftedUpgrades,

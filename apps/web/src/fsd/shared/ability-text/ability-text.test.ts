@@ -257,9 +257,31 @@ describe("keyword link tags", () => {
     )
     const flat = JSON.stringify(ast)
 
-    expect(flat).not.toContain("link")
+    expect(flat).not.toContain("<link")
     expect(flat).toContain("Relentless March")
     expect(flat).toContain("KEY")
+  })
+
+  it("keeps the link target on the styled token inside, and only there", () => {
+    const nodes = parseAbilityText(
+      '<link="tooltip:Keywords/Lifewards"><style="KEY">Lifewards</style></link> <style="KEY">x</style>'
+    )
+    const styled = nodes.filter((node) => node.type === "styled")
+    expect(styled.map((node) => node.link)).toEqual(["Lifewards", undefined])
+  })
+
+  it("parses a link that is never closed", () => {
+    expect(
+      parseAbilityText('<link="tooltip:Keywords/A"><style="KEY">a</style>')
+    ).toEqual([
+      {
+        type: "styled",
+        styleName: "KEY",
+        isDynamic: false,
+        link: "A",
+        children: [{ type: "text", value: "a" }],
+      },
+    ])
   })
 
   it("leaves text without link tags unchanged", () => {

@@ -4,7 +4,7 @@ Players are sent through a sign-in redirect about once a day, because Entra ends
 
 ## What Changes
 
-- With the `SignInSessions` flag on, every sign-in (a Sign in or Sign up button, an automatic re-authentication, or a quiet renewal) goes through the API's `/api/v1/auth/login`, which keeps the player signed in with a session cookie for 90 days from their last visit.
+- Every sign-in (a Sign in or Sign up button, an automatic re-authentication, or a quiet renewal) goes through the API's `/api/v1/auth/login`, which keeps the player signed in with a session cookie for 90 days from their last visit.
 - Players move over at their next sign-in. Nobody is signed out early, and a player still on browser tokens keeps using them until then.
 - Once moved, the app opens signed in at once, with no token restore, hidden frame or quiet renewal.
 - Components read the signed-in account from `@/shared/auth` instead of from MSAL directly.

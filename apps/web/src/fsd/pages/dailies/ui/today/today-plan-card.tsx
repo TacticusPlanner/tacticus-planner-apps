@@ -38,7 +38,12 @@ export function TodayPlanCard({
     <TodayCard
       meta={
         view && view.planNodeCount > 0
-          ? t("today.planMeta", { count: view.planNodeCount })
+          ? t(
+              raids.status === "ready" && raids.combinedProgressByDay
+                ? "today.planMetaCombined"
+                : "today.planMeta",
+              { count: view.planNodeCount }
+            )
           : undefined
       }
       title={t("today.plan")}
@@ -60,7 +65,13 @@ export function TodayPlanCard({
               />
             </div>
           ) : (
-            <RaidState state="no-farmable" variant="inline" />
+            <RaidState
+              noFarmableMessage={
+                view?.hasPlannedRaids ? t("today.noRaidsLeft") : undefined
+              }
+              state="no-farmable"
+              variant="inline"
+            />
           )}
         </>
       )}

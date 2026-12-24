@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the phone Home (below 768px): its sections and their order, the search field, quick links, the single notice slot, the Right now and Events carousels, the Guild card and the compact Legendary Event card. The desktop Home is defined by the home-* widget specs.
+Defines the phone Home (below 768px): its sections and their order, the search field, quick links, the single notice slot, the Right now token tiles, the Events carousel, the Guild card and the compact Legendary Event card. The desktop Home is defined by the home-* widget specs.
 
 ## Requirements
 
@@ -42,15 +42,6 @@ The survey banner, promo code banners, the What's new card and the Install app c
 - **WHEN** a user has an open survey and an unread What's new item
 - **THEN** only the survey banner shows, and the What's new card shows once the survey is dismissed
 
-### Requirement: Right now and Events are carousels
-
-Right now SHALL be a sideways-scrolling row of compact token chips (a ring, the token's name and its count), with the number of capped tokens beside the heading; chips for Guild Raid, bombs and Onslaught tokens SHALL open their page. Events SHALL be a sideways-scrolling row of cards, running events first with a Live badge and the time left, then upcoming ones with their start; each card SHALL end in its planner action ("Raid for points", "Plan missions", "Plan quest", "Plan teams", "Plan campaign", "Plan survival", "Plan shop") and open that planner. Guild War SHALL NOT show in Events (the Guild card has it). A Calendar button SHALL scroll to the Events calendar.
-
-#### Scenario: A live Incursion
-
-- **WHEN** an Incursion is running
-- **THEN** the first Events card shows it with a Live badge, the time left and "Plan teams", and tapping it opens the Incursion planner
-
 ### Requirement: The Guild card shows only rows with data
 
 The phone Home SHALL show a Guild card only for a user in a registered guild. It SHALL show a Guild Raid row (tokens and bombs) and a Guild War row (the current or next phase) only when each has data, and a link to Members. Without a guild the card SHALL NOT render.
@@ -68,3 +59,30 @@ The phone Home's Legendary Event card SHALL show one header row (event, run and 
 
 - **WHEN** a Legendary Event is running and another is scheduled after it
 - **THEN** the card shows the running event's three lanes and a row naming the next event with its start
+
+### Requirement: Right now shows every token at once
+
+On a phone, Right now SHALL show the player's token types as one row of five equal columns of upright tiles, capped ones first, with no sideways scroll. Each tile SHALL show, top to bottom, the token's icon in its ring, a one-word name, its count, and "Capped", "Ready" (the next token has come since the last sync) or the countdown to the next token. The number of capped tokens SHALL show beside the heading.
+
+#### Scenario: Five tokens on a 360px phone
+
+- **WHEN** a player with all five token types opens Home on a 360px wide phone
+- **THEN** Arena, Raid, Bombs, Onslaught and Salvage all show in one row, each with its whole name, count and timer, without scrolling
+
+### Requirement: Token tiles open their page and read in full
+
+Tiles for Guild Raid, bombs and Onslaught tokens SHALL open their page. A tile's full token name SHALL be available to screen readers. While loading, placeholders SHALL take the tiles' own shape, or one full-width row when the device had no tokens last time.
+
+#### Scenario: Tapping a token tile
+
+- **WHEN** the player taps the Onslaught tile
+- **THEN** My Game › Onslaught opens
+
+### Requirement: Events is a carousel
+
+Events SHALL be a sideways-scrolling row of cards, running events first with a Live badge and the time left, then upcoming ones with their start; each card SHALL end in its planner action ("Raid for points", "Plan missions", "Plan quest", "Plan teams", "Plan campaign", "Plan survival", "Plan shop") and open that planner. Guild War SHALL NOT show in Events (the Guild card has it). A Calendar button SHALL scroll to the Events calendar.
+
+#### Scenario: A live Incursion
+
+- **WHEN** an Incursion is running
+- **THEN** the first Events card shows it with a Live badge, the time left and "Plan teams", and tapping it opens the Incursion planner

@@ -47,8 +47,9 @@ export function TodayPage() {
   ]
   useTodayTutorial()
   useTodayPlanJump(raids.status !== "loading")
-  // A new project or filter set is a new Bonus raids list, so the dashboard starts over: Bonus
-  // raids opens on its top 3 again instead of keeping the previous list's expansion.
+  // A new project or filter set is a new list, so the dashboard starts over: Bonus raids opens
+  // on its top 3 again instead of keeping the previous list's expansion, and the plan area takes the
+  // new plan's height.
   const selectionKey = JSON.stringify([
     context.projectId ?? null,
     quickFilters,

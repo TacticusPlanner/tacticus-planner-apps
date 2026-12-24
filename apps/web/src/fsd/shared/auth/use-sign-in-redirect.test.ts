@@ -26,8 +26,8 @@ const loginRequest = vi.hoisted((): { scopes: string[]; prompt?: string } => ({
   scopes: ["api"],
 }))
 const leaveForSession = vi.hoisted(() => vi.fn())
-const sessionsEnabled = vi.hoisted(() => vi.fn(() => Promise.resolve(false)))
-vi.mock("./session-api", () => ({ sessionsEnabled }))
+const apiSignInAvailable = vi.hoisted(() => vi.fn(() => Promise.resolve(false)))
+vi.mock("./session-api", () => ({ apiSignInAvailable }))
 vi.mock("./authentication", () => ({
   currentPath: () => `${window.location.pathname}${window.location.search}`,
   leaveForSession,
@@ -50,7 +50,7 @@ describe("useSignInRedirect", () => {
     silentSignInStatus.mockReturnValue("idle")
     toastError.mockReset()
     leaveForSession.mockReset()
-    sessionsEnabled.mockResolvedValue(false)
+    apiSignInAvailable.mockResolvedValue(false)
     setLeavingPage(false)
     delete loginRequest.prompt
     vi.spyOn(console, "error").mockImplementation(() => {})
@@ -174,7 +174,7 @@ describe("useSignInRedirect", () => {
   })
 
   describe("while sign-ins go through the API", () => {
-    beforeEach(() => sessionsEnabled.mockResolvedValue(true))
+    beforeEach(() => apiSignInAvailable.mockResolvedValue(true))
 
     it("leaves for the API's sign-in with the page to come back to", async () => {
       window.history.replaceState(null, "", "/library?tab=units")

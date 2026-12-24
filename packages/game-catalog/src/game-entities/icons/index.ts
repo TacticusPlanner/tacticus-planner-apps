@@ -64,6 +64,7 @@ export {
   isResourceGlyph,
   itemPoolIcon,
   resourceGlyphIcon,
+  eventCurrencyIcon,
   seasonalEventCurrencyIcon,
   type ResourceGlyph,
 } from "./reward"

@@ -119,7 +119,9 @@ datamine:sync` does the same by hand).
   `node scripts/generate-raid-boss-i18n.mjs` (`raidBoss*`) and
   `node scripts/generate-game-names-i18n.mjs` (`upgrades`, `abilities`,
   `equipmentItems`, `characters`, `mows`, `traits`, `factions`,
-  `mythicQuestTasks`; overrides in `apps/web/datamine/curated-names.json`).
+  `mythicQuestTasks`; overrides in `apps/web/datamine/curated-names.json`), then
+  last, since it reads what those three wrote,
+  `node scripts/generate-game-keywords-i18n.mjs` (`gameKeywords`).
 
 ## Coding Style & Naming Conventions
 
@@ -199,6 +201,18 @@ in jsdom; other names (`.spec.ts`, `.test.mts`) are not collected. Logic tests
 go in `.test.ts`. A `.test.ts` that needs `window`,
 `document`, web storage or `renderHook` starts with
 `// @vitest-environment jsdom`.
+
+**Node tests share a process.** A `.test.ts` that only calls code and compares
+results runs in the `node-shared` Vitest project, where files reuse loaded
+modules, so don't leave module-level state changed behind. A file that uses any
+`vi` helper but `vi.fn`, or a jsdom docblock, gets a process of its own
+automatically (`apps/web/scripts/test-selection/shared-process.ts`).
+
+**What a pull request runs.** Coverage runs `vitest --changed`: the tests that
+import a changed file, plus the tests whose strings match an English text that
+changed (`apps/web/scripts/test-selection/text-changes.ts`). Every import of the
+test setup (`apps/web/src/test/setup*.ts`) makes all tests depend on that file,
+so keep those imports minimal. Merging to main runs everything.
 
 **Query by role first.** In new tests, find elements with `getByRole` (with
 `name`), then `getByLabelText` / `getByText`. Use `getByTestId` only when the

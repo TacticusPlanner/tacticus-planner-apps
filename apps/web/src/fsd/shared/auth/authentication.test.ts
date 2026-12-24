@@ -45,7 +45,7 @@ vi.mock("./redirect-lock", async (importOriginal) => ({
 // The API's sign-in has its own tests (session-sign-in.test.ts); here every redirect is MSAL's.
 vi.mock("./session-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./session-api")>()),
-  sessionsEnabled: () => Promise.resolve(false),
+  apiSignInAvailable: () => Promise.resolve(false),
 }))
 
 vi.mock("../config/environment", () => ({

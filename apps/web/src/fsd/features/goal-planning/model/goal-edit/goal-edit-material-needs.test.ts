@@ -5,7 +5,6 @@ import type { GoalDetail } from "@/entities/goal"
 import type { Character } from "@/entities/rank-lookup"
 
 import { goalEditMaterialNeeds } from "./goal-edit-material-needs"
-import type { GoalEditLiveProgress } from "./goal-edit-material-needs"
 
 const upgradeIds = (values: string[]) =>
   values.map((value) => upgradeIdSchema.parse(value))
@@ -50,16 +49,11 @@ const rankGoal = {
   },
 } as unknown as GoalDetail
 
-const hero = (rank: string, appliedUpgradeSlots: number[] = []) =>
-  ({ unitId: "hero-1", rank, appliedUpgradeSlots }) as unknown as NonNullable<
-    GoalEditLiveProgress["character"]
-  >
-
 const byId = (needs: { id: string; missing: number }[]) =>
   Object.fromEntries(needs.map((need) => [need.id, need.missing]))
 
 describe("goalEditMaterialNeeds", () => {
-  it("is the gross need from the stored start without live progress", () => {
+  it("is the gross need from the stored start", () => {
     expect(byId(goalEditMaterialNeeds(rankGoal, null, catalog))).toEqual({
       h1: 2,
       h2: 1,
@@ -73,39 +67,5 @@ describe("goalEditMaterialNeeds", () => {
       a3: 1,
       a4: 1,
     })
-  })
-
-  it("counts from the synced rank once the unit has ranked past the stored start, less the inventory", () => {
-    const needs = goalEditMaterialNeeds(rankGoal, null, catalog, {
-      character: hero("Stone2"),
-      inventoryUpgrades: [
-        { upgradeId: upgradeIdSchema.parse("h3"), amount: 1 },
-      ] as GoalEditLiveProgress["inventoryUpgrades"],
-    })
-
-    expect(byId(needs)).toEqual({
-      h1: 1,
-      h3: 0,
-      d3: 1,
-      d4: 1,
-      a3: 1,
-      a4: 1,
-    })
-  })
-
-  it("leaves nothing to farm once every slot on the synced rank is applied", () => {
-    const needs = goalEditMaterialNeeds(rankGoal, null, catalog, {
-      character: hero("Stone2", [0, 1, 2, 3, 4, 5]),
-    })
-
-    expect(needs.every((need) => need.missing === 0)).toBe(true)
-  })
-
-  it("leaves nothing to farm once the synced rank reaches the target", () => {
-    expect(
-      goalEditMaterialNeeds(rankGoal, null, catalog, {
-        character: hero("Stone3"),
-      })
-    ).toEqual([])
   })
 })

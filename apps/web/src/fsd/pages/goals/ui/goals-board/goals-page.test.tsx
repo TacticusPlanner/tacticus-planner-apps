@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { toast } from "@workspace/ui/lib/toast"
 import { act, fireEvent, render, screen, within } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 
@@ -570,6 +571,211 @@ describe("GoalsPage", () => {
     )
   })
 
+  describe("marking reached goals done", () => {
+    const reachedConfig = { rank: { ...activeGoal.config.rank, end: 0 } }
+    const reachedGoal = {
+      ...activeGoal,
+      goalId: "goal-reached",
+      config: reachedConfig,
+    }
+    const reachedPaused = {
+      ...pausedGoal,
+      goalId: "goal-reached-paused",
+      config: reachedConfig,
+    }
+    const completedGoal = {
+      ...reachedGoal,
+      goalId: "goal-completed",
+      status: "Completed",
+    }
+    const rowIds = () =>
+      screen
+        .queryAllByTestId("goal-row")
+        .map((row) => row.getAttribute("data-goal-id"))
+
+    /** Answers a status change as the API does, and the lists refetched after it. */
+    const serveStatusChanges = (initial: (typeof activeGoal)[]) => {
+      let goals = initial
+      listGoals.mockImplementation(() =>
+        Promise.resolve({ goals, orderRevision: 7 })
+      )
+      updateGoalsStatus.mockImplementation(
+        ({ goalIds, status }: { goalIds: string[]; status: string }) => {
+          goals = goals.map((goal) =>
+            goalIds.includes(goal.goalId) ? { ...goal, status } : goal
+          )
+          return Promise.resolve({
+            goals: goals.filter((goal) => goalIds.includes(goal.goalId)),
+            orderRevision: 8,
+          })
+        }
+      )
+    }
+
+    beforeEach(() => seedPlayerData({ characters: [ownedHero()] }))
+
+    it("keeps goals already done off the board and out of the counts", async () => {
+      listGoals.mockResolvedValue({ goals: [activeGoal, completedGoal] })
+      const user = userEvent.setup()
+      renderPage()
+
+      await screen.findByTestId("goals-list-table")
+      expect(rowIds()).toEqual(["goal-1"])
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      expect(
+        await screen.findByRole("option", { name: "All statuses (1)" })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole("option", { name: "Reached (0)" })
+      ).toBeInTheDocument()
+    })
+
+    it("says every goal is done, not that there are none", async () => {
+      listGoals.mockResolvedValue({ goals: [completedGoal] })
+      renderPage()
+
+      const empty = await screen.findByTestId("goals-page-empty")
+      expect(empty).toHaveTextContent("All goals done")
+
+      await userEvent.click(
+        within(empty).getByRole("button", { name: "Show done goals" })
+      )
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.queryByTestId("goals-page-empty")).toBeNull()
+    })
+
+    it("shows the done goals from the all-done card whatever the Type filter hides", async () => {
+      listGoals.mockResolvedValue({ goals: [completedGoal] })
+      renderPage("/plan/goals?type=Ability")
+
+      const empty = await screen.findByTestId("goals-page-empty")
+      await userEvent.click(
+        within(empty).getByRole("button", { name: "Show done goals" })
+      )
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.getByTestId("goals-type-filter")).toHaveTextContent(
+        "All goal types"
+      )
+    })
+
+    it("offers Sort and Season fit on every status but Done", async () => {
+      listGoals.mockResolvedValue({ goals: [activeGoal, completedGoal] })
+      const user = userEvent.setup()
+      renderPage("/plan/goals?status=done")
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(screen.queryByTestId("goals-sort")).toBeNull()
+      expect(screen.queryByTestId("goals-season-fit")).toBeNull()
+
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(
+        await screen.findByRole("option", { name: "All statuses (1)" })
+      )
+      expect(await screen.findByTestId("goals-sort")).toBeInTheDocument()
+      expect(screen.getByTestId("goals-season-fit")).toBeInTheDocument()
+    })
+
+    it("lists done goals under Done only, where one can be reopened", async () => {
+      // Its target is no longer met, as when an Upgrade goal's materials are spent.
+      const spentGoal = {
+        ...completedGoal,
+        goalId: "goal-spent",
+        config: activeGoal.config,
+      }
+      serveStatusChanges([activeGoal, completedGoal, spentGoal])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-1"]))
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(await screen.findByRole("option", { name: "Done (2)" }))
+
+      await vi.waitFor(() =>
+        expect(new Set(rowIds())).toEqual(
+          new Set(["goal-completed", "goal-spent"])
+        )
+      )
+      for (const badge of screen.getAllByTestId("goal-status-badge"))
+        expect(badge).toHaveTextContent("Done")
+      await user.click(
+        screen.getByTestId("goal-row-actions-trigger-goal-spent")
+      )
+      await user.click(await screen.findByRole("menuitem", { name: "Reopen" }))
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-completed"]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-spent"],
+        status: "Active",
+        expectedOrderRevision: 7,
+      })
+    })
+
+    it("marks one goal done from its menu, which takes it off the board", async () => {
+      serveStatusChanges([activeGoal, reachedGoal])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toHaveLength(2))
+      await user.click(
+        screen.getByTestId("goal-row-actions-trigger-goal-reached")
+      )
+      await user.click(
+        await screen.findByRole("menuitem", { name: "Mark done" })
+      )
+
+      await vi.waitFor(() => expect(rowIds()).toEqual(["goal-1"]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-reached"],
+        status: "Completed",
+        expectedOrderRevision: 7,
+      })
+    })
+
+    it("offers Mark all done on the Reached status only, which clears the list in one request and offers Undo", async () => {
+      serveStatusChanges([activeGoal, reachedGoal, reachedPaused])
+      const user = userEvent.setup()
+      renderPage()
+
+      await vi.waitFor(() => expect(rowIds()).toHaveLength(3))
+      expect(
+        screen.queryByRole("button", { name: /^Mark all done/ })
+      ).not.toBeInTheDocument()
+      await user.click(
+        screen.getByRole("combobox", { name: "Goal status filter" })
+      )
+      await user.click(
+        await screen.findByRole("option", { name: "Reached (2)" })
+      )
+
+      await user.click(
+        await screen.findByRole("button", { name: /^Mark all done/ })
+      )
+      await vi.waitFor(() => expect(rowIds()).toEqual([]))
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-reached", "goal-reached-paused"],
+        status: "Completed",
+        expectedOrderRevision: 7,
+      })
+      expect(
+        screen.getByRole("button", { name: /^Mark all done/ })
+      ).toBeDisabled()
+      expect(document.getElementById("goals-list")).toHaveFocus()
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        "2 goals marked done.",
+        expect.objectContaining({
+          action: expect.objectContaining({ label: "Undo" }),
+        })
+      )
+    })
+  })
+
   it("filters to only the Paused goal when switching to the Paused status", async () => {
     listGoals.mockResolvedValue({ goals: [activeGoal, pausedGoal] })
     const user = userEvent.setup()
@@ -863,6 +1069,28 @@ describe("GoalsPage", () => {
     expect(
       await screen.findByRole("heading", { name: /^Ability/ })
     ).toBeInTheDocument()
+  })
+
+  it("gives the goals list one id, and each grouped list its own", async () => {
+    listGoals.mockResolvedValue({
+      goals: [
+        activeGoal,
+        { ...activeGoal, goalId: "goal-2", goalType: "Ability" },
+      ],
+    })
+    renderPage()
+    const listIds = () =>
+      screen.getAllByTestId("goals-list-table").map((list) => list.id)
+
+    await screen.findByTestId("goals-list-table")
+    expect(listIds()).toEqual(["goals-list-table"])
+    expect(document.getElementById("goals-list")).toContainElement(
+      screen.getByTestId("goals-list-table")
+    )
+
+    fireEvent.click(screen.getByTestId("goals-group-by-type"))
+    await screen.findByRole("heading", { name: /^Ability/ })
+    expect(listIds()).toEqual(["goals-list-table-1", "goals-list-table-2"])
   })
 
   it("leads with the type holding the top-priority goal under Group by type", async () => {
@@ -1273,6 +1501,18 @@ describe("GoalsPage", () => {
     expect(screen.queryByTestId("goals-page-empty")).toBeNull()
     view.unmount()
 
+    // A project whose goals are all done does have goals.
+    listGoals.mockResolvedValue({
+      goals: [{ ...activeGoal, status: "Completed" }],
+    })
+    const done = renderPage("/plan/goals?project=proj-1")
+    expect(
+      await screen.findByTestId("goals-page-empty-project")
+    ).toHaveTextContent("All goals in this project are done")
+    expect(screen.queryByTestId("goals-page-empty")).toBeNull()
+    done.unmount()
+    listGoals.mockResolvedValue({ goals: [activeGoal] })
+
     const user = userEvent.setup()
     renderPage("/plan/goals?project=proj-1")
     await screen.findByTestId("goals-list-table")
@@ -1439,6 +1679,98 @@ describe("GoalsPage", () => {
       const cutoff = screen.getByTestId("goals-season-cutoff")
       expect(cutoff.tagName).toBe("LI")
       expect(cutoff.nextElementSibling).toHaveAttribute("data-season-fit", "1")
+    })
+
+    describe("on the next Legendary Event", () => {
+      const event = (id: string, name: string, starts: string[]) => ({
+        id,
+        name,
+        eventStageStartDatesUtc: starts,
+      })
+      // Bile's run 1 is announced for Nov 8 to 15 and Uthar's run 3 for Nov 27 to Dec 4.
+      const bile = event("lostaBile", "Fabius Bile", ["2026-11-08T00:00:00Z"])
+      const uthar = event("votanUthar", "Ûthar", [
+        "2026-03-08T00:00:00Z",
+        "2026-10-04T00:00:00Z",
+        "2026-11-27T00:00:00Z",
+      ])
+      const seedEvents = (lres: (typeof bile)[]) =>
+        seedGameCatalog({
+          "event-definitions": seasonDefinitions,
+          "events-calendar": {},
+          lres,
+          characters: lres.map(({ id, name }) => ({ id, name })),
+        })
+
+      it("measures every goal against the earliest announced run and names it", async () => {
+        await seedEvents([uthar, bile])
+        const user = userEvent.setup()
+        renderPage()
+        await user.click(screen.getByTestId("goals-season-fit"))
+        await user.click(
+          await screen.findByRole("option", { name: "Next LE · Fabius Bile" })
+        )
+
+        // Done Nov 9 is during Bile's run; done Nov 30 is 16 days after it ends on Nov 15.
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("1"))
+        expect(fitOf(goalB.goalId)).toBe("2")
+        expect(
+          screen
+            .getAllByTestId("goal-deadline-fit")
+            .map((label) => label.textContent)
+            .toSorted(compareCodeUnits)
+        ).toEqual(["During event", "Misses by 16 d"])
+        expect(screen.getByTestId("goals-season-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile starts Nov 8. The next goal finishes during the event."
+        )
+        expect(screen.getByTestId("goals-event-end-cutoff")).toHaveTextContent(
+          "LE · Fabius Bile ends Nov 15. The next goal finishes after it."
+        )
+        const trigger = screen.getByTestId("goals-season-fit")
+        expect(trigger).toHaveTextContent("Next LE · Fabius Bile")
+        // The unit's portrait (decorative, so it has no role) shows in the trigger too.
+        expect(within(trigger).getByAltText("")).toBeInTheDocument()
+        expect(screen.queryByTestId("goals-deadline-fit")).toBeNull()
+      })
+
+      it("measures against the run after a live one", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile, uthar])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        renderPage()
+
+        await vi.waitFor(() => expect(fitOf(activeGoal.goalId)).toBe("0"))
+        expect(fitOf(goalB.goalId)).toBe("1")
+        expect(screen.getByTestId("goals-season-fit")).toHaveTextContent(
+          "Next LE · Ûthar"
+        )
+      })
+
+      it("is disabled, and shows no fits when stored, while no later run is announced", async () => {
+        vi.setSystemTime(new Date("2026-11-10T12:00:00Z"))
+        await seedEvents([bile])
+        writePreference(
+          storedPreference("goals", "seasonFit"),
+          "legendaryEvent"
+        )
+        const user = userEvent.setup()
+        renderPage()
+        await vi.waitFor(() =>
+          expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+        )
+
+        await user.click(screen.getByTestId("goals-season-fit"))
+        const option = await screen.findByRole("option", {
+          name: /Next Legendary Event/,
+        })
+        expect(option).toHaveAttribute("aria-disabled", "true")
+        expect(option).toHaveTextContent("Not announced yet")
+        expect(fitOf(goalB.goalId)).toBeNull()
+        expect(screen.queryByTestId("goals-season-cutoff")).toBeNull()
+      })
     })
 
     describe("in a project targeting a Legendary Event", () => {
@@ -1903,7 +2235,7 @@ describe("GoalsPage bulk actions", () => {
     )
   })
 
-  it("selects every visible goal from the top bar's select-all in Cards view, ending with Done", async () => {
+  it("selects every visible goal from the top bar's select-all in Cards view, ending with Stop selecting", async () => {
     writePreference(storedPreference("goals", "view"), "Cards")
     const user = userEvent.setup()
     renderPage()
@@ -1966,7 +2298,39 @@ describe("GoalsPage bulk actions", () => {
     await vi.waitFor(() =>
       expect(screen.queryAllByTestId("goal-row")).toHaveLength(0)
     )
-    expect(deleteGoal).toHaveBeenCalledWith("goal-1")
+    // No roster was ever synced, so the page can't say whether the goal was reached.
+    expect(deleteGoal).toHaveBeenCalledWith("goal-1", {
+      attainment: "Unknown",
+      source: "Bulk",
+    })
+  })
+
+  it("reports each goal's own attainment when a bulk delete mixes reached and unreached goals", async () => {
+    await seedPlayerData({ characters: [ownedHero()] })
+    const reachedGoal = {
+      ...activeGoal,
+      goalId: "goal-reached",
+      globalPriority: 2,
+      config: { rank: { ...activeGoal.config.rank, end: 0 } },
+    }
+    listGoals.mockResolvedValue({
+      goals: [{ ...activeGoal, globalPriority: 1 }, reachedGoal],
+    })
+    const user = userEvent.setup()
+    renderPage("/plan/goals?status=all")
+    await vi.waitFor(() =>
+      expect(screen.getAllByTestId("goal-row")).toHaveLength(2)
+    )
+    await selectAll(user)
+
+    await user.click(screen.getByTestId("goals-bulk-delete"))
+    await user.click(await screen.findByTestId("delete-goal-confirm"))
+
+    await vi.waitFor(() => expect(deleteGoal).toHaveBeenCalledTimes(2))
+    expect(deleteGoal.mock.calls).toEqual([
+      ["goal-1", { attainment: "NotReached", source: "Bulk" }],
+      ["goal-reached", { attainment: "Reached", source: "Bulk" }],
+    ])
   })
 
   it("adds the selection to the chosen project keeping existing memberships", async () => {
@@ -2178,7 +2542,7 @@ describe("GoalsPage bulk actions", () => {
       writePreference(storedPreference("goals", "view"), "Cards")
     })
 
-    it("enters select mode with a bar showing zero selected and disabled actions, and Done clears it", async () => {
+    it("enters select mode with a bar showing zero selected and disabled actions, and Stop selecting clears it", async () => {
       const user = userEvent.setup()
       renderPage()
       await screen.findByTestId("goals-list-cards")

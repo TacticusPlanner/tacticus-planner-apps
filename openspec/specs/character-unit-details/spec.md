@@ -310,15 +310,21 @@ the shown rarity allows SHALL stay on the axis but be faded and marked as above 
 
 - **GIVEN** the page shows Uncommon stars, whose rank cap is Bronze I
 - **WHEN** Stats by rank is shown
-- **THEN** Bronze II to the top rank are faded (on desktop the charts' readout adds "(above the cap for
-  these stars)"; on mobile those table rows are muted and say so to screen readers), and the
+- **THEN** Bronze II to the top rank are faded (on desktop a chart notes "above the cap" while one is
+  read out; on mobile those table rows are muted and say so to screen readers), and the
   footnote reads "Faded ranks are above Bronze I, the cap for these stars."
 
 #### Scenario: On desktop, three charts
 
 - **WHEN** the page is at least 768px wide
 - **THEN** Stats by rank shows three separate charts, one per stat, each from 0, with a marker at the
-  shown rank and a hover readout ("Adamantine II: 7,955 (yours)" for an owned unit at that rank)
+  shown rank and a hover readout ("Adamantine II: 7,955", with the note "yours" for an owned unit at
+  that rank)
+
+#### Scenario: Hovering does not move a chart
+
+- **WHEN** the player hovers any rank, including one above the cap, in any language
+- **THEN** the chart's heading keeps its height: the stat and note on one line, the readout on the next
 
 #### Scenario: On mobile, a table
 
@@ -669,7 +675,7 @@ The Rank-up materials tab SHALL show "Crafted upgrades needed" after "Upgrades b
 
 ### Requirement: Owned crafted upgrades
 
-Signed in, each "Crafted upgrades needed" entry SHALL also show Owned and Missing. Owned SHALL count the copies applied to its slots plus crafted copies in the inventory once "Include my upgrades" is on, and 0 otherwise. Missing SHALL be the count minus Owned, never below 0.
+While "Include my upgrades" is on, each "Crafted upgrades needed" entry SHALL also show Owned and Missing. Owned SHALL count the copies applied to its slots plus crafted copies in the inventory. Missing SHALL be the count minus Owned, never below 0. While it is off, Energy total SHALL count every copy.
 
 #### Scenario: Crafted copies in the inventory
 
@@ -692,3 +698,28 @@ Each "Crafted upgrades needed" entry SHALL show Energy each, the energy to farm 
 - **GIVEN** the same Crafted Plate with one copy owned and "Include my upgrades" on
 - **WHEN** the player looks up that range
 - **THEN** energy each reads 17 and energy total 0
+
+### Requirement: Include my upgrades on Rank-up materials
+
+The calculator SHALL have an "Include my upgrades" switch, off by default, below Apply and Share. It SHALL take effect at once without Apply and SHALL NOT be part of the shared URL. On, the synced inventory (crafted upgrades counted as their base materials for the base upgrades) and the upgrades applied to the character from the range's start on SHALL count as Owned. The inventory SHALL count for every character, also one the player hasn't unlocked.
+
+#### Scenario: Character not unlocked
+
+- **GIVEN** a signed-in player with 5 of a material in the inventory and no Hero One in the roster
+- **WHEN** they turn on "Include my upgrades" for a range of Hero One that needs 1 of it
+- **THEN** the material shows owned 5 and missing 0
+
+### Requirement: Include my upgrades availability
+
+The "Base upgrades needed" and "Crafted upgrades needed" lists SHALL show Owned and Missing only while "Include my upgrades" is on. Signed out, or signed in with nothing synced yet, the switch SHALL be disabled with a note to sign in and sync.
+
+#### Scenario: Switch works without Apply
+
+- **GIVEN** a signed-in player who has changed nothing else
+- **WHEN** they turn the switch on, then off
+- **THEN** Owned and Missing appear, then disappear, while Apply stays disabled
+
+#### Scenario: Nothing synced yet
+
+- **WHEN** a signed-in player who has never synced opens the tab
+- **THEN** the switch is disabled and the note asks them to sign in and sync

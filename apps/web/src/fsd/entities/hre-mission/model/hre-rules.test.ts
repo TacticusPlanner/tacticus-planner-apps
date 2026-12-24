@@ -4,7 +4,12 @@ import {
   progressionRulesFixture,
 } from "@workspace/game-catalog/testing"
 
-import { hreMissionsPending, toHrePayoffRules, toHreRules } from "./hre-rules"
+import {
+  hreMissionsPending,
+  isOldHreFormat,
+  toHrePayoffRules,
+  toHreRules,
+} from "./hre-rules"
 
 const progression = [progressionRulesFixture]
 const weirdboy = hreFixture[0]!
@@ -205,12 +210,49 @@ describe("toHrePayoffRules", () => {
     expect(payoff?.chains.map((item) => item.id)).toEqual(["free_chain_1"])
   })
 
+  it("tells the chain that starts with unlocking the hero", () => {
+    const first = chain.missions[0]!
+    const heroChain = {
+      ...chain,
+      id: "bonus_chain",
+      missions: [
+        {
+          ...first,
+          tasks: [{ name: "UnlockUnit", target: 1, parameters: {} }],
+        },
+      ],
+    }
+    const payoff = toHrePayoffRules(
+      [{ ...weirdboy, missions: [], chains: [chain, heroChain] }],
+      progression,
+      "orksWeirdboy"
+    )
+    expect(payoff?.chains.map((item) => item.needsHero)).toEqual([false, true])
+  })
+
+  it("takes the offers' number only from the hero's own event", () => {
+    const records = [
+      { ...weirdboy, missions: [], chains: [chain], trackingEventNumber: 47 },
+    ]
+    const numberFor = (heroId: string) =>
+      toHrePayoffRules(records, progression, heroId)?.offersNumber
+    expect(numberFor("orksWeirdboy")).toBe(47)
+    expect(numberFor("newHero")).toBeNull()
+  })
+
   it("is unavailable for a row cached before chains were served", () => {
     const cached: Partial<typeof weirdboy> = { ...weirdboy }
     delete cached.chains
     expect(
       toHrePayoffRules([cached as typeof weirdboy], progression, "orksWeirdboy")
     ).toBeUndefined()
+  })
+})
+
+describe("isOldHreFormat", () => {
+  it("is true for an event that started before game update 1.45", () => {
+    expect(isOldHreFormat("2026-11-29T00:00:00Z")).toBe(true)
+    expect(isOldHreFormat("2026-12-27T00:00:00Z")).toBe(false)
   })
 })
 

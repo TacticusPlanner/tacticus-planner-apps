@@ -103,16 +103,22 @@ describe("buildMasterTable", () => {
     const row = danteRow(table(events))!
     const lysander = row.cells.astarLysander!
     // Alpha 32 + 80 + 40 = 152 × 18; Beta does not allow Imperials; Gamma 31 + 40 + 60 + 80 = 211 × 18.
-    expect(lysander.lanes.alpha).toEqual({ points: 152 * 18, depth: null })
+    expect(lysander.lanes.alpha).toMatchObject({
+      points: 152 * 18,
+      depth: null,
+    })
     expect(lysander.lanes.beta).toBeUndefined()
-    expect(lysander.lanes.gamma).toEqual({ points: 211 * 18, depth: null })
+    expect(lysander.lanes.gamma).toMatchObject({
+      points: 211 * 18,
+      depth: null,
+    })
     expect(lysander).toMatchObject({ points: 6534, objectivesCount: 5 })
     // Alpha 30 + 65 + 90 = 185 × 18 = 3,330; Beta does not allow Imperials; Gamma 43 + 50 = 93 × 18 = 1,674.
     const uthar = row.cells.votanUthar!
-    expect(uthar.lanes.alpha).toEqual({ points: 185 * 18, depth: null })
+    expect(uthar.lanes.alpha).toMatchObject({ points: 185 * 18, depth: null })
     expect(uthar.lanes.alpha?.points).toBe(3330)
     expect(uthar.lanes.beta).toBeUndefined()
-    expect(uthar.lanes.gamma).toEqual({ points: 93 * 18, depth: null })
+    expect(uthar.lanes.gamma).toMatchObject({ points: 93 * 18, depth: null })
     expect(uthar.lanes.gamma?.points).toBe(1674)
     expect(uthar).toMatchObject({ points: 5004, objectivesCount: 3 })
     expect(row.total).toBe(11_538)
@@ -159,14 +165,14 @@ describe("buildMasterTable", () => {
       )
     )!
     const lysander = row.cells.astarLysander!
-    expect(lysander.lanes.alpha).toEqual({ points: 304, depth: 7 })
-    expect(lysander.lanes.gamma).toEqual({ points: 844, depth: 4 })
+    expect(lysander.lanes.alpha).toMatchObject({ points: 304, depth: 7 })
+    expect(lysander.lanes.gamma).toMatchObject({ points: 844, depth: 4 })
     expect(lysander.points).toBe(1148)
     // Uthar Alpha 185 × 6 = 1,110; Gamma 93 × 9 = 837; cell 1,947.
     const uthar = row.cells.votanUthar!
-    expect(uthar.lanes.alpha).toEqual({ points: 185 * 6, depth: 6 })
+    expect(uthar.lanes.alpha).toMatchObject({ points: 185 * 6, depth: 6 })
     expect(uthar.lanes.alpha?.points).toBe(1110)
-    expect(uthar.lanes.gamma).toEqual({ points: 93 * 9, depth: 9 })
+    expect(uthar.lanes.gamma).toMatchObject({ points: 93 * 9, depth: 9 })
     expect(uthar.lanes.gamma?.points).toBe(837)
     expect(uthar.points).toBe(1947)
     expect(row.total).toBe(3095)
@@ -183,6 +189,8 @@ describe("buildMasterTable", () => {
     expect(row.cells.astarLysander!.lanes.alpha).toEqual({
       points: 0,
       depth: null,
+      // Flying and No Resilient: what a unit fits doesn't depend on its points.
+      satisfied: [2, 4],
     })
     expect(row.total).toBe(0)
   })
@@ -198,6 +206,8 @@ describe("buildMasterTable", () => {
     expect(row.cells.astarLysander!.lanes.alpha).toEqual({
       points: 0,
       depth: null,
+      // Flying and No Resilient: what a unit fits doesn't depend on its points.
+      satisfied: [2, 4],
     })
   })
 
@@ -225,7 +235,7 @@ describe("buildMasterTable", () => {
       teamCount: 1,
       laneIds: ["gamma"],
     })
-    expect(cell.lanes.alpha).toEqual({ points: 0, depth: null })
+    expect(cell.lanes.alpha).toMatchObject({ points: 0, depth: null })
   })
 
   it("counts defeat-all only for a reserve-only unit", () => {
@@ -285,7 +295,7 @@ describe("buildMasterTable", () => {
         }
       )
     )!.cells.astarLysander!
-    expect(cell.lanes.gamma).toEqual({ points: 171 * 3, depth: 3 })
+    expect(cell.lanes.gamma).toMatchObject({ points: 171 * 3, depth: 3 })
   })
 
   it("reads the depth stored for the event's resolved run", () => {
@@ -322,8 +332,8 @@ describe("buildMasterTable", () => {
       )!.cells.astarLysander!.lanes.gamma
 
     // Between runs on Uthar the resolved run is 3: its depth (3) is read, not run 1's (7).
-    expect(cellFor(3)).toEqual({ points: 171 * 3, depth: 3 })
-    expect(cellFor(1)).toEqual({ points: 171 * 7, depth: 7 })
+    expect(cellFor(3)).toMatchObject({ points: 171 * 3, depth: 3 })
+    expect(cellFor(1)).toMatchObject({ points: 171 * 7, depth: 7 })
   })
 
   it("leaves out an incomplete team: Uthar's two-member team adds bloodIntercessor to no set", () => {

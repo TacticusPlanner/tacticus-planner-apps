@@ -3,7 +3,7 @@ import type { TFunction } from "i18next"
 import { goalTargetLabel } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { projectLastMembership } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 /**
  * The occupied-slot message, naming the existing goal that holds the slot (spec: api-error-handling:
@@ -39,7 +39,5 @@ export function membershipErrorText(t: TFunction, error: unknown): string {
   if (projectLastMembership(error)) {
     return t("goals.project.removeLastMembership")
   }
-  return error instanceof ApiError
-    ? error.message
-    : t("goals.toasts.actionError")
+  return apiErrorText(error, t("goals.toasts.actionError"))
 }

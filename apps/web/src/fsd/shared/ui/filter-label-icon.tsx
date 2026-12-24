@@ -1,5 +1,6 @@
 import {
   abilityBadgeIcon,
+  allianceOrbIcon,
   battleGlyphIcon,
   campaignIcon,
   countdownIcon,
@@ -58,6 +59,8 @@ const FILTER_LABEL_ICONS = {
   shardSource: [shardIcon("Regular")],
   // My Game › Teams' own art.
   team: [gameMenuIcon("guildWar")],
+  // The game has no goals; its trophy stands for them.
+  goals: [gameMenuIcon("achievements")],
   enemies: [battleGlyphIcon("kill")],
   // The game's hero count (a squad of figures): how many units a battle lets you deploy.
   deploymentSlots: [datamineAssetUrl("atlases/ui_icon_herocount.webp")],
@@ -71,6 +74,14 @@ const FILTER_LABEL_ICONS = {
     equipmentSlotIcon("I_Block"),
     equipmentSlotIcon("I_Defensive"),
   ],
+  // Library › Offers: what sells an offer, its shop section, what it pays and for whom.
+  event: [gameMenuIcon("homeScreenEvent")],
+  offerCategory: [gameMenuIcon("shop")],
+  reward: [
+    allianceOrbIcon("Legendary", "Imperial"),
+    abilityBadgeIcon("Legendary", "Imperial"),
+  ],
+  unit: [gameMenuIcon("heroes")],
 } satisfies Record<string, (GameIcon | undefined)[]>
 
 export type FilterLabelIconKind = keyof typeof FILTER_LABEL_ICONS

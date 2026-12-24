@@ -56,5 +56,7 @@ export function useAscensionFields(
     },
     reset,
     prefillFrom,
+    // A later sync only moves the start too: the picked target already survives a prefill.
+    followSynced: prefillFrom,
   }
 }

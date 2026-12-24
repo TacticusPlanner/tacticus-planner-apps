@@ -1,13 +1,12 @@
 import type { BattleId } from "@workspace/game-domain"
 
 import type {
-  DailyRaidGoalViewModel,
   DailyRaidsReadyViewModel,
   ResourceShopSource,
 } from "./daily-raids.domain"
 import { planCellAlternatives } from "./plan-cell-alternatives"
 import type { PlanCellAlternative } from "./plan-cell-alternatives"
-import { buildPlanDayCells } from "./plan-day-cells"
+import { buildPlanDayCells, unitsOfGoals } from "./plan-day-cells"
 import type { PlanCell } from "./plan-day-cells"
 
 /** A locked node that drops a material, worded by whoever knows how far away it is (Goals' unlock
@@ -103,17 +102,18 @@ export function exhaustedBattleIdsOf(
 
 /**
  * A material as Raids shows it in its details popover: today's raids for it across all its nodes
- * (as Plan > Schedule's day 1 cell has them), its have / need over every goal, and the units that
- * need it, highest priority first — those from the plan's later days when today doesn't raid it.
+ * (as Plan > Schedule's day 1 cell has them), its have / need over every goal, and the units of
+ * every goal that figure counts, highest priority first.
  */
 export function todaysMaterialCell(
   raids: Pick<
     DailyRaidsReadyViewModel,
     | "today"
-    | "planDays"
     | "goalsById"
     | "resourceProgressByDay"
+    | "combinedProgressByDay"
     | "resourceTotals"
+    | "goalIdsByResource"
     | "attemptsLeftByBattle"
     | "shopOffersById"
   >,
@@ -128,28 +128,10 @@ export function todaysMaterialCell(
     resourceId,
     owned: totals?.owned ?? today?.owned ?? 0,
     target: totals?.target ?? today?.target ?? 0,
-    units: today?.units ?? unitsNeeding(raids, resourceId),
+    units: unitsOfGoals(
+      raids.goalIdsByResource.get(resourceId) ?? [],
+      raids.goalsById
+    ),
     nodes: today?.nodes ?? [],
   }
-}
-
-function unitsNeeding(
-  raids: Pick<DailyRaidsReadyViewModel, "planDays" | "goalsById">,
-  resourceId: string
-): DailyRaidGoalViewModel[] {
-  const goals = new Map<string, DailyRaidGoalViewModel>()
-  for (const day of raids.planDays) {
-    for (const entry of day.entries) {
-      if (entry.resourceId !== resourceId) continue
-      const goal = raids.goalsById.get(entry.goalId)
-      if (goal) goals.set(goal.goalId, goal)
-    }
-  }
-  const units = new Map<string, DailyRaidGoalViewModel>()
-  for (const goal of [...goals.values()].toSorted(
-    (a, b) => a.priority - b.priority
-  )) {
-    if (!units.has(goal.unitId)) units.set(goal.unitId, goal)
-  }
-  return [...units.values()]
 }

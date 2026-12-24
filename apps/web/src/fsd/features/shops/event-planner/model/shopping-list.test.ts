@@ -76,6 +76,8 @@ describe("shopping list", () => {
     expect(list.done.map((e) => e.entry.day)).toEqual(["MON", "SAT"])
     expect(list.doneBought).toBe(110)
     expect(list.all).toHaveLength(1)
+    // Bought 140 + still to buy 90; the 160 missed was never paid for.
+    expect(list.all[0]?.spend).toBe(230)
     expect(list.all[0]?.days.map((day) => day.dayIndex)).toEqual([
       0, 1, 2, 3, 5,
     ])

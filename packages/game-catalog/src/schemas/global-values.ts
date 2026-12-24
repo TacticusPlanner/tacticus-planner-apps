@@ -35,4 +35,7 @@ export const globalValuesSchema = z.looseObject({
   // The Power Level that opens the Elite and Mirror Elite campaigns. Optional so a catalog served
   // before the API added it still parses.
   eliteCampaignMinPowerLevel: z.number().int().positive().optional(),
+  // The energy cap at each Power Level, level 1 first; `maxStamina` is only level 1's. Optional for
+  // the same reason.
+  maxStaminaByPowerLevel: z.array(z.number().int().positive()).optional(),
 })

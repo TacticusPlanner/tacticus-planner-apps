@@ -10,11 +10,14 @@ import { firstDifference } from "@/shared/lib"
 
 export type PlanCell = {
   resourceId: string
-  // Summed across the distinct goals the cell serves, at the start of the day.
+  // Summed across the distinct goals the cell serves (every goal with Combine goals), at the start
+  // of the day.
   owned: number
   target: number
   // Distinct by unit (a unit with two goals counts once), in goal-priority order.
   units: DailyRaidGoalViewModel[]
+  /** Combine goals only: the units of every goal `target` counts, those already covered included. */
+  countedUnits?: DailyRaidGoalViewModel[]
   nodes: { battleId: BattleId; raidsPerformed: number }[]
 }
 
@@ -58,6 +61,8 @@ type PlanSource = Pick<
   DailyRaidsReadyViewModel,
   | "goalsById"
   | "resourceProgressByDay"
+  | "combinedProgressByDay"
+  | "goalIdsByResource"
   | "attemptsLeftByBattle"
   | "shopOffersById"
 >
@@ -119,11 +124,30 @@ export function buildOnslaughtRuns(
   )
 }
 
+/** The distinct units of `goalIds` (highest priority first), in that order. */
+export function unitsOfGoals(
+  goalIds: Iterable<string>,
+  goalsById: ReadonlyMap<string, DailyRaidGoalViewModel>
+): DailyRaidGoalViewModel[] {
+  const units = new Map<string, DailyRaidGoalViewModel>()
+  for (const goalId of goalIds) {
+    const goal = goalsById.get(goalId)
+    if (goal && !units.has(goal.unitId)) units.set(goal.unitId, goal)
+  }
+  return [...units.values()]
+}
+
+/**
+ * A day's cells, one per material. Each counts the goals it raids for, toward the milestone they are
+ * farming. With Combine goals (`combinedProgressByDay`) it counts every goal instead, as Raids does,
+ * and the cells keep the pooled run's order, since goal priority doesn't apply.
+ */
 export function buildPlanDayCells(
   day: RaidDaySchedule,
   source: PlanSource
 ): PlanDayCells {
   const progress = source.resourceProgressByDay.get(day.day)
+  const combined = source.combinedProgressByDay?.get(day.day)
   const byResource = new Map<
     string,
     { goalIds: Set<string>; nodes: Map<BattleId, number> }
@@ -145,7 +169,9 @@ export function buildPlanDayCells(
     source.goalsById.get(goalId)?.priority ?? UNKNOWN_GOAL_PRIORITY
 
   const cells = [...byResource].map(
-    ([resourceId, { goalIds, nodes }], index) => {
+    ([resourceId, { goalIds: raidedFor, nodes }], index) => {
+      const pooled = combined?.get(resourceId)
+      const goalIds = new Set([...raidedFor, ...(pooled?.goalIds ?? [])])
       let owned = 0
       let target = 0
       for (const goalId of goalIds) {
@@ -153,18 +179,20 @@ export function buildPlanDayCells(
         owned += value?.owned ?? 0
         target += value?.target ?? 0
       }
-      const units = new Map<string, DailyRaidGoalViewModel>()
-      for (const goalId of [...goalIds].toSorted(
-        (a, b) => priorityOf(a) - priorityOf(b)
-      )) {
-        const goal = source.goalsById.get(goalId)
-        if (goal && !units.has(goal.unitId)) units.set(goal.unitId, goal)
-      }
       const cell: PlanCell = {
         resourceId,
-        owned,
-        target,
-        units: [...units.values()],
+        owned: pooled?.owned ?? owned,
+        target: pooled?.target ?? target,
+        units: unitsOfGoals(
+          [...goalIds].toSorted((a, b) => priorityOf(a) - priorityOf(b)),
+          source.goalsById
+        ),
+        countedUnits: pooled
+          ? unitsOfGoals(
+              source.goalIdsByResource.get(resourceId) ?? [],
+              source.goalsById
+            )
+          : undefined,
         nodes: [...nodes].map(([battleId, raidsPerformed]) => ({
           battleId,
           raidsPerformed,
@@ -173,7 +201,7 @@ export function buildPlanDayCells(
       return {
         cell,
         index,
-        priority: Math.min(...[...goalIds].map(priorityOf)),
+        priority: combined ? 0 : Math.min(...[...goalIds].map(priorityOf)),
       }
     }
   )

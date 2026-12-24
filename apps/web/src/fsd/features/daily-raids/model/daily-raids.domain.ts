@@ -71,6 +71,11 @@ export type DailyRaidResourceProgress = {
   target: number
 }
 
+/** Combine goals: a resource's have/need over every goal, with the goals still short of it. */
+export type CombinedResourceProgress = DailyRaidResourceProgress & {
+  goalIds: readonly string[]
+}
+
 export type DailyRaidResourceUrgency = {
   days: number
   energyTotal: number
@@ -204,12 +209,21 @@ export type DailyRaidsReadyViewModel = {
     string,
     DailyRaidResourceUrgency
   >
-  /** Today's Combine goals switch is on: Today lists one combined list instead of goal groups. */
+  /** Today's Combine goals switch is on: Today lists one combined list instead of goal groups, and
+   *  the plan days pool every goal too. */
   combineGoals?: boolean
   /** Combine goals only (empty otherwise): urgency per resource over every goal pooled as one. */
   resourceUrgencyByResource?: ReadonlyMap<string, DailyRaidResourceUrgency>
   /** Have/need per resource over every goal in the run: total target and what the player holds. */
   resourceTotals: ReadonlyMap<string, DailyRaidResourceProgress>
+  /** The goals `resourceTotals` counts per resource, highest priority first. */
+  goalIdsByResource: ReadonlyMap<string, readonly string[]>
+  /** Combine goals only: per plan day, `resourceTotals` for the resources it raids, moved on by the
+   *  earlier days' farming. */
+  combinedProgressByDay?: ReadonlyMap<
+    number,
+    ReadonlyMap<string, CombinedResourceProgress>
+  >
   resourceProgressByDay: ReadonlyMap<
     number,
     ReadonlyMap<string, DailyRaidResourceProgress>
@@ -268,12 +282,16 @@ export type DailyRaidsCalculationViewModel = Omit<
   | "todaysAttempts"
 >
 
-/** The HRE raid suggestions without a goal plan, with the labels their rows need. */
+/** What the page can still show without a goal plan: the HRE raid suggestions with the labels their
+ *  rows need, and where each material comes from. */
 type MissionRaidsOnly = {
   missionRaids?: MissionRaidPlan
   locationsByBattleId?: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
   /** As on the ready view: HRE offers "CE nodes only" without a goal plan too. */
   hasActiveEventBattles?: boolean
+  sourcesByResource?: DailyRaidsReadyViewModel["sourcesByResource"]
+  eligibleBattleIds?: DailyRaidsReadyViewModel["eligibleBattleIds"]
+  attemptsLeftByBattle?: DailyRaidsReadyViewModel["attemptsLeftByBattle"]
 }
 
 export type DailyRaidsViewModel =

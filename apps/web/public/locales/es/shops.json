@@ -37,12 +37,18 @@
     "dust": "Chatarra",
     "mythicDust": "Chatarra mítica",
     "xpBook": "Libro de EXP ({{rarity}})",
+    "xpBook_other": "Libros de EXP ({{rarity}})",
     "forgeBadge": "Insignia de forja {{rarity}}",
+    "forgeBadge_other": "Insignias de forja ({{rarity}})",
     "abilityBadge": "Insignia de habilidad {{rarity}}",
+    "abilityBadge_other": "Insignias de habilidad ({{rarity}})",
     "mowToken": "Ficha de máquina de guerra {{alliance}}",
+    "mowToken_other": "Fichas de máquina de guerra ({{alliance}})",
     "orb": "Orbe de ascensión {{rarity}}",
+    "orb_other": "Orbes de ascensión ({{rarity}})",
     "expeditionSpeedUp": "Aceleración de expedición",
     "equipmentPool": "Objeto {{type}} {{rarity}}",
+    "equipmentPool_other": "Objetos {{type}} ({{rarity}})",
     "seasonalEventCurrency": "Moneda del evento",
     "energy": "Energía",
     "generic": "{{name}}",
@@ -54,7 +60,8 @@
       "Imperial": "Imperio",
       "Xenos": "Xenos"
     },
-    "upgradePool": "Mejora {{rarity}} aleatoria"
+    "upgradePool": "Mejora {{rarity}} aleatoria",
+    "upgradePool_other": "Mejoras aleatorias ({{rarity}})"
   },
   "state": {
     "loading": "Cargando recomendaciones de tienda…",
