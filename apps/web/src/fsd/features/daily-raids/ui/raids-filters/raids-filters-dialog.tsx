@@ -1,25 +1,20 @@
+import { RAIDS_CAMPAIGN_TYPES } from "@/shared/lib"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { X } from "lucide-react"
 import {
-  campaignIcon,
   factionIcon,
-  gameMenuIcon,
   onslaughtAllianceIcon,
   rarityIcon,
   traitIcon,
 } from "@workspace/game-catalog"
-import type { GameIcon } from "@workspace/game-catalog"
-import {
-  campaignIdSchema,
-  factionOrder,
-  playableAlliances,
-} from "@workspace/game-domain"
+import { factionOrder, playableAlliances } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import {
+  campaignTypeIcons,
   EntityIcon,
   MultiSelect,
   ResponsiveDialog,
@@ -36,32 +31,16 @@ import { toById, useCatalogDataset } from "@/shared/local-data"
 import { listEnemyTraits } from "../../model/battle-enemy-traits"
 import {
   emptyRaidsFilters,
-  RAIDS_CAMPAIGN_TYPES,
   RAIDS_SLOT_OPTIONS,
   RAIDS_UPGRADE_RARITIES,
 } from "../../model/raids-filters/raids-filters.domain"
-import type {
-  RaidsCampaignType,
-  RaidsFilters,
-} from "../../model/raids-filters/raids-filters.domain"
+import type { RaidsFilters } from "../../model/raids-filters/raids-filters.domain"
 import {
   pruneFactions,
   toFactionAlliance,
 } from "../../model/raids-filters/prune-factions"
 import { useRaidsFilters } from "../../model/raids-filters/use-raids-filters"
 import { LabeledField, Section } from "./raids-filters-fields"
-
-// Each campaign type by its game icon: storyline tiers by Indomitus' (where Normal and Early
-// nodes live), an event's Standard tier by the campaign event mode, Extremis by the first event's.
-const indomitus = campaignIdSchema.parse("campaign1")
-const campaignTypeIcons: Record<RaidsCampaignType, GameIcon | undefined> = {
-  Elite: campaignIcon(campaignIdSchema.parse("elite1"), "Elite"),
-  Extremis: campaignIcon(campaignIdSchema.parse("eventCampaign1"), "Extremis"),
-  Standard: gameMenuIcon("campaignEvent"),
-  Mirror: campaignIcon(campaignIdSchema.parse("mirror1"), "Mirror"),
-  Normal: campaignIcon(indomitus, "Standard"),
-  Early: campaignIcon(indomitus, "Standard"),
-}
 
 const noFactionAlliance: ReadonlyMap<string, string> = new Map()
 

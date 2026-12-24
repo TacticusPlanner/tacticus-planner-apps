@@ -8,6 +8,7 @@ const SUMMARY_PARTS = [
   "personalTacticusApiKey",
   "tacticusUserId",
   "guildApiToken",
+  "planningSettings",
   "onslaughtProgress",
   "campaignEventProgress",
 ] as const
@@ -26,6 +27,8 @@ export type ImportSummary = {
 
 /** What an import brought across, for the short summary shown above its full report. */
 export function importSummary(result: ImportV1ProfileResult): ImportSummary {
+  // A part is absent from a response of an API that predates it.
+  const parts: Partial<Pick<ImportV1ProfileResult, SummaryPartKey>> = result
   return {
     goals: result.outcomes.filter(
       (outcome) => bucketForCode(outcome.code) === "imported"
@@ -36,7 +39,7 @@ export function importSummary(result: ImportV1ProfileResult): ImportSummary {
     rosterSnapshots: (result.rosterSnapshotOutcomes ?? []).filter(
       (outcome) => outcome.status === "imported"
     ).length,
-    parts: SUMMARY_PARTS.filter((key) => result[key].status === "Imported"),
+    parts: SUMMARY_PARTS.filter((key) => parts[key]?.status === "Imported"),
   }
 }
 

@@ -79,7 +79,8 @@ vi.mock(
   })
 )
 
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async () => ({
+  ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   xpBookRarityOptions: [
     "Common",
     "Uncommon",

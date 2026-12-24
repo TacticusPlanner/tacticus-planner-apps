@@ -16,6 +16,7 @@ const ALL_SELECTED: V1ImportSelection = {
   tacticusUserId: true,
   guildApiToken: true,
   goals: true,
+  planningSettings: true,
   onslaughtProgress: true,
   campaignEventProgress: true,
   legendaryEventPlans: true,

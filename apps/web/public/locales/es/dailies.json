@@ -10,7 +10,7 @@
   },
   "tabs": {
     "raids": "Incursiones",
-    "raidsDescription": "Gasta la energía de hoy en tus objetivos activos por orden de prioridad.",
+    "raidsDescription": "Gasta la energía de hoy en tus objetivos activos.",
     "hse": "HSE",
     "hseDescription": "Haz incursiones donde el evento de pantalla de inicio actual da puntos.",
     "hre": "HRE",
@@ -291,8 +291,8 @@
     "shards": "Fragmentos de {{unit}}"
   },
   "plan": {
-    "combinedNote": "Combinar objetivos está activado: este plan trata todos los objetivos como una sola lista, igual que Diarias › Incursiones. Cada cantidad incluye todos los objetivos. Las fechas de Objetivos siguen la prioridad de los objetivos.",
-    "combinedChange": "Cambiar en Incursiones",
+    "combinedNote": "El orden de incursiones es Combinado: este plan trata todos los objetivos como una sola lista, así que cada cantidad incluye todos los objetivos.",
+    "combinedChange": "Cambiar en los ajustes de planificación",
     "summary": {
       "days": "Días totales",
       "energy": "Energía total",
@@ -341,7 +341,9 @@
       "first": "← Día {{day}}",
       "last": "Día {{day}} →",
       "hint": "Haz clic en una unidad para resaltar sus mejoras en todos los días."
-    }
+    },
+    "visitNote": "Las opciones del plan elegidas en Incursiones cambian este plan durante esta visita: {{options}}. Las fechas de los objetivos siguen tus ajustes de planificación.",
+    "visitChange": "Cambiar en Incursiones"
   },
   "tour": {
     "guildRaids": {
@@ -400,7 +402,7 @@
         },
         "quickFilters": {
           "title": "Opciones del plan",
-          "content": "Cambia el plan de hoy durante un día. Menos incursiones usa los lugares que necesitan menos tickets de incursión para los mismos materiales. Combinar objetivos combina los materiales de todos los objetivos y los farmea como si fueran un solo objetivo. Plan › Calendario también sigue Combinar objetivos; las fechas de Objetivos no cambian."
+          "content": "Cambia el plan durante esta visita. Cada opción hace lo contrario de tus ajustes de planificación: por ejemplo, Combinar objetivos farmea los materiales de todos los objetivos como si fueran uno solo, y se llama Por prioridad cuando tu cuenta ya los combina. Plan › Calendario también las sigue; las fechas de los objetivos siguen los ajustes de planificación."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -712,20 +714,30 @@
       "fewerRaids": "Menos incursiones",
       "combineGoals": "Combinar objetivos",
       "raidableOnly": "Solo incursionables",
-      "ceNodesOnly": "Solo evento de campaña"
+      "ceNodesOnly": "Solo evento de campaña",
+      "tiedLocations": "Todos los lugares empatados",
+      "byPriority": "Por prioridad",
+      "withManual": "Con batallas manuales"
     },
     "help": {
       "fewerRaids": "Cuando varios lugares cuestan la misma energía por objeto, incursiona solo en los de más energía por batalla. Mismos materiales con la misma energía, en menos incursiones. Útil cuando te quedan pocos tickets de incursión.",
       "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy y Plan › Calendario como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad.",
       "raidableOnly": "Omite las batallas que aún no puedes incursionar (menos de 3 medallas) e incursiona otras ubicaciones para los mismos materiales. Un material sin ubicación incursionable aparece como bloqueado.",
-      "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos."
+      "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos.",
+      "tiedLocations": "Tus ajustes de planificación usan Menos incursiones. Con esto se incursiona en todos los lugares que cuestan la misma energía por objeto, no solo en los de más energía por batalla.",
+      "byPriority": "Tus ajustes de planificación combinan todos los objetivos en una lista. Con esto se planifica objetivo por objetivo, por orden de prioridad.",
+      "withManual": "Tus ajustes de planificación omiten las batallas que aún no puedes incursionar (menos de 3 medallas). Con esto también cuentan, marcadas para jugarlas manualmente."
     },
     "note": {
       "fewerRaids": "Menos incursiones: se usan los lugares empatados con más energía por batalla, así los mismos materiales requieren menos incursiones.",
-      "combineGoals": "Combinar objetivos: las incursiones de hoy y Plan › Calendario tratan todos los objetivos como una sola lista, primero los materiales que más tardan en completarse. Las fechas de Objetivos siguen la prioridad de los objetivos.",
+      "combineGoals": "Combinar objetivos: todos los objetivos son una sola lista, primero los materiales que más tardan en completarse.",
       "raidableOnly": "Solo incursionables: las batallas que hay que jugar manualmente se sustituyen por ubicaciones incursionables.",
-      "ceNodesOnly": "Solo evento de campaña: Filtros › Ubicaciones › Tipos está en Estándar y Extremis."
-    }
+      "ceNodesOnly": "Solo evento de campaña: Filtros › Ubicaciones › Tipos está en Estándar y Extremis.",
+      "tiedLocations": "Todos los lugares empatados: se usan todos los lugares que cuestan la misma energía por objeto.",
+      "byPriority": "Por prioridad: los objetivos se planifican uno a uno, por orden de prioridad.",
+      "withManual": "Con batallas manuales: también cuentan las batallas que tienes que jugar tú."
+    },
+    "visitOnly": "Estas opciones cambian Incursiones, HSE, HRE y Plan › Calendario solo durante esta visita. Las fechas de los objetivos siguen tus ajustes de planificación."
   },
   "hse": {
     "title": "Evento de pantalla de inicio",

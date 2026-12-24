@@ -1,3 +1,9 @@
+import {
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import { useMemo } from "react"
 import type { BattleId } from "@workspace/game-domain"
 
@@ -51,8 +57,8 @@ export type HomeScreenEventLocationsState =
 /**
  * The Dailies > HSE list with "Ignore goals" on (`selectEventLocations`): every point-earning
  * location, goals ignored and energy unlimited. It honors the persisted Raids Filters (evaluated
- * without a material) and "Raidable only" (battles to play manually left out), skips locked
- * locations (the shared eligibility, which only admits event-campaign nodes while their campaign is
+ * without a material), skips locked locations and, with "Raidable only" on, battles to play manually
+ * (the shared eligibility, which only admits event-campaign nodes while their campaign is
  * the active campaign event) and locations with no attempts left today, and reads the inventory for
  * each location's drop. `order: "energy"` ranks by drop efficiency (`buildLocationDrops`: energy per
  * item against the cheapest location for the same item among the eligible, passing locations).
@@ -64,8 +70,8 @@ export function useHomeScreenEventLocations(
     order = "points",
   }: { quickFilters?: TodayQuickFilterOptions; order?: EventFarmOrder } = {}
 ): HomeScreenEventLocationsState {
-  const raidableOnly = quickFilters?.raidableOnly ?? false
-  const fewerRaids = quickFilters?.fewerRaids ?? false
+  const { raid: accountRaidSettings } = useStoredPlanRaidSettings()
+  const { fewerRaids, raidableOnly } = quickFilters ?? accountRaidSettings
   const {
     campaignName: campaignDisplayName,
     difficultyLabel: campaignDifficultyLabel,
@@ -88,11 +94,10 @@ export function useHomeScreenEventLocations(
       : undefined
   const npcsById = npcsRead.status === "ready" ? npcsRead.data : undefined
   const {
-    availableBattles,
-    manualBattleIds,
+    farmableBattles,
     todaysBattleAttempts,
     ready: eligibilityReady,
-  } = useEligibleCampaignBattles(battles, campaignDefinitions)
+  } = useEligibleCampaignBattles(battles, campaignDefinitions, { raidableOnly })
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
   const inventoryShardsRead = usePlayerChunk("inventory-shards")
   const inventoryUpgrades =
@@ -142,12 +147,12 @@ export function useHomeScreenEventLocations(
   const pointsByBattleId = useMemo(() => {
     const eventGroupIds = eventCampaignGroupIds(campaignDefinitions ?? [])
     return new Map(
-      availableBattles.map((battle) => [
+      farmableBattles.map((battle) => [
         battle.id,
         battleEventPoints(rule, battle, npcsById ?? new Map(), eventGroupIds),
       ])
     )
-  }, [availableBattles, campaignDefinitions, rule, npcsById])
+  }, [farmableBattles, campaignDefinitions, rule, npcsById])
   const attemptsLeftByBattle = useMemo(
     () =>
       buildAttemptsLeftByBattle(
@@ -159,27 +164,36 @@ export function useHomeScreenEventLocations(
 
   const passesFilter = useMemo(
     () => (battleId: string) => {
-      if (raidableOnly && manualBattleIds.has(battleId)) return false
       const battle = filterBattlesById.get(battleId)
       return !battle || passLocationFilter(battle, filters)
     },
-    [raidableOnly, manualBattleIds, filterBattlesById, filters]
+    [filterBattlesById, filters]
   )
+  const locationRules = useRaidLocationRules(battles, campaignDefinitions)
   // Only built for the energy order: it walks every material's farm locations.
   const dropByBattleId = useMemo(() => {
     if (order !== "energy") return undefined
     const passing = new Map(
-      availableBattles
+      farmableBattles
         .filter((battle) => passesFilter(battle.id))
         .flatMap((battle) => {
           const domain = allBattlesById.get(battle.id)
           return domain ? [[battle.id, domain] as const] : []
         })
     )
+    // Without the locations the account's matrix leaves out, so a node ranks by an allowed drop.
+    const allowedUpgrades = withLocationRules(
+      toById(upgrades ?? []),
+      locationRules
+    )
+    const allowedCharacters = withShardLocationRules(
+      toById(characters ?? []),
+      locationRules
+    )
     return buildLocationDrops(
       [
-        ...(upgrades ?? []),
-        ...(characters ?? []).map((character) => ({
+        ...allowedUpgrades.values(),
+        ...[...allowedCharacters.values()].map((character) => ({
           id: shardResourceId(character.id),
           farmLocations: character.shardLocations.filter(
             (location) => !location.isMythic
@@ -190,16 +204,17 @@ export function useHomeScreenEventLocations(
     )
   }, [
     order,
-    availableBattles,
+    farmableBattles,
     passesFilter,
     allBattlesById,
     upgrades,
     characters,
+    locationRules,
   ])
 
   const locations = useMemo(() => {
     return selectEventLocations({
-      battles: availableBattles.map((battle) => ({
+      battles: farmableBattles.map((battle) => ({
         id: battle.id,
         energyCost: battle.energyCost,
         dailyAttempts: battle.dailyAttempts,
@@ -212,7 +227,7 @@ export function useHomeScreenEventLocations(
       fewerRaids,
     })
   }, [
-    availableBattles,
+    farmableBattles,
     pointsByBattleId,
     attemptsLeftByBattle,
     passesFilter,

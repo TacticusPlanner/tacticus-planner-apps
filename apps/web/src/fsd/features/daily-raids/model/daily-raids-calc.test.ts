@@ -1196,7 +1196,7 @@ describe("daily raid derivation", () => {
       unlockShardCostsById: new Map(),
       getCharacter: () => undefined,
       dailyEnergy: 120,
-      quickFilters: { fewerRaids: false, combineGoals: true },
+      raidSettings: { fewerRaids: false, combineGoals: true },
       referenceDate: new Date("2026-01-01T00:00:00.000Z"),
     })
 
@@ -2028,7 +2028,7 @@ describe("Upgrade goals in the plan", () => {
     combineGoals = false
   ) => {
     const result = calculateDailyRaids({
-      quickFilters: { fewerRaids: false, combineGoals },
+      raidSettings: { fewerRaids: false, combineGoals },
       members: details.map((detail) => ({ goal: detail })),
       details,
       playerCharacterById: new Map(),

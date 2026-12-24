@@ -15,6 +15,7 @@ export const defaultPlanningSettings: PlanningSettings = {
   preferences: [],
   revision: 0,
   legendaryEventTileHidden: [],
+  excludedRaidLocations: [],
 }
 
 /** An on/off account preference (spec: user preference flags): listed in `preferences` when on. Every
@@ -32,6 +33,13 @@ export function hasPreference(
   flag: UserPreference
 ): boolean {
   return (settings.preferences ?? []).includes(flag)
+}
+
+/** The raid locations no plan may use. A settings read cached before they were served allows all. */
+export function excludedLocationsOf(
+  settings: Partial<Pick<PlanningSettings, "excludedRaidLocations">>
+): PlanningSettings["excludedRaidLocations"] {
+  return settings.excludedRaidLocations ?? []
 }
 
 /** Whether the player watches the daily Legendary Event ad (on unless Skip daily ads is). */

@@ -4,6 +4,12 @@ import { factionRank, groupByFaction } from "@workspace/game-domain"
 import type { FactionGroup, UnitId } from "@workspace/game-domain"
 import type { CampaignDefinitionStorageModel } from "@workspace/game-catalog"
 
+import {
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import { useEligibleCampaignBattles } from "@/entities/player-data-override"
 import {
   mapCampaignBattleStorageToDomain,
@@ -31,10 +37,10 @@ export function useGoalCatalog() {
   const { t } = useTranslation(["characters", "factions"])
 
   const charactersRead = useCatalogDataset("characters", toById)
-  const charactersById = readyData(charactersRead)
+  const catalogCharactersById = readyData(charactersRead)
 
   const upgradesRead = useUpgradesById()
-  const upgradesById = readyData(upgradesRead) ?? emptyUpgradesById
+  const catalogUpgradesById = readyData(upgradesRead) ?? emptyUpgradesById
 
   // Battle economics (energy cost) for the estimation engine (plan §16 phase 4) — mirrors
   // `pages/library/.../use-character-lookup-catalog.ts`'s `battlesById`, duplicated for the same
@@ -47,11 +53,31 @@ export function useGoalCatalog() {
     readyData(
       useCatalogDataset("campaign-definitions", toReleaseTypeByGroupId)
     ) ?? emptyReleaseTypeByGroupId
+  // The account's raid locations matrix, carried by the farm locations themselves, so every estimate
+  // and location default built from this catalog follows it.
+  const locationRules = useRaidLocationRules(
+    campaignBattles,
+    campaignDefinitions
+  )
+  const upgradesById = useMemo(
+    () => withLocationRules(catalogUpgradesById, locationRules),
+    [catalogUpgradesById, locationRules]
+  )
+  const charactersById = useMemo(
+    () =>
+      catalogCharactersById &&
+      withShardLocationRules(catalogCharactersById, locationRules),
+    [catalogCharactersById, locationRules]
+  )
+  // Raid order and "Fewer raids", for the estimates.
+  const { raid: raidSettings } = useStoredPlanRaidSettings()
   // Only eligible nodes are farmable: the same rule Today and Raids Plan use (standing nodes
-  // reached; event nodes only for the active event and once reached), applied through the
+  // reached; event nodes only for the active event and once reached; no manual battles while
+  // "Raidable only" is on), applied through the
   // daily-raids public API so every estimate consumer (Goals, Insights, blockers, per-project)
   // chooses from the same set. Not-yet-loaded event inputs mean no event node is eligible.
   const {
+    farmableBattles,
     availableBattles,
     progressReachedBattles,
     campaignProgressByKey,
@@ -60,6 +86,15 @@ export function useGoalCatalog() {
     retry: retryEligibility,
   } = useEligibleCampaignBattles(campaignBattles, campaignDefinitions)
   const battlesById = useMemo(
+    () =>
+      new Map(
+        farmableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
+      ),
+    [farmableBattles]
+  )
+  // The same nodes with the ones "Raidable only" leaves out: what a location picker names and offers.
+  // Estimates never read it.
+  const availableBattlesById = useMemo(
     () =>
       new Map(
         availableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
@@ -200,10 +235,13 @@ export function useGoalCatalog() {
     mowsById,
     upgradesById,
     battlesById,
+    availableBattlesById,
     reachedBattlesById,
     allBattlesById,
     campaignProgressByKey,
     campaignDefinitions,
+    locationRules,
+    raidSettings,
     ascensionCostsById,
     unlockShardCostsById,
     mowUpgradeCostsByLevel,

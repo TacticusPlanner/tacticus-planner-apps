@@ -6,19 +6,16 @@ import {
   RaidsFiltersTrigger,
   TodayQuickFilterChips,
 } from "@/features/daily-raids"
-import type { useTodayQuickFilters } from "@/features/daily-raids"
+import type { TodayQuickFilters } from "@/features/daily-raids"
 import { PageToolbar } from "@/shared/ui"
 
 import type { DailiesOutletContext } from "./dailies-layout"
 
-type QuickFilters = ReturnType<typeof useTodayQuickFilters>[0]
-
 /** The raid list's own controls, shown only while the page has a raid list. */
 export type DailiesEventRaidControls = {
-  quickFilters: QuickFilters
-  onQuickFiltersChange: (next: QuickFilters) => void
+  quickFilters: TodayQuickFilters
   /** Chips that change nothing on this page. */
-  hiddenQuickFilters?: readonly QuickFilters[number][]
+  hiddenQuickFilters?: readonly TodayQuickFilters["value"][number][]
   /** Chips of this page's own, after Today's quick filters (HSE's "Ignore goals"). */
   extraChips?: ReactNode
 }
@@ -55,8 +52,9 @@ export function DailiesEventToolbar({
           <TodayQuickFilterChips
             extra={raids.extraChips}
             hidden={raids.hiddenQuickFilters}
-            onChange={raids.onQuickFiltersChange}
-            value={raids.quickFilters}
+            account={raids.quickFilters.account}
+            onChange={raids.quickFilters.onChange}
+            value={raids.quickFilters.value}
           />
         ) : undefined
       }

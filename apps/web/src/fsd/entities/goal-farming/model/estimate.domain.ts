@@ -267,6 +267,8 @@ export type EstimateBlockedReason =
   | "NoFarmLocation"
   | "FarmingOverrideUnavailable"
   | "InsufficientDailyEnergy"
+  /** Every farm node is of a campaign type the account's planning settings rule out for the material. */
+  | "LocationRules"
   | "SimulationLimit"
   | "UnsupportedCost"
   /** Every farm node failed the caller's `FarmNodeFilter` (Today/Bonus Raids Filters only). */
@@ -276,6 +278,11 @@ export type EstimateBlockedReason =
   | "HreRunning"
   /** The same, for a hero whose Hero Release Event is scheduled but hasn't started. */
   | "HreUpcoming"
+
+/** Whether a need is blocked for lack of a campaign node to farm: none reached, or none the planning
+ *  settings allow. What would unlock one, or another source, helps with both. */
+export const lacksFarmLocation = (reason: EstimateBlockedReason): boolean =>
+  reason === "NoFarmLocation" || reason === "LocationRules"
 
 /** One residual need (after inventory) with no usable supported source. */
 export interface EstimateBlocker {

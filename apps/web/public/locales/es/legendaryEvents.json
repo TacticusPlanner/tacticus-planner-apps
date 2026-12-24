@@ -1628,7 +1628,11 @@
       },
       "skip": "No sugerir a {{name}}",
       "skipped": "Sin sugerir:",
-      "unskip": "Volver a sugerir a {{name}}"
+      "unskip": "Volver a sugerir a {{name}}",
+      "leftOutSummary_one": "Tus ajustes de planificación omitieron mejoras de {{count}} unidad",
+      "leftOutSummary_other": "Tus ajustes de planificación omitieron mejoras de {{count}} unidades",
+      "leftOutBody": "Estas mejoras necesitan materiales que, entre las batallas que has alcanzado, solo se consiguen en batallas que tus ajustes de planificación omiten: las de menos de 3 medallas con «Solo incursionables» activado, o los tipos desmarcados en «Lugares de incursión». Cambia esos ajustes para contarlas.",
+      "leftOutSettings": "Abrir ajustes de planificación"
     },
     "teams": {
       "yours": "Tuyo",

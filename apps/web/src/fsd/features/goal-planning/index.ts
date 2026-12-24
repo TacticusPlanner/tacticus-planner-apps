@@ -91,7 +91,7 @@ export {
   useLockedNodes,
   type LockedNode,
 } from "./model/unlock-paths/use-locked-nodes"
-export { farmUnlockDistance } from "./model/unlock-paths/farm-unlock-distance"
+export { farmUnlockDistanceText } from "./model/unlock-paths/farm-unlock-distance-text"
 export { LockedNodesOf } from "./ui/unlock-paths/locked-nodes-of"
 export { isOnlyMemberOf } from "./model/projects/project-removal"
 export { useGoalsProjectScope } from "./model/projects/use-goals-project-scope"

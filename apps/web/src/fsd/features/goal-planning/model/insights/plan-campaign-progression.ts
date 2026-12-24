@@ -1,6 +1,7 @@
 import type { BattleId, CampaignId } from "@workspace/game-domain"
 
 import { dropRate } from "@/entities/campaign-insight"
+import { lacksFarmLocation } from "@/entities/goal-farming"
 import type {
   EstimateOutcome,
   EstimateResourceId,
@@ -80,7 +81,7 @@ export function computeCampaignProgression(params: {
     if (estimate?.status === "Blocked") {
       for (const blocker of estimate.blockers ?? []) {
         blockedIds.add(blocker.resourceId)
-        if (blocker.reason === "NoFarmLocation") {
+        if (lacksFarmLocation(blocker.reason)) {
           add(blocked, blocker.resourceId, blocker.remaining, goal.goalId)
         }
       }
@@ -129,7 +130,7 @@ export function computeCampaignProgression(params: {
     let best = Infinity
     for (const location of params.farmLocationsById.get(id)?.farmLocations ??
       []) {
-      if (!usable(location.battleId)) continue
+      if (location.excluded || !usable(location.battleId)) continue
       const battle = params.allBattlesById.get(location.battleId)
       const rate = dropRate(location)
       if (!battle || battle.energyCost <= 0 || rate <= 0) continue
@@ -171,7 +172,12 @@ export function computeCampaignProgression(params: {
       for (const location of params.farmLocationsById.get(id)?.farmLocations ??
         []) {
         const battle = locked.get(location.battleId)
-        if (!battle || battle.energyCost <= 0 || dropRate(location) <= 0) {
+        if (
+          location.excluded ||
+          !battle ||
+          battle.energyCost <= 0 ||
+          dropRate(location) <= 0
+        ) {
           continue
         }
         closest = Math.min(closest ?? Infinity, battle.battleIndex)

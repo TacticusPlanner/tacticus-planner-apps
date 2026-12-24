@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { Rarity } from "@workspace/game-domain"
 import { Button } from "@workspace/ui/components/button"
@@ -12,6 +12,7 @@ import {
 } from "@workspace/ui/components/select"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { Slider } from "@workspace/ui/components/slider"
+import { Switch } from "@workspace/ui/components/switch"
 
 import { apiErrorText } from "@/shared/api"
 import { useCatalogDataset } from "@/shared/local-data"
@@ -24,11 +25,13 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
+  SegmentedControl,
 } from "@/shared/ui"
 
 import { energySourceLabel, toDailyEnergyTiers } from "../model/energy-tiers"
 import { xpBookRarityOptions } from "../model/types"
 import { usePlanningSettingsEditor } from "../model/use-planning-settings-editor"
+import { RaidLocationsField } from "./raid-locations-field"
 
 /**
  * The one Planning Settings dialog, reused from both Plan > Goals (`/plan/goals`) and Dailies >
@@ -39,15 +42,23 @@ import { usePlanningSettingsEditor } from "../model/use-planning-settings-editor
 export function PlanningSettingsDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Where focus goes on close, when a changed setting can remove the button that opened it. */
+  onCloseAutoFocus?: (event: Event) => void
 }) {
   const { t } = useTranslation(["common", "progression"])
   const [error, setError] = useState<string | null>(null)
   const editor = usePlanningSettingsEditor((caught) => {
     setError(apiErrorText(caught, t("goals.planningSettings.error")))
   })
+  /** A change starts clean: the previous one's error no longer applies. */
+  const change = (apply: () => void) => {
+    setError(null)
+    apply()
+  }
   const tiersRead = useCatalogDataset("global-values", toDailyEnergyTiers)
   const tiers = tiersRead.status === "ready" ? tiersRead.data : null
   const { dailyEnergy } = editor
@@ -60,7 +71,8 @@ export function PlanningSettingsDialog({
   return (
     <ResponsiveDialog
       data-testid="planning-settings-dialog"
-      width="narrow"
+      width="form"
+      onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={onOpenChange}
       open={open}
     >
@@ -106,8 +118,7 @@ export function PlanningSettingsDialog({
                 onValueCommit={([value]) => {
                   const energy = tierEnergy(value)
                   if (energy === undefined) return
-                  setError(null)
-                  editor.commitDailyEnergy(energy)
+                  change(() => editor.commitDailyEnergy(energy))
                 }}
               />
               <div className="flex justify-between text-xs text-muted-foreground">
@@ -128,8 +139,7 @@ export function PlanningSettingsDialog({
           <FieldLabel>{t("goals.planningSettings.xpBookRarity")}</FieldLabel>
           <Select
             onValueChange={(value) => {
-              setError(null)
-              editor.changeXpBookRarity(value as Rarity)
+              change(() => editor.changeXpBookRarity(value as Rarity))
             }}
             value={editor.xpBookRarity}
           >
@@ -152,13 +162,65 @@ export function PlanningSettingsDialog({
           </p>
         </Field>
 
+        <div className="flex flex-col gap-2">
+          <SegmentedControl
+            label={t("goals.planningSettings.raidOrder")}
+            onValueChange={(order) => {
+              change(() => editor.changeCombineGoals(order === "combined"))
+            }}
+            options={[
+              {
+                value: "byPriority",
+                label: t("goals.planningSettings.raidOrderByPriority"),
+              },
+              {
+                value: "combined",
+                label: t("goals.planningSettings.raidOrderCombined"),
+              },
+            ]}
+            stacked
+            testId="planning-settings-raid-order"
+            value={editor.combineGoals ? "combined" : "byPriority"}
+          />
+          <p className="text-sm text-muted-foreground">
+            {editor.combineGoals
+              ? t("goals.planningSettings.raidOrderCombinedHint")
+              : t("goals.planningSettings.raidOrderByPriorityHint")}
+          </p>
+        </div>
+
+        <SettingSwitch
+          checked={editor.fewerRaids}
+          hint={t("goals.planningSettings.fewerRaidsHint")}
+          label={t("goals.planningSettings.fewerRaids")}
+          onCheckedChange={(on) => change(() => editor.changeFewerRaids(on))}
+          testId="planning-settings-fewer-raids"
+        />
+        <SettingSwitch
+          checked={editor.raidableOnly}
+          hint={t("goals.planningSettings.raidableOnlyHint")}
+          label={t("goals.planningSettings.raidableOnly")}
+          onCheckedChange={(on) => change(() => editor.changeRaidableOnly(on))}
+          testId="planning-settings-raidable-only"
+        />
+
+        <RaidLocationsField
+          excluded={editor.excludedLocations}
+          onAllowAll={() => change(editor.allowAllLocations)}
+          onAllowedChange={(cell, allowed) =>
+            change(() => editor.changeLocationAllowed(cell, allowed))
+          }
+        />
+      </ResponsiveDialogBody>
+      <ResponsiveDialogFooter>
         {error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p
+            className="text-sm text-destructive max-md:basis-full md:mr-auto"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
-      </ResponsiveDialogBody>
-      <ResponsiveDialogFooter>
         <Button
           data-testid="planning-settings-done"
           onClick={() => onOpenChange(false)}
@@ -167,5 +229,40 @@ export function PlanningSettingsDialog({
         </Button>
       </ResponsiveDialogFooter>
     </ResponsiveDialog>
+  )
+}
+
+/** One on/off setting: its name and what it does, with the switch at the right. */
+function SettingSwitch({
+  label,
+  hint,
+  checked,
+  onCheckedChange,
+  testId,
+}: {
+  label: string
+  hint: string
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  testId: string
+}) {
+  const id = useId()
+  const hintId = useId()
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-0.5">
+        <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        <p className="text-sm text-muted-foreground" id={hintId}>
+          {hint}
+        </p>
+      </div>
+      <Switch
+        aria-describedby={hintId}
+        checked={checked}
+        data-testid={testId}
+        id={id}
+        onCheckedChange={onCheckedChange}
+      />
+    </div>
   )
 }

@@ -34,6 +34,7 @@ const FARMING = vi.hoisted(() => ({
       })),
     missingOnslaughtAlliances: new Set<string>(),
     shardSources: () => undefined,
+    leftOutUnitIds: new Set<string>(),
   }),
 }))
 vi.mock("@/features/upgrade-farming/model/use-upgrade-farming-days", () => ({

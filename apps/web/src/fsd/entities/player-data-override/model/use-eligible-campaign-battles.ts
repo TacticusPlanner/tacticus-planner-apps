@@ -12,8 +12,10 @@ import {
   buildCampaignProgressByKey,
   progressReachedCampaignBattles,
   manualBattleIds,
+  planFarmableBattles,
 } from "./campaign-event-eligibility"
 import { useQuery } from "@tanstack/react-query"
+import { useStoredPlanRaidSettings } from "@/entities/planning-setting/@x/player-data-override"
 import { battleProgressQueries } from "../api/battle-progress.queries"
 import { campaignEventProgressQueries } from "../api/campaign-event-progress.queries"
 import { buildEffectiveCampaignEventProgress } from "./campaign-event-progress"
@@ -29,7 +31,8 @@ import {
  * same set. `manualBattleIds` are the eligible battles that must be played, not raided (the standing
  * and event frontiers plus the player's battle progress overrides below 3 medals); a failed override load
  * leaves only the frontiers manual rather than blocking planning. Until a chunk loads it counts as empty: event nodes are ineligible and only the first
- * standing node of each track is reachable (no false date before hydration). `liveProgress`
+ * standing node of each track is reachable (no false date before hydration). Planners farm
+ * `farmableBattles`, which applies the account's "Raidable only". `liveProgress`
  * (undefined until read, null before its first sync), `ready` and `isError` (a failed chunk read or
  * override load) let callers tell whether hydration finished. `todaysBattleAttempts` are the synced
  * battle attempts that count for today: none while they are a previous day's (see
@@ -37,7 +40,11 @@ import {
  */
 export function useEligibleCampaignBattles(
   battles: CampaignBattleStorageModel[] | undefined,
-  campaignDefinitions: CampaignDefinitionStorageModel[] | undefined
+  campaignDefinitions: CampaignDefinitionStorageModel[] | undefined,
+  options?: {
+    /** Replaces the account's "Raidable only" (Raids' chip for this visit). */
+    raidableOnly?: boolean
+  }
 ) {
   const isAuthenticated = useIsAuthenticated()
   const liveProgressRead = usePlayerChunk("live-progress")
@@ -111,6 +118,8 @@ export function useEligibleCampaignBattles(
       campaignProgressByKey,
     ]
   )
+  const { raid, ready: raidSettingsReady } = useStoredPlanRaidSettings()
+  const raidableOnly = options?.raidableOnly ?? raid.raidableOnly
   const battleOverrides = battleOverridesQuery.data?.battles
   const manualIds = useMemo(
     () =>
@@ -129,7 +138,15 @@ export function useEligibleCampaignBattles(
       battleOverrides,
     ]
   )
+  const farmableBattles = useMemo(
+    () => planFarmableBattles(reachedBattles, manualIds, raidableOnly),
+    [reachedBattles, manualIds, raidableOnly]
+  )
   return {
+    /** What every plan and estimate farms: the reached battles, without the manual ones while the
+     *  plan's "Raidable only" is on, else with each marked `manual` so it loses ties. */
+    farmableBattles,
+    /** Every reached battle, manual ones included: for lists of places, never for planning. */
     availableBattles: reachedBattles,
     progressReachedBattles,
     manualBattleIds: manualIds,
@@ -140,6 +157,7 @@ export function useEligibleCampaignBattles(
       liveProgressRead.status === "ready" &&
       campaignProgressRead.status === "ready" &&
       campaignEventProgress.ready &&
+      raidSettingsReady &&
       (!isAuthenticated ||
         battleOverridesQuery.isSuccess ||
         battleOverridesQuery.isError),

@@ -31,8 +31,9 @@ export function mapUpgradeStorageToDomain(
   }
 }
 
+/** `manual` is not a catalog field: the player's eligibility adds it (`farmableBattles`). */
 export function mapCampaignBattleStorageToDomain(
-  record: CampaignBattleStorageModel
+  record: CampaignBattleStorageModel & { manual?: boolean }
 ): Battle & { id: string } {
   return {
     id: record.id,
@@ -43,6 +44,7 @@ export function mapCampaignBattleStorageToDomain(
     battleIndex: record.battleIndex,
     energyCost: record.energyCost,
     dailyAttempts: record.dailyAttempts,
+    ...(record.manual ? { manual: true } : {}),
   }
 }
 

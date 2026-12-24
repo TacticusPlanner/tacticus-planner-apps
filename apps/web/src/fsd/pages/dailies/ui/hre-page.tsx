@@ -18,7 +18,6 @@ import {
   HreRaidsDetails,
   HreRaidsSummary,
   RaidState,
-  todayQuickFilterOptions,
   useHreRaids,
   useTodayQuickFilters,
 } from "@/features/daily-raids"
@@ -121,7 +120,7 @@ export function HrePage() {
   const battleDialog = useCampaignBattleDialog()
   const context = useOutletContext<DailiesOutletContext>()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [quickFilters, setQuickFilters] = useTodayQuickFilters()
+  const quickFilters = useTodayQuickFilters()
   const state = useHreInstance(searchParams.get(EVENT_PARAM))
   const ready = state.status === "ready" ? state : null
   const stale = ready?.stale ?? false
@@ -354,7 +353,7 @@ export function HrePage() {
   const raids = useHreRaids({
     request: event && !past ? request : null,
     projectId: context.projectId,
-    quickFilters: todayQuickFilterOptions(quickFilters),
+    quickFilters: quickFilters.options,
     onShowLocation: (target) => {
       battleDialog.show(target)
       captureEvent({ type: "hre_location_opened" })
@@ -617,11 +616,10 @@ export function HrePage() {
           event && !past
             ? {
                 quickFilters,
-                onQuickFiltersChange: setQuickFilters,
                 // "CE nodes only" only while a campaign event with reached nodes runs, or while on.
                 hiddenQuickFilters:
                   raids.hasActiveEventBattles ||
-                  quickFilters.includes("ceNodesOnly")
+                  quickFilters.value.includes("ceNodesOnly")
                     ? HRE_HIDDEN_QUICK_FILTERS
                     : [...HRE_HIDDEN_QUICK_FILTERS, "ceNodesOnly"],
               }

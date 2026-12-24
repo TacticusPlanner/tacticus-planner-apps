@@ -680,6 +680,28 @@ type DailyRaidsSortChangedEvent = {
   sort: "time" | "rarity"
 }
 
+/** A plan option chip on Raids, HSE or HRE was turned on or off: how often players want another plan
+ *  than their planning settings for one visit. The option is what the chip does when on. */
+type DailyRaidsPlanOptionToggledEvent = {
+  type: "daily_raids_plan_option_toggled"
+  option:
+    | "fewerRaids"
+    | "tiedLocations"
+    | "combineGoals"
+    | "byPriority"
+    | "raidableOnly"
+    | "withManual"
+    | "ceNodesOnly"
+  isOn: boolean
+}
+
+/** A raid setting was changed in Planning settings: which ones players move off the defaults. */
+type PlanningSettingChangedEvent = {
+  type: "planning_setting_changed"
+  setting: "raidOrder" | "fewerRaids" | "raidableOnly" | "raidLocations"
+  value: "byPriority" | "combined" | "on" | "off" | "allowed" | "leftOut"
+}
+
 /** How navigation search was opened: the Ctrl/⌘ K shortcut, the desktop top bar's search button,
  *  the phone's Menu (the bar's More button), or the phone Home's search field. */
 type NavigationSearchSource =
@@ -974,6 +996,8 @@ export type AnalyticsEvent =
   | RosterSnapshotManagedEvent
   | DailyRaidsGroupingChangedEvent
   | DailyRaidsSortChangedEvent
+  | DailyRaidsPlanOptionToggledEvent
+  | PlanningSettingChangedEvent
   | NavigationSearchOpenedEvent
   | MobileNavTappedEvent
   | HomeItemTappedEvent

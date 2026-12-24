@@ -21,6 +21,9 @@ export interface FarmLocation {
   // type-checking without new per-call-site normalization; a consumer that cares about the
   // distinction (only `selectFarmNodes`'s tie-break) treats an absent key the same as `null`.
   expectedGold?: number | null
+  // The account's planning settings rule this battle out for this resource (`withLocationRules`): a
+  // plan farms it only when a goal names it.
+  excluded?: boolean
 }
 
 export interface Battle {
@@ -39,6 +42,7 @@ export interface Battle {
   // from the same node within one simulated day (see estimate.ts's spendDay).
   dailyAttempts: number
   // Must be played by hand today (the frontier battle, or one saved with fewer than 3 medals). Set
-  // only by Dailies › Raids; the node pick ranks such a battle after a raidable one it ties with.
+  // from the player's `farmableBattles`; the node pick ranks such a battle after a raidable one it
+  // ties with.
   manual?: boolean
 }

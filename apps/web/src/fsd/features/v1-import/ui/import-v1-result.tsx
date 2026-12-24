@@ -63,6 +63,16 @@ const PART_REASON_KEYS = {
   invalid_tacticus_user_id: "goals.v1Import.partReasons.invalidTacticusUserId",
   tacticus_user_id_conflict:
     "goals.v1Import.partReasons.tacticusUserIdConflict",
+  daily_energy_adjusted: "goals.v1Import.partReasons.dailyEnergyAdjusted",
+  all_locations_not_supported:
+    "goals.v1Import.partReasons.allLocationsNotSupported",
+  custom_uses_least_energy: "goals.v1Import.partReasons.customUsesLeastEnergy",
+  missing_planning_settings:
+    "goals.v1Import.partReasons.missingPlanningSettings",
+  invalid_planning_settings:
+    "goals.v1Import.partReasons.invalidPlanningSettings",
+  planning_settings_conflict:
+    "goals.v1Import.partReasons.planningSettingsConflict",
 } as const
 
 export function ImportResult({ result }: { result: ImportV1ProfileResult }) {

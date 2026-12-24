@@ -1628,7 +1628,11 @@
       },
       "skip": "Don't suggest {{name}}",
       "skipped": "Not suggested:",
-      "unskip": "Suggest {{name}} again"
+      "unskip": "Suggest {{name}} again",
+      "leftOutSummary_one": "Your planning settings left out upgrades for {{count}} unit",
+      "leftOutSummary_other": "Your planning settings left out upgrades for {{count}} units",
+      "leftOutBody": "These upgrades need materials that, among the battles you've reached, drop only at battles your planning settings leave out: ones with fewer than 3 medals while Raidable only is on, or types cleared under Raid locations. Change those settings to count them.",
+      "leftOutSettings": "Open planning settings"
     },
     "teams": {
       "yours": "Yours",

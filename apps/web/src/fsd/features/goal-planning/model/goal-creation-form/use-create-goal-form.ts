@@ -68,6 +68,8 @@ export function useCreateGoalForm({
     mowsById,
     upgradesById,
     battlesById,
+    availableBattlesById,
+    raidSettings,
     ascensionCostsById,
     unlockShardCostsById,
     characterGroups,
@@ -330,6 +332,7 @@ export function useCreateGoalForm({
       upgradesById,
       battlesById,
       dailyEnergy: planningSettings.dailyEnergy,
+      fewerRaids: raidSettings.fewerRaids,
     })
 
   const mythicMaterialSelection = useMythicMaterialSelection({
@@ -497,7 +500,7 @@ export function useCreateGoalForm({
     setFarmingStrategy,
     ...upgradeFields.state,
     upgradesById,
-    battlesById,
+    availableBattlesById,
     shardLocationIds,
     toggleShardLocation,
     regularShardLocations,
@@ -766,6 +769,7 @@ function useCreationPreview(params: CreationPreviewParams) {
     upgradesById,
     battlesById,
     dailyEnergy,
+    fewerRaids,
   } = params
   return useMemo(
     () =>
@@ -788,6 +792,7 @@ function useCreationPreview(params: CreationPreviewParams) {
         upgradesById,
         battlesById,
         dailyEnergy,
+        fewerRaids,
       }),
     [
       entityType,
@@ -808,6 +813,7 @@ function useCreationPreview(params: CreationPreviewParams) {
       upgradesById,
       battlesById,
       dailyEnergy,
+      fewerRaids,
     ]
   )
 }

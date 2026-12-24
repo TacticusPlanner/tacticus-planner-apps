@@ -10,6 +10,7 @@ const PART_KEYS = {
   personalTacticusApiKey: "goals.v1Import.summary.parts.personalTacticusApiKey",
   tacticusUserId: "goals.v1Import.summary.parts.tacticusUserId",
   guildApiToken: "goals.v1Import.summary.parts.guildApiToken",
+  planningSettings: "goals.v1Import.summary.parts.planningSettings",
   onslaughtProgress: "goals.v1Import.summary.parts.onslaughtProgress",
   campaignEventProgress: "goals.v1Import.summary.parts.campaignEventProgress",
 } as const

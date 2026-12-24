@@ -11,17 +11,21 @@ import {
   HintTrigger,
 } from "@/shared/ui"
 
+import type { PlanRaidSettings } from "@/entities/planning-setting"
+
 import {
   TODAY_QUICK_FILTERS,
   isTodayQuickFilter,
+  quickFilterCopy,
 } from "../../model/today-quick-filters/today-quick-filters"
 import type { TodayQuickFilter } from "../../model/today-quick-filters/today-quick-filters"
 import { hasNode } from "@/shared/lib"
 
 /**
  * Today's quick filters as a multi-select chip row (Collection's chip style). Each chip's tooltip
- * explains it, and every chip that is on adds one line under the row saying what it changes. The row
- * keeps its own selection until `value` changes: the URL update behind `onChange` commits about a
+ * explains it, and every chip that is on adds one line under the row saying what it changes. A chip
+ * offers the opposite of the account's planning setting (`account`), for this visit only. The row
+ * keeps its own selection until `value` changes: the update behind `onChange` can commit about a
  * second later on a large account, and a second toggle in that window must start from the first.
  *
  * `extra` adds a page's own chips on the same line.
@@ -29,12 +33,15 @@ import { hasNode } from "@/shared/lib"
 export function TodayQuickFilterChips({
   value,
   onChange,
+  account,
   hidden = [],
   extra,
 }: {
   value: readonly TodayQuickFilter[]
   onChange: (next: TodayQuickFilter[]) => void
-  /** Chips not offered right now (e.g. "Raidable only" while today's plan has no manual battle). */
+  /** The account's settings, which decide what each chip offers. */
+  account: PlanRaidSettings
+  /** Chips not offered right now (e.g. "CE nodes only" while no campaign event runs). */
   hidden?: readonly TodayQuickFilter[]
   /** A page's own chips, on the chips' line after Today's (HSE's "Ignore goals"). */
   extra?: ReactNode
@@ -49,6 +56,7 @@ export function TodayQuickFilterChips({
   }
 
   const shown = TODAY_QUICK_FILTERS.filter((quick) => !hidden.includes(quick))
+  const copyOf = (quick: TodayQuickFilter) => quickFilterCopy(quick, account)
   // Hover or focus explains one chip; touch has no hover, so one (?) explains them all.
   const caption = (
     <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -58,10 +66,10 @@ export function TodayQuickFilterChips({
         hint={
           <HintLines
             lines={[
-              t("quickFilters.label"),
+              t("quickFilters.visitOnly"),
               ...shown.map(
                 (quick) =>
-                  `${t(`quickFilters.chip.${quick}`)}: ${t(`quickFilters.help.${quick}`)}`
+                  `${t(`quickFilters.chip.${copyOf(quick)}`)}: ${t(`quickFilters.help.${copyOf(quick)}`)}`
               ),
             ]}
           />
@@ -92,10 +100,10 @@ export function TodayQuickFilterChips({
           key={quick}
           value={quick}
           className={FILTER_CHIP_CLASS_NAME}
-          hint={t(`quickFilters.help.${quick}`)}
+          hint={t(`quickFilters.help.${copyOf(quick)}`)}
           data-testid={`today-quick-filter-${quick}`}
         >
-          {t(`quickFilters.chip.${quick}`)}
+          {t(`quickFilters.chip.${copyOf(quick)}`)}
         </HintedToggleGroupItem>
       ))}
     </ToggleGroup>
@@ -108,15 +116,14 @@ export function TodayQuickFilterChips({
   ) : (
     group
   )
-  const notes = TODAY_QUICK_FILTERS.filter(
-    (quick) => selected.includes(quick) && !hidden.includes(quick)
-  ).map((quick) => (
+  const on = shown.filter((quick) => selected.includes(quick))
+  const notes = on.map((quick) => (
     <p
       key={quick}
       className="text-xs text-muted-foreground"
       data-testid={`today-quick-filter-note-${quick}`}
     >
-      {t(`quickFilters.note.${quick}`)}
+      {t(`quickFilters.note.${copyOf(quick)}`)}
     </p>
   ))
 
@@ -125,6 +132,14 @@ export function TodayQuickFilterChips({
       {caption}
       {chips}
       {notes}
+      {on.some((quick) => quick !== "ceNodesOnly") ? (
+        <p
+          className="text-xs text-muted-foreground"
+          data-testid="today-quick-filters-visit-only"
+        >
+          {t("quickFilters.visitOnly")}
+        </p>
+      ) : null}
     </div>
   )
 }

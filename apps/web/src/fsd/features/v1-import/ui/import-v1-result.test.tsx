@@ -102,6 +102,7 @@ function result(
     onslaughtProgress: notSelected,
     campaignEventProgress: notSelected,
     goals: notSelected,
+    planningSettings: notSelected,
     outcomes: [],
     legendaryEventPlans: part,
     legendaryEventOutcomes,
@@ -371,6 +372,32 @@ describe("ImportResult — Legendary Event teams", () => {
       screen.getByTestId("v1-import-legendary-events")
     ).not.toHaveTextContent("goals.v1Import.reasons.generic")
   })
+
+  it.each([
+    ["Imported", "daily_energy_adjusted", "dailyEnergyAdjusted"],
+    ["Imported", "all_locations_not_supported", "allLocationsNotSupported"],
+    ["Imported", "custom_uses_least_energy", "customUsesLeastEnergy"],
+    ["Skipped", "missing_planning_settings", "missingPlanningSettings"],
+    ["Failed", "invalid_planning_settings", "invalidPlanningSettings"],
+    ["Failed", "planning_settings_conflict", "planningSettingsConflict"],
+  ] as const)(
+    "translates the daily energy part's %s reason %s",
+    (status, code, key) => {
+      render(
+        <ImportResult
+          result={{
+            ...result([]),
+            planningSettings: { status, code, message: "Server English." },
+          }}
+        />
+      )
+
+      const report = screen.getByTestId("v1-import-result")
+      expect(report).toHaveTextContent("goals.v1Import.parts.planningSettings")
+      expect(report).toHaveTextContent(`goals.v1Import.partReasons.${key}`)
+      expect(report).not.toHaveTextContent("Server English.")
+    }
+  )
 
   it.each([
     [

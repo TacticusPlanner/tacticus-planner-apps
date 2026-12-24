@@ -150,6 +150,9 @@ export function computePlanInsights(params: {
   campaignName: (descriptor: Pick<CampaignDescriptor, "nameKey">) => string
   campaignFullLabel: (descriptor: CampaignDescriptor) => string
   dailyEnergy?: number
+  /** The account's raid order and "Fewer raids" (see `EstimatePlanParams`). */
+  combineGoals?: boolean
+  fewerRaids?: boolean
   onslaughtProgress?: OnslaughtProgress
   /** Featured heroes' shard ids whose running or upcoming Hero Release Event supplies them
    *  (`hreShardReasons`): a goal blocked only on these reads as obtainable through the event. */
@@ -409,6 +412,8 @@ export function computePlanInsights(params: {
     upgradesById: combinedUpgradesById,
     battlesById: params.battlesById,
     dailyEnergy: params.dailyEnergy ?? 288,
+    combineGoals: params.combineGoals,
+    fewerRaids: params.fewerRaids,
     inventory,
     referenceDate,
   })
@@ -427,6 +432,7 @@ export function computePlanInsights(params: {
     upgradesById: combinedUpgradesById,
     battlesById: params.battlesById,
     dailyEnergy: params.dailyEnergy ?? 288,
+    fewerRaids: params.fewerRaids,
     inventory,
   })
   const allocations = allocatePlanInventory(goalNeeds, inventory)
@@ -578,6 +584,7 @@ export function computePlanInsights(params: {
     upgradesById: params.upgradesById,
     charactersById: params.charactersById,
     dailyEnergy: params.dailyEnergy ?? 288,
+    fewerRaids: params.fewerRaids,
   })
 
   const { upgrades: upgradeMaterials, spareUpgrades } =

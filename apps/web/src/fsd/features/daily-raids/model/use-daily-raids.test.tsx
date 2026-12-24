@@ -11,7 +11,8 @@ import { useDailyRaids } from "./use-daily-raids"
 
 const overrides = vi.hoisted(() => ({ fail: false }))
 
-vi.mock("@/entities/planning-setting", () => ({
+vi.mock("@/entities/planning-setting", async () => ({
+  ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   usePlanningSettings: () => ({ settings: {}, loading: false }),
 }))
 

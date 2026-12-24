@@ -30,11 +30,13 @@ import {
   computeGoalAcquisition,
   createCraftedInventoryPool,
   createUnitCoverage,
+  dropRate,
   estimatePlanSchedule,
   scarcestResource,
 } from "@/entities/goal-farming"
 import type {
   CraftedInventoryPool,
+  EstimateOutcome,
   EstimateResourceId,
   EstimateUpgrade,
   FarmingCharacter,
@@ -87,6 +89,8 @@ export interface ChainFarming {
  *  - `missingOnslaughtAlliances`: alliances with an ascension that Onslaught would farm (Mythic
  *    shards, or regular ones no reachable campaign node drops) but no saved Onslaught sector, so the
  *    wizard can ask the player to set one. The set grows as the search estimates chains.
+ *  - `leftOutUnitIds`: the units it blocked only because the planning settings ("Raidable only", raid
+ *    locations) leave out every reached battle that drops a material they need. Grows as the search estimates chains.
  *  - `shardSources`: the sources a unit's estimate counted, for the goals created from it. */
 export type FarmingDaysEstimator = ((
   request: UpgradeChainRequest
@@ -95,6 +99,7 @@ export type FarmingDaysEstimator = ((
     requests: readonly UpgradeChainRequest[]
   ) => (ChainFarming | null)[]
   missingOnslaughtAlliances: ReadonlySet<string>
+  leftOutUnitIds: ReadonlySet<string>
   shardSources: (unitId: string) => ChainShardSources | undefined
 }
 
@@ -105,6 +110,8 @@ export interface FarmingDaysInputs {
   upgradesById: ReadonlyMap<UpgradeId, FarmingUpgrade>
   /** Only the account's eligible (farmable) campaign nodes. */
   battlesById: EstimateParams["battlesById"]
+  /** The reached battles "Raidable only" leaves out of `battlesById`; none while it is off. */
+  leftOutBattlesById?: EstimateParams["battlesById"]
   ascensionCostsById: ReadonlyMap<string, AscensionCostStorageModel>
   unlockShardCostsById: ReadonlyMap<string, UnlockShardCostStorageModel>
   /** Daily-shop dataset: a Rank goal's Mythic materials draw on every available offer (the
@@ -115,6 +122,8 @@ export interface FarmingDaysInputs {
   inventoryShardById: ReadonlyMap<string, InventoryShard>
   inventoryUpgrades: readonly { upgradeId: string; amount: number }[]
   dailyEnergy: number
+  /** The account's "Fewer raids" planning setting. */
+  fewerRaids?: boolean
   /** The account's saved Onslaught sectors, the rewards table and the game's runs per day: an
    *  Ascension's regular shards count them beside the campaign, and they are the only source of
    *  Mythic shards the estimate farms. Without all three, a chain that still needs Mythic shards is
@@ -287,6 +296,7 @@ export function createFarmingDaysEstimator(
   const togetherCache = new Map<string, (ChainFarming | null)[]>()
   const shared = sharedEstimateInputs(inputs)
   const missingOnslaughtAlliances = new Set<string>()
+  const leftOutUnitIds = new Set<string>()
   // Per unit, not per chain: the search estimates many chains of one unit.
   const sourcesByUnit = new Map<string, ChainShardSources>()
   const shardSources = (unitId: string) => {
@@ -305,7 +315,11 @@ export function createFarmingDaysEstimator(
         request,
         sources: shardSources(request.unitId),
       })),
-      (alliance) => missingOnslaughtAlliances.add(alliance)
+      {
+        onMissingOnslaught: (alliance) =>
+          missingOnslaughtAlliances.add(alliance),
+        onLeftOut: (unitId) => leftOutUnitIds.add(unitId),
+      }
     )
   const estimate = (request: UpgradeChainRequest) => {
     const key = requestKey(request)
@@ -326,6 +340,7 @@ export function createFarmingDaysEstimator(
   return Object.assign(estimate, {
     together,
     missingOnslaughtAlliances,
+    leftOutUnitIds,
     shardSources,
   })
 }
@@ -375,7 +390,13 @@ function estimateChains(
     request: UpgradeChainRequest
     sources: ChainShardSources | undefined
   }[],
-  onMissingOnslaught: (alliance: string) => void
+  {
+    onMissingOnslaught,
+    onLeftOut,
+  }: {
+    onMissingOnslaught: (alliance: string) => void
+    onLeftOut: (unitId: string) => void
+  }
 ): (ChainFarming | null)[] {
   const referenceDate = inputs.referenceDate ?? localToday()
   const today = referenceDate.toISOString().slice(0, 10)
@@ -413,17 +434,36 @@ function estimateChains(
   })
 
   const goals = needs.flatMap((chain) => (chain.blocked ? [] : chain.goals))
+  const upgradesById = shared.upgradesWith(shardEntries)
   const schedule =
     goals.length === 0
       ? null
       : estimatePlanSchedule({
           goals,
-          upgradesById: shared.upgradesWith(shardEntries),
+          upgradesById,
           battlesById: inputs.battlesById,
           dailyEnergy: inputs.dailyEnergy,
+          fewerRaids: inputs.fewerRaids,
           inventory: shared.inventory,
           referenceDate,
         })
+  if (schedule) {
+    needs.forEach((chain, index) => {
+      const unitId = chains[index]?.request.unitId
+      const outcomes = chain.goals.flatMap(
+        (goal) => schedule.outcomes.get(goal.goalId) ?? []
+      )
+      if (
+        unitId !== undefined &&
+        blockedByPlanningSettings(
+          outcomes,
+          upgradesById,
+          inputs.leftOutBattlesById
+        )
+      )
+        onLeftOut(unitId)
+    })
+  }
   const farmChain = (chain: ChainNeeds): ChainFarming | null => {
     if (chain.blocked) return null
     const farming: ChainFarming = {
@@ -592,6 +632,41 @@ function chainNeeds({
   })
 
   return { goals, blocked }
+}
+
+/**
+ * Whether the chain has materials without a farm location, and every one of them drops at a battle the
+ * planning settings leave out ("Raidable only" or the raid locations matrix): with those settings off,
+ * no farm location would be missing.
+ */
+function blockedByPlanningSettings(
+  outcomes: readonly EstimateOutcome[],
+  upgradesById: ReadonlyMap<EstimateResourceId, EstimateUpgrade>,
+  leftOut: EstimateParams["battlesById"] | undefined
+): boolean {
+  const missing = outcomes
+    .flatMap((outcome) =>
+      outcome.status === "Blocked" ? (outcome.blockers ?? []) : []
+    )
+    .filter(
+      (blocker) =>
+        blocker.reason === "NoFarmLocation" ||
+        blocker.reason === "LocationRules"
+    )
+  return (
+    missing.length > 0 &&
+    missing.every(
+      (blocker) =>
+        blocker.reason === "LocationRules" ||
+        upgradesById
+          .get(blocker.resourceId)
+          ?.farmLocations.some(
+            (location) =>
+              (leftOut?.get(location.battleId)?.energyCost ?? 0) > 0 &&
+              dropRate(location) > 0
+          )
+    )
+  )
 }
 
 /** Where an unowned unit starts ascending once unlocked: the first ladder step of its starting

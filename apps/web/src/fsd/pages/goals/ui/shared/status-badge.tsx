@@ -20,6 +20,7 @@ import { afterNextPaint, hasNode } from "@/shared/lib"
 import {
   isHreBlocker,
   isShardResourceId,
+  lacksFarmLocation,
   resourceLabel,
 } from "@/entities/goal-farming"
 import type {
@@ -314,13 +315,13 @@ function UnavailableMaterials({
                     reason,
                   })}
             </span>
-            {blocker.reason === "NoFarmLocation" ? (
+            {lacksFarmLocation(blocker.reason) ? (
               <FarmUnlockPaths
                 resourceId={blocker.resourceId}
                 testId={`goal-unlock-paths-${blocker.resourceId}`}
               />
             ) : null}
-            {blocker.reason === "NoFarmLocation" &&
+            {lacksFarmLocation(blocker.reason) &&
             isShardResourceId(blocker.resourceId) ? (
               <span
                 className="text-muted-foreground"

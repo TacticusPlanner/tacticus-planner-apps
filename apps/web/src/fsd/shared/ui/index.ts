@@ -11,6 +11,7 @@ export {
   type PortraitSize,
 } from "./game-icon-size"
 export { BattleNode, type BattleNodeKind } from "./battle-node"
+export { campaignTypeIcons } from "./campaign-type-icons"
 export { CampaignLocationName } from "./campaign-location-name"
 export { IconLine } from "./icon-line"
 export { IconStat } from "./icon-stat"

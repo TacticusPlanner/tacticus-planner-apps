@@ -1,4 +1,5 @@
 import { useRef, useState } from "react"
+import type { Ref } from "react"
 import { useTranslation } from "react-i18next"
 import { Plus, Undo2 } from "lucide-react"
 import { Link } from "react-router"
@@ -11,6 +12,7 @@ import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 import { EntityIcon, HowToRead, SegmentedControl } from "@/shared/ui"
 
 import type { LegendaryEventRun } from "@/entities/legendary-event"
+import { PlanningSettingsDialog } from "@/entities/planning-setting"
 
 import {
   daysLeft,
@@ -54,6 +56,49 @@ export function UpgradesStep({
   /** Opens Review with the teams as they are. */
   onSkipTeams: () => void
 }) {
+  // Held above the list: changing a setting reruns the search and removes the note, while the
+  // dialog stays open.
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settingsButtonRef = useRef<HTMLButtonElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  return (
+    <>
+      <UpgradesStepContent
+        draft={draft}
+        headingRef={headingRef}
+        settingsButtonRef={settingsButtonRef}
+        onOpenSettings={() => setSettingsOpen(true)}
+        onSkipTeams={onSkipTeams}
+      />
+      {settingsOpen ? (
+        <PlanningSettingsDialog
+          // Back to its button, or to the step's heading once the note with the button is gone.
+          onCloseAutoFocus={(event) => {
+            event.preventDefault()
+            const target = settingsButtonRef.current ?? headingRef.current
+            target?.focus()
+          }}
+          onOpenChange={setSettingsOpen}
+          open
+        />
+      ) : null}
+    </>
+  )
+}
+
+function UpgradesStepContent({
+  draft,
+  headingRef,
+  settingsButtonRef,
+  onOpenSettings,
+  onSkipTeams,
+}: {
+  draft: PlanDraft
+  headingRef: Ref<HTMLHeadingElement>
+  settingsButtonRef: Ref<HTMLButtonElement>
+  onOpenSettings: () => void
+  onSkipTeams: () => void
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
   const isMobile = useIsMobile()
@@ -84,7 +129,11 @@ export function UpgradesStep({
 
   const header = (
     <div className="flex flex-col gap-1">
-      <h2 className="text-lg font-semibold">
+      <h2
+        className="text-lg font-semibold outline-none"
+        ref={headingRef}
+        tabIndex={-1}
+      >
         {left === null || !hasUpgrades
           ? t("planWizard.upgrades.heading")
           : t("planWizard.upgrades.headingDays", { count: left })}
@@ -193,6 +242,26 @@ export function UpgradesStep({
           lastRun={lastRun}
           onOff={() => draft.setPlanAnyway(false)}
         />
+      ) : null}
+      {draft.leftOutUnits > 0 ? (
+        <HowToRead
+          data-testid="plan-wizard-upgrades-left-out"
+          summary={t("planWizard.upgrades.leftOutSummary", {
+            count: draft.leftOutUnits,
+          })}
+        >
+          <div className="flex flex-col items-start gap-2">
+            {t("planWizard.upgrades.leftOutBody")}
+            <Button
+              onClick={onOpenSettings}
+              ref={settingsButtonRef}
+              size="sm"
+              variant="outline"
+            >
+              {t("planWizard.upgrades.leftOutSettings")}
+            </Button>
+          </div>
+        </HowToRead>
       ) : null}
       {finishedEmpty ? null : (
         <>

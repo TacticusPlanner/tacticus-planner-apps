@@ -618,6 +618,18 @@ export function useAnalyticsActions() {
         case "daily_raids_sort_changed":
           client.capture(event.type, { sort: event.sort })
           break
+        case "daily_raids_plan_option_toggled":
+          client.capture(event.type, {
+            option: event.option,
+            is_on: event.isOn,
+          })
+          break
+        case "planning_setting_changed":
+          client.capture(event.type, {
+            setting: event.setting,
+            value: event.value,
+          })
+          break
         case "navigation_search_opened":
           client.capture(event.type, {
             source: event.source,

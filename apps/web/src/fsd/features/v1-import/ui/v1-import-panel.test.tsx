@@ -72,6 +72,7 @@ const ALL_SELECTED: V1ImportSelection = {
   tacticusUserId: true,
   guildApiToken: true,
   goals: true,
+  planningSettings: true,
   onslaughtProgress: true,
   campaignEventProgress: true,
   legendaryEventPlans: true,
@@ -165,6 +166,7 @@ describe("V1ImportPanel", () => {
             tacticusUserId: true,
             guildApiToken: false,
             goals: true,
+            planningSettings: true,
             onslaughtProgress: true,
             campaignEventProgress: true,
             legendaryEventPlans: true,
@@ -184,6 +186,7 @@ describe("V1ImportPanel", () => {
       tacticusUserId: false,
       guildApiToken: false,
       goals: false,
+      planningSettings: false,
       onslaughtProgress: false,
       campaignEventProgress: false,
       legendaryEventPlans: false,
@@ -196,6 +199,7 @@ describe("V1ImportPanel", () => {
       "tacticusUserId",
       "guildApiToken",
       "goals",
+      "planningSettings",
       "onslaughtProgress",
       "campaignEventProgress",
       "legendaryEventPlans",
@@ -266,6 +270,25 @@ describe("V1ImportPanel", () => {
     expect(screen.getByTestId("v1-import-teams-description")).toHaveTextContent(
       "goals.v1Import.partDescriptions.teams"
     )
+  })
+
+  it("refreshes the planning settings and names the daily energy after importing it", async () => {
+    const invalidateQueries = vi.spyOn(
+      QueryClient.prototype,
+      "invalidateQueries"
+    )
+    importV1Profile.mockResolvedValue(response({ planningSettings: imported }))
+    renderPanel()
+    await fillCredentials()
+    fireEvent.click(screen.getByTestId("v1-import-submit"))
+
+    expect(await screen.findByTestId("v1-import-summary")).toHaveTextContent(
+      "goals.v1Import.summary.parts.planningSettings"
+    )
+    expect(invalidateQueries).toHaveBeenCalledWith({
+      queryKey: ["planning-settings"],
+    })
+    invalidateQueries.mockRestore()
   })
 
   it("refreshes the teams only when that part was selected", async () => {
@@ -810,6 +833,7 @@ describe("V1ImportPanel", () => {
         "tacticusUserId",
         "guildApiToken",
         "goals",
+        "planningSettings",
         "onslaughtProgress",
         "campaignEventProgress",
         "legendaryEventPlans",

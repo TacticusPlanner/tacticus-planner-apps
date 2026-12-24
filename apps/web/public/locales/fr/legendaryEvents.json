@@ -1628,7 +1628,11 @@
       },
       "skip": "Ne pas suggérer {{name}}",
       "skipped": "Non suggérées :",
-      "unskip": "Suggérer à nouveau {{name}}"
+      "unskip": "Suggérer à nouveau {{name}}",
+      "leftOutSummary_one": "Vos paramètres de planification ont écarté des améliorations pour {{count}} unité",
+      "leftOutSummary_other": "Vos paramètres de planification ont écarté des améliorations pour {{count}} unités",
+      "leftOutBody": "Ces améliorations demandent des matériaux qui, parmi les combats que vous avez atteints, ne s'obtiennent que dans des combats écartés par vos paramètres de planification : ceux avec moins de 3 médailles quand « Raidables seulement » est activé, ou les types décochés dans « Lieux de raid ». Modifiez ces paramètres pour les compter.",
+      "leftOutSettings": "Ouvrir les paramètres de planification"
     },
     "teams": {
       "yours": "La vôtre",

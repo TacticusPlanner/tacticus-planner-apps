@@ -10,7 +10,7 @@
   },
   "tabs": {
     "raids": "Raids",
-    "raidsDescription": "Dépensez l'énergie du jour pour vos objectifs actifs par ordre de priorité.",
+    "raidsDescription": "Dépensez l'énergie du jour pour vos objectifs actifs.",
     "hse": "HSE",
     "hseDescription": "Raidez là où l'événement d'écran d'accueil en cours rapporte des points.",
     "hre": "HRE",
@@ -291,8 +291,8 @@
     "shards": "Fragments de {{unit}}"
   },
   "plan": {
-    "combinedNote": "Combiner les objectifs est activé : ce plan traite tous les objectifs comme une seule liste, comme Quotidiennes › Raids. Chaque nombre couvre tous les objectifs. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
-    "combinedChange": "Modifier dans Raids",
+    "combinedNote": "L'ordre des raids est Combiné : ce plan traite tous les objectifs comme une seule liste, chaque nombre couvre donc tous les objectifs.",
+    "combinedChange": "Modifier dans les paramètres de planification",
     "summary": {
       "days": "Jours au total",
       "energy": "Énergie totale",
@@ -341,7 +341,9 @@
       "first": "← Jour {{day}}",
       "last": "Jour {{day}} →",
       "hint": "Cliquez sur une unité pour mettre en évidence ses améliorations sur tous les jours."
-    }
+    },
+    "visitNote": "Les options du plan choisies dans Raids changent ce plan pour cette visite : {{options}}. Les dates d'objectifs suivent vos paramètres de planification.",
+    "visitChange": "Modifier dans Raids"
   },
   "tour": {
     "guildRaids": {
@@ -400,7 +402,7 @@
         },
         "quickFilters": {
           "title": "Options du plan",
-          "content": "Modifiez le plan du jour pour une journée. Moins de raids utilise les lieux qui demandent moins de tickets de raid pour les mêmes matériaux. Combiner les objectifs combine les matériaux de tous les objectifs et les farme comme un seul objectif. Plan › Calendrier suit aussi Combiner les objectifs ; les dates d'Objectifs ne changent pas."
+          "content": "Changez le plan pour cette visite. Chaque option fait l'inverse de vos paramètres de planification : par exemple, Combiner les objectifs farme les matériaux de tous les objectifs comme un seul, et s'appelle Par priorité quand votre compte les combine déjà. Plan › Calendrier les suit aussi ; les dates d'objectifs suivent les paramètres de planification."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -712,20 +714,30 @@
       "fewerRaids": "Moins de raids",
       "combineGoals": "Combiner les objectifs",
       "raidableOnly": "Raidables seulement",
-      "ceNodesOnly": "Événement de campagne uniquement"
+      "ceNodesOnly": "Événement de campagne uniquement",
+      "tiedLocations": "Tous les lieux à égalité",
+      "byPriority": "Par priorité",
+      "withManual": "Avec les combats manuels"
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
       "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
-      "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types."
+      "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types.",
+      "tiedLocations": "Vos paramètres de planification utilisent Moins de raids. Ceci raide tous les lieux qui coûtent la même énergie par objet, pas seulement ceux qui coûtent le plus d'énergie par combat.",
+      "byPriority": "Vos paramètres de planification réunissent tous les objectifs en une seule liste. Ceci planifie plutôt objectif par objectif, par ordre de priorité.",
+      "withManual": "Vos paramètres de planification écartent les combats que vous ne pouvez pas encore raider (moins de 3 médailles). Ceci les compte aussi, marqués comme à jouer manuellement."
     },
     "note": {
       "fewerRaids": "Moins de raids : les lieux à égalité qui coûtent plus d'énergie par combat sont utilisés, donc les mêmes matériaux demandent moins de raids.",
-      "combineGoals": "Combiner les objectifs : les raids du jour et Plan › Calendrier traitent tous les objectifs comme une seule liste, les matériaux les plus longs à terminer en premier. Les dates d'Objectifs suivent toujours la priorité des objectifs.",
+      "combineGoals": "Combiner les objectifs : tous les objectifs forment une seule liste, les matériaux les plus longs à terminer en premier.",
       "raidableOnly": "Raidables seulement : les combats à jouer manuellement sont remplacés par des lieux raidables.",
-      "ceNodesOnly": "Événement de campagne uniquement : Filtres › Lieux › Types est sur Standard et Extremis."
-    }
+      "ceNodesOnly": "Événement de campagne uniquement : Filtres › Lieux › Types est sur Standard et Extremis.",
+      "tiedLocations": "Tous les lieux à égalité : chaque lieu qui coûte la même énergie par objet est utilisé.",
+      "byPriority": "Par priorité : les objectifs sont planifiés un par un, par ordre de priorité.",
+      "withManual": "Avec les combats manuels : les combats que vous devez jouer vous-même comptent aussi."
+    },
+    "visitOnly": "Ces options changent Raids, HSE, HRE et Plan › Calendrier pour cette visite seulement. Les dates d'objectifs suivent vos paramètres de planification."
   },
   "hse": {
     "title": "Événement d'écran d'accueil",

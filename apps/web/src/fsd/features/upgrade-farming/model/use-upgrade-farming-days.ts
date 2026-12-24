@@ -14,7 +14,13 @@ import {
   mapCharacterStorageToDomain,
   mapUpgradeStorageToDomain,
 } from "@/entities/rank-lookup"
-import { usePlanningSettings } from "@/entities/planning-setting"
+import {
+  usePlanningSettings,
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import { combineReadStates } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
@@ -38,7 +44,7 @@ export type UpgradeFarmingDaysState =
  * inventory shards and upgrades, the planning settings' daily energy, and the Onslaught progress,
  * rewards and cadence that farm missing Mythic shards (a failed or signed-out Onslaught read leaves
  * those chains blocked rather than holding the estimator). `unavailable` when the catalog holds no
- * characters, upgrades or farmable nodes to estimate against.
+ * characters, upgrades or reached nodes to estimate against.
  */
 export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
   const charactersRead = useCatalogDataset("characters", toById)
@@ -84,7 +90,12 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     campaignDefinitionsRead.status === "ready"
       ? campaignDefinitionsRead.data
       : undefined
-  const { availableBattles } = useEligibleCampaignBattles(
+  const locationRules = useRaidLocationRules(
+    campaignBattles,
+    campaignDefinitions
+  )
+  const { raid: raidSettings } = useStoredPlanRaidSettings()
+  const { farmableBattles, availableBattles } = useEligibleCampaignBattles(
     campaignBattles,
     campaignDefinitions
   )
@@ -104,7 +115,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
   // The tuple is new every render, so the memo below keys on each read's own data instead.
   const data = read.status === "ready" ? read.data : undefined
   const [
-    charactersById,
+    catalogCharactersById,
     upgrades,
     ,
     ,
@@ -115,6 +126,12 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     inventoryShards,
     inventoryUpgrades,
   ] = data ?? []
+  const charactersById = useMemo(
+    () =>
+      catalogCharactersById &&
+      withShardLocationRules(catalogCharactersById, locationRules),
+    [catalogCharactersById, locationRules]
+  )
   const loading =
     read.status === "loading" || settingsLoading || onslaughtLoading
 
@@ -148,20 +165,32 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
       }
       return characterCache.get(unitId)
     }
+    const farmable = new Set(farmableBattles.map((battle) => battle.id))
     const estimate = createFarmingDaysEstimator({
       charactersById,
       getCharacter,
-      upgradesById: new Map(
-        upgrades.map((upgrade) => [
-          upgrade.id,
-          mapUpgradeStorageToDomain(upgrade),
-        ])
+      upgradesById: withLocationRules(
+        new Map(
+          upgrades.map((upgrade) => [
+            upgrade.id,
+            mapUpgradeStorageToDomain(upgrade),
+          ])
+        ),
+        locationRules
       ),
       battlesById: new Map(
-        availableBattles.map((battle) => [
+        farmableBattles.map((battle) => [
           battle.id,
           mapCampaignBattleStorageToDomain(battle),
         ])
+      ),
+      leftOutBattlesById: new Map(
+        availableBattles
+          .filter((battle) => !farmable.has(battle.id))
+          .map((battle) => [
+            battle.id,
+            mapCampaignBattleStorageToDomain(battle),
+          ])
       ),
       ascensionCostsById,
       unlockShardCostsById,
@@ -174,6 +203,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
       ),
       inventoryUpgrades: inventoryUpgrades ?? [],
       dailyEnergy: settings.dailyEnergy,
+      fewerRaids: raidSettings.fewerRaids,
       onslaughtProgress,
       onslaughtRewards,
       onslaughtRunsPerDay,
@@ -183,6 +213,7 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     loading,
     charactersById,
     upgrades,
+    farmableBattles,
     availableBattles,
     ascensionCostsById,
     unlockShardCostsById,
@@ -191,6 +222,8 @@ export function useUpgradeFarmingDays(): UpgradeFarmingDaysState {
     inventoryShards,
     inventoryUpgrades,
     settings.dailyEnergy,
+    locationRules,
+    raidSettings,
     onslaughtProgress,
     onslaughtRewards,
     onslaughtRunsPerDay,

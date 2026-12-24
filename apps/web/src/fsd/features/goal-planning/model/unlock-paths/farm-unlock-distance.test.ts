@@ -24,4 +24,10 @@ describe("farmUnlockDistance", () => {
       kind: "event",
     })
   })
+
+  it("has no battle count for a battle that needs its medals", () => {
+    expect(farmUnlockDistance({ kind: "medals", battleId })).toEqual({
+      kind: "medals",
+    })
+  })
 })

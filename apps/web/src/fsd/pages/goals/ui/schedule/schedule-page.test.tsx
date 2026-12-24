@@ -12,11 +12,18 @@ import {
 import { PageHeaderSettingsSlot, PageHeaderSlotProvider } from "@/shared/ui"
 
 import { SchedulePage } from "./schedule-page"
+import { setVisitRaidOptions } from "@/features/daily-raids"
 import { storedPreference, writePreference } from "@/shared/lib"
 
 const useDailyRaids = vi.fn()
 const useProjects = vi.fn()
 const registeredTours: unknown[] = []
+const defaultRaidSettings = {
+  fewerRaids: false,
+  combineGoals: false,
+  raidableOnly: false,
+}
+const raidSettings = { account: defaultRaidSettings }
 const { useIsMobileMock } = vi.hoisted(() => ({
   useIsMobileMock: vi.fn(() => false),
 }))
@@ -38,6 +45,10 @@ vi.mock("@/entities/planning-setting", async (importOriginal) => {
     await importOriginal<typeof import("@/entities/planning-setting")>()
   return {
     ...actual,
+    useStoredPlanRaidSettings: () => ({
+      raid: raidSettings.account,
+      ready: true,
+    }),
     usePlanningSettings: () => ({
       settings: { dailyEnergy: 288, revision: 1 },
       save: vi.fn(),
@@ -94,6 +105,8 @@ const loadedProjects = {
 describe("Schedule page", () => {
   beforeEach(() => {
     registeredTours.length = 0
+    raidSettings.account = defaultRaidSettings
+    setVisitRaidOptions({})
     useDailyRaids.mockReset()
     useDailyRaids.mockReturnValue(ready())
     useProjects.mockReset()
@@ -113,29 +126,46 @@ describe("Schedule page", () => {
     expect(useDailyRaids.mock.lastCall?.[0]).toBe("p1")
   })
 
-  it("follows Raids' Combine goals, and none of its other plan options, with a note", () => {
-    const plan = { quickFilters: { fewerRaids: false, combineGoals: false } }
-    const { unmount } = render(<SchedulePage />)
-    expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, plan)
-    expect(screen.queryByText(/Combine goals is on/)).not.toBeInTheDocument()
+  it("plans with the account's raid order and offers to change it", async () => {
+    raidSettings.account = { ...raidSettings.account, combineGoals: true }
+    const user = userEvent.setup()
+    render(<SchedulePage />, { route: "/plan/schedule" })
+
+    expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, {
+      quickFilters: raidSettings.account,
+    })
+    expect(screen.queryByTestId("schedule-visit-note")).not.toBeInTheDocument()
+    await user.click(
+      within(screen.getByTestId("schedule-combined-note")).getByRole("button", {
+        name: "Change it in Planning settings",
+      })
+    )
+    expect(
+      await screen.findByTestId("planning-settings-dialog")
+    ).toBeInTheDocument()
+  })
+
+  it("follows the options picked in Raids for this visit, with a note", () => {
+    const { unmount } = render(<SchedulePage />, { route: "/plan/schedule" })
+    expect(screen.queryByTestId("schedule-visit-note")).not.toBeInTheDocument()
     unmount()
 
-    writePreference(
-      storedPreference("dailies", "quickFilters"),
-      "fewerRaids,combineGoals"
+    setVisitRaidOptions({ fewerRaids: true, combineGoals: true })
+    render(<SchedulePage />, { route: "/plan/schedule" })
+
+    expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, {
+      quickFilters: {
+        fewerRaids: true,
+        combineGoals: true,
+        raidableOnly: false,
+      },
+    })
+    expect(screen.getByTestId("schedule-visit-note")).toHaveTextContent(
+      "Fewer raids, Combine goals"
     )
-    try {
-      render(<SchedulePage />, { route: "/plan/schedule" })
-      expect(useDailyRaids).toHaveBeenLastCalledWith(undefined, {
-        quickFilters: { fewerRaids: false, combineGoals: true },
-      })
-      expect(screen.getByText(/Combine goals is on/)).toBeInTheDocument()
-      expect(
-        screen.getByRole("link", { name: "Change it in Raids" })
-      ).toHaveAttribute("href", "/dailies/raids")
-    } finally {
-      writePreference(storedPreference("dailies", "quickFilters"), undefined)
-    }
+    expect(
+      screen.getByRole("link", { name: "Change it in Raids" })
+    ).toHaveAttribute("href", "/dailies/raids")
   })
 
   it("renders the account-wide plan when the project list fails or is empty", () => {

@@ -1443,12 +1443,37 @@
     "createButton": "Crear objetivo",
     "planningSettings": {
       "title": "Ajustes de planificación",
-      "description": "Elige el presupuesto diario de energía que se usa para la planificación diaria de incursiones y para las estimaciones generales de objetivos.",
+      "description": "Elige el presupuesto diario de energía y cómo se planifican las incursiones. Todos los planes y las fechas de los objetivos siguen estos ajustes.",
       "dailyEnergy": "Energía por día",
       "xpBookRarity": "Rareza de libro de XP",
       "xpBookRarityHint": "La guía de nivel requerido muestra su cantidad adicional de libros en esta rareza.",
+      "raidableOnly": "Solo incursionables",
+      "raidableOnlyHint": "Omite las batallas con menos de 3 medallas en todos los planes y fechas. Un objetivo sin lugar incursionable aparece como bloqueado.",
       "done": "Listo",
-      "error": "No se pudieron guardar los ajustes de planificación."
+      "error": "No se pudieron guardar los ajustes de planificación.",
+      "raidOrder": "Orden de incursiones",
+      "raidOrderByPriority": "Por prioridad",
+      "raidOrderCombined": "Combinado",
+      "raidOrderByPriorityHint": "La energía va a tus objetivos uno a uno, por orden de prioridad.",
+      "raidOrderCombinedHint": "Todos los objetivos comparten una lista y primero van los materiales que más tardan en completarse. Se ignora la prioridad de los objetivos.",
+      "fewerRaids": "Menos incursiones",
+      "fewerRaidsHint": "Cuando varios lugares cuestan la misma energía por objeto, usa solo los de más energía por batalla: los mismos materiales con menos tickets de incursión.",
+      "locations": "Lugares de incursión",
+      "locationsHint": "Desmarca una casilla para dejar ese tipo de batalla fuera de todos los planes y fechas para esa rareza o para los fragmentos. Los lugares que eliges en un objetivo siguen contando.",
+      "locationsAll": "Todos permitidos",
+      "locationsLeftOut_one": "{{count}} omitido",
+      "locationsLeftOut_other": "{{count}} omitidos",
+      "locationsReset": "Permitir todos",
+      "locationsCell": "{{material}}, {{type}}",
+      "shards": "Fragmentos",
+      "campaignTypes": {
+        "Elite": "Élite",
+        "Extremis": "Extremis",
+        "Standard": "Estándar",
+        "Mirror": "Espejo",
+        "Normal": "Normal",
+        "Early": "Inicial"
+      }
     },
     "v1Import": {
       "menu": "Importar desde V1",
@@ -1463,6 +1488,7 @@
         "userId": "ID de usuario de Tacticus",
         "guildKey": "Clave de API del gremio",
         "goals": "Objetivos",
+        "planningSettings": "Ajustes de incursiones",
         "onslaughtProgress": "Progreso de Onslaught",
         "campaignEventProgress": "Progreso de eventos de campaña",
         "legendaryEventPlans": "Planes de Eventos Legendarios",
@@ -1472,6 +1498,7 @@
       "partDescriptions": {
         "userId": "Vincula tu cuenta del planificador con tu jugador del juego, algo que necesitan las funciones de gremio.",
         "guildKey": "Solo se usa si eres líder o colíder de tu gremio: registra tu gremio en el planificador para que todos los miembros puedan usar las funciones de gremio.",
+        "planningSettings": "Energía por día, orden de incursiones, menos tickets de incursión y lugares personalizados de tus ajustes de incursiones de V1. Sustituyen tus ajustes de planificación, así que las fechas de los objetivos pueden cambiar.",
         "legendaryEventPlans": "Equipos creados a mano, notas, datos de misiones y packs por ronda y marcas «Quizá superable» / «Parar aquí» de los eventos que conoce el planificador, y tu vista de fichas de unidad. Los combates superados no se copian de V1: llegan de tu sincronización con la API de Tacticus.",
         "rosterSnapshots": "Tus instantáneas de la plantilla de V1, de la más reciente a la más antigua, hasta el límite de instantáneas. V1 no guardaba la XP total ni las mejoras aplicadas, así que las comparaciones las omiten.",
         "teams": "Tus equipos de la página Equipos de V1, hasta 50, con sus modos Ataque de guerra y Defensa de guerra. Los equipos que ya tienes en el planificador se conservan. La lista de unidades desplegadas y los puestos elegidos de Defensa de guerra de V1 no se importan."
@@ -1610,6 +1637,7 @@
           "personalTacticusApiKey": "Clave de API",
           "tacticusUserId": "ID de usuario de Tacticus",
           "guildApiToken": "Clave de API del gremio",
+          "planningSettings": "Ajustes de incursiones",
           "onslaughtProgress": "Progreso de Onslaught",
           "campaignEventProgress": "Progreso de eventos de campaña"
         },
@@ -1617,7 +1645,13 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "El ID de usuario de Tacticus de V1 no es válido, así que no se importó.",
-        "tacticusUserIdConflict": "Este ID de usuario de Tacticus ya está vinculado a otra cuenta del planificador, así que no se importó."
+        "tacticusUserIdConflict": "Este ID de usuario de Tacticus ya está vinculado a otra cuenta del planificador, así que no se importó.",
+        "dailyEnergyAdjusted": "El planificador no ofrece la energía por día de V1, así que se eligió la cantidad más cercana.",
+        "missingPlanningSettings": "Tu perfil de V1 no tiene ajustes de incursiones guardados.",
+        "invalidPlanningSettings": "No se pudieron leer tus ajustes de incursiones de V1.",
+        "planningSettingsConflict": "Tus ajustes de planificación cambiaron durante la importación. Inténtalo de nuevo.",
+        "allLocationsNotSupported": "V2 no tiene la estrategia «Todos los lugares», así que tus planes usan los lugares más baratos.",
+        "customUsesLeastEnergy": "«Personalizado» en V1 usa todos los lugares que permites. Aquí tus planes usan los más baratos de ellos."
       },
       "rosterSnapshots": {
         "title": "Instantáneas de la plantilla",
@@ -2259,7 +2293,8 @@
         "UnsupportedCost": "El planificador aún no puede estimar el coste de este objetivo.",
         "FilteredOut": "Todos los lugares de farmeo están excluidos por tus filtros de incursiones.",
         "HreRunning": "Se obtiene en el Evento de lanzamiento de héroe en curso.",
-        "HreUpcoming": "Se obtiene en un próximo Evento de lanzamiento de héroe."
+        "HreUpcoming": "Se obtiene en un próximo Evento de lanzamiento de héroe.",
+        "LocationRules": "Tus ajustes de planificación dejan fuera todos los lugares que dan un recurso necesario."
       },
       "shardSourcesHint": "¿Consigues estos fragmentos en una tienda o en Onslaught? Activa esa fuente en Fuentes de obtención, en Editar objetivo.",
       "unlockAt": "Se desbloquea en",
@@ -2268,6 +2303,7 @@
       "battlesToGoNotStarted_one": "sin empezar, falta {{count}} batalla",
       "battlesToGoNotStarted_other": "sin empezar, faltan {{count}} batallas",
       "unlockDuringEvent": "durante el evento de campaña",
+      "unlockNeedsMedals": "necesita 3 medallas",
       "unlockMore_one": "+{{count}} ubicación más",
       "unlockMore_other": "+{{count}} ubicaciones más",
       "unlockFewer": "Mostrar menos",
@@ -2921,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Ajustes de planificación",
-          "content": "Define aquí tu presupuesto diario de energía — todas las estimaciones de esta página lo usan."
+          "content": "Define tu energía diaria y cómo se planifican las incursiones. Todas las estimaciones de esta página siguen estos ajustes."
         },
         "reprioritize": {
           "title": "Prioriza tus objetivos",

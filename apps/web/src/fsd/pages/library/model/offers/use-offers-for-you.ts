@@ -7,6 +7,7 @@ import {
 } from "@/entities/planning-setting"
 import { useGoalCatalog, usePlanItemNeeds } from "@/features/goal-planning"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
+import type { FarmLocation } from "@/shared/lib"
 
 import { energyPriceBs, needAmounts, nodeShardPriceBs } from "./offer-for-you"
 import type { ForYouContext } from "./offer-for-you"
@@ -51,7 +52,9 @@ export function useOffersForYou(): OffersForYouState {
     (unitId: string) => {
       if (energyBs === undefined) return undefined
       const nodes = (charactersById?.get(unitId)?.shardLocations ?? [])
-        .filter((location) => !location.isMythic)
+        .filter(
+          (location: FarmLocation) => !location.isMythic && !location.excluded
+        )
         .flatMap((location) => {
           const battle = battlesById.get(location.battleId)
           return battle

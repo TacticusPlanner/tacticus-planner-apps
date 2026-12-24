@@ -111,6 +111,8 @@ export function estimateNewGoalsForProject(
     | "releaseTypeByGroupId"
     | "getCharacter"
     | "dailyEnergy"
+    | "combineGoals"
+    | "fewerRaids"
     | "onslaughtProgress"
     | "onslaughtRewards"
     | "onslaughtRunsPerDay"

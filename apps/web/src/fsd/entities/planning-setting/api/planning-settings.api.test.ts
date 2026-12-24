@@ -41,6 +41,7 @@ describe("planning settings API", () => {
       preferences: ["LegendaryEventSkipDailyAds" as const],
       revision: 1,
       legendaryEventTileHidden: ["Name" as const],
+      excludedRaidLocations: [],
     }
     const fetch = respond({ ...settings, revision: 2 })
 

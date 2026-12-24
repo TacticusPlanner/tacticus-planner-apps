@@ -39,7 +39,8 @@ export function useEntityShardSummary(
   entityId: UnitId | undefined,
   isOwned: boolean,
   playerEntity: { progressionIndex: Progression } | undefined,
-  charactersById: Map<string, { shardLocations?: unknown[] }> | undefined,
+  charactersById:
+    ReadonlyMap<string, { shardLocations?: unknown[] }> | undefined,
   shopOffers: readonly ShopShardOffer[] | undefined
 ) {
   const shardsByUnitId = readyData(

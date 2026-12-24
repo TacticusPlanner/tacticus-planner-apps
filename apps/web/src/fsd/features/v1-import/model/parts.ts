@@ -14,6 +14,11 @@ export const V1_IMPORT_PARTS = [
   },
   { key: "goals", label: "goals.v1Import.parts.goals" },
   {
+    key: "planningSettings",
+    label: "goals.v1Import.parts.planningSettings",
+    description: "goals.v1Import.partDescriptions.planningSettings",
+  },
+  {
     key: "onslaughtProgress",
     label: "goals.v1Import.parts.onslaughtProgress",
   },

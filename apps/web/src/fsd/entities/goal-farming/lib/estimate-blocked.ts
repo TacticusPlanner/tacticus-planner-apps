@@ -57,13 +57,12 @@ export function unavailableReason(
     return !!battle && locationDropRate(location) > 0 && battle.energyCost > 0
   })
   if (available.length === 0) return "NoFarmLocation"
-  const restricted =
-    farmingLocationIds && farmingLocationIds.length > 0
-      ? available.filter((location) =>
-          farmingLocationIds.includes(location.battleId)
-        )
-      : available
-  if (restricted.length === 0) return "FarmingOverrideUnavailable"
+  const pinned = !!farmingLocationIds && farmingLocationIds.length > 0
+  const restricted = available.filter((location) =>
+    pinned ? farmingLocationIds.includes(location.battleId) : !location.excluded
+  )
+  if (restricted.length === 0)
+    return pinned ? "FarmingOverrideUnavailable" : "LocationRules"
   if (
     restricted.every(
       (location) =>

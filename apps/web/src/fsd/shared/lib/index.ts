@@ -5,6 +5,9 @@ export {
   type Battle,
   type FarmLocation,
   visibleEnemies,
+  RAIDS_CAMPAIGN_TYPES,
+  raidsCampaignTypeOf,
+  type RaidsCampaignType,
 } from "./battles"
 export { characterDamageTypes } from "./character-damage-types"
 export {

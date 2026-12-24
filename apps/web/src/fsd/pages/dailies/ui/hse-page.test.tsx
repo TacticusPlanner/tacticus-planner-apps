@@ -672,12 +672,11 @@ describe("HSE list controls", () => {
     await user.click(screen.getByTestId("today-quick-filter-combineGoals"))
 
     expect(screen.getByTestId("location")).not.toHaveTextContent("quick")
-    expect(readPreference(storedPreference("dailies", "quickFilters"))).toBe(
-      "combineGoals"
-    )
     expect(mocks.raidsArgs.at(-1)?.[1]).toMatchObject({
       quickFilters: { combineGoals: true },
     })
+    // Kept in memory for the visit, so turned off again for the next test.
+    await user.click(screen.getByTestId("today-quick-filter-combineGoals"))
   })
 
   it("toggles Ignore goals independently of the sort, both kept in the URL", async () => {

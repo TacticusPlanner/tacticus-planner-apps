@@ -158,6 +158,30 @@ describe("useAnalyticsActions", () => {
     expect(sdk.client.opt_in_capturing).not.toHaveBeenCalled()
   })
 
+  it("reports raid settings and plan option chips by name and value", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "planning_setting_changed",
+      setting: "raidOrder",
+      value: "combined",
+    })
+    result.current.captureEvent({
+      type: "daily_raids_plan_option_toggled",
+      option: "byPriority",
+      isOn: true,
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "planning_setting_changed",
+      { setting: "raidOrder", value: "combined" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "daily_raids_plan_option_toggled",
+      { option: "byPriority", is_on: true }
+    )
+  })
+
   it("opts out before resetting on teardown", async () => {
     const { result } = await renderReady()
 

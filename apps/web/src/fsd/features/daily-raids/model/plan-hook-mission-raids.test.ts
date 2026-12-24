@@ -72,6 +72,9 @@ const plan = (
       ["I15", filterBattle("Standard")],
     ]),
     raidsFilters: emptyRaidsFilters,
+    farmableBattleIds: new Set(
+      (overrides.availableBattles ?? battles).map((battle) => id(battle.id))
+    ),
     ...overrides,
   })
 
@@ -87,7 +90,10 @@ describe("planHookMissionRaids", () => {
   })
 
   it("leaves battles to play manually out of the raids with Raidable only", () => {
-    const result = plan({ calculation: null, raidableOnly: new Set(["I15"]) })
+    const result = plan({
+      calculation: null,
+      farmableBattleIds: new Set([id("I06")]),
+    })
     expect(result.rows).toEqual([])
     expect(result.noDropRows.map((row) => row.battleId)).toEqual(["I06"])
   })
@@ -263,6 +269,25 @@ const stats = (health: number, byFaction: Record<string, number> = {}) => ({
 })
 
 describe("planHookMissionRaids: battles fought by hand", () => {
+  it("still lists a battle Raidable only leaves out of the raids", () => {
+    const result = plan({
+      calculation: null,
+      request: { battlesToGo: 2, eventOnly: false, manual: manual() },
+      availableBattles: [node("HAND", 5), node("RAID", 5)],
+      farmableBattleIds: new Set([id("RAID")]),
+      enemyStatsByBattleId: new Map([
+        [id("HAND"), stats(100, { Orks: 10 })],
+        [id("RAID"), stats(100, { Orks: 1 })],
+      ]),
+      filterBattlesById: new Map([
+        ["HAND", filterBattle("Standard")],
+        ["RAID", filterBattle("Standard")],
+      ]),
+    })
+    expect(result.battles?.rows.map((row) => row.battleId)).toContain("HAND")
+    expect(result.rows.map((row) => row.battleId)).toEqual(["RAID"])
+  })
+
   it("keeps the battles to the requested slots and alliance, but never the raids", () => {
     const result = plan({
       calculation: null,

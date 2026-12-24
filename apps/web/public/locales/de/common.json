@@ -1443,12 +1443,37 @@
     "createButton": "Ziel erstellen",
     "planningSettings": {
       "title": "Planungseinstellungen",
-      "description": "Wähle das tägliche Energiebudget, das für die tägliche Raid-Planung und für umfassendere Zielschätzungen verwendet wird.",
+      "description": "Wähle das tägliche Energiebudget und wie Raids geplant werden. Jeder Plan und jeder Zieltermin folgt diesen Einstellungen.",
       "dailyEnergy": "Energie pro Tag",
       "xpBookRarity": "XP-Buch-Seltenheit",
       "xpBookRarityHint": "Die Anforderungen zum Levelaufstieg zeigen die zusätzliche Buchanzahl in dieser Seltenheit.",
+      "raidableOnly": "Nur raidbar",
+      "raidableOnlyHint": "Lässt Kämpfe mit weniger als 3 Medaillen in jedem Plan und bei jedem Datum weg. Ein Ziel ohne raidbaren Ort wird als blockiert angezeigt.",
       "done": "Fertig",
-      "error": "Die Planungseinstellungen konnten nicht gespeichert werden."
+      "error": "Die Planungseinstellungen konnten nicht gespeichert werden.",
+      "raidOrder": "Raid-Reihenfolge",
+      "raidOrderByPriority": "Nach Priorität",
+      "raidOrderCombined": "Kombiniert",
+      "raidOrderByPriorityHint": "Die Energie geht an deine Ziele, eins nach dem anderen nach Priorität.",
+      "raidOrderCombinedHint": "Alle Ziele teilen sich eine Liste, und die Materialien mit der längsten Restdauer kommen zuerst. Die Zielpriorität wird ignoriert.",
+      "fewerRaids": "Weniger Raids",
+      "fewerRaidsHint": "Wenn Orte gleich viel Energie pro Gegenstand kosten, werden nur die mit der meisten Energie pro Kampf genutzt: dieselben Materialien für weniger Raid-Tickets.",
+      "locations": "Raid-Orte",
+      "locationsHint": "Entferne ein Häkchen, um diese Kampfart für die Seltenheit oder für Splitter aus jedem Plan und Termin herauszuhalten. Orte, die du bei einem Ziel wählst, zählen weiterhin.",
+      "locationsAll": "Alle erlaubt",
+      "locationsLeftOut_one": "{{count}} ausgelassen",
+      "locationsLeftOut_other": "{{count}} ausgelassen",
+      "locationsReset": "Alle erlauben",
+      "locationsCell": "{{material}}, {{type}}",
+      "shards": "Splitter",
+      "campaignTypes": {
+        "Elite": "Elite",
+        "Extremis": "Extremis",
+        "Standard": "Standard",
+        "Mirror": "Spiegel",
+        "Normal": "Normal",
+        "Early": "Früh"
+      }
     },
     "v1Import": {
       "menu": "Aus V1 importieren",
@@ -1463,6 +1488,7 @@
         "userId": "Tacticus-Benutzer-ID",
         "guildKey": "Gilden-API-Schlüssel",
         "goals": "Ziele",
+        "planningSettings": "Raid-Einstellungen",
         "onslaughtProgress": "Onslaught-Fortschritt",
         "campaignEventProgress": "Kampagnen-Event-Fortschritt",
         "legendaryEventPlans": "Pläne für Legendäre Events",
@@ -1472,6 +1498,7 @@
       "partDescriptions": {
         "userId": "Verknüpft dein Planer-Konto mit deinem Spieler im Spiel. Gildenfunktionen benötigen das.",
         "guildKey": "Wird nur genutzt, wenn du Anführer oder Ko-Anführer deiner Gilde bist: Er registriert deine Gilde im Planer, damit alle Mitglieder die Gildenfunktionen nutzen können.",
+        "planningSettings": "Energie pro Tag, Raid-Reihenfolge, wenigste Raid-Tickets und eigene Orte aus deinen V1-Raid-Einstellungen. Sie ersetzen deine Planungseinstellungen, daher können sich Zieltermine ändern.",
         "legendaryEventPlans": "Selbst erstellte Teams, Notizen, Missions- und Paketeingaben pro Durchlauf sowie „Vielleicht schaffbar“-/„Hier aufhören“-Markierungen für die Events, die der Planer kennt, und deine Einheitenkachel-Ansicht. Abgeschlossene Kämpfe werden nicht aus V1 kopiert: Sie kommen aus deiner Tacticus-API-Synchronisierung.",
         "rosterSnapshots": "Deine V1-Kader-Snapshots, die neuesten zuerst, bis zum Snapshot-Limit. Gesamt-EP und angewendete Upgrades wurden in V1 nicht gespeichert, daher lassen Vergleiche sie aus.",
         "teams": "Deine Teams von der V1-Teamseite, bis zu 50, mit ihren Modi Kriegsangriff und Kriegsverteidigung. Teams, die bereits im Planer sind, bleiben erhalten. Die Liste der eingesetzten Einheiten und die Platzwahl der Kriegsverteidigung aus V1 werden nicht importiert."
@@ -1610,6 +1637,7 @@
           "personalTacticusApiKey": "API-Schlüssel",
           "tacticusUserId": "Tacticus-Benutzer-ID",
           "guildApiToken": "Gilden-API-Schlüssel",
+          "planningSettings": "Raid-Einstellungen",
           "onslaughtProgress": "Onslaught-Fortschritt",
           "campaignEventProgress": "Kampagnen-Event-Fortschritt"
         },
@@ -1617,7 +1645,13 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "Die Tacticus-Benutzer-ID aus V1 ist ungültig und wurde daher nicht importiert.",
-        "tacticusUserIdConflict": "Diese Tacticus-Benutzer-ID ist bereits mit einem anderen Planner-Konto verknüpft und wurde daher nicht importiert."
+        "tacticusUserIdConflict": "Diese Tacticus-Benutzer-ID ist bereits mit einem anderen Planner-Konto verknüpft und wurde daher nicht importiert.",
+        "dailyEnergyAdjusted": "Der Planer bietet die Energie pro Tag aus V1 nicht an, daher wurde der nächstliegende Wert gesetzt.",
+        "missingPlanningSettings": "Dein V1-Profil hat keine gespeicherten Raid-Einstellungen.",
+        "invalidPlanningSettings": "Deine V1-Raid-Einstellungen konnten nicht gelesen werden.",
+        "planningSettingsConflict": "Deine Planungseinstellungen haben sich während des Imports geändert. Versuche es erneut.",
+        "allLocationsNotSupported": "V2 hat keine Strategie „Alle Orte“, deshalb nutzen deine Pläne die günstigsten Orte.",
+        "customUsesLeastEnergy": "„Benutzerdefiniert“ in V1 raidet jeden erlaubten Ort. Hier nutzen deine Pläne die günstigsten davon."
       },
       "rosterSnapshots": {
         "title": "Kader-Snapshots",
@@ -2259,7 +2293,8 @@
         "UnsupportedCost": "Der Planer kann die Kosten dieses Ziels noch nicht schätzen.",
         "FilteredOut": "Jeder Farm-Ort wird von deinen Raid-Filtern ausgeschlossen.",
         "HreRunning": "Kommt aus dem laufenden Helden-Release-Event.",
-        "HreUpcoming": "Kommt aus einem kommenden Helden-Release-Event."
+        "HreUpcoming": "Kommt aus einem kommenden Helden-Release-Event.",
+        "LocationRules": "Deine Planungseinstellungen lassen jeden Ort aus, der eine benötigte Ressource liefert."
       },
       "shardSourcesHint": "Bekommst du diese Scherben aus einem Shop oder dem Onslaught? Aktiviere diese Quelle unter Bezugsquellen in „Ziel bearbeiten“.",
       "unlockAt": "Freigeschaltet bei",
@@ -2268,6 +2303,7 @@
       "battlesToGoNotStarted_one": "nicht begonnen, noch {{count}} Kampf",
       "battlesToGoNotStarted_other": "nicht begonnen, noch {{count}} Kämpfe",
       "unlockDuringEvent": "während des Kampagnen-Events",
+      "unlockNeedsMedals": "braucht 3 Medaillen",
       "unlockMore_one": "+{{count}} weiterer Ort",
       "unlockMore_other": "+{{count}} weitere Orte",
       "unlockFewer": "Weniger anzeigen",
@@ -2921,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Planungseinstellungen",
-          "content": "Lege hier dein tägliches Energiebudget fest — jede Schätzung auf dieser Seite nutzt es."
+          "content": "Lege deine tägliche Energie fest und wie Raids geplant werden. Jede Schätzung auf dieser Seite folgt diesen Einstellungen."
         },
         "reprioritize": {
           "title": "Ziele priorisieren",

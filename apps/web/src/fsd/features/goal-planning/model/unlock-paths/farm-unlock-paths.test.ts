@@ -47,12 +47,14 @@ const allBattlesById = new Map<BattleId, Battle>([
 
 const run = (
   farmLocations: FarmLocation[],
-  eligible: string[] = ["indomitus3"]
+  eligible: string[] = ["indomitus3"],
+  reached: string[] = []
 ) =>
   farmUnlockPaths({
     farmLocations,
     allBattlesById,
     eligibleBattleIds: new Set(eligible.map(id)),
+    reachedBattleIds: new Set([...eligible, ...reached].map(id)),
     isEventGroup: (groupId) => groupId.startsWith("event"),
     gate: {
       lastIndexByKey: new Map(),
@@ -68,6 +70,32 @@ const run = (
   })
 
 describe("farmUnlockPaths", () => {
+  it("lists a reached battle left out by Raidable only first, as needing its medals", () => {
+    const paths = run(
+      [
+        location("event4"),
+        location("cadiaElite22"),
+        location("octariusElite5"),
+      ],
+      ["indomitus3"],
+      ["octariusElite5"]
+    )
+    expect(paths.map(({ kind, battleId }) => [kind, battleId])).toEqual([
+      ["medals", "octariusElite5"],
+      ["campaign", "cadiaElite22"],
+      ["event", "event4"],
+    ])
+  })
+
+  it("keeps a battle the player can't fight now on its own track or event, whatever its medals", () => {
+    const paths = run([location("event4"), location("cadiaElite22")])
+    expect(paths.map(({ kind }) => kind)).toEqual(["campaign", "event"])
+  })
+
+  it("does not list a manual battle the plan may farm (Raidable only off)", () => {
+    expect(run([location("indomitus3")], ["indomitus3"])).toEqual([])
+  })
+
   it("counts the battles from the track's frontier to the node, closest first, events last", () => {
     expect(
       run([
@@ -180,6 +208,7 @@ describe("farmUnlockPaths", () => {
         farmLocations,
         allBattlesById: gated,
         eligibleBattleIds: new Set(),
+        reachedBattleIds: new Set(),
         isEventGroup: () => false,
         gate,
       })
@@ -223,6 +252,7 @@ describe("farmUnlockPaths", () => {
         farmLocations: [location("focElite2"), location("focStd53")],
         allBattlesById: gated,
         eligibleBattleIds: new Set(),
+        reachedBattleIds: new Set(),
         isEventGroup: () => false,
         gate: open,
       })

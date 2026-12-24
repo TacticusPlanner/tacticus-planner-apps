@@ -15,7 +15,7 @@ const reasons = hreShardReasons([
 const blocked = (
   blockers: {
     resourceId: string
-    reason: "NoFarmLocation" | "InsufficientDailyEnergy"
+    reason: "NoFarmLocation" | "LocationRules" | "InsufficientDailyEnergy"
   }[]
 ): EstimateOutcome => ({
   status: "Blocked",
@@ -39,17 +39,20 @@ describe("hreShardReasons", () => {
 })
 
 describe("relabelHreBlockers", () => {
-  it("relabels a featured hero's unfarmable shards with the event's reason", () => {
-    const outcome = relabelHreBlockers(
-      blocked([{ resourceId: "shard:astraDaras", reason: "NoFarmLocation" }]),
-      reasons
-    )
-    expect(outcome).toMatchObject({
-      status: "Blocked",
-      reason: "HreRunning",
-      blockers: [{ resourceId: "shard:astraDaras", reason: "HreRunning" }],
-    })
-  })
+  it.each(["NoFarmLocation", "LocationRules"] as const)(
+    "relabels a featured hero's unfarmable shards (%s) with the event's reason",
+    (reason) => {
+      const outcome = relabelHreBlockers(
+        blocked([{ resourceId: "shard:astraDaras", reason }]),
+        reasons
+      )
+      expect(outcome).toMatchObject({
+        status: "Blocked",
+        reason: "HreRunning",
+        blockers: [{ resourceId: "shard:astraDaras", reason: "HreRunning" }],
+      })
+    }
+  )
 
   it("puts a real dead end first so the outcome's reason names it", () => {
     const outcome = relabelHreBlockers(

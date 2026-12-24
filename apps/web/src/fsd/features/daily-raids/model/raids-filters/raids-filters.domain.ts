@@ -1,15 +1,6 @@
 import type { Rarity } from "@workspace/game-domain"
 
-/** V1's six campaign-type options. See `raidsCampaignTypeOf` for how a V2 battle maps to one. */
-export const RAIDS_CAMPAIGN_TYPES = [
-  "Elite",
-  "Extremis",
-  "Standard",
-  "Mirror",
-  "Normal",
-  "Early",
-] as const
-export type RaidsCampaignType = (typeof RAIDS_CAMPAIGN_TYPES)[number]
+import type { RaidsCampaignType } from "@/shared/lib"
 
 /** Slot counts a campaign location can have. */
 export const RAIDS_SLOT_OPTIONS = [3, 4, 5] as const

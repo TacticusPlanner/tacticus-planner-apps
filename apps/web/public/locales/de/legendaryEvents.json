@@ -1628,7 +1628,11 @@
       },
       "skip": "{{name}} nicht vorschlagen",
       "skipped": "Nicht vorgeschlagen:",
-      "unskip": "{{name}} wieder vorschlagen"
+      "unskip": "{{name}} wieder vorschlagen",
+      "leftOutSummary_one": "Deine Planungseinstellungen haben Upgrades für {{count}} Einheit ausgelassen",
+      "leftOutSummary_other": "Deine Planungseinstellungen haben Upgrades für {{count}} Einheiten ausgelassen",
+      "leftOutBody": "Diese Upgrades brauchen Materialien, die du unter den erreichten Kämpfen nur bei Kämpfen bekommst, die deine Planungseinstellungen auslassen: solche mit weniger als 3 Medaillen, solange „Nur raidbar“ an ist, oder unter „Raid-Orte“ abgewählte Typen. Ändere diese Einstellungen, um sie mitzuzählen.",
+      "leftOutSettings": "Planungseinstellungen öffnen"
     },
     "teams": {
       "yours": "Deins",

@@ -1443,12 +1443,37 @@
     "createButton": "Créer un objectif",
     "planningSettings": {
       "title": "Paramètres de planification",
-      "description": "Choisissez le budget d'énergie quotidien utilisé pour la planification quotidienne des raids et pour les estimations d'objectifs plus larges.",
+      "description": "Choisissez le budget d'énergie quotidien et la façon de planifier les raids. Tous les plans et les dates d'objectifs suivent ces paramètres.",
       "dailyEnergy": "Énergie par jour",
       "xpBookRarity": "Rareté du livre d'XP",
       "xpBookRarityHint": "Le guide de niveau requis affiche son nombre de livres supplémentaires dans cette rareté.",
+      "raidableOnly": "Raidables seulement",
+      "raidableOnlyHint": "Écarte de tous les plans et de toutes les dates les combats avec moins de 3 médailles. Un objectif sans lieu raidable apparaît comme bloqué.",
       "done": "Terminé",
-      "error": "Les paramètres de planification n'ont pas pu être enregistrés."
+      "error": "Les paramètres de planification n'ont pas pu être enregistrés.",
+      "raidOrder": "Ordre des raids",
+      "raidOrderByPriority": "Par priorité",
+      "raidOrderCombined": "Combiné",
+      "raidOrderByPriorityHint": "L'énergie va à vos objectifs un par un, par ordre de priorité.",
+      "raidOrderCombinedHint": "Tous les objectifs partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La priorité des objectifs est ignorée.",
+      "fewerRaids": "Moins de raids",
+      "fewerRaidsHint": "Quand des lieux coûtent la même énergie par objet, n'utilise que ceux qui coûtent le plus d'énergie par combat : les mêmes matériaux pour moins de tickets de raid.",
+      "locations": "Lieux de raid",
+      "locationsHint": "Décochez une case pour écarter ce type de combat de tous les plans et dates pour cette rareté ou pour les fragments. Les lieux choisis sur un objectif comptent toujours.",
+      "locationsAll": "Tous autorisés",
+      "locationsLeftOut_one": "{{count}} écarté",
+      "locationsLeftOut_other": "{{count}} écartés",
+      "locationsReset": "Tout autoriser",
+      "locationsCell": "{{material}}, {{type}}",
+      "shards": "Fragments",
+      "campaignTypes": {
+        "Elite": "Élite",
+        "Extremis": "Extremis",
+        "Standard": "Standard",
+        "Mirror": "Miroir",
+        "Normal": "Normal",
+        "Early": "Début"
+      }
     },
     "v1Import": {
       "menu": "Importer depuis V1",
@@ -1463,6 +1488,7 @@
         "userId": "ID utilisateur Tacticus",
         "guildKey": "Clé API de guilde",
         "goals": "Objectifs",
+        "planningSettings": "Réglages de raids",
         "onslaughtProgress": "Progression de l'Onslaught",
         "campaignEventProgress": "Progression des événements de campagne",
         "legendaryEventPlans": "Plans des Événements Légendaires",
@@ -1472,6 +1498,7 @@
       "partDescriptions": {
         "userId": "Relie votre compte du planificateur à votre joueur en jeu, ce dont les fonctions de guilde ont besoin.",
         "guildKey": "Utilisé uniquement si vous êtes chef ou co-chef de votre guilde : il enregistre votre guilde dans le planificateur pour que tous les membres puissent utiliser les fonctions de guilde.",
+        "planningSettings": "Énergie par jour, ordre des raids, moins de tickets de raid et lieux personnalisés de vos réglages de raids V1. Ils remplacent vos paramètres de planification, les dates d'objectifs peuvent donc changer.",
         "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît, ainsi que l'affichage de vos tuiles d'unité. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
         "rosterSnapshots": "Vos instantanés du roster de V1, du plus récent au plus ancien, jusqu'à la limite d'instantanés. V1 n'enregistrait ni l'XP totale ni les améliorations appliquées, les comparaisons les ignorent donc.",
         "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50, avec leurs modes Attaque de guerre et Défense de guerre. Les équipes déjà présentes dans le planificateur sont conservées. La liste des unités déployées et les emplacements choisis en Défense de guerre de V1 ne sont pas importés."
@@ -1610,6 +1637,7 @@
           "personalTacticusApiKey": "Clé API",
           "tacticusUserId": "ID utilisateur Tacticus",
           "guildApiToken": "Clé API de guilde",
+          "planningSettings": "Réglages de raids",
           "onslaughtProgress": "Progression Onslaught",
           "campaignEventProgress": "Progression des événements de campagne"
         },
@@ -1617,7 +1645,13 @@
       },
       "partReasons": {
         "invalidTacticusUserId": "L'ID utilisateur Tacticus de V1 n'est pas valide, il n'a donc pas été importé.",
-        "tacticusUserIdConflict": "Cet ID utilisateur Tacticus est déjà lié à un autre compte du planificateur, il n'a donc pas été importé."
+        "tacticusUserIdConflict": "Cet ID utilisateur Tacticus est déjà lié à un autre compte du planificateur, il n'a donc pas été importé.",
+        "dailyEnergyAdjusted": "Le planificateur ne propose pas l'énergie par jour de V1, la valeur la plus proche a donc été choisie.",
+        "missingPlanningSettings": "Votre profil V1 n'a pas de réglages de raids enregistrés.",
+        "invalidPlanningSettings": "Vos réglages de raids V1 n'ont pas pu être lus.",
+        "planningSettingsConflict": "Vos paramètres de planification ont changé pendant l'import. Réessayez.",
+        "allLocationsNotSupported": "V2 n'a pas de stratégie « Tous les lieux » : vos plans utilisent les lieux les moins chers.",
+        "customUsesLeastEnergy": "« Personnalisé » dans V1 fait des raids sur chaque lieu autorisé. Ici, vos plans utilisent les moins chers d'entre eux."
       },
       "rosterSnapshots": {
         "title": "Instantanés du roster",
@@ -2259,7 +2293,8 @@
         "UnsupportedCost": "Le planificateur ne peut pas encore estimer le coût de cet objectif.",
         "FilteredOut": "Tous les lieux de farming sont exclus par vos filtres de raids.",
         "HreRunning": "Provient de l'événement de sortie de héros en cours.",
-        "HreUpcoming": "Provient d'un prochain événement de sortie de héros."
+        "HreUpcoming": "Provient d'un prochain événement de sortie de héros.",
+        "LocationRules": "Vos paramètres de planification écartent tous les lieux qui fournissent une ressource requise."
       },
       "shardSourcesHint": "Vous obtenez ces fragments dans une boutique ou en Onslaught ? Activez cette source dans Sources d'acquisition, sous Modifier l'objectif.",
       "unlockAt": "Se débloque à",
@@ -2268,6 +2303,7 @@
       "battlesToGoNotStarted_one": "non commencé, encore {{count}} combat",
       "battlesToGoNotStarted_other": "non commencé, encore {{count}} combats",
       "unlockDuringEvent": "pendant l'événement de campagne",
+      "unlockNeedsMedals": "nécessite 3 médailles",
       "unlockMore_one": "+{{count}} autre lieu",
       "unlockMore_other": "+{{count}} autres lieux",
       "unlockFewer": "Afficher moins",
@@ -2921,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Paramètres de planification",
-          "content": "Définissez ici votre budget d'énergie quotidien — chaque estimation de cette page l'utilise."
+          "content": "Définissez votre énergie quotidienne et la façon de planifier les raids. Chaque estimation de cette page suit ces paramètres."
         },
         "reprioritize": {
           "title": "Priorisez vos objectifs",

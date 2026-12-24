@@ -59,6 +59,7 @@ export function usePerProjectEstimates({
     upgradesReady,
     battlesReady,
     catalogReadError,
+    raidSettings,
   } = useGoalCatalog()
   // A new goal's selected Onslaught/Shop acquisition sources (tacticus-planner-apps#103) need these
   // to contribute to this preview the same way they do for Today/Insights/Raids Plan — mirrors
@@ -114,7 +115,7 @@ export function usePerProjectEstimates({
     [battlesById]
   )
   // The Onslaught cadence too, so a catalog refresh that changes it re-estimates.
-  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}`
+  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}|${raidSettings.combineGoals}|${raidSettings.fewerRaids}`
 
   const [state, setState] = useState<{
     key: string
@@ -205,6 +206,8 @@ export function usePerProjectEstimates({
           releaseTypeByGroupId,
           getCharacter,
           dailyEnergy,
+          combineGoals: raidSettings.combineGoals,
+          fewerRaids: raidSettings.fewerRaids,
           onslaughtProgress,
           onslaughtRewards,
           onslaughtRunsPerDay,
@@ -244,6 +247,9 @@ export function usePerProjectEstimates({
       dailyEnergy,
       onslaughtRunsPerDay,
       eligibleBattlesKey,
+      raidSettings,
+      upgradesById,
+      charactersById,
     ]
   )
 
