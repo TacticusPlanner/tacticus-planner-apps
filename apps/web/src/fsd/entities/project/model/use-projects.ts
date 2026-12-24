@@ -11,6 +11,8 @@ type FetchState =
   | { status: "error"; message: string }
   | { status: "success"; projects: ProjectSummary[] }
 
+const NO_PROJECTS: ProjectSummary[] = []
+
 export function useProjects() {
   const { t } = useTranslation()
   const isAuthenticated = useIsAuthenticated()
@@ -18,7 +20,7 @@ export function useProjects() {
     ...projectQueries.list(),
     enabled: isAuthenticated,
   })
-  const projects = query.data?.projects ?? []
+  const projects = query.data?.projects ?? NO_PROJECTS
   const defaultProject = projects.find((project) => project.isDefault)
 
   let fetchState: FetchState

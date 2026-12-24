@@ -110,6 +110,61 @@ describe("buildPlanDayCells", () => {
     ])
   })
 
+  it("counts a combined project's goals together, in the project's place", () => {
+    const pool = {
+      poolId: "p1",
+      project: { name: "Event", color: null },
+      priority: 1,
+      resourceTotals: new Map(),
+      progressByDay: new Map([
+        [
+          2,
+          new Map([
+            ["seal", { owned: 3, target: 9, goalIds: ["calgar", "tigurius"] }],
+          ]),
+        ],
+      ]),
+      urgencyByResource: new Map(),
+    }
+    const cells = buildPlanDayCells(
+      schedule(2, [entry("calgar2", "other"), entry("tigurius", "seal")]),
+      {
+        ...source(
+          [],
+          [
+            [
+              2,
+              [
+                ["tigurius:seal", 1, 4],
+                ["calgar2:other", 0, 2],
+              ],
+            ],
+          ]
+        ),
+        poolsByGoalId: new Map([
+          ["calgar", pool],
+          ["tigurius", pool],
+        ]),
+      }
+    )
+
+    // The block stands at its highest-priority goal, ahead of the goal with priority 2.
+    expect(
+      cells.actionable.map(({ resourceId, owned, target }) => [
+        resourceId,
+        owned,
+        target,
+      ])
+    ).toEqual([
+      ["seal", 3, 9],
+      ["other", 0, 2],
+    ])
+    expect(cells.actionable[0]!.units.map(({ unitId }) => unitId)).toEqual([
+      "calgar",
+      "tigurius",
+    ])
+  })
+
   it("counts every goal and keeps the pooled order with Combine goals", () => {
     const cells = buildPlanDayCells(
       schedule(2, [entry("tigurius", "slow"), entry("calgar", "quick")]),

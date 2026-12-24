@@ -46,6 +46,7 @@ import type {
   GoalNeed,
   HreBlockedReason,
   LevelRules,
+  RaidPools,
   UpgradeNeed,
   RankSlotAllocation,
   UnitCoverage,
@@ -156,6 +157,8 @@ export function computePlanInsights(params: {
   dailyEnergy?: number
   /** The account's raid order and "Fewer raids" (see `EstimatePlanParams`). */
   combineGoals?: boolean
+  /** The goals whose project has its own raid order (`projectRaidPools`). */
+  poolByGoalId?: RaidPools
   fewerRaids?: boolean
   onslaughtProgress?: OnslaughtProgress
   /** Featured heroes' shard ids whose running or upcoming Hero Release Event supplies them
@@ -417,6 +420,7 @@ export function computePlanInsights(params: {
     battlesById: params.battlesById,
     dailyEnergy: params.dailyEnergy ?? 288,
     combineGoals: params.combineGoals,
+    poolByGoalId: params.poolByGoalId,
     fewerRaids: params.fewerRaids,
     inventory,
     referenceDate,

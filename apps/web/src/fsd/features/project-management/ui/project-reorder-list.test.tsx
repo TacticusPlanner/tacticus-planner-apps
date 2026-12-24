@@ -16,14 +16,33 @@ const base = {
   updatedAt: "2026-01-01T00:00:00Z",
 }
 const projects = [
-  { ...base, projectId: "default", name: "Default plan", isDefault: true },
-  { ...base, projectId: "b", name: "Raids", isDefault: false },
-  { ...base, projectId: "c", name: "Arena", isDefault: false },
+  {
+    ...base,
+    projectId: "default",
+    name: "Default plan",
+    isDefault: true,
+    raidOrder: "Account" as const,
+  },
+  {
+    ...base,
+    projectId: "b",
+    name: "Raids",
+    isDefault: false,
+    raidOrder: "Account" as const,
+  },
+  {
+    ...base,
+    projectId: "c",
+    name: "Arena",
+    isDefault: false,
+    raidOrder: "Account" as const,
+  },
   {
     ...base,
     projectId: "old",
     name: "Old plan",
     isDefault: false,
+    raidOrder: "Account" as const,
     status: "Archived" as const,
   },
 ]

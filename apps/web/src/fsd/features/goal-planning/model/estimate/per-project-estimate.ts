@@ -113,6 +113,7 @@ export function estimateNewGoalsForProject(
     | "getCharacter"
     | "dailyEnergy"
     | "combineGoals"
+    | "poolByGoalId"
     | "fewerRaids"
     | "inventoryXpBooks"
     | "levelRules"

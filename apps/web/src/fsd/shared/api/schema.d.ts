@@ -2483,7 +2483,7 @@ export interface paths {
     get?: never
     /**
      * Updates or archives a project.
-     * @description An absent or null target clears it; archiving keeps it.
+     * @description An absent or null target clears it; archiving keeps it. An absent or null raidOrder keeps the stored one.
      */
     put: operations["TacticusPlannerApiFeaturesProjectsUpdateProjectEndpoint"]
     post?: never
@@ -2857,6 +2857,7 @@ export interface components {
       description: null | string
       color: null | string
       target?: null | components["schemas"]["ProjectTargetDto"]
+      raidOrder?: components["schemas"]["ProjectRaidOrder"]
     }
     CreateStagingTransferCodeResponse: {
       code: string
@@ -6204,6 +6205,8 @@ export interface components {
       projectId: string
     }
     /** @enum {string} */
+    ProjectRaidOrder: "Account" | "ByPriority" | "Combined"
+    /** @enum {string} */
     ProjectStatus: "Active" | "Paused" | "Archived"
     ProjectSummaryResponse: {
       /** Format: uuid */
@@ -6213,6 +6216,7 @@ export interface components {
       color: null | string
       status: components["schemas"]["ProjectStatus"]
       isDefault: boolean
+      raidOrder: components["schemas"]["ProjectRaidOrder"]
       target: null | components["schemas"]["ProjectTargetDto"]
       /** Format: int64 */
       revision: number
@@ -6655,6 +6659,7 @@ export interface components {
       /** Format: int64 */
       revision: number
       target?: null | components["schemas"]["ProjectTargetDto"]
+      raidOrder?: null | components["schemas"]["ProjectRaidOrder"]
     }
     UpdateTacticusIntegrationRequest: {
       tacticusApiKey: null | string

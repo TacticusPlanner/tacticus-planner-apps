@@ -12,7 +12,9 @@ export {
   estimatePlan,
   estimatePlanSchedule,
   estimateTodayRun,
+  raidPoolOf,
   type EstimatePlanParams,
+  type RaidPools,
 } from "./lib/estimate-plan"
 export { goalRaidDuration } from "./lib/raid-duration"
 export {

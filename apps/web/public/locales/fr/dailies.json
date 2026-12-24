@@ -250,7 +250,9 @@
       "possible_other": "+{{count}} possibles",
       "nothingToBuy": "Rien aujourd'hui",
       "tileLink": "{{label}} : {{value}}"
-    }
+    },
+    "combinedGoals": "Objectifs combinés",
+    "combinedBlock": "Farmés comme une seule liste"
   },
   "schedule": {
     "raids_one": "{{count}} tentative utilisée",
@@ -343,7 +345,9 @@
       "hint": "Cliquez sur une unité pour mettre en évidence ses améliorations sur tous les jours."
     },
     "visitNote": "Les options du plan choisies dans Raids changent ce plan pour cette visite : {{options}}. Les dates d'objectifs suivent vos paramètres de planification.",
-    "visitChange": "Modifier dans Raids"
+    "visitChange": "Modifier dans Raids",
+    "combinedPartNote": "Farmés comme une seule liste, chaque nombre couvre donc tous leurs objectifs : {{names}}.",
+    "combinedFollowers": "objectifs qui suivent vos paramètres de planification"
   },
   "tour": {
     "guildRaids": {
@@ -721,7 +725,7 @@
     },
     "help": {
       "fewerRaids": "Quand plusieurs lieux coûtent la même énergie par objet, ne raider que ceux qui coûtent le plus d'énergie par combat. Mêmes matériaux pour la même énergie, en moins de raids. Utile quand il vous reste peu de tickets de raid.",
-      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée.",
+      "combineGoals": "Combine les matériaux restants de tous les objectifs (seulement ceux du projet sélectionné s'il y en a un) et planifie les raids du jour et Plan › Calendrier comme s'il s'agissait d'un seul objectif : une seule liste sans groupes par objectif, les matériaux les plus longs à terminer en premier, et la priorité des objectifs est ignorée. Les projets qui ont leur propre ordre des raids le gardent.",
       "raidableOnly": "Écarte les combats que vous ne pouvez pas encore raider (moins de 3 médailles) et raide d'autres lieux pour les mêmes matériaux. Un matériau sans lieu raidable apparaît comme bloqué.",
       "ceNodesOnly": "Raccourci pour Filtres › Lieux › Types : Standard et Extremis, les batailles de l'événement de campagne. Le désactiver vide les types.",
       "tiedLocations": "Vos paramètres de planification utilisent Moins de raids. Ceci raide tous les lieux qui coûtent la même énergie par objet, pas seulement ceux qui coûtent le plus d'énergie par combat.",

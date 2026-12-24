@@ -250,7 +250,9 @@
       "possible_other": "+{{count}} posibles",
       "nothingToBuy": "Nada hoy",
       "tileLink": "{{label}}: {{value}}"
-    }
+    },
+    "combinedGoals": "Objetivos combinados",
+    "combinedBlock": "Se farmean como una sola lista"
   },
   "schedule": {
     "raids_one": "{{count}} intento usado",
@@ -343,7 +345,9 @@
       "hint": "Haz clic en una unidad para resaltar sus mejoras en todos los días."
     },
     "visitNote": "Las opciones del plan elegidas en Incursiones cambian este plan durante esta visita: {{options}}. Las fechas de los objetivos siguen tus ajustes de planificación.",
-    "visitChange": "Cambiar en Incursiones"
+    "visitChange": "Cambiar en Incursiones",
+    "combinedPartNote": "Se farmean como una sola lista, así que cada cantidad incluye todos sus objetivos: {{names}}.",
+    "combinedFollowers": "objetivos que siguen tus ajustes de planificación"
   },
   "tour": {
     "guildRaids": {
@@ -721,7 +725,7 @@
     },
     "help": {
       "fewerRaids": "Cuando varios lugares cuestan la misma energía por objeto, incursiona solo en los de más energía por batalla. Mismos materiales con la misma energía, en menos incursiones. Útil cuando te quedan pocos tickets de incursión.",
-      "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy y Plan › Calendario como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad.",
+      "combineGoals": "Combina los materiales restantes de todos los objetivos (solo los del proyecto seleccionado si hay uno) y planifica las incursiones de hoy y Plan › Calendario como si fueran un solo objetivo: una lista sin grupos por objetivo, primero los materiales que más tardan en completarse, sin tener en cuenta la prioridad. Los proyectos con su propio orden de incursiones lo mantienen.",
       "raidableOnly": "Omite las batallas que aún no puedes incursionar (menos de 3 medallas) e incursiona otras ubicaciones para los mismos materiales. Un material sin ubicación incursionable aparece como bloqueado.",
       "ceNodesOnly": "Atajo para Filtros › Ubicaciones › Tipos: Estándar y Extremis, las batallas del evento de campaña. Al desactivarlo se vacían los tipos.",
       "tiedLocations": "Tus ajustes de planificación usan Menos incursiones. Con esto se incursiona en todos los lugares que cuestan la misma energía por objeto, no solo en los de más energía por batalla.",

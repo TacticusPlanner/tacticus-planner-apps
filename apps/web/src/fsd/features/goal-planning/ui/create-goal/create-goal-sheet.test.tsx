@@ -424,6 +424,8 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/project")>()),
   listProjects: (...args: unknown[]) => listProjects(...args),
   createProject: (...args: unknown[]) => createProject(...args),
+  // The estimate's own read; the form reads the list through `projectQueries` below.
+  useProjects: () => ({ projects: [], loading: false }),
   projectQueries: {
     all: () => ["projects"],
     list: () => ({

@@ -1454,8 +1454,8 @@
       "raidOrder": "Ordre des raids",
       "raidOrderByPriority": "Par priorité",
       "raidOrderCombined": "Combiné",
-      "raidOrderByPriorityHint": "L'énergie va à vos objectifs un par un, par ordre de priorité.",
-      "raidOrderCombinedHint": "Tous les objectifs partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La priorité des objectifs est ignorée.",
+      "raidOrderByPriorityHint": "L'énergie va à vos objectifs un par un, par ordre de priorité. Un projet peut avoir son propre ordre.",
+      "raidOrderCombinedHint": "Tous les objectifs partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La priorité des objectifs est ignorée. Un projet peut avoir son propre ordre.",
       "fewerRaids": "Moins de raids",
       "fewerRaidsHint": "Quand des lieux coûtent la même énergie par objet, n'utilise que ceux qui coûtent le plus d'énergie par combat : les mêmes matériaux pour moins de tickets de raid.",
       "locations": "Lieux de raid",
@@ -2025,7 +2025,12 @@
           "ended": "terminé"
         }
       },
-      "eventOpenProject": "Ouvrir le projet"
+      "eventOpenProject": "Ouvrir le projet",
+      "raidOrder": "Ordre des raids",
+      "raidOrderAccount": "Comme le compte",
+      "raidOrderAccountHint": "Suit l'ordre des raids de vos paramètres de planification.",
+      "raidOrderByPriorityHint": "Chaque objectif de ce projet reçoit de l'énergie séparément, par ordre de priorité.",
+      "raidOrderCombinedHint": "Les objectifs de ce projet partagent une seule liste, et les matériaux les plus longs à terminer passent en premier. La liste passe au tour de l'objectif le plus prioritaire du projet."
     },
     "toasts": {
       "statusConflict": "{{goal}} n'a pas pu être modifié : {{reason}}",

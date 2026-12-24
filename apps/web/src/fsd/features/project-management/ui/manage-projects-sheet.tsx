@@ -18,6 +18,7 @@ import {
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
   ResponsiveDialogTitle,
+  SegmentedControl,
 } from "@/shared/ui"
 import { useEventTargetOptions } from "../model/event-target-options"
 import type { useProjectActions } from "../model/use-project-actions"
@@ -117,6 +118,9 @@ function ProjectForm({
   const [targetEventId, setTargetEventId] = useState(
     project?.target?.eventId ?? null
   )
+  const [raidOrder, setRaidOrder] = useState<ProjectSummary["raidOrder"]>(
+    project?.raidOrder ?? "Account"
+  )
   const targetOptions = useEventTargetOptions()
 
   const submit = (event: SubmitEvent) => {
@@ -146,12 +150,13 @@ function ProjectForm({
           description: trimmedDescription,
           color: trimmedColor,
           target,
+          raidOrder,
         })
         .then((ok) => ok && onSaved(null))
       return
     }
     void actions
-      .create(trimmedName, trimmedDescription, trimmedColor, target)
+      .create(trimmedName, trimmedDescription, trimmedColor, target, raidOrder)
       .then((created) => created && onSaved(created))
   }
 
@@ -203,6 +208,32 @@ function ProjectForm({
               value={targetEventId}
             />
           )}
+          <div className="flex flex-col gap-2">
+            <SegmentedControl
+              label={t("goals.project.raidOrder")}
+              onValueChange={setRaidOrder}
+              options={[
+                {
+                  value: "Account",
+                  label: t("goals.project.raidOrderAccount"),
+                },
+                {
+                  value: "ByPriority",
+                  label: t("goals.planningSettings.raidOrderByPriority"),
+                },
+                {
+                  value: "Combined",
+                  label: t("goals.planningSettings.raidOrderCombined"),
+                },
+              ]}
+              stacked
+              testId="project-raid-order"
+              value={raidOrder}
+            />
+            <p className="text-sm text-muted-foreground">
+              {t(`goals.project.raidOrder${raidOrder}Hint`)}
+            </p>
+          </div>
         </form>
       </ResponsiveDialogBody>
 

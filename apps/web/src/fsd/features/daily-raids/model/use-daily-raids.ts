@@ -29,6 +29,7 @@ import {
   toOnslaughtRunsPerDay,
 } from "@/entities/goal-farming"
 import { useHreShardSources } from "@/entities/hre-mission"
+import { projectRaidPools, useProjects } from "@/entities/project"
 import { readyData, useCampaignDisplay } from "@/shared/lib"
 import {
   toById,
@@ -111,6 +112,19 @@ export function useDailyRaids(
   } = useCampaignDisplay()
   const isAuthenticated = useIsAuthenticated()
   const globalPlan = useScopedGoalPlan(projectId)
+  const { projects, loading: projectsLoading } = useProjects()
+  // A run for one project farms its goals in that project's order, also those in another project.
+  const orderingProjects = useMemo(
+    () =>
+      projectId
+        ? projects.toSorted(
+            (a, b) =>
+              Number(b.projectId === projectId) -
+              Number(a.projectId === projectId)
+          )
+        : projects,
+    [projects, projectId]
+  )
 
   const charactersRead = useCatalogDataset("characters", toById)
   const mowsRead = useCatalogDataset("mows", toById)
@@ -407,7 +421,8 @@ export function useDailyRaids(
       playerCharacterById &&
       playerMowById &&
       inventoryShardById &&
-      !settingsLoading
+      !settingsLoading &&
+      !projectsLoading
     if (!ready) return null
     const planMission = (
       calculation: DailyRaidsCalculationViewModel | null
@@ -483,6 +498,10 @@ export function useDailyRaids(
       raidsFilters,
       filterBattlesById,
       raidSettings: { fewerRaids, combineGoals },
+      projectPools: {
+        poolByGoalId: projectRaidPools(details, orderingProjects),
+        projects,
+      },
       attemptsLeftByBattle,
       energyUsedToday: realEnergyUsedToday,
       eventFarm: farm
@@ -559,7 +578,10 @@ export function useDailyRaids(
     onslaughtRewards,
     onslaughtRunsPerDay,
     painted,
+    orderingProjects,
     planLoading,
+    projects,
+    projectsLoading,
     playerCharacterById,
     playerMowById,
     raidsFilters,

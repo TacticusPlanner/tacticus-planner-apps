@@ -131,6 +131,33 @@ export function totalResourceProgress(
   return totals
 }
 
+/**
+ * One block's have/need per resource over its goals (`goalIds`): each goal's share of the stock and its
+ * target, summed, so the block doesn't show stock that goals outside it hold.
+ */
+export function poolResourceProgress(
+  goalIds: ReadonlyMap<string, readonly string[]>,
+  progress: ReadonlyMap<string, DailyRaidResourceProgress>,
+  shardResourceIds: ReadonlySet<string>
+): Map<string, DailyRaidResourceProgress> {
+  return new Map(
+    [...goalIds].map(([resourceId, ids]) => {
+      const values = ids.flatMap(
+        (goalId) => progress.get(dailyRaidResourceKey(goalId, resourceId)) ?? []
+      )
+      const missing = sumOf(values, (value) => value.target - value.owned)
+      // Every goal on one unit counts the same shards held (see `totalResourceProgress`).
+      const owned = shardResourceIds.has(resourceId)
+        ? Math.max(0, ...values.map((value) => value.owned))
+        : sumOf(values, (value) => value.owned)
+      return [resourceId, { owned, target: owned + missing }]
+    })
+  )
+}
+
+const sumOf = <T>(items: readonly T[], amount: (item: T) => number): number =>
+  items.reduce((sum, item) => sum + amount(item), 0)
+
 export function projectResourceProgress(
   days: DailyRaidsCalculationViewModel["today"][],
   initial: ReadonlyMap<string, DailyRaidResourceProgress>,

@@ -81,6 +81,24 @@ export type DailyRaidResourceUrgency = {
   energyTotal: number
 }
 
+/** Goals farmed as one block in a run whose other goals aren't in it: a combined project, or the goals
+ *  of a Combined account whose projects have no order of their own. */
+export type DailyRaidPool = {
+  poolId: string
+  /** The project; absent for the account's goals. */
+  project?: { name: string; color: string | null }
+  /** Its highest-priority goal's: where the block stands among the other goals. */
+  priority: number
+  /** Have/need per resource over the block's goals, now. */
+  resourceTotals: ReadonlyMap<string, DailyRaidResourceProgress>
+  /** The same at the start of each plan day, for the resources raided for the block that day. */
+  progressByDay: ReadonlyMap<
+    number,
+    ReadonlyMap<string, CombinedResourceProgress>
+  >
+  urgencyByResource: ReadonlyMap<string, DailyRaidResourceUrgency>
+}
+
 export type DailyRaidLocationViewModel = {
   id: string
   // The campaign's display name with its mirror qualifier (e.g. "Indomitus Mirror") but no
@@ -209,9 +227,11 @@ export type DailyRaidsReadyViewModel = {
     string,
     DailyRaidResourceUrgency
   >
-  /** Today's Combine goals switch is on: Today lists one combined list instead of goal groups, and
+  /** Every goal of the run is farmed as one: Today lists one combined list instead of goal groups, and
    *  the plan days pool every goal too. */
   combineGoals?: boolean
+  /** The block each goal is farmed in, when only some of the run's goals are combined. */
+  poolsByGoalId?: ReadonlyMap<string, DailyRaidPool>
   /** Combine goals only (empty otherwise): urgency per resource over every goal pooled as one. */
   resourceUrgencyByResource?: ReadonlyMap<string, DailyRaidResourceUrgency>
   /** Have/need per resource over every goal in the run: total target and what the player holds. */

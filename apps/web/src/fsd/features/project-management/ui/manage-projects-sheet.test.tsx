@@ -23,6 +23,43 @@ const activeProject = {
 }
 
 describe("ManageProjectsSheet", () => {
+  it("sets the project's own raid order, also on a project cached without one", async () => {
+    const user = userEvent.setup()
+    const actions = {
+      create: vi.fn(),
+      pending: false,
+      reorder: vi.fn(),
+      save: vi.fn().mockResolvedValue(true),
+      remove: vi.fn(),
+    }
+    render(
+      <ManageProjectsSheet
+        actions={actions}
+        onOpenChange={vi.fn()}
+        open
+        project={activeProject as never}
+      />
+    )
+
+    expect(
+      screen.getByRole("radio", { name: "goals.project.raidOrderAccount" })
+    ).toBeChecked()
+    await user.click(
+      screen.getByRole("radio", {
+        name: "goals.planningSettings.raidOrderCombined",
+      })
+    )
+    expect(
+      screen.getByText("goals.project.raidOrderCombinedHint")
+    ).toBeInTheDocument()
+    await user.click(screen.getByText("goals.project.save"))
+
+    expect(actions.save).toHaveBeenCalledWith(
+      activeProject,
+      expect.objectContaining({ raidOrder: "Combined" })
+    )
+  })
+
   it("opens as a form-width dialog whose Cancel closes without saving", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
@@ -98,7 +135,8 @@ describe("ManageProjectsSheet", () => {
       "New plan",
       "Description",
       "#abcdef",
-      null
+      null,
+      "Account"
     )
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })

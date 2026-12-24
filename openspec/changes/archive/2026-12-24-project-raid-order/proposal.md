@@ -5,7 +5,7 @@ A Legendary Event team is often farmed as one block while other goals keep their
 ## What Changes
 
 - A project has its own raid order: follow the account (default), by priority, or combined.
-- A combined project is farmed as one pool, at the position of its highest-priority goal. A goal in two combined projects joins the project placed first. Archived and completed projects are ignored.
+- A combined project is farmed as one pool, at the position of its highest-priority goal. A goal in two such projects follows the one placed first. Archived projects are ignored.
 - Today, Schedule, goal dates and Insights follow it.
 
 ## Impact

@@ -16,6 +16,7 @@ const project = (
   color: null,
   status,
   isDefault: false,
+  raidOrder: "Account",
   target: eventId
     ? { kind: "legendaryEvent", eventId, run: null, points: null }
     : null,

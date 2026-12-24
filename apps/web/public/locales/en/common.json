@@ -1454,8 +1454,8 @@
       "raidOrder": "Raid order",
       "raidOrderByPriority": "By priority",
       "raidOrderCombined": "Combined",
-      "raidOrderByPriorityHint": "Energy goes to your goals one by one, in priority order.",
-      "raidOrderCombinedHint": "All goals share one list, and the materials that take longest to finish come first. Goal priority is ignored.",
+      "raidOrderByPriorityHint": "Energy goes to your goals one by one, in priority order. A project can have its own order.",
+      "raidOrderCombinedHint": "All goals share one list, and the materials that take longest to finish come first. Goal priority is ignored. A project can have its own order.",
       "fewerRaids": "Fewer raids",
       "fewerRaidsHint": "When locations cost the same energy per item, uses only the ones with the most energy per battle: the same materials for fewer raid tickets.",
       "locations": "Raid locations",
@@ -2025,7 +2025,12 @@
           "ended": "ended"
         }
       },
-      "eventOpenProject": "Open project"
+      "eventOpenProject": "Open project",
+      "raidOrder": "Raid order",
+      "raidOrderAccount": "Same as account",
+      "raidOrderAccountHint": "Follows the raid order in your Planning settings.",
+      "raidOrderByPriorityHint": "Each of this project's goals gets energy on its own, in priority order.",
+      "raidOrderCombinedHint": "This project's goals share one list, and the materials that take longest to finish come first. The list takes its turn at the project's highest-priority goal."
     },
     "toasts": {
       "statusConflict": "{{goal}} could not change: {{reason}}",

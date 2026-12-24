@@ -28,6 +28,7 @@ import {
   estimatePlanSchedule,
   estimateTodayRun,
   materialPlanEstimates,
+  raidPoolOf,
   relabelHreOutcomes,
 } from "@/entities/goal-farming"
 import type {
@@ -39,6 +40,7 @@ import type {
   FarmingUpgrade,
   GoalNeed,
   HreBlockedReason,
+  RaidPools,
   RaidDaySchedule,
   RaidPlanSchedule,
 } from "@/entities/goal-farming"
@@ -54,6 +56,7 @@ import {
   resourceMilestoneTargets,
   resourceProgress,
   totalResourceProgress,
+  poolResourceProgress,
 } from "./daily-raids-progress"
 import { planEventFarm } from "./home-screen-event-farm"
 import type { EventFarmOrder } from "./home-screen-event-farm"
@@ -65,6 +68,7 @@ import type {
 } from "./raids-filters/raids-filters.domain"
 import type {
   DailyRaidGoalViewModel,
+  DailyRaidPool,
   DailyRaidsCalculationViewModel,
   DailyRaidResourceProgress,
   DailyRaidResourceUrgency,
@@ -99,10 +103,18 @@ export type DailyRaidsCalculationInput = {
    *  Today and Bonus Raids only; the Plan, blockers and urgency are always computed unfiltered. */
   raidsFilters?: RaidsFilters
   filterBattlesById?: ReadonlyMap<string, RaidsFilterBattle>
-  /** Today's quick filters. Fewer raids changes Today and Bonus Raids only, like the Raids Filters;
-   *  Combine goals changes the Plan too, so Plan > Schedule matches Today. */
   /** The plan's raid order and "Fewer raids". */
   raidSettings?: Pick<PlanRaidSettings, "combineGoals" | "fewerRaids">
+  /** The goals whose project has its own raid order (`projectRaidPools`), and the projects to name the
+   *  blocks after. */
+  projectPools?: {
+    poolByGoalId: RaidPools
+    projects: readonly {
+      projectId: string
+      name: string
+      color: string | null
+    }[]
+  }
   /** The player's real attempts left today per node (none synced: every node is fresh). Today,
    *  Bonus Raids and the Plan's day 1 cap each node at it, so a need whose nodes were raided out
    *  today moves to tomorrow instead of being planned again at an exhausted node. */
@@ -369,11 +381,15 @@ export function calculateDailyRaids(
           params.upgradesById
         )
       : undefined
+  const raidOrder = {
+    combineGoals: params.raidSettings?.combineGoals,
+    poolByGoalId: params.projectPools?.poolByGoalId,
+  }
   const filteredCalculation: EstimatePlanParams = {
     ...calculation,
     nodeFilter,
     fewerRaids: params.raidSettings?.fewerRaids,
-    combineGoals: params.raidSettings?.combineGoals,
+    ...raidOrder,
   }
   const { today, filteredOut } = estimateTodayRun(filteredCalculation)
   const bonus = estimateBonusRaids(filteredCalculation)
@@ -381,11 +397,10 @@ export function calculateDailyRaids(
     ...filteredCalculation,
     attemptsLeftByBattle: params.attemptsLeftByBattle ?? new Map(),
   })
-  const combineGoals = params.raidSettings?.combineGoals ?? false
   const plan: RaidPlanSchedule = estimatePlanSchedule({
     ...calculation,
     fewerRaids: params.raidSettings?.fewerRaids,
-    combineGoals,
+    ...raidOrder,
   })
   const eventFarm = params.eventFarm
     ? planEventFarm({
@@ -435,6 +450,52 @@ export function calculateDailyRaids(
     new Set(shardCatalog.keys())
   )
   const resourceGoalIds = goalIdsByResource(goals, initialProgress)
+  const pools = new Map<string | null, GoalNeed[]>()
+  for (const goal of goals) {
+    const poolId = raidPoolOf(goal.goalId, raidOrder)
+    pools.set(poolId, [...(pools.get(poolId) ?? []), goal])
+  }
+  // One block with every goal in it is the combined list; blocks beside other goals are named groups.
+  const combineGoals = pools.size === 1 && !pools.has(null)
+  const poolsByGoalId = new Map<string, DailyRaidPool>()
+  for (const [poolId, poolGoals] of combineGoals ? [] : pools) {
+    if (poolId === null) continue
+    const inPool = new Set(poolGoals.map((goal) => goal.goalId))
+    const poolGoalIds = goalIdsByResource(poolGoals, initialProgress)
+    const poolTotals = poolResourceProgress(
+      poolGoalIds,
+      initialProgress,
+      new Set(shardCatalog.keys())
+    )
+    const project = params.projectPools?.projects.find(
+      ({ projectId }) => projectId === poolId
+    )
+    const pool: DailyRaidPool = {
+      poolId,
+      ...(project && { project: { name: project.name, color: project.color } }),
+      priority: Math.min(...poolGoals.map((goal) => goal.priority)),
+      resourceTotals: poolTotals,
+      progressByDay: projectCombinedProgress(
+        plan.days.map((day) => ({
+          ...day,
+          entries: day.entries.filter((entry) => inPool.has(entry.goalId)),
+        })),
+        poolTotals,
+        poolGoalIds,
+        initialProgress
+      ),
+      urgencyByResource: calculateCombinedResourceUrgency(
+        goals,
+        inventory,
+        upgradesById,
+        params.battlesById,
+        params.dailyEnergy,
+        params.referenceDate,
+        inPool
+      ),
+    }
+    for (const goalId of inPool) poolsByGoalId.set(goalId, pool)
+  }
 
   return {
     status: "ready",
@@ -467,6 +528,7 @@ export function calculateDailyRaids(
       params.referenceDate
     ),
     combineGoals,
+    poolsByGoalId,
     resourceUrgencyByResource: combineGoals
       ? calculateCombinedResourceUrgency(
           goals,
@@ -587,6 +649,7 @@ export function calculateResourceUrgency(
  * remaining need (after inventory, in priority order) is summed per resource and estimated at the
  * nodes of the highest-priority goal that needs it, the same nodes the pooled run farms it at. Today
  * orders its single combined list by it, most energy to clear first, like Insights' bottlenecks.
+ * With `inPool`, only those goals are pooled; the others still take their share of the inventory.
  */
 export function calculateCombinedResourceUrgency(
   goals: readonly GoalNeed[],
@@ -594,7 +657,8 @@ export function calculateCombinedResourceUrgency(
   upgradesById: ReadonlyMap<EstimateResourceId, EstimateUpgrade>,
   battlesById: ReadonlyMap<BattleId, Battle>,
   dailyEnergy: number,
-  referenceDate?: Date
+  referenceDate?: Date,
+  inPool?: ReadonlySet<string>
 ): ReadonlyMap<string, DailyRaidResourceUrgency> {
   const ordered = goals.toSorted((a, b) => a.priority - b.priority)
   const allocations = allocatePlanInventory(ordered, [...inventory])
@@ -603,6 +667,7 @@ export function calculateCombinedResourceUrgency(
     { count: number; owner: GoalNeed }
   >()
   for (const goal of ordered) {
+    if (inPool && !inPool.has(goal.goalId)) continue
     for (const stage of allocations.get(goal.goalId)?.stages ?? []) {
       for (const need of stage.remaining) {
         const current = pooled.get(need.id)

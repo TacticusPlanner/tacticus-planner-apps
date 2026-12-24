@@ -20,6 +20,7 @@ const defaultProject = {
   color: null,
   status: "Active" as const,
   isDefault: true,
+  raidOrder: "Account" as const,
   goalIds: [] as string[],
   target: null,
   revision: 1,
@@ -32,6 +33,7 @@ const otherProject = {
   projectId: "other",
   name: "Other plan",
   isDefault: false,
+  raidOrder: "Account" as const,
 }
 
 const archivedProject = {
@@ -39,6 +41,7 @@ const archivedProject = {
   projectId: "archived",
   name: "Archived plan",
   isDefault: false,
+  raidOrder: "Account" as const,
   status: "Archived" as const,
 }
 

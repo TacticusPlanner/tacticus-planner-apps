@@ -250,7 +250,9 @@
       "possible_other": "+{{count}} possible",
       "nothingToBuy": "Nothing today",
       "tileLink": "{{label}}: {{value}}"
-    }
+    },
+    "combinedGoals": "Combined goals",
+    "combinedBlock": "Farmed as one list"
   },
   "schedule": {
     "raids_one": "{{count}} attempt used",
@@ -343,7 +345,9 @@
       "hint": "Click a unit to highlight its upgrades across all days."
     },
     "visitNote": "Plan options picked in Raids change this plan for this visit: {{options}}. Goal dates follow your planning settings.",
-    "visitChange": "Change it in Raids"
+    "visitChange": "Change it in Raids",
+    "combinedPartNote": "Farmed as one list, so each count covers all of its goals: {{names}}.",
+    "combinedFollowers": "goals that follow your Planning settings"
   },
   "tour": {
     "guildRaids": {
@@ -721,7 +725,7 @@
     },
     "help": {
       "fewerRaids": "When several locations cost the same energy per item, raid only the ones with the highest energy per battle. Same materials for the same energy, in fewer raids. Useful when you're low on raid tickets.",
-      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored.",
+      "combineGoals": "Combine the remaining materials of all goals (only the selected project's goals when one is picked) and plan today's raids and Plan › Schedule as if they were one goal: one list without goal groups, the materials that take longest to finish first, and goal priority is ignored. Projects with their own raid order keep it.",
       "raidableOnly": "Leave out battles you can't raid yet (fewer than 3 medals) and raid other locations for the same materials. A material with no raidable location shows as blocked.",
       "ceNodesOnly": "Shortcut for Filters › Locations › Types: Standard and Extremis, the campaign event battles. Turning it off clears the types.",
       "tiedLocations": "Your planning settings use Fewer raids. This raids every location that costs the same energy per item, not only the ones with the most energy per battle.",
