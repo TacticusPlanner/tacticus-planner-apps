@@ -213,7 +213,10 @@ export const GoalCard = memo(
               {/* A Reached card has no estimate, so it shows no placeholder for one either. */}
               {data.reached ? null : estimates ? (
                 <>
-                  <EstimateCell estimate={estimate} />
+                  <EstimateCell
+                    estimate={estimate}
+                    xpBookRarity={sources.xpBook?.rarity}
+                  />
                   <SeasonFitLabel goalId={row.goalId} seasonFit={seasonFit} />
                 </>
               ) : null}

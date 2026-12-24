@@ -1443,7 +1443,7 @@
     "createButton": "Crear objetivo",
     "planningSettings": {
       "title": "Ajustes de planificación",
-      "description": "Elige el presupuesto diario de energía y cómo se planifican las incursiones. Todos los planes y las fechas de los objetivos siguen estos ajustes.",
+      "description": "Elige el presupuesto diario de energía, tus ingresos de XP y cómo se planifican las incursiones. Todos los planes y las fechas de los objetivos siguen estos ajustes.",
       "dailyEnergy": "Energía por día",
       "xpBookRarity": "Rareza de libro de XP",
       "xpBookRarityHint": "La guía de nivel requerido muestra su cantidad adicional de libros en esta rareza.",
@@ -1473,6 +1473,62 @@
         "Mirror": "Espejo",
         "Normal": "Normal",
         "Early": "Inicial"
+      },
+      "loadFailed": "No se pudieron cargar tus ajustes.",
+      "xpIncome": {
+        "label": "Ingresos de XP",
+        "modes": {
+          "off": "No contar",
+          "typed": "Libros por día",
+          "calculator": "Calculadora"
+        },
+        "hints": {
+          "off": "Las fechas de los objetivos ignoran los libros de XP que aún faltan.",
+          "typed": "Las fechas esperan hasta que estos ingresos cubran los libros de XP que aún faltan.",
+          "calculator": "Calcula tus ingresos según lo que juegas cada semana. Las fechas esperan hasta que cubran los libros de XP que aún faltan."
+        },
+        "booksPerDay": "Libros de XP por día ({{rarity}})",
+        "xpPerDay": "= {{xp}} XP por día",
+        "decrease": "Reducir: {{field}}",
+        "increase": "Aumentar: {{field}}",
+        "calculatorTitle": "Tus fuentes de XP",
+        "total": "{{books}} libros por día ({{rarity}}, {{xp}} XP)",
+        "booksPerWeek": "{{books}} libros / semana ({{rarity}})",
+        "sources": {
+          "arena": "Arena",
+          "guildRaid": "Tienda de gremio",
+          "trader": "Comerciante independiente",
+          "crusade": "Tienda de cruzada",
+          "other": "Otras fuentes"
+        },
+        "arenaLeague": "Liga más alta que mantienes",
+        "leagues": {
+          "None": "Por debajo de Honor Guard",
+          "HonorGuard": "Honor Guard",
+          "Captain": "Captain",
+          "ChapterMaster": "Chapter Master"
+        },
+        "loopsRaids": "Tu gremio repite los jefes míticos",
+        "raidLoops": "Vueltas completas por temporada",
+        "extraBossesAfterLoops": "Jefes tras la última vuelta",
+        "raidClearRarity": "Nivel más alto completado",
+        "extraRaidBosses": "Jefes vencidos del siguiente nivel",
+        "buysBooksFromRogueTrader": "Gastar la moneda del comerciante independiente en libros de XP",
+        "blueStarShards": "Fragmentos extra contados de tu plantel:",
+        "noBlueStarCharacters": "Ningún personaje con fragmentos semanales gratuitos tiene aún una estrella azul, así que no se cuenta ninguno.",
+        "rosterNotSynced": "Sincroniza tu plantel para contar los personajes con estrella azul.",
+        "hasBlueStarMow": "Máquina de guerra de Incursión con estrella azul",
+        "incursionLevel": "Nivel de Incursión que completas",
+        "incursionLevels": {
+          "Legendary10": "Legendario 10",
+          "Legendary12": "Legendario 12",
+          "Mythic": "Mítico"
+        },
+        "onslaughtsMythicWinged": "Onslaught con un personaje mítico con alas",
+        "eliteEnergyPerDay": "Energía élite por día en fragmentos de estrella azul",
+        "nonEliteEnergyPerDay": "Otra energía por día en fragmentos de estrella azul",
+        "crusadeBooksPerWeek": "Libros míticos comprados por semana",
+        "otherBooksPerWeek": "Libros por semana ({{rarity}})"
       }
     },
     "v1Import": {
@@ -1498,7 +1554,7 @@
       "partDescriptions": {
         "userId": "Vincula tu cuenta del planificador con tu jugador del juego, algo que necesitan las funciones de gremio.",
         "guildKey": "Solo se usa si eres líder o colíder de tu gremio: registra tu gremio en el planificador para que todos los miembros puedan usar las funciones de gremio.",
-        "planningSettings": "Energía por día, orden de incursiones, menos tickets de incursión y lugares personalizados de tus ajustes de incursiones de V1. Sustituyen tus ajustes de planificación, así que las fechas de los objetivos pueden cambiar.",
+        "planningSettings": "Energía por día, orden de incursiones, menos tickets de incursión, ubicaciones propias e ingresos de XP de tus ajustes de V1. Sustituyen tus ajustes de planificación, así que las fechas de los objetivos pueden cambiar.",
         "legendaryEventPlans": "Equipos creados a mano, notas, datos de misiones y packs por ronda y marcas «Quizá superable» / «Parar aquí» de los eventos que conoce el planificador, y tu vista de fichas de unidad. Los combates superados no se copian de V1: llegan de tu sincronización con la API de Tacticus.",
         "rosterSnapshots": "Tus instantáneas de la plantilla de V1, de la más reciente a la más antigua, hasta el límite de instantáneas. V1 no guardaba la XP total ni las mejoras aplicadas, así que las comparaciones las omiten.",
         "teams": "Tus equipos de la página Equipos de V1, hasta 50, con sus modos Ataque de guerra y Defensa de guerra. Los equipos que ya tienes en el planificador se conservan. La lista de unidades desplegadas y los puestos elegidos de Defensa de guerra de V1 no se importan."
@@ -2310,7 +2366,14 @@
       "duration_one": "{{count}} día",
       "duration_other": "{{count}} días",
       "durationLabel_one": "{{count}} día de incursiones",
-      "durationLabel_other": "{{count}} días de incursiones"
+      "durationLabel_other": "{{count}} días de incursiones",
+      "xp": {
+        "materials": "Materiales listos el {{date}}",
+        "books": "Libros de XP listos el {{date}}",
+        "onlyXp": "Las insignias y los orbes no tienen fecha",
+        "NoIncome": "Los libros de XP no se cuentan. Indica tus ingresos de XP en los ajustes de planificación.",
+        "Manual": "Tú farmeas la XP de este objetivo"
+      }
     },
     "unlockFlavor": "Reúne los fragmentos del personaje y prepáralo para unirse a tu plantel.",
     "filters": {
@@ -2838,6 +2901,11 @@
       "lockedItems_one": "{{items}} no alcanzado",
       "lockedItems_other": "{{items}} no alcanzados",
       "lockedHint": "Algunas de estas batallas aún no las has alcanzado."
+    },
+    "manualXp": {
+      "label": "Farmear XP a mano",
+      "hint": "Subes de nivel a este personaje sin libros de XP. La fecha del objetivo ignora la XP y los libros quedan libres para otros objetivos.",
+      "short": "XP a mano"
     }
   },
   "language": {

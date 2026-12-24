@@ -310,6 +310,28 @@ describe("buildCombinedGoalSpecs", () => {
     expect(ability(mow)?.config.farmingStrategy).toBe("Milestones")
   })
 
+  it("sends Manually farm XP on the card that has it, never on a MoW", () => {
+    const params = {
+      ...baseSpecParams,
+      enabledTypes: new Set<GoalKind>(["Rank", "Ability"]),
+      includesUnlock: false,
+      includesAscension: false,
+      abilityActiveStart: 35,
+      abilityActiveEnd: 50,
+      manualXp: { Ability: true },
+    }
+    const manualByKind = (specs: ReturnType<typeof buildCombinedGoalSpecs>) =>
+      specs.map((spec) => [spec.goalType, spec.config.manualXp ?? false])
+
+    expect(manualByKind(buildCombinedGoalSpecs(params))).toEqual([
+      ["Rank", false],
+      ["Ability", true],
+    ])
+    expect(
+      manualByKind(buildCombinedGoalSpecs({ ...params, isMow: true }))
+    ).not.toContainEqual(["Ability", true])
+  })
+
   it("builds an Upgrade spec from the target list, depending on Unlock when included", () => {
     const specs = buildCombinedGoalSpecs({
       ...baseSpecParams,

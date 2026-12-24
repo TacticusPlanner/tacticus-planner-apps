@@ -4,13 +4,15 @@ import type {
   CreateCombinedGoalsRequest,
   EditGoalRequest,
   GoalDeleteReport,
+  GoalDetail,
+  GoalListResponse,
   UpdateGoalsStatusRequest,
 } from "../model/types"
 
 export function listGoals(options?: {
   archived?: boolean
   signal?: AbortSignal
-}) {
+}): Promise<GoalListResponse> {
   return unwrap(
     apiClient().GET("/api/v1/goals", {
       params: { query: options?.archived ? { archived: true } : undefined },
@@ -19,7 +21,10 @@ export function listGoals(options?: {
   )
 }
 
-export function getGoal(goalId: string, signal?: AbortSignal) {
+export function getGoal(
+  goalId: string,
+  signal?: AbortSignal
+): Promise<GoalDetail> {
   return unwrap(
     apiClient().GET("/api/v1/goals/{goalId}", {
       params: { path: { goalId } },

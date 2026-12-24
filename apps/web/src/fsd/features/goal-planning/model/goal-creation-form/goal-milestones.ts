@@ -33,6 +33,26 @@ export const EMPTY_MILESTONES: GoalMilestones = {
   ability: [],
 }
 
+/** Each ladder's last target: the newest added milestone, else the card's own target. */
+export function ladderLastTargets(
+  milestones: GoalMilestones,
+  own: {
+    rankEnd: Rank
+    progressionEnd: Progression
+    abilityActiveEnd: number
+    abilityPassiveEnd: number
+  }
+) {
+  return {
+    rank: milestones.rank.at(-1) ?? own.rankEnd,
+    progression: milestones.ascension.at(-1) ?? own.progressionEnd,
+    ability: milestones.ability.at(-1) ?? {
+      activeEnd: own.abilityActiveEnd,
+      passiveEnd: own.abilityPassiveEnd,
+    },
+  }
+}
+
 /** The default target of a newly added Rank milestone: the next rank above the previous one. */
 export function nextRankMilestone(previous: Rank): Rank {
   return rankAt(Math.min(rankIndex(previous) + 1, rankIndex(lastRank)))

@@ -22,6 +22,7 @@ function toGoalConfig(config: CreateGoalConfigRequest): GoalConfig {
     farmingStrategy: config.farmingStrategy ?? "TotalUpgrades",
     acquisitionSources: config.acquisitionSources ?? null,
     farmingLocationIds: config.farmingLocationIds ?? null,
+    manualXp: config.manualXp ?? false,
     upgrade: config.upgrade
       ? {
           targets: config.upgrade.targets,
@@ -113,6 +114,9 @@ export function estimateNewGoalsForProject(
     | "dailyEnergy"
     | "combineGoals"
     | "fewerRaids"
+    | "inventoryXpBooks"
+    | "levelRules"
+    | "xpPerDay"
     | "onslaughtProgress"
     | "onslaughtRewards"
     | "onslaughtRunsPerDay"

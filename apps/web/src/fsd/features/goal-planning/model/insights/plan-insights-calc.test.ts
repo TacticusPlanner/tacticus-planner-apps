@@ -458,6 +458,57 @@ describe("computePlanInsights", () => {
     })
   })
 
+  it("dates an Ability goal and the plan by the XP income, unless the player farms the XP", () => {
+    const ability = (manualXp: boolean) =>
+      goalDetail({
+        goalType: "Ability",
+        config: {
+          ...goalDetail({}).config,
+          ability: {
+            activeStart: 8,
+            activeEnd: 32,
+            passiveStart: 1,
+            passiveEnd: 1,
+          },
+          manualXp,
+        },
+      })
+    const run = (manualXp: boolean, xpPerDay: number | null) =>
+      computePlanInsights({
+        levelRules,
+        ...baseParams,
+        playerCharacterById: new Map([
+          [
+            "hero1",
+            {
+              unitId: "hero1",
+              xpLevel: 31,
+              xp: 82_000,
+              rank: Rank.Stone1,
+              progressionIndex: "Legendary:RedThreeStars",
+              abilities: [],
+              upgradeSlots: [],
+              shards: 0,
+              mythicShards: 0,
+            } as never,
+          ],
+        ]),
+        details: [ability(manualXp)],
+        priorityByGoalId: new Map([["goal-1", 1]]),
+        xpPerDay,
+      })
+
+    // Level 32 is 12,200 XP away: three days at 5,000 a day, today included.
+    const dated = run(false, 5000)
+    const estimate = dated.estimates.get("goal-1")
+    expect(estimate?.days).toBe(3)
+    expect(dated.completionDate).toBe(estimate?.date)
+    expect(dated.excludedGoals).toEqual([])
+
+    expect(run(false, null).completionDate).toBeNull()
+    expect(run(true, 5000).completionDate).toBeNull()
+  })
+
   it("gives each goal its own share of a base material's stock, in priority order", () => {
     const config = {
       ...goalDetail({}).config,

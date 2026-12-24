@@ -43,6 +43,7 @@ describe("allocateLevelXp", () => {
       potentialLevel: 32,
       remainingXp: 0,
       poolXpAvailable: 12500,
+      incomeXp: 0,
       gold: 500,
     })
   })
@@ -165,6 +166,7 @@ describe("allocateLevelXp", () => {
       // "high" charges 40,200 XP and spends all 4 Legendary books (50,000 XP: 3 by floor division
       // plus 1 more whole book to cover the 2,700 remainder), leaving nothing for "low".
       poolXpAvailable: 0,
+      incomeXp: 0,
       gold: 0,
     })
   })
@@ -237,6 +239,64 @@ describe("allocateLevelXp", () => {
       )
       expect(result.get("big")?.chargedXp).toBe(40200)
       expect(result.get("big")?.poolXpAvailable).toBe(12500)
+    })
+  })
+
+  describe("incomeXp", () => {
+    const solo = (goalId: string, priority: number, requiredLevel = 32) =>
+      bellator(goalId, priority, requiredLevel, {
+        unitKey: `Character:${goalId}`,
+      })
+
+    it("adds up what every higher-priority goal still has to earn", () => {
+      const result = allocateLevelXp(
+        [solo("first", 1), solo("second", 2)],
+        undefined,
+        levelRules
+      )
+      expect(result.get("first")?.incomeXp).toBe(12_200)
+      expect(result.get("second")?.incomeXp).toBe(24_400)
+    })
+
+    it("needs no income for a goal the owned books cover", () => {
+      // One Legendary book covers the first goal's 12,200 XP whole; nothing is left for the second.
+      const books = [{ xpBookId: "xpLegendary", amount: 1 }]
+      const result = allocateLevelXp(
+        [solo("first", 1), solo("second", 2)],
+        books,
+        levelRules
+      )
+      expect(result.get("first")?.incomeXp).toBe(0)
+      expect(result.get("second")?.incomeXp).toBe(12_200)
+    })
+
+    it("dates a goal another goal of the unit covers by the part it needs", () => {
+      const result = allocateLevelXp(
+        [bellator("high", 1, 33), bellator("low", 2, 32)],
+        undefined,
+        levelRules
+      )
+      expect(result.get("high")?.incomeXp).toBe(40_200)
+      expect(result.get("low")?.incomeXp).toBe(12_200)
+    })
+
+    it("takes nothing for a manual goal, and starts the unit's next goal where it ends", () => {
+      const result = allocateLevelXp(
+        [
+          bellator("manual", 1, 32, { manual: true }),
+          bellator("next", 2, 33),
+          solo("other", 3),
+        ],
+        undefined,
+        levelRules
+      )
+      expect(result.has("manual")).toBe(false)
+      expect(result.get("next")).toMatchObject({
+        chainedFromLevel: 32,
+        chargedXp: 28_000,
+        incomeXp: 28_000,
+      })
+      expect(result.get("other")?.incomeXp).toBe(40_200)
     })
   })
 })

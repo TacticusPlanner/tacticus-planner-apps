@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
+import { levelRules } from "@/test/fixtures/level-rules"
 import type { RenderOptions } from "@testing-library/react"
 import { MemoryRouter } from "react-router"
 import { fireEvent, render as baseRender, screen, within } from "@/test/render"
@@ -2192,6 +2193,32 @@ describe("CreateGoalSheet", () => {
           (goal: { dependsOnIndex: number[] }) => goal.dependsOnIndex
         )
       ).toEqual([[], [0], [1]])
+    })
+
+    it("shows the level the last milestone needs", async () => {
+      await seedCharacter({
+        rank: "Stone1",
+        progressionIndex: "Common:None",
+        appliedUpgradeSlots: [],
+        xpLevel: 1,
+        xp: 0,
+      })
+      render(<CreateGoalSheet open onOpenChange={vi.fn()} />)
+      await enableRank()
+      const requirement = () =>
+        screen.getByTestId("create-goal-level-requirement")
+      await vi.waitFor(() =>
+        expect(requirement()).toHaveTextContent("Requires level 3")
+      )
+
+      fireEvent.click(screen.getByTestId("create-goal-rank-add-milestone"))
+      fireEvent.click(screen.getByTestId("create-goal-rank-add-milestone"))
+      // The ladder is now Stone2, Stone3, Iron1.
+      await vi.waitFor(() =>
+        expect(requirement()).toHaveTextContent(
+          `Requires level ${levelRules.rankToLevel.Iron1}`
+        )
+      )
     })
 
     it("removes a milestone before submission", async () => {

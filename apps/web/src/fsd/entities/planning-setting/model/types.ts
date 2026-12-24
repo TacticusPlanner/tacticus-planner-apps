@@ -3,6 +3,9 @@ import type { Rarity } from "@workspace/game-domain"
 
 import type { ApiSchemas } from "@/shared/api"
 
+import { NO_XP_INCOME } from "./xp-income"
+import type { XpIncome } from "./xp-income"
+
 /** Wire shape (spec: api-contract-sync). `xpBookRarity` is required-level guidance's XP-book
  *  equivalent rarity (surface-goal-farming-guidance) — Common through Mythic, default Legendary. The
  *  API normalizes a missing/unsupported stored value to Legendary on read; consumers still fall back
@@ -16,6 +19,7 @@ export const defaultPlanningSettings: PlanningSettings = {
   revision: 0,
   legendaryEventTileHidden: [],
   excludedRaidLocations: [],
+  xpIncome: NO_XP_INCOME,
 }
 
 /** An on/off account preference (spec: user preference flags): listed in `preferences` when on. Every
@@ -40,6 +44,13 @@ export function excludedLocationsOf(
   settings: Partial<Pick<PlanningSettings, "excludedRaidLocations">>
 ): PlanningSettings["excludedRaidLocations"] {
   return settings.excludedRaidLocations ?? []
+}
+
+/** The account's XP income. A settings read cached before it was served has none. */
+export function xpIncomeOf(
+  settings: Partial<Pick<PlanningSettings, "xpIncome">>
+): XpIncome {
+  return settings.xpIncome ?? NO_XP_INCOME
 }
 
 /** Whether the player watches the daily Legendary Event ad (on unless Skip daily ads is). */

@@ -1,9 +1,6 @@
 import type { EstimateOutcome } from "@/entities/goal-farming"
 
-import {
-  completionInstantMs,
-  isSeasonFitEligible,
-} from "../season-fit/season-fit"
+import { completionInstantMs, hasPendingDate } from "../season-fit/season-fit"
 import type { GoalRow } from "../shared/types"
 import { DAY_MS } from "@/shared/lib"
 
@@ -55,7 +52,8 @@ export function deadlineFit(
   }
 }
 
-/** Each eligible row's fit (Season fit's eligibility), keyed by goal id; other rows are absent. */
+/** The fit of each Active, not Reached row with a "Done by" date, keyed by goal id; other rows are
+ *  absent. Unlike Season fit it includes a character Ability goal dated by its XP. */
 export function computeDeadlineFits(
   rows: readonly FitRow[],
   estimates: ReadonlyMap<string, EstimateOutcome>,
@@ -66,7 +64,7 @@ export function computeDeadlineFits(
   for (const row of rows) {
     const estimate = estimates.get(row.goalId)
     const reached = reachedByGoalId.get(row.goalId) ?? false
-    if (!isSeasonFitEligible(row, estimate, reached)) continue
+    if (!hasPendingDate(row, estimate, reached)) continue
     const fit = deadlineFit(estimate.date, window)
     if (fit) fits.set(row.goalId, fit)
   }

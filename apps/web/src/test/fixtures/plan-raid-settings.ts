@@ -7,13 +7,15 @@ export const defaultPlanRaidSettings: PlanRaidSettings = {
   raidableOnly: false,
 }
 
-/** For a test that replaces the whole planning-setting entity: the account rules nothing out. */
+/** For a test that replaces the whole planning-setting entity: the account rules nothing out and counts no
+ *  XP income. */
 export const planRaidSettingsMock = {
   useStoredPlanRaidSettings: () => ({
     raid: defaultPlanRaidSettings,
     ready: true,
   }),
   useRaidLocationRules: () => null,
+  useXpPerDay: () => ({ status: "ready", data: null, retry: () => {} }),
   withLocationRules: <T>(items: T) => items,
   withShardLocationRules: <T>(items: T) => items,
 }

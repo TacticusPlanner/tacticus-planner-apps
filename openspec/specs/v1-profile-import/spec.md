@@ -458,7 +458,7 @@ When the Teams part was selected, the result SHALL list one outcome per V1 team 
 
 ### Requirement: The import offers a raid settings part
 
-The dialog SHALL list a "Raid settings" part (the API's `planningSettings` part) after Goals, unchecked on the import page and checked in onboarding. It covers V1's daily energy, raid order, Fewer raids and custom location matrix. Its description SHALL say that it replaces those values in Planning Settings and can change goal dates. After an import that included it, raids and goal estimates SHALL use the imported values without a manual reload. Each reason code the part can return SHALL have translated copy.
+The dialog SHALL list a "Raid settings" part (the API's `planningSettings` part) after Goals, unchecked on the import page and checked in onboarding. It covers V1's daily energy, raid order, Fewer raids, custom location matrix and XP income. Its description SHALL say that it replaces those values in Planning Settings and can change goal dates. After an import that included it, raids and goal estimates SHALL use the imported values without a manual reload. Each reason code the part can return SHALL have translated copy.
 
 #### Scenario: Imported energy is used right away
 

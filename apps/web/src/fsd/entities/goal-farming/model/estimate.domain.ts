@@ -249,7 +249,25 @@ interface EstimateResult {
    *  stages`) is reached, in order — present only for a goal with more than one stage, so a staged
    *  goal ("Every step", "Milestones", …) can show its intermediate targets, not just the final one. */
   checkpoints?: readonly GoalCheckpointEstimate[]
+  /** What the XP for the goal's levels does to `days`/`date` (`withXpDates`). Absent when owned books
+   *  cover it, or the goal needs no levels. */
+  xp?: GoalXpEstimate
 }
+
+interface EstimateDate {
+  days: number
+  /** ISO `yyyy-mm-dd`. */
+  date: string
+}
+
+export type GoalXpEstimate =
+  /** The XP is earned by this date; the goal's own `days`/`date` are the later of it and `materials`,
+   *  which is null for a goal whose materials are not estimated (Character Ability). */
+  | ({ status: "Dated"; materials: EstimateDate | null } & EstimateDate)
+  /** XP is missing, but the player's XP income is not known: `date` covers the materials alone. */
+  | { status: "NoIncome" }
+  /** The player levels the character without books: `date` covers the materials alone. */
+  | { status: "Manual" }
 
 /** One farming-strategy checkpoint of an estimated goal. */
 export interface GoalCheckpointEstimate {

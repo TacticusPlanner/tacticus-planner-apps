@@ -1443,7 +1443,7 @@
     "createButton": "Créer un objectif",
     "planningSettings": {
       "title": "Paramètres de planification",
-      "description": "Choisissez le budget d'énergie quotidien et la façon de planifier les raids. Tous les plans et les dates d'objectifs suivent ces paramètres.",
+      "description": "Choisissez le budget d'énergie quotidien, vos revenus d'XP et la façon de planifier les raids. Tous les plans et les dates d'objectifs suivent ces paramètres.",
       "dailyEnergy": "Énergie par jour",
       "xpBookRarity": "Rareté du livre d'XP",
       "xpBookRarityHint": "Le guide de niveau requis affiche son nombre de livres supplémentaires dans cette rareté.",
@@ -1473,6 +1473,62 @@
         "Mirror": "Miroir",
         "Normal": "Normal",
         "Early": "Début"
+      },
+      "loadFailed": "Impossible de charger vos paramètres.",
+      "xpIncome": {
+        "label": "Revenus d'XP",
+        "modes": {
+          "off": "Non comptés",
+          "typed": "Livres par jour",
+          "calculator": "Calculateur"
+        },
+        "hints": {
+          "off": "Les dates d'objectifs ignorent les livres d'XP encore nécessaires.",
+          "typed": "Les dates attendent que ces revenus couvrent les livres d'XP encore nécessaires.",
+          "calculator": "Calcule vos revenus d'après ce que vous jouez chaque semaine. Les dates attendent qu'ils couvrent les livres d'XP encore nécessaires."
+        },
+        "booksPerDay": "Livres d'XP par jour ({{rarity}})",
+        "xpPerDay": "= {{xp}} XP par jour",
+        "decrease": "Diminuer : {{field}}",
+        "increase": "Augmenter : {{field}}",
+        "calculatorTitle": "Vos sources d'XP",
+        "total": "{{books}} livres par jour ({{rarity}}, {{xp}} XP)",
+        "booksPerWeek": "{{books}} livres / semaine ({{rarity}})",
+        "sources": {
+          "arena": "Arène",
+          "guildRaid": "Boutique de guilde",
+          "trader": "Marchand indépendant",
+          "crusade": "Boutique de croisade",
+          "other": "Autres sources"
+        },
+        "arenaLeague": "Plus haute ligue que vous gardez",
+        "leagues": {
+          "None": "Sous Honor Guard",
+          "HonorGuard": "Honor Guard",
+          "Captain": "Captain",
+          "ChapterMaster": "Chapter Master"
+        },
+        "loopsRaids": "Votre guilde recommence les boss mythiques",
+        "raidLoops": "Boucles complètes par saison",
+        "extraBossesAfterLoops": "Boss après la dernière boucle",
+        "raidClearRarity": "Plus haut palier terminé",
+        "extraRaidBosses": "Boss vaincus au palier suivant",
+        "buysBooksFromRogueTrader": "Dépenser la monnaie du marchand indépendant en livres d'XP",
+        "blueStarShards": "Fragments supplémentaires comptés dans votre roster :",
+        "noBlueStarCharacters": "Aucun personnage avec des fragments hebdomadaires gratuits n'a encore d'étoile bleue, donc aucun n'est compté.",
+        "rosterNotSynced": "Synchronisez votre roster pour compter les personnages à étoile bleue.",
+        "hasBlueStarMow": "Machine de guerre d'Incursion à étoile bleue",
+        "incursionLevel": "Niveau d'Incursion que vous terminez",
+        "incursionLevels": {
+          "Legendary10": "Légendaire 10",
+          "Legendary12": "Légendaire 12",
+          "Mythic": "Mythique"
+        },
+        "onslaughtsMythicWinged": "Onslaught avec un personnage mythique ailé",
+        "eliteEnergyPerDay": "Énergie élite par jour pour les fragments d'étoile bleue",
+        "nonEliteEnergyPerDay": "Autre énergie par jour pour les fragments d'étoile bleue",
+        "crusadeBooksPerWeek": "Livres mythiques achetés par semaine",
+        "otherBooksPerWeek": "Livres par semaine ({{rarity}})"
       }
     },
     "v1Import": {
@@ -1498,7 +1554,7 @@
       "partDescriptions": {
         "userId": "Relie votre compte du planificateur à votre joueur en jeu, ce dont les fonctions de guilde ont besoin.",
         "guildKey": "Utilisé uniquement si vous êtes chef ou co-chef de votre guilde : il enregistre votre guilde dans le planificateur pour que tous les membres puissent utiliser les fonctions de guilde.",
-        "planningSettings": "Énergie par jour, ordre des raids, moins de tickets de raid et lieux personnalisés de vos réglages de raids V1. Ils remplacent vos paramètres de planification, les dates d'objectifs peuvent donc changer.",
+        "planningSettings": "Énergie par jour, ordre des raids, moins de tickets de raid, lieux personnalisés et revenus d'XP de vos paramètres V1. Ils remplacent vos paramètres de planification, donc les dates d'objectifs peuvent changer.",
         "legendaryEventPlans": "Les équipes composées à la main, les notes, les saisies de missions et de packs par manche et les marques « Peut-être faisable » / « S'arrêter ici » des événements que le planificateur connaît, ainsi que l'affichage de vos tuiles d'unité. Les combats réussis ne sont pas copiés depuis V1 : ils viennent de votre synchronisation avec l'API Tacticus.",
         "rosterSnapshots": "Vos instantanés du roster de V1, du plus récent au plus ancien, jusqu'à la limite d'instantanés. V1 n'enregistrait ni l'XP totale ni les améliorations appliquées, les comparaisons les ignorent donc.",
         "teams": "Vos équipes de la page Équipes de V1, jusqu'à 50, avec leurs modes Attaque de guerre et Défense de guerre. Les équipes déjà présentes dans le planificateur sont conservées. La liste des unités déployées et les emplacements choisis en Défense de guerre de V1 ne sont pas importés."
@@ -2310,7 +2366,14 @@
       "duration_one": "{{count}} jour",
       "duration_other": "{{count}} jours",
       "durationLabel_one": "{{count}} jour de raids",
-      "durationLabel_other": "{{count}} jours de raids"
+      "durationLabel_other": "{{count}} jours de raids",
+      "xp": {
+        "materials": "Matériaux prêts le {{date}}",
+        "books": "Livres d'XP prêts le {{date}}",
+        "onlyXp": "Les insignes et les orbes n'ont pas de date",
+        "NoIncome": "Les livres d'XP ne sont pas comptés. Indiquez vos revenus d'XP dans les paramètres de planification.",
+        "Manual": "Vous farmez vous-même l'XP de cet objectif"
+      }
     },
     "unlockFlavor": "Rassemblez les éclats du personnage et préparez-le à rejoindre votre effectif.",
     "filters": {
@@ -2838,6 +2901,11 @@
       "lockedItems_one": "{{items}} non atteint",
       "lockedItems_other": "{{items}} non atteints",
       "lockedHint": "Vous n’avez pas encore atteint certains de ces combats."
+    },
+    "manualXp": {
+      "label": "Farmer l'XP soi-même",
+      "hint": "Vous montez ce personnage de niveau sans livres d'XP. La date de l'objectif ignore l'XP et les livres restent libres pour d'autres objectifs.",
+      "short": "XP manuelle"
     }
   },
   "language": {

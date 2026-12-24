@@ -7,7 +7,10 @@ import { RankSelect } from "@/shared/ui"
 
 import type { useCreateGoalForm } from "../../model/goal-creation-form/use-create-goal-form"
 import { buildCombinedGoalSpecs } from "../../model/goal-creation-form/goal-spec-builder"
-import { canAddMilestone } from "../../model/goal-creation-form/goal-milestones"
+import {
+  canAddMilestone,
+  ladderLastTargets,
+} from "../../model/goal-creation-form/goal-milestones"
 import { AbilityGoalCard } from "../goal-card/ability-goal-card"
 import { AscensionGoalCard } from "../goal-card/ascension-goal-card"
 import type { ResourcePreview } from "../goal-card/card-parts"
@@ -156,18 +159,8 @@ const resourcePreview = (
   missingUpgrades,
 })
 
-// Each ladder's last target: the newest added milestone, else the card's own target.
-function ladderEnds(form: GoalForm) {
-  const { milestones } = form.milestoneFields
-  return {
-    rank: milestones.rank.at(-1) ?? form.rankEnd,
-    progression: milestones.ascension.at(-1) ?? form.progressionEnd,
-    ability: milestones.ability.at(-1) ?? {
-      activeEnd: form.abilityActiveEnd,
-      passiveEnd: form.abilityPassiveEnd,
-    },
-  }
-}
+const ladderEnds = (form: GoalForm) =>
+  ladderLastTargets(form.milestoneFields.milestones, form)
 
 const invalidMilestone = (form: GoalForm, kind: GoalKind) =>
   form.milestoneIssue?.kind === kind ? form.milestoneIssue.index : null
@@ -185,6 +178,8 @@ function CreateRankCard(args: CardArgs) {
       }}
       extra={
         <LevelRequirementNote
+          manualXp={form.manualXp.Rank ?? false}
+          onManualXpChange={(on) => form.setManualXp("Rank", on)}
           preview={form.levelRequirements.Rank}
           xpBookRarity={form.xpBookRarity}
         />
@@ -365,6 +360,8 @@ function CreateAbilityCard(args: CardArgs) {
       entityType={form.entityType}
       extra={
         <LevelRequirementNote
+          manualXp={form.manualXp.Ability ?? false}
+          onManualXpChange={(on) => form.setManualXp("Ability", on)}
           preview={form.levelRequirements.Ability}
           xpBookRarity={form.xpBookRarity}
         />

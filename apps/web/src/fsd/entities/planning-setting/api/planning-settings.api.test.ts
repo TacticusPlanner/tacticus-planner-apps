@@ -42,6 +42,7 @@ describe("planning settings API", () => {
       revision: 1,
       legendaryEventTileHidden: ["Name" as const],
       excludedRaidLocations: [],
+      xpIncome: { xpPerDay: null, calculator: null },
     }
     const fetch = respond({ ...settings, revision: 2 })
 

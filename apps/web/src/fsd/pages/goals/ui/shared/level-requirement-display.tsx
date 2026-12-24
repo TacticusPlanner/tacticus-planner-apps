@@ -18,7 +18,7 @@ export type XpBookFigure = {
 
 /** The level requirement of a Rank/Ability goal as ONE compact line in the Progress cell, beneath
  * the goal's own progress (`goal-list-layout`): the level target ("Lv 44 → 50"), the XP-book figure
- * (book icon, available of needed — omitted when no books are needed), and a Potential-only bar —
+ * (book icon, available of needed — omitted when no books are needed, "Manual XP" when the player farms the XP themselves), and a Potential-only bar —
  * count beside the bar, like the Unlock goal's owned/required count. Leveling happens as a side effect
  * of ranking up, so only how far owned books could get the character is new information. Ordinary
  * progress, never a blocker. Renders nothing when the character's level is already sufficient
@@ -74,6 +74,13 @@ export function LevelRequirementLine({
       <EntityIcon size="icon" alt="" src={xpBookIcon(book.rarity)} />
       <span aria-hidden>{bookText}</span>
     </HintTrigger>
+  ) : levelRequirement.manualXp ? (
+    <span
+      className="whitespace-nowrap"
+      data-testid="level-requirement-manual-xp"
+    >
+      {t("goals.manualXp.short")}
+    </span>
   ) : null
 
   const bar = (

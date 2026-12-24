@@ -21,6 +21,8 @@ export type GoalEditDraft = {
   target: GoalTargetDraft | null
   notes: string
   farmingStrategy: FarmingStrategy
+  /** "Manually farm XP"; always false on a goal that needs no levels. */
+  manualXp: boolean
   farmingLocationIds: string[]
   acquisitionSources: AcquisitionSource[] | null
   projectIds: string[]
@@ -78,6 +80,7 @@ export function baselineGoalEditDraft(
       : null,
     notes: detail.notes ?? "",
     farmingStrategy: detail.config.farmingStrategy,
+    manualXp: detail.config.manualXp ?? false,
     farmingLocationIds: detail.config.farmingLocationIds ?? [],
     acquisitionSources: extras.acquisitionSources,
     projectIds: detail.projectIds,
@@ -95,6 +98,7 @@ export function goalEditChanges(
     details:
       draft.notes.trim() !== baseline.notes ||
       draft.farmingStrategy !== baseline.farmingStrategy ||
+      draft.manualXp !== baseline.manualXp ||
       hasSelectionChanged(
         baseline.farmingLocationIds,
         draft.farmingLocationIds
@@ -147,6 +151,7 @@ export function buildEditGoalRequest(
           ? null
           : draft.farmingLocationIds,
       farmingStrategy: draft.farmingStrategy,
+      manualXp: draft.manualXp,
       acquisitionSources: draft.acquisitionSources ?? undefined,
     }
   }

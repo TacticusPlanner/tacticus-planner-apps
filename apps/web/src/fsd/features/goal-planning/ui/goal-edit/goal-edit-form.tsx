@@ -311,6 +311,8 @@ export function GoalEditForm({
                     ) : undefined
                   }
                   linkedRanks={linkReach.targets}
+                  manualXp={draft.manualXp}
+                  onManualXpChange={(manualXp) => edit({ manualXp })}
                   mythic={mythicField}
                   note={notesField}
                   onChange={(target) => edit({ target })}

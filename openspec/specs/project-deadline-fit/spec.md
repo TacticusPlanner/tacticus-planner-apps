@@ -8,7 +8,7 @@ TBD - created by archiving change add-project-deadline-fit. Update Purpose after
 
 ### Requirement: Each eligible goal shows whether it fits the project deadline
 
-On Goals scoped to a project whose target has a deadline that has not passed, each eligible goal (Season fit's rule) SHALL show "Fits", "During event" or "Misses by N d" beside Done By. Its completion instant is 00:00 UTC on Done By + 1 day. It fits at or before the run's start, is "During event" at or before the run's end, and otherwise misses by N = ceil((completion − end) / 1 day).
+On Goals scoped to a project whose target has a deadline that has not passed, each eligible goal (Season fit's rule, plus a character Ability goal dated by its XP income) SHALL show "Fits", "During event" or "Misses by N d" beside Done By. Its completion instant is 00:00 UTC on Done By + 1 day. It fits at or before the run's start, is "During event" at or before the run's end, and otherwise misses by N = ceil((completion − end) / 1 day).
 
 - Assumption: Done By is the global-plan date, in UTC calendar days, anchored to each goal's target.
 

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next"
 
 import type { LevelRequirementPreview } from "../../model/goal-creation-form/use-level-requirement-preview"
 import { InfoHint } from "../shared/info-hint"
+import { ManualXpField } from "../shared/manual-xp-field"
 import { numberFormat } from "@/shared/lib"
 
 /** The level a Rank/Ability target needs, on that goal's own creation card — required level, current
@@ -11,12 +12,17 @@ import { numberFormat } from "@/shared/lib"
 export function LevelRequirementNote({
   preview,
   xpBookRarity,
+  manualXp,
+  onManualXpChange,
 }: {
   preview: LevelRequirementPreview | undefined
   /** The user's selected XP-book equivalent rarity (Planning settings, default Legendary) — the
    *  book count above is already expressed in it (`computeLevelGoalCost`'s `rarity` param); this is
    *  only for naming that rarity in the label. */
   xpBookRarity?: string
+  /** The goal's "Manually farm XP": its books and gold are then not the plan's to find. */
+  manualXp: boolean
+  onManualXpChange: (manualXp: boolean) => void
 }) {
   const { t, i18n } = useTranslation(["common", "progression"])
   if (!preview) return null
@@ -40,7 +46,7 @@ export function LevelRequirementNote({
           xp: fmt(preview.remainingXp),
         })}
       </p>
-      {preview.cost ? (
+      {preview.cost && !manualXp ? (
         <>
           <p data-testid="create-goal-level-cost">
             {t("goals.create.level.booksNeeded", {
@@ -55,6 +61,9 @@ export function LevelRequirementNote({
           </p>
         </>
       ) : null}
+      <div className="mt-2">
+        <ManualXpField checked={manualXp} onChange={onManualXpChange} />
+      </div>
     </div>
   )
 }

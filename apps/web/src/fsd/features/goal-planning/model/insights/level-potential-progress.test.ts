@@ -58,6 +58,39 @@ describe("buildLevelPotentialProgress", () => {
     expect(result.ratioByGoalId.get("p1")).toBe(1)
   })
 
+  it("counts a locked character's levels from level 1", () => {
+    const params = {
+      levelRules,
+      orderedDetails: [rankGoal("locked", "one")],
+      priorityByGoalId: new Map([["locked", 1]]),
+      inventoryXpBooks: undefined,
+    }
+    const locked = buildLevelPotentialProgress({
+      ...params,
+      playerCharacterById: new Map(),
+    })
+    const levelOne = buildLevelPotentialProgress({
+      ...params,
+      playerCharacterById: new Map([["one", { xpLevel: 1, xp: 0 }]]),
+    })
+    expect(locked.incomeXpByGoalId.get("locked")).toBeGreaterThan(0)
+    expect(locked).toEqual(levelOne)
+  })
+
+  it("tells what each rank on the way still waits for", () => {
+    const result = buildLevelPotentialProgress({
+      levelRules,
+      orderedDetails: [rankGoal("rank", "one")],
+      priorityByGoalId: new Map([["rank", 1]]),
+      playerCharacterById: new Map([["one", { xpLevel: 31, xp: 82000 }]]),
+      inventoryXpBooks: undefined,
+    })
+    const waits = result.checkpointIncomeXpByGoalId.get("rank")
+    // Silver2 (10) is within level 31; Silver3 (11) needs level 32, 12,200 XP away.
+    expect(waits?.get("10")).toBe(0)
+    expect(waits?.get("11")).toBe(12200)
+  })
+
   it("reads 0% potential for a near-target character with no owned books, not an absolute-level artifact", () => {
     // 1 XP short of level 32 (94,200 threshold) reads ~97% on an absolute 1..32 scale, but with no
     // owned books at all, books give this goal zero benefit — the bug show-xp-book-availability-per-

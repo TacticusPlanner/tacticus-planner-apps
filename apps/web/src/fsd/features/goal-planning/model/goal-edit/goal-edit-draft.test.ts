@@ -201,9 +201,20 @@ describe("buildEditGoalRequest", () => {
         notes: null,
         farmingLocationIds: null,
         farmingStrategy: "TotalUpgrades",
+        manualXp: false,
         acquisitionSources: undefined,
       },
     })
+  })
+
+  it("sends Manually farm XP once it is switched on", () => {
+    const baseline = base(rankGoal)
+    const draft: GoalEditDraft = { ...baseline, manualXp: true }
+    const changes = goalEditChanges(baseline, draft)
+
+    expect(
+      buildEditGoalRequest(rankGoal, draft, changes, 1).details?.manualXp
+    ).toBe(true)
   })
 
   it("sends chosen locations for kinds that keep them and the source list for Unlock", () => {

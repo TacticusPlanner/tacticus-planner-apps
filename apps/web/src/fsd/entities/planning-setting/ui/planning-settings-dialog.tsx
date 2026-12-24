@@ -32,6 +32,7 @@ import { energySourceLabel, toDailyEnergyTiers } from "../model/energy-tiers"
 import { xpBookRarityOptions } from "../model/types"
 import { usePlanningSettingsEditor } from "../model/use-planning-settings-editor"
 import { RaidLocationsField } from "./raid-locations-field"
+import { XpIncomeField } from "./xp-income-field"
 
 /**
  * The one Planning Settings dialog, reused from both Plan > Goals (`/plan/goals`) and Dailies >
@@ -161,6 +162,14 @@ export function PlanningSettingsDialog({
             {t("goals.planningSettings.xpBookRarityHint")}
           </p>
         </Field>
+
+        <XpIncomeField
+          bookRarity={editor.xpBookRarity}
+          income={editor.xpIncome}
+          settingsStatus={editor.settingsStatus}
+          onRetrySettings={editor.retrySettings}
+          onChange={(income) => change(() => editor.changeXpIncome(income))}
+        />
 
         <div className="flex flex-col gap-2">
           <SegmentedControl

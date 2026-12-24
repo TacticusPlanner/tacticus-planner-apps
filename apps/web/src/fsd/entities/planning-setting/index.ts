@@ -17,6 +17,8 @@ export {
   type PlanningSettings,
 } from "./model/types"
 
+export { useXpPerDay } from "./model/use-xp-per-day"
+
 export { toDailyEnergyTiers } from "./model/energy-tiers"
 
 export { PlanningSettingsDialog } from "./ui/planning-settings-dialog"

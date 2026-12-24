@@ -11,7 +11,7 @@ import {
 import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
-import { usePlanningSettings } from "@/entities/planning-setting"
+import { usePlanningSettings, useXpPerDay } from "@/entities/planning-setting"
 import {
   hreShardReasons,
   toOnslaughtRunsPerDay,
@@ -130,6 +130,8 @@ export function usePlanInsights(
   const catalogStatus = useContext(GameCatalogContext)?.status
   const catalogSyncing = catalogStatus === "idle" || catalogStatus === "syncing"
   const { settings: planningSettings } = usePlanningSettings()
+  const xpPerDayRead = useXpPerDay()
+  const xpPerDay = readyData(xpPerDayRead)
   // A featured hero's shards come from their running or upcoming Hero Release Event.
   const hreSources = useHreShardSources()
   const hreReasons = useMemo(
@@ -167,6 +169,7 @@ export function usePlanInsights(
         inventoryXpBooks,
         abilityInventory,
         xpBookRarity: planningSettings.xpBookRarity,
+        xpPerDay,
       }),
     [
       inventoryUpgrades,
@@ -174,6 +177,7 @@ export function usePlanInsights(
       inventoryXpBooks,
       abilityInventory,
       planningSettings.xpBookRarity,
+      xpPerDay,
     ]
   )
   // Which nodes are farmable: event progress, battle overrides and the active event change it
@@ -236,6 +240,7 @@ export function usePlanInsights(
     { read: onslaughtRunsPerDayRead, empty: onslaughtRunsPerDay === undefined },
     { read: shopsRead, empty: false },
     { read: levelRulesRead, empty: levelRules === undefined },
+    { read: xpPerDayRead, empty: false },
   ].filter(
     ({ read, empty }) =>
       read.status === "error" ||
@@ -267,6 +272,7 @@ export function usePlanInsights(
     (onslaughtRewards?.length ?? 0) > 0 &&
     onslaughtRunsPerDay !== undefined &&
     !!levelRules &&
+    xpPerDayRead.status === "ready" &&
     !!shops &&
     !!ascensionCostsById &&
     !!unlockShardCostsById
@@ -349,6 +355,7 @@ export function usePlanInsights(
             abilityInventory,
             xpBookRarity: planningSettings.xpBookRarity,
             levelRules,
+            xpPerDay,
             upgradesById,
             battlesById,
             insightBattles: {

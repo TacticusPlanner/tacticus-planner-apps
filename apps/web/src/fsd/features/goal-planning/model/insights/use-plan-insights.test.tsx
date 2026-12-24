@@ -15,6 +15,7 @@ const retryCatalogReads = vi.hoisted(() => vi.fn())
 const reads = vi.hoisted(() => ({
   shops: undefined as unknown,
   onslaughtRewards: undefined as unknown,
+  xpPerDay: undefined as unknown,
 }))
 const compute = vi.hoisted(() => vi.fn())
 // Every other read returns the same objects on each render, as the real memoised hooks do.
@@ -37,6 +38,7 @@ const stable = vi.hoisted(() => ({
   },
   settings: { settings: { xpBookRarity: "Common", dailyEnergy: 288 } },
   levelRules: { status: "ready", data: {}, retry: () => {} },
+  xpPerDay: { status: "ready", data: null, retry: () => {} },
   display: { name: () => "", fullLabel: () => "" },
   dataset: { status: "ready", data: [{}], retry: () => {} } as unknown,
   globalValues: { status: "ready", data: 1 },
@@ -76,6 +78,7 @@ vi.mock("@/entities/player-data-override", () => ({
 vi.mock("@/entities/planning-setting", async () => ({
   ...(await import("@/test/fixtures/plan-raid-settings")).planRaidSettingsMock,
   usePlanningSettings: () => stable.settings,
+  useXpPerDay: () => reads.xpPerDay ?? stable.xpPerDay,
 }))
 vi.mock("@/entities/goal-farming", () => ({
   hreShardReasons: () => new Map(),
@@ -130,6 +133,7 @@ describe("usePlanInsights", () => {
     catalog.catalogReadError = false
     reads.shops = undefined
     reads.onslaughtRewards = undefined
+    reads.xpPerDay = undefined
     retryCatalogReads.mockReset()
     compute.mockReset()
     compute.mockImplementation(() => ({
@@ -155,6 +159,21 @@ describe("usePlanInsights", () => {
     rerender()
     await waitFor(() => expect(compute).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(result.current.loading).toBe(false))
+  })
+
+  it("waits for the XP income instead of dating goals as if there were none", async () => {
+    catalog.upgradesReady = true
+    catalog.battlesReady = true
+    reads.xpPerDay = { status: "loading", retry: () => {} }
+    const { result, rerender } = renderHook(() => usePlanInsights())
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(result.current.loading).toBe(true)
+    expect(compute).not.toHaveBeenCalled()
+
+    reads.xpPerDay = { status: "ready", data: 5000, retry: () => {} }
+    rerender()
+    await waitFor(() => expect(compute).toHaveBeenCalledTimes(1))
+    expect(compute.mock.lastCall?.[0]).toMatchObject({ xpPerDay: 5000 })
   })
 
   it("recomputes when the eligible battles change", async () => {
@@ -211,6 +230,7 @@ describe("usePlanInsights", () => {
 
   it.each([
     ["shops", { status: "error" }],
+    ["xpPerDay", { status: "error" }],
     // Synced, yet nothing in it: it never fills up on its own.
     ["onslaughtRewards", { status: "ready", data: [] }],
   ] as const)(

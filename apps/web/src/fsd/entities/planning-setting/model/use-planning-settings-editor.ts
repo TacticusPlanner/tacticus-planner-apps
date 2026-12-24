@@ -4,17 +4,20 @@ import type { Rarity } from "@workspace/game-domain"
 
 import { useAnalyticsActions } from "@/shared/analytics"
 import type { AnalyticsEvent } from "@/shared/analytics"
+import type { ReadState } from "@/shared/lib"
 
 import { withLocationAllowed } from "./raid-location-rules"
 import type { RaidLocation } from "./raid-location-rules"
-import { excludedLocationsOf, normalizeXpBookRarity } from "./types"
+import { excludedLocationsOf, normalizeXpBookRarity, xpIncomeOf } from "./types"
 import type { PlanningSettings } from "./types"
 import { usePlanPreference } from "./use-plan-preference"
 import { usePlanningSettings } from "./use-planning-settings"
 import { useSettingsWriter } from "./use-settings-writer"
+import { xpIncomeMode } from "./xp-income"
+import type { XpIncome } from "./xp-income"
 
 type EditedValues = Partial<
-  Pick<PlanningSettings, "dailyEnergy" | "xpBookRarity">
+  Pick<PlanningSettings, "dailyEnergy" | "xpBookRarity" | "xpIncome">
 >
 
 /** One change of the raid locations: a cell set, or every cell allowed. */
@@ -49,13 +52,13 @@ type PlanningSettingChange = Extract<
  * The Planning settings dialog's values, saved as they change (style guide rule 3: planner-only
  * settings have no Save button). Writes run one at a time, each starting from what the previous
  * one stored (`useSettingsWriter`), so two quick edits never conflict with each other. `onError`
- * gets the failure of a write. After one, energy, rarity and the locations stay as edited so the player can
+ * gets the failure of a write. After one, energy, rarity, XP income and the locations stay as edited so the player can
  * try again; the raid order and the switches turn back to the stored value the plans follow.
  * Until a value is edited it is the stored one, so the dialog may open before the settings load.
  */
 export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
   const { captureEvent } = useAnalyticsActions()
-  const { settings } = usePlanningSettings()
+  const { settings, loading, failed, retry } = usePlanningSettings()
   const write = useSettingsWriter()
   const combineGoals = usePlanPreference("PlanCombineGoals")
   const fewerRaids = usePlanPreference("PlanFewerRaids")
@@ -82,8 +85,14 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
   const persistValues = (values: EditedValues) =>
     persist({ values: { ...latest.current.values, ...values } })
 
+  const settingsStatus: ReadState<unknown>["status"] = loading
+    ? "loading"
+    : failed
+      ? "error"
+      : "ready"
   // The saved value until it is edited, even when the energy ladder no longer offers it.
   const savedEnergy = edits.values.dailyEnergy ?? settings.dailyEnergy
+  const xpIncome = xpIncomeOf({ ...settings, ...edits.values })
   const track = (
     setting: PlanningSettingChange["setting"],
     value: PlanningSettingChange["value"]
@@ -92,6 +101,9 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
   }
 
   return {
+    /** Whether the account's settings are here: until then the values below are the defaults. */
+    settingsStatus,
+    retrySettings: retry,
     dailyEnergy: previewEnergy ?? savedEnergy,
     /** Moves the shown value only; `commitDailyEnergy` saves it (the slider's release). */
     previewDailyEnergy: setPreviewEnergy,
@@ -104,6 +116,13 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
     ),
     changeXpBookRarity: (rarity: Rarity) => {
       persistValues({ xpBookRarity: rarity })
+    },
+    xpIncome,
+    /** Replaces the whole income, so it must start from the stored one (`settingsStatus`). */
+    changeXpIncome: (income: XpIncome) => {
+      const mode = xpIncomeMode(income)
+      if (mode !== xpIncomeMode(xpIncome)) track("xpIncome", mode)
+      persistValues({ xpIncome: income })
     },
     combineGoals: combineGoals.on,
     changeCombineGoals: (on: boolean) => {

@@ -32,6 +32,7 @@ import { useEntityPrefill } from "./use-entity-prefill"
 import { useGoalPrerequisitesAndReview } from "./use-goal-prerequisites-and-review"
 import { useGoalSubmission } from "./use-goal-submission"
 import { useGoalValidationState } from "./use-goal-validation-state"
+import { ladderLastTargets } from "./goal-milestones"
 import { useGoalMilestones } from "./use-goal-milestones"
 import { useLevelRequirementPreviews } from "./use-level-requirement-preview"
 import { useUpgradeFields } from "./use-upgrade-fields"
@@ -39,6 +40,7 @@ import type { CreateGoalPrefill } from "./create-goal-launcher-context"
 import { useCreateGoalPrefill } from "./use-create-goal-prefill"
 import { useDefaultUnitPreselect } from "./use-default-unit-preselect"
 import { computeCreationPreview } from "./goal-preview"
+import type { ManualXpByKind } from "./goal-spec-builder"
 import { firstFreeTarget, useTakenTargets } from "./first-free-target"
 import { rankOptionsAbove } from "../target-edit/goal-target-edit"
 import { useAscensionFields } from "./use-ascension-fields"
@@ -94,6 +96,7 @@ export function useCreateGoalForm({
   const [expandedKind, setExpandedKind] = useState<GoalKind | null>(null)
   // Each goal type card's optional note, and where the new goals go in the global order (null: last).
   const [notes, setNotes] = useState<Partial<Record<GoalKind, string>>>({})
+  const [manualXp, setManualXp] = useState<ManualXpByKind>({})
   const [priorityPosition, setPriorityPosition] = useState<number | null>(null)
   const globalPlan = useGlobalGoalPlan()
   const inFlightCount = globalPlan.inFlight.length
@@ -161,13 +164,22 @@ export function useCreateGoalForm({
     abilityPassiveEnd,
   } = abilityFields.state
 
+  // A ladder's last target needs the most levels, whichever milestone sets it.
+  const lastTargets = ladderLastTargets(milestones, {
+    rankEnd,
+    progressionEnd,
+    abilityActiveEnd,
+    abilityPassiveEnd,
+  })
   const levelRequirements = useLevelRequirementPreviews({
     entityType,
     enabledTypes,
-    rankEnd,
-    rankAdditionalTarget,
-    abilityActiveEnd,
-    abilityPassiveEnd,
+    rankEnd: lastTargets.rank,
+    // A milestone is a whole rank.
+    rankAdditionalTarget:
+      milestones.rank.length > 0 ? "None" : rankAdditionalTarget,
+    abilityActiveEnd: lastTargets.ability.activeEnd,
+    abilityPassiveEnd: lastTargets.ability.passiveEnd,
     currentLevel: playerCharacter?.xpLevel,
     currentXp: playerCharacter?.xp,
     inventoryXpBooks,
@@ -277,6 +289,7 @@ export function useCreateGoalForm({
   const clearComposerExtras = () => {
     setExpandedKind(null)
     setNotes({})
+    setManualXp({})
     setPriorityPosition(null)
   }
   const resetForm = () => {
@@ -412,6 +425,7 @@ export function useCreateGoalForm({
     ...ascensionFields.state,
     ...abilityFields.state,
     farmingStrategy,
+    manualXp,
     upgradeTargets,
     ...upgradeSpec,
     plan: acquisitionPlan,
@@ -498,6 +512,9 @@ export function useCreateGoalForm({
     xpBookRarity: planningSettings.xpBookRarity,
     farmingStrategy,
     setFarmingStrategy,
+    manualXp,
+    setManualXp: (kind: keyof ManualXpByKind, on: boolean) =>
+      setManualXp((current) => ({ ...current, [kind]: on })),
     ...upgradeFields.state,
     upgradesById,
     availableBattlesById,
