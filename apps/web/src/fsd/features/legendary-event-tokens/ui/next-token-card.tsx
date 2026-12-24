@@ -35,8 +35,10 @@ import type { NextTokenEmpty, TokenPlanView } from "../lib/token-plan-view"
 import { unknownChip } from "../lib/unit-chips"
 import { useTokenPlanOrder } from "../model/token-plan-order"
 import type { TokenPlanOrder } from "../model/token-plan-order"
+import { useNextTokenShape } from "../model/use-next-token-shape"
 import { useNextTokenShown } from "../model/use-next-token-shown"
 import { useTokenShown } from "../model/use-token-shown"
+import { NextTokenSkeleton } from "./next-token-skeleton"
 import { TokenPlanOrderSwitch } from "./mission-order-view"
 import { BattleInfoButton } from "./battle-info"
 import { OtherTries } from "./bonus-other-tries"
@@ -109,6 +111,7 @@ export function NextTokenCard({
   onViewPlan,
   missionsInput,
   syncStatus,
+  noTeamsState,
   chipOf = unknownChip,
 }: {
   eventId: string
@@ -132,12 +135,16 @@ export function NextTokenCard({
   missionsInput?: ReactNode
   /** The last sync and Sync now, under the heading (LE audit 4, R3). */
   syncStatus?: ReactNode
+  /** Shown before the event has a team, in place of the Create team prompt (the page's suggested
+   *  first teams). */
+  noTeamsState?: ReactNode
   /** A unit's chip in the team popover (rank, rarity, abilities from the synced roster). */
   chipOf?: (unitId: string) => EventUnitChipData
 }) {
   const { t } = useTranslation("legendaryEvents")
   const [order, setOrder] = useTokenPlanOrder()
   useNextTokenShown(eventId, view)
+  const shape = useNextTokenShape(eventId, view)
   const { ordered, listed, shown, order: shownAs } = shownOrder(view, order)
   const changed = useChangedFlag(
     shown ? `${shown.laneId}:${shown.battleIndex}:${shown.teamId}` : null
@@ -153,8 +160,8 @@ export function NextTokenCard({
 
   return (
     // The heading sits above the card, as every section's does (LE audit 2, X3). While loading,
-    // the Order switch's height, so the content doesn't move down when it appears (CLS audit
-    // 2026-11-15).
+    // the Order switch itself holds its place unseen: on a phone it wraps to a row of its own, so
+    // only its real width keeps the card from moving down when it appears.
     <PageSection
       actions={
         canOrder && view.next ? (
@@ -163,10 +170,24 @@ export function NextTokenCard({
               missions={view.missionOrder !== null}
               onChange={setOrder}
               order={shownAs}
+              safeFirst={view.safeFirstOrder !== null}
             />
           </span>
-        ) : view.kind === "loading" ? (
-          <span aria-hidden="true" className="h-9" />
+        ) : view.kind === "loading" && shape === "token" ? (
+          <Skeleton
+            aria-hidden="true"
+            className="rounded-lg"
+            data-testid="next-token-order-placeholder"
+          >
+            <div className="invisible">
+              <TokenPlanOrderSwitch
+                missions
+                onChange={setOrder}
+                order={order}
+                safeFirst
+              />
+            </div>
+          </Skeleton>
         ) : undefined
       }
       description={syncStatus}
@@ -177,24 +198,26 @@ export function NextTokenCard({
           battle doesn't pass unnoticed (LE audit 4, R3). */}
       <Card
         className={cn(
-          "py-4 transition-shadow duration-500",
-          // The token's lane colour along the top (feedback Dec 10, run tab A).
-          shownLane && ["border-t-4", LANE_TONE[shownLane].border],
+          // The token's lane colour along the top (feedback Dec 10, run tab A); always there, so
+          // the content doesn't move when a token shows.
+          "border-t-4 py-4 transition-shadow duration-500",
+          shownLane ? LANE_TONE[shownLane].border : "border-t-transparent",
           changed && "ring-2 ring-primary"
         )}
         data-changed={changed ? "true" : undefined}
         data-testid="next-token-card"
+        // Names the card in web vitals attribution, which is otherwise its class list.
+        id="le-next-token"
       >
-        <CardContent>
+        {/* The token sits beside its actions by the card's width, not the window's: the nav and the
+            event sidebar can leave a wide window with a narrow card. */}
+        <CardContent className="@container/next-token">
           {view.kind === "loading" ? (
             <div data-testid="next-token-loading">
               <span className="sr-only">
                 {t("tokenPlan.nextToken.loading")}
               </span>
-              {/* About a planned token's height (the token and four Up next rows, which stack on a
-                phone), the common state on this card, so the cards below don't jump down when the
-                plan arrives (CLS audit 2026-11-15). */}
-              <Skeleton className="h-100 w-full rounded-lg md:h-76" />
+              <NextTokenSkeleton isMobile={isMobile} shape={shape} />
             </div>
           ) : null}
           {view.kind === "unavailable" ? (
@@ -218,7 +241,14 @@ export function NextTokenCard({
             />
           ) : null}
           {view.kind === "ready" && view.empty && !view.bonus ? (
-            <NextTokenEmptyNote empty={view.empty} onOpenTeams={onOpenTeams} />
+            view.empty.kind === "noTeams" && hasNode(noTeamsState) ? (
+              noTeamsState
+            ) : (
+              <NextTokenEmptyNote
+                empty={view.empty}
+                onOpenTeams={onOpenTeams}
+              />
+            )
           ) : null}
           {view.kind === "ready" && view.next && ordered ? (
             <div className="flex flex-col gap-3" data-order="missions">
@@ -406,18 +436,18 @@ function TokenView({
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:gap-4"
+      className="flex min-w-0 flex-col gap-3 @4xl/next-token:flex-row @4xl/next-token:items-center @4xl/next-token:gap-4"
       data-battle={token.battleIndex}
       data-lane={token.laneId}
       data-team={token.teamId}
       data-testid="next-token-view"
     >
-      <div className="flex min-w-0 flex-col gap-3 md:flex-1">
+      <div className="flex min-w-0 flex-col gap-3 @4xl/next-token:min-w-md @4xl/next-token:flex-1">
         {/* The battle to play is the token's title, with its points beside it (REQ-176); the
             lane and the token's place in the run above it in the lane's colour (feedback Dec 10,
-            run tab A). */}
-        <div className="flex min-w-0 items-start justify-between gap-3">
-          <div className="flex min-w-0 flex-col">
+            run tab A). The battle never truncates: on a narrow phone the points wrap below it. */}
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <div className="flex min-w-min flex-1 flex-col">
             <span
               className={cn(
                 "text-sm font-medium",
@@ -434,20 +464,21 @@ function TokenView({
                 : lane}
             </span>
             <h3
-              className="min-w-0 text-2xl font-semibold"
+              className="text-2xl font-semibold"
               data-testid="next-token-battle"
             >
               <BattleInfoButton
                 battleIndex={token.battleIndex}
                 className="font-semibold"
                 laneId={token.laneId}
+                truncate={false}
               >
                 {t("tokenPlan.nextToken.battleOnly", { battle })}
               </BattleInfoButton>
             </h3>
           </div>
           <span
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/15 px-3 py-1 text-xl font-semibold text-primary tabular-nums"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary/15 px-2 py-1 text-base font-semibold text-primary tabular-nums md:px-3 md:text-xl"
             data-testid="next-token-points"
           >
             <EntityIcon
@@ -574,19 +605,21 @@ function TokenView({
         </div>
       </div>
       {canMark && bonus?.onMiss ? (
-        <ActionButton
-          ariaLabel={t("tokenPlan.nextToken.bonus.missLabel", {
-            team: token.teamName,
-            lane,
-            battle,
-          })}
-          hint={t("tokenPlan.nextToken.bonus.missHint")}
-          isMobile={isMobile}
-          onClick={bonus.onMiss}
-          testId="next-token-bonus-miss"
-        >
-          {t("tokenPlan.nextToken.bonus.miss")}
-        </ActionButton>
+        <div className="flex">
+          <ActionButton
+            ariaLabel={t("tokenPlan.nextToken.bonus.missLabel", {
+              team: token.teamName,
+              lane,
+              battle,
+            })}
+            hint={t("tokenPlan.nextToken.bonus.missHint")}
+            isMobile={isMobile}
+            onClick={bonus.onMiss}
+            testId="next-token-bonus-miss"
+          >
+            {t("tokenPlan.nextToken.bonus.miss")}
+          </ActionButton>
+        </div>
       ) : null}
       {canMark && !bonus ? (
         <TokenMarkButtons

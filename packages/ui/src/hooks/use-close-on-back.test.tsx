@@ -36,7 +36,7 @@ describe("Back closes overlays", () => {
   beforeEach(() => {
     FakeCloseWatcher.live = []
     vi.stubGlobal("CloseWatcher", FakeCloseWatcher)
-    // jsdom has no matchMedia; SheetContent asks it for the mobile breakpoint.
+    // SheetContent asks matchMedia for the mobile breakpoint; answer "desktop".
     vi.stubGlobal(
       "matchMedia",
       () =>

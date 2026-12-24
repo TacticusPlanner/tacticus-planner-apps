@@ -316,7 +316,7 @@ The client SHALL report `local_data_reset` when the user confirms Reset local da
 
 ### Requirement: Phone Home taps and carousel scrolls are declared events
 
-The client SHALL report `home_item_tapped` when a user taps an item on the phone Home, with its section (`search`, `quickLink`, `rightNow`, `event`, `guild`, `legendaryEvent` or `nextLegendaryEvent`), its target (the opened page's route pattern, or the item's kind such as a token's mode or an event's type; never ids, names or free text) and its zero-based position in its section. It SHALL report `home_carousel_scrolled` once per Home visit for each carousel (`quickLinks`, `rightNow`, `events`) the user scrolls sideways. Neither SHALL carry anything else.
+The client SHALL report `home_item_tapped` when a user taps an item on the phone Home, with its section (`search`, `quickLink`, `rightNow`, `event`, `guild`, `legendaryEvent` or `nextLegendaryEvent`), its target (the opened page's route pattern, or the item's kind such as a token's mode or an event's type; never ids, names or free text) and its zero-based position in its section. It SHALL report `home_carousel_scrolled` once per Home visit for each carousel (`quickLinks`, `events`) the user scrolls sideways. Neither SHALL carry anything else.
 
 #### Scenario: Tapping a quick link
 
@@ -353,7 +353,7 @@ The client SHALL report `rage_tap` once per burst when an identified user taps t
 
 ### Requirement: Shown API errors are a declared event
 
-The client SHALL report `api_error_shown` when an API call fails and leaves a query with no data to show, or a mutation in its error state. The event SHALL carry the API route template (never the URL), the HTTP status (0 when no response came back), the API's issue code when it sent one, whether it was a query or a mutation, and the page's route pattern and group. A 401 SHALL NOT be reported, and the same kind, route and status SHALL be reported at most once a minute.
+The client SHALL report `api_error_shown` when an API call fails and leaves a query with no data to show, or a mutation in its error state. The event SHALL carry the API route template (never the URL), the HTTP status (0 when no response came back), the API's issue code when it sent one, the sorted paths of the fields a validation failure names (`invalid_fields`, empty when it names none; never their values or messages), the cause when no response came back (`network_cause`: `offline`, `timeout` or `network`, else null), whether it was a query or a mutation, and the page's route pattern and group. A 401 SHALL NOT be reported, and the same kind, route and status SHALL be reported at most once a minute.
 
 #### Scenario: A background refetch fails
 
@@ -364,3 +364,77 @@ The client SHALL report `api_error_shown` when an API call fails and leaves a qu
 
 - **WHEN** an identified user saves a goal and the API answers 409 with an issue code
 - **THEN** `api_error_shown` is reported with the route template, status 409, that issue code and `kind` `mutation`
+
+#### Scenario: Validation fails
+
+- **WHEN** an identified user saves goals and the API answers 400 with a message for `goals[0].config.rank.start`
+- **THEN** `api_error_shown` is reported with issue code `validation` and `invalid_fields` holding only that field path, and none of the message or the value sent
+
+#### Scenario: The connection drops while a page loads
+
+- **WHEN** an identified user opens Goals and the goals request is rejected by fetch while the browser is offline
+- **THEN** `api_error_shown` is reported with `api_route` `/goals`, status 0 and `network_cause` `offline`
+
+#### Scenario: A failure that isn't the API client's
+
+- **WHEN** a query with no data fails with a `TypeError` that didn't come from the API client
+- **THEN** `api_error_shown` is reported with `api_route` `unknown`, status 0 and a null `network_cause`
+
+### Requirement: Library offers usage is a declared event
+
+The client SHALL report `library_offer_details_opened` when a user opens an offer's details, with the prices shown (`list` or `forYou`), the kind of its event (`none` when no event sells it) and its verdict when it has one; `library_offers_filter_set` when a user sets a filter, with which one (`event`, `category`, `reward` or `unit`); and `library_offers_prices_changed` when a user switches Prices, with the new choice. None SHALL carry an offer's id, a filter's value or player data.
+
+#### Scenario: Opening a battle pass
+
+- **WHEN** an identified user opens a battle pass's details with For you prices and a Great verdict
+- **THEN** `library_offer_details_opened` is reported with prices `forYou`, event kind `battlePass` and verdict `great`
+
+#### Scenario: Clearing a filter
+
+- **WHEN** the user sets a filter back to All
+- **THEN** no `library_offers_filter_set` is reported
+
+### Requirement: A Legendary Event run's result is a declared event
+
+The client SHALL report `legendary_event_run_completed` once per run and browser, the first time the event page is open within five days after the run's scheduled end with its figures known, on any tab. Signing out clears what the browser remembers, so signing back in within those days reports the run again. A browser that can't store that it reported the run SHALL NOT report it.
+
+The event SHALL carry the event id, the run, the points reached, the target points of the project planned for that run, the points the token plan forecast for the run's end when the page first showed one during the run, the tokens held at the last sync the page saw during the run, the whole hours the run still had at that sync, and the number of teams. Points SHALL be rounded to the nearest hundred. A figure the browser never saw SHALL be null.
+
+- **Points** are the synced points of a sync from after the run's end; the report waits for one. When that sync failed, they are the run record's.
+- **Target** is the active project's that targets the run, else the last one the page saw during the run (the project may target the next run by then). The report waits until the projects are read.
+- **Forecast, tokens and hours** are taken only from a sync made during the run, and the forecast only once the account's planning settings are read.
+
+#### Scenario: A planned run ends
+
+- **GIVEN** a run whose plan first forecast 21,340 points, a project target of 21,000, and a last sync 5 hours before the end with 3 tokens held
+- **WHEN** the player opens the event page the next day with 19,870 points synced
+- **THEN** `legendary_event_run_completed` is reported with points 19900, target points 21000, forecast points 21300, 3 tokens left and 5 hours left at sync
+
+#### Scenario: The last points came after the last sync of the run
+
+- **GIVEN** a run last synced at 15,000 points, after which the player reached 19,870
+- **WHEN** the player opens the event page the next day and the sync on opening finishes
+- **THEN** the event is reported with points 19900
+
+#### Scenario: The run's last progress was early
+
+- **GIVEN** a player whose last clear was on the run's second day
+- **WHEN** the player opens the event page the day after the run ended
+- **THEN** the event is reported
+
+#### Scenario: The project moved on to the next run
+
+- **GIVEN** a project that targeted run 2 with 21,000 points and was replanned for run 3 during run 2
+- **WHEN** run 2's event is reported
+- **THEN** its target points are 21000
+
+#### Scenario: Opening the page again
+
+- **WHEN** the same player opens the event page again
+- **THEN** the event is not reported a second time
+
+#### Scenario: The run was played on another device
+
+- **GIVEN** a browser that never opened the event page during the run
+- **WHEN** the player opens it there after the run
+- **THEN** the event is reported with null forecast points, tokens left and hours left at sync

@@ -432,10 +432,9 @@ vi.mock("@/entities/project", async (importOriginal) => ({
   },
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {},
-  apiIssue: () => null,
-  isTransientApiError: () => false,
+vi.mock("@/shared/player-data-status", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/player-data-status")>()),
+  usePlayerDataStatus: () => ({ syncNow: vi.fn() }),
 }))
 
 import { CreateGoalSheet } from "./create-goal-sheet"

@@ -14,7 +14,7 @@ import type {
   GoalOrderResponse,
 } from "@/entities/goal"
 import { projectQueries } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { ApiError, apiErrorText } from "@/shared/api"
 
 import { goalSlotConflict } from "../projects/project-membership"
 
@@ -155,7 +155,7 @@ function classify(reason: unknown): GoalEditSaveError {
       message: reason.message,
     }
   }
-  return { kind: "failed", message: reason.message }
+  return { kind: "failed", message: apiErrorText(reason, null) }
 }
 
 /** The sections a 400 names in its `errors` map (field paths `target.*`, `details.*`, `projectIds`,

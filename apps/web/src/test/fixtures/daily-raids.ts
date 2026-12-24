@@ -133,6 +133,10 @@ export function ready(
     filteredOut: [],
     resourceUrgencyByGoalAndResource: new Map(),
     resourceTotals: new Map([["U1", { owned: 265, target: 500 }]]),
+    goalIdsByResource: new Map([
+      ["U1", ["g1", "g2"]],
+      ["U3", ["g1"]],
+    ]),
     resourceProgressByDay: new Map(
       [1, 2, 3, 4, 5].map((n) => [
         n,

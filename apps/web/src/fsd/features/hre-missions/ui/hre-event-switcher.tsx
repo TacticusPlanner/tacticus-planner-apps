@@ -2,21 +2,28 @@ import { useTranslation } from "react-i18next"
 import { characterIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
 
-import { useDateLocale } from "@/shared/lib"
-import {
-  EntityIcon,
-  EventIcon,
-  EventInstanceSwitcher,
-  formatEventWindow,
-} from "@/shared/ui"
+import { dateTimeFormat, formatShortDate, useDateLocale } from "@/shared/lib"
+import { EntityIcon, EventIcon, EventInstanceSwitcher } from "@/shared/ui"
 
 import type { HreInstance } from "@/entities/hre-mission"
 import type { HreFeaturedHero } from "../model/use-hre-instance"
 
+/** "Dec 27 – Jan 10, 2027": an event lasts two weeks, so a year (when it isn't the current one) is
+ *  named once, at the end. */
+function eventDates(
+  entry: { startUtc: string; endUtc: string },
+  locale: string
+): string {
+  const start = dateTimeFormat(locale, { month: "short", day: "numeric" })
+  return `${start.format(Date.parse(entry.startUtc))} – ${formatShortDate(entry.endUtc, locale)}`
+}
+
 /**
  * Picks which Hero Release Event the HRE tab shows: the shared event switcher (a select grouped
  * Running / Upcoming / Past between Previous / Next buttons), each option the featured hero's icon,
- * localized name and the event's date range. A hero id that does not resolve shows the raw id.
+ * localized name and the event's date range. A hero id that does not resolve shows the raw id. The
+ * tab shows the dates only here, so on a narrow phone the name is cut (the header repeats it) and
+ * the dates never are.
  */
 export function HreEventSwitcher({
   instances,
@@ -75,10 +82,12 @@ export function HreEventSwitcher({
                 definitionType="NewCharacterEvent"
               />
             )}
-            {t("hre:switcher.option", {
-              name,
-              dates: formatEventWindow(instance.entry, dateLocale),
-            })}
+            <span className="flex min-w-0">
+              <span className="truncate">{name}</span>
+              <span className="shrink-0 whitespace-pre">
+                {` · ${eventDates(instance.entry, dateLocale)}`}
+              </span>
+            </span>
           </>
         )
       }}

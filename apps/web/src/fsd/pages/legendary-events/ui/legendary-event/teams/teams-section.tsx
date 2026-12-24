@@ -66,7 +66,12 @@ const NO_UNITS: readonly LegendaryEventUnit[] = []
 
 type TeamsActions = Pick<
   LegendaryEventPlanActions,
-  "createTeam" | "updateTeam" | "deleteTeam" | "setDepth" | "restoreEstimate"
+  | "createTeam"
+  | "updateTeam"
+  | "deleteTeam"
+  | "setDepth"
+  | "restoreEstimate"
+  | "pending"
 >
 
 /** The Teams section's goal integration (Stage 6): badges, Prefer units with goals and the

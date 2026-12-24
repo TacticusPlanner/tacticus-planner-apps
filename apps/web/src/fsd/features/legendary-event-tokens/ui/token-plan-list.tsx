@@ -114,6 +114,7 @@ export function TokenPlanList({
             missions={view.missionOrder !== null}
             onChange={setOrder}
             order={shownAs}
+            safeFirst={view.safeFirstOrder !== null}
           />
         ) : null}
         {canExpandRuns ? (

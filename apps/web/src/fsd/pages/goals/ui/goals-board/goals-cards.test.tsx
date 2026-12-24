@@ -175,6 +175,7 @@ describe("Goal cards", () => {
     render(
       <GoalsList
         actions={{ ...stubActions, remove }}
+        attainmentByGoalId={new Map([["g1", "Reached"]])}
         reachedByGoalId={new Map([["g1", true]])}
         rows={[row("g1", 1)]}
         view="Cards"
@@ -184,18 +185,41 @@ describe("Goal cards", () => {
     const footer = await screen.findByTestId("goal-card-footer")
     await user.click(within(footer).getByRole("button", { name: /Delete/ }))
 
-    expect(remove).toHaveBeenCalledExactlyOnceWith("g1")
+    expect(remove).toHaveBeenCalledExactlyOnceWith("g1", {
+      attainment: "Reached",
+      source: "ReachedCard",
+    })
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
   })
 
-  it("offers no card Delete for an unreached goal", async () => {
+  it("marks a Reached goal done from its card, keeping its earlier status for Undo", async () => {
+    const markDone = vi.fn(() => Promise.resolve())
+    const user = userEvent.setup()
+    render(
+      <GoalsList
+        actions={{ ...stubActions, markDone }}
+        reachedByGoalId={new Map([["g1", true]])}
+        rows={[{ ...row("g1", 1), status: "Paused" }]}
+        view="Cards"
+      />
+    )
+
+    const footer = await screen.findByTestId("goal-card-footer")
+    await user.click(within(footer).getByRole("button", { name: /^Mark done/ }))
+
+    expect(markDone).toHaveBeenCalledExactlyOnceWith([
+      { goalId: "g1", previousStatus: "Paused" },
+    ])
+  })
+
+  it("offers no card Mark done or Delete for an unreached goal", async () => {
     render(
       <GoalsList actions={stubActions} rows={[row("g1", 1)]} view="Cards" />
     )
 
     const footer = await screen.findByTestId("goal-card-footer")
     expect(
-      within(footer).queryByRole("button", { name: /Delete/ })
+      within(footer).queryByRole("button", { name: /Delete|Mark done/ })
     ).not.toBeInTheDocument()
   })
 
@@ -407,6 +431,47 @@ describe("Goal card rows", () => {
     ).toBeTruthy()
   })
 
+  it("says under a paused card's orbs that they aren't set aside, but not on a Reached one", async () => {
+    const metrics = {
+      progress: {
+        kind: "Ascension",
+        current: "Legendary:RedFiveStars",
+        target: "Legendary:OneBlueStar",
+        ratio: 0.2,
+      },
+      remaining: remaining({
+        orbPool: {
+          neededByRarity: { Mythic: 25 },
+          availableByRarity: { Mythic: 35 },
+        },
+      }),
+      blockers: NO_BLOCKERS,
+      levelRequirement: null,
+    } as unknown as GoalOverviewMetrics
+    const list = (reached: boolean) => (
+      <GoalsList
+        actions={stubActions}
+        metrics={new Map([["g1", metrics]])}
+        reachedByGoalId={new Map([["g1", reached]])}
+        rows={[row("g1", 1, { goalType: "Ascension", status: "Paused" })]}
+        view="Cards"
+      />
+    )
+    const { rerender } = render(list(false))
+    const card = await screen.findByTestId("goal-row")
+    const orbs = within(card).getByRole("button", {
+      name: "Mythic orbs: 35 of 25",
+    })
+    expect(
+      orbs.compareDocumentPosition(
+        within(card).getByText(/this stock isn't set aside/)
+      ) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+
+    rerender(list(true))
+    expect(screen.queryByText(/this stock isn't set aside/)).toBeNull()
+  })
+
   it("lays an Ascension card out as V1 did: orbs, then labelled shard bars, no progress bar", async () => {
     const metrics = {
       progress: {
@@ -573,6 +638,39 @@ describe("Goal cards grid", () => {
     )
     expect(within(grid).getAllByTestId("goal-row")).toHaveLength(3)
     expect(screen.queryByTestId("goals-list-table")).not.toBeInTheDocument()
+  })
+
+  it("ids each card by its position, unique across a grouped page's lists", async () => {
+    const list = (idSuffix?: string) => (
+      <GoalsList
+        actions={stubActions}
+        idSuffix={idSuffix}
+        rows={rows}
+        view="Cards"
+      />
+    )
+    const cardIds = () => screen.getAllByTestId("goal-row").map(({ id }) => id)
+
+    const { unmount } = render(list())
+    await screen.findByTestId("goals-list-cards")
+    expect(cardIds()).toEqual(["goal-card-1", "goal-card-2", "goal-card-3"])
+    unmount()
+
+    render(
+      <>
+        {list("-1")}
+        {list("-2")}
+      </>
+    )
+    await screen.findAllByTestId("goals-list-cards")
+    expect(cardIds()).toEqual([
+      "goal-card-1-1",
+      "goal-card-1-2",
+      "goal-card-1-3",
+      "goal-card-2-1",
+      "goal-card-2-2",
+      "goal-card-2-3",
+    ])
   })
 
   it("renders the table instead when Table view is selected", async () => {

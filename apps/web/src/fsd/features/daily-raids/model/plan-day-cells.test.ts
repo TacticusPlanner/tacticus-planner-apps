@@ -76,6 +76,7 @@ const source = (
     byDay.map(([day, rows]) => [day, progress(rows)] as const)
   ),
   attemptsLeftByBattle: new Map(attemptsLeft),
+  goalIdsByResource: new Map<string, readonly string[]>(),
 })
 
 describe("buildPlanDayCells", () => {
@@ -106,6 +107,43 @@ describe("buildPlanDayCells", () => {
     expect(cell!.nodes).toEqual([
       { battleId: b2, raidsPerformed: 2 },
       { battleId: b1, raidsPerformed: 2 },
+    ])
+  })
+
+  it("counts every goal and keeps the pooled order with Combine goals", () => {
+    const cells = buildPlanDayCells(
+      schedule(2, [entry("tigurius", "slow"), entry("calgar", "quick")]),
+      {
+        ...source([], [[2, [["tigurius:slow", 0, 8]]]]),
+        goalIdsByResource: new Map([["slow", ["calgar", "tigurius"]]]),
+        combinedProgressByDay: new Map([
+          [
+            2,
+            new Map([
+              ["slow", { owned: 8, target: 32, goalIds: ["tigurius"] }],
+              ["quick", { owned: 1, target: 2, goalIds: ["calgar"] }],
+            ]),
+          ],
+        ]),
+      }
+    )
+
+    expect(
+      cells.actionable.map(({ resourceId, owned, target }) => [
+        resourceId,
+        owned,
+        target,
+      ])
+    ).toEqual([
+      ["slow", 8, 32],
+      ["quick", 1, 2],
+    ])
+    const [slow] = cells.actionable
+    // The portrait is the unit still short of it; the details name everyone the total counts.
+    expect(slow!.units.map((unit) => unit.unitId)).toEqual(["tigurius"])
+    expect(slow!.countedUnits?.map((unit) => unit.unitId)).toEqual([
+      "calgar",
+      "tigurius",
     ])
   })
 

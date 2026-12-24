@@ -84,6 +84,7 @@ export function TodaysAttemptsCard({
             })
           : undefined
       }
+      id="todays-attempts"
       testId="todays-attempts"
       title={t("todaysAttempts.title")}
     >

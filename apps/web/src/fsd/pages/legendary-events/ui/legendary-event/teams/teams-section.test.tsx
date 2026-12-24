@@ -215,6 +215,7 @@ function renderSection(
     reorderLane: vi.fn().mockResolvedValue("saved"),
     setDepth: vi.fn(),
     restoreEstimate: vi.fn(),
+    pending: false,
   }
   const teams: TeamsViewModel = {
     eventId: "astarLysander",

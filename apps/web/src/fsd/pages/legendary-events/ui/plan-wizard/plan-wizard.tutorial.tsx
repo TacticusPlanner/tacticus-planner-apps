@@ -14,6 +14,7 @@ const PLAN_TOUR_TARGETS = {
   assumptions: '[data-testid="plan-wizard-run-inputs"]',
   summary: '[data-testid="plan-wizard-summary"]',
   footer: '[data-testid="plan-wizard-footer"]',
+  created: '[data-testid="plan-wizard-created-actions"]',
 } as const
 
 /**
@@ -57,5 +58,21 @@ export function usePlanWizardTutorial(): TourPageSteps {
         step("footer", "top"),
       ],
     }
+  }, [t])
+}
+
+/** The finish screen's tour: its one group of buttons, since every target of the wizard's is gone. */
+export function usePlanCreatedTutorial(): TourPageSteps {
+  const { t } = useTranslation("legendaryEvents")
+  return useMemo(() => {
+    const steps: Step[] = [
+      {
+        target: PLAN_TOUR_TARGETS.created,
+        placement: "top",
+        title: t("tour.planWizard.steps.created.title"),
+        content: t("tour.planWizard.steps.created.content"),
+      },
+    ]
+    return { desktop: steps, mobile: steps }
   }, [t])
 }

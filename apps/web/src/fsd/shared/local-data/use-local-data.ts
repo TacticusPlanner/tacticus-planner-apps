@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { useIsFetching, useQuery } from "@tanstack/react-query"
 import type {
   GameCatalogDatasetKey,
   StorageModel,
@@ -57,6 +57,12 @@ export function usePlayerChunk<
     ...localReadQueryOptions,
   })
   return useQueryReadState(query)
+}
+
+/** Whether any local read is being refreshed. A read keeps its old data meanwhile, so just after a
+ *  sync one read can be new while another is not; a caller that needs them to match waits. */
+export function useLocalDataRefreshing(): boolean {
+  return useIsFetching({ queryKey: localDataKeys.all }) > 0
 }
 
 /** Records indexed by `id`; a module-level selector, so TanStack memoises the map per dataset. */

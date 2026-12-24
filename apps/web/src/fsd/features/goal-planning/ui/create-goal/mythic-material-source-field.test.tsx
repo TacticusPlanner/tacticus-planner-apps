@@ -43,6 +43,7 @@ function selection(
     materialIds: ["upgHpM004"],
     offers,
     failed: false,
+    suppliers: undefined,
     checkedIds: offers.map((offer) => offer.offerId),
     toggle: vi.fn(),
     acquisitionSources: null,

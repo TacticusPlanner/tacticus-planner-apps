@@ -38,6 +38,7 @@ import type {
   FarmingUpgrade,
   GoalNeed,
   HreBlockedReason,
+  RaidDaySchedule,
   RaidPlanSchedule,
 } from "@/entities/goal-farming"
 import type { Battle } from "@/shared/lib"
@@ -45,7 +46,9 @@ import { localToday } from "@/shared/lib"
 
 import { blockedGoalsOf } from "./blocked-goals"
 import {
+  goalIdsByResource,
   goalTargetLabel,
+  projectCombinedProgress,
   projectResourceProgress,
   resourceMilestoneTargets,
   resourceProgress,
@@ -96,8 +99,8 @@ export type DailyRaidsCalculationInput = {
    *  Today and Bonus Raids only; the Plan, blockers and urgency are always computed unfiltered. */
   raidsFilters?: RaidsFilters
   filterBattlesById?: ReadonlyMap<string, RaidsFilterBattle>
-  /** Today's quick filters (Fewer raids, Combine goals). Like the Raids Filters they change Today and
-   *  Bonus Raids only. */
+  /** Today's quick filters. Fewer raids changes Today and Bonus Raids only, like the Raids Filters;
+   *  Combine goals changes the Plan too, so Plan > Schedule matches Today. */
   quickFilters?: TodayQuickFilterOptions
   /** The player's real attempts left today per node (none synced: every node is fresh). Today,
    *  Bonus Raids and the Plan's day 1 cap each node at it, so a need whose nodes were raided out
@@ -148,6 +151,14 @@ function isShopOnlyUnlock(
     detail.entityType !== "Mow" &&
     !!character &&
     character.shardLocations.length === 0
+  )
+}
+
+function hasPlannedWork(day: RaidDaySchedule) {
+  return (
+    day.entries.length > 0 ||
+    day.shopEntries.length > 0 ||
+    day.onslaughtEntries.length > 0
   )
 }
 
@@ -369,7 +380,11 @@ export function calculateDailyRaids(
     ...filteredCalculation,
     attemptsLeftByBattle: params.attemptsLeftByBattle ?? new Map(),
   })
-  const plan: RaidPlanSchedule = estimatePlanSchedule(calculation)
+  const combineGoals = params.quickFilters?.combineGoals ?? false
+  const plan: RaidPlanSchedule = estimatePlanSchedule({
+    ...calculation,
+    combineGoals,
+  })
   const eventFarm = params.eventFarm
     ? planEventFarm({
         goals,
@@ -399,17 +414,25 @@ export function calculateDailyRaids(
     params.hreShardReasons ?? new Map()
   )
   const blockedGoals = blockedGoalsOf(goals, planOutcomes)
-  // Nothing to raid and nothing to explain: no plan. A goal blocked outright still gets a plan view
-  // so its blockers are reported rather than silently dropped, and so does a filter that removed
-  // every node (the filtered-out notice is the only way back to an unfiltered Today).
+  // No work on any day and nothing to explain: no plan. Onslaught runs and shop purchases are work
+  // too, and so are raids that only start tomorrow (every node raided out today), or Today would drop
+  // its Onslaught card with them (REQ-360). A goal blocked outright still gets a plan view so its
+  // blockers are reported rather than silently dropped, and so does a filter that removed every node
+  // (the filtered-out notice is the only way back to an unfiltered Today).
   if (
-    today.entries.length === 0 &&
-    bonus.entries.length === 0 &&
+    ![today, bonus, ...plan.days].some(hasPlannedWork) &&
     blockedGoals.length === 0 &&
     filteredOut.length === 0
   ) {
     return null
   }
+
+  const resourceTotals = totalResourceProgress(
+    initialProgress,
+    inventory,
+    new Set(shardCatalog.keys())
+  )
+  const resourceGoalIds = goalIdsByResource(goals, initialProgress)
 
   return {
     status: "ready",
@@ -441,8 +464,8 @@ export function calculateDailyRaids(
       params.dailyEnergy,
       params.referenceDate
     ),
-    combineGoals: !!params.quickFilters?.combineGoals,
-    resourceUrgencyByResource: params.quickFilters?.combineGoals
+    combineGoals,
+    resourceUrgencyByResource: combineGoals
       ? calculateCombinedResourceUrgency(
           goals,
           inventory,
@@ -452,11 +475,16 @@ export function calculateDailyRaids(
           params.referenceDate
         )
       : new Map(),
-    resourceTotals: totalResourceProgress(
-      initialProgress,
-      inventory,
-      new Set(shardCatalog.keys())
-    ),
+    resourceTotals,
+    goalIdsByResource: resourceGoalIds,
+    combinedProgressByDay: combineGoals
+      ? projectCombinedProgress(
+          plan.days,
+          resourceTotals,
+          resourceGoalIds,
+          initialProgress
+        )
+      : undefined,
     // Per-goal cards count toward the milestone the schedule is farming; `resourceTotals` above
     // stays over each goal's final target (Combine goals and the HSE list pool every stage).
     resourceProgressByDay: projectResourceProgress(

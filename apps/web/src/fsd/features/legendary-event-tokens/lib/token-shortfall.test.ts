@@ -95,6 +95,28 @@ describe("tokenShortfall (REQ-252)", () => {
     expect(tokensShort({ ad: 0, bonusDelivery: 0 })?.coveredBy).toBe("none")
   })
 
+  it("adds the tokens a what-if's ticks took that the run can't pay for", () => {
+    const base = input({ now: 0, unplanned: { ad: 0, bonusDelivery: 6 } })
+    const spending = (unpaid: number) => {
+      const spent = {
+        ...base,
+        supply: base.supply.map((entry) =>
+          entry.run === 2
+            ? { ...entry, overspend: { ad: 4, bonusDelivery: 0, unpaid } }
+            : entry
+        ),
+      }
+      return tokenShortfall(spent, forecastRuns(spent))
+    }
+    const paid = spending(0)?.tokens ?? 0
+
+    expect(paid).toBeGreaterThan(0)
+    expect(spending(12)).toMatchObject({
+      tokens: paid + 12,
+      coveredBy: "none",
+    })
+  })
+
   it("is null when the plan runs out before the step", () => {
     const base = input({ planned: 6 })
 

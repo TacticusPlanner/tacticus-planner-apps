@@ -69,6 +69,12 @@ describe("heroReleaseCurrencyIcon", () => {
     )
   })
 
+  it("uses the Oath seal for the Adeptus Astartes", () => {
+    expect(heroReleaseCurrencyIcon("AdeptusAstartes")).toBe(
+      `${base}/liveevents/ui_icon_resource_event_currency_may_2026.webp`
+    )
+  })
+
   it("is undefined for a faction without a glyph", () => {
     expect(heroReleaseCurrencyIcon("Custodes")).toBeUndefined()
   })

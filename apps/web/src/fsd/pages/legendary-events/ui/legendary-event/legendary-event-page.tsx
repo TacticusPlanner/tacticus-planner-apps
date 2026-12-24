@@ -213,9 +213,10 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
             config: clearEstimateConfig,
             battles,
             roster,
+            units,
           })
         : ({ kind: "pending" } as const),
-    [eventData, clearEstimateConfig, battles, roster]
+    [eventData, clearEstimateConfig, battles, roster, units]
   )
 
   // Stage 6: goals. The preview feeds only the leaderboards' ownership, rarity, rank and Clears and
@@ -259,9 +260,10 @@ function LegendaryEventPageContent({ eventId }: { eventId: string }) {
             config: clearEstimateConfig,
             battles,
             roster: preview.roster,
+            units,
           })
         : undefined,
-    [eventData, preview, clearEstimateConfig, battles]
+    [eventData, preview, clearEstimateConfig, battles, units]
   )
   const changeGoalsPreview = useCallback(
     (enabled: boolean, surface: "leaderboard" | "picker") => {

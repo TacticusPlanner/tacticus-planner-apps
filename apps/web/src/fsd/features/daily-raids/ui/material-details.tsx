@@ -75,6 +75,7 @@ export function MaterialDetails({
     exhaustedBattleIds,
     lockedNodes
   )
+  const neededBy = cell.countedUnits ?? cell.units
   const hasAlternatives = campaigns.length + events.length + shops.length > 0
 
   return (
@@ -85,10 +86,10 @@ export function MaterialDetails({
             {t("schedule.progress", { owned: cell.owned, target: cell.target })}
           </span>
         ) : null}
-        {cell.units.length > 0 ? (
+        {neededBy.length > 0 ? (
           <span className="text-muted-foreground">
             {t("materialDetails.neededBy", {
-              units: cell.units.map((unit) => unit.unitLabel).join(", "),
+              units: neededBy.map((unit) => unit.unitLabel).join(", "),
             })}
           </span>
         ) : null}

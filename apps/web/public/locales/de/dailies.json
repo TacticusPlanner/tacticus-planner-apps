@@ -14,7 +14,7 @@
     "hse": "HSE",
     "hseDescription": "Raide dort, wo das aktuelle Startbildschirm-Event Punkte bringt.",
     "hre": "HRE",
-    "hreDescription": "Raide mit möglichst wenig Energie für deine Helden-Release-Event-Missionen.",
+    "hreDescription": "Sieh, welche Stufe du erreichst und was es dafür braucht.",
     "quest": "Quests",
     "questDescription": "Plane deine Quest-Punkte und die Drops, die du brauchst.",
     "eventShop": "Event-Shop",
@@ -216,8 +216,13 @@
   },
   "today": {
     "plan": "Heutiger Plan",
+    "showAll": "Alle {{count}} anzeigen",
+    "showMore": "Mehr anzeigen",
+    "noRaidsLeft": "Für heute sind keine Raids mehr übrig.",
     "planMeta_one": "{{count}} Knoten · nach Zielpriorität",
     "planMeta_other": "{{count}} Knoten · nach Zielpriorität",
+    "planMetaCombined_one": "{{count}} Knoten · alle Ziele als eine Liste",
+    "planMetaCombined_other": "{{count}} Knoten · alle Ziele als eine Liste",
     "energyUsage": {
       "label": "Genutzte Tagesenergie",
       "value": "{{percent}}% der Tagesenergie genutzt"
@@ -286,6 +291,8 @@
     "shards": "{{unit}}-Splitter"
   },
   "plan": {
+    "combinedNote": "Ziele kombinieren ist an: Dieser Plan behandelt alle Ziele als eine Liste, genau wie Tägliches › Raids. Jede Anzahl umfasst alle Ziele. Die Daten in Ziele folgen weiter der Zielpriorität.",
+    "combinedChange": "In Raids ändern",
     "summary": {
       "days": "Tage gesamt",
       "energy": "Energie gesamt",
@@ -393,7 +400,7 @@
         },
         "quickFilters": {
           "title": "Planoptionen",
-          "content": "Ändere den heutigen Plan für einen Tag. Weniger Raids nutzt die Orte, die für dieselben Materialien weniger Raid-Tickets brauchen. Ziele kombinieren fasst die Materialien aller Ziele zusammen und farmt sie wie ein einziges Ziel. Daten in Plan und Ziele ändern sich nicht."
+          "content": "Ändere den heutigen Plan für einen Tag. Weniger Raids nutzt die Orte, die für dieselben Materialien weniger Raid-Tickets brauchen. Ziele kombinieren fasst die Materialien aller Ziele zusammen und farmt sie wie ein einziges Ziel. Plan › Zeitplan folgt Ziele kombinieren ebenfalls; die Daten in Ziele ändern sich nicht."
         },
         "onslaught": {
           "title": "Onslaught",
@@ -482,6 +489,34 @@
         "pace": {
           "title": "Event-Tempo",
           "content": "Gib deine Eventpunkte und deinen Rang ein, optional auch, was du jetzt hast, um Währung, Truhenstufe und Splitter zu schätzen, und wähle ein Ziel, um die nötigen Punkte pro Tag zu sehen."
+        },
+        "payoff": {
+          "title": "Wo das Event endet",
+          "content": "Die Stufe, die dein Held erreicht, und die noch fehlenden Splitter. Darunter stellst du Ausgaben, Rang und Punkte ein. Läuft das Event, trägst du deine Punkte ein und siehst die Hochrechnung."
+        },
+        "needed": {
+          "title": "Benötigte Punkte pro Stufe",
+          "content": "Die Punkte, die jede Stufe braucht. Tippe eine an, um sie als Ziel zu setzen und zu sehen, was sie pro Tag verlangt."
+        },
+        "getReady": {
+          "title": "Vorbereiten",
+          "content": "Energie und Marken, die du vor dem Start aufsparst, und die Punkte, die sie an Tag 1 bringen."
+        },
+        "today": {
+          "title": "Heute",
+          "content": "Deine nächste Kiste und die nächste Mission jeder Kette. Markiere sie hier als erledigt."
+        },
+        "progress": {
+          "title": "Mein Fortschritt",
+          "content": "Erledigte Missionen, geöffnete Kisten und gehaltene Währung. Korrigiere sie hier, wenn ein Schritt fehlt."
+        },
+        "earnable": {
+          "title": "Punkte, die du verdienen kannst",
+          "content": "Was ein Tag mit Raids, Arena und Gilden-Raids etwa bringt und welche Stufe du damit am Ende erreichst. Wähle deine Auffüllungen zum Vergleichen."
+        },
+        "chains": {
+          "title": "Missionsketten",
+          "content": "Wo du mit und ohne die Ketten landest und was jede bringt. Öffne eine, um ihre Missionen zu sehen."
         }
       }
     },
@@ -561,7 +596,7 @@
         },
         "listButton": {
           "title": "Einkaufsliste",
-          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt und wie viele Einträge zu prüfen sind."
+          "content": "Öffne deine Einkaufsliste und die Abdeckung. Die Schaltfläche zeigt deine Listensumme, wie sie zum Gratis-Einkommen passt oder welche Woche zuerst darüber liegt, und wie viele Einträge zu prüfen sind."
         },
         "planTab": {
           "title": "Einkaufsliste",
@@ -569,7 +604,7 @@
         },
         "listTotal": {
           "title": "Listensumme",
-          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events. Tippe, um deine Einkaufsliste zu öffnen."
+          "content": "Was deine Einkaufsliste kostet, gekauft plus noch zu kaufen, verglichen mit dem Gratis-Einkommen des Events, oder die erste Woche, die darüber liegt. Tippe, um deine Einkaufsliste zu öffnen."
         },
         "coverage": {
           "title": "Abdeckung",
@@ -681,13 +716,13 @@
     },
     "help": {
       "fewerRaids": "Wenn mehrere Orte gleich viel Energie pro Gegenstand kosten, nur die mit der meisten Energie pro Kampf raiden. Gleiche Materialien für gleiche Energie, mit weniger Raids. Praktisch, wenn Raid-Tickets knapp sind.",
-      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
+      "combineGoals": "Fasst die restlichen Materialien aller Ziele zusammen (nur die des gewählten Projekts, falls eines gewählt ist) und plant die heutigen Raids und Plan › Zeitplan, als wären sie ein Ziel: eine Liste ohne Zielgruppen, die Materialien mit der längsten Restdauer zuerst, die Zielpriorität wird ignoriert.",
       "raidableOnly": "Lässt Kämpfe weg, die du noch nicht raiden kannst (weniger als 3 Medaillen), und raidet andere Orte für dieselben Materialien. Ein Material ohne raidbaren Ort wird als blockiert angezeigt.",
       "ceNodesOnly": "Kurzbefehl für Filter › Orte › Typen: Standard und Extremis, die Schlachten des Kampagnen-Events. Ausschalten leert die Typen."
     },
     "note": {
       "fewerRaids": "Weniger Raids: Gleichwertige Orte mit mehr Energie pro Kampf werden genutzt, damit dieselben Materialien weniger Raids brauchen.",
-      "combineGoals": "Ziele kombinieren: Die heutigen Raids behandeln alle Ziele als eine Liste, die Materialien mit der längsten Restdauer zuerst. Daten in Plan und Ziele folgen weiter der Zielpriorität.",
+      "combineGoals": "Ziele kombinieren: Die heutigen Raids und Plan › Zeitplan behandeln alle Ziele als eine Liste, die Materialien mit der längsten Restdauer zuerst. Die Daten in Ziele folgen weiter der Zielpriorität.",
       "raidableOnly": "Nur raidbar: Kämpfe, die manuell gespielt werden müssen, werden durch raidbare Orte ersetzt.",
       "ceNodesOnly": "Nur Kampagnen-Event: Filter › Orte › Typen steht auf Standard und Extremis."
     }

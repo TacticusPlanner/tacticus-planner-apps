@@ -21,6 +21,8 @@ export interface DayGroup {
 interface WeekGroup {
   week: number
   days: DayGroup[]
+  /** The week's share of the list total: its bought plus still to buy packs × cost. */
+  spend: number
 }
 
 export interface ShoppingList {
@@ -43,6 +45,13 @@ export interface ShoppingList {
 
 const toBuyCost = (entry: ClassifiedEntry) =>
   entry.toBuyPacks * entry.costPerPack
+
+const spendOf = (entries: readonly ClassifiedEntry[]) =>
+  entries.reduce(
+    (sum, entry) =>
+      sum + (entry.boughtPacks + entry.toBuyPacks) * entry.costPerPack,
+    0
+  )
 
 function groupByDay(entries: readonly ClassifiedEntry[]): DayGroup[] {
   const byDay = new Map<number, ClassifiedEntry[]>()
@@ -105,7 +114,11 @@ export function buildShoppingList(
     ),
     all: [...byWeek]
       .toSorted(([a], [b]) => a - b)
-      .map(([week, weekEntries]) => ({ week, days: groupByDay(weekEntries) })),
+      .map(([week, weekEntries]) => ({
+        week,
+        days: groupByDay(weekEntries),
+        spend: spendOf(weekEntries),
+      })),
     ended: todayIndex >= dayCount,
     weeks: [...byWeek.keys()].toSorted((a, b) => a - b),
   }

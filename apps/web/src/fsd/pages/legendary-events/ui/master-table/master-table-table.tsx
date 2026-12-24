@@ -13,9 +13,11 @@ import type {
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 import { numberFormat } from "@/shared/lib"
 
+import { MasterTableCellObjectives } from "./master-table-objectives"
 import { MasterTableUnit } from "./master-table-parts"
 import { useCellLanes } from "../../model/master-table/use-cell-lanes"
 import { rowDetailTotal } from "../../model/master-table/master-table.view-model"
+import type { EventObjectives } from "../../model/master-table/use-event-objectives"
 
 /** What an event without teams shows in In teams instead of zeros. */
 const NO_TEAMS = "—"
@@ -23,7 +25,8 @@ const NO_TEAMS = "—"
 /**
  * The desktop table (design D5): the unit column stays visible while the table scrolls
  * horizontally inside its container; a Total group (points, objectives) follows, then one group
- * per selected event headed by its unit's portrait and name. Clicking an event header sorts by
+ * per selected event headed by its unit's portrait and name: points, then the objectives the unit
+ * meets per lane (In teams: its teams). Clicking an event header sorts by
  * that event; clicking Total restores the default order.
  */
 export function MasterTableTable({
@@ -35,11 +38,14 @@ export function MasterTableTable({
   unitName,
   eventName,
   noTeamEventIds = [],
+  objectives,
 }: {
   rows: readonly MasterTableRow[]
   eventIds: readonly string[]
   /** In teams: events without a complete team, collapsed to one narrow column of dashes. */
   noTeamEventIds?: readonly string[]
+  /** Each event's objectives by lane. */
+  objectives: Readonly<Record<string, EventObjectives>>
   unitSet: MasterTableUnitSet
   sort: string | null
   onSortChange: (eventId: string | null) => void
@@ -158,6 +164,7 @@ export function MasterTableTable({
                 </td>
                 {eventIds.map((eventId) => {
                   const cell = row.cells[eventId]
+                  const eventObjectives = objectives[eventId]
                   if (noTeamEventIds.includes(eventId)) {
                     return (
                       <td
@@ -194,7 +201,17 @@ export function MasterTableTable({
                           ) : null}
                         </span>
                       ) : (
-                        number.format(cell?.objectivesCount ?? 0)
+                        <span className="flex items-center justify-between gap-3">
+                          {cell && eventObjectives ? (
+                            <MasterTableCellObjectives
+                              cell={cell}
+                              objectives={eventObjectives}
+                            />
+                          ) : null}
+                          <span className="ml-auto">
+                            {number.format(cell?.objectivesCount ?? 0)}
+                          </span>
+                        </span>
                       )}
                     </td>,
                   ]

@@ -9,12 +9,11 @@ import type { LaneReach } from "./reachable-points"
 import { objectiveClearedThrough } from "./synced-lane-progress"
 import type { LaneProgressView } from "./synced-lane-progress"
 import { derivedTeamCoverage } from "./team-coverage"
-import { MIN_TEAM_MEMBERS } from "./team-size"
+import { strongestTeam } from "./strongest-team"
+import { MIN_TEAM_MEMBERS, SUGGESTION_TEAM_SIZE } from "./team-size"
 import { withSupport } from "./team-support"
 import { unitLanePotential } from "./unit-potential"
 import { compareCodeUnits, firstDifference } from "@/shared/lib"
-
-export const SUGGESTION_TEAM_SIZE = 5
 
 export interface TeamSuggestion {
   /** The objective subset the proposal was built for. */
@@ -84,7 +83,7 @@ const memberKey = (ids: readonly string[]) =>
 
 /**
  * Proposed teams for a lane (spec: team suggestions per lane): for every one- to three-objective
- * subset, the five best units satisfying all of it (none when fewer than three do: a team needs
+ * subset, the five best units satisfying all of it (`strongestTeam`; none when fewer than three do: a team needs
  * three characters), with a held, useful Healer or Mechanic swapped in where the team lacks one
  * and the swap keeps its depth (the other side of the swap is the reserve), ranked by the lane reachable points each adds over the existing teams, then the tokens it saves.
  * A proposal with neither is kept only when it covers three or more objectives still open within
@@ -137,10 +136,14 @@ export function suggestLaneTeams(
     const subsetCandidates = candidates.filter((candidate) =>
       subset.every((index) => candidate.satisfied.has(index))
     )
-    const strongest = subsetCandidates
-      .slice(0, SUGGESTION_TEAM_SIZE)
-      .map((candidate) => candidate.id)
-    if (strongest.length < MIN_TEAM_MEMBERS) continue
+    if (subsetCandidates.length < MIN_TEAM_MEMBERS) continue
+    const { members: picked, estimate } = strongestTeam(
+      subsetCandidates,
+      battlePowers,
+      roster,
+      config
+    )
+    const strongest = picked.map((candidate) => candidate.id)
     const depthOf = (ids: readonly string[]) =>
       teamClearEstimate(ids, battlePowers, roster, config)?.depth ?? 0
     // A useful Healer or Mechanic the player holds replaces the weakest plain member (spec:
@@ -149,12 +152,12 @@ export function suggestLaneTeams(
     // players clear deeper with the stronger unit (UserJot: LRE team picks favour weaker
     // healers). Whichever side loses becomes the reserve, so the player sees the alternative.
     const supported = withSupport(
-      subsetCandidates.slice(0, SUGGESTION_TEAM_SIZE),
+      picked,
       subsetCandidates,
       SUGGESTION_TEAM_SIZE,
       (candidate) => roster.has(candidate.id)
     ).map((candidate) => candidate.id)
-    const strongestDepth = depthOf(strongest)
+    const strongestDepth = estimate?.depth ?? 0
     const supportedDepth = depthOf(supported)
     const supportJoins = supportedDepth >= strongestDepth
     const [members, depth] = supportJoins

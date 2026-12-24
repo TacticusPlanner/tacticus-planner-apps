@@ -28,6 +28,7 @@ import {
 import { setViewportWidth } from "@/test/viewport"
 
 import { sortMasterTable } from "@/entities/legendary-event"
+import { GameCatalogContext } from "@/shared/game-catalog-status"
 
 import { MasterTablePage } from "./master-table-page"
 import { compareCodeUnits } from "@/shared/lib"
@@ -166,17 +167,30 @@ function LocationProbe() {
   return <span data-testid="location">{location.search}</span>
 }
 
+const catalogStatus = {
+  status: "ready",
+  progress: null,
+  gameVersion: "1.45.68.3243",
+  firstTime: false,
+  error: null,
+  retry: () => {},
+} as const
+
 function renderPage(search = "") {
   const tree = () => (
-    <MemoryRouter initialEntries={[`/legendary-events/master-table${search}`]}>
-      <LocationProbe />
-      <Routes>
-        <Route
-          element={<MasterTablePage />}
-          path="/legendary-events/master-table"
-        />
-      </Routes>
-    </MemoryRouter>
+    <GameCatalogContext.Provider value={catalogStatus}>
+      <MemoryRouter
+        initialEntries={[`/legendary-events/master-table${search}`]}
+      >
+        <LocationProbe />
+        <Routes>
+          <Route
+            element={<MasterTablePage />}
+            path="/legendary-events/master-table"
+          />
+        </Routes>
+      </MemoryRouter>
+    </GameCatalogContext.Provider>
   )
   const result = render(tree(), { wrapper: i18nWrapper(i18n) })
   return { ...result, rerenderPage: () => result.rerender(tree()) }
@@ -745,6 +759,72 @@ describe("MasterTablePage", () => {
     expect(within(sheet).queryByTestId("master-table-unit-set")).toBeNull()
     expect(within(sheet).getByTestId("master-table-points-mode")).toBeVisible()
     expect(within(sheet).getByTestId("master-table-sort")).toBeVisible()
+  })
+
+  it("names the objectives a unit meets in each lane that allows it", async () => {
+    renderPage("?events=astarLysander&units=all")
+    await ready()
+    const row = await waitFor(() => rowOf("bloodDante"))
+    // Beta (No Imperials) is left out.
+    expect(
+      within(row)
+        .getAllByTestId("master-table-objectives")
+        .map((lane) => within(lane).getByText(/:/).textContent)
+    ).toEqual([
+      "Alpha: Flying, No Resilient",
+      "Gamma: No Bolter, Min 3 hits, Rapid Assault",
+    ])
+    // Every objective of both lanes has an icon; the five Dante misses are faded.
+    const icons = within(row).getAllByTestId("objective-icon")
+    expect(icons).toHaveLength(10)
+    expect(icons.filter((icon) => icon.dataset.muted)).toHaveLength(5)
+  })
+
+  it("names an event's objectives on a phone card from one button", async () => {
+    setViewportWidth(390)
+    renderPage("?events=astarLysander&units=all")
+    await ready()
+    const card = await waitFor(() => rowOf("bloodDante"))
+    expect(
+      within(card).getByRole("button", {
+        name: "Alpha: Flying, No Resilient. Gamma: No Bolter, Min 3 hits, Rapid Assault",
+      })
+    ).toBeVisible()
+  })
+
+  it("has no new characters switch when the version added none", async () => {
+    renderPage("?new=1")
+    await ready()
+    await waitFor(() => rowOf("bloodDante"))
+    expect(rowIds().length).toBeGreaterThan(1)
+    openFilters()
+    expect(screen.queryByRole("switch")).toBeNull()
+  })
+
+  it("lists only the version's new characters, in the URL and the badge", async () => {
+    await seedGameCatalog({
+      characters: characters.map((unit) =>
+        unit.id === "bloodDante" ? { ...unit, addedInVersion: "1.45" } : unit
+      ),
+    })
+    renderPage()
+    await ready()
+    await waitFor(() => rowOf("bloodDante"))
+    openFilters()
+    fireEvent.click(screen.getByRole("switch", { name: "New in 1.45" }))
+    await waitFor(() => expect(rowIds()).toEqual(["bloodDante"]))
+    expect(search().get("new")).toBe("1")
+    expect(changedEvents()).toEqual([
+      {
+        type: "legendary_event_master_table_changed",
+        control: "onlyNew",
+        value: "on",
+        eventCount: null,
+      },
+    ])
+    fireEvent.click(screen.getByTestId("master-table-filters-clear"))
+    expect(search().get("new")).toBeNull()
+    await waitFor(() => expect(rowIds().length).toBeGreaterThan(1))
   })
 
   it("registers the four tour steps, pointing at the View button for points on mobile", async () => {

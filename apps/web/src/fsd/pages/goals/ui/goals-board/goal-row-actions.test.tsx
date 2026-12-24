@@ -22,6 +22,7 @@ vi.mock("@workspace/ui/hooks/use-mobile", () => ({
 
 const updateGoalsStatus = vi.fn()
 const onEdit = vi.fn()
+const onShowMaterials = vi.fn()
 const deleteGoal = vi.fn()
 const editGoal = vi.fn()
 
@@ -59,7 +60,11 @@ vi.mock("@/entities/project", async (importOriginal) => ({
 const statusResponse = { goals: [], orderRevision: 0 }
 
 import { useGoalActions } from "@/features/goal-planning"
-import type { GoalMenuMoves, GoalRow } from "@/features/goal-planning"
+import type {
+  GoalDeleteAttainment,
+  GoalMenuMoves,
+  GoalRow,
+} from "@/features/goal-planning"
 import type { CascadeContext } from "../../model/goals-board/goal-row-utils"
 import { GoalRowActions } from "./goal-row-actions"
 
@@ -79,12 +84,14 @@ function row(overrides: Partial<GoalRow> = {}): GoalRow {
 function Harness({
   goalRow = row(),
   reached,
+  attainment,
   cascadeContext,
   moves,
   onMove,
 }: {
   goalRow?: GoalRow
   reached?: boolean
+  attainment?: GoalDeleteAttainment
   cascadeContext?: CascadeContext
   moves?: GoalMenuMoves
   onMove?: (displacedGoalId: string) => void
@@ -93,10 +100,12 @@ function Harness({
   return (
     <GoalRowActions
       actions={actions}
+      attainment={attainment}
       cascadeContext={cascadeContext}
       moves={moves}
       onEdit={onEdit}
       onMove={onMove}
+      onShowMaterials={onShowMaterials}
       reached={reached}
       row={goalRow}
     />
@@ -112,7 +121,7 @@ async function openMenu(
 
 async function pickItem(
   user: ReturnType<typeof userEvent.setup>,
-  item: "pause" | "resume" | "delete" | "edit",
+  item: "pause" | "resume" | "mark-done" | "reopen" | "delete" | "edit",
   goalId = "goal-1"
 ) {
   await openMenu(user, goalId)
@@ -160,6 +169,7 @@ describe("GoalRowActions", () => {
     setTestAuth({ authenticated: true })
     updateGoalsStatus.mockReset()
     onEdit.mockReset()
+    onShowMaterials.mockReset()
     deleteGoal.mockReset()
     editGoal.mockReset()
     vi.mocked(toast.success).mockReset()
@@ -169,8 +179,8 @@ describe("GoalRowActions", () => {
   async function menuItems(user: ReturnType<typeof userEvent.setup>) {
     await openMenu(user)
     await screen.findByTestId("goal-row-delete-goal-1")
-    return ["edit", "pause", "resume", "delete"].filter((item) =>
-      screen.queryByTestId(`goal-row-${item}-goal-1`)
+    return ["edit", "pause", "resume", "mark-done", "reopen", "delete"].filter(
+      (item) => screen.queryByTestId(`goal-row-${item}-goal-1`)
     )
   }
 
@@ -183,7 +193,7 @@ describe("GoalRowActions", () => {
     expect(onEdit).toHaveBeenCalledExactlyOnceWith("goal-1")
   })
 
-  it("offers Add to another project… right after Edit", async () => {
+  it("offers Materials and Add to another project… right after Edit", async () => {
     const user = userEvent.setup()
     render(
       <Harness
@@ -195,13 +205,35 @@ describe("GoalRowActions", () => {
 
     await openMenu(user)
     const items = await screen.findAllByRole("menuitem")
-    expect(items.slice(0, 2).map((item) => item.textContent)).toEqual([
+    expect(items.slice(0, 3).map((item) => item.textContent)).toEqual([
       "Edit",
+      "Materials",
       "Add to another project…",
     ])
     expect(
       screen.getByTestId("goal-row-add-to-project-goal-1")
     ).not.toHaveAttribute("data-disabled")
+  })
+
+  it("opens the materials list of a goal that needs upgrade materials", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+
+    await openMenu(user)
+    await user.click(await screen.findByRole("menuitem", { name: "Materials" }))
+    expect(onShowMaterials).toHaveBeenCalledExactlyOnceWith(
+      "goal-1",
+      screen.getByTestId("goal-row-actions-trigger-goal-1")
+    )
+  })
+
+  it("offers no materials list for a goal without upgrade materials", async () => {
+    const user = userEvent.setup()
+    render(<Harness goalRow={row({ goalType: "Ascension" })} />)
+
+    await openMenu(user)
+    await screen.findByRole("menuitem", { name: "Edit" })
+    expect(screen.queryByRole("menuitem", { name: "Materials" })).toBeNull()
   })
 
   it("disables Add to another project… until the goal's projects are known", async () => {
@@ -255,47 +287,96 @@ describe("GoalRowActions", () => {
     expect(await menuItems(user)).toEqual(["edit", "resume", "delete"])
   })
 
-  it("offers only Edit and Delete for a Reached goal, whatever its stored status", async () => {
+  it("offers Mark done instead of Pause or Resume for a Reached goal, whatever its stored status", async () => {
     const user = userEvent.setup()
     const { unmount } = render(<Harness reached />)
-    expect(await menuItems(user)).toEqual(["edit", "delete"])
+    expect(await menuItems(user)).toEqual(["edit", "mark-done", "delete"])
     unmount()
 
     render(<Harness goalRow={row({ status: "Paused" })} reached />)
-    expect(await menuItems(user)).toEqual(["edit", "delete"])
+    expect(await menuItems(user)).toEqual(["edit", "mark-done", "delete"])
     expect(updateGoalsStatus).not.toHaveBeenCalled()
+  })
+
+  it("marks a Reached goal done in one request, without touching its prerequisites", async () => {
+    updateGoalsStatus.mockResolvedValue(statusResponse)
+    const user = userEvent.setup()
+    render(
+      <Harness
+        cascadeContext={{
+          statusById: new Map([["goal-a", "Active"]]),
+          dependentCountById: new Map([["goal-a", 1]]),
+        }}
+        goalRow={row({ dependsOn: ["goal-a"] })}
+        reached
+      />
+    )
+
+    await pickItem(user, "mark-done")
+
+    await vi.waitFor(() =>
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-1"],
+        status: "Completed",
+      })
+    )
+    expect(deleteGoal).not.toHaveBeenCalled()
   })
 
   it("deletes a Reached goal straight from the menu, without a confirmation", async () => {
     deleteGoal.mockResolvedValue(undefined)
     const user = userEvent.setup()
-    render(<Harness reached />)
+    render(<Harness attainment="Reached" reached />)
 
     await pickItem(user, "delete")
 
-    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1")
+    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1", {
+      attainment: "Reached",
+      source: "RowMenu",
+    })
     expect(screen.queryByTestId("delete-goal-dialog")).not.toBeInTheDocument()
   })
 
-  it("still confirms before deleting an unreached goal", async () => {
+  it("still confirms before deleting an unreached goal, then reports it as not reached", async () => {
+    deleteGoal.mockResolvedValue(undefined)
     const user = userEvent.setup()
-    render(<Harness />)
+    render(<Harness attainment="NotReached" />)
 
     await pickItem(user, "delete")
 
     expect(await screen.findByTestId("delete-goal-dialog")).toBeInTheDocument()
     expect(deleteGoal).not.toHaveBeenCalled()
+
+    await user.click(screen.getByTestId("delete-goal-confirm"))
+    expect(deleteGoal).toHaveBeenCalledExactlyOnceWith("goal-1", {
+      attainment: "NotReached",
+      source: "RowMenu",
+    })
   })
 
-  it.each(["Completed", "Archived"] as const)(
-    "offers no Pause or Resume for a %s goal",
-    async (status) => {
-      const user = userEvent.setup()
-      render(<Harness goalRow={row({ status })} />)
+  it("offers no Pause, Resume or Mark done for an Archived goal", async () => {
+    const user = userEvent.setup()
+    render(<Harness goalRow={row({ status: "Archived" })} reached />)
 
-      expect(await menuItems(user)).toEqual(["edit", "delete"])
-    }
-  )
+    expect(await menuItems(user)).toEqual(["edit", "delete"])
+  })
+
+  it("reopens a goal marked done as Active", async () => {
+    updateGoalsStatus.mockResolvedValue(statusResponse)
+    const user = userEvent.setup()
+    render(<Harness goalRow={row({ status: "Completed" })} reached />)
+    expect(await menuItems(user)).toEqual(["edit", "reopen", "delete"])
+    await user.keyboard("{Escape}")
+
+    await pickItem(user, "reopen")
+
+    await vi.waitFor(() =>
+      expect(updateGoalsStatus).toHaveBeenCalledExactlyOnceWith({
+        goalIds: ["goal-1"],
+        status: "Active",
+      })
+    )
+  })
 
   it("offers each priority move that has a target and moves onto it", async () => {
     const user = userEvent.setup()
@@ -537,7 +618,10 @@ describe("GoalRowActions", () => {
       ).toBeInTheDocument()
       expect(deleteGoal).not.toHaveBeenCalled()
       await user.click(screen.getByTestId("delete-goal-confirm"))
-      expect(deleteGoal).toHaveBeenCalledWith("goal-1")
+      expect(deleteGoal).toHaveBeenCalledWith("goal-1", {
+        attainment: "Unknown",
+        source: "RowMenu",
+      })
       expect(screen.queryAllByText("goal-1")).toHaveLength(0)
       expect(screen.getAllByText("goal-2")).toHaveLength(2)
       expect(screen.queryByTestId("delete-goal-dialog")).not.toBeInTheDocument()

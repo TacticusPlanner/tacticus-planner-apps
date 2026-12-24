@@ -75,11 +75,13 @@ const FIT_COLUMN = "w-px"
 function GoalsTable({
   isMobile,
   rows,
+  idSuffix = "",
   actions,
   estimates,
   metrics,
   potentialProgress,
   onEdit = () => undefined,
+  onShowMaterials,
   onReorder,
   reorderEnabled = false,
   reorderPending = false,
@@ -92,6 +94,7 @@ function GoalsTable({
   levelPoolXpAvailable,
   xpBook,
   reachedByGoalId,
+  attainmentByGoalId,
   cascadeContext,
   projectRemoval,
   selection = EMPTY_SELECTION,
@@ -121,7 +124,7 @@ function GoalsTable({
   )
 
   return (
-    <Table data-testid="goals-list-table">
+    <Table data-testid="goals-list-table" id={`goals-list-table${idSuffix}`}>
       <TableHeader>
         <TableRow>
           {/* Columns size to their content (`w-px` shrinks a column to its widest cell, which never
@@ -256,12 +259,14 @@ function GoalsTable({
                     metrics={metrics}
                     moves={menuMoves?.get(row.goalId)}
                     onEdit={onEdit}
+                    onShowMaterials={onShowMaterials}
                     onJumpToGoal={onJumpToGoal}
                     onMenuMove={onMenuMove}
                     potentialProgress={potentialProgress}
                     onToggleSelected={onToggleSelected}
                     onSelectRange={onSelectRange}
                     selected={selection.has(row.goalId)}
+                    attainmentByGoalId={attainmentByGoalId}
                     reachedByGoalId={reachedByGoalId}
                     reorderEnabled={reorderEnabled && !isMobile}
                     row={row}

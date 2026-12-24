@@ -1,13 +1,13 @@
 import type { LegendaryEventLane, LegendaryEventUnit } from "../model/types"
-import { teamClearEstimate, unitEffectivePower } from "./clear-estimate"
+import { unitEffectivePower } from "./clear-estimate"
 import type { ClearEstimateConfig, ClearEstimateRoster } from "./clear-estimate"
 import type { LanePointsModel } from "./lane-points-model"
 import { objectivesSatisfied } from "./objective-match"
 import { laneReachablePoints } from "./reachable-points"
 import type { LaneReach } from "./reachable-points"
 import type { LaneProgressView } from "./synced-lane-progress"
+import { strongestTeam } from "./strongest-team"
 import { MIN_TEAM_MEMBERS } from "./team-size"
-import { SUGGESTION_TEAM_SIZE } from "./team-suggestions"
 import { firstDifference, required } from "@/shared/lib"
 
 export interface LaneRosterPotential {
@@ -41,7 +41,7 @@ export interface RosterPotentialInput {
 /**
  * How far the synced roster can get on a lane (spec: roster potential per lane): defeat-all and
  * each objective are estimated on their own, each from the five owned allowed units with the
- * highest effective power that fit it (design D1), and scored with lane reachable points (D2).
+ * highest effective power that fit it (design D1, `strongestTeam`), and scored with lane reachable points (D2).
  * An upper bound, never one team that clears everything.
  */
 export function laneRosterPotential(
@@ -69,13 +69,11 @@ export function laneRosterPotential(
       firstDifference(b.power - a.power, a.id.localeCompare(b.id))
     )
 
-  const depthOf = (candidates: typeof owned) => {
-    if (candidates.length < MIN_TEAM_MEMBERS) return 0
-    const members = candidates
-      .slice(0, SUGGESTION_TEAM_SIZE)
-      .map((candidate) => candidate.id)
-    return teamClearEstimate(members, battlePowers, roster, config)?.depth ?? 0
-  }
+  const depthOf = (candidates: typeof owned) =>
+    candidates.length < MIN_TEAM_MEMBERS
+      ? 0
+      : (strongestTeam(candidates, battlePowers, roster, config).estimate
+          ?.depth ?? 0)
 
   const defeatAllDepth = depthOf(owned)
   const objectiveDepths = model.objectives.map((objective) =>

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useContext,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
@@ -24,6 +32,7 @@ import type {
   MasterTableUnitSet,
 } from "@/entities/legendary-event"
 import { useAnalyticsActions } from "@/shared/analytics"
+import { GameCatalogContext } from "@/shared/game-catalog-status"
 import { useTourPageSteps } from "@/shared/tour"
 import {
   useUnitFactionName,
@@ -45,10 +54,12 @@ import {
   shownMasterTableSort,
   masterTableEventInputs,
   masterTableViewSettled,
+  newCharacters,
   nextMasterTableParams,
   parseMasterTableQuery,
   resolveMasterTableState,
 } from "../../model/master-table/master-table.view-model"
+import { useEventObjectives } from "../../model/master-table/use-event-objectives"
 import type {
   MasterTablePickerEvent,
   MasterTableState,
@@ -117,6 +128,12 @@ export function MasterTablePage() {
           ? "failed"
           : "loading",
   }
+  const unitsData = units.status === "ready" ? units.data : undefined
+  const gameVersion = useContext(GameCatalogContext)?.gameVersion
+  const added = useMemo(
+    () => newCharacters(unitsData ?? [], gameVersion),
+    [unitsData, gameVersion]
+  )
   const query = parseMasterTableQuery(searchParams)
   const hasTeams = (eventIds: readonly string[]) =>
     (planData ?? []).some(
@@ -131,6 +148,7 @@ export function MasterTablePage() {
     hasTeams,
     unitSets,
     estimated: "ready",
+    hasNewCharacters: added !== null,
   }).selectedEventIds
   const battles = useLegendaryEventsBattles(selection)
   const eventsData = events.status === "ready" ? events.data : undefined
@@ -154,9 +172,10 @@ export function MasterTablePage() {
     hasTeams,
     unitSets,
     estimated,
+    hasNewCharacters: added !== null,
   })
+  const objectives = useEventObjectives(selectedEvents)
 
-  const unitsData = units.status === "ready" ? units.data : undefined
   const progressData = progress.status === "ready" ? progress.data : undefined
   const battlesData = battles.status === "ready" ? battles.data : undefined
   const nowMs = events.nowMs
@@ -207,6 +226,8 @@ export function MasterTablePage() {
   // keystroke does not wait on a navigation; `null` means it shows the URL's `q`.
   const [searchDraft, setSearchDraft] = useState<string | null>(null)
   const q = searchDraft ?? state.q
+  // The rows follow the box as a deferred value, so a slow table never holds back a keystroke.
+  const rowsQuery = useDeferredValue(q)
   const searchTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(searchTimer.current), [])
   const commitQuery = useCallback(
@@ -232,13 +253,16 @@ export function MasterTablePage() {
     },
     [commitQuery]
   )
+  const onlyUnitIds = state.onlyNew ? added?.unitIds : undefined
   const rows = useMemo(
     () =>
       table
         ? sortMasterTable(
             filterMasterTableRows(
-              table.rows,
-              q,
+              onlyUnitIds
+                ? table.rows.filter((row) => onlyUnitIds.has(row.unitId))
+                : table.rows,
+              rowsQuery,
               nameOf,
               i18n.language,
               searchNamesOf,
@@ -249,7 +273,16 @@ export function MasterTablePage() {
             i18n.language
           )
         : [],
-    [table, q, sort, nameOf, i18n.language, searchNamesOf, factionNameOf]
+    [
+      table,
+      onlyUnitIds,
+      rowsQuery,
+      sort,
+      nameOf,
+      i18n.language,
+      searchNamesOf,
+      factionNameOf,
+    ]
   )
 
   // Recorded once every read the effective unit set and points mode depend on has settled, so
@@ -283,7 +316,7 @@ export function MasterTablePage() {
   ) =>
     setSearchParams(nextMasterTableParams(searchParams, changes), { replace })
   const changed = (
-    control: "events" | "unitSet" | "pointsMode" | "sort",
+    control: "events" | "unitSet" | "pointsMode" | "sort" | "onlyNew",
     value: string | null,
     eventCount: number | null = null
   ) =>
@@ -299,6 +332,11 @@ export function MasterTablePage() {
     eventName: nameOf,
     unitSets,
     estimated,
+    newVersion: added?.version ?? null,
+    onOnlyNewChange: (onlyNew: boolean) => {
+      update({ new: onlyNew ? "1" : null })
+      changed("onlyNew", onlyNew ? "on" : "off")
+    },
     onEventsChange: (eventIds: string[]) => {
       if (eventIds.join(",") === state.selectedEventIds.join(",")) return
       update({
@@ -312,12 +350,13 @@ export function MasterTablePage() {
       update({ units: unitSet })
       changed("unitSet", unitSet)
     },
-    // One URL write for both, so the second change can't overwrite the first.
+    // One URL write for all, so a later change can't overwrite an earlier one.
     onClearFilters: () => {
       const events = defaultEventSelection(pickerEvents)
       update({
         events: null,
         units: "all",
+        new: null,
         sort: state.sort && events.includes(state.sort) ? state.sort : null,
       })
       changed("events", null, events.length)
@@ -408,17 +447,22 @@ export function MasterTablePage() {
               <Button onClick={() => commitQuery("")} variant="outline">
                 {t("masterTable.search.clear")}
               </Button>
+            ) : state.onlyNew ? (
+              <Button onClick={controls.onClearFilters} variant="outline">
+                {t("leaderboard.clearFilter")}
+              </Button>
             ) : null
           }
           description={t("masterTable.noRows")}
           testId="master-table-no-rows"
-          variant={q ? "no-match" : "empty"}
+          variant={q || state.onlyNew ? "no-match" : "empty"}
         />
       ) : isMobile ? (
         <MasterTableList
           eventIds={state.selectedEventIds}
           eventName={nameOf}
           noTeamEventIds={noTeamEventIds}
+          objectives={objectives}
           rows={rows}
           unitName={nameOf}
           unitSet={state.unitSet}
@@ -428,6 +472,7 @@ export function MasterTablePage() {
           eventIds={state.selectedEventIds}
           eventName={nameOf}
           noTeamEventIds={noTeamEventIds}
+          objectives={objectives}
           onSortChange={controls.onSortChange}
           rows={rows}
           sort={sort}

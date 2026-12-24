@@ -44,7 +44,7 @@ const VARIANT_BY_STATUS: Record<
 }
 
 /** `reached` is display only (`goal-list-layout`: a Reached goal reads "Reached" with a check mark
- *  whatever its stored status) — the stored `status` prop is left as it is for every other caller. */
+ *  whether it is Active or Paused, and one marked done reads "Done") — the stored `status` prop is left as it is for every other caller. */
 export function StatusBadge({
   status,
   reached = false,
@@ -79,7 +79,7 @@ export function StatusBadge({
         variant="outline"
       >
         <Check aria-hidden="true" className="size-icon-xs" />
-        {t("goals.status.Reached")}
+        {t(`goals.status.${status === "Completed" ? "Completed" : "Reached"}`)}
       </Badge>
     )
   }

@@ -78,7 +78,7 @@ On the Projects page and in the home widget, the card of a non-archived project 
 
 ### Requirement: The unscoped Goals page shows no project fits
 
-The unscoped Goals page (`/plan/goals` without `?project=`) and untargeted project scopes SHALL show no project deadline fit, header or divider. Season fit behaves there as `goal-season-fit` defines.
+The unscoped Goals page (`/plan/goals` without `?project=`) and untargeted project scopes SHALL show no project's deadline fit, header or divider. Season fit behaves there as `goal-season-fit` defines, whose Next Legendary Event option reuses this capability's labels, accents and dividers for a run that belongs to no project.
 
 #### Scenario: Unscoped list
 

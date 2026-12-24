@@ -30,7 +30,8 @@ export function EventLocationRow({
   fallbackLabel: string
   testId: string
   children: ReactNode
-  /** Badges for a second line under the row (an HRE battle's enemies and count). */
+  /** Badges for a second line under the row (an HRE battle's enemies and count, an HSE battle's
+   * points per raid and per energy on a phone). */
   details?: ReactNode
 }) {
   return (

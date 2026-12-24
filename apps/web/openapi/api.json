@@ -4658,6 +4658,20 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "attainment",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GoalAttainment"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GoalDeleteSource"
+            }
           }
         ],
         "responses": {
@@ -18045,6 +18059,10 @@
           }
         }
       },
+      "GoalAttainment": {
+        "enum": ["Unknown", "Reached", "NotReached"],
+        "type": "string"
+      },
       "GoalConfigResponse": {
         "required": [
           "rank",
@@ -18113,6 +18131,10 @@
             ]
           }
         }
+      },
+      "GoalDeleteSource": {
+        "enum": ["Unknown", "RowMenu", "ReachedCard", "Bulk"],
+        "type": "string"
       },
       "GoalDetailResponse": {
         "required": [

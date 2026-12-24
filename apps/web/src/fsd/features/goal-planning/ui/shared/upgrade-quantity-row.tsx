@@ -9,6 +9,7 @@ import type { UpgradeId } from "@workspace/game-domain"
 import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 import { UpgradeIcon } from "@/shared/ui"
 
+import { useUpgradeLabel } from "../../model/shared/use-upgrade-label"
 import {
   isValidUpgradeQuantity,
   MAX_UPGRADE_QUANTITY,
@@ -25,6 +26,7 @@ export function UpgradeQuantityRow({
   upgrade,
   quantity,
   owned,
+  stillNeeded = false,
   onQuantityChange,
   onRemove,
   removeDisabledReason,
@@ -36,6 +38,8 @@ export function UpgradeQuantityRow({
   upgrade: UpgradeWithFarmLocations | undefined
   quantity: number
   owned: number | undefined
+  /** More has to be farmed although `owned` reaches the quantity, so the row doesn't call it met. */
+  stillNeeded?: boolean
   onQuantityChange: (quantity: number) => void
   onRemove?: () => void
   /** Set when the row can't be removed (the last material of a goal); shown as the control's title. */
@@ -46,12 +50,14 @@ export function UpgradeQuantityRow({
   testId: string
 }) {
   const { t } = useTranslation()
+  const labelOf = useUpgradeLabel()
   const fallbackId = useId()
   const id = inputId ?? fallbackId
   const errorId = `${id}-error`
   const warningId = `${id}-warning`
   const alreadyMet =
     !error &&
+    !stillNeeded &&
     owned !== undefined &&
     isValidUpgradeQuantity(quantity) &&
     quantity <= owned
@@ -66,7 +72,7 @@ export function UpgradeQuantityRow({
           rarity={upgrade?.rarity}
         />
         <span className="min-w-0 flex-1 text-sm wrap-break-word">
-          {upgrade?.label ?? upgradeId}
+          {labelOf(upgradeId, upgrade?.label ?? upgradeId)}
         </span>
         {owned !== undefined ? (
           <span

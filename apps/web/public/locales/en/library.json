@@ -37,7 +37,7 @@
     },
     "offers": {
       "label": "Offers",
-      "description": "Every offer, paid, bought with Blackstone or event currency, or free, valued in Blackstone and dollars."
+      "description": "See which offers are worth buying, and what's free."
     }
   },
   "loading": "Loading Library records…",
@@ -859,26 +859,32 @@
       "priceModes": {
         "list": "List",
         "forYou": "For you"
-      }
+      },
+      "allUnits": "All units"
     },
     "howToRead": {
       "summary": "How offers are valued",
-      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $19.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or an event currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
+      "rate": "Each reward is priced in Blackstone, then the total is turned into dollars at {{rate}} Blackstone per dollar, the rate of the $9.99 Blackstone pack. \"×\" is that worth over the offer's price. An offer bought with Blackstone or loyalty currency is compared with its cost in Blackstone; a subscription counts every day's delivery.",
       "prices": "Prices come from the game's own Blackstone shops where it sells the item, from a similar item where it doesn't, and from the average contents of a chest or roll. Rewards with no fair price (event points, mode tokens) are left out of the value.",
-      "forYou": "Switch Prices to For you to value offers for you: shards your goals need at your cheapest price for them (energy on a campaign node you can raid, or the list price), shards no goal needs at what the Rogue Trader pays ({{surplus}} Blackstone), and energy at the price of the last refill your Daily energy setting buys. Days are that value in days of your daily energy."
+      "forYou": "For you prices follow your goals. What they need counts at its list price (shards at your cheapest price: energy on a campaign node you can raid, or the list price). What they don't need counts at a quarter of it (for shards, the {{surplus}} Blackstone the Rogue Trader pays), and a hero you have counts for nothing. Energy costs what the last refill of your Daily energy setting does, and days are the value in days of your daily energy.",
+      "sizes": "The game picks which offers, and which size of a deal, each player sees, so yours can cost more or less than the ones listed here, or not show at all.",
+      "verdicts": "Great is worth at least {{great}}× its price, Fair at least its price, Poor less than it costs. \"At least\" means some of its rewards have no price. Chests and crates bought with an event's own currency are not judged, as you earn that currency by playing."
     },
     "row": {
       "multiple": "{{multiple}}×",
       "free": "Free",
-      "worth": "worth {{worth}}",
-      "unpriced_one": "{{count}} reward unpriced",
-      "unpriced_other": "{{count}} rewards unpriced",
       "moreRewards": "+{{count}}",
-      "valueForMoney": "value for money",
       "hiddenRewards": "Also: {{rewards}}",
       "days_one": "{{days}} day of energy",
       "days_other": "{{days}} days of energy",
-      "costBs": "worth"
+      "costBs": "worth",
+      "atLeast": "at least {{multiple}}×",
+      "multipleRange": "{{from}}–{{to}}×",
+      "notValued": "Not valued",
+      "sizes": "The game shows you one of these sizes: {{prices}}",
+      "forYou": "for you",
+      "owned": "Owned",
+      "versions": "The game shows you one of {{count}} versions at this price"
     },
     "showMore": "Show {{count}} more",
     "details": {
@@ -912,11 +918,21 @@
       "days_other": "Worth {{days}} days of your daily energy.",
       "eachSplit": "{{needed}} × {{price}} + {{rest}} × {{restPrice}}",
       "forYou": {
-        "goal": "Your goals need {{needed}} · your cheapest price",
-        "surplus": "No goal needs these · Rogue Trader rate",
-        "goalAndSurplus": "Your goals need {{needed}} · the rest at the Rogue Trader rate",
-        "energy": "Energy at your refill price"
-      }
+        "goal": "Your goals need {{needed}} of {{amount}}",
+        "surplus": "No goal needs these · a quarter of the list price",
+        "goalAndSurplus": "Your goals need {{needed}} of {{amount}} · the rest at a quarter of the list price",
+        "energy": "Energy at your refill price",
+        "goalShards": "Your goals need {{needed}} of {{amount}} · your cheapest price",
+        "surplusShards": "No goal needs these · Rogue Trader rate",
+        "goalAndSurplusShards": "Your goals need {{needed}} of {{amount}} · the rest at the Rogue Trader rate",
+        "owned": "Owned · you already have this hero"
+      },
+      "size": "Size",
+      "sizeOption": "{{price}} · {{value}} Blackstone",
+      "sizeNumbered": "{{size}} ({{number}})",
+      "sizesNote": "The game shows you one of these sizes.",
+      "openUnit": "Open {{unit}}",
+      "openEvent": "Open {{event}}"
     },
     "empty": {
       "title": "No offers yet",
@@ -930,17 +946,85 @@
     "tour": {
       "find": {
         "title": "Find an offer",
-        "content": "Search by name, event or reward, pick a kind of event, a category, a kind of reward or a unit whose shards you want, and sort by value for money, Blackstone value or price."
+        "content": "Search by name, event or reward, and open Filters for a kind of event, a category, a kind of reward or a unit whose shards you want. Sort by value for money, Blackstone value or price."
       },
       "event": {
         "title": "Open an event",
-        "content": "Offers are grouped by the event that sells them. Open one to see its offers, then open an offer to see what each reward is worth."
+        "content": "What is on now comes first, grouped by the event that sells it. Open an offer to see what each reward is worth."
       }
     },
     "reward": {
       "heroUnlock": "Unlock {{unit}}",
       "factionUpgrade": "{{faction}} upgrade for {{rank}}",
-      "factionUpgradeCrafted": "{{faction}} crafted upgrade for {{rank}}"
+      "factionUpgradeCrafted": "{{faction}} crafted upgrade for {{rank}}",
+      "factionUpgradeRange": "{{faction}} upgrade for {{from}} to {{to}}",
+      "randomItem_one": "Random {{rarity}} item",
+      "randomItem_other": "Random {{rarity}} items",
+      "randomItemOfType": "{{type}} ({{rarity}})",
+      "itemType": {
+        "I_Crit_one": "Random crit item",
+        "I_Crit_other": "Random crit items",
+        "I_Block_one": "Random block item",
+        "I_Block_other": "Random block items",
+        "I_Booster_Crit_one": "Random crit booster",
+        "I_Booster_Crit_other": "Random crit boosters",
+        "I_Booster_Block_one": "Random block booster",
+        "I_Booster_Block_other": "Random block boosters",
+        "I_Defensive_one": "Random defensive item",
+        "I_Defensive_other": "Random defensive items"
+      },
+      "range": "{{from}} to {{to}}",
+      "randomBadge_one": "Random ability badge ({{of}})",
+      "randomBadge_other": "Random ability badges ({{of}})",
+      "randomOrb_one": "Random ascension orb ({{of}})",
+      "randomOrb_other": "Random ascension orbs ({{of}})",
+      "allianceCrate": "{{alliance}} crate ({{of}})",
+      "randomShards": "Random hero shards",
+      "ownedShards": "Random shards of a hero you own",
+      "mowShards": "Random MoW shards",
+      "randomShardsOf": "Random hero shards ({{of}})",
+      "upgradeChest": "Upgrade chest",
+      "upgradeChestOf": "Upgrade chest ({{of}})",
+      "spaceMarines": "Space Marines",
+      "forGuild": "{{reward}} for your guild",
+      "fixed": {
+        "avatar_one": "Avatar",
+        "avatar_other": "Avatars",
+        "avatarFrame_one": "Avatar frame",
+        "avatarFrame_other": "Avatar frames",
+        "profileOrnament_one": "Profile ornament",
+        "profileOrnament_other": "Profile ornaments",
+        "eventCurrencyBonus": "Event currency bonus",
+        "guildWarBonus": "Guild War currency bonus",
+        "eventCurrencyPerObjective": "Event currency per objective",
+        "eventPoints": "Event points",
+        "battlePassPoints": "Battle pass points",
+        "premiumMissions": "Premium missions",
+        "starterPass": "Starter battle pass",
+        "tokenRefresh": "Token refill",
+        "pickResources": "Pick of resources",
+        "legendaryEventToken_one": "Legendary Event token",
+        "legendaryEventToken_other": "Legendary Event tokens",
+        "arenaToken_one": "Arena token",
+        "arenaToken_other": "Arena tokens",
+        "mowEventToken_one": "MoW event token",
+        "mowEventToken_other": "MoW event tokens",
+        "redemptionToken_one": "Redemption token",
+        "redemptionToken_other": "Redemption tokens",
+        "loyaltyCurrency": "Loyalty currency",
+        "crusadeBomb_one": "Crusade bomb",
+        "crusadeBomb_other": "Crusade bombs",
+        "heroShards": "Event hero shards",
+        "hreCurrency": "HRE currency",
+        "legendaryEventCurrency": "Legendary Event currency",
+        "gold": "Gold",
+        "intel": "Intel",
+        "xpBooks_one": "Random XP book",
+        "xpBooks_other": "Random XP books",
+        "mowTokenPick": "MoW tokens, alliance of your choice"
+      },
+      "randomHero_one": "Random {{rarity}} hero",
+      "randomHero_other": "Random {{rarity}} heroes"
     },
     "categories": {
       "seasonalOffers": "Seasonal offers",
@@ -1006,7 +1090,9 @@
         "blackstoneWeek": "Blackstone Week, day {{day}}"
       },
       "season": {
-        "holidays": "Holidays"
+        "holidays": "Holidays",
+        "crescendo": "Crescendo",
+        "summer_deal": "Summer deal"
       },
       "powerLevel": "Power level {{level}}",
       "variant": "{{name}} ({{variant}})",
@@ -1035,6 +1121,29 @@
       "refill": {
         "gold": "Gold pack {{pack}}, refill {{step}}",
         "energy": "Energy refill {{step}}"
+      },
+      "freeGift": "{{name}}, free gift",
+      "hse": {
+        "booster": "{{event}} booster",
+        "bundle": "{{event}} bundle",
+        "playmore": "{{event}} battle bundle"
+      },
+      "seasonOffer": {
+        "pass": "{{season}} pass",
+        "playmore": "{{season}} battle bundle",
+        "avatar": "{{season}} avatar offer",
+        "webstore": "{{season}} web store offer",
+        "bundle": "{{season}} special bundle",
+        "finalPush": "{{season}} final push"
+      },
+      "legendaryEventPass": "Legendary Event {{number}} pass",
+      "loyalty": {
+        "free": "Loyalty free gift",
+        "daily": "Loyalty daily offer",
+        "weekly": "Loyalty weekly offer",
+        "monthly": "Loyalty monthly offer",
+        "oneTime": "Loyalty one-time offer",
+        "rankUp": "Loyalty rank-up offer"
       }
     },
     "events": {
@@ -1058,33 +1167,63 @@
         "quest": "Quest event {{number}}",
         "hre": "Hero Release Event {{number}}",
         "legendaryEvent": "Legendary Event {{number}}",
-        "withHero": "{{name}} ({{hero}})"
+        "withHero": "{{name}} ({{hero}})",
+        "eleventhEdition": "11th Edition"
       },
       "offers_one": "{{count}} offer",
       "offers_other": "{{count}} offers",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days",
       "best": "up to {{multiple}}×",
       "shown_one": "{{shown}} of {{total}} offers in {{count}} group",
       "shown_other": "{{shown}} of {{total}} offers in {{count}} groups",
-      "headings": {
-        "season": "Seasonal events",
-        "advent": "Advent calendars",
-        "blackstoneWeek": "Blackstone Week",
-        "battlePass": "Battle passes",
-        "hre": "Hero Release Events",
-        "quest": "Quest events",
-        "legendaryEvent": "Legendary Events",
-        "campaignEvent": "Campaign events",
-        "hse": "Home screen events",
-        "none": "Not tied to an event"
-      },
       "status": {
         "running": "Ends {{date}}",
         "upcoming": "Starts {{date}}",
         "ended": "Ended {{date}}",
         "endedUndated": "Ended"
+      },
+      "day": "Day {{day}} of {{total}}",
+      "hseVariants": {
+        "run-2": "run 2",
+        "october-2026": "October 2026"
       }
+    },
+    "chests": {
+      "crates": "{{event}}: crates",
+      "chests": "{{event}}: chests",
+      "total": "{{total}} in total",
+      "upToHere": "{{total}} up to here",
+      "count_one": "{{count}} chest",
+      "count_other": "{{count}} chests",
+      "crateCount_one": "{{count}} crate",
+      "crateCount_other": "{{count}} crates"
+    },
+    "verdicts": {
+      "great": "Great",
+      "fair": "Fair",
+      "poor": "Poor",
+      "mixed": "Depends on size"
+    },
+    "sections": {
+      "now": "On now",
+      "upcoming": "Coming up",
+      "always": "Not tied to an event",
+      "undated": "No date yet",
+      "past": "Past events",
+      "groups_one": "{{count}} event",
+      "groups_other": "{{count}} events",
+      "categories_one": "{{count}} category",
+      "categories_other": "{{count}} categories"
+    },
+    "freeToday": {
+      "title": "Free today"
+    },
+    "days": {
+      "showOther_one": "Show {{count}} offer from other days",
+      "showOther_other": "Show {{count}} offers from other days"
+    },
+    "forYou": {
+      "noNeeds": "Your goals need nothing right now, so rewards keep their list prices.",
+      "failed": "Couldn't read your goals, so these are list prices."
     }
   }
 }

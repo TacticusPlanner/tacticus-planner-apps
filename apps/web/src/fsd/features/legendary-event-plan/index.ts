@@ -13,6 +13,7 @@ export {
 } from "./model/depth-estimate-context"
 export type { PickerEstimates, PickerGoalsPreview } from "./model/team-picker"
 export { assertLaneHasRoom, laneTeams } from "./model/plan-patches"
+export { defaultTeamName } from "./model/team-editor-draft"
 export { TeamEditorDialog } from "./ui/team-editor-dialog"
 export { ClearDepthField } from "./ui/clear-depth-field"
 export { ClearDepthEditor } from "./ui/clear-depth-editor"

@@ -19,7 +19,7 @@ import {
   createStagingTransferCode,
   importFromProduction,
 } from "@/entities/account"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 import { minutesUntil, supportTraceId } from "../model/staging-transfer"
 import type { StagingTransferMode } from "../model/staging-transfer"
@@ -40,9 +40,7 @@ function TransferError({ error, testId }: { error: Error; testId: string }) {
   const traceId = supportTraceId(error)
   return (
     <FieldError data-testid={testId}>
-      {error instanceof ApiError
-        ? error.message
-        : t("manageAccount.staging.genericError")}
+      {apiErrorText(error, t("manageAccount.staging.genericError"))}
       {traceId ? (
         <span
           className="mt-1 block font-mono text-xs break-all select-all"

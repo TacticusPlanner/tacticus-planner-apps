@@ -1,18 +1,29 @@
-import type { ReactNode } from "react"
+import { useState } from "react"
 import { Link, useParams, useSearchParams } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
-import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { ASCENSION_STEPS } from "@/entities/legendary-event"
 import type { AscensionStep } from "@/entities/legendary-event"
+import { useSignInRedirect } from "@/shared/auth"
+import { EmptyState, ErrorAlert, PageLoading } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import { PlanWizard } from "./plan-wizard"
 import type { PlanWizardEntry } from "./plan-wizard"
+import { OtherEventLiveNotice } from "../shared/other-event-live-notice"
+import { SyncAction } from "../shared/sync-action"
+import { clearCreatedPlan } from "../../model/plan-wizard/created-plan-storage"
+import { clearPlanDraft } from "../../model/plan-wizard/plan-draft-storage"
 import { usePlanSource } from "../../model/plan-wizard/use-plan-source"
 
-const ENTRIES: readonly string[] = ["overview", "plan", "suggestions", "home"]
+const ENTRIES: readonly string[] = [
+  "overview",
+  "plan",
+  "run",
+  "suggestions",
+  "home",
+]
 const entryOf = (value: string | null): PlanWizardEntry =>
   value && ENTRIES.includes(value) ? (value as PlanWizardEntry) : "link"
 
@@ -28,10 +39,25 @@ export function PlanWizardPage() {
 
 function PlanWizardPageContent({ eventId }: { eventId: string }) {
   const { t } = useTranslation("legendaryEvents")
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  // Start over opens the wizard again, on an empty draft.
+  const [opening, setOpening] = useState(0)
   const source = usePlanSource(eventId)
   const unitName = useUnitName()
   const target = params.get("target")
+  const startOver = () => {
+    clearPlanDraft(eventId)
+    clearCreatedPlan(eventId)
+    setOpening((current) => current + 1)
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete("step")
+        return next
+      },
+      { replace: true }
+    )
+  }
   const backToEvent = (
     <Button asChild variant="outline">
       <Link to={`/legendary-events/${eventId}`}>
@@ -42,106 +68,102 @@ function PlanWizardPageContent({ eventId }: { eventId: string }) {
 
   switch (source.status) {
     case "loading":
+    case "syncing":
       return (
-        <div className="flex flex-col gap-3" data-testid="plan-wizard-loading">
-          <span className="sr-only">{t("planWizard.states.loading")}</span>
-          <Skeleton className="h-12 w-1/2 rounded-xl" />
-          <Skeleton className="h-64 w-full rounded-xl" />
-        </div>
+        <PageLoading
+          label={t(`planWizard.states.${source.status}`)}
+          testId={`plan-wizard-${source.status}`}
+        />
+      )
+    case "notSynced":
+      return (
+        <EmptyState
+          actions={<SyncAction />}
+          description={t("planWizard.states.notSyncedDescription")}
+          testId="plan-wizard-not-synced"
+          title={t("planWizard.states.notSynced")}
+        />
       )
     case "error":
       return (
-        <div
-          className="flex flex-col items-start gap-3"
-          data-testid="plan-wizard-error"
-        >
-          <p className="text-sm text-destructive">
-            {t("planWizard.states.error")}
-          </p>
-          <Button onClick={source.retry} variant="outline">
-            {t("planWizard.states.retry")}
-          </Button>
-        </div>
+        <ErrorAlert onRetry={source.retry} testId="plan-wizard-error">
+          {t("planWizard.states.error")}
+        </ErrorAlert>
       )
     case "missing":
       return (
-        <Message
+        <EmptyState
+          actions={
+            <Button asChild variant="outline">
+              <Link to="/legendary-events">
+                {t("planWizard.states.backToEvents")}
+              </Link>
+            </Button>
+          }
           testId="plan-wizard-missing"
-          text={t("planWizard.states.missing")}
-        >
-          <Button asChild variant="outline">
-            <Link to="/legendary-events">
-              {t("planWizard.states.backToEvents")}
-            </Link>
-          </Button>
-        </Message>
+          title={t("planWizard.states.missing")}
+        />
       )
     case "signedOut":
       return (
-        <Message
+        <EmptyState
+          actions={<SignInAction />}
           testId="plan-wizard-signed-out"
-          text={t("planWizard.states.signedOut")}
-        >
-          {backToEvent}
-        </Message>
+          title={t("planWizard.states.signedOut")}
+        />
       )
     case "finished":
       return (
-        <Message
+        <EmptyState
+          actions={backToEvent}
           testId="plan-wizard-finished"
-          text={t("planWizard.states.finished")}
-        >
-          {backToEvent}
-        </Message>
+          title={t("planWizard.states.finished")}
+        />
       )
     case "noEstimates":
       return (
-        <Message
+        <EmptyState
+          actions={backToEvent}
           testId="plan-wizard-no-estimates"
-          text={t("planWizard.states.noEstimatesMissing", {
+          title={t("planWizard.states.noEstimatesMissing", {
             missing: source.missing
               .map((dataset) => t(`planWizard.states.datasets.${dataset}`))
               .join(", "),
           })}
-        >
-          {backToEvent}
-        </Message>
+        />
       )
     case "nothingToReach":
       return (
-        <Message
+        <EmptyState
+          actions={backToEvent}
           testId="plan-wizard-nothing-to-reach"
-          text={t(`planWizard.states.nothingToReach.${source.reason}`, {
+          title={t(`planWizard.states.nothingToReach.${source.reason}`, {
             name: unitName("Character", source.event.id),
           })}
-        >
-          {backToEvent}
-        </Message>
+        />
       )
     case "ready":
       return (
-        <PlanWizard
-          initialTarget={isAscensionStep(target) ? target : null}
-          openedFrom={entryOf(params.get("from"))}
-          source={source}
-        />
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <OtherEventLiveNotice eventId={source.event.id} />
+          <PlanWizard
+            initialTarget={isAscensionStep(target) ? target : null}
+            key={opening}
+            onStartOver={startOver}
+            openedFrom={entryOf(params.get("from"))}
+            source={source}
+          />
+        </div>
       )
   }
 }
 
-function Message({
-  text,
-  testId,
-  children,
-}: {
-  text: string
-  testId: string
-  children: ReactNode
-}) {
+function SignInAction() {
+  const { t } = useTranslation("common")
+  const { checkingSignIn, disabled, signIn } = useSignInRedirect()
   return (
-    <div className="flex flex-col items-start gap-3" data-testid={testId}>
-      <p className="text-sm text-muted-foreground">{text}</p>
-      {children}
-    </div>
+    <Button disabled={disabled} onClick={signIn}>
+      {t(checkingSignIn ? "auth.checkingSignIn" : "myGame.collection.signIn")}
+    </Button>
   )
 }

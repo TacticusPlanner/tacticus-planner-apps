@@ -427,7 +427,19 @@ describe("useAnalyticsActions", () => {
       type: "hre_chain_progress_changed",
       chain: "free_chain_1",
       premium: false,
+      source: "today",
     })
+    result.current.captureEvent({ type: "hre_crate_opened" })
+    result.current.captureEvent({
+      type: "hre_payoff_target_chosen",
+      tier: "epic-red-3",
+    })
+    result.current.captureEvent({
+      type: "hre_payoff_points_set",
+      points: "earned",
+    })
+    result.current.captureEvent({ type: "hre_offers_opened" })
+    result.current.captureEvent({ type: "hre_goal_opened", goalType: "Unlock" })
 
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_tab_viewed", {
       event_state: "running",
@@ -443,8 +455,20 @@ describe("useAnalyticsActions", () => {
     })
     expect(sdk.client.capture).toHaveBeenCalledWith(
       "hre_chain_progress_changed",
-      { chain: "free_chain_1", premium: false }
+      { chain: "free_chain_1", premium: false, source: "today" }
     )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_crate_opened", {})
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "hre_payoff_target_chosen",
+      { tier: "epic-red-3" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_payoff_points_set", {
+      points: "earned",
+    })
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_offers_opened", {})
+    expect(sdk.client.capture).toHaveBeenCalledWith("hre_goal_opened", {
+      goal_type: "Unlock",
+    })
     expect(sdk.client.capture).toHaveBeenCalledWith("hre_fold_opened", {
       mission: 2,
       objective_kind: "killWithAlliance",
@@ -555,6 +579,38 @@ describe("useAnalyticsActions", () => {
     )
   })
 
+  it("captures the Library offers' events with only the declared properties", async () => {
+    const { result } = await renderReady()
+
+    result.current.captureEvent({
+      type: "library_offer_details_opened",
+      prices: "forYou",
+      eventKind: "battlePass",
+      verdict: "great",
+    })
+    result.current.captureEvent({
+      type: "library_offers_filter_set",
+      filter: "unit",
+    })
+    result.current.captureEvent({
+      type: "library_offers_prices_changed",
+      prices: "list",
+    })
+
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offer_details_opened",
+      { prices: "forYou", event_kind: "battlePass", verdict: "great" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offers_filter_set",
+      { filter: "unit" }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "library_offers_prices_changed",
+      { prices: "list" }
+    )
+  })
+
   it("captures the Legendary Event run input, paid options and mark events with only the declared properties", async () => {
     const { result } = await renderReady()
 
@@ -575,8 +631,12 @@ describe("useAnalyticsActions", () => {
       type: "legendary_event_plan_created",
       eventId: "votanUthar",
       goals: 4,
+      existingGoals: 1,
       teams: 3,
-      ok: true,
+      ok: false,
+      goalPlacement: "after",
+      failedParts: ["goals", "teams"],
+      failureReasons: ["goalLimit", "network"],
     })
     result.current.captureEvent({
       type: "legendary_event_annotation_set",
@@ -655,8 +715,12 @@ describe("useAnalyticsActions", () => {
       {
         event_id: "votanUthar",
         goals: 4,
+        existing_goals: 1,
         teams: 3,
-        ok: true,
+        ok: false,
+        goal_placement: "after",
+        failed_parts: ["goals", "teams"],
+        failure_reasons: ["goalLimit", "network"],
       }
     )
     expect(sdk.client.capture).toHaveBeenCalledWith(
@@ -785,6 +849,17 @@ describe("useAnalyticsActions", () => {
       deltaCount: 2,
     })
     result.current.captureEvent({
+      type: "legendary_event_run_completed",
+      eventId: "astarLysander",
+      run: 2,
+      points: 21_400,
+      targetPoints: 21_000,
+      forecastPoints: null,
+      tokensLeft: 3,
+      hoursLeftAtSync: 5,
+      teamCount: 4,
+    })
+    result.current.captureEvent({
       type: "legendary_event_earlier_runs_expanded",
       eventId: "tauFarsight",
       recordCount: 2,
@@ -815,6 +890,19 @@ describe("useAnalyticsActions", () => {
         run: 1,
         team_count: 2,
         delta_count: 2,
+      }
+    )
+    expect(sdk.client.capture).toHaveBeenCalledWith(
+      "legendary_event_run_completed",
+      {
+        event_id: "astarLysander",
+        run: 2,
+        points: 21_400,
+        target_points: 21_000,
+        forecast_points: null,
+        tokens_left: 3,
+        hours_left_at_sync: 5,
+        team_count: 4,
       }
     )
     expect(sdk.client.capture).toHaveBeenCalledWith(
@@ -973,8 +1061,10 @@ describe("useAnalyticsActions", () => {
     result.current.captureEvent({
       type: "api_error_shown",
       apiRoute: "/goals/{goalId}",
-      status: 409,
-      issueCode: "goalRevisionStale",
+      status: 400,
+      issueCode: "validation",
+      invalidFields: ["goals[0].config.rank.start"],
+      networkCause: null,
       kind: "mutation",
       routePattern: "/plan/goals",
       routeGroup: "plan",
@@ -991,8 +1081,10 @@ describe("useAnalyticsActions", () => {
     })
     expect(sdk.client.capture).toHaveBeenCalledWith("api_error_shown", {
       api_route: "/goals/{goalId}",
-      status: 409,
-      issue_code: "goalRevisionStale",
+      status: 400,
+      issue_code: "validation",
+      invalid_fields: ["goals[0].config.rank.start"],
+      network_cause: null,
       kind: "mutation",
       route_pattern: "/plan/goals",
       route_group: "plan",

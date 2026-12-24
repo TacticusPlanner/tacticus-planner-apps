@@ -77,6 +77,13 @@ const hreBattlePassSchema = z.looseObject({
   weeklyPremiumCurrency: countSchema,
 })
 
+// The "Oh So Close" offer's blackstone price for the shards still missing: `base` plus `multiplier` per
+// shard, for the unlock and for each later step. Optional parts, as older rows may lack them.
+const hreOhSoClosePriceSchema = z.looseObject({
+  base: countSchema,
+  multiplier: countSchema,
+})
+
 // One Hero Release Event as the game defines it (`hre` dataset): its unlockable hero and featured
 // faction, the points milestones (event currency each), the mission chain, the leaderboard's daily
 // currency and phase chests, the chest shop and the Oh So Close offer pricing.
@@ -97,7 +104,10 @@ export const hreSchema = z.looseObject({
   missions: z.array(hreMissionSchema),
   leaderboard: hreLeaderboardSchema,
   chestShop: z.array(hreChestSchema),
-  ohSoCloseOffer: z.looseObject({}),
+  ohSoCloseOffer: z.looseObject({
+    unlock: hreOhSoClosePriceSchema.optional(),
+    ascension: hreOhSoClosePriceSchema.optional(),
+  }),
   // From game update 1.45 on (tacticus-planner-api#357): the number the event's paid offers carry,
   // its mission chains (an event with chains serves no `missions`) and Battle Pass currency.
   trackingEventNumber: z.number().int().nullish(),

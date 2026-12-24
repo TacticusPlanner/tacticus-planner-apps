@@ -13,7 +13,7 @@ import type { GameIcon } from "@workspace/game-catalog"
 import { rarityOrder } from "@workspace/game-domain"
 import type { Rarity } from "@workspace/game-domain"
 
-import type { GoalKind } from "@/entities/goal"
+import type { GoalKind, GoalStatus } from "@/entities/goal"
 import type { ResourceNeed } from "@/entities/goal-farming"
 import { shopCurrencyIcon } from "@/entities/shops/reward"
 import { numberFormat } from "@/shared/lib"
@@ -52,6 +52,17 @@ export type GoalResourceChipsInput = {
   /** Projected shop currency still to spend, by currency id (`goal-remaining-resources`); absent or
    *  empty shows no chip. */
   shopSpend?: ReadonlyMap<string, number>
+}
+
+/** Whether to say that a goal's chips count stock nobody keeps for it: a paused goal is outside the
+ *  plan, so the owned amounts it shows are free for the active goals (UserJot REQ-323). */
+export function showsUnreservedStock(
+  status: GoalStatus | undefined,
+  chips: readonly GoalResourceChip[]
+): boolean {
+  return (
+    status === "Paused" && chips.some((chip) => (chip.pool?.available ?? 0) > 0)
+  )
 }
 
 /** What a goal still needs as chips, per goal kind (`goal-remaining-resources`): never upgrade
@@ -221,7 +232,8 @@ export function useGoalResourceChips({
     addGold(remaining?.levelGold)
     addEnergy()
   } else if (goalType === "Ascension") {
-    // In the plan, orbs read available/needed like V1's "x/y"; a paused goal's stay a plain need.
+    // Orbs read available/needed like V1's "x/y": the plan's stock at the goal's turn, or the full
+    // stock for a paused goal. A plain need until either is known.
     const orbPool = remaining?.orbPool
     addByRarity(
       "orbs",

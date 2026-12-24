@@ -76,6 +76,7 @@ export type {
   CreateGoalConfigRequest,
   EditGoalRequest,
   GoalConfig,
+  GoalDeleteReport,
   GoalDetail,
   GoalEntityType,
   GoalKind,

@@ -103,6 +103,11 @@ for users and their saved data:
   hard-coded string in JSX, `aria-label`, `title` or a toast.
 - New and changed copy follows `ui-style-guide` rule 7, including game terms
   and the shared date and number formatter.
+- A change to what the app or API stores about a player, keeps in a cookie or
+  browser storage, or sends to another service must keep the `/privacy` text
+  true (`openspec/specs/privacy-policy/spec.md`): `privacy.json` in every
+  locale, and `LAST_UPDATED` in `pages/privacy`. Check this even when the PR
+  changes no strings, and for the API half of an apps/api pair.
 
 ## 6. Tests
 

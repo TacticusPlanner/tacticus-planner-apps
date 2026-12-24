@@ -260,7 +260,7 @@
     "craftedUpgrades": "Améliorations fabriquées nécessaires",
     "energyEach": "Énergie l'unité",
     "energyTotal": "Énergie totale",
-    "craftEnergyHint": "Énergie pour farmer les composants d'une amélioration fabriquée, chaque composant à la bataille la moins chère qui le donne, atteinte ou non. Le total compte celles qui manquent encore. « + » signifie qu'un composant qu'aucune bataille ne donne n'est pas compté.",
+    "craftEnergyHint": "Énergie pour farmer les composants d'une amélioration fabriquée, chaque composant à la bataille la moins chère qui le donne, atteinte ou non. Le total compte tous les exemplaires, ou seulement ceux qui manquent quand « Inclure mes améliorations » est activé. « + » signifie qu'un composant qu'aucune bataille ne donne n'est pas compté.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "Aucune bataille ne donne ses composants",
     "alreadyApplied": "Déjà appliqué",
@@ -506,6 +506,12 @@
         "allTeams": "Toutes les unités",
         "searchTeams": "Rechercher des équipes",
         "noTeams": "Aucune équipe ne correspond",
+        "goals": "Objectifs",
+        "goalsAll": "Toutes les unités",
+        "goalPresences": {
+          "with": "Avec objectifs",
+          "without": "Sans objectifs"
+        },
         "kindAll": "Tous les types",
         "character": "Personnages",
         "mow": "Machines de guerre",
@@ -1049,6 +1055,14 @@
         "warHistory": "Historique des guerres"
       },
       "cappedCount": "{{count}} au max",
+      "tokenDue": "Prêt",
+      "tokenLabels": {
+        "arena": "Arène",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombes",
+        "onslaught": "Assaut",
+        "salvageRun": "Pillage"
+      },
       "events": "Événements",
       "calendar": "Calendrier",
       "upcoming": "À venir",
@@ -1658,6 +1672,9 @@
     "empty": {
       "title": "Pas encore d'objectifs",
       "description": "Créez un objectif pour commencer à suivre la progression vers un personnage, une machine de guerre ou une amélioration.",
+      "doneTitle": "Tous les objectifs sont terminés",
+      "doneDescription": "Créez un objectif pour planifier la suite.",
+      "showDone": "Voir les objectifs terminés",
       "createButton": "Créez votre premier objectif",
       "filtered": "Aucun objectif dans cette vue."
     },
@@ -1680,7 +1697,8 @@
       "reached": "Atteints",
       "blocked": "Bloqué",
       "active": "Actif",
-      "paused": "En pause"
+      "paused": "En pause",
+      "done": "Terminés"
     },
     "columns": {
       "entity": "Personnage",
@@ -1689,7 +1707,7 @@
       "progress": "Progression",
       "remaining": "Restant",
       "status": "Statut",
-      "doneBy": "Terminé le",
+      "doneBy": "Fin prévue le",
       "reorder": "Réorganiser",
       "reorderHandle": "Faire glisser {{entity}} pour réorganiser",
       "priority": "Priorité",
@@ -1733,8 +1751,11 @@
       "openMenu": "Ouvrir les actions de l'objectif",
       "pause": "Mettre en pause",
       "resume": "Reprendre",
+      "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "delete": "Supprimer",
       "deleteGoal": "Supprimer l’objectif de {{entity}}",
+      "markDoneGoal": "Marquer comme terminé : {{entity}}",
       "moveToTop": "Placer en premier",
       "moveUp": "Monter",
       "moveDown": "Descendre",
@@ -1745,11 +1766,14 @@
       "moveToPriorityConfirm": "Déplacer l'objectif",
       "moveToPriorityCancel": "Annuler",
       "movedTo": "Déplacé en priorité {{position}} sur {{total}}.",
-      "edit": "Modifier"
+      "edit": "Modifier",
+      "materials": "Matériaux"
     },
     "bulk": {
       "pause": "Mettre en pause",
       "resume": "Reprendre",
+      "markDone": "Marquer comme terminé",
+      "reopen": "Rouvrir",
       "addToProject": "Ajouter à un projet",
       "delete": "Supprimer",
       "selected_one": "{{count}} sélectionné",
@@ -1757,10 +1781,11 @@
       "selectAll": "Sélectionner tous les objectifs",
       "selectRow": "Sélectionner {{entity}}",
       "selectMode": "Sélectionner des objectifs",
-      "selectDone": "Terminé",
+      "selectDone": "Arrêter la sélection",
       "removeFromProject": "Retirer du projet",
       "clearSelection": "Effacer la sélection"
     },
+    "markAllDone": "Tout marquer comme terminé",
     "delete": {
       "title_one": "Supprimer cet objectif ?",
       "title_other": "Supprimer {{count}} objectifs ?",
@@ -1804,10 +1829,10 @@
       "reorderHintTouch": "Maintenez un projet appuyé, puis faites-le glisser.",
       "orderStale": "Vos projets ont changé sur un autre appareil. La liste a été actualisée, réessayez.",
       "unitGoalSummary": "{{units}} · {{goals}}",
-      "completionSummary": "Terminé le {{date}}",
-      "completionSummaryIn_one": "Terminé le {{date}} (dans {{count}} jour)",
-      "completionSummaryIn_other": "Terminé le {{date}} (dans {{count}} jours)",
-      "completionSummaryToday": "Terminé le {{date}} (aujourd’hui)",
+      "completionSummary": "Fin prévue le {{date}}",
+      "completionSummaryIn_one": "Fin prévue le {{date}} (dans {{count}} jour)",
+      "completionSummaryIn_other": "Fin prévue le {{date}} (dans {{count}} jours)",
+      "completionSummaryToday": "Fin prévue le {{date}} (aujourd’hui)",
       "summaryLink": "Résumé du projet",
       "summaryLinkLabel": "Résumé du projet {{name}}",
       "remaining": {
@@ -1847,6 +1872,7 @@
       "dashboardIntro": "Un projet est une sélection nommée de vos objectifs. Gardez-en plusieurs pour regrouper des choses différentes (un renfort d'effectif, un événement, une progression de longue haleine) et parcourez chacun séparément. La priorité est un ordre unique pour tous les objectifs, géré sur la page Objectifs.",
       "emptyProjectTitle": "Ce projet n'a pas encore d'objectifs",
       "emptyProjectDescription": "Utilisez « Gérer les objectifs » sur la page Projets pour y ajouter des objectifs existants, ou « Créer un objectif » pour en créer un nouveau.",
+      "allDoneTitle": "Tous les objectifs de ce projet sont terminés",
       "scopeAll": "Tous les objectifs",
       "reorderGoals": "Réorganiser",
       "reorderDone": "Terminé",
@@ -1919,6 +1945,11 @@
     "toasts": {
       "statusConflict": "{{goal}} n'a pas pu être modifié : {{reason}}",
       "deleted": "Objectif supprimé.",
+      "markedDone_one": "Objectif marqué comme terminé.",
+      "markedDone_other": "{{count}} objectifs marqués comme terminés.",
+      "reopened_one": "L'objectif est de retour dans votre liste.",
+      "reopened_other": "{{count}} objectifs sont de retour dans votre liste.",
+      "undo": "Annuler",
       "actionError": "Une erreur s'est produite. Veuillez réessayer.",
       "projectCreated": "Projet créé.",
       "projectUpdated": "Projet mis à jour.",
@@ -2282,9 +2313,12 @@
         "off": "Aucun calage",
         "battlePass": "Passe de combat",
         "guildRaid": "Raid de guilde",
-        "guildWar": "Guerre de guilde"
+        "guildWar": "Guerre de guilde",
+        "legendaryEvent": "Prochain LE"
       },
+      "nextEvent": "Prochain LE · {{name}}",
       "unavailable": "Pas encore de dates de saison",
+      "unavailableEvent": "Pas encore annoncé",
       "fit": {
         "thisSeason": "Cette saison",
         "nextSeason": "Saison suivante",
@@ -2299,10 +2333,10 @@
         "guildWar": "saison de Guerre de guilde",
         "guildWarNumbered": "saison {{number}} de Guerre de guilde"
       },
-      "tooltipEnds": "Terminé le {{date}}, avant la fin de la {{season}} le {{deadline}}",
-      "tooltipStarts": "Terminé le {{date}}, avant le début de la {{season}} le {{deadline}}",
-      "tooltipAfterEnds": "Terminé le {{date}}, après la fin de la {{season}} le {{deadline}}",
-      "tooltipAfterStarts": "Terminé le {{date}}, après le début de la {{season}} le {{deadline}}",
+      "tooltipEnds": "Fin prévue le {{date}}, avant la fin de la {{season}} le {{deadline}}",
+      "tooltipStarts": "Fin prévue le {{date}}, avant le début de la {{season}} le {{deadline}}",
+      "tooltipAfterEnds": "Fin prévue le {{date}}, après la fin de la {{season}} le {{deadline}}",
+      "tooltipAfterStarts": "Fin prévue le {{date}}, après le début de la {{season}} le {{deadline}}",
       "dividerEnds": "La {{season}} se termine le {{deadline}} – l’objectif suivant finit plus tard.",
       "dividerStarts": "La {{season}} commence le {{deadline}} – l’objectif suivant finit après."
     },
@@ -2326,9 +2360,9 @@
       "duringEvent": "Pendant l'événement",
       "misses_one": "En retard de {{count}} j",
       "misses_other": "En retard de {{count}} j",
-      "tooltip": "Terminé le {{date}}, avant que {{chip}} ne commence le {{deadline}}",
-      "tooltipDuring": "Terminé le {{date}}, pendant {{chip}} ({{deadline}} – {{end}})",
-      "tooltipAfter": "Terminé le {{date}}, après la fin de {{chip}} le {{end}}",
+      "tooltip": "Fin prévue le {{date}}, avant que {{chip}} ne commence le {{deadline}}",
+      "tooltipDuring": "Fin prévue le {{date}}, pendant {{chip}} ({{deadline}} – {{end}})",
+      "tooltipAfter": "Fin prévue le {{date}}, après la fin de {{chip}} le {{end}}",
       "divider": "{{chip}} commence le {{deadline}} – l’objectif suivant finit pendant l’événement.",
       "dividerEnd": "{{chip}} se termine le {{end}} – l’objectif suivant finit après."
     },
@@ -2420,7 +2454,8 @@
       "reachableCeilingReasonLevel": "limité par le niveau",
       "reachableCeilingReasonBoth": "limité par la rareté et le niveau",
       "coveredBy": "Couvert par l'objectif {{type}} → {{target}}",
-      "coveredByPriority": "Couvert par #{{priority}} · {{goal}}"
+      "coveredByPriority": "Couvert par #{{priority}} · {{goal}}",
+      "unreservedStock": "En pause : ce stock n'est pas réservé, les objectifs actifs peuvent l'utiliser."
     },
     "insights": {
       "selectProject": "Sélectionnez un projet",
@@ -2458,7 +2493,7 @@
       "missingXpBooksAndGold": "Livres d'XP et or",
       "missingGold": "Or",
       "outlookTitle": "Prévision du plan",
-      "doneBy": "Terminé le {{date}}",
+      "doneBy": "Fin prévue le {{date}}",
       "energySummary": "{{energy}} d'énergie à {{daily}} par jour",
       "onslaughtWait_one": "Inclut {{count}} jour d'attente de jetons Onslaught",
       "onslaughtWait_other": "Inclut {{count}} jours d'attente de jetons Onslaught",
@@ -2521,8 +2556,8 @@
         "requiredNone": "Ces objectifs ne demandent aucun matériau d'amélioration.",
         "spareNone": "Chaque matériau d'amélioration que tu possèdes sert à un objectif actif.",
         "stillMissing": "{{count}} manquants",
-        "doneBy_one": "Terminé le {{date}} · {{raids}} raid · {{energy}} énergie",
-        "doneBy_other": "Terminé le {{date}} · {{raids}} raids · {{energy}} énergie",
+        "doneBy_one": "Fin prévue le {{date}} · {{raids}} raid · {{energy}} énergie",
+        "doneBy_other": "Fin prévue le {{date}} · {{raids}} raids · {{energy}} énergie",
         "cantFarm": "Impossible à farmer",
         "moreUnits": "+{{count}}",
         "showMore_one": "Afficher {{count}} de plus",
@@ -2530,6 +2565,32 @@
         "showFewer": "Afficher moins"
       },
       "planEvents": "Planifier les événements de campagne"
+    },
+    "materials": {
+      "title": "Matériaux pour {{unit}}",
+      "description": "Ce dont cet objectif a besoin et ce que vous avez pour lui.",
+      "descriptionPaused": "Cet objectif est en pause : tout votre stock compte pour lui.",
+      "loadError": "Impossible de calculer les matériaux de cet objectif.",
+      "show": "Afficher",
+      "base": "De base",
+      "crafted": "Fabriquées",
+      "missingOnly": "Manquants seulement",
+      "showAll": "Tout afficher",
+      "ready": "{{ready}} sur {{total}} prêts",
+      "rowReady": "Prêt",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} manquant",
+      "missing_other": "{{amount}} manquants",
+      "takenAhead_one": "{{amount}} de plus en stock, utilisé par des objectifs mieux classés",
+      "takenAhead_other": "{{amount}} de plus en stock, utilisés par des objectifs mieux classés",
+      "craftedCounted": "Les améliorations déjà fabriquées sont déduites de ces quantités.",
+      "partlyCovered": "Les améliorations déjà couvertes par un objectif mieux classé ne sont pas listées.",
+      "covered": "Un objectif mieux classé couvre déjà tout ce dont celui-ci a besoin.",
+      "nothing": "Cet objectif n'a plus besoin de matériaux d'amélioration.",
+      "allCrafted": "Vos améliorations fabriquées couvrent tout ce dont cet objectif a besoin.",
+      "noneMissing": "Rien ne manque : vous avez tout ce dont cet objectif a besoin.",
+      "alsoNeeds": "Également nécessaire",
+      "acrossGoals": "Pour tous vos objectifs"
     },
     "target": {
       "title": "Objectif",
@@ -2620,6 +2681,7 @@
       "estimate": {
         "title": "Estimation pour cette cible",
         "days": "≈ {{days}} jours depuis le point de départ de cet objectif",
+        "disclaimer": "Le nombre de jours peut varier selon l'énergie et les offres de boutique utilisées par vos autres objectifs et la stratégie de farming choisie.",
         "loading": "Calcul de l'estimation…",
         "failed": "L'estimation n'a pas pu être calculée.",
         "nothing": "Il ne reste rien à farmer pour cette cible."
@@ -2651,8 +2713,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}} non archivés. Archivez ou supprimez-en d'abord.",
-      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs non archivés d'un même type. Archivez ou supprimez-en d'abord.",
+      "goalLimitReached": "Vous avez déjà {{max}} objectifs de type {{type}}, terminés compris. Supprimez-en d'abord.",
+      "goalLimitReachedGeneric": "Vous pouvez avoir au plus {{max}} objectifs d'un même type, terminés compris. Supprimez-en d'abord.",
       "projectLimitReached": "Vous avez déjà {{max}} projets non archivés. Archivez-en un pour faire de la place."
     },
     "view": {
@@ -2839,7 +2901,7 @@
         },
         "statusFilter": {
           "title": "Filtrer par statut",
-          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs ou en pause."
+          "content": "Filtrez les objectifs : non atteints, atteints, bloqués, actifs, en pause ou terminés. Sous Atteints, « Tout marquer comme terminé » déplace vers Terminés les objectifs que vous avez finis."
         },
         "filters": {
           "title": "Type d'objectif",
@@ -2847,11 +2909,11 @@
         },
         "select": {
           "title": "Sélectionner des objectifs",
-          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Terminé."
+          "content": "Touchez Sélectionner des objectifs, puis cochez des objectifs ou utilisez Sélectionner tous les objectifs. Mettez en pause, reprenez, marquez-les comme terminés, ajoutez à un projet ou supprimez-les ensemble depuis la barre du bas, puis touchez Arrêter la sélection. Sous Terminé, vous pouvez les rouvrir."
         },
         "selectDesktop": {
           "title": "Sélectionner des objectifs",
-          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs."
+          "content": "Dans le tableau, cochez des objectifs ou utilisez la case Tout sélectionner de l'en-tête ; Maj + clic coche une plage. Dès qu'un objectif est coché, une barre au-dessus de la liste permet de les mettre en pause, reprendre, marquer comme terminés, ajouter à un projet ou supprimer ensemble ; et appuyez sur Échap ou Effacer la sélection pour recommencer. En Cartes, cliquez d'abord sur Sélectionner des objectifs. Sous Terminé, vous pouvez les rouvrir."
         },
         "createGoal": {
           "title": "Créer un objectif",
@@ -2867,11 +2929,11 @@
         },
         "list": {
           "title": "Vos objectifs",
-          "content": "Chaque objectif apparaît ci-dessous selon votre ordre de priorité : les actifs et en pause d'abord, puis les atteints. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
+          "content": "Vos objectifs apparaissent ci-dessous par ordre de priorité : les actifs et en pause d'abord, puis les atteints. Les objectifs terminés sont sous le statut Terminé. Utilisez l'action Modifier d'un objectif pour changer sa cible, sa priorité, ses notes ou ses projets. Une unité peut avoir plusieurs objectifs de rang, d'ascension, de capacité ou d'amélioration, chacun étiqueté avec sa propre cible."
         },
         "seasonFit": {
           "title": "Calage sur la saison",
-          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs débordent sur la saison suivante."
+          "content": "Choisissez une saison de Passe de combat, de Raid de guilde ou de Guerre de guilde, ou le prochain Événement légendaire, pour voir quels objectifs seront terminés à temps. Une ligne indique où les objectifs commencent à finir trop tard."
         },
         "deadlineFit": {
           "title": "Échéance du projet",
@@ -3527,5 +3589,6 @@
       "formatChanged": "Illisible après une mise à jour du jeu",
       "absent": "Absent du fichier pour le moment"
     }
-  }
+  },
+  "offersLink": "Voir les offres"
 }

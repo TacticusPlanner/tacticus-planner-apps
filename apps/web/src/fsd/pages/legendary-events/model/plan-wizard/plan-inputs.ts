@@ -35,6 +35,8 @@ export interface PlanLane {
   progress: LaneProgressView | undefined
   /** The lane's battle powers; empty when the lane cannot be estimated. */
   battlePowers: readonly number[]
+  /** The lane's estimate config (`laneEstimateConfig`); the event's when absent. */
+  config?: ClearEstimateConfig
 }
 
 export interface PlanInputs {
@@ -59,6 +61,14 @@ export interface PlanInputs {
   nameOf: (unitId: string) => string
 }
 
+/** What a lane's team estimates read: its own config, with its objective factors, else the event's. */
+export function planLaneConfig(
+  planLane: Pick<PlanLane, "config">,
+  inputs: Pick<PlanInputs, "config">
+): ClearEstimateConfig {
+  return planLane.config ?? inputs.config
+}
+
 /** The run inputs and paid-options switch the wizard edits on its draft. */
 export interface PlanEconomy {
   runs: readonly LegendaryEventRunInputs[]
@@ -81,6 +91,16 @@ export function planRuns(
     return [currentLegendaryEventRun(resolution)]
   }
   return ([1, 2, 3] as const).filter((run) => run > resolution.endedRuns)
+}
+
+/** The run a plan aims for until the user picks one: the first run still to start. Upgrades only
+ *  count for a run they are ready before, so a run in progress gains nothing from them; it is the
+ *  default only when it is the last one. */
+export function defaultPlanRun(
+  resolution: LegendaryEventRunResolution
+): LegendaryEventRun | undefined {
+  const runs = planRuns(resolution)
+  return runs.find((run) => run !== resolution.currentRun) ?? runs[0]
 }
 
 const ID_SEPARATOR = "|"

@@ -62,8 +62,14 @@ describe("LegendaryEventPlanEntry", () => {
       "href",
       "/legendary-events/votanUthar/plan/edit?from=overview"
     )
-    // Nothing to put in More actions while the projects load and there is nothing to share.
-    expect(screen.queryByRole("button", { name: "More actions" })).toBeNull()
+    // Only the offers are in More actions while the projects load and there is nothing to share.
+    await userEvent.click(screen.getByRole("button", { name: "More actions" }))
+    const items = await screen.findAllByRole("menuitem")
+    expect(items).toHaveLength(1)
+    expect(items[0]).toHaveAttribute(
+      "href",
+      "/library/offers?event=legendaryEvent"
+    )
   })
 
   it("offers a secondary Refine plan once a project and the teams exist", async () => {

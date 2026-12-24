@@ -803,6 +803,70 @@ describe("shopping list", () => {
       ).toHaveTextContent("list.budget.withBonus 3015list.budget.over")
     })
 
+    // Week 1 lists 45 of its 40, week 2 lists 15 of its 40: 20 left overall, 5 over in week 1.
+    const earlyOverspend = () =>
+      plan([
+        cartEntry("MON", 2, "abilityTokenUncommon_Imperial", 1, 1),
+        cartEntry("FRI", 2, "abilityTokenUncommon_Imperial", 2, 0),
+        cartEntry("TUE", 2, "abilityTokenUncommon_Imperial", 1, 0, 2),
+      ])
+
+    it("shows each week's list, income and what is left after it", () => {
+      events = [endedEvent, withIncome(40, 5), upcomingEvent]
+      storedPlan = earlyOverspend()
+      renderPage("/plan/event-shop/october-2026")
+
+      const table = screen.getByRole("table", { name: "list.budget.byWeek" })
+      const cells = within(table)
+        .getAllByRole("row")
+        .slice(1)
+        .map((row) =>
+          [
+            ...within(row).getAllByRole("rowheader"),
+            ...within(row).getAllByRole("cell"),
+          ].map((cell) => cell.textContent)
+        )
+      expect(cells).toEqual([
+        ["1", "45", "5 list.budget.over+40", "0 list.budget.left+45"],
+        ["2", "15", "20 list.budget.left+40", "30 list.budget.left+45"],
+      ])
+    })
+
+    it("has no week table for a one-week event", () => {
+      const [firstWeek] = withIncome(40, 5).weeks
+      events = [{ ...runningEvent, dayCount: 7, weeks: [firstWeek!] }]
+      storedPlan = cart()
+      renderPage("/plan/event-shop/october-2026")
+
+      expect(screen.getByTestId("event-shop-budget")).toBeInTheDocument()
+      expect(screen.queryByRole("table")).toBeNull()
+    })
+
+    it("marks the overspent week in All", async () => {
+      events = [endedEvent, withIncome(40, 5), upcomingEvent]
+      storedPlan = earlyOverspend()
+      renderPage("/plan/event-shop/october-2026")
+      await userEvent.click(screen.getByTestId("event-shop-view-all"))
+
+      expect(screen.getByTestId("event-shop-all-week-1")).toHaveTextContent(
+        'days.week:{"week":1}45list.freeOverByWeek:{"amount":"5","week":1}'
+      )
+      expect(screen.getByTestId("event-shop-all-week-2")).toHaveTextContent(
+        /^days\.week:\{"week":2\}15$/
+      )
+    })
+
+    it("warns on the phone bar about a week the event's total hides", () => {
+      setViewportWidth(390)
+      events = [endedEvent, withIncome(40, 5), upcomingEvent]
+      storedPlan = earlyOverspend()
+      renderPage("/plan/event-shop/october-2026")
+
+      expect(
+        screen.getByTestId("event-shop-list-total-free")
+      ).toHaveTextContent('list.freeOverInWeek:{"amount":"5","week":1}')
+    })
+
     it("is absent while a week has no income estimate", () => {
       storedPlan = cart()
       renderPage("/plan/event-shop/october-2026")

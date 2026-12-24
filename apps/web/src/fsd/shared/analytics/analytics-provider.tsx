@@ -311,8 +311,12 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             event_id: event.eventId,
             goals: event.goals,
+            existing_goals: event.existingGoals,
             teams: event.teams,
             ok: event.ok,
+            goal_placement: event.goalPlacement,
+            failed_parts: event.failedParts,
+            failure_reasons: event.failureReasons,
           })
           break
         case "legendary_event_annotation_set":
@@ -353,6 +357,19 @@ export function useAnalyticsActions() {
             entity_type: event.entityType,
             goal_type: event.goalType,
           })
+          break
+        case "library_offer_details_opened":
+          client.capture(event.type, {
+            prices: event.prices,
+            event_kind: event.eventKind,
+            verdict: event.verdict,
+          })
+          break
+        case "library_offers_filter_set":
+          client.capture(event.type, { filter: event.filter })
+          break
+        case "library_offers_prices_changed":
+          client.capture(event.type, { prices: event.prices })
           break
         case "legendary_event_upgrade_impact_expanded":
           client.capture(event.type, {
@@ -405,6 +422,18 @@ export function useAnalyticsActions() {
             run: event.run,
             team_count: event.teamCount,
             delta_count: event.deltaCount,
+          })
+          break
+        case "legendary_event_run_completed":
+          client.capture(event.type, {
+            event_id: event.eventId,
+            run: event.run,
+            points: event.points,
+            target_points: event.targetPoints,
+            forecast_points: event.forecastPoints,
+            tokens_left: event.tokensLeft,
+            hours_left_at_sync: event.hoursLeftAtSync,
+            team_count: event.teamCount,
           })
           break
         case "legendary_event_earlier_runs_expanded":
@@ -518,7 +547,23 @@ export function useAnalyticsActions() {
           client.capture(event.type, {
             chain: event.chain,
             premium: event.premium,
+            source: event.source,
           })
+          break
+        case "hre_crate_opened":
+          client.capture(event.type, {})
+          break
+        case "hre_payoff_target_chosen":
+          client.capture(event.type, { tier: event.tier })
+          break
+        case "hre_payoff_points_set":
+          client.capture(event.type, { points: event.points })
+          break
+        case "hre_offers_opened":
+          client.capture(event.type, {})
+          break
+        case "hre_goal_opened":
+          client.capture(event.type, { goal_type: event.goalType })
           break
         case "app_install_guide_opened":
           client.capture(event.type, {
@@ -692,6 +737,8 @@ export function useAnalyticsActions() {
             api_route: event.apiRoute,
             status: event.status,
             issue_code: event.issueCode,
+            invalid_fields: event.invalidFields,
+            network_cause: event.networkCause,
             kind: event.kind,
             route_pattern: event.routePattern,
             route_group: event.routeGroup,

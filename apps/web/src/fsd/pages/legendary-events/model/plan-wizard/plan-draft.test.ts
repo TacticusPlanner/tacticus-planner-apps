@@ -12,6 +12,7 @@ import {
   recommendationKey,
   recommendationsFor,
   targetOptions,
+  tickMode,
   toggleRecommendation,
 } from "./plan-draft"
 import type { UpgradeRecommendation } from "./plan-upgrades"
@@ -41,11 +42,16 @@ const recommendation = (
   unitId,
   steps,
   farmingDays: 5,
+  days: 5,
   readyMs: 0,
+  energy: 0,
+  scarcest: null,
+  help: { lanes: [], most: null },
   firstRun: 3,
   gain: 100,
   ceilingAfter,
   alreadyPlanned,
+  own: false,
 })
 
 const points = (value: number): StepTarget => ({
@@ -54,7 +60,7 @@ const points = (value: number): StepTarget => ({
   points: value,
 })
 
-const never = () => false
+const never = () => undefined
 
 const LIST = [
   recommendation("calgar", 1100),
@@ -106,7 +112,7 @@ describe("goalChains", () => {
 
   it("starts a chain after the steps an Active goal already covers", () => {
     const covered = (_unitId: string, step: UpgradeStep) =>
-      step.kind === "rank" && step.rank === "Gold2"
+      step.kind === "rank" && step.rank === "Gold2" ? "goal-1" : undefined
     const [calgar] = goalChains(
       LIST,
       new Set([0, 2]),
@@ -117,6 +123,7 @@ describe("goalChains", () => {
     expect(calgar!.from?.rank).toBe("Gold2")
     expect(calgar!.request).toMatchObject({ rankEnd: "Gold3" })
     expect(calgar!.alreadyPlanned).toBe(false)
+    expect(calgar!.plannedGoalIds).toEqual(["goal-1"])
     expect(goalChains(LIST, new Set([0]), [], covered)[0]!.alreadyPlanned).toBe(
       true
     )
@@ -166,5 +173,16 @@ describe("newSuggestionKeys", () => {
 
   it("has none while the default ticks follow the search", () => {
     expect(newSuggestionKeys(["a", "b"], new Set(), null)).toEqual([])
+  })
+})
+
+describe("tickMode", () => {
+  it("names the quick action the ticks match, and none after a tick by hand", () => {
+    const keys = ["a", "b"]
+    expect(tickMode(null, keys)).toBe("justEnough")
+    expect(tickMode(new Set(keys), keys)).toBe("all")
+    // A key from an earlier search that is no longer listed counts for nothing.
+    expect(tickMode(new Set(["gone"]), keys)).toBe("none")
+    expect(tickMode(new Set(["b"]), keys)).toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router"
 import {
   UNIT_FILTER_PARAMS,
   applyParamFixes,
+  isUnitFilterGoalPresence,
   paramReader,
   readUnitFilters,
   serializeUnitFilter,
@@ -41,6 +42,7 @@ const PARAM = {
   ...UNIT_FILTER_PARAMS,
   search: "q",
   teams: "team",
+  goals: "goals",
   hideUnowned: "owned",
   sort: "sort",
   view: "view",
@@ -127,6 +129,7 @@ function readCollectionQuery(
     ...readUnitFilters(params, options, fixes),
     search: params.get(PARAM.search) ?? "",
     teams: readTeams(params, teamIds, many),
+    goals: one(PARAM.goals, isUnitFilterGoalPresence),
     hideUnowned: one(PARAM.hideUnowned, isHideUnownedValue) !== null,
     quick: remembered.quick,
     sort: one(PARAM.sort, isCollectionSort) ?? remembered.sort,
@@ -187,7 +190,7 @@ export interface CollectionQueryState {
 }
 
 /**
- * The Collection toolbar's state, owned by the URL (`?q=&team=&alliance=&faction=&rarity=&rankMin=
+ * The Collection toolbar's state, owned by the URL (`?q=&team=&goals=&alliance=&faction=&rarity=&rankMin=
  * &rankMax=&starsMin=&starsMax=&owned=&kind=&summons=&abilityRole=&abilityTarget=&abilityAttack=&attack=&hitsMin=&hitsMax=&move=&rangeMin=&rangeMax=
  * &damage=&trait=&source=&sort=&view=&group=&factions=`) so reload, Back and shared links restore it. Invalid
  * values are dropped from the URL (a list keeps its valid items) and a backwards range is swapped.

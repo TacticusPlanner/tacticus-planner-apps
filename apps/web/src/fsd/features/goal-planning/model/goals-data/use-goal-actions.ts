@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -9,14 +9,21 @@ import {
   goalOrderConflict,
   goalQueries,
   goalTypesOverLimit,
+  inFlightInGlobalOrder,
   isGoalLimitError,
   MAX_GOALS_PER_TYPE,
+  updateGoalOrder,
   updateGoalsStatus,
 } from "@/entities/goal"
-import type { GoalDetail, GoalListResponse, GoalStatus } from "@/entities/goal"
+import type {
+  GoalDeleteReport,
+  GoalDetail,
+  GoalListResponse,
+  GoalStatus,
+} from "@/entities/goal"
 import { changeProjectMembership, projectQueries } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 import { useUnitName } from "@/shared/unit-name"
 
 import {
@@ -25,15 +32,20 @@ import {
 } from "../projects/project-conflict-copy"
 import { goalSlotConflict } from "../projects/project-membership"
 import { isOnlyMemberOf } from "../projects/project-removal"
+import { adoptOrder } from "../goal-order/use-goal-order-actions"
 import type { GoalRow } from "../shared/types"
 import { applyOptimisticGoalRemoval } from "./optimistic-goal-removal"
 import { applyOptimisticGoalStatus } from "./optimistic-goal-status"
 import type { GoalFieldPatch } from "./optimistic-goal-status"
+import { restoredOrder } from "./restored-order"
 import { runCatching, runWithCleanup } from "@/shared/lib"
 
 /** A prerequisite cascade target: the id to also transition, and its status immediately before the
  *  transition, needed to revert its row if the transition is rejected. */
 export type CascadeTarget = { goalId: string; previousStatus: GoalStatus }
+
+/** How long the Undo toast of Mark done stays, as for a project move. */
+const MARK_DONE_UNDO_MS = 10_000
 
 /** Leaving or entering the in-flight set renumbers other goals server-side: the request carries the
  *  order revision it saw, and the order reads refetch once afterwards. */
@@ -58,6 +70,20 @@ export function useGoalActions() {
   const mutation = useMutation({
     mutationFn: (action: () => Promise<unknown>) => action(),
   })
+  // Requests that change the goal order run one at a time: each names the revision the one before it
+  // left, so a second one sent meanwhile would be rejected as stale.
+  const orderQueue = useRef<Promise<unknown>>(Promise.resolve())
+
+  /** Runs `request` once the earlier order-changing ones are finished. `settle` runs after it, and the
+   *  next one waits for that too: a delete returns no revision, so the next needs its refetch. */
+  const inOrderQueue = <T>(
+    request: () => Promise<T>,
+    settle?: () => Promise<unknown>
+  ): Promise<T> => {
+    const outcome = orderQueue.current.then(request)
+    orderQueue.current = outcome.then(settle, settle).catch(() => undefined)
+    return outcome
+  }
 
   /** Patches the goal in place in every cached goal read (its detail and both lists), so a pause/resume
    *  toggle reads as immediate rather than waiting on the round trip. */
@@ -147,15 +173,17 @@ export function useGoalActions() {
       .flatMap(([, list]) => list?.goals ?? [])
       .find((goal) => goal.goalId === goalId)
 
-  /** One toast for a rejected transition, naming the acting goal: an occupied slot names the goal holding
-   *  it (from `current`), a stale order offers a reload, anything else shows the server's text. */
+  /** One toast for a rejected transition, naming the acting goal, or the one an occupied slot refused,
+   *  which can be any goal of the request. An occupied slot also names the goal holding it (from
+   *  `current`), a stale order offers a reload, anything else shows the server's text. */
   const reportStatusFailure = (
     actingGoalId: string | undefined,
     error: unknown
   ) => {
-    const acting =
-      actingGoalId === undefined ? undefined : cachedGoal(actingGoalId)
     const slot = goalSlotConflict(error)
+    const refusedGoalId = slot?.goalId ?? actingGoalId
+    const acting =
+      refusedGoalId === undefined ? undefined : cachedGoal(refusedGoalId)
     const order = goalOrderConflict(error)
     const reason = slot
       ? projectConflictText(
@@ -169,9 +197,7 @@ export function useGoalActions() {
           ? t("goals.limits.goalLimitReachedGeneric", {
               max: MAX_GOALS_PER_TYPE,
             })
-          : error instanceof ApiError
-            ? error.message
-            : t("goals.toasts.actionError")
+          : apiErrorText(error, t("goals.toasts.actionError"))
     toast.error(
       acting
         ? t("goals.toasts.statusConflict", {
@@ -193,13 +219,14 @@ export function useGoalActions() {
   /**
    * Transitions every target to `status` in one atomic request. Pause/resume rows update optimistically
    * and every one reverts if the request is rejected (nothing changed server-side). The request carries
-   * the list's order revision whenever the transition enters or leaves the in-flight set.
+   * the list's order revision whenever the transition enters or leaves the in-flight set, read as it is
+   * sent. Resolves true once it is saved.
    */
   const transition = async (
     targets: readonly CascadeTarget[],
     status: GoalStatus
-  ) => {
-    if (!isAuthenticated || targets.length === 0) return
+  ): Promise<boolean> => {
+    if (!isAuthenticated || targets.length === 0) return false
     // Leaving Archived counts toward the per-type cap (goalLimitReached): checked against the loaded
     // non-archived list first, so a refused request is not sent.
     if (status !== "Archived") {
@@ -219,7 +246,7 @@ export function useGoalActions() {
             type: t(`goals.create.goalTypes.${over[0]}`),
           })
         )
-        return
+        return false
       }
     }
     const goalIds = targets.map((target) => target.goalId)
@@ -227,45 +254,49 @@ export function useGoalActions() {
     const touchesOrder =
       movesOrder(status) ||
       targets.some((target) => movesOrder(target.previousStatus))
-    const expectedOrderRevision = touchesOrder
-      ? currentOrderRevision()
-      : undefined
     goalIds.forEach(addPending)
     if (optimistic) goalIds.forEach((goalId) => patchGoal(goalId, status))
-    return runWithCleanup(
-      async () => {
-        return runCatching(
-          async () => {
-            const response = await mutation.mutateAsync(() =>
-              updateGoalsStatus({
-                goalIds,
-                status,
-                ...(expectedOrderRevision !== undefined
-                  ? { expectedOrderRevision }
-                  : {}),
-              })
-            )
-            const { goals, orderRevision } = response as Awaited<
-              ReturnType<typeof updateGoalsStatus>
-            >
-            goals.forEach(writeGoal)
-            writeOrderRevision(orderRevision)
-            if (touchesOrder) void refreshGoalLists()
-          },
-          (error) => {
-            if (optimistic) {
-              targets.forEach((target) =>
-                patchGoal(target.goalId, target.previousStatus)
+    const send = () =>
+      runWithCleanup(
+        async () => {
+          return runCatching(
+            async () => {
+              const expectedOrderRevision = touchesOrder
+                ? currentOrderRevision()
+                : undefined
+              const response = await mutation.mutateAsync(() =>
+                updateGoalsStatus({
+                  goalIds,
+                  status,
+                  ...(expectedOrderRevision !== undefined
+                    ? { expectedOrderRevision }
+                    : {}),
+                })
               )
+              const { goals, orderRevision } = response as Awaited<
+                ReturnType<typeof updateGoalsStatus>
+              >
+              goals.forEach(writeGoal)
+              writeOrderRevision(orderRevision)
+              if (touchesOrder) void refreshGoalLists()
+              return true
+            },
+            (error) => {
+              if (optimistic) {
+                targets.forEach((target) =>
+                  patchGoal(target.goalId, target.previousStatus)
+                )
+              }
+              reportStatusFailure(goalIds[0], error)
+              return false
             }
-            reportStatusFailure(goalIds[0], error)
-          }
-        )
-      },
-      () => {
-        goalIds.forEach(removePending)
-      }
-    )
+          )
+        },
+        () => {
+          goalIds.forEach(removePending)
+        }
+      )
+    return touchesOrder ? inOrderQueue(send) : send()
   }
 
   /**
@@ -279,73 +310,157 @@ export function useGoalActions() {
     cascade: readonly CascadeTarget[] = []
   ) => transition([{ goalId, previousStatus }, ...cascade], status)
 
-  /** Bulk pause/resume over an explicit selection: one request for all of them. */
+  /** Bulk pause or resume over an explicit set of goals: one request for all of them. */
   const setStatusMany = (
     targets: readonly CascadeTarget[],
     status: "Active" | "Paused"
   ) => transition(targets, status)
 
+  /** Puts goals marked done back on the list as Active, at the end of the goal order. */
+  const reopen = async (goalIds: readonly string[]) => {
+    const targets = goalIds.map((goalId) => ({
+      goalId,
+      previousStatus: "Completed" as const,
+    }))
+    if (await transition(targets, "Active"))
+      toast.success(t("goals.toasts.reopened", { count: targets.length }))
+  }
+
+  const inFlightOrder = () =>
+    inFlightInGlobalOrder(
+      queryClient.getQueryData<GoalListResponse>(
+        goalQueries.list(false).queryKey
+      )?.goals ?? []
+    ).map((goal) => goal.goalId)
+
+  /** Takes a Mark done back: each goal gets its earlier status again, then its earlier place in the goal
+   *  order, which the API otherwise ends with a reopened goal. A goal deleted from the Done list since
+   *  is left out: the API refuses a whole request that names a missing goal. */
+  const undoMarkDone = async (
+    marked: readonly CascadeTarget[],
+    previousOrder: readonly string[]
+  ) => {
+    const targets = marked.filter(({ goalId }) => cachedGoal(goalId))
+    const restored: string[] = []
+    for (const status of new Set(targets.map((done) => done.previousStatus))) {
+      const group = targets.filter((done) => done.previousStatus === status)
+      const reopening = group.map(({ goalId }) => ({
+        goalId,
+        previousStatus: "Completed" as const,
+      }))
+      if (await transition(reopening, status))
+        restored.push(...group.map((done) => done.goalId))
+    }
+    if (restored.length === 0) return
+    await inOrderQueue(() =>
+      runCatching(
+        async () => {
+          // The status change renumbered the other goals; only a refetch says where they are now.
+          await refreshGoalLists()
+          const current = inFlightOrder()
+          const next = restoredOrder(current, previousOrder, restored)
+          const revision = currentOrderRevision()
+          if (
+            revision === undefined ||
+            next.every((goalId, index) => goalId === current[index])
+          )
+            return
+          adoptOrder(queryClient, await updateGoalOrder(next, revision))
+          void refreshGoalLists()
+        },
+        // The goals are back, only at the end of the order; the refetch shows where.
+        () => void refreshGoalLists()
+      )
+    )
+    toast.success(t("goals.toasts.reopened", { count: restored.length }))
+  }
+
+  /** Marks reached goals done (Completed) in one request, then says so with an Undo: done goals move
+   *  to the Done status, and only Undo gives them their earlier status and place back. */
+  const markDone = async (targets: readonly CascadeTarget[]) => {
+    const previousOrder = inFlightOrder()
+    if (!(await transition(targets, "Completed"))) return
+    toast.success(t("goals.toasts.markedDone", { count: targets.length }), {
+      duration: MARK_DONE_UNDO_MS,
+      action: {
+        label: t("goals.toasts.undo"),
+        onClick: () => void undoMarkDone(targets, previousOrder),
+      },
+    })
+  }
+
   /** Deleting renumbers the remaining in-flight goals, and a failure must restore the row, so both
-   *  outcomes refetch the goal lists once. */
-  const remove = async (goalId: string) => {
+   *  outcomes refetch the goal lists once. `report` only feeds analytics. */
+  const remove = async (goalId: string, report: GoalDeleteReport) => {
     if (!isAuthenticated) return false
     addPending(goalId)
     patchRemovalCache(goalId)
-    return runWithCleanup(
-      async () => {
-        return runCatching(
+    return inOrderQueue(
+      () =>
+        runWithCleanup(
           async () => {
-            await mutation.mutateAsync(() => deleteGoal(goalId))
-            return true
-          },
-          (error) => {
-            toast.error(
-              error instanceof ApiError
-                ? error.message
-                : t("goals.toasts.actionError")
+            return runCatching(
+              async () => {
+                await mutation.mutateAsync(() => deleteGoal(goalId, report))
+                return true
+              },
+              (error) => {
+                toast.error(apiErrorText(error, t("goals.toasts.actionError")))
+                return false
+              }
             )
-            return false
+          },
+          () => {
+            removePending(goalId)
           }
-        )
-      },
-      () => {
-        void refreshGoalLists()
-        removePending(goalId)
-      }
+        ),
+      refreshGoalLists
     )
   }
 
   /** Bulk delete: every row leaves the caches immediately, then one delete per goal runs sequentially.
    *  The goal lists refetch once after the loop (renumbering, and restoring only the failed ids); a
-   *  failure shows one aggregate error toast, success shows none. */
-  const removeMany = async (goalIds: readonly string[]) => {
-    if (!isAuthenticated || goalIds.length === 0) return
+   *  failure shows one aggregate error toast, success shows none. Each goal
+   *  reports its own attainment. */
+  const removeMany = async (
+    goals: readonly (Pick<GoalDeleteReport, "attainment"> & {
+      goalId: string
+    })[],
+    source: GoalDeleteReport["source"]
+  ) => {
+    if (!isAuthenticated || goals.length === 0) return
+    const goalIds = goals.map((goal) => goal.goalId)
     goalIds.forEach(addPending)
     goalIds.forEach(patchRemovalCache)
-    return runWithCleanup(
-      async () => {
-        let succeeded = 0
-        for (const goalId of goalIds) {
-          try {
-            await mutation.mutateAsync(() => deleteGoal(goalId))
-            succeeded++
-          } catch {
-            // Counted below; the refetch restores the row.
+    return inOrderQueue(
+      () =>
+        runWithCleanup(
+          async () => {
+            let succeeded = 0
+            for (const { goalId, attainment } of goals) {
+              try {
+                await mutation.mutateAsync(() =>
+                  deleteGoal(goalId, { attainment, source })
+                )
+                succeeded++
+              } catch {
+                // Counted below; the refetch restores the row.
+              }
+            }
+            if (succeeded < goalIds.length) {
+              toast.error(
+                t("goals.toasts.bulkPartial", {
+                  succeeded,
+                  total: goalIds.length,
+                })
+              )
+            }
+          },
+          () => {
+            goalIds.forEach(removePending)
           }
-        }
-        void refreshGoalLists()
-        if (succeeded < goalIds.length) {
-          toast.error(
-            t("goals.toasts.bulkPartial", {
-              succeeded,
-              total: goalIds.length,
-            })
-          )
-        }
-      },
-      () => {
-        goalIds.forEach(removePending)
-      }
+        ),
+      refreshGoalLists
     )
   }
 
@@ -542,6 +657,8 @@ export function useGoalActions() {
   return {
     setStatus,
     setStatusMany,
+    markDone,
+    reopen,
     remove,
     removeMany,
     addToProject,

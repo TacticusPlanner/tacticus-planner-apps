@@ -260,7 +260,7 @@
     "craftedUpgrades": "Crafted upgrades needed",
     "energyEach": "Energy each",
     "energyTotal": "Energy total",
-    "craftEnergyHint": "Energy to farm the parts of a crafted upgrade, each part at the cheapest battle that drops it, reached or not. Total counts the ones still missing. \"+\" means a part no battle drops isn't counted.",
+    "craftEnergyHint": "Energy to farm the parts of a crafted upgrade, each part at the cheapest battle that drops it, reached or not. Total counts every copy, or only the missing ones when \"Include my upgrades\" is on. \"+\" means a part no battle drops isn't counted.",
     "craftEnergyPartial": "{{energy}}+",
     "craftEnergyNone": "No battle drops its parts",
     "alreadyApplied": "Already applied",
@@ -506,6 +506,12 @@
         "allTeams": "All units",
         "searchTeams": "Search teams",
         "noTeams": "No team matches",
+        "goals": "Goals",
+        "goalsAll": "All units",
+        "goalPresences": {
+          "with": "With goals",
+          "without": "Without goals"
+        },
         "kindAll": "All unit types",
         "character": "Characters",
         "mow": "Machines of War",
@@ -1049,6 +1055,14 @@
         "warHistory": "War history"
       },
       "cappedCount": "{{count}} capped",
+      "tokenDue": "Ready",
+      "tokenLabels": {
+        "arena": "Arena",
+        "guildRaid": "Raid",
+        "bombTokens": "Bombs",
+        "onslaught": "Onslaught",
+        "salvageRun": "Salvage"
+      },
       "events": "Events",
       "calendar": "Calendar",
       "upcoming": "Upcoming",
@@ -1658,6 +1672,9 @@
     "empty": {
       "title": "No goals yet",
       "description": "Create a goal to start tracking progress toward a character, Machine of War, or upgrade target.",
+      "doneTitle": "All goals done",
+      "doneDescription": "Create a goal to plan what's next.",
+      "showDone": "Show done goals",
       "createButton": "Create your first goal",
       "filtered": "No goals in this view."
     },
@@ -1680,7 +1697,8 @@
       "reached": "Reached",
       "blocked": "Blocked",
       "active": "Active",
-      "paused": "Paused"
+      "paused": "Paused",
+      "done": "Done"
     },
     "columns": {
       "entity": "Character",
@@ -1700,7 +1718,7 @@
       "Draft": "Draft",
       "Active": "Active",
       "Paused": "Paused",
-      "Completed": "Completed",
+      "Completed": "Done",
       "Archived": "Archived",
       "Reached": "Reached"
     },
@@ -1733,8 +1751,11 @@
       "openMenu": "Open goal actions",
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
+      "reopen": "Reopen",
       "delete": "Delete",
       "deleteGoal": "Delete {{entity}} goal",
+      "markDoneGoal": "Mark done: {{entity}}",
       "moveToTop": "Move to top",
       "moveUp": "Move up",
       "moveDown": "Move down",
@@ -1745,11 +1766,14 @@
       "moveToPriorityConfirm": "Move goal",
       "moveToPriorityCancel": "Cancel",
       "movedTo": "Moved to priority {{position}} of {{total}}.",
-      "edit": "Edit"
+      "edit": "Edit",
+      "materials": "Materials"
     },
     "bulk": {
       "pause": "Pause",
       "resume": "Resume",
+      "markDone": "Mark done",
+      "reopen": "Reopen",
       "addToProject": "Add to project",
       "delete": "Delete",
       "selected_one": "{{count}} selected",
@@ -1757,10 +1781,11 @@
       "selectAll": "Select all goals",
       "selectRow": "Select {{entity}}",
       "selectMode": "Select goals",
-      "selectDone": "Done",
+      "selectDone": "Stop selecting",
       "removeFromProject": "Remove from project",
       "clearSelection": "Clear selection"
     },
+    "markAllDone": "Mark all done",
     "delete": {
       "title_one": "Delete this goal?",
       "title_other": "Delete {{count}} goals?",
@@ -1847,6 +1872,7 @@
       "dashboardIntro": "A project is a named selection of your goals. Keep several to group different things — a roster push, an event, a long-term build — and browse each on its own. Priority is one order for all goals, managed on the Goals page.",
       "emptyProjectTitle": "This project has no goals yet",
       "emptyProjectDescription": "Use Manage goals on the Projects page to put existing goals into it, or Create goal to make a new one.",
+      "allDoneTitle": "All goals in this project are done",
       "scopeAll": "All goals",
       "reorderGoals": "Reorder",
       "reorderDone": "Done",
@@ -1919,6 +1945,11 @@
     "toasts": {
       "statusConflict": "{{goal}} could not change: {{reason}}",
       "deleted": "Goal deleted.",
+      "markedDone_one": "Goal marked done.",
+      "markedDone_other": "{{count}} goals marked done.",
+      "reopened_one": "Goal is back on your list.",
+      "reopened_other": "{{count}} goals are back on your list.",
+      "undo": "Undo",
       "actionError": "Something went wrong. Please try again.",
       "projectCreated": "Project created.",
       "projectUpdated": "Project updated.",
@@ -2282,9 +2313,12 @@
         "off": "No season fit",
         "battlePass": "Battle Pass",
         "guildRaid": "Guild Raid",
-        "guildWar": "Guild War"
+        "guildWar": "Guild War",
+        "legendaryEvent": "Next Legendary Event"
       },
+      "nextEvent": "Next LE · {{name}}",
       "unavailable": "No season dates available yet",
+      "unavailableEvent": "Not announced yet",
       "fit": {
         "thisSeason": "This season",
         "nextSeason": "Next season",
@@ -2420,7 +2454,8 @@
       "reachableCeilingReasonLevel": "capped by level",
       "reachableCeilingReasonBoth": "capped by rarity and level",
       "coveredBy": "Covered by the {{type}} → {{target}} goal",
-      "coveredByPriority": "Covered by #{{priority}} · {{goal}}"
+      "coveredByPriority": "Covered by #{{priority}} · {{goal}}",
+      "unreservedStock": "Paused: this stock isn't set aside, so active goals can use it."
     },
     "insights": {
       "selectProject": "Select a project",
@@ -2531,6 +2566,32 @@
       },
       "planEvents": "Plan campaign events"
     },
+    "materials": {
+      "title": "Materials for {{unit}}",
+      "description": "What this goal needs and what you hold for it.",
+      "descriptionPaused": "This goal is paused, so your whole stock counts toward it.",
+      "loadError": "Couldn't work out this goal's materials.",
+      "show": "Show",
+      "base": "Base",
+      "crafted": "Crafted",
+      "missingOnly": "Missing only",
+      "showAll": "Show all",
+      "ready": "{{ready}} of {{total}} ready",
+      "rowReady": "Ready",
+      "heldOfNeed": "{{held}} / {{need}}",
+      "missing_one": "{{amount}} missing",
+      "missing_other": "{{amount}} missing",
+      "takenAhead_one": "{{amount}} more in stock, used by goals ranked ahead",
+      "takenAhead_other": "{{amount}} more in stock, used by goals ranked ahead",
+      "craftedCounted": "Upgrades you have already crafted are taken off these amounts.",
+      "partlyCovered": "Upgrades a goal ranked ahead already covers are not listed.",
+      "covered": "A goal ranked ahead already covers everything this one needs.",
+      "nothing": "This goal needs no more upgrade materials.",
+      "allCrafted": "Your crafted upgrades cover everything this goal needs.",
+      "noneMissing": "Nothing missing: you hold everything this goal needs.",
+      "alsoNeeds": "Also needed",
+      "acrossGoals": "Across all your goals"
+    },
     "target": {
       "title": "Target",
       "startedFrom": "Started from",
@@ -2620,6 +2681,7 @@
       "estimate": {
         "title": "Estimate for this target",
         "days": "≈ {{days}} days from where this goal started",
+        "disclaimer": "The days may change with the energy and shop offers your other goals use and the farming strategy you pick.",
         "loading": "Calculating the estimate…",
         "failed": "The estimate couldn't be calculated.",
         "nothing": "Nothing left to farm for this target."
@@ -2651,8 +2713,8 @@
       }
     },
     "limits": {
-      "goalLimitReached": "You already have {{max}} {{type}} goals that are not archived. Archive or delete some first.",
-      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type that are not archived. Archive or delete some first.",
+      "goalLimitReached": "You already have {{max}} {{type}} goals, including done ones. Delete some first.",
+      "goalLimitReachedGeneric": "You can have at most {{max}} goals of one type, including done ones. Delete some first.",
       "projectLimitReached": "You already have {{max}} projects that are not archived. Archive one to make room."
     },
     "view": {
@@ -2839,7 +2901,7 @@
         },
         "statusFilter": {
           "title": "Filter by status",
-          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, or Paused."
+          "content": "Filter goals by Unfulfilled, Reached, Blocked, Active, Paused, or Done. Under Reached, Mark all done moves the goals you've finished to Done."
         },
         "filters": {
           "title": "Goal type",
@@ -2847,11 +2909,11 @@
         },
         "select": {
           "title": "Select goals",
-          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, add to a project or delete them together from the bar at the bottom, and tap Done to finish."
+          "content": "Tap Select goals, then tick goals or use Select all. Pause, resume, mark done, add to a project or delete them together from the bar at the bottom, and tap Stop selecting to finish. Under Done, you can reopen them."
         },
         "selectDesktop": {
           "title": "Select goals",
-          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first."
+          "content": "In the table, tick goals or use the select-all box in the header; Shift-click ticks a range. Once a goal is ticked, a bar above the list pauses, resumes, marks done, adds to a project or deletes them together; and press Esc or Clear selection to start over. In Cards, click Select goals first. Under Done, you can reopen them."
         },
         "createGoal": {
           "title": "Create a goal",
@@ -2867,11 +2929,11 @@
         },
         "list": {
           "title": "Your goals",
-          "content": "Every goal appears below in your priority order — active and paused goals first, then reached ones. Use a goal's Edit action to change its target, priority, notes, or projects. A unit can have several Rank, Ascension, Ability or Upgrade goals, each labelled with its own target."
+          "content": "Your goals appear below in priority order — active and paused goals first, then reached ones. Done goals are under the Done status. Use a goal's Edit action to change its target, priority, notes, or projects. A unit can have several Rank, Ascension, Ability or Upgrade goals, each labelled with its own target."
         },
         "seasonFit": {
           "title": "Season fit",
-          "content": "Pick a Battle Pass, Guild Raid or Guild War season to see which goals finish in time. A line marks where goals start spilling into the next season."
+          "content": "Pick a Battle Pass, Guild Raid or Guild War season, or the next Legendary Event, to see which goals finish in time. A line marks where goals start finishing late."
         },
         "deadlineFit": {
           "title": "Project deadline",
@@ -3527,5 +3589,6 @@
       "formatChanged": "Couldn't be read after a game update",
       "absent": "Not in the file right now"
     }
-  }
+  },
+  "offersLink": "See offers"
 }

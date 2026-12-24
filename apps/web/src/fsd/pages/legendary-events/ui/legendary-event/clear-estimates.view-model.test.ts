@@ -5,6 +5,7 @@ import type {
   LegendaryEventBattle,
   LegendaryEventRosterUnit,
 } from "@/entities/legendary-event"
+import { legendaryEventCharacters } from "@/test/fixtures/legendary-event-characters"
 import { lysanderEvent } from "@/test/fixtures/legendary-events"
 import { unitPowerContextFixture } from "@/test/fixtures/unit-power"
 
@@ -45,6 +46,7 @@ const build = (
     config,
     battles,
     roster,
+    units: legendaryEventCharacters,
     ...overrides,
   })
 

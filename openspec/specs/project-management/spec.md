@@ -76,7 +76,7 @@ Every project card SHALL show color, name, description when present, and a goal/
 1. the deadline chip (`project-deadline`'s "Deadline chip");
 2. the deadline fit count for a resolvable, not-ended deadline (`project-deadline-fit`);
 3. "Done by <date> (in N days)", or "No date" when none of its goals can be estimated, with "N not estimated" when any are (`plan-completion-outlook`);
-4. "N of M reached" (M is the project's goal count);
+4. "N of M reached" (M is the project's goal count; a goal marked done counts as reached and never as blocked);
 5. "N blocked" when above zero, in the warning tone, linking to Goals scoped to that project and filtered to Blocked (`/plan/goals?project=<id>&status=blocked`).
 
 Every fact comes from the one global run (goal priority across every project), computed once for the page whenever a live project holds a goal. A fact is hidden only when it is zero or doesn't apply, never because of the project's kind. Archived cards show the goal/unit summary only. The status line sits outside the card's select button, since it holds links. The energy and upgrades left on a project are its own line beneath the status line ("Project cards summarize what is left"). Raids per day SHALL NOT be shown per project: they are shared across projects by goal priority. Identity and actions SHALL remain usable while the goals list or a summary calculation loads or fails; the status line shows a placeholder while the run computes.

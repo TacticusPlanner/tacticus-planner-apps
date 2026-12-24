@@ -50,12 +50,12 @@ export const HRE_RARITY_STEP_IDS: readonly {
   { id: "legendary-blue-1", progression: "Legendary:OneBlueStar" },
 ]
 
-/** Daily payouts arrive on days 2 to 15. */
 /** The game progression (rarity and stars) a pace step reaches, for drawing it. */
 export function hreStepProgression(id: HreRarityStepId): string | undefined {
   return HRE_RARITY_STEP_IDS.find((step) => step.id === id)?.progression
 }
 
+/** Daily payouts arrive on days 2 to 15. */
 export const HRE_DAILY_PAYOUTS = 14
 /** The "Oh So Close" offer covers a gap of this many shards or fewer. */
 export const HRE_OH_SO_CLOSE_SHARDS = 25
@@ -70,7 +70,9 @@ export const HRE_PASS_INSTANT = 180
 /** The premium pass's daily currency, for each day of its week. */
 export const HRE_PASS_DAILY = 30
 export const HRE_PASS_DAYS = 7
-/** The Bonus Delivery's extra currency on each payout of its week. */
-export const HRE_BONUS_PER_PAYOUT = 10
+/** The Bonus Delivery's extra currency on each payout of its week. The game data holds both a 10 and
+ *  a 5 version of the offer; the wiki's 1.45 page says 5, so the lower one counts until it is seen
+ *  in game. */
+export const HRE_BONUS_PER_PAYOUT = 5
 /** The largest currency bundle of a week. */
 export const HRE_LARGEST_BUNDLE = 750

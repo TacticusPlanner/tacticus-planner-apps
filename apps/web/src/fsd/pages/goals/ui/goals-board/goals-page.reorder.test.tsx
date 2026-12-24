@@ -60,6 +60,8 @@ vi.mock(
     useGoalAttainmentState: () => ({
       byGoalId: state.attainment,
       pending: false,
+      unsyncedRosterGoalIds: new Set(),
+      unownedUnitGoalIds: new Set(),
     }),
   })
 )
@@ -357,7 +359,7 @@ describe("GoalsPage reordering", () => {
     )
   })
 
-  it("lists goals in priority order, Active and Paused first, by default", () => {
+  it("lists goals in priority order by default, without the ones already done", () => {
     state.goals = [
       goal("done", null, { status: "Completed" }),
       goal("c", 3),
@@ -366,7 +368,7 @@ describe("GoalsPage reordering", () => {
     ]
     render(<GoalsPage />, { route: "/plan/goals" })
 
-    expect(rowIds()).toEqual(["a", "b", "c", "done"])
+    expect(rowIds()).toEqual(["a", "b", "c"])
     expect(screen.getByTestId("goals-sort")).toHaveTextContent("Priority")
     expect(
       screen.queryByTestId("goals-sort-blocks-reorder")
@@ -482,6 +484,29 @@ describe("GoalsPage reordering", () => {
       "true"
     )
     fireEvent.click(screen.getByTestId("mobile-reorder-done"))
+    expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
+  })
+
+  it("leaves the mobile reorder mode when Done is picked, whose list has no order", async () => {
+    const user = userEvent.setup()
+    state.isMobile = true
+    state.goals = [
+      goal("a", 1),
+      goal("b", 2),
+      goal("d", null, { status: "Completed" }),
+    ]
+    render(<GoalsPage />, { route: "/plan/goals" })
+    fireEvent.click(screen.getByTestId("goals-mobile-reorder-toggle"))
+    expect(screen.getByTestId("mobile-reorder-bar")).toBeInTheDocument()
+
+    const pick = async (name: RegExp) => {
+      await user.click(screen.getByTestId("goals-status-filter"))
+      await user.click(await screen.findByRole("option", { name }))
+    }
+    await pick(/^Done/)
+    expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
+
+    await pick(/^All statuses/)
     expect(screen.queryByTestId("mobile-reorder-bar")).not.toBeInTheDocument()
   })
 

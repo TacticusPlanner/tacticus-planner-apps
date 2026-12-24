@@ -28,6 +28,15 @@ export const tokenLabelI18nKeys = {
   salvageRun: "home.tokens.labels.salvageRun",
 } as const satisfies Record<TokenLabelKey, string>
 
+/** One-word names for the phone Home's narrow token tiles. */
+export const tokenShortLabelI18nKeys = {
+  arena: "home.phone.tokenLabels.arena",
+  guildRaid: "home.phone.tokenLabels.guildRaid",
+  bombTokens: "home.phone.tokenLabels.bombTokens",
+  onslaught: "home.phone.tokenLabels.onslaught",
+  salvageRun: "home.phone.tokenLabels.salvageRun",
+} as const satisfies Record<TokenLabelKey, string>
+
 export function collectTokenEntries(tokens: GameModeTokens): TokenEntry[] {
   const entries: TokenEntry[] = []
   if (tokens.arena)

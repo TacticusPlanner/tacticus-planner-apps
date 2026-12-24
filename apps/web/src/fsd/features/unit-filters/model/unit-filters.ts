@@ -28,6 +28,10 @@ import type { UnitKind } from "@/entities/unit"
 /** The alliances a player can filter by; Neutral has no playable units. */
 export const unitFilterAlliances = ["Imperial", "Chaos", "Xenos"] as const
 
+/** The Goals filter's values: units with goals, units without. */
+export const unitFilterGoalPresences = ["with", "without"] as const
+export type UnitFilterGoalPresence = (typeof unitFilterGoalPresences)[number]
+
 export const unitFilterKinds = [
   "character",
   "mow",
@@ -144,6 +148,7 @@ const includes =
 
 export const isUnitFilterAlliance = includes(unitFilterAlliances)
 export const isUnitFilterKind = includes(unitFilterKinds)
+export const isUnitFilterGoalPresence = includes(unitFilterGoalPresences)
 export const isUnitFilterRarity = includes(rarityOrder)
 export const isUnitFilterAttackType = includes(unitFilterAttackTypes)
 export const isUnitFilterSummons = includes(unitFilterSummons)
@@ -280,4 +285,10 @@ export interface UnitFilterTeams {
   options: readonly { value: string; label: string }[]
   value: readonly string[]
   onChange: (ids: string[]) => void
+}
+
+/** The Goals filter: units the player has goals for, or units they have none for. */
+export interface UnitFilterGoals {
+  value: UnitFilterGoalPresence | null
+  onChange: (value: UnitFilterGoalPresence | null) => void
 }

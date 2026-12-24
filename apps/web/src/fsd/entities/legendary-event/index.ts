@@ -30,6 +30,10 @@ export {
   type LegendaryEventRunStart,
 } from "./lib/run-dates"
 export {
+  nextAnnouncedLegendaryEventRun,
+  type AnnouncedLegendaryEventRun,
+} from "./lib/next-run"
+export {
   defeatAllIcon,
   type ObjectiveIcon as ObjectiveIconModel,
 } from "./lib/objective-label"
@@ -223,6 +227,8 @@ export {
   type ClearEstimateConfig,
   type ClearEstimateRoster,
 } from "./lib/clear-estimate"
+export { laneEstimateConfig } from "./lib/objective-factors"
+export { strongestTeam } from "./lib/strongest-team"
 export {
   previewRoster,
   type LegendaryEventGoalRef,

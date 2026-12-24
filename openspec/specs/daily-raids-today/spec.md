@@ -330,19 +330,31 @@ Assumptions this requirement depends on:
 
 ### Requirement: Today groups raids by campaign
 
-Today's plan and Bonus Raids SHALL group their battles by campaign instead of by upgrade, within each goal group (or the one combined list with Combine goals), so the player can raid one campaign's battles in a row. Groups and rows SHALL keep the schedule's priority order ("Today orders upgrades by urgency", with same-campaign upgrades of similar energy already pulled together): going down that order, a run of consecutive upgrades forms a cluster while each next upgrade has a planned location in a campaign the cluster already holds; within a cluster, every planned location SHALL join its campaign's group, groups in the order their campaign first appears and rows in the upgrades' order. A location of a later cluster SHALL NOT be pulled up into an earlier group; it starts a group of its own, which joins the group right before it only when that is the same campaign. A location listed more than once for one upgrade shows once, and a location with no real attempts left today is left out as before. At or above the 768px breakpoint the campaign groups fill the plan card's width in 20rem columns.
+Today's plan and Bonus Raids SHALL group their battles by campaign instead of by upgrade, within each goal group (or the one combined list with Combine goals), so the player can raid one campaign's battles in a row. Each campaign (with its difficulty) SHALL show as one group holding every planned location in it, however far apart its upgrades are in the schedule's order: groups SHALL go in the order their campaign first appears in that order ("Today orders upgrades by urgency") and rows in the upgrades' order. Today's plan and Bonus Raids SHALL stay separate lists, and entries revealed by Bonus Raids' "Show more" SHALL join their campaign's group already on screen. With Sort: Rarity, a location SHALL only join a group when that puts it above no higher-rarity row, so a campaign can show again for a lower rarity. A location listed more than once for one upgrade shows once, and a location with no real attempts left today is left out as before. At or above the 768px breakpoint the campaign groups fill the plan card's width in 20rem columns.
 
 #### Scenario: One header per campaign, one row per battle
 
 - **GIVEN** today's top upgrades are farmed at Saim-Hann Elite 38 and Saim-Hann Mirror Elite 4, Saim-Hann Elite 37 and Saim-Hann Mirror Elite 3, Saim-Hann Elite 36 and Saim-Hann Mirror Elite 2, then Saim-Hann Elite 22, then Indomitus Elite 15 and Indomitus Elite 25, then much later Saim-Hann Mirror Elite 27
 - **WHEN** Today renders
-- **THEN** a "Saim-Hann Elite" group lists Battle 38, 37, 36 and 22, then a "Saim-Hann Mirror Elite" group lists Battle 4, 3 and 2, then an "Indomitus Elite" group lists Battle 15 and 25, and Saim-Hann Mirror Elite 27 comes after them in a group of its own, each row ending with its upgrade's icon and owned/target count
+- **THEN** a "Saim-Hann Elite" group lists Battle 38, 37, 36 and 22, then a "Saim-Hann Mirror Elite" group lists Battle 4, 3, 2 and 27, then an "Indomitus Elite" group lists Battle 15 and 25, each row ending with its upgrade's icon and owned/target count
 
 #### Scenario: A later upgrade's battle joins its campaign's group
 
 - **GIVEN** today's top upgrade is farmed at Saim-Hann Elite 33, the next at Indomitus Mirror Elite 12 and Saim-Hann Elite 11, then one at Indomitus 19
 - **WHEN** Today renders
 - **THEN** a "Saim-Hann Elite" group lists Battle 33 and 11, followed by Indomitus Mirror Elite 12 and Indomitus 19, each alone in its group as one row naming the location in full
+
+#### Scenario: An upgrade farmed elsewhere does not split a campaign
+
+- **GIVEN** Combine goals is on and today's upgrades, in order, are farmed at Indomitus Mirror Elite 11 and Octarius Elite 12, then Saim-Hann Mirror Elite 28 and Indomitus Elite 9, then Octarius Elite 25 and Indomitus Mirror Elite 23, then Indomitus Elite 34
+- **WHEN** Today renders
+- **THEN** it shows four groups: Indomitus Mirror Elite with Battle 11 and 23, Octarius Elite with Battle 12 and 25, Saim-Hann Mirror Elite 28, and Indomitus Elite with Battle 9 and 34
+
+#### Scenario: Sort by rarity keeps lower rarities below
+
+- **GIVEN** Sort is Rarity and today's upgrades are a Mythic one at Indomitus Elite 1 and Fall of Cadia Elite 2, a Legendary one at Fall of Cadia Elite 4 and a Common one at Indomitus Elite 3
+- **WHEN** Today renders
+- **THEN** it shows Indomitus Elite 1, then Fall of Cadia Elite with Battle 2 and 4, then Indomitus Elite 3
 
 ### Requirement: Raid grouping is picked once and remembered per device
 
@@ -551,7 +563,7 @@ Assumptions this requirement depends on:
 
 ### Requirement: Material icons open their details
 
-On Dailies > Raids (Today's plan and Bonus raids, both Group by options) and in Home's Daily raids rows, a material's icon SHALL be a button that names the material in a tooltip on desktop hover and, when clicked or tapped, opens the shared material details (`daily-raids-plan` "Material details list every source"): a popover beside the icon on desktop, a content-height bottom sheet on a phone, titled with the material's name. For a Raids or Home icon the details SHALL show the material's owned / target over every goal in the run, the units that need it in goal-priority order ("Needed by …"; the units from the plan's later days when today doesn't raid it), a "Raids" list of today's raids for it across all its nodes as Plan > Schedule's day 1 has them, and every other source. A material icon outside a ready plan run (loading, or a list with no plan) only names its material.
+On Dailies > Raids (Today's plan and Bonus raids, both Group by options) and in Home's Daily raids rows, a material's icon SHALL be a button that names the material in a tooltip on desktop hover and, when clicked or tapped, opens the shared material details (`daily-raids-plan` "Material details list every source"): a popover beside the icon on desktop, a content-height bottom sheet on a phone, titled with the material's name. For a Raids or Home icon the details SHALL show the material's owned / target over every goal in the run, the units of every goal that total counts in goal-priority order ("Needed by …"), whether or not today raids it for them and including a goal the held stock already covers, a "Raids" list of today's raids for it across all its nodes as Plan > Schedule's day 1 has them, and every other source. A material icon outside a ready plan run (loading, or a list with no plan) only names its material.
 
 #### Scenario: A material opened from Today's plan
 
@@ -563,6 +575,12 @@ On Dailies > Raids (Today's plan and Bonus raids, both Group by options) and in 
 
 - **WHEN** the user taps a material icon below the 768px breakpoint
 - **THEN** the same details open in a bottom sheet titled with the material's name
+
+#### Scenario: A goal the stock covers is still named
+
+- **GIVEN** Yazaghor (priority 1) needs 8 Hypermaterial Shifters and Ahriman (priority 2) needs 24, and the player holds 8, which go to Yazaghor
+- **WHEN** the user opens Hypermaterial Shifter's details on Raids
+- **THEN** they show "8 of 32 owned" (8 + 24 = 32) and "Needed by Yazaghor, Ahriman", though today's raids are for Ahriman alone
 
 ### Requirement: Today's Attempts section
 
@@ -981,11 +999,11 @@ Campaign names and node labels in Today's schedule rows, and in the shared locat
 
 Today SHALL show a quick-filter chip row, captioned "Plan options" (they change how today's plan is built, not which rows are shown, so they are not called filters), on the page toolbar's chip row below the Find and View controls, with two chips: **Fewer raids** and **Combine goals**. Either, both or neither MAY be on. Each chip SHALL carry a tooltip explaining what it does, and while a chip is on Today SHALL show one line under the row stating what it changes. The state SHALL be remembered per device (in this browser's storage, not the URL), so reload and opening Today again from the navigation restore the last chips chosen on this device; the HSE and HRE tabs show the same chips. It SHALL NOT be read from or written to the URL; unknown stored values are ignored.
 
-The chips SHALL change only Today's plan and Bonus Raids (including the raids-left list after the daily energy limit). Plan > Schedule, Goals estimates and dates, Insights, the HSE and HRE tabs and the Home raids widget SHALL be computed as if both chips were off. The chips combine with the applied Raids Filters.
+The chips SHALL change only Today's plan and Bonus Raids (including the raids-left list after the daily energy limit), except that Combine goals SHALL also apply to Plan > Schedule and to the "In your plan" line of the material details on the pages that show the chips (`daily-raids-plan` "Schedule follows Combine goals"). Goals estimates and dates, Insights, the HSE and HRE tabs' lists and the Home raids widget SHALL be computed as if both chips were off, and so SHALL Plan > Schedule for Fewer raids. The chips combine with the applied Raids Filters.
 
 **Fewer raids**: after the preferred nodes are chosen (least energy per item among nodes that pass the Raids Filters), only the node(s) with the highest energy cost per battle SHALL be kept. Tied nodes left after that keep the expected-gold ordering. A goal's pinned farm locations SHALL be used as chosen.
 
-**Combine goals** (in the spirit of V1's "By total materials" farm order): Today SHALL plan raids as if every in-scope goal (all goals, or the selected project's goals) were one goal, ignoring goal priority when spending energy. Inventory SHALL still be allocated to goals in priority order, and shop and Onslaught supply SHALL still be applied per goal in priority order. The remaining need of every in-scope goal, summed per resource across all of the goal's stages, SHALL form one pool, and the day's energy SHALL be spent on that pool longest-to-finish resource first (then greatest energy cost), with each node's daily attempt cap shared as usual. A resource SHALL be farmed at the nodes chosen for the highest-priority goal that needs it. Each raid entry SHALL be credited to the highest-priority goal still needing that resource (for goal totals). Today's plan and Bonus Raids SHALL then be shown as one combined list with no goal headers, ordered by each resource's pooled urgency: the days to finish it, longest first, then the energy to clear the resource's whole pooled need at the nodes it is farmed at, most first (the same order a goal group uses), with same-campaign upgrades of similar energy kept together as described under "Today and Bonus Raids prioritize long-running resources". Bonus Raids' top-entries cut SHALL be taken from that order. Each resource card SHALL show the have/need over every in-scope goal. This overrides "Today and Bonus Raids prioritize long-running resources" and goal-by-goal spending while the chip is on.
+**Combine goals** (in the spirit of V1's "By total materials" farm order): Today SHALL plan raids as if every in-scope goal (all goals, or the selected project's goals) were one goal, ignoring goal priority when spending energy. Inventory SHALL still be allocated to goals in priority order, and shop and Onslaught supply SHALL still be applied per goal in priority order. The remaining need of every in-scope goal, summed per resource across all of the goal's stages, SHALL form one pool, and the day's energy SHALL be spent on that pool longest-to-finish resource first (then greatest energy cost), with each node's daily attempt cap shared as usual. A resource SHALL be farmed at the nodes chosen for the highest-priority goal that needs it. Each raid entry SHALL be credited to the highest-priority goal still needing that resource (for goal totals). The Today's plan card's header SHALL then say "all goals as one list" instead of "goal priority order". Today's plan and Bonus Raids SHALL then be shown as one combined list with no goal headers, ordered by each resource's pooled urgency: the days to finish it, longest first, then the energy to clear the resource's whole pooled need at the nodes it is farmed at, most first (the same order a goal group uses), with same-campaign upgrades of similar energy kept together as described under "Today and Bonus Raids prioritize long-running resources". Bonus Raids' top-entries cut SHALL be taken from that order. Each resource card SHALL show the have/need over every in-scope goal. This overrides "Today and Bonus Raids prioritize long-running resources" and goal-by-goal spending while the chip is on.
 
 #### Scenario: Chips off
 
@@ -1003,7 +1021,7 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 
 - **GIVEN** goal A (priority 1) needs a material that finishes in 2 days and goal B (priority 2) needs a Legendary material that takes 9 days, and the day's energy covers only one of them
 - **WHEN** Combine goals is on
-- **THEN** Today raids goal B's Legendary material, listed first in one combined list with no goal headers, and the note under the row says Plan and Goals dates still follow goal priority
+- **THEN** Today raids goal B's Legendary material, listed first in one combined list with no goal headers, and the note under the row says Plan › Schedule follows the same list while Goals dates still follow goal priority
 
 #### Scenario: Combine goals pools all stages
 
@@ -1019,7 +1037,7 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 #### Scenario: Other surfaces ignore the chips
 
 - **GIVEN** a chip is on
-- **THEN** Plan > Schedule, Goals, Insights, the HSE and HRE tabs and the Home raids widget are unchanged
+- **THEN** Goals, Insights, the HSE and HRE tabs' lists and the Home raids widget are unchanged, and Plan > Schedule changes only for Combine goals
 
 #### Scenario: State remembered per device
 
@@ -1028,7 +1046,7 @@ The chips SHALL change only Today's plan and Bonus Raids (including the raids-le
 
 ### Requirement: Today lists today's Onslaught runs
 
-The Raids tab SHALL show an "Onslaught" card in the dashboard (see "Today lays out its sections as a dashboard"), listing one row per unit that today's plan spends Onslaught tokens on, with its expected runs and shards, in goal-priority order. The runs SHALL come from the same plan run as Today's raids, so tokens are shared across goals in priority order exactly as Plan > Schedule's day 1 shows them. The card header SHALL show the whole tokens to spend today: the sum of the rows' expected runs, rounded up. The Onslaught glance tile SHALL show the same whole-token total. When no goal needs an Onslaught run today, neither the card nor the tile SHALL be shown. Raids Filters SHALL NOT affect it.
+The Raids tab SHALL show an "Onslaught" card in the dashboard (see "Today lays out its sections as a dashboard"), listing one row per unit that today's plan spends Onslaught tokens on, with its expected runs and shards, in goal-priority order. The runs SHALL come from the same plan run as Today's raids, so tokens are shared across goals in priority order exactly as Plan > Schedule's day 1 shows them. The card header SHALL show the whole tokens to spend today: the sum of the rows' expected runs, rounded up. The Onslaught glance tile SHALL show the same whole-token total. When no goal needs an Onslaught run today, neither the card nor the tile SHALL be shown. Raids Filters SHALL NOT affect it. The card and the tile SHALL NOT depend on raids: they SHALL be shown whenever today has an Onslaught run, also when no goal needs a raid or every node the goals farm is raided out today.
 
 Assumptions:
 
@@ -1053,6 +1071,18 @@ Worked example: goal g1 (priority 1, Bellator) is planned 1.2 runs for 6 expecte
 - **WHEN** the user runs the Today tour with the Onslaught card shown
 - **THEN** a localized step explains the card, on desktop and mobile
 
+#### Scenario: Only Onslaught is left to farm
+
+- **GIVEN** the only in-scope goal is an Ascension goal whose only selected source is Onslaught
+- **WHEN** the user opens Raids
+- **THEN** the Onslaught card and tile show today's runs, and Today's plan says the active goals have no farmable campaign needs
+
+#### Scenario: Every node is raided out today
+
+- **GIVEN** one goal needs Onslaught runs, another needs raids, and every node the second farms has no attempts left today
+- **WHEN** the user opens Raids
+- **THEN** the Onslaught card and tile still show today's runs, and Today's plan says no raids are left for today
+
 ### Requirement: Today lays out its sections as a dashboard
 
 On Dailies › Raids, Today SHALL show, from top to bottom: the page toolbar, a row of glance tiles (see "Today shows glance tiles"), and a grid of cards: Today's plan, Bonus raids, Shop recommendations, Onslaught and Today's attempts. Each card SHALL be a named region with its own level-2 heading.
@@ -1065,7 +1095,7 @@ The card grid SHALL size its tracks from the width of the page content, not the 
 - at least 42rem: two tracks. Today's plan spans both, and the two stacks form the second row side by side in the same pairs;
 - below 42rem: one track, with every card stacked.
 
-Cards SHALL keep their own height. A card that sits under another in a stack SHALL start directly below it, and a card that is not rendered SHALL let the next card in its stack move up. The reading and keyboard focus order SHALL be Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts at every track count, and it SHALL match the visual order.
+Cards SHALL keep their own height, except Today's plan while it is held (see "The cards below Today's plan stay in place"). A card that sits under another in a stack SHALL start directly below it, and a card that is not rendered SHALL let the next card in its stack move up. The reading and keyboard focus order SHALL be Today's plan, Bonus raids, Shop recommendations, Onslaught, Today's attempts at every track count, and it SHALL match the visual order.
 
 On this page only, the content width cap SHALL be 150rem (2400px) instead of the app's default 100rem (1600px).
 
@@ -1232,3 +1262,57 @@ It is a real quick filter, not a planning option (Severyn, 2026-11): a shortcut 
 - **GIVEN** live progress names no active campaign event
 - **WHEN** Today loads with CE nodes only off
 - **THEN** the chip is not offered
+
+### Requirement: The cards below Today's plan stay in place
+
+When the raids change while Today is open (a sync, an edited goal) and a card below the plan is on screen, or would come onto it, that card SHALL stay where it is on screen instead of following the plan's new height. This SHALL apply wherever the cards sit below the plan (one and two tracks), and SHALL hold for the first card after the plan: Bonus raids while it is there, otherwise Shop recommendations. A Bonus raids card that newly appears SHALL NOT take its height from the plan.
+
+- A plan that gets shorter SHALL keep the freed height at the end of its card, up to two thirds of the screen's height; beyond that it takes its own height.
+- A plan that gets longer, or Bonus raids taking its place, SHALL show its first rows in the height it had, but at least 18rem, with a "Show all N" control for the rest, N being the raids in the list. It SHALL be shown in full when shortening it would hide no more than the control itself covers. When Bonus raids stands there cut to its top entries, the control SHALL read "Show more" instead. Keyboard focus moving into the hidden rows SHALL show the whole list, and activating the control SHALL move focus to the first row that was hidden. When the plan is above the screen it SHALL grow in full, with the page scrolled along so that the cards on screen stay in place, also in browsers without scroll anchoring.
+- A move of 16px or less SHALL be left alone.
+- A list that follows a loading or failed plan, or one with no raids left, and a list the player changed (Group by, Sort, the daily energy), SHALL take its own height.
+- The page's scroll position SHALL NOT change when a shorter plan would end the page above it.
+
+The plan SHALL take its own height again once the cards below are off the bottom of the screen both with and without the hold, when the player activates "Show all N", and when the project, plan options, Raids Filters, Group by, Sort, the daily energy or the page's width change. At the daily reset the new day's plan SHALL take its own height and Bonus raids SHALL open on its top 3 again, while an open battle dialog or material drawer stays open.
+
+#### Scenario: A sync removes raided nodes
+
+- **GIVEN** a phone with the end of Today's plan and the Bonus raids card on screen
+- **WHEN** a sync lands and three nodes leave the plan
+- **THEN** the Bonus raids card stays where it is, and the plan card keeps the freed height below its last row
+
+#### Scenario: A sync reaches the energy limit
+
+- **GIVEN** a phone with the Bonus raids and Shop recommendations cards on screen below the plan
+- **WHEN** a sync lands with the daily energy spent, so every bonus raid left today takes the plan's place
+- **THEN** Shop recommendations stays where it is, and the list shows its first rows with "Show all N" at its end
+
+#### Scenario: Showing the whole list
+
+- **GIVEN** a list shortened this way
+- **WHEN** the player activates "Show all N"
+- **THEN** every row is shown, the cards below move down, and focus is on the first row that was hidden
+
+#### Scenario: Tabbing past the end of a shortened list
+
+- **GIVEN** a list shortened this way
+- **WHEN** a keyboard user tabs from its last visible row to the next one
+- **THEN** the whole list is shown, with that row focused and in view
+
+#### Scenario: Bonus raids appears
+
+- **GIVEN** a plan with no Bonus raids card below it
+- **WHEN** a sync adds the Bonus raids card and leaves the plan as it was
+- **THEN** the plan is still shown in full
+
+#### Scenario: Nothing below is on screen
+
+- **GIVEN** the plan reaches below the bottom of the screen
+- **WHEN** a sync makes it longer
+- **THEN** it takes its own height at once, with no "Show all N"
+
+#### Scenario: Left open overnight
+
+- **GIVEN** an installed app left open on Today, with most of the plan raided
+- **WHEN** the player opens it again after the daily reset
+- **THEN** the new day's plan is shown in full
