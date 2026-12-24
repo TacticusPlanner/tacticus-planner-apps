@@ -5,8 +5,12 @@ import { lazy } from "react"
 import { Navigate } from "react-router"
 import type { RouteObject } from "react-router"
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import { redirectOnlyHandle, tabQueryHandle } from "@/shared/analytics"
 import { preloadOnMatch } from "@/shared/lib"
+
+import { RAID_BOSSES_TABS } from "./model/raid-bosses/raid-bosses-search"
+import { LIBRARY_SHOP_IDS } from "./model/shops/library-shop-ids"
+import { CHARACTER_UNIT_TABS, MOW_UNIT_TABS } from "./model/unit/unit-page-tabs"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
 // never statically pulls the layout into the entry chunk).
@@ -89,6 +93,11 @@ export const routes: RouteObject[] = [
     path: "characters/:entityId",
     element: <CharacterUnitPage />,
     loader: preloadOnMatch(loadCharacterUnitPage),
+    handle: tabQueryHandle({
+      param: "tab",
+      tabs: CHARACTER_UNIT_TABS,
+      defaultTab: "details",
+    }),
   },
   {
     path: "machines-of-war",
@@ -99,6 +108,11 @@ export const routes: RouteObject[] = [
     path: "machines-of-war/:entityId",
     element: <MowUnitPage />,
     loader: preloadOnMatch(loadMowUnitPage),
+    handle: tabQueryHandle({
+      param: "tab",
+      tabs: MOW_UNIT_TABS,
+      defaultTab: "details",
+    }),
   },
   {
     path: "items",
@@ -132,11 +146,21 @@ export const routes: RouteObject[] = [
     path: "raid-bosses",
     element: <RaidBossesPage />,
     loader: preloadOnMatch(loadRaidBossesPage),
+    handle: tabQueryHandle({
+      param: "tab",
+      tabs: RAID_BOSSES_TABS,
+      defaultTab: "details",
+    }),
   },
   {
     path: "raid-bosses/:entityId",
     element: <RaidBossesPage />,
     loader: preloadOnMatch(loadRaidBossesPage),
+    handle: tabQueryHandle({
+      param: "tab",
+      tabs: RAID_BOSSES_TABS,
+      defaultTab: "details",
+    }),
   },
   // Shops is a standalone reference route, not an entity collection — no `/:entityId` variant, so it
   // is outside the `library-entity-routes` contract.
@@ -144,6 +168,11 @@ export const routes: RouteObject[] = [
     path: "shops",
     element: <ShopsBrowsePage />,
     loader: preloadOnMatch(loadShopsBrowsePage),
+    handle: tabQueryHandle({
+      param: "shop",
+      tabs: LIBRARY_SHOP_IDS,
+      defaultTab: "guild",
+    }),
   },
   // Offers is a standalone reference route like Shops: the open offer is a `?offer=` dialog.
   {

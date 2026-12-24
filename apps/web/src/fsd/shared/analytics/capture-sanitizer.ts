@@ -14,16 +14,22 @@ let reportedRoutePattern: string | null = null
 let previousRoutePattern: string | null = null
 // The pattern of every concrete path reported this page load. Web vitals are sent up to 5 s after
 // they are measured, often after the user has moved on, so their URLs are matched to the pattern
-// of their own path rather than the current one. One short entry per path visited.
+// of their own path rather than the current one. A page that keeps its tab in the query has one
+// pattern per tab, so each path is also kept with its query. Short entries, never sent.
 const patternByPath = new Map<string, string>()
+const patternByPathAndQuery = new Map<string, string>()
 
 export function setReportedRoutePattern(
   routePattern: string,
-  pathname?: string
+  pathname?: string,
+  search = ""
 ) {
   previousRoutePattern = reportedRoutePattern
   reportedRoutePattern = routePattern
-  if (pathname) patternByPath.set(pathname, routePattern)
+  if (pathname) {
+    patternByPath.set(pathname, routePattern)
+    patternByPathAndQuery.set(pathname + search, routePattern)
+  }
   recordRouteChange(routePattern)
 }
 
@@ -32,14 +38,20 @@ export function resetReportedRoutePattern() {
   reportedRoutePattern = null
   previousRoutePattern = null
   patternByPath.clear()
+  patternByPathAndQuery.clear()
   resetWebVitalsRoutes()
 }
 
-// The route pattern for a page URL: its own path's pattern when that path was reported, otherwise
-// the current one.
+// The route pattern for a page URL: that of its own path and query, else the latest one of its path,
+// when they were reported, otherwise the current one.
 function patternFor(url: string): string | null {
   if (!URL.canParse(url)) return reportedRoutePattern
-  return patternByPath.get(new URL(url).pathname) ?? reportedRoutePattern
+  const { pathname, search } = new URL(url)
+  return (
+    patternByPathAndQuery.get(pathname + search) ??
+    patternByPath.get(pathname) ??
+    reportedRoutePattern
+  )
 }
 
 // Properties holding the page's own URL, which get the route pattern instead of the concrete path.

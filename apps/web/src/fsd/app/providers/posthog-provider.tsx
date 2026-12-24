@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from "react"
 import type { ReactNode } from "react"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
-import { useMatches } from "react-router"
+import { useLocation, useMatches } from "react-router"
 import type { Params } from "react-router"
 
 import { useIsAuthenticated } from "@azure/msal-react"
@@ -12,6 +12,7 @@ import type { ShownApiError } from "@/shared/api"
 import {
   AnalyticsProvider,
   isFixedParamValue,
+  reportedQueryTab,
   reportsPageView,
   useAnalyticsActions,
   watchRageTaps,
@@ -34,10 +35,15 @@ import { mapJournaledAuthStepToEvent } from "./auth-step-event"
 // one value that can itself contain "/" (e.g. "foo/bar/baz" for a three-segment miss), so segment-only
 // matching would leave a multi-segment splat - and any id-like value inside it - unredacted. Longest
 // values are replaced first so a shorter param's value can't partially match inside a longer one.
+//
+// A page that keeps its tab in the query (`tabQueryHandle`) gets that tab as a last segment.
 function toRoutePattern(
-  pathname: string,
-  params: Params,
-  handle: unknown
+  {
+    pathname,
+    params,
+    handle,
+  }: { pathname: string; params: Params; handle?: unknown },
+  search: string
 ): string {
   const definedParams = Object.entries(params).filter(
     (entry): entry is [string, string] =>
@@ -45,10 +51,12 @@ function toRoutePattern(
   )
   definedParams.sort(([, a], [, b]) => b.length - a.length)
 
-  return definedParams.reduce((pattern, [name, value]) => {
+  const pattern = definedParams.reduce((current, [name, value]) => {
     const placeholder = name === "*" ? "*" : `:${name}`
-    return pattern.split(value).join(placeholder)
+    return current.split(value).join(placeholder)
   }, pathname)
+  const queryTab = reportedQueryTab(handle, search)
+  return queryTab === null ? pattern : `${pattern}/${queryTab}`
 }
 
 // Error text can carry request URLs; their query strings may hold ids or tokens, so they are cut.
@@ -87,6 +95,7 @@ function PostHogIdentity({
     useAnalyticsActions()
   const isMobile = useIsMobile()
   const matches = useMatches()
+  const { search } = useLocation()
 
   // Missing/undefined analyticsId (an unresolved account, an account-load error, or an apps
   // deployed-before-api mismatch) is treated exactly like "not identified" - no crash, no capture.
@@ -156,7 +165,7 @@ function PostHogIdentity({
   const leafMatch = matches.at(-1)
   const routePattern =
     leafMatch && reportsPageView(leafMatch.handle)
-      ? toRoutePattern(leafMatch.pathname, leafMatch.params, leafMatch.handle)
+      ? toRoutePattern(leafMatch, search)
       : undefined
 
   // Friction signals (spec: product-analytics), only while identified and loaded: rage taps on the

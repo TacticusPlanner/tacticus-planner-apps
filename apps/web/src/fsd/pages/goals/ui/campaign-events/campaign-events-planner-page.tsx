@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { LockKeyhole } from "lucide-react"
 import { Link } from "react-router"
 import { useTranslation } from "react-i18next"
@@ -14,6 +13,7 @@ import {
   useProjects,
 } from "@/entities/project"
 import { usePlanInsights } from "@/features/goal-planning"
+import { useSearchParamState } from "@/shared/lib"
 import {
   CountBadge,
   EmptyState,
@@ -44,7 +44,12 @@ export function CampaignEventsPlannerPage() {
   const { t } = useTranslation()
   const projects = useProjects()
   const [projectId, setProjectId] = useLinkedSelectedProjectId(projects)
-  const [tier, setTier] = useState<EventTrackTab>("event")
+  // In the URL, so a link or a reload keeps the tab, and analytics can name it.
+  const [tier, setTier] = useSearchParamState<EventTrackTab>(
+    "track",
+    isEventTrackTier,
+    "event"
+  )
   const schedule = useCampaignEventSchedule()
   useCampaignEventsPlannerTutorial()
 

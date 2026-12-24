@@ -179,6 +179,10 @@ One row directly under the header, three fixed slots, left to right:
 - Tabs stay tabs on a phone. They never turn into a select, a grid or wrapped
   rows.
 - Pills and segmented buttons are never tabs.
+- A page's own tabs (`pageLevel`) live in the URL, as a path segment or a query
+  parameter, so links and reloads keep them. When the tab isn't a static route,
+  declare it on the route's `handle` (`fixedParamsHandle` or `tabQueryHandle`
+  from `@/shared/analytics`), so page views and web vitals name it.
 - Section navigation (the strip under the mobile header) is app chrome, not
   page tabs.
 

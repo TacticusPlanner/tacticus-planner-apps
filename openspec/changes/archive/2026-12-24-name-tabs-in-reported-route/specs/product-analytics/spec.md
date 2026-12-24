@@ -14,6 +14,21 @@ Where a route declares that a parameter only takes values from a fixed list (a p
 - **WHEN** an identified user opens `/legendary-events/shadowsun/anything-else`
 - **THEN** the `$pageview` is reported for `/legendary-events/:eventId/:tab`
 
+### Requirement: A page's query tab is part of the reported route
+
+Where a page keeps its tab in a query parameter, its route SHALL declare the parameter, its tabs and the default one, and the reported route pattern SHALL end with the open tab as an extra segment. The default tab, and a value that is no tab, SHALL report the route alone. No other query value SHALL be reported.
+
+#### Scenario: A query tab is a route of its own
+
+- **WHEN** an identified user opens `/library/raid-bosses/Hive` and then switches to its Meta tab (`?tab=meta&season=…`)
+- **THEN** one `$pageview` is reported for `/library/raid-bosses/:entityId` and one for `/library/raid-bosses/:entityId/meta`, and neither carries the boss or the season
+
+#### Scenario: A metric measured before a tab switch
+
+- **GIVEN** an identified user loads `/library/shops?shop=war` and switches to the Guild tab before that page's LCP is sent
+- **WHEN** the LCP metric is reported
+- **THEN** it is reported against `/library/shops/war`
+
 ## MODIFIED Requirements
 
 ### Requirement: Web vitals are reported with diagnostic attribution

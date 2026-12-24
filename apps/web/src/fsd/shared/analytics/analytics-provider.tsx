@@ -188,7 +188,11 @@ export function useAnalyticsActions() {
       }
       switch (event.type) {
         case "page_view":
-          setReportedRoutePattern(event.routePattern, window.location.pathname)
+          setReportedRoutePattern(
+            event.routePattern,
+            window.location.pathname,
+            window.location.search
+          )
           client.capture("$pageview", {
             route_pattern: event.routePattern,
             route_group: event.routeGroup,

@@ -9,7 +9,9 @@ export {
   fixedParamsHandle,
   isFixedParamValue,
   redirectOnlyHandle,
+  reportedQueryTab,
   reportsPageView,
+  tabQueryHandle,
 } from "./route-handle"
 export { watchRageTaps } from "./rage-tap"
 export type { RageTap } from "./rage-tap"

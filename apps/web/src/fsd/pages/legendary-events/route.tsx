@@ -4,10 +4,11 @@
 import { lazy } from "react"
 import type { RouteObject } from "react-router"
 
-import { fixedParamsHandle } from "@/shared/analytics"
+import { fixedParamsHandle, tabQueryHandle } from "@/shared/analytics"
 import { preloadOnMatch } from "@/shared/lib"
 
 import { LEGENDARY_EVENT_TABS } from "./model/legendary-event/legendary-event-tabs"
+import { TIER_LIST_KINDS } from "./model/tier-list/tier-list-kinds"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
 // never statically pulls the layout into the entry chunk).
@@ -65,6 +66,11 @@ export const routes: RouteObject[] = [
     path: "tier-list",
     element: <TierListPage />,
     loader: preloadOnMatch(loadTierListPage),
+    handle: tabQueryHandle({
+      param: "list",
+      tabs: TIER_LIST_KINDS,
+      defaultTab: "heroes",
+    }),
   },
   {
     path: ":eventId/plan/edit",

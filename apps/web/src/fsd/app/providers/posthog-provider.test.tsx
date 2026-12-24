@@ -27,8 +27,10 @@ type Match = {
   handle?: unknown
 }
 const matches = vi.fn<() => Match[]>(() => [])
+const search = vi.fn(() => "")
 vi.mock("react-router", () => ({
   useMatches: () => matches(),
+  useLocation: () => ({ search: search() }),
 }))
 
 const identifyUser = vi.fn()
@@ -46,7 +48,11 @@ vi.mock("@/shared/analytics", async (importOriginal) => ({
   }),
 }))
 
-import { fixedParamsHandle, redirectOnlyHandle } from "@/shared/analytics"
+import {
+  fixedParamsHandle,
+  redirectOnlyHandle,
+  tabQueryHandle,
+} from "@/shared/analytics"
 import { reportError } from "@/shared/lib"
 
 import { PostHogProvider } from "./posthog-provider"
@@ -83,6 +89,7 @@ afterEach(() => {
   isMobile.mockReturnValue(false)
   isReady.mockReturnValue(true)
   matches.mockReturnValue([])
+  search.mockReturnValue("")
 })
 
 describe("PostHogProvider identity lifecycle", () => {
@@ -288,6 +295,38 @@ describe("PostHogProvider page-view capture", () => {
 
       expect(reportedRoutes()).toEqual(["/legendary-events/:eventId/:tab"])
     })
+  })
+
+  it("reports a tab kept in the query as its own route, without the query", () => {
+    useCurrentUserMock.mockReturnValue({
+      state: successState("analytics-id-1"),
+    })
+    matches.mockReturnValue([
+      {
+        pathname: "/library/raid-bosses/Hive",
+        params: { entityId: "Hive" },
+        handle: tabQueryHandle({
+          param: "tab",
+          tabs: ["details", "meta"],
+          defaultTab: "details",
+        }),
+      },
+    ])
+    const { rerender } = renderProvider("/library")
+    // The default tab spelled out, and a value that is no tab, are still the same route.
+    for (const query of ["?tab=details", "?tab=typed", "?tab=meta&season=s1"]) {
+      search.mockReturnValue(query)
+      rerender(
+        <PostHogProvider routeGroup="/library">
+          <div>content</div>
+        </PostHogProvider>
+      )
+    }
+
+    expect(reportedRoutes()).toEqual([
+      "/library/raid-bosses/:entityId",
+      "/library/raid-bosses/:entityId/meta",
+    ])
   })
 
   it("derives route_group from the routeGroup prop, one per top-level section", () => {

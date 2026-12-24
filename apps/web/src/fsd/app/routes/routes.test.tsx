@@ -5,6 +5,7 @@ import {
   Navigate,
   Route,
   Routes,
+  matchRoutes,
   useLocation,
 } from "react-router"
 import type { RouteObject } from "react-router"
@@ -12,7 +13,11 @@ import { describe, expect, it, vi } from "vitest"
 
 import { InteractionStatus } from "@azure/msal-browser"
 
-import { isFixedParamValue, redirectOnlyHandle } from "@/shared/analytics"
+import {
+  isFixedParamValue,
+  redirectOnlyHandle,
+  reportedQueryTab,
+} from "@/shared/analytics"
 import { render, screen } from "@/test/render"
 
 vi.mock("@azure/msal-react", () => ({
@@ -125,6 +130,25 @@ describe("app routes", () => {
     expect(isFixedParamValue(eventPage?.handle, "tab", "run")).toBe(true)
     expect(isFixedParamValue(eventPage?.handle, "tab", "typed")).toBe(false)
     expect(isFixedParamValue(eventPage?.handle, "eventId", "run")).toBe(false)
+  })
+
+  it.each([
+    ["/legendary-events/tier-list", "?list=enemies", "enemies"],
+    ["/library/characters/bloodDante", "?tab=rankup", "rankup"],
+    [
+      "/library/machines-of-war/astraOrdnanceBattery",
+      "?tab=upgrades",
+      "upgrades",
+    ],
+    ["/library/raid-bosses", "?tab=meta", "meta"],
+    ["/library/raid-bosses/Hive", "?tab=seasons", "seasons"],
+    ["/library/shops", "?shop=war", "war"],
+    ["/plan/campaign-events", "?track=extremis", "extremis"],
+    ["/plan/event-shop/anniversary", "?tab=missions", "missions"],
+  ])("lets analytics name the query tab of %s", (pathname, search, tab) => {
+    const handle = matchRoutes(routes, pathname)?.at(-1)?.route.handle
+    expect(reportedQueryTab(handle, search)).toBe(tab)
+    expect(reportedQueryTab(handle, "")).toBeNull()
   })
 
   it("keeps the guild boundary on the Guild group and serves Guild War beside it", () => {

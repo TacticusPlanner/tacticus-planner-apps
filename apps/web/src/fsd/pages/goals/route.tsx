@@ -5,8 +5,10 @@ import { lazy } from "react"
 import { Navigate } from "react-router"
 import type { RouteObject } from "react-router"
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import { redirectOnlyHandle, tabQueryHandle } from "@/shared/analytics"
 import { preloadOnMatch } from "@/shared/lib"
+
+import { EVENT_TRACK_TIERS } from "./model/campaign-events/event-tracks-view"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
 // never statically pulls the layout into the entry chunk).
@@ -74,5 +76,10 @@ export const routes: RouteObject[] = [
     path: "campaign-events",
     element: <CampaignEventsPlannerPage />,
     loader: preloadOnMatch(loadCampaignEventsPlannerPage),
+    handle: tabQueryHandle({
+      param: "track",
+      tabs: EVENT_TRACK_TIERS,
+      defaultTab: "event",
+    }),
   },
 ]

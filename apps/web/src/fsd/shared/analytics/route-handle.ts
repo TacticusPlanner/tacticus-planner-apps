@@ -36,3 +36,33 @@ export function isFixedParamValue(
   const { fixedParams } = handle as ReturnType<typeof fixedParamsHandle>
   return fixedParams[param]?.includes(value) ?? false
 }
+
+/** A page's tabs kept in a query parameter: its name, every tab, and the one shown without it. */
+type TabQuery = {
+  param: string
+  tabs: readonly string[]
+  defaultTab: string
+}
+
+/**
+ * Route `handle` for a page that keeps its tab in a query parameter (`?tab=meta`). Queries are never
+ * reported, so the tab is added to the reported route as a last segment
+ * (`/library/raid-bosses/:entityId/meta`). The default tab, and a value that is no tab, report the
+ * route alone, like the address without the parameter.
+ */
+export function tabQueryHandle(tabQuery: TabQuery) {
+  return { tabQuery }
+}
+
+/** The tab a page's query (`search`) opens beyond its default one, or null (see `tabQueryHandle`). */
+export function reportedQueryTab(
+  handle: unknown,
+  search: string
+): string | null {
+  if (typeof handle !== "object" || handle === null) return null
+  if (!("tabQuery" in handle)) return null
+  const { tabQuery } = handle as ReturnType<typeof tabQueryHandle>
+  const tab = new URLSearchParams(search).get(tabQuery.param)
+  if (tab === null || tab === tabQuery.defaultTab) return null
+  return tabQuery.tabs.includes(tab) ? tab : null
+}

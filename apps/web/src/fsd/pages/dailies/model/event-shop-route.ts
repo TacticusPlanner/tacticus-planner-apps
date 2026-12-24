@@ -28,8 +28,15 @@ export function defaultEventId(
 /** Phone < 768 px, tablet 768–1023 px, desktop ≥ 1024 px. */
 export type EventShopForm = "phone" | "tablet" | "desktop"
 
-export type EventShopTab =
-  "shop" | "milestones" | "missions" | "plan" | "rewards"
+/** Every tab of any form, the default first. */
+export const EVENT_SHOP_TABS = [
+  "shop",
+  "milestones",
+  "missions",
+  "plan",
+  "rewards",
+] as const
+export type EventShopTab = (typeof EVENT_SHOP_TABS)[number]
 
 const TABS_BY_FORM: Record<EventShopForm, readonly EventShopTab[]> = {
   desktop: ["shop", "milestones", "missions"],

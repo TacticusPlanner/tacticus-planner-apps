@@ -5,19 +5,13 @@ import type { ShopDayOfWeek } from "@workspace/game-catalog"
 
 import { useUpgradesById } from "@/entities/rank-lookup"
 import { shopRewardDisplay } from "@/entities/shops/reward"
-import { combineReadStates } from "@/shared/lib"
+import { combineReadStates, useSearchParamState } from "@/shared/lib"
 import { toById, useCatalogDataset } from "@/shared/local-data"
 
+import { LIBRARY_SHOP_IDS } from "./library-shop-ids"
+import type { LibraryShopId } from "./library-shop-ids"
 import { buildLibraryShopSlots } from "./library-shops.view-model"
 import type { LibraryShopSlotView } from "./library-shops.view-model"
-
-export const LIBRARY_SHOP_IDS = [
-  "guild",
-  "war",
-  "rogue-trader",
-  "crusade",
-] as const
-export type LibraryShopId = (typeof LIBRARY_SHOP_IDS)[number]
 
 export type LibraryShopsViewModel =
   | { status: "loading" }
@@ -31,6 +25,9 @@ export type LibraryShopsViewModel =
       slots: LibraryShopSlotView[]
     }
 
+const isLibraryShopId = (value: string) =>
+  (LIBRARY_SHOP_IDS as readonly string[]).includes(value)
+
 export function useLibraryShops(): LibraryShopsViewModel {
   // Scoped to the reward-display helper's namespaces (first-ns `shops`); the page's own `library:`
   // copy is translated by the subview components, not here.
@@ -41,7 +38,12 @@ export function useLibraryShops(): LibraryShopsViewModel {
     "equipmentItems",
   ])
   const [day, setDay] = useState<ShopDayOfWeek>(() => todayDow())
-  const [shopId, setShopId] = useState<LibraryShopId>("guild")
+  // In the URL, so a link or a reload keeps the shop, and analytics can name it.
+  const [shopId, setShopId] = useSearchParamState<LibraryShopId>(
+    "shop",
+    isLibraryShopId,
+    "guild"
+  )
   const read = combineReadStates(
     useCatalogDataset("shops", toById),
     useCatalogDataset("characters", toById),
