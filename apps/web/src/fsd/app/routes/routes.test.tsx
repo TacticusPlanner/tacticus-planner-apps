@@ -12,7 +12,7 @@ import { describe, expect, it, vi } from "vitest"
 
 import { InteractionStatus } from "@azure/msal-browser"
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import { isFixedParamValue, redirectOnlyHandle } from "@/shared/analytics"
 import { render, screen } from "@/test/render"
 
 vi.mock("@azure/msal-react", () => ({
@@ -115,6 +115,16 @@ describe("app routes", () => {
       ":eventId/:tab?",
     ])
     expect(findRoute(routes, "/events")).toBeUndefined()
+  })
+
+  it("lets analytics name the event page's tab but not the event", () => {
+    const section = findRoute(routes, "/legendary-events")
+    const eventPage = section?.children?.find(
+      (child) => child.path === ":eventId/:tab?"
+    )
+    expect(isFixedParamValue(eventPage?.handle, "tab", "run")).toBe(true)
+    expect(isFixedParamValue(eventPage?.handle, "tab", "typed")).toBe(false)
+    expect(isFixedParamValue(eventPage?.handle, "eventId", "run")).toBe(false)
   })
 
   it("keeps the guild boundary on the Guild group and serves Guild War beside it", () => {

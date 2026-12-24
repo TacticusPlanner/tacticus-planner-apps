@@ -291,6 +291,31 @@ describe("sanitizeCapture", () => {
       expect(properties.$pathname).toBe("/plan/goals")
     })
 
+    it("tells an event page's tabs apart", () => {
+      visit("/legendary-events/:eventId/run", 1000)
+      recordInteraction(7, 260, 1500)
+      visit("/legendary-events/:eventId/plan", 5000)
+      recordInteraction(8, 120, 6000)
+      const planUrl =
+        "https://tacticusplanner.app/legendary-events/:eventId/plan"
+
+      const { properties } = sanitizeCapture(
+        capture({
+          event: "$web_vitals",
+          properties: {
+            $current_url: planUrl,
+            $web_vitals_INP_value: 260,
+            $web_vitals_INP_event: { name: "INP", $current_url: planUrl },
+          },
+        })
+      )
+
+      expect(properties.web_vitals_inp_route).toBe(
+        "/legendary-events/:eventId/run"
+      )
+      expect(properties.$pathname).toBe("/legendary-events/:eventId/run")
+    })
+
     it("keeps one label per metric when CLS and INP come from different pages", () => {
       visit("/legendary-events/:eventId", 1000)
       visit("/home", 5000)

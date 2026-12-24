@@ -32,10 +32,8 @@ import { BattleInfoHost } from "./battles/battle-info-host"
 import { firstOpenBattleIndex } from "../../model/legendary-event/battles/battle-info-target"
 import { LaneBattlesLink, LaneOverviewFigures } from "./lane-overview"
 import { LeaderboardSection } from "./leaderboard/leaderboard-section"
-import type {
-  LegendaryEventPageViewModel,
-  LegendaryEventTab,
-} from "../../model/legendary-event/legendary-event-page.view-model"
+import type { LegendaryEventPageViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
+import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-tabs"
 import { LegendaryEventPlanEntry } from "./legendary-event-plan-entry"
 import { LaneSelector, LegendaryEventTabs } from "./legendary-event-tabs"
 import { CrossLaneLeaderboard } from "./overview/cross-lane-leaderboard"

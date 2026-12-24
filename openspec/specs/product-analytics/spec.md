@@ -224,9 +224,9 @@ While a user is identified, the client SHALL report Core Web Vitals (CLS, INP, L
 
 #### Scenario: A layout shift or slow interaction is sent from a later page
 
-- **GIVEN** an identified user's page shifts, or responds slowly to a tap, on `/legendary-events/:eventId/:tab`, and the user then moves to `/home`
+- **GIVEN** an identified user's page shifts, or responds slowly to a tap, on `/legendary-events/:eventId/run`, and the user then moves to `/home`
 - **WHEN** the CLS or INP value is sent from `/home` as the page is hidden
-- **THEN** the metric is labelled with `/legendary-events/:eventId/:tab`, the route open at its largest shift or at its slowest interaction, in its own `web_vitals_<metric>_route` property
+- **THEN** the metric is labelled with `/legendary-events/:eventId/run`, the route open at its largest shift or at its slowest interaction, in its own `web_vitals_<metric>_route` property
 - **AND** the event's own path is that route only when every metric it carries was measured there
 
 #### Scenario: A layout shift is attributed
@@ -438,3 +438,17 @@ The event SHALL carry the event id, the run, the points reached, the target poin
 - **GIVEN** a browser that never opened the event page during the run
 - **WHEN** the player opens it there after the run
 - **THEN** the event is reported with null forecast points, tokens left and hours left at sync
+
+### Requirement: A fixed-list route parameter is reported by value
+
+Where a route declares that a parameter only takes values from a fixed list (a page's tabs), the reported route pattern SHALL carry that value instead of the parameter's placeholder, so each tab is a route of its own in page views, web vitals and every other event that names its page. A value outside the list, and every parameter not declared this way, SHALL stay a placeholder.
+
+#### Scenario: Each tab of an event page is a route of its own
+
+- **WHEN** an identified user opens `/legendary-events/shadowsun/run` and then switches to the Plan tab
+- **THEN** one `$pageview` is reported for `/legendary-events/:eventId/run` and one for `/legendary-events/:eventId/plan`, and neither carries `shadowsun`
+
+#### Scenario: An event page address with an unknown tab
+
+- **WHEN** an identified user opens `/legendary-events/shadowsun/anything-else`
+- **THEN** the `$pageview` is reported for `/legendary-events/:eventId/:tab`

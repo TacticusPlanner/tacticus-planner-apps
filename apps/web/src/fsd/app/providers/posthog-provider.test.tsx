@@ -46,7 +46,7 @@ vi.mock("@/shared/analytics", async (importOriginal) => ({
   }),
 }))
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import { fixedParamsHandle, redirectOnlyHandle } from "@/shared/analytics"
 import { reportError } from "@/shared/lib"
 
 import { PostHogProvider } from "./posthog-provider"
@@ -168,6 +168,22 @@ describe("PostHogProvider identity lifecycle", () => {
   })
 })
 
+/** The event page's match, as `pages/legendary-events/route.tsx` declares it. */
+function eventTab(eventId: string, tab?: string) {
+  return [
+    {
+      pathname: ["/legendary-events", eventId, tab].filter(Boolean).join("/"),
+      params: { eventId, tab },
+      handle: fixedParamsHandle({ tab: ["plan", "run"] }),
+    },
+  ]
+}
+
+const reportedRoutes = () =>
+  captureEvent.mock.calls.map(
+    ([event]) => (event as { routePattern: string }).routePattern
+  )
+
 describe("PostHogProvider page-view capture", () => {
   it("reports the matched route pattern, not the parameter value, for identified users", () => {
     useCurrentUserMock.mockReturnValue({
@@ -237,6 +253,41 @@ describe("PostHogProvider page-view capture", () => {
     const [event] = captureEvent.mock.calls[0] as [AnalyticsEvent]
     expect(event).toMatchObject({ type: "page_view", routePattern: "/*" })
     expect(JSON.stringify(event)).not.toContain("abc-123")
+  })
+
+  describe("on a route whose tab comes from a fixed list", () => {
+    it("reports each tab as its own route, with the id still a placeholder", () => {
+      useCurrentUserMock.mockReturnValue({
+        state: successState("analytics-id-1"),
+      })
+      matches.mockReturnValue(eventTab("shadowsun"))
+      const { rerender } = renderProvider("/legendary-events")
+      for (const tab of ["run", "plan"]) {
+        matches.mockReturnValue(eventTab("shadowsun", tab))
+        rerender(
+          <PostHogProvider routeGroup="/legendary-events">
+            <div>content</div>
+          </PostHogProvider>
+        )
+      }
+
+      expect(reportedRoutes()).toEqual([
+        "/legendary-events/:eventId",
+        "/legendary-events/:eventId/run",
+        "/legendary-events/:eventId/plan",
+      ])
+    })
+
+    it("keeps the placeholder for a value outside the list", () => {
+      useCurrentUserMock.mockReturnValue({
+        state: successState("analytics-id-1"),
+      })
+      matches.mockReturnValue(eventTab("shadowsun", "typed-by-hand"))
+
+      renderProvider("/legendary-events")
+
+      expect(reportedRoutes()).toEqual(["/legendary-events/:eventId/:tab"])
+    })
   })
 
   it("derives route_group from the routeGroup prop, one per top-level section", () => {

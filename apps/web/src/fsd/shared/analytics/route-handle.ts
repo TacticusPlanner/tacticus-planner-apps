@@ -12,3 +12,27 @@ export function reportsPageView(handle: unknown): boolean {
   if (typeof handle !== "object" || handle === null) return true
   return !("pageView" in handle) || handle.pageView !== false
 }
+
+/**
+ * Route `handle` for a route with params that only take values from a fixed list, such as a page's
+ * tabs. Those values say which screen was open, not what was looked at, so the reported route names
+ * them (`/legendary-events/:eventId/run`). A value outside the list, and every param not listed
+ * here, stays a placeholder.
+ */
+export function fixedParamsHandle(
+  fixedParams: Readonly<Record<string, readonly string[]>>
+) {
+  return { fixedParams }
+}
+
+/** Whether a matched route's `handle` lists `value` for `param` (see `fixedParamsHandle`). */
+export function isFixedParamValue(
+  handle: unknown,
+  param: string,
+  value: string
+): boolean {
+  if (typeof handle !== "object" || handle === null) return false
+  if (!("fixedParams" in handle)) return false
+  const { fixedParams } = handle as ReturnType<typeof fixedParamsHandle>
+  return fixedParams[param]?.includes(value) ?? false
+}

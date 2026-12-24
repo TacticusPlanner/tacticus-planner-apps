@@ -4,7 +4,10 @@
 import { lazy } from "react"
 import type { RouteObject } from "react-router"
 
+import { fixedParamsHandle } from "@/shared/analytics"
 import { preloadOnMatch } from "@/shared/lib"
+
+import { LEGENDARY_EVENT_TABS } from "./model/legendary-event/legendary-event-tabs"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
 // never statically pulls the layout into the entry chunk).
@@ -74,5 +77,7 @@ export const routes: RouteObject[] = [
     path: ":eventId/:tab?",
     element: <LegendaryEventPage />,
     loader: preloadOnMatch(loadLegendaryEventPage),
+    // Analytics name the tab (`/legendary-events/:eventId/run`), never the event.
+    handle: fixedParamsHandle({ tab: LEGENDARY_EVENT_TABS }),
   },
 ]

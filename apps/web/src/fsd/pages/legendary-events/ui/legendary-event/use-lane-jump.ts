@@ -4,8 +4,8 @@ import { useLocation, useNavigate, useParams } from "react-router"
 import type { LegendaryEventLaneId } from "@/entities/legendary-event"
 import { IN_PAGE_NAVIGATION } from "@/shared/lib"
 
-import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-page.view-model"
-import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
+import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-tabs"
+import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-tabs"
 import { progressHeadingId } from "../../model/legendary-event/progress/progress-heading"
 import type { LaneSelection } from "../../model/legendary-event/use-lane-selection"
 

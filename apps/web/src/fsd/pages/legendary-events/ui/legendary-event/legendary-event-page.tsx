@@ -56,10 +56,8 @@ import {
   buildRunStatusViewModel,
   readValue,
 } from "../../model/legendary-event/legendary-event-page.view-model"
-import type {
-  LegendaryEventPageViewModel,
-  LegendaryEventTab,
-} from "../../model/legendary-event/legendary-event-page.view-model"
+import type { LegendaryEventPageViewModel } from "../../model/legendary-event/legendary-event-page.view-model"
+import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-tabs"
 import { useLegendaryEventTutorial } from "./legendary-event.tutorial"
 import { useLastRun } from "../../model/legendary-event/overview/use-last-run"
 import {
