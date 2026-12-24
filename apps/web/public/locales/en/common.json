@@ -1459,7 +1459,7 @@
       "fewerRaids": "Fewer raids",
       "fewerRaidsHint": "When locations cost the same energy per item, uses only the ones with the most energy per battle: the same materials for fewer raid tickets.",
       "locations": "Raid locations",
-      "locationsHint": "Clear a box to keep that kind of battle out of every plan and date for that rarity. Locations you pick on a goal still count.",
+      "locationsHint": "Clear a box to keep that kind of battle out of every plan and date for that rarity or for shards. Locations you pick on a goal still count.",
       "locationsAll": "All allowed",
       "locationsLeftOut_one": "{{count}} left out",
       "locationsLeftOut_other": "{{count}} left out",
@@ -1646,11 +1646,12 @@
       "partReasons": {
         "invalidTacticusUserId": "The V1 Tacticus user ID isn't a valid user ID, so it wasn't imported.",
         "tacticusUserIdConflict": "This Tacticus user ID is already linked to another planner account, so it wasn't imported.",
-        "dailyEnergyAdjusted": "V1's amount isn't one the planner offers, so the closest one was set.",
+        "dailyEnergyAdjusted": "The planner doesn't offer V1's energy per day, so the closest amount was set.",
         "missingPlanningSettings": "Your V1 profile has no saved raid settings.",
         "invalidPlanningSettings": "Your V1 raid settings couldn't be read.",
         "planningSettingsConflict": "Your planning settings changed during the import. Try again.",
-        "allLocationsNotSupported": "V2 has no “All locations” strategy, so your plans use the cheapest locations."
+        "allLocationsNotSupported": "V2 has no “All locations” strategy, so your plans use the cheapest locations.",
+        "customUsesLeastEnergy": "V1's “Custom” raids every location you allow. Here your plans use the cheapest of them."
       },
       "rosterSnapshots": {
         "title": "Roster snapshots",
@@ -2956,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Planning settings",
-          "content": "Set your daily energy budget here — every estimate on this page uses it."
+          "content": "Set your daily energy and how raids are planned. Every estimate on this page follows these settings."
         },
         "reprioritize": {
           "title": "Prioritize your goals",

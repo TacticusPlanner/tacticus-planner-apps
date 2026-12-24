@@ -150,6 +150,7 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
     upgradesReady: true,
     catalogReadError: catalogRead.failed,
     battlesById: new Map(),
+    availableBattlesById: new Map(),
     ascensionCostsById: new Map(),
     unlockShardCostsById: new Map(),
     // Only "hero-ladder" (and the "hero-a2" units, at the top) have a rank ladder, so only their Rank

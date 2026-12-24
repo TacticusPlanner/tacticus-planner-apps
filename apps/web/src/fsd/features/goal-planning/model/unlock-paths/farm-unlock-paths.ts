@@ -50,8 +50,8 @@ export function farmUnlockPaths(params: {
   farmLocations: readonly FarmLocation[]
   allBattlesById: ReadonlyMap<BattleId, Battle>
   eligibleBattleIds: ReadonlySet<BattleId>
-  /** Reached battles with fewer than 3 medals; those the engine can't use need only their medals. */
-  manualBattleIds: ReadonlySet<string>
+  /** Battles the player can fight now; those the engine can't use need only their 3 medals. */
+  reachedBattleIds: ReadonlySet<BattleId>
   isEventGroup: (campaignGroupId: CampaignId) => boolean
   gate: CampaignGateContext
 }): FarmUnlockPath[] {
@@ -66,7 +66,7 @@ export function farmUnlockPaths(params: {
     const battle = params.allBattlesById.get(battleId)
     if (!battle || battle.energyCost <= 0 || !dropsSomething(location)) continue
     seen.add(battleId)
-    if (params.manualBattleIds.has(battleId)) {
+    if (params.reachedBattleIds.has(battleId)) {
       medals.push({ kind: "medals", battleId })
       continue
     }

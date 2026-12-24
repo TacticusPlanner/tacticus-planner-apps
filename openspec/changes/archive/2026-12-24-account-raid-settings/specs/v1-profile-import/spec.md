@@ -24,3 +24,8 @@ The dialog SHALL list a "Raid settings" part (the API's `planningSettings` part)
 
 - **WHEN** the part reports `Imported` with code `all_locations_not_supported`
 - **THEN** its row says that V2 has no All locations strategy and plans the cheapest locations instead
+
+#### Scenario: V1 used Custom
+
+- **WHEN** the part reports `Imported` with code `custom_uses_least_energy`
+- **THEN** its row says that plans here use the cheapest of the allowed locations

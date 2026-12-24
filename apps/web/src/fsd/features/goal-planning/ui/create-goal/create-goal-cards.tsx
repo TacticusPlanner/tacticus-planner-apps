@@ -265,7 +265,7 @@ function CreateAscensionCard({ form }: CardArgs) {
       sources={
         <>
           <AcquisitionSourceField
-            battlesById={form.battlesById}
+            battlesById={form.availableBattlesById}
             campaignEnabled={form.campaignEnabled}
             campaignMythicShardsPerDay={
               form.progressionPreview?.campaignMythicShardsPerDay ?? 0
@@ -323,7 +323,7 @@ function CreateAscensionCard({ form }: CardArgs) {
                 {t("goals.create.acquisitionSources.ascensionOnlyMythicLabel")}
               </p>
               <GoalShardLocationsField
-                battlesById={form.battlesById}
+                battlesById={form.availableBattlesById}
                 onToggle={form.toggleShardLocation}
                 selectedIds={form.shardLocationIds}
                 shardLocations={onlyMythicLocations}
@@ -507,7 +507,7 @@ function CreateUnlockCard({ form }: CardArgs) {
       }
       sources={
         <AcquisitionSourceField
-          battlesById={form.battlesById}
+          battlesById={form.availableBattlesById}
           campaignEnabled={form.campaignEnabled}
           campaignShardsPerDay={
             form.progressionPreview?.campaignShardsPerDay ?? 0

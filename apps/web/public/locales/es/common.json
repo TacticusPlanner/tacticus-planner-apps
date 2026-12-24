@@ -1448,7 +1448,7 @@
       "xpBookRarity": "Rareza de libro de XP",
       "xpBookRarityHint": "La guía de nivel requerido muestra su cantidad adicional de libros en esta rareza.",
       "raidableOnly": "Solo incursionables",
-      "raidableOnlyHint": "Omite las batallas con menos de 3 medallas en todos los planes y fechas. Un objetivo sin ubicación incursionable aparece como bloqueado.",
+      "raidableOnlyHint": "Omite las batallas con menos de 3 medallas en todos los planes y fechas. Un objetivo sin lugar incursionable aparece como bloqueado.",
       "done": "Listo",
       "error": "No se pudieron guardar los ajustes de planificación.",
       "raidOrder": "Orden de incursiones",
@@ -1459,7 +1459,7 @@
       "fewerRaids": "Menos incursiones",
       "fewerRaidsHint": "Cuando varios lugares cuestan la misma energía por objeto, usa solo los de más energía por batalla: los mismos materiales con menos tickets de incursión.",
       "locations": "Lugares de incursión",
-      "locationsHint": "Desmarca una casilla para dejar ese tipo de batalla fuera de todos los planes y fechas para esa rareza. Los lugares que eliges en un objetivo siguen contando.",
+      "locationsHint": "Desmarca una casilla para dejar ese tipo de batalla fuera de todos los planes y fechas para esa rareza o para los fragmentos. Los lugares que eliges en un objetivo siguen contando.",
       "locationsAll": "Todos permitidos",
       "locationsLeftOut_one": "{{count}} omitido",
       "locationsLeftOut_other": "{{count}} omitidos",
@@ -1646,11 +1646,12 @@
       "partReasons": {
         "invalidTacticusUserId": "El ID de usuario de Tacticus de V1 no es válido, así que no se importó.",
         "tacticusUserIdConflict": "Este ID de usuario de Tacticus ya está vinculado a otra cuenta del planificador, así que no se importó.",
-        "dailyEnergyAdjusted": "El planificador no ofrece el valor de V1, así que se eligió el más cercano.",
+        "dailyEnergyAdjusted": "El planificador no ofrece la energía por día de V1, así que se eligió la cantidad más cercana.",
         "missingPlanningSettings": "Tu perfil de V1 no tiene ajustes de incursiones guardados.",
         "invalidPlanningSettings": "No se pudieron leer tus ajustes de incursiones de V1.",
         "planningSettingsConflict": "Tus ajustes de planificación cambiaron durante la importación. Inténtalo de nuevo.",
-        "allLocationsNotSupported": "V2 no tiene la estrategia «Todos los lugares», así que tus planes usan los lugares más baratos."
+        "allLocationsNotSupported": "V2 no tiene la estrategia «Todos los lugares», así que tus planes usan los lugares más baratos.",
+        "customUsesLeastEnergy": "«Personalizado» en V1 usa todos los lugares que permites. Aquí tus planes usan los más baratos de ellos."
       },
       "rosterSnapshots": {
         "title": "Instantáneas de la plantilla",
@@ -2956,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Ajustes de planificación",
-          "content": "Define aquí tu presupuesto diario de energía — todas las estimaciones de esta página lo usan."
+          "content": "Define tu energía diaria y cómo se planifican las incursiones. Todas las estimaciones de esta página siguen estos ajustes."
         },
         "reprioritize": {
           "title": "Prioriza tus objetivos",

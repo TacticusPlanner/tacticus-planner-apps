@@ -376,6 +376,7 @@ describe("ImportResult — Legendary Event teams", () => {
   it.each([
     ["Imported", "daily_energy_adjusted", "dailyEnergyAdjusted"],
     ["Imported", "all_locations_not_supported", "allLocationsNotSupported"],
+    ["Imported", "custom_uses_least_energy", "customUsesLeastEnergy"],
     ["Skipped", "missing_planning_settings", "missingPlanningSettings"],
     ["Failed", "invalid_planning_settings", "invalidPlanningSettings"],
     ["Failed", "planning_settings_conflict", "planningSettingsConflict"],

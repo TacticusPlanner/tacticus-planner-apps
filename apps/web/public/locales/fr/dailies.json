@@ -737,7 +737,7 @@
       "byPriority": "Par priorité : les objectifs sont planifiés un par un, par ordre de priorité.",
       "withManual": "Avec les combats manuels : les combats que vous devez jouer vous-même comptent aussi."
     },
-    "visitOnly": "Ces options changent Raids et Plan › Calendrier pour cette visite seulement. Les dates d'objectifs suivent vos paramètres de planification."
+    "visitOnly": "Ces options changent Raids, HSE, HRE et Plan › Calendrier pour cette visite seulement. Les dates d'objectifs suivent vos paramètres de planification."
   },
   "hse": {
     "title": "Événement d'écran d'accueil",

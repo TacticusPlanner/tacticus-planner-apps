@@ -1459,7 +1459,7 @@
       "fewerRaids": "Weniger Raids",
       "fewerRaidsHint": "Wenn Orte gleich viel Energie pro Gegenstand kosten, werden nur die mit der meisten Energie pro Kampf genutzt: dieselben Materialien für weniger Raid-Tickets.",
       "locations": "Raid-Orte",
-      "locationsHint": "Entferne ein Häkchen, um diese Kampfart für die Seltenheit aus jedem Plan und Termin herauszuhalten. Orte, die du bei einem Ziel wählst, zählen weiterhin.",
+      "locationsHint": "Entferne ein Häkchen, um diese Kampfart für die Seltenheit oder für Splitter aus jedem Plan und Termin herauszuhalten. Orte, die du bei einem Ziel wählst, zählen weiterhin.",
       "locationsAll": "Alle erlaubt",
       "locationsLeftOut_one": "{{count}} ausgelassen",
       "locationsLeftOut_other": "{{count}} ausgelassen",
@@ -1646,11 +1646,12 @@
       "partReasons": {
         "invalidTacticusUserId": "Die Tacticus-Benutzer-ID aus V1 ist ungültig und wurde daher nicht importiert.",
         "tacticusUserIdConflict": "Diese Tacticus-Benutzer-ID ist bereits mit einem anderen Planner-Konto verknüpft und wurde daher nicht importiert.",
-        "dailyEnergyAdjusted": "Den Wert aus V1 bietet der Planer nicht an, daher wurde der nächstliegende gesetzt.",
+        "dailyEnergyAdjusted": "Der Planer bietet die Energie pro Tag aus V1 nicht an, daher wurde der nächstliegende Wert gesetzt.",
         "missingPlanningSettings": "Dein V1-Profil hat keine gespeicherten Raid-Einstellungen.",
         "invalidPlanningSettings": "Deine V1-Raid-Einstellungen konnten nicht gelesen werden.",
         "planningSettingsConflict": "Deine Planungseinstellungen haben sich während des Imports geändert. Versuche es erneut.",
-        "allLocationsNotSupported": "V2 hat keine Strategie „Alle Orte“, deshalb nutzen deine Pläne die günstigsten Orte."
+        "allLocationsNotSupported": "V2 hat keine Strategie „Alle Orte“, deshalb nutzen deine Pläne die günstigsten Orte.",
+        "customUsesLeastEnergy": "„Benutzerdefiniert“ in V1 raidet jeden erlaubten Ort. Hier nutzen deine Pläne die günstigsten davon."
       },
       "rosterSnapshots": {
         "title": "Kader-Snapshots",
@@ -2956,7 +2957,7 @@
         },
         "planningSettings": {
           "title": "Planungseinstellungen",
-          "content": "Lege hier dein tägliches Energiebudget fest — jede Schätzung auf dieser Seite nutzt es."
+          "content": "Lege deine tägliche Energie fest und wie Raids geplant werden. Jede Schätzung auf dieser Seite folgt diesen Einstellungen."
         },
         "reprioritize": {
           "title": "Ziele priorisieren",

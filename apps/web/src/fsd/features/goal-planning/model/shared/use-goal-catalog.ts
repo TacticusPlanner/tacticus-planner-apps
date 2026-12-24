@@ -78,7 +78,7 @@ export function useGoalCatalog() {
   // chooses from the same set. Not-yet-loaded event inputs mean no event node is eligible.
   const {
     farmableBattles,
-    manualBattleIds,
+    availableBattles,
     progressReachedBattles,
     campaignProgressByKey,
     ready: eligibilityReady,
@@ -91,6 +91,15 @@ export function useGoalCatalog() {
         farmableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
       ),
     [farmableBattles]
+  )
+  // The same nodes with the ones "Raidable only" leaves out: what a location picker names and offers.
+  // Estimates never read it.
+  const availableBattlesById = useMemo(
+    () =>
+      new Map(
+        availableBattles.map((b) => [b.id, mapCampaignBattleStorageToDomain(b)])
+      ),
+    [availableBattles]
   )
   // Every node reached by progress, event nodes included while their event is not running: what
   // Plan > Insights ranks campaigns and events by under "Reached". Estimates never read it.
@@ -226,9 +235,9 @@ export function useGoalCatalog() {
     mowsById,
     upgradesById,
     battlesById,
+    availableBattlesById,
     reachedBattlesById,
     allBattlesById,
-    manualBattleIds,
     campaignProgressByKey,
     campaignDefinitions,
     locationRules,

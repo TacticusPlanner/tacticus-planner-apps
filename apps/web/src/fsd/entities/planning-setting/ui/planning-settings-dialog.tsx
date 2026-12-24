@@ -42,9 +42,12 @@ import { RaidLocationsField } from "./raid-locations-field"
 export function PlanningSettingsDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Where focus goes on close, when a changed setting can remove the button that opened it. */
+  onCloseAutoFocus?: (event: Event) => void
 }) {
   const { t } = useTranslation(["common", "progression"])
   const [error, setError] = useState<string | null>(null)
@@ -68,7 +71,8 @@ export function PlanningSettingsDialog({
   return (
     <ResponsiveDialog
       data-testid="planning-settings-dialog"
-      width="narrow"
+      width="form"
+      onCloseAutoFocus={onCloseAutoFocus}
       onOpenChange={onOpenChange}
       open={open}
     >
@@ -207,14 +211,16 @@ export function PlanningSettingsDialog({
             change(() => editor.changeLocationAllowed(cell, allowed))
           }
         />
-
+      </ResponsiveDialogBody>
+      <ResponsiveDialogFooter>
         {error ? (
-          <p className="text-sm text-destructive" role="alert">
+          <p
+            className="text-sm text-destructive max-md:basis-full md:mr-auto"
+            role="alert"
+          >
             {error}
           </p>
         ) : null}
-      </ResponsiveDialogBody>
-      <ResponsiveDialogFooter>
         <Button
           data-testid="planning-settings-done"
           onClick={() => onOpenChange(false)}

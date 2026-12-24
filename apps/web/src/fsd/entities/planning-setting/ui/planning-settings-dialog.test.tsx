@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@/test/render"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { save, settings } = vi.hoisted(() => ({
+const { save, readSettings, settings } = vi.hoisted(() => ({
   save: vi.fn(),
+  readSettings: vi.fn(),
   settings: {
     dailyEnergy: 538,
     xpBookRarity: "Epic",
@@ -33,7 +34,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
   return {
     ...(await importOriginal<typeof import("@/shared/api")>()),
     apiClient: fakeApiClient((call) =>
-      call.method === "GET" ? settings : save(call.body)
+      call.method === "GET" ? readSettings() : save(call.body)
     ),
   }
 })
@@ -69,6 +70,7 @@ describe("PlanningSettingsDialog", () => {
       .mockImplementation((next: typeof settings) =>
         Promise.resolve({ ...next, revision: next.revision + 1 })
       )
+    readSettings.mockReset().mockImplementation(() => settings)
     onOpenChange.mockReset()
     settings.dailyEnergy = 538
     settings.excludedRaidLocations = []
@@ -225,10 +227,43 @@ describe("PlanningSettingsDialog", () => {
 
     fireEvent.click(screen.getByTestId("planning-settings-locations-reset"))
     expect(cell).toBeChecked()
+    // The button is gone, so focus moves to the first box.
+    expect(document.activeElement).toBe(cell)
     await waitFor(() =>
       expect(save).toHaveBeenLastCalledWith(
         expect.objectContaining({ excludedRaidLocations: [] })
       )
     )
+  })
+
+  it("keeps the stored locations when a box is cleared before the settings arrive", async () => {
+    const mirror = { material: "Epic", campaignType: "Mirror" }
+    settings.excludedRaidLocations = [mirror]
+    let answer = () => {}
+    readSettings.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answer = () => resolve(settings)
+        })
+    )
+    render(<PlanningSettingsDialog open onOpenChange={onOpenChange} />, {
+      auth: { authenticated: true },
+    })
+    fireEvent.click(screen.getByTestId("planning-settings-locations-toggle"))
+
+    fireEvent.click(
+      screen.getByTestId("planning-settings-location-Common-Elite")
+    )
+    answer()
+
+    const elite = { material: "Common", campaignType: "Elite" }
+    await waitFor(() =>
+      expect(save).toHaveBeenLastCalledWith(
+        expect.objectContaining({ excludedRaidLocations: [mirror, elite] })
+      )
+    )
+    expect(
+      screen.getByTestId("planning-settings-location-Epic-Mirror")
+    ).not.toBeChecked()
   })
 })

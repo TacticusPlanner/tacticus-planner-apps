@@ -104,6 +104,7 @@ export {
   shardResourceId,
   mythicShardResourceId,
   isShardResourceId,
+  lacksFarmLocation,
   type Battle,
   type CountedResourceNeed,
   type EstimateBlockedReason,
