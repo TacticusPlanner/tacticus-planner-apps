@@ -1,11 +1,17 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { shardIcon } from "@workspace/game-catalog"
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 
 import { RAIDS_CAMPAIGN_TYPES } from "@/shared/lib"
-import { CollapsibleSection, EntityIcon, RarityIcon } from "@/shared/ui"
+import {
+  campaignTypeIcons,
+  CollapsibleSection,
+  EntityIcon,
+  HintTrigger,
+  RarityIcon,
+} from "@/shared/ui"
 
 import { isLocationAllowed, RAID_MATERIALS } from "../model/raid-location-rules"
 import type { RaidLocation, RaidMaterial } from "../model/raid-location-rules"
@@ -26,6 +32,7 @@ export function RaidLocationsField({
 }) {
   const { t } = useTranslation(["common", "progression"])
   const [open, setOpen] = useState(false)
+  const firstCellRef = useRef<HTMLButtonElement>(null)
   const materialName = (material: RaidMaterial) =>
     material === "Shard"
       ? t("goals.planningSettings.shards")
@@ -62,9 +69,16 @@ export function RaidLocationsField({
                   key={type}
                   scope="col"
                 >
-                  {/* Upright on a phone: six names don't fit side by side in every language. */}
-                  <span className="inline-block max-sm:rotate-180 max-sm:[writing-mode:vertical-rl]">
-                    {t(`goals.planningSettings.campaignTypes.${type}`)}
+                  <span className="flex flex-col items-center gap-1">
+                    <EntityIcon
+                      alt=""
+                      size="icon"
+                      src={campaignTypeIcons[type]}
+                    />
+                    {/* Upright on a phone: six names don't fit side by side in every language. */}
+                    <span className="max-sm:rotate-180 max-sm:[writing-mode:vertical-rl]">
+                      {t(`goals.planningSettings.campaignTypes.${type}`)}
+                    </span>
                   </span>
                 </th>
               ))}
@@ -75,11 +89,13 @@ export function RaidLocationsField({
               <tr key={material}>
                 <th scope="row">
                   {material === "Shard" ? (
-                    <EntityIcon
-                      alt={materialName(material)}
-                      size="icon"
-                      src={shardIcon("Regular")}
-                    />
+                    <HintTrigger label={materialName(material)} touchTarget>
+                      <EntityIcon
+                        alt=""
+                        size="icon"
+                        src={shardIcon("Regular")}
+                      />
+                    </HintTrigger>
                   ) : (
                     <RarityIcon rarity={material} />
                   )}
@@ -104,6 +120,12 @@ export function RaidLocationsField({
                           onCheckedChange={(checked) =>
                             onAllowedChange(cell, checked === true)
                           }
+                          ref={
+                            material === RAID_MATERIALS[0] &&
+                            campaignType === RAIDS_CAMPAIGN_TYPES[0]
+                              ? firstCellRef
+                              : undefined
+                          }
                         />
                       </div>
                     </td>
@@ -116,7 +138,11 @@ export function RaidLocationsField({
         {excluded.length > 0 ? (
           <Button
             data-testid="planning-settings-locations-reset"
-            onClick={onAllowAll}
+            onClick={() => {
+              onAllowAll()
+              // The button goes away with the last cleared box.
+              firstCellRef.current?.focus()
+            }}
             size="sm"
             variant="outline"
           >

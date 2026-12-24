@@ -741,7 +741,7 @@
       "byPriority": "By priority: goals are planned one by one, in priority order.",
       "withManual": "With manual battles: battles you have to play yourself count too."
     },
-    "visitOnly": "These options change Raids and Plan › Schedule for this visit only. Goal dates follow your planning settings."
+    "visitOnly": "These options change Raids, HSE, HRE and Plan › Schedule for this visit only. Goal dates follow your planning settings."
   },
   "hse": {
     "title": "Home Screen Event",

@@ -132,7 +132,8 @@ export function usePlanInsights(
   const catalogStatus = useContext(GameCatalogContext)?.status
   const catalogSyncing = catalogStatus === "idle" || catalogStatus === "syncing"
   const { settings: planningSettings } = usePlanningSettings()
-  const xpPerDay = useXpPerDay()
+  const xpPerDayRead = useXpPerDay()
+  const xpPerDay = readyData(xpPerDayRead)
   // A featured hero's shards come from their running or upcoming Hero Release Event.
   const hreSources = useHreShardSources()
   const hreReasons = useMemo(
@@ -247,6 +248,7 @@ export function usePlanInsights(
     { read: onslaughtRunsPerDayRead, empty: onslaughtRunsPerDay === undefined },
     { read: shopsRead, empty: false },
     { read: levelRulesRead, empty: levelRules === undefined },
+    { read: xpPerDayRead, empty: false },
   ].filter(
     ({ read, empty }) =>
       read.status === "error" ||
@@ -278,6 +280,7 @@ export function usePlanInsights(
     (onslaughtRewards?.length ?? 0) > 0 &&
     onslaughtRunsPerDay !== undefined &&
     !!levelRules &&
+    xpPerDayRead.status === "ready" &&
     !!shops &&
     !!ascensionCostsById &&
     !!unlockShardCostsById

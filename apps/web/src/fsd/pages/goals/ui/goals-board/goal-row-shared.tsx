@@ -13,6 +13,7 @@ import { Pressable } from "@workspace/ui/components/pressable"
 import { EntityIcon, HintTrigger } from "@/shared/ui"
 
 import { xpBookIcon } from "@workspace/game-catalog"
+import type { Rarity } from "@workspace/game-domain"
 
 import { goalRaidDuration } from "@/entities/goal-farming"
 import type { EstimateOutcome } from "@/entities/goal-farming"
@@ -81,9 +82,12 @@ export function GoalDuration({
  * mobile card header keeps the one-line caption. */
 export function EstimateCell({
   estimate,
+  xpBookRarity,
   stacked = false,
 }: {
   estimate: EstimateOutcome | undefined
+  /** The account's XP-book rarity: its book marks a date that waits for XP. */
+  xpBookRarity: Rarity | undefined
   /** Date on its own line above the day count (the desktop table's dedicated Done by column). */
   stacked?: boolean
 }) {
@@ -99,7 +103,11 @@ export function EstimateCell({
   // The short date's tooltip: the same day with its weekday and year, and what the XP does to it.
   const hint = estimateDateHint(estimate, t, dateLocale)
   const icon = hint.setByXp ? (
-    <EntityIcon alt="" size="icon" src={xpBookIcon("Legendary")} />
+    <EntityIcon
+      alt=""
+      size="icon"
+      src={xpBookIcon(xpBookRarity ?? "Legendary")}
+    />
   ) : (
     <Calendar className="size-icon shrink-0 text-muted-foreground" />
   )

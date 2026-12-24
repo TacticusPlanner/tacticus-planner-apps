@@ -31,7 +31,7 @@ export function useFarmUnlockPaths(): (
     charactersById,
     battlesById,
     allBattlesById,
-    manualBattleIds,
+    availableBattlesById,
     releaseTypeByGroupId,
   } = useGoalCatalog()
   const gate = useCampaignGateContext()
@@ -48,7 +48,7 @@ export function useFarmUnlockPaths(): (
         ),
         allBattlesById: battles,
         eligibleBattleIds: new Set(battlesById.keys()),
-        manualBattleIds,
+        reachedBattleIds: new Set(availableBattlesById.keys()),
         isEventGroup: (groupId) =>
           releaseTypeByGroupId.get(groupId) === "event",
         gate,
@@ -80,12 +80,12 @@ export function useFarmUnlockPaths(): (
     },
     [
       allBattlesById,
+      availableBattlesById,
       battlesById,
       campaignName,
       charactersById,
       difficultyLabel,
       gate,
-      manualBattleIds,
       releaseTypeByGroupId,
       upgradesById,
     ]

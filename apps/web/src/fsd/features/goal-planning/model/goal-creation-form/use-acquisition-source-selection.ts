@@ -13,7 +13,8 @@ import type { GoalAcquisitionPlan } from "./acquisition-plan"
 
 /** The id of `locations`' lowest expected-energy-per-shard node (`battle.energyCost / dropRate`,
  *  the same per-item economics `GoalShardLocationsField`'s own per-location figure uses), or
- *  `undefined` when none price out (missing battle data, or a location with a zero drop rate). */
+ *  `undefined` when none price out (missing battle data, or a location with a zero drop rate) or the
+ *  planning settings leave them all out: a default never picks a node the player ruled out. */
 function cheapestLocationId(
   locations: readonly FarmLocation[],
   battlesById: Parameters<typeof estimateGoal>[0]["battlesById"]
@@ -21,6 +22,7 @@ function cheapestLocationId(
   let bestId: string | undefined
   let bestEnergy = Number.POSITIVE_INFINITY
   for (const location of locations) {
+    if (location.excluded) continue
     const battle = battlesById.get(location.battleId)
     const rate = dropRate(location)
     if (!battle || battle.energyCost <= 0 || rate <= 0) continue
@@ -103,13 +105,13 @@ export function useAcquisitionSourceSelection(params: {
       : undefined
 
   const regularShardLocations = useMemo(
-    () =>
+    (): FarmLocation[] =>
       characterView?.shardLocations.filter((location) => !location.isMythic) ??
       [],
     [characterView]
   )
   const mythicShardLocations = useMemo(
-    () =>
+    (): FarmLocation[] =>
       characterView?.shardLocations.filter((location) => location.isMythic) ??
       [],
     [characterView]
@@ -151,12 +153,13 @@ export function useAcquisitionSourceSelection(params: {
   const shardLocationIds = manualSelection ?? defaultShardLocationIds
 
   // The offers a fresh goal starts with: every regular-shard offer, but only for a unit that has no
-  // regular campaign node to farm (`defaultShopsWhenNoCampaign`). Mythic offers stay unchecked, as
+  // regular campaign node its settings allow (`defaultShopsWhenNoCampaign`). Mythic offers stay unchecked, as
   // the picker shows them only when the range needs mythic shards. Read live, so it follows the
   // shops dataset finishing its load and an entity switch.
   const defaultShopOfferIds = useMemo(
     () =>
-      params.defaultShopsWhenNoCampaign && regularShardLocations.length === 0
+      params.defaultShopsWhenNoCampaign &&
+      regularShardLocations.every((location) => location.excluded)
         ? (params.shopOffers ?? [])
             .filter((offer) => !offer.isMythic)
             .map((offer) => offer.offerId)

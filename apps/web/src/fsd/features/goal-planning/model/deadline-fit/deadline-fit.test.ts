@@ -119,7 +119,7 @@ describe("deadline fit summary and cut-off", () => {
     })
   })
 
-  it("counts blocked, unestimated and character ability goals as not estimated", () => {
+  it("counts blocked and unestimated goals as not estimated, and an ability goal dated by its XP", () => {
     const more = [
       row("blocked"),
       row("unestimated"),
@@ -131,10 +131,10 @@ describe("deadline fit summary and cut-off", () => {
     ])
     const fits = computeDeadlineFits(more, blocked, new Map(), WINDOW)
     expect(deadlineFitSummary(more, fits, new Map())).toEqual({
-      fit: 0,
+      fit: 1,
       duringEvent: 0,
-      total: 0,
-      notEstimated: 3,
+      total: 1,
+      notEstimated: 2,
       allDone: false,
     })
   })

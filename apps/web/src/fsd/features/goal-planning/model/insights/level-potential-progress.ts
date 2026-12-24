@@ -1,3 +1,5 @@
+import { rankAt } from "@workspace/game-domain"
+
 import { allocateLevelXp, requiredLevelForGoal } from "@/entities/goal-farming"
 import type { LevelRules, LevelXpNeed } from "@/entities/goal-farming"
 import type { GoalDetail } from "@/entities/goal"
@@ -28,17 +30,42 @@ export type LevelPotentialProgress = {
   remainingXpByGoalId: Map<string, number>
   /** XP to earn before each goal's level is reached (`LevelXpAllocation.incomeXp`). */
   incomeXpByGoalId: Map<string, number>
+  /** The same for each rank on the way of a Rank goal, by its checkpoint target. */
+  checkpointIncomeXpByGoalId: Map<string, ReadonlyMap<string, number>>
   /** Goals below their required level that the player levels without books: they get no other entry. */
   manualXpGoalIds: Set<string>
   /** Gold to apply each goal's needed books (`LevelXpAllocation.gold`) � V1's Rank "Gold". */
   goldByGoalId: Map<string, number>
 }
 
+/** What a character the player has not unlocked starts from, as in the goal creation preview. */
+const lockedCharacter = { xpLevel: 1, xp: 0 }
+
+/** The ranks a Rank goal can stop at on its way (`calculateGoalFarmingStages`' targets) with the level
+ *  each needs; the last one needs the goal's own level. */
+function rankCheckpoints(
+  { goalType, config }: GoalDetail,
+  requiredLevel: number,
+  rules: LevelRules
+): LevelXpNeed["checkpoints"] {
+  const target = goalType === "Rank" ? config.rank : null
+  if (!target) return undefined
+  return Array.from({ length: target.end - target.start + 1 }, (_, index) => {
+    const rank = target.start + index
+    return {
+      target: String(rank),
+      requiredLevel:
+        rank === target.end ? requiredLevel : rules.rankToLevel[rankAt(rank)],
+    }
+  })
+}
+
 /** Potential progress of each Rank/Ability goal's level requirement, keyed by that goal's id — how far
  *  the account's owned XP books could take the character toward the required level *right now*, spent in
  *  priority order through the one shared `allocateLevelXp` so overlapping Rank milestones (and an Ability
  *  goal) of one unit count the same levels and books once. Only a goal whose character is below its
- *  required level gets an entry, and none does without the level rules. Potential is never attainment:
+ *  required level gets an entry, and none does without the level rules. A locked character starts at level
+ *  1, so its goals wait for XP too. Potential is never attainment:
  *  the goal's Actual level is unchanged. */
 export function buildLevelPotentialProgress(params: {
   orderedDetails: readonly GoalDetail[]
@@ -58,8 +85,10 @@ export function buildLevelPotentialProgress(params: {
       ? requiredLevelForGoal(detail, levelRules)
       : null
     const priority = params.priorityByGoalId.get(detail.goalId)
-    const unit = params.playerCharacterById.get(detail.entityId)
-    if (requiredLevel === null || priority === undefined || !unit) continue
+    if (!levelRules || requiredLevel === null || priority === undefined)
+      continue
+    const unit =
+      params.playerCharacterById.get(detail.entityId) ?? lockedCharacter
     needs.push({
       goalId: detail.goalId,
       unitKey: `${detail.entityType}:${detail.entityId}`,
@@ -68,6 +97,7 @@ export function buildLevelPotentialProgress(params: {
       currentXp: unit.xp,
       requiredLevel,
       manual: detail.config.manualXp,
+      checkpoints: rankCheckpoints(detail, requiredLevel, levelRules),
     })
   }
 
@@ -86,6 +116,10 @@ export function buildLevelPotentialProgress(params: {
   const remainingXpByGoalId = new Map<string, number>()
   const chainedFromLevelByGoalId = new Map<string, number>()
   const incomeXpByGoalId = new Map<string, number>()
+  const checkpointIncomeXpByGoalId = new Map<
+    string,
+    ReadonlyMap<string, number>
+  >()
   const manualXpGoalIds = new Set<string>()
   for (const need of needs) {
     if (need.manual && need.currentLevel < need.requiredLevel)
@@ -105,6 +139,8 @@ export function buildLevelPotentialProgress(params: {
     goldByGoalId.set(need.goalId, result.gold)
     remainingXpByGoalId.set(need.goalId, result.remainingXp)
     incomeXpByGoalId.set(need.goalId, result.incomeXp)
+    if (result.checkpointIncomeXp)
+      checkpointIncomeXpByGoalId.set(need.goalId, result.checkpointIncomeXp)
     if (result.chainedFromLevel !== null) {
       chainedFromLevelByGoalId.set(need.goalId, result.chainedFromLevel)
     }
@@ -116,6 +152,7 @@ export function buildLevelPotentialProgress(params: {
     goldByGoalId,
     remainingXpByGoalId,
     incomeXpByGoalId,
+    checkpointIncomeXpByGoalId,
     manualXpGoalIds,
     chainedFromLevelByGoalId,
   }

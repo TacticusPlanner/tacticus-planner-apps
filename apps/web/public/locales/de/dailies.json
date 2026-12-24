@@ -741,7 +741,7 @@
       "byPriority": "Nach Priorität: Die Ziele werden eins nach dem anderen nach Priorität geplant.",
       "withManual": "Mit manuellen Kämpfen: Kämpfe, die du selbst spielen musst, zählen mit."
     },
-    "visitOnly": "Diese Optionen ändern Raids und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen."
+    "visitOnly": "Diese Optionen ändern Raids, HSE, HRE und Plan › Zeitplan nur für diesen Besuch. Zieltermine folgen deinen Planungseinstellungen."
   },
   "hse": {
     "title": "Startbildschirm-Event",

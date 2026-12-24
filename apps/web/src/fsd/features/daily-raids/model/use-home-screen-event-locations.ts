@@ -1,4 +1,9 @@
-import { useStoredPlanRaidSettings } from "@/entities/planning-setting"
+import {
+  useRaidLocationRules,
+  useStoredPlanRaidSettings,
+  withLocationRules,
+  withShardLocationRules,
+} from "@/entities/planning-setting"
 import { useMemo } from "react"
 import type { BattleId } from "@workspace/game-domain"
 
@@ -164,6 +169,7 @@ export function useHomeScreenEventLocations(
     },
     [filterBattlesById, filters]
   )
+  const locationRules = useRaidLocationRules(battles, campaignDefinitions)
   // Only built for the energy order: it walks every material's farm locations.
   const dropByBattleId = useMemo(() => {
     if (order !== "energy") return undefined
@@ -175,10 +181,19 @@ export function useHomeScreenEventLocations(
           return domain ? [[battle.id, domain] as const] : []
         })
     )
+    // Without the locations the account's matrix leaves out, so a node ranks by an allowed drop.
+    const allowedUpgrades = withLocationRules(
+      toById(upgrades ?? []),
+      locationRules
+    )
+    const allowedCharacters = withShardLocationRules(
+      toById(characters ?? []),
+      locationRules
+    )
     return buildLocationDrops(
       [
-        ...(upgrades ?? []),
-        ...(characters ?? []).map((character) => ({
+        ...allowedUpgrades.values(),
+        ...[...allowedCharacters.values()].map((character) => ({
           id: shardResourceId(character.id),
           farmLocations: character.shardLocations.filter(
             (location) => !location.isMythic
@@ -194,6 +209,7 @@ export function useHomeScreenEventLocations(
     allBattlesById,
     upgrades,
     characters,
+    locationRules,
   ])
 
   const locations = useMemo(() => {

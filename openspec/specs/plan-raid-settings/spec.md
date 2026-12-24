@@ -56,6 +56,17 @@ A material SHALL NOT be planned, priced or dated at a battle whose campaign type
 - **GIVEN** a goal pins an Elite battle for a Common material, and Elite is left out for Common
 - **THEN** that goal still farms it there
 
+#### Scenario: A new goal's default shard location
+
+- **GIVEN** Elite is left out for shards and a hero's cheapest shard node is Elite
+- **WHEN** the player opens Create goal for that hero
+- **THEN** the cheapest allowed node is selected, or none when no node is allowed
+
+#### Scenario: What would unblock the goal
+
+- **GIVEN** a goal is blocked because its material's reached nodes are all left out
+- **THEN** the goal lists the allowed nodes it could unlock, the same as a goal with no reached node
+
 ### Requirement: Raidable only leaves manual battles out of every plan
 
 A **manual battle** is one `daily-raids-today` marks as such: a track's next unbeaten battle, or a battle the player recorded with fewer than 3 medals. While Raidable only is on, a manual battle SHALL NOT be planned, priced or used for a date by any of: Today and Bonus raids, Plan > Schedule, the Home raids widget, the HSE and HRE raid lists, quest event prep, goal estimates and previews, Plan > Insights' estimates, and the Legendary Event plan wizard. Another location of the same material SHALL be used instead, including when a goal pins its farm locations: a pinned manual battle SHALL be left out and only the goal's other pinned locations used. A material with no other location SHALL have no farm location, the same as when every node is locked.

@@ -32,6 +32,7 @@ import { useEntityPrefill } from "./use-entity-prefill"
 import { useGoalPrerequisitesAndReview } from "./use-goal-prerequisites-and-review"
 import { useGoalSubmission } from "./use-goal-submission"
 import { useGoalValidationState } from "./use-goal-validation-state"
+import { ladderLastTargets } from "./goal-milestones"
 import { useGoalMilestones } from "./use-goal-milestones"
 import { useLevelRequirementPreviews } from "./use-level-requirement-preview"
 import { useUpgradeFields } from "./use-upgrade-fields"
@@ -69,6 +70,7 @@ export function useCreateGoalForm({
     mowsById,
     upgradesById,
     battlesById,
+    availableBattlesById,
     raidSettings,
     ascensionCostsById,
     unlockShardCostsById,
@@ -162,13 +164,22 @@ export function useCreateGoalForm({
     abilityPassiveEnd,
   } = abilityFields.state
 
+  // A ladder's last target needs the most levels, whichever milestone sets it.
+  const lastTargets = ladderLastTargets(milestones, {
+    rankEnd,
+    progressionEnd,
+    abilityActiveEnd,
+    abilityPassiveEnd,
+  })
   const levelRequirements = useLevelRequirementPreviews({
     entityType,
     enabledTypes,
-    rankEnd,
-    rankAdditionalTarget,
-    abilityActiveEnd,
-    abilityPassiveEnd,
+    rankEnd: lastTargets.rank,
+    // A milestone is a whole rank.
+    rankAdditionalTarget:
+      milestones.rank.length > 0 ? "None" : rankAdditionalTarget,
+    abilityActiveEnd: lastTargets.ability.activeEnd,
+    abilityPassiveEnd: lastTargets.ability.passiveEnd,
     currentLevel: playerCharacter?.xpLevel,
     currentXp: playerCharacter?.xp,
     inventoryXpBooks,
@@ -506,7 +517,7 @@ export function useCreateGoalForm({
       setManualXp((current) => ({ ...current, [kind]: on })),
     ...upgradeFields.state,
     upgradesById,
-    battlesById,
+    availableBattlesById,
     shardLocationIds,
     toggleShardLocation,
     regularShardLocations,

@@ -66,6 +66,7 @@ const PART_REASON_KEYS = {
   daily_energy_adjusted: "goals.v1Import.partReasons.dailyEnergyAdjusted",
   all_locations_not_supported:
     "goals.v1Import.partReasons.allLocationsNotSupported",
+  custom_uses_least_energy: "goals.v1Import.partReasons.customUsesLeastEnergy",
   missing_planning_settings:
     "goals.v1Import.partReasons.missingPlanningSettings",
   invalid_planning_settings:

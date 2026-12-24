@@ -1,6 +1,6 @@
 import { required } from "@/shared/lib"
 
-import { shardResourceId } from "../model/estimate.domain"
+import { lacksFarmLocation, shardResourceId } from "../model/estimate.domain"
 import type {
   EstimateBlockedReason,
   EstimateBlocker,
@@ -24,7 +24,7 @@ export const isHreBlocker = (blocker: EstimateBlocker) =>
   isHreBlockedReason(blocker.reason)
 
 /**
- * A Blocked outcome with each `NoFarmLocation` blocker on a resource in `reasonByResourceId` (a
+ * A Blocked outcome with each blocker without a farm location on a resource in `reasonByResourceId` (a
  * featured hero's shards, `shard:<id>`) relabelled with its Hero Release Event reason. The other
  * blockers move first, so the outcome's `reason` (its first blocker's) names a real dead end
  * whenever there is one. Every other outcome is returned as it is.
@@ -36,10 +36,9 @@ export function relabelHreBlockers(
   if (outcome.status !== "Blocked" || !outcome.blockers) return outcome
   const original = outcome.blockers
   const blockers = original.map((blocker) => {
-    const reason =
-      blocker.reason === "NoFarmLocation"
-        ? reasonByResourceId.get(blocker.resourceId)
-        : undefined
+    const reason = lacksFarmLocation(blocker.reason)
+      ? reasonByResourceId.get(blocker.resourceId)
+      : undefined
     return reason ? { ...blocker, reason } : blocker
   })
   if (blockers.every((blocker, index) => blocker === original[index]))

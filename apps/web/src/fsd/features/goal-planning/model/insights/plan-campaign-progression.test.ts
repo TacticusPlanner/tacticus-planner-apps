@@ -136,6 +136,32 @@ const run = (
   })
 
 describe("computeCampaignProgression", () => {
+  it("counts a need whose reached locations the planning settings leave out", () => {
+    const [first] = run({
+      estimates: new Map<string, EstimateOutcome>([
+        [
+          "g2",
+          {
+            status: "Blocked",
+            reason: "LocationRules",
+            resourceIds: [res("matB")],
+            actionableResourceIds: [],
+            blockers: [
+              {
+                resourceId: res("matB"),
+                reason: "LocationRules",
+                remaining: 4,
+              },
+            ],
+          },
+        ],
+      ]),
+    })
+    expect(first?.unblocks.map(({ resourceId }) => resourceId)).toEqual([
+      "matB",
+    ])
+  })
+
   it("ranks tracks that unblock goals first, then by energy saved, with their lock reasons", () => {
     expect(run()).toEqual([
       {

@@ -1459,7 +1459,7 @@
       "fewerRaids": "Moins de raids",
       "fewerRaidsHint": "Quand des lieux coûtent la même énergie par objet, n'utilise que ceux qui coûtent le plus d'énergie par combat : les mêmes matériaux pour moins de tickets de raid.",
       "locations": "Lieux de raid",
-      "locationsHint": "Décochez une case pour écarter ce type de combat de tous les plans et dates pour cette rareté. Les lieux choisis sur un objectif comptent toujours.",
+      "locationsHint": "Décochez une case pour écarter ce type de combat de tous les plans et dates pour cette rareté ou pour les fragments. Les lieux choisis sur un objectif comptent toujours.",
       "locationsAll": "Tous autorisés",
       "locationsLeftOut_one": "{{count}} écarté",
       "locationsLeftOut_other": "{{count}} écartés",
@@ -1474,6 +1474,7 @@
         "Normal": "Normal",
         "Early": "Début"
       },
+      "loadFailed": "Impossible de charger vos paramètres.",
       "xpIncome": {
         "label": "Revenus d'XP",
         "modes": {
@@ -1488,14 +1489,16 @@
         },
         "booksPerDay": "Livres d'XP par jour ({{rarity}})",
         "xpPerDay": "= {{xp}} XP par jour",
+        "decrease": "Diminuer : {{field}}",
+        "increase": "Augmenter : {{field}}",
         "calculatorTitle": "Vos sources d'XP",
         "total": "{{books}} livres par jour ({{rarity}}, {{xp}} XP)",
-        "booksPerWeek": "{{books}} livres / semaine",
+        "booksPerWeek": "{{books}} livres / semaine ({{rarity}})",
         "sources": {
           "arena": "Arène",
-          "guildRaid": "Boutique de Guild Raid",
-          "trader": "Rogue Trader",
-          "crusade": "Boutique de Crusade",
+          "guildRaid": "Boutique de guilde",
+          "trader": "Marchand indépendant",
+          "crusade": "Boutique de croisade",
           "other": "Autres sources"
         },
         "arenaLeague": "Plus haute ligue que vous gardez",
@@ -1510,9 +1513,10 @@
         "extraBossesAfterLoops": "Boss après la dernière boucle",
         "raidClearRarity": "Plus haut palier terminé",
         "extraRaidBosses": "Boss vaincus au palier suivant",
-        "buysBooksFromRogueTrader": "Dépenser la monnaie Rogue Trader en livres d'XP",
-        "blueStarCharacters": "Fragments supplémentaires comptés dans votre roster : {{names}}.",
+        "buysBooksFromRogueTrader": "Dépenser la monnaie du marchand indépendant en livres d'XP",
+        "blueStarShards": "Fragments supplémentaires comptés dans votre roster :",
         "noBlueStarCharacters": "Aucun personnage avec des fragments hebdomadaires gratuits n'a encore d'étoile bleue, donc aucun n'est compté.",
+        "rosterNotSynced": "Synchronisez votre roster pour compter les personnages à étoile bleue.",
         "hasBlueStarMow": "Machine de guerre d'Incursion à étoile bleue",
         "incursionLevel": "Niveau d'Incursion que vous terminez",
         "incursionLevels": {
@@ -1698,11 +1702,12 @@
       "partReasons": {
         "invalidTacticusUserId": "L'ID utilisateur Tacticus de V1 n'est pas valide, il n'a donc pas été importé.",
         "tacticusUserIdConflict": "Cet ID utilisateur Tacticus est déjà lié à un autre compte du planificateur, il n'a donc pas été importé.",
-        "dailyEnergyAdjusted": "Le planificateur ne propose pas la valeur de V1, la plus proche a donc été choisie.",
+        "dailyEnergyAdjusted": "Le planificateur ne propose pas l'énergie par jour de V1, la valeur la plus proche a donc été choisie.",
         "missingPlanningSettings": "Votre profil V1 n'a pas de réglages de raids enregistrés.",
         "invalidPlanningSettings": "Vos réglages de raids V1 n'ont pas pu être lus.",
         "planningSettingsConflict": "Vos paramètres de planification ont changé pendant l'import. Réessayez.",
-        "allLocationsNotSupported": "V2 n'a pas de stratégie « Tous les lieux » : vos plans utilisent les lieux les moins chers."
+        "allLocationsNotSupported": "V2 n'a pas de stratégie « Tous les lieux » : vos plans utilisent les lieux les moins chers.",
+        "customUsesLeastEnergy": "« Personnalisé » dans V1 fait des raids sur chaque lieu autorisé. Ici, vos plans utilisent les moins chers d'entre eux."
       },
       "rosterSnapshots": {
         "title": "Instantanés du roster",
@@ -3026,7 +3031,7 @@
         },
         "planningSettings": {
           "title": "Paramètres de planification",
-          "content": "Définissez ici votre budget d'énergie quotidien — chaque estimation de cette page l'utilise."
+          "content": "Définissez votre énergie quotidienne et la façon de planifier les raids. Chaque estimation de cette page suit ces paramètres."
         },
         "reprioritize": {
           "title": "Priorisez vos objectifs",

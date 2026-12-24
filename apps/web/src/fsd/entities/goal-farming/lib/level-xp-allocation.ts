@@ -36,6 +36,9 @@ export type LevelXpNeed = {
   /** The player levels the unit for this goal without books: it claims none and gets no allocation,
    *  and lower-priority goals of the unit start from the level it leaves the unit at. */
   manual?: boolean
+  /** The goal's farming-strategy checkpoints and the level each needs, to say what each still waits
+   *  for (`LevelXpAllocation.checkpointIncomeXp`). */
+  checkpoints?: readonly { target: string; requiredLevel: number }[]
 }
 
 export type LevelXpAllocation = {
@@ -65,6 +68,8 @@ export type LevelXpAllocation = {
    *  goals take first: what an XP income divides into days. 0 once owned books cover the level, whether
    *  spent on this goal or on a higher-priority one of the unit. */
   incomeXp: number
+  /** The same for each of the need's `checkpoints`, by target. */
+  checkpointIncomeXp?: ReadonlyMap<string, number>
   /** Gold to apply the books this goal needs (V1's Rank "Gold"): every owned book it spends at its own
    *  rarity's price, plus the books still to be obtained at the selected rarity's price. */
   gold: number
@@ -186,6 +191,22 @@ export function allocateLevelXp(
       remainingXp,
       poolXpAvailable,
       incomeXp: incomeUntil(stretches, xpToRequired),
+      ...(need.checkpoints && {
+        checkpointIncomeXp: new Map(
+          need.checkpoints.map(({ target, requiredLevel }) => [
+            target,
+            incomeUntil(
+              stretches,
+              xpNeededForLevelRange(
+                need.currentLevel,
+                need.currentXp,
+                requiredLevel,
+                rules
+              )
+            ),
+          ])
+        ),
+      }),
       gold,
     })
   }

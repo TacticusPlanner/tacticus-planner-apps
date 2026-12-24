@@ -1,11 +1,14 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import type { Rarity } from "@workspace/game-domain"
+import { Button } from "@workspace/ui/components/button"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { Skeleton } from "@workspace/ui/components/skeleton"
 
 import { numberFormat } from "@/shared/lib"
-import { SegmentedControl } from "@/shared/ui"
+import type { ReadState } from "@/shared/lib"
+import { LocalReadFailure, SegmentedControl } from "@/shared/ui"
 
 import {
   DEFAULT_XP_ANSWERS,
@@ -14,35 +17,81 @@ import {
 } from "../model/xp-income"
 import type { XpIncome, XpIncomeMode } from "../model/xp-income"
 import { useXpCalculator } from "../model/use-xp-per-day"
+import type { XpCalculator } from "../model/use-xp-per-day"
 import { XpIncomeCalculatorFields } from "./xp-income-calculator-fields"
 
 const MODES: readonly XpIncomeMode[] = ["off", "typed", "calculator"]
 
-/**
- * The account's XP income: not counted, books a day the player types, or worked out from a few
- * answers. Books are of the chosen XP-book rarity; the account stores XP, so changing the rarity
- * keeps the income.
- */
-export function XpIncomeField({
-  income,
-  bookRarity,
-  onChange,
-}: {
+type XpIncomeFieldProps = {
   income: XpIncome
   bookRarity: Rarity
   onChange: (income: XpIncome) => void
+}
+
+/**
+ * The account's XP income: not counted, books a day the player types, or worked out from a few
+ * answers. Books are of the chosen XP-book rarity; the account stores XP, so changing the rarity
+ * keeps the income. It waits for the settings and for what the calculator reads: an edit replaces
+ * the whole income, and switching from the calculator to a typed amount starts from its figure.
+ */
+export function XpIncomeField({
+  settingsStatus,
+  onRetrySettings,
+  ...props
+}: XpIncomeFieldProps & {
+  settingsStatus: ReadState<unknown>["status"]
+  onRetrySettings: () => void
 }) {
-  const { t, i18n } = useTranslation(["common", "progression"])
+  const { t } = useTranslation()
   const calculator = useXpCalculator()
-  // "Typed" with nothing typed yet is saved as not counted, so the choice itself lives here.
-  const [typing, setTyping] = useState(false)
+  if (settingsStatus === "ready" && calculator.status === "ready")
+    return <XpIncomeControls {...props} calculator={calculator.data} />
+
+  return (
+    <div
+      className="flex flex-col gap-2"
+      data-testid="planning-settings-xp-income"
+    >
+      <span className="text-sm font-medium">
+        {t("goals.planningSettings.xpIncome.label")}
+      </span>
+      {settingsStatus === "error" ? (
+        <div className="flex flex-col items-start gap-2 text-sm" role="alert">
+          <p className="text-muted-foreground">
+            {t("goals.planningSettings.loadFailed")}
+          </p>
+          <Button onClick={onRetrySettings} size="sm" variant="outline">
+            {t("localData.retry")}
+          </Button>
+        </div>
+      ) : calculator.status === "error" ? (
+        <LocalReadFailure retry={calculator.retry} />
+      ) : (
+        <Skeleton
+          className="h-9 w-full"
+          data-testid="planning-settings-xp-income-loading"
+        />
+      )}
+    </div>
+  )
+}
+
+function XpIncomeControls({
+  income,
+  bookRarity,
+  onChange,
+  calculator,
+}: XpIncomeFieldProps & { calculator: XpCalculator }) {
+  const { t, i18n } = useTranslation(["common", "progression"])
   const stored = xpIncomeMode(income)
+  // A typed amount of nothing is saved as not counted, so the choice itself lives here: clearing the
+  // amount must not take its input away.
+  const [typing, setTyping] = useState(stored === "typed")
   const mode = stored === "off" && typing ? "typed" : stored
-  const bookXp = calculator?.xpByBook[bookRarity] ?? 0
-  const calculated =
-    calculator && income.calculator
-      ? xpPerDayFrom(calculator.weekly(income.calculator))
-      : null
+  const bookXp = calculator.xpByBook[bookRarity]
+  const calculated = income.calculator
+    ? xpPerDayFrom(calculator.weekly(income.calculator))
+    : 0
 
   const changeMode = (next: XpIncomeMode) => {
     setTyping(next === "typed")
@@ -55,9 +104,7 @@ export function XpIncomeField({
     }
     // The calculator's figure is the start for a typed one; its answers stay saved either way.
     const xpPerDay =
-      next === "typed" && stored === "calculator"
-        ? Math.round(calculated ?? 0)
-        : 0
+      next === "typed" && stored === "calculator" ? Math.round(calculated) : 0
     onChange({ ...income, xpPerDay })
   }
 
@@ -88,7 +135,7 @@ export function XpIncomeField({
       <p className="text-sm text-muted-foreground">
         {t(`goals.planningSettings.xpIncome.hints.${mode}`)}
       </p>
-      {mode === "typed" && calculator ? (
+      {mode === "typed" ? (
         <Field>
           <FieldLabel htmlFor="planning-settings-xp-books">
             {t("goals.planningSettings.xpIncome.booksPerDay", { rarity })}
@@ -111,7 +158,7 @@ export function XpIncomeField({
           </p>
         </Field>
       ) : null}
-      {mode === "calculator" && calculator && income.calculator ? (
+      {mode === "calculator" && income.calculator ? (
         <XpIncomeCalculatorFields
           answers={income.calculator}
           blueStarCharacterIds={calculator.blueStarCharacterIds}
@@ -121,9 +168,9 @@ export function XpIncomeField({
             onChange({ xpPerDay: null, calculator: answers })
           }
           summary={t("goals.planningSettings.xpIncome.total", {
-            books: books(calculated ?? 0),
+            books: books(calculated),
             rarity,
-            xp: whole(calculated ?? 0),
+            xp: whole(calculated),
           })}
           weekly={calculator.weekly(income.calculator)}
         />

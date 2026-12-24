@@ -100,6 +100,34 @@ describe("useAcquisitionSourceSelection — campaign nodes (ported from useShard
     expect(result.current.selectedRegularShardLocationIds).toEqual([])
   })
 
+  it("never defaults to a node the planning settings leave out", () => {
+    const withExcluded = (ids: string[]) =>
+      setup({
+        charactersById: new Map([
+          [
+            "hero1",
+            {
+              ...characterView,
+              shardLocations: characterView.shardLocations.map((location) => ({
+                ...location,
+                excluded: ids.includes(location.battleId),
+              })),
+            },
+          ],
+        ]),
+        shopOffers: [guildOffer],
+        defaultShopsWhenNoCampaign: true,
+      }).result.current
+
+    const next = withExcluded(["cheap"])
+    expect(next.selectedRegularShardLocationIds).toEqual(["expensive"])
+    expect(next.shopsEnabled).toBe(false)
+
+    const none = withExcluded(["cheap", "expensive"])
+    expect(none.selectedRegularShardLocationIds).toEqual([])
+    expect(none.plan.shops.offers).toEqual([guildOffer])
+  })
+
   it("restores the live default once reset() is called", () => {
     const { result } = setup()
     act(() => result.current.toggleShardLocation("cheap", false))

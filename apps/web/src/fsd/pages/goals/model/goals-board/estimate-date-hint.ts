@@ -18,7 +18,8 @@ export function estimateDateHint(
     lines.push(t(`goals.estimate.xp.${xp.status}`))
     return { lines, setByXp: false }
   }
-  const short = (date: string) => formatEstimateDate(date, locale) ?? date
+  const short = (date: string) =>
+    formatEstimateDate(date, locale, "shortWithYear") ?? date
   if (xp.materials)
     lines.push(
       t("goals.estimate.xp.materials", { date: short(xp.materials.date) })
