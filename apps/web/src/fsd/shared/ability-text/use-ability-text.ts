@@ -44,3 +44,17 @@ export function useAbilityText(abilityIds: readonly string[]) {
 export function useTraitText() {
   return useRulesText<TraitTextEntry>({ namespace: "npcTraitText" })
 }
+
+/** The game's description of a highlighted term; without a `name` it is headed by the term's own
+ *  wording in the text. `unitNames` are the wordings the game puts in the term's style that name a
+ *  unit instead ("Ork Boyz" as a Summon). */
+export type GameKeywordEntry = TraitTextEntry & {
+  name?: string
+  unitNames?: string[]
+}
+
+/** Descriptions of highlighted terms, keyed by style name or link target, from the `gameKeywords`
+ *  namespace (`scripts/generate-game-keywords-i18n.mjs`). */
+export function useGameKeywords() {
+  return useRulesText<GameKeywordEntry>({ namespace: "gameKeywords" })
+}

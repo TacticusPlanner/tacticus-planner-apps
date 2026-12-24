@@ -1,0 +1,597 @@
+{
+  "Act_Of_Faith": {
+    "name": "Acto de fe",
+    "description": "Esta unidad obtiene +{[extraCritChance]} % de <style=\"Stat_Chance\">Probabilidad de Crítico</style> y aumenta su <style=\"Stat_CritDamage\">Daño Crítico</style> un {[extraCritDmgPct]} % cada vez que una unidad <style=\"Aliance_Imperial\">Imperial</style> aliada muere o mata a una unidad enemiga. Una vez que esta unidad inflige daño crítico, esta bonificación se reinicia.",
+    "variables": {
+      "extraCritChance": [10],
+      "extraCritDmgPct": [25]
+    }
+  },
+  "Aliance_Chaos": {
+    "description": "Facciones del Caos:\n\n<style=\"Faction_BlackLegion\">Legión Negra</style>, <style=\"Faction_DeathGuard\">Guardia de la Muerte</style>, <style=\"Faction_ThousandSons\">Mil hijos</style>, <style=\"Faction_WorldEaters\">Devoradores de Mundos</style>, <style=\"Faction_EmperorsChildren\">Hijos del Emperador</style>",
+    "variables": {}
+  },
+  "Aliance_Imperial": {
+    "description": "Facciones Imperiales:\n\n<style=\"Faction_Ultramarines\">Ultramarines</style>, <style=\"Faction_Sisterhood\">Adepta Sororitas</style>, <style=\"Faction_AstraMilitarum\">Astra Militarum</style>, <style=\"Faction_BlackTemplars\">Templarios Negros</style>, <style=\"Faction_SpaceWolves\">Lobos espaciales</style>, <style=\"Faction_DarkAngels\">Ángeles Oscuros</style>, <style=\"Faction_AdeptusMechanicus\">Adeptus Mechanicus</style>, <style=\"Faction_BloodAngels\">Ángeles Sangrientos</style>, <style=\"Faction_Custodes\">Adeptus Custodes</style>",
+    "variables": {}
+  },
+  "Aliance_Xenos": {
+    "description": "Facciones Xenos:\n\n<style=\"Faction_Necrons\">Necrones</style>, <style=\"Faction_Tyranids\">Tiránidos</style>, <style=\"Faction_Orks\">Orkos</style>, <style=\"Faction_Aeldari\">Aeldari</style>, <style=\"Faction_Tau\">Imperio T'au</style>, <style=\"Faction_Genestealers\">Cultos Genestealer</style>, <style=\"Faction_LeaguesOfVotann\">Ligas de los Votann</style>",
+    "variables": {}
+  },
+  "Battle_Fatigue": {
+    "name": "Fatiga de batalla",
+    "description": "Si una unidad aliada es derrotada en un hexágono adyacente, hay un <style=\"Stat_Chance\">{[chance]} % de probabilidad</style> de que esta unidad huya y sea eliminada de la batalla. <style=\"Stat_Chance\">+{[chance_2]} %</style> si fue <style=\"Overkill\">Arrasada</style>.",
+    "variables": {
+      "chance": [10],
+      "chance_2": [40]
+    }
+  },
+  "Big_Target": {
+    "name": "Gran objetivo",
+    "description": "Debido a su tamaño, esta unidad se no se beneficia tanto de la cobertura, pero a la vez provee una obstrucción de la línea visual del enemigo. No obtiene ninguna bonificación de <style=\"Tile_Grass\">Hierba alta</style> y <style=\"Tile_Trench\">Trincheras</style>. Las unidades aliadas adyacentes reciben <style=\"Stat_Hits\">-1 impacto</style> de ataques <style=\"Stat_Range\">a distancia</style>, hasta alcance un mínimo de 1. No se puede desplazar.",
+    "variables": {}
+  },
+  "BlessingsOfKhorne": {
+    "name": "Bendiciones de Khorne",
+    "description": "Inflige un <style=\"Stat\">{[extraDmgPct]} %</style> más de Daño y recibe un <style=\"Stat\">{[dmgPctReduction]} %</style> menos de <style=\"DMG_Psychic\">Daño psíquico</style> por cada unidad derrotada con ataques cuerpo a cuerpo en esta batalla. Cuenta hasta un máximo de {[nrOfHeroes]} unidades derrotadas.",
+    "variables": {
+      "extraDmgPct": [3],
+      "dmgPctReduction": [8],
+      "nrOfHeroes": [8]
+    }
+  },
+  "Buff_Infiltrate": {
+    "name": "Infiltración",
+    "description": "Las unidades que se infiltran no activan Vigilancia.",
+    "variables": {}
+  },
+  "Buff_MachineVengeance": {
+    "name": "Venganza de las máquinas",
+    "description": "Solo puede afectar a unidades <style=\"Mechanical\">Mecánicas</style>. Las unidades afectadas infligen <style=\"DMG\">+5 % de Daño</style> por cada nivel de Venganza de las máquinas que tengan.",
+    "variables": {}
+  },
+  "Buff_Overwatching": {
+    "name": "Vigilancia",
+    "description": "Una unidad en Vigilancia atacará al primer enemigo que se ponga a su alcance, a menos que esa unidad tenga el rasgo Infiltración.",
+    "variables": {}
+  },
+  "Buff_Shield": {
+    "description": "La unidad no recibe <style=\"Stat_Damage\">Daño</style> hasta que se destruye el Escudo. El Escudo no tiene <style=\"Stat_Armor\">Armadura</style>.",
+    "variables": {}
+  },
+  "Camouflage": {
+    "name": "Camuflaje",
+    "description": "Los ataques <style=\"Stat_Range\">a distancia</style> contra este personaje asestan <style=\"Stat_Hits\">-1 impacto</style>. Esto aumenta a <style=\"Stat_Hits\">-2 impactos</style> si este personaje está a más de 2 hexágonos del atacante o a <style=\"Stat_Hits\">-3 impactos</style> si está en <style=\"Tile_Grass\">Hierba alta</style>. Los atacantes siempre asestan al menos <style=\"Stat_Hits\">1 impacto</style>.",
+    "variables": {}
+  },
+  "Character": {
+    "description": "Todas las unidades en la sección Colección, excepto las máquinas de guerra, se consideran \"personajes\". Eso incluye las mismas unidades cuando se usan como enemigos en la campaña o como ayudantes del jefe durante los Asaltos de Clanes. El resto de las unidades (por ejemplo, las <style=\"Summon\">Invocaciones</style> o los Jefes de asalto) no son consideradas personajes.",
+    "variables": {}
+  },
+  "Charging": {
+    "description": "Una unidad carga cuando se movió adyacente a su objetivo cuerpo a cuerpo este turno y comenzó el movimiento sin estar adyacente",
+    "variables": {}
+  },
+  "ContagionsOfNurgle": {
+    "name": "Contagios de Nurgle",
+    "description": "Esta unidad está rodeada de un aura que se expande con el tiempo. Mientras estén en ella, los enemigos tienen {[armorReduction]} % de <style=\"Stat_Armor\">Armadura</style>. Si se encuentran en dos o más auras enemigas superpuestas, tienen {[armorReduction2]} % de <style=\"Stat_Armor\">Armadura</style> en su lugar.\n\nAura:\nRonda 1-2: <style=\"Stat_Range\">Alcance 1</style>\nRonda 3-4: <style=\"Stat_Range\">Alcance 2</style>\nRonda 5+: <style=\"Stat_Range\">Alcance 3</style>",
+    "variables": {
+      "armorReduction": [-20],
+      "armorReduction2": [-40]
+    }
+  },
+  "Cooldown": {
+    "description": "Cantidad de rondas o turnos que tienes que esperar para poder usar una habilidad.",
+    "variables": {}
+  },
+  "DMG_Bio": {
+    "name": "Daño biológico",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [30]
+    }
+  },
+  "DMG_Blast": {
+    "name": "Daño de explosión",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. Puede impactar múltiples miembros de los Enjambres o equipos de 2 hombres.",
+    "variables": {
+      "piercingDmgPct": [15]
+    }
+  },
+  "DMG_Bolter": {
+    "name": "Daño de bólter",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [20]
+    }
+  },
+  "DMG_Chain": {
+    "name": "Daño de cadena",
+    "description": "{[piercingDmgPct]} % de tasa de perforación.",
+    "variables": {
+      "piercingDmgPct": [20]
+    }
+  },
+  "DMG_Direct": {
+    "name": "Daño directo",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_DirectDamage": {
+    "name": "Daño directo",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_Energy": {
+    "name": "Daño de energía",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [30]
+    }
+  },
+  "DMG_Eviscerate": {
+    "name": "Daño de evisceración",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [50]
+    }
+  },
+  "DMG_Flame": {
+    "name": "Daño de llama",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. Aplica Fuego al hexágono objetivo.",
+    "variables": {
+      "piercingDmgPct": [25]
+    }
+  },
+  "DMG_Gauss": {
+    "name": "Daño molecular",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [60]
+    }
+  },
+  "DMG_Heavy": {
+    "name": "Daño de munición pesada",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [55]
+    }
+  },
+  "DMG_HeavyRound": {
+    "name": "Daño de munición pesada",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [55]
+    }
+  },
+  "DMG_Las": {
+    "name": "Daño láser",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. Tiene +50 % de tasa de perforación si la unidad tiene Emplazamiento o rasgos de Arma pesada.",
+    "variables": {
+      "piercingDmgPct": [10]
+    }
+  },
+  "DMG_Melta": {
+    "name": "Daño de fusión",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. Inflige +50 % de daño contra <style=\"Vehicle\">Vehículos</style>.",
+    "variables": {
+      "piercingDmgPct": [75]
+    }
+  },
+  "DMG_Particle": {
+    "name": "Daño de partículas",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [35]
+    }
+  },
+  "DMG_Physical": {
+    "name": "Daño físico",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [1]
+    }
+  },
+  "DMG_Piercing": {
+    "name": "Daño de perforación",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [80]
+    }
+  },
+  "DMG_Plasma": {
+    "name": "Daño de plasma",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [65]
+    }
+  },
+  "DMG_Power": {
+    "name": "Daño de poder",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [40]
+    }
+  },
+  "DMG_Projectile": {
+    "name": "Daño de proyectil",
+    "description": "{[piercingDmgPct]} % de tasa de perforación",
+    "variables": {
+      "piercingDmgPct": [15]
+    }
+  },
+  "DMG_Psychic": {
+    "name": "Daño psíquico",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. No se puede bloquear.",
+    "variables": {
+      "piercingDmgPct": [100]
+    }
+  },
+  "DMG_Toxic": {
+    "name": "Daño tóxico",
+    "description": "{[piercingDmgPct]} % de tasa de perforación. Tiene un 25 % de probabilidad de aplicar <style=\"Tile_Contamination\">Contaminación</style> al hexágono objetivo.",
+    "variables": {
+      "piercingDmgPct": [70]
+    }
+  },
+  "Daemon": {
+    "name": "Daemon",
+    "description": "Esta unidad tiene un <style=\"Stat_Chance\">{[blockChance]} % probabilidad adicional</style> de <style=\"Stat_Block\">Bloquear</style> hasta un {[blockDmgPct]} % de su actual atributo de <style=\"Stat_Damage\">Daño</style>.",
+    "variables": {
+      "blockChance": [25],
+      "blockDmgPct": [50]
+    }
+  },
+  "Debuff_Markerlight": {
+    "name": "Luz de señalización",
+    "description": "Esta unidad queda marcada. Los ataques a distancia de las unidades del <style=\"FactionIcon_Tau\">Imperio T'au</style> le infligen <style=\"Stat_Damage\">+{[markerlightDmgBonusPct]} % de Daño</style>. Las <style=\"Healing\">curaciones</style> eliminan el efecto.",
+    "variables": {
+      "markerlightDmgBonusPct": [15]
+    }
+  },
+  "Debuff_Neuroparasite": {
+    "name": "Neuroparásito",
+    "description": "Las unidades infectadas reciben más <style=\"DMG_Psychic\">Daño psíquico</style> del Neurótropo. Las <style=\"Healing\">curaciones</style> eliminan el efecto.",
+    "variables": {}
+  },
+  "Debuff_Pinned": {
+    "name": "Supresión",
+    "description": "Las unidades con Supresión infligen un -30 % de <style=\"Stat_Damage\">Daño</style>, tienen -1 de Movimiento y se les desactiva <style=\"Buff_Overwatching\">Vigilancia</style>. Las <style=\"Healing\">curaciones</style> eliminan el efecto, pero no habilitan Vigilancia de nuevo en el mismo turno.",
+    "variables": {}
+  },
+  "Debuff_Poisoned": {
+    "name": "Envenenado",
+    "description": "Las unidades <i>Envenenadas</i> reciben <style=\"Stat_Hits\">1x</style> de <style=\"DMG_Toxic\">Daño tóxico</style> al inicio y al final de cada uno de sus turnos. El Daño viene determinado por las distintas fuentes de <i>Envenenado</i>. Volver a aplicar la misma fuente de <i>Envenenado</i> renueva la duración del efecto, pero no aumenta más el Daño. La <style=\"Healing\">curación</style> o la <style=\"Repairing\">reparación</style> eliminan el efecto.",
+    "variables": {}
+  },
+  "Debuff_Revealed": {
+    "name": "Revelado",
+    "description": "Las unidades <style=\"Debuff_Revealed\">reveladas</style> son más susceptibles al Daño en ciertas situaciones",
+    "variables": {}
+  },
+  "Debuff_Stunned": {
+    "name": "Aturdido",
+    "description": "Esta unidad solo tiene <style=\"Stat_Movement\">1 movimiento</style>, inflige menos Daño y no puede usar habilidades activas. Las <style=\"Healing\">curaciones</style> eliminan el efecto.",
+    "variables": {}
+  },
+  "Debuff_Taunted": {
+    "name": "Provocación",
+    "description": "Las unidades bajo el efecto de Provocación solo pueden fijar como objetivo a la unidad provocadora. No pueden alejarse, usar su habilidad activa, curar, reparar ni fijar como objetivo a otra unidad. Sin embargo, los ataques que no requieren un objetivo pueden impactar a otras unidades. Las <style=\"Healing\">curaciones</style> eliminan el efecto.",
+    "variables": {}
+  },
+  "Decoy": {
+    "description": "Se destruirá si se pisa o si se le inflige daño, pero no se puede fijar como objetivo. Las unidades con <style=\"Ambush\">Emboscada</style> pueden resucitar aquí.",
+    "variables": {}
+  },
+  "Displacement": {
+    "description": "Empujar, atraer y arrojar son efectos de desplazamiento y no cuentan como un movimiento. Las unidades solo pueden ser desplazadas a hexágonos adyacentes libres a menos que se especifique lo contrario. Si no hay ningún hexágono adyacente libre, reciben en cambio un 20 % de su <style=\"Stat_Health\">Salud</style> máxima como daño, excepto las unidades <style=\"Immune\">inmunes</style> o los <style=\"Big_Target\">Grandes objetivos</style>.",
+    "variables": {}
+  },
+  "Effect_Fire": {
+    "name": "Fuego",
+    "description": "Las unidades que entran en un hexágono con Fuego terminan su movimiento, con la excepción de las unidades con <style=\"Flying\">vuelo</style> e <style=\"Unstoppable\">imparables</style>. Las unidades que comienzan su turno en un hexágono con Fuego reciben un 20 % de su <style=\"Stat_Health\">salud</style> inicial como daño de <style=\"DMG_Flame\">fuego</style>. El Fuego desaparece después de 2 rondas, pero puede extenderse en la Hierba alta.",
+    "variables": {}
+  },
+  "Effect_Ice": {
+    "name": "Hielo",
+    "description": "Las unidades terminan su movimiento al entrar en un hexágono con Hielo, a menos que sean <style=\"Flying\">Voladoras</style> o <style=\"Unstoppable\">Imparables</style>. Las unidades en hexágonos con Hielo reciben un 25 % más de Daño crítico. El Hielo desaparece luego de 2 rondas.",
+    "variables": {}
+  },
+  "Emplacement": {
+    "name": "Emplazamiento",
+    "description": "Esta unidad inflige <style=\"Stat_Damage\">{[damageModifier]} % de Daño</style> <style=\"Stat_Melee\">cuerpo a cuerpo</style> y sus ataques <style=\"Stat_Range\">a distancia</style> infligen <style=\"Stat_Damage\">+{[damageModifier_2]} % de Daño</style> si no se movió en este turno.",
+    "variables": {
+      "damageModifier": [-50],
+      "damageModifier_2": [50]
+    }
+  },
+  "Explodes": {
+    "name": "Explosión",
+    "description": "Esta unidad <style=\"Explodes\">estalla</style> al morir e inflige <style=\"Stat\">25 %</style> de su <style=\"Stat_Health\">Salud</style> máxima como <style=\"DMG_Direct\">Daño directo</style> a todas las unidades adyacentes",
+    "variables": {}
+  },
+  "FinalJustice": {
+    "name": "Venganza final",
+    "description": "Cuando esta unidad pierde lo último de su <style=\"Stat_Health\">Salud</style>, realiza de inmediato un <style=\"NormalAttack\">ataque normal</style> contra un objetivo elegible y luego es derrotada de manera normal, a menos que sea <style=\"Overkill\">Arrasada</style>.",
+    "variables": {}
+  },
+  "FloatingDeath": {
+    "description": "Tiene +1 de <style=\"Stat_Movement\">movimiento</style> al iniciar el turno dentro del alcance de <style=Synapse\">Sinapsis</style>. Esta unidad explota cuando ataca o si esta o una <style=\"Faction_Tyranids\">mina espora</style> aliada adyacente es derrotada, e inflige <style=\"DMG_Toxic\">Daño tóxico</style> a todos los enemigos adyacentes. No explota si es <style=\"Overkill\">Arrasada</style>.",
+    "variables": {}
+  },
+  "Flying": {
+    "name": "Vuelo",
+    "description": "Puede atravesar hexágonos intransitables y enemigos, además de moverse entre cualquier elevación.",
+    "variables": {}
+  },
+  "Healing": {
+    "description": "Las curaciones restauran la <style=\"Stat_Health\">Salud</style> de una unidad y eliminan ciertos efectos negativos como <style=\"Debuff_Taunted\">Provocación</style>, <style=\"Debuff_Pinned\">Supresión</style> o <style=\"Debuff_Markerlight\">Luz de señalización</style>. No tiene efecto sobre unidades <style=\"Mechanical\">Mecánicas</style>.",
+    "variables": {}
+  },
+  "Heavy_Weapon": {
+    "name": "Arma pesada",
+    "description": "Si esta unidad no se movió en este turno, inflige <style=\"Stat_Damage\">+{[extraDmgPct]} % de Daño</style> con ataques a distancia.",
+    "variables": {
+      "extraDmgPct": [25]
+    }
+  },
+  "HexEffect": {
+    "description": "Los hexágonos accesibles pueden tener efectos de hexágono temporales que otorgan un efecto único. Los hexágonos solo pueden tener un efecto de hexágono a la vez. Los efectos de hexágono incluyen <style=\"Effect_Fire\">Fuego</style>, <style=\"Effect_Ice\">Hielo</style>, <style=\"Tile_Contamination\">Contaminación</style> y <style=\"Tile_DespoiledGround\">Tierra saqueada</style>.",
+    "variables": {}
+  },
+  "Immune": {
+    "name": "Inmune",
+    "description": "Esta unidad es inmune a los hexágonos especiales y a los <style=\"HexEffect\">efectos de hexágono</style> y no se le puede reducir la <style=\"Stat_Armor\">Armadura</style>, los <style=\"Stat_Hits\">impactos</style>, el <style=\"Stat_Movement\">movimiento</style> ni el <style=\"Stat_Range\">alcance</style>.\n\nAdemás, esta unidad no puede sufrir <style=\"Debuff_Stunned\">Aturdimiento</style>, <style=\"Debuff_Pinned\">Supresión</style> ni <style=\"Debuff_Taunted\">Provocación</style> y no recibe Daño de retroceso.",
+    "variables": {}
+  },
+  "Indirect_Fire": {
+    "name": "Fuego indirecto",
+    "description": "Puede disparar sobre hexágonos <style=\"Out_Of_Sight\">desconocidos</style> e impactar objetivos que estén en <style=\"Tile_Trench\">Trincheras</style>.",
+    "variables": {}
+  },
+  "Infiltrate": {
+    "name": "Infiltración",
+    "description": "Esta unidad no activa <style=\"Overwatch\">Vigilancia</style>.",
+    "variables": {}
+  },
+  "Instinctive_Behaviour": {
+    "name": "Comportamiento instintivo",
+    "description": "Esta unidad siempre intenta atacar a la unidad enemiga más cercana. Si hay objetivos al alcance, esta unidad no se mueve antes de atacar.",
+    "variables": {}
+  },
+  "Living_Metal": {
+    "name": "Metal viviente",
+    "description": "<style=\"Regenerate\">Regenera</style> un <style=\"Stat\">{[hpPct]} %</style> de su <style=\"Stat_Health\">Salud</style> máxima al comienzo del turno de los jugadores. Esta unidad también es <style=\"Mechanical\">Mecánica</style>.",
+    "variables": {
+      "hpPct": [10]
+    }
+  },
+  "Mechanic": {
+    "name": "Reparador",
+    "description": "Puede <style=\"Repairing\">reparar</style> una unidad <style=\"Mechanical\">Mecánica</style> aliada como su acción.\nLa cantidad de <style=\"Stat_Health\">Salud</style> restaurada equivale al Daño del <style=\"Mechanic\">Reparador</style> multiplicado por la cantidad máxima de <style=\"Stat_Hits\">impactos</style> de cualquiera de sus armas.",
+    "variables": {}
+  },
+  "Mechanical": {
+    "name": "Mecánica",
+    "description": "No se puede <style=\"Healing\">curar</style>, pero sí se puede <style=\"Repairing\">reparar</style>.\n<i>Nota: las unidades con el rasgo <style=\"Living_Metal\">Metal viviente</style> también cuentan como si fueran <style=\"Mechanical\">Mecánicas</style></i>.",
+    "variables": {}
+  },
+  "Mk_Gravis": {
+    "name": "Mk X Gravis",
+    "description": "Cualquier <style=\"Stat_Damage\">Daño</style> debe atravesar la <style=\"Stat_Armor\">Armadura</style> por segunda vez. Esto no aplica a <style=\"Stat_CritDamage\">Golpes Críticos</style>.",
+    "variables": {}
+  },
+  "MoW": {
+    "name": "Máquina de guerra",
+    "description": "Las <style=\"MoW\">máquinas de guerra</style> se encuentran junto al campo de batalla y proporcionan dos habilidades adicionales poderosas que se pueden usar varias veces durante la batalla. Algunas cuestan <style=\"Resource_MachinesOfWarAmmo\">munición</style> y algunas tienen un <style=\"Cooldown\">tiempo de recuperación</style> antes de poder usarse de nuevo. Las máquinas de guerra no pueden ser fijadas como objetivo al estar en su posición fuera del campo de batalla y son destruidas cuando se pierde una batalla. \n\nNo todos los modos de juego permiten desplegar máquinas de guerra.",
+    "variables": {}
+  },
+  "NonCharacter": {
+    "description": "Todas las unidades en la sección Colección, excepto las máquinas de guerra, se consideran \"personajes\". Eso incluye las mismas unidades cuando se usan como enemigos en la campaña o como ayudantes del jefe durante los Asaltos de Clanes. El resto de las unidades (por ejemplo, las <style=\"Summon\">Invocaciones</style> o los Jefes de asalto) no son consideradas personajes.",
+    "variables": {}
+  },
+  "NormalAttack": {
+    "description": "Los ataques normales usan el atributo de daño, los impactos y la tasa de perforación de una unidad. Los impactos adicionales se consideran parte del ataque normal. <i>Los ataques activados por habilidades no se consideran ataques normales a menos que se exprese lo contrario</i>.",
+    "variables": {}
+  },
+  "Object": {
+    "name": "Objeto",
+    "description": "Automáticamente se acciona al comienzo de la batalla. No se puede <style=\"Healing\">curar</style> ni <style=\"Repairing\">reparar</style>. Un jugador no pierde la batalla si las únicas unidades le quedan en pie son <style=\"Object\">Objetos</style>.",
+    "variables": {}
+  },
+  "Obliterated": {
+    "description": "Las unidades derrotadas no pueden ser revividas y cuentan como <style=\"Overkill\">Arrasadas</style>, incluso si normalmente no pueden ser arrasadas.",
+    "variables": {}
+  },
+  "Out_Of_Sight": {
+    "description": "Una elevación de +2 (o superior) <i>junto</i> al tirador o el objetivo siempre bloquea el disparo, a menos que las dos unidades estén a menos de 1 hexágono de distancia. No se aplica a los ataques con el rasgo Fuego indirecto.",
+    "variables": {}
+  },
+  "Overkill": {
+    "description": "Si una unidad es derrotada por un <style=\"Stat_CritDamage\">Golpe Crítico</style> o si el daño del ataque que la derrota es más del doble de su <style=\"Stat_Health\">Salud</style> restante, entonces la unidad es Arrasada. Arrasar puede interactuar con otros efectos como <style=\"Battle_Fatigue\">Fatiga de batalla</style> o <i>Protocolos de reanimación</i>.",
+    "variables": {}
+  },
+  "Overwatch": {
+    "name": "Vigilancia",
+    "description": "Si esta unidad no ha atacado durante su turno ni después, atacará cuando un enemigo se mueva dentro de su alcance durante el turno del enemigo.",
+    "variables": {}
+  },
+  "Piercing_Ratio": {
+    "description": "Esta porción de Daño ignora la Armadura.",
+    "variables": {}
+  },
+  "PrioritisedEfficiency": {
+    "name": "Eficiencia priorizada",
+    "description": "Esta unidad inflige <style=\"Stat_Damage\">+{[extraDmgPct]}% de Daño</style> con todos los ataques y recibe <style=\"Stat_Damage\">-{[dmgReductionPct]}% de Daño</style>. Si atraviesa 3 o más hexágonos durante su turno, pierde este efecto hasta el inicio de su próximo turno.",
+    "variables": {
+      "extraDmgPct": [25],
+      "dmgReductionPct": [25]
+    }
+  },
+  "Psyker": {
+    "name": "Psíquico",
+    "description": "Cuando esta unidad realiza un <style=\"NormalAttack\">ataque a distancia normal</style>, también inflige un {[extraDmgPct]} % de su <style=\"Stat_Damage\">Daño</style> a un enemigo aleatorio adyacente al objetivo.",
+    "variables": {
+      "extraDmgPct": [50]
+    }
+  },
+  "RangedSpecialist": {
+    "name": "Especialista a distancia",
+    "description": "Si esta unidad no empezó su turno adyacente a una unidad enemiga, inflige un <style=\"Stat_Damage\">+{[extraDmgPct]} % de Daño</style> con ataques a distancia.",
+    "variables": {
+      "extraDmgPct": [33]
+    }
+  },
+  "RapidAssault": {
+    "name": "Asalto rápido",
+    "description": "Esta unidad tiene <style=\"Stat_Movement\">+1 de Movimiento</style> hasta que realiza un ataque cuerpo a cuerpo o a distancia. Su primer ataque en cada batalla y todos los próximos ataques que realiza en el mismo turno infligen <style=\"Stat_Damage\">+{[extraDmgPct]} % de Daño</style>.",
+    "variables": {
+      "extraDmgPct": [25]
+    }
+  },
+  "Regenerate": {
+    "description": "Los efectos regeneradores restauran <style=\"Stat_Health\">Salud</style>, pero no eliminan los efectos negativos.",
+    "variables": {}
+  },
+  "Repairing": {
+    "description": "Las reparaciones restauran la <style=\"Stat_Health\">Salud</style> de una unidad <style=\"Mechanical\">Mecánica</style> y eliminan ciertos efectos negativos como <style=\"Debuff_Taunted\">Provocación</style>, <style=\"Debuff_Pinned\">Supresión</style> o <style=\"Debuff_Markerlight\">Luz de señalización</style>.",
+    "variables": {}
+  },
+  "Steppable": {
+    "name": "Pisable",
+    "description": "Se destruirá si se pisa o si se daña, pero no se puede fijar como objetivo.",
+    "variables": {}
+  },
+  "Summon": {
+    "name": "Invocación",
+    "description": "Se mueve y ataca de forma automática al inicio de su turno.",
+    "variables": {},
+    "unitNames": [
+      "Agresor",
+      "Caballero del Ala de Muerte",
+      "Chikoz Orkoz",
+      "Desollador",
+      "Destructor Ofidiano",
+      "Dron francotirador MV71",
+      "Drones francotiradores MV71",
+      "Electrosacerdote",
+      "Enjambre de Escarabajos",
+      "Enjambres devoradores",
+      "Guerrero Necrón",
+      "Inceptor",
+      "Intercesor Pesado",
+      "Intercesor con propulsor de salto",
+      "Omnicida",
+      "Revientainfiernos",
+      "Tecnosacerdote Visioingeniero",
+      "Termagantes",
+      "Vanguardia Skitarii"
+    ]
+  },
+  "Suppressive_Fire": {
+    "name": "Fuego de supresión",
+    "description": "Un enemigo impactado por los ataques a distancia de esta unidad recibe el efecto <style=\"Debuff_Pinned\">Supresión</style>.",
+    "variables": {}
+  },
+  "Synapse": {
+    "name": "Sinapsis",
+    "description": "Las unidades aliadas dentro de 2 hexágonos de distancia son inmunes a los efectos de <style=\"Instinctive_Behaviour\">Comportamiento instintivo</style> y <style=\"Battle_Fatigue\">Fatiga de batalla</style>.",
+    "variables": {}
+  },
+  "Teleport_Strike": {
+    "name": "Ataque profundo",
+    "description": "Esta unidad empieza la batalla en Ataque profundo. Las unidades en Ataque profundo pueden moverse a cualquier hexágono libre del campo de batalla que no esté adyacente a un enemigo, pero entonces no pueden realizar ataques a distancia hasta el final de su turno, o pueden moverse normalmente desde su posición actual. Las unidades en Ataque profundo no pueden ser seleccionadas como objetivo ni recibir daño hasta que hayan realizado una acción o hayan terminado su turno.",
+    "variables": {}
+  },
+  "Teleport_Strike_short": {
+    "description": "Las unidades con Ataque Profundo pueden moverse a cualquier hexágono libre en el campo de batalla que no esté adyacente a un enemigo, o pueden moverse normalmente de su posición actual. No se las puede designar como objetivo o hacerles daño hasta que hayan realizado una acción o terminado su turno.",
+    "variables": {}
+  },
+  "Terminator_Armor": {
+    "name": "Armadura de Exterminador",
+    "description": "El primer ataque en cada turno contra esta unidad inflige un <style=\"Stat\">{[dmgPctReduction]} % de Daño</style>. Los <style=\"Stat_Hits\">impactos</style> que inflijan Daño <style=\"DMG_Psychic\">psíquico</style> o <style=\"DMG_Direct\">directo</style> quedan excluidos. Esta unidad no puede ser afectada por <style=\"Debuff_Pinned\">Supresión</style>.",
+    "variables": {
+      "dmgPctReduction": [-75]
+    }
+  },
+  "ThrillSeekers": {
+    "name": "Amantes de las emociones",
+    "description": "Cada turno, cuando esta unidad pierde <style=\"Stat_Health\">Salud</style> o apunta a un enemigo con la <style=\"Stat_Health\">Salud</style> completa, se vuelve <i>Emocionada</i> durante {[nrOfRounds]} ronda. Mientras está <i>Emocionada</i>, su <style=\"Stat_CritChance\">Probabilidad de Crítico</style> aumenta en <style=\"Stat\">+{[extraCritChance]}%</style> y si derrota a un enemigo con un <style=\"Stat_CritDamage\">Golpe Crítico</style>, ese enemigo es <style=\"Obliterated\">siempre arrasado</style>.",
+    "variables": {
+      "nrOfRounds": [1],
+      "extraCritChance": [15]
+    }
+  },
+  "Tile_Contamination": {
+    "name": "Contaminación",
+    "description": "Las unidades que estén paradas o empiecen sobre un hexágono con <style=\"Tile_Contamination\">Contaminación</style> reciben <style=\"Stat_Armor\">-30 % de armadura</style> por 1 ronda. Las unidades <style=\"Mechanical\">Mecánicas</style> y de <style=\"ContagionsOfNurgle\">Contagios de Nurgle</style> no son afectadas. La Contaminación desaparece luego de 2 rondas.",
+    "variables": {}
+  },
+  "Tile_DespoiledGround": {
+    "name": "Tierra saqueada",
+    "description": "Las unidades que comienzan su turno en un hexágono de <style=\"Tile_DespoiledGround\">Tierra saqueada</style> reciben un {[DespoiledGroundMinDmgPct]}-{[DespoiledGroundMaxDmgPct]} % de su <style=\"Stat_Health\">Salud</style> inicial como <style=\"DMG_Direct\">Daño directo</style>. Las unidades de <style=\"Aliance_Chaos\">Caos</style> afectadas también infligen <style=\"Stat_Damage\">+{[DespoiledGroundExtraDmgPct]} % de Daño</style> a los enemigos <style=\"Aliance_Xenos\">Xenos</style> o <style=\"Aliance_Imperial\">Imperiales</style>. Tierra saqueada desaparece luego de 2 rondas.",
+    "variables": {
+      "DespoiledGroundMinDmgPct": [6],
+      "DespoiledGroundMaxDmgPct": [9],
+      "DespoiledGroundExtraDmgPct": [15]
+    }
+  },
+  "Tile_Floe": {
+    "name": "Hielo roto",
+    "description": "Al atravesar el Hielo roto las unidades deben detenerse, a menos que sean <style=\"Flying\">Voladoras</style> o <style=\"Unstoppable\">Imparables</style>.",
+    "variables": {}
+  },
+  "Tile_Grass": {
+    "name": "Hierba alta",
+    "description": "Las unidades que estén en este hexágono reciben menos impactos de cualquier ataque <style=\"Stat_Range\">a distancia</style>, hasta un mínimo de 1.\n\nEl Fuego tiene una probabilidad de propagarse entre la Hierba alta.",
+    "variables": {}
+  },
+  "Tile_Trench": {
+    "name": "Trinchera",
+    "description": "Las unidades en Trincheras reciben menos Daño de ataques que pasen junto al borde de la trinchera. No se aplica a los ataques con el rasgo Fuego indirecto. La altura no afecta a las unidades en trincheras.",
+    "variables": {}
+  },
+  "Unstoppable": {
+    "name": "Imparable",
+    "description": "Esta unidad no se detiene en hexágonos especiales ni por <style=\"HexEffect\">efectos de hexágono</style> que normalmente obligan a la unidad a interrumpir su <style=\"Stat_Movement\">movimiento</style>.",
+    "variables": {}
+  },
+  "Vehicle": {
+    "name": "Vehículo",
+    "description": "Esta unidad no se detiene en hexágonos especiales ni por <style=\"HexEffect\">efectos de hexágono</style> que normalmente obligan a la unidad a interrumpir su <style=\"Stat_Movement\">movimiento</style>. No obtiene ninguna bonificación de <style=\"Tile_Grass\">Hierba alta</style> ni de <style=\"Tile_Trench\">Trincheras</style>. Esta unidad también es <style=\"Mechanical\">Mecánica</style>.",
+    "variables": {}
+  },
+  "BannerOfTheEmperorVictorious": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> elige como objetivo a una unidad aliada en un radio de 2 hexágonos que no se haya movido este turno. Obtiene <style=\"Stat_Movement\">+1 de Movimiento</style> hasta el final de este turno.",
+    "variables": {}
+  },
+  "ColumnFromTheMajorAltar": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> elige como objetivo a una unidad aliada en un radio de 2 hexágonos. Recibe <style=\"Stat_Damage\">de Daño</style> menos hasta el inicio de su siguiente turno. La cantidad de <style=\"Stat_Damage\">Daño</style> reducida depende del nivel de <i>Reliquias del templo</i>.",
+    "variables": {}
+  },
+  "HighGround": {
+    "description": "Las unidades que atacan desde un nivel de elevación superior al de su objetivo infligen <style=\"Stat_Damage\">+50% de Daño</style> con este ataque.",
+    "variables": {}
+  },
+  "Lifewards": {
+    "description": "Si <style=\"Faction_Sisterhood\">Celestine</style> está en un hexágono adyacente y recibe Daño, ese Daño posterior a la Armadura se toma como <style=\"DMG_Direct\">Daño directo</style> por las <style=\"Summon\">Geminae Superia</style> en su lugar.",
+    "variables": {}
+  },
+  "RelentlessMarch": {
+    "description": "Otorga +1 de Movimiento a todas las unidades aliadas que inicien su turno en un hexágono adyacente y repara a las unidades Mecánicas afectadas.",
+    "variables": {}
+  },
+  "TwistedMirage": {
+    "description": "Cuando un <style=\"Character\">personaje</style> adyacente aliado de los <style=\"Faction_ThousandSons\">Mil Hijos</style> pierde <style=\"Stat_Health\">Salud</style>, esta unidad pierde esa <style=\"Stat_Health\">Salud</style> en su lugar.",
+    "variables": {}
+  },
+  "WaterFromTheStoupOfElucidation": {
+    "description": "<style=\"Faction_BlackTemplars\">Grimaldus</style> elige como objetivo a una unidad aliada en un radio de 2 hexágonos. Esta realiza inmediatamente un <style=\"NormalAttack\">ataque normal</style> contra un enemigo dentro de su alcance.",
+    "variables": {}
+  }
+}

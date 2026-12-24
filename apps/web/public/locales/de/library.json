@@ -609,7 +609,8 @@
     "statsByRank": {
       "title": "Werte nach Rang",
       "footnote": "Gestrichelte Linie = angezeigter Rang ({{rank}}). Fahre über ein Diagramm, um jeden Rang abzulesen.",
-      "yours": " (deine)",
+      "yours": "deine",
+      "aboveCapNote": "über der Obergrenze",
       "aboveCap": " (über der Obergrenze für diese Sterne)",
       "capFootnote": "Blasse Ränge liegen über {{rank}}, der Obergrenze für diese Sterne.",
       "caption": "{{stat}} steigt von {{from}} bei {{firstRank}} auf {{to}} bei {{lastRank}}.",
@@ -637,7 +638,7 @@
         },
         "ability": {
           "title": "Fähigkeiten",
-          "content": "Ändere die Stufe, um den Regeltext auf dieser Stufe zu lesen; das Diagramm zeigt, wie jeder Wert wächst."
+          "content": "Ändere die Stufe, um den Regeltext auf dieser Stufe zu lesen; das Diagramm zeigt, wie jeder Wert wächst. Öffne einen unterstrichenen Begriff, um seine Bedeutung zu lesen."
         },
         "compare": {
           "title": "Im Vergleich zu anderen Charakteren",
@@ -730,7 +731,7 @@
         },
         "ability": {
           "title": "Fähigkeiten",
-          "content": "Regeltext jeder Fähigkeit und wie sie mit der Stufe wächst, sobald der Spieltext im Planer ist."
+          "content": "Regeltext jeder Fähigkeit und wie sie mit der Stufe wächst, sobald der Spieltext im Planer ist. Öffne einen unterstrichenen Begriff, um seine Bedeutung zu lesen."
         },
         "upgrades": {
           "title": "Fähigkeits-Upgrades",

@@ -4,7 +4,7 @@
  *   `PageHeader`; on a phone, in the mobile header.
  * - Rule 5: on a phone (coarse pointer), each button, link, tab and toggle in the page gives a hit
  *   area of at least 44px each way, counting a `::before`/`::after` hit-area extension. Text inputs
- *   and select triggers are at least 40px tall. A link inside running text is exempt.
+ *   and select triggers are at least 40px tall. A link or an explained game term inside running text is exempt.
  *
  * The lint rules in eslint.config.js catch an `<h1>` in a page at build time; this catches what
  * lint can't see: a route that renders no header, or a control that is too small once styled.
@@ -139,8 +139,13 @@ function smallTargets(page: Page, root = "main") {
         if (rect.width === 0 || rect.height === 0) continue
         if (element.closest('[aria-hidden="true"], [inert]')) continue
         if (getComputedStyle(element).visibility === "hidden") continue
-        // A link in running text is sized by the text around it (WCAG 2.5.8's inline exception).
-        if (element.matches("a") && element.closest("p")) continue
+        // A link or an explained game term in running text is sized by the text around it (WCAG
+        // 2.5.8's inline exception).
+        if (
+          element.matches('a, [data-slot="ability-term"]') &&
+          element.closest("p")
+        )
+          continue
 
         if (element.matches(fields)) {
           // A field inside a label (a search box with its icon) is as big as the label.

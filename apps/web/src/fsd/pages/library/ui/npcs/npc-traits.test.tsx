@@ -8,6 +8,11 @@ const traitText: Record<string, unknown> = {
     description: "Regenerates {[hpPct]}% of its max Health.",
     variables: { hpPct: [10] },
   },
+  SuppressiveFire: {
+    description:
+      'An enemy hit becomes <style="Debuff_Pinned">Suppressed</style>.',
+    variables: {},
+  },
 }
 
 const rules = vi.hoisted(() => ({ state: { ready: true, failed: false } }))
@@ -47,6 +52,22 @@ describe("NpcTraits", () => {
     const popover = await screen.findByRole("dialog")
     expect(popover).toHaveTextContent("Regenerates")
     expect(popover).toHaveTextContent("10")
+  })
+
+  it("leaves a term in the text closed until the reader opens it", async () => {
+    const user = userEvent.setup()
+    render(<NpcTraits traits={["SuppressiveFire"]} rarity="Common" />)
+
+    await user.click(screen.getByRole("button", { name: "Suppressive Fire" }))
+    const term = await screen.findByRole("button", { name: "Suppressed" })
+    expect(screen.getByRole("dialog")).toHaveFocus()
+    expect(screen.queryByRole("tooltip")).toBeNull()
+
+    await user.tab()
+    expect(term).toHaveFocus()
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      /Suppressed units/
+    )
   })
 
   it("renders a trait with no rules text as a plain, non-interactive chip", () => {

@@ -609,7 +609,8 @@
     "statsByRank": {
       "title": "Estadísticas por rango",
       "footnote": "Línea discontinua = rango mostrado ({{rank}}). Pasa el cursor por un gráfico para leer cualquier rango.",
-      "yours": " (el tuyo)",
+      "yours": "el tuyo",
+      "aboveCapNote": "por encima del límite",
       "aboveCap": " (por encima del límite para estas estrellas)",
       "capFootnote": "Los rangos atenuados están por encima de {{rank}}, el límite para estas estrellas.",
       "caption": "{{stat}} pasa de {{from}} en {{firstRank}} a {{to}} en {{lastRank}}.",
@@ -637,7 +638,7 @@
         },
         "ability": {
           "title": "Habilidades",
-          "content": "Cambia el nivel para leer el texto de reglas en ese nivel; el gráfico muestra cómo crece cada valor."
+          "content": "Cambia el nivel para leer el texto de reglas en ese nivel; el gráfico muestra cómo crece cada valor. Abre un término subrayado para leer qué significa."
         },
         "compare": {
           "title": "Comparado con otros personajes",
@@ -730,7 +731,7 @@
         },
         "ability": {
           "title": "Habilidades",
-          "content": "El texto de reglas de cada habilidad y cómo crece con el nivel, cuando el texto del juego esté en el planificador."
+          "content": "El texto de reglas de cada habilidad y cómo crece con el nivel, cuando el texto del juego esté en el planificador. Abre un término subrayado para leer qué significa."
         },
         "upgrades": {
           "title": "Mejoras de habilidades",

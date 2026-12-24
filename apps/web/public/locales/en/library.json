@@ -610,7 +610,8 @@
       "title": "Stats by rank",
       "howToRead": "How to read this",
       "footnote": "Dashed line = the rank shown ({{rank}}). Hover a chart to read any rank.",
-      "yours": " (yours)",
+      "yours": "yours",
+      "aboveCapNote": "above the cap",
       "aboveCap": " (above the cap for these stars)",
       "capFootnote": "Faded ranks are above {{rank}}, the cap for these stars.",
       "caption": "{{stat}} goes from {{from}} at {{firstRank}} to {{to}} at {{lastRank}}.",
@@ -637,7 +638,7 @@
         },
         "ability": {
           "title": "Abilities",
-          "content": "Change the level to read the rules text at that level; the chart shows how each value grows."
+          "content": "Change the level to read the rules text at that level; the chart shows how each value grows. Open an underlined term to read what it means."
         },
         "compare": {
           "title": "Compared with other characters",
@@ -730,7 +731,7 @@
         },
         "ability": {
           "title": "Abilities",
-          "content": "Each ability's rules text and how it grows with level, once the game text is in the planner."
+          "content": "Each ability's rules text and how it grows with level, once the game text is in the planner. Open an underlined term to read what it means."
         },
         "upgrades": {
           "title": "Ability upgrades",

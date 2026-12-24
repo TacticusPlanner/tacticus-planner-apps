@@ -46,6 +46,20 @@ describe("Tooltip", () => {
     expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull()
   })
 
+  it("takes the popover colours with variant card", () => {
+    render(
+      <TooltipProvider>
+        <Tooltip defaultOpen>
+          <TooltipTrigger>Term</TooltipTrigger>
+          <TooltipContent variant="card">Description</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    )
+    const content = document.querySelector('[data-slot="tooltip-content"]')
+    expect(content).toHaveClass("bg-popover")
+    expect(content).not.toHaveClass("bg-foreground")
+  })
+
   it("opens on a touch tap, since Radix's hover/focus opening ignores touch pointers", () => {
     renderTooltip()
     const trigger = screen.getByText("Hover me")

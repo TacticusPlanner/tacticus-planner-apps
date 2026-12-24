@@ -88,6 +88,9 @@ declare module "i18next" {
       // with `npcAbilityTextGaps` listing the ids without one), loaded by `useRulesText`, which
       // names them as plain strings, so they are not listed here.
       npcTraitText: Record<string, unknown>
+      // The game's descriptions of the terms rules text highlights, keyed by style name or link target,
+      // generated from the datamine; read via `useGameKeywords` in `shared/ability-text`.
+      gameKeywords: Record<string, unknown>
       // Mythic quest task templates (loca key -> template), generated from the datamine; read via
       // `i18n.getResource` — see the library character unit page.
       mythicQuestTasks: Record<string, string>

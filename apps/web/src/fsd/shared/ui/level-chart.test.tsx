@@ -71,20 +71,20 @@ describe("LevelChart", () => {
         xTicks={[0]}
         markerIndex={8}
         dimFrom={6}
-        dimmedSuffix=" (above the cap)"
+        dimmedNote="above the cap"
         caption="Health by level"
         data-testid="chart"
       />
     )
     expect(screen.getByTestId("chart-dimmed")).toHaveAttribute("data-from", "6")
-    expect(screen.getByTestId("chart-readout")).toHaveTextContent(
-      "Lv 9: 900 (above the cap)"
-    )
+    expect(screen.getByTestId("chart-readout")).toHaveTextContent("Lv 9: 900")
+    expect(screen.getByTestId("chart-note")).toHaveTextContent("above the cap")
+    const header = screen.getByTestId("chart-header").className
     fireEvent.mouseEnter(screen.getByTestId("chart-column-2"))
     expect(screen.getByTestId("chart-readout")).toHaveTextContent("Lv 3: 300")
-    expect(screen.getByTestId("chart-readout")).not.toHaveTextContent(
-      "above the cap"
-    )
+    // The note's line stays, empty, so the plot does not move.
+    expect(screen.getByTestId("chart-note")).toBeEmptyDOMElement()
+    expect(screen.getByTestId("chart-header").className).toBe(header)
   })
 
   it("draws no fade when dimFrom is past the last column", () => {
@@ -125,7 +125,7 @@ describe("LevelChart", () => {
         xLabels={levels}
         xTicks={[0, 9]}
         markerIndex={3}
-        readoutSuffix=" (yours)"
+        markerNote="yours"
         caption="Damage grows"
         data-testid="chart"
       />
@@ -134,9 +134,8 @@ describe("LevelChart", () => {
       "data-index",
       "3"
     )
-    expect(screen.getByTestId("chart-readout")).toHaveTextContent(
-      "Lv 4: 400 (yours)"
-    )
+    expect(screen.getByTestId("chart-readout")).toHaveTextContent("Lv 4: 400")
+    expect(screen.getByTestId("chart-note")).toHaveTextContent("yours")
   })
 
   it("reads out the hovered column and reports a click", () => {
