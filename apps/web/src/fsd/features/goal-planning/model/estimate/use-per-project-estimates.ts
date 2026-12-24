@@ -11,12 +11,14 @@ import {
 import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
-import { useCatalogDataset } from "@/shared/local-data"
+import { useXpPerDay } from "@/entities/planning-setting"
+import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 
 import { estimateNewGoalsForProject } from "./per-project-estimate"
-import { toOnslaughtRunsPerDay } from "@/entities/goal-farming"
+import { toOnslaughtRunsPerDay, useLevelRules } from "@/entities/goal-farming"
 import type { EstimateOutcome } from "@/entities/goal-farming"
 import { useGoalCatalog } from "../shared/use-goal-catalog"
+import { toXpBooks } from "../shared/read-data"
 import { compareCodeUnits, readyData } from "@/shared/lib"
 
 export type PerProjectEstimate =
@@ -69,6 +71,10 @@ export function usePerProjectEstimates({
   const onslaughtRunsPerDay = readyData(
     useCatalogDataset("global-values", toOnslaughtRunsPerDay)
   )
+  // The new goals' levels take XP books too, as in the plan's own dates.
+  const inventoryXpBooks = readyData(usePlayerChunk("inventory", toXpBooks))
+  const levelRules = useLevelRules()
+  const xpPerDay = useXpPerDay()
   const { data: onslaughtProgress } = useQuery({
     ...onslaughtProgressQueries.current(),
     enabled: isAuthenticated,
@@ -115,7 +121,7 @@ export function usePerProjectEstimates({
     [battlesById]
   )
   // The Onslaught cadence too, so a catalog refresh that changes it re-estimates.
-  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}|${raidSettings.combineGoals}|${raidSettings.fewerRaids}`
+  const currentKey = `${memberKey}|${newDetailsKey}|${selectedProjectIds.join(",")}|${onslaughtRunsPerDay}|${eligibleBattlesKey}|${raidSettings.combineGoals}|${raidSettings.fewerRaids}|${xpPerDay}`
 
   const [state, setState] = useState<{
     key: string
@@ -208,6 +214,9 @@ export function usePerProjectEstimates({
           dailyEnergy,
           combineGoals: raidSettings.combineGoals,
           fewerRaids: raidSettings.fewerRaids,
+          inventoryXpBooks,
+          levelRules,
+          xpPerDay,
           onslaughtProgress,
           onslaughtRewards,
           onslaughtRunsPerDay,
@@ -248,6 +257,9 @@ export function usePerProjectEstimates({
       onslaughtRunsPerDay,
       eligibleBattlesKey,
       raidSettings,
+      inventoryXpBooks,
+      levelRules,
+      xpPerDay,
       upgradesById,
       charactersById,
     ]

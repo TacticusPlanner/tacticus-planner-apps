@@ -39,6 +39,7 @@ import type { CreateGoalPrefill } from "./create-goal-launcher-context"
 import { useCreateGoalPrefill } from "./use-create-goal-prefill"
 import { useDefaultUnitPreselect } from "./use-default-unit-preselect"
 import { computeCreationPreview } from "./goal-preview"
+import type { ManualXpByKind } from "./goal-spec-builder"
 import { firstFreeTarget, useTakenTargets } from "./first-free-target"
 import { rankOptionsAbove } from "../target-edit/goal-target-edit"
 import { useAscensionFields } from "./use-ascension-fields"
@@ -93,6 +94,7 @@ export function useCreateGoalForm({
   const [expandedKind, setExpandedKind] = useState<GoalKind | null>(null)
   // Each goal type card's optional note, and where the new goals go in the global order (null: last).
   const [notes, setNotes] = useState<Partial<Record<GoalKind, string>>>({})
+  const [manualXp, setManualXp] = useState<ManualXpByKind>({})
   const [priorityPosition, setPriorityPosition] = useState<number | null>(null)
   const globalPlan = useGlobalGoalPlan()
   const inFlightCount = globalPlan.inFlight.length
@@ -276,6 +278,7 @@ export function useCreateGoalForm({
   const clearComposerExtras = () => {
     setExpandedKind(null)
     setNotes({})
+    setManualXp({})
     setPriorityPosition(null)
   }
   const resetForm = () => {
@@ -411,6 +414,7 @@ export function useCreateGoalForm({
     ...ascensionFields.state,
     ...abilityFields.state,
     farmingStrategy,
+    manualXp,
     upgradeTargets,
     ...upgradeSpec,
     plan: acquisitionPlan,
@@ -497,6 +501,9 @@ export function useCreateGoalForm({
     xpBookRarity: planningSettings.xpBookRarity,
     farmingStrategy,
     setFarmingStrategy,
+    manualXp,
+    setManualXp: (kind: keyof ManualXpByKind, on: boolean) =>
+      setManualXp((current) => ({ ...current, [kind]: on })),
     ...upgradeFields.state,
     upgradesById,
     battlesById,

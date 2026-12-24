@@ -93,14 +93,22 @@ export type UpgradeRange = S["UpgradeRangeResponse"]
 export type UpgradeTarget = S["UpgradeTargetResponse"]
 /** `acquisitionSources` null means unrestricted campaign farming; `farmingLocationIds` null means auto
  *  lowest-energy selection. */
-export type GoalConfig = S["GoalConfigResponse"]
+export type GoalConfig = Omit<S["GoalConfigResponse"], "manualXp"> & {
+  /** The player levels the character without XP books, so the goal claims none. Absent on a goals list
+   *  cached before it was served. */
+  manualXp?: boolean
+}
 export type CreateGoalSnapshotRequest = S["CreateGoalSnapshotRequest"]
 
 /** A goal in full, as the list and every mutation serve it. `globalPriority` is its 1-based position in
  *  the account-wide in-flight order (null for Completed/Archived); an edit echoes `revision`. */
-export type GoalDetail = S["GoalDetailResponse"]
+export type GoalDetail = Omit<S["GoalDetailResponse"], "config"> & {
+  config: GoalConfig
+}
 /** In-flight goals first in global order, then the rest; reorders echo `orderRevision`. */
-export type GoalListResponse = S["ListGoalsResponse"]
+export type GoalListResponse = Omit<S["ListGoalsResponse"], "goals"> & {
+  goals: GoalDetail[]
+}
 /** One atomic transition; `expectedOrderRevision` is required when entering or leaving the in-flight set. */
 export type UpdateGoalsStatusRequest = S["UpdateGoalsStatusRequest"]
 export type GoalOrderResponse = S["GoalOrderResponse"]

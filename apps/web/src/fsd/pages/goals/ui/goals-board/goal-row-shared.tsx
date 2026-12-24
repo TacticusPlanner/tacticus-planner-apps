@@ -10,12 +10,15 @@ import {
 import { formatEstimateDate, useDateLocale } from "@/shared/lib"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Pressable } from "@workspace/ui/components/pressable"
-import { HintTrigger } from "@/shared/ui"
+import { EntityIcon, HintTrigger } from "@/shared/ui"
+
+import { xpBookIcon } from "@workspace/game-catalog"
 
 import { goalRaidDuration } from "@/entities/goal-farming"
 import type { EstimateOutcome } from "@/entities/goal-farming"
 import type { GoalRow } from "@/features/goal-planning"
 import { useGoalCatalog } from "@/features/goal-planning"
+import { estimateDateHint } from "../../model/goals-board/estimate-date-hint"
 import { isInFlightStatus } from "../../model/goals-board/goal-row-utils"
 
 /** A goal's days of raids once it starts getting energy (`goalRaidDuration`): the table's Duration
@@ -93,11 +96,26 @@ export function EstimateCell({
   // cannot import it from here — see `shared/lib/format/format-estimate-date`, which also documents the
   // UTC parsing this value needs.
   const formattedDate = formatEstimateDate(estimate.date, dateLocale)
-  // The short date's tooltip: the same day with its weekday and year.
-  const fullDate = formatEstimateDate(estimate.date, dateLocale, "full")
+  // The short date's tooltip: the same day with its weekday and year, and what the XP does to it.
+  const hint = estimateDateHint(estimate, t, dateLocale)
+  const icon = hint.setByXp ? (
+    <EntityIcon alt="" size="icon" src={xpBookIcon("Legendary")} />
+  ) : (
+    <Calendar className="size-icon shrink-0 text-muted-foreground" />
+  )
   const dateFace = (content: ReactNode) =>
-    fullDate ? (
-      <HintTrigger className="gap-1.5" label={fullDate}>
+    hint.lines.length > 0 ? (
+      <HintTrigger
+        className="gap-1.5"
+        hint={
+          <span className="grid gap-0.5">
+            {hint.lines.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </span>
+        }
+        label={hint.lines.join(". ")}
+      >
         {content}
       </HintTrigger>
     ) : (
@@ -114,7 +132,7 @@ export function EstimateCell({
         <span className="flex items-center gap-1.5 text-sm font-medium text-foreground">
           {dateFace(
             <>
-              <Calendar className="size-icon shrink-0 text-muted-foreground" />
+              {icon}
               {formattedDate}
             </>
           )}
@@ -132,7 +150,7 @@ export function EstimateCell({
       <span className="inline-flex items-center gap-1 whitespace-nowrap">
         {dateFace(
           <>
-            <Calendar className="size-icon shrink-0" />
+            {icon}
             <span className="font-medium text-foreground">{formattedDate}</span>
           </>
         )}{" "}

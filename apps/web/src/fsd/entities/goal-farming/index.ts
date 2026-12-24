@@ -38,6 +38,7 @@ export {
   type LevelGoalCost,
 } from "./lib/level-xp-cost"
 export { allocateLevelXp, type LevelXpNeed } from "./lib/level-xp-allocation"
+export { withXpDates } from "./lib/xp-dates"
 export { requiredLevelForGoal } from "./lib/level-requirement"
 export { toLevelRules, type LevelRules } from "./lib/level-rules"
 export { useLevelRules, useLevelRulesRead } from "./model/use-level-rules"
@@ -109,6 +110,7 @@ export {
   type EstimateBlockedReason,
   type EstimateBlocker,
   type EstimateOutcome,
+  type GoalXpEstimate,
   type GoalCheckpointEstimate,
   type FarmNodeFilter,
   type FilteredOutNeed,

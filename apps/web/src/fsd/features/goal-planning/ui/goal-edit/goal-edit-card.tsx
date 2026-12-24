@@ -37,6 +37,7 @@ import type { ResourcePreview } from "../goal-card/card-parts"
 import { RankGoalCard } from "../goal-card/rank-goal-card"
 import { UnlockGoalCard } from "../goal-card/unlock-goal-card"
 import { UpgradeGoalCard } from "../goal-card/upgrade-goal-card"
+import { ManualXpField } from "../shared/manual-xp-field"
 import { OptionalRangeField } from "../shared/optional-range-field"
 
 type UpgradeUnits = {
@@ -72,6 +73,8 @@ export function GoalEditCard({
   previews,
   farmingStrategy,
   onFarmingStrategyChange,
+  manualXp,
+  onManualXpChange,
   upgradesById,
   ownedQuantities,
   units,
@@ -102,6 +105,8 @@ export function GoalEditCard({
   }
   farmingStrategy: FarmingStrategy
   onFarmingStrategyChange: (value: FarmingStrategy) => void
+  manualXp: boolean
+  onManualXpChange: (value: boolean) => void
   upgradesById: ReadonlyMap<UpgradeId, UpgradeWithFarmLocations>
   ownedQuantities?: ReadonlyMap<string, number>
   units: UpgradeUnits
@@ -136,6 +141,9 @@ export function GoalEditCard({
             offered.includes(draft.additional)
               ? offered
               : [...offered, draft.additional]
+          }
+          extra={
+            <ManualXpField checked={manualXp} onChange={onManualXpChange} />
           }
           farmingStrategy={farmingStrategy}
           issues={issues}
@@ -201,6 +209,11 @@ export function GoalEditCard({
         <AbilityGoalCard
           current={current?.ability}
           entityType={detail.entityType === "Mow" ? "Mow" : "Character"}
+          extra={
+            detail.entityType === "Mow" ? undefined : (
+              <ManualXpField checked={manualXp} onChange={onManualXpChange} />
+            )
+          }
           issues={issues}
           mode="edit"
           mythic={mythic}

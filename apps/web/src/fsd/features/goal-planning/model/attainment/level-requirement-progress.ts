@@ -75,6 +75,7 @@ export function computeLevelRequirementProgress(params: {
     current: playerUnit.xpLevel,
     target: required,
     chainedFrom: params.chainedFrom,
+    manualXp: params.detail.config.manualXp,
     ratio: levelRequirementRatio(playerUnit.xpLevel, required),
     reachableRatio: isRestricted ? levelRequirementRatio(cap, required) : null,
     reachableLevel: isRestricted ? cap : null,

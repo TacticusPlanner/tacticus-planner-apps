@@ -6,7 +6,7 @@ Goals show the XP books they need but no date for them, so a Rank goal can look 
 
 - Planning Settings takes one number, XP per day. The player types it or fills it in from a calculator (arena, guild raid, Rogue Trader, Crusade shop, other).
 - Done by becomes the later of the materials date and the XP date, and says which one it is.
-- A Rank goal can be marked "Manually farm XP", which leaves its levels out of the XP date.
+- A Rank or character Ability goal can be marked "Manually farm XP": it claims no books and gets no XP date.
 - With no XP income set, dates stay as they are.
 
 ## Impact

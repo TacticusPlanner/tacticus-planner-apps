@@ -698,8 +698,17 @@ type DailyRaidsPlanOptionToggledEvent = {
 /** A raid setting was changed in Planning settings: which ones players move off the defaults. */
 type PlanningSettingChangedEvent = {
   type: "planning_setting_changed"
-  setting: "raidOrder" | "fewerRaids" | "raidableOnly" | "raidLocations"
-  value: "byPriority" | "combined" | "on" | "off" | "allowed" | "leftOut"
+  setting:
+    "raidOrder" | "fewerRaids" | "raidableOnly" | "raidLocations" | "xpIncome"
+  value:
+    | "byPriority"
+    | "combined"
+    | "on"
+    | "off"
+    | "allowed"
+    | "leftOut"
+    | "typed"
+    | "calculator"
 }
 
 /** How navigation search was opened: the Ctrl/⌘ K shortcut, the desktop top bar's search button,

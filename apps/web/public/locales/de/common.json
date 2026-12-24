@@ -1443,7 +1443,7 @@
     "createButton": "Ziel erstellen",
     "planningSettings": {
       "title": "Planungseinstellungen",
-      "description": "Wähle das tägliche Energiebudget und wie Raids geplant werden. Jeder Plan und jeder Zieltermin folgt diesen Einstellungen.",
+      "description": "Wähle das tägliche Energiebudget, dein XP-Einkommen und wie Raids geplant werden. Jeder Plan und jeder Zieltermin folgt diesen Einstellungen.",
       "dailyEnergy": "Energie pro Tag",
       "xpBookRarity": "XP-Buch-Seltenheit",
       "xpBookRarityHint": "Die Anforderungen zum Levelaufstieg zeigen die zusätzliche Buchanzahl in dieser Seltenheit.",
@@ -1473,6 +1473,58 @@
         "Mirror": "Spiegel",
         "Normal": "Normal",
         "Early": "Früh"
+      },
+      "xpIncome": {
+        "label": "XP-Einkommen",
+        "modes": {
+          "off": "Nicht zählen",
+          "typed": "Bücher pro Tag",
+          "calculator": "Rechner"
+        },
+        "hints": {
+          "off": "Zieltermine ignorieren die XP-Bücher, die ein Ziel noch braucht.",
+          "typed": "Zieltermine warten, bis dieses Einkommen die noch nötigen XP-Bücher deckt.",
+          "calculator": "Berechnet dein Einkommen aus dem, was du jede Woche spielst. Zieltermine warten, bis es die noch nötigen XP-Bücher deckt."
+        },
+        "booksPerDay": "XP-Bücher pro Tag ({{rarity}})",
+        "xpPerDay": "= {{xp}} XP pro Tag",
+        "calculatorTitle": "Deine XP-Quellen",
+        "total": "{{books}} Bücher pro Tag ({{rarity}}, {{xp}} XP)",
+        "booksPerWeek": "{{books}} Bücher / Woche",
+        "sources": {
+          "arena": "Arena",
+          "guildRaid": "Guild-Raid-Shop",
+          "trader": "Rogue Trader",
+          "crusade": "Crusade-Shop",
+          "other": "Andere Quellen"
+        },
+        "arenaLeague": "Höchste Liga, die du hältst",
+        "leagues": {
+          "None": "Unter Honor Guard",
+          "HonorGuard": "Honor Guard",
+          "Captain": "Captain",
+          "ChapterMaster": "Chapter Master"
+        },
+        "loopsRaids": "Deine Gilde wiederholt die mythischen Bosse",
+        "raidLoops": "Volle Runden pro Saison",
+        "extraBossesAfterLoops": "Bosse nach der letzten Runde",
+        "raidClearRarity": "Höchste ganz geschaffte Stufe",
+        "extraRaidBosses": "Besiegte Bosse der nächsten Stufe",
+        "buysBooksFromRogueTrader": "Rogue-Trader-Währung für XP-Bücher ausgeben",
+        "blueStarCharacters": "Zusätzliche Splitter aus deinem Roster: {{names}}.",
+        "noBlueStarCharacters": "Noch kein Charakter mit kostenlosen wöchentlichen Splittern hat einen blauen Stern, daher werden keine gezählt.",
+        "hasBlueStarMow": "Incursion-Kriegsmaschine mit blauem Stern",
+        "incursionLevel": "Incursion-Stufe, die du schaffst",
+        "incursionLevels": {
+          "Legendary10": "Legendär 10",
+          "Legendary12": "Legendär 12",
+          "Mythic": "Mythisch"
+        },
+        "onslaughtsMythicWinged": "Onslaught mit mythischem Charakter mit Flügeln",
+        "eliteEnergyPerDay": "Elite-Energie pro Tag für Splitter mit blauem Stern",
+        "nonEliteEnergyPerDay": "Andere Energie pro Tag für Splitter mit blauem Stern",
+        "crusadeBooksPerWeek": "Gekaufte mythische Bücher pro Woche",
+        "otherBooksPerWeek": "Bücher pro Woche ({{rarity}})"
       }
     },
     "v1Import": {
@@ -1498,7 +1550,7 @@
       "partDescriptions": {
         "userId": "Verknüpft dein Planer-Konto mit deinem Spieler im Spiel. Gildenfunktionen benötigen das.",
         "guildKey": "Wird nur genutzt, wenn du Anführer oder Ko-Anführer deiner Gilde bist: Er registriert deine Gilde im Planer, damit alle Mitglieder die Gildenfunktionen nutzen können.",
-        "planningSettings": "Energie pro Tag, Raid-Reihenfolge, wenigste Raid-Tickets und eigene Orte aus deinen V1-Raid-Einstellungen. Sie ersetzen deine Planungseinstellungen, daher können sich Zieltermine ändern.",
+        "planningSettings": "Energie pro Tag, Raid-Reihenfolge, wenigste Raid-Tickets, eigene Orte und XP-Einkommen aus deinen V1-Einstellungen. Sie ersetzen deine Planungseinstellungen, daher können sich Zieltermine ändern.",
         "legendaryEventPlans": "Selbst erstellte Teams, Notizen, Missions- und Paketeingaben pro Durchlauf sowie „Vielleicht schaffbar“-/„Hier aufhören“-Markierungen für die Events, die der Planer kennt, und deine Einheitenkachel-Ansicht. Abgeschlossene Kämpfe werden nicht aus V1 kopiert: Sie kommen aus deiner Tacticus-API-Synchronisierung.",
         "rosterSnapshots": "Deine V1-Kader-Snapshots, die neuesten zuerst, bis zum Snapshot-Limit. Gesamt-EP und angewendete Upgrades wurden in V1 nicht gespeichert, daher lassen Vergleiche sie aus.",
         "teams": "Deine Teams von der V1-Teamseite, bis zu 50, mit ihren Modi Kriegsangriff und Kriegsverteidigung. Teams, die bereits im Planer sind, bleiben erhalten. Die Liste der eingesetzten Einheiten und die Platzwahl der Kriegsverteidigung aus V1 werden nicht importiert."
@@ -2309,7 +2361,14 @@
       "duration_one": "{{count}} Tag",
       "duration_other": "{{count}} Tage",
       "durationLabel_one": "{{count}} Raid-Tag",
-      "durationLabel_other": "{{count}} Raid-Tage"
+      "durationLabel_other": "{{count}} Raid-Tage",
+      "xp": {
+        "materials": "Materialien bereit am {{date}}",
+        "books": "XP-Bücher bereit am {{date}}",
+        "onlyXp": "Abzeichen und Sphären haben kein Datum",
+        "NoIncome": "XP-Bücher werden nicht mitgezählt. Lege dein XP-Einkommen in den Planungseinstellungen fest.",
+        "Manual": "Du farmst die XP für dieses Ziel selbst"
+      }
     },
     "unlockFlavor": "Sammle die Scherben des Charakters und bereite ihn darauf vor, deinem Kader beizutreten.",
     "filters": {
@@ -2837,6 +2896,11 @@
       "lockedItems_one": "{{items}} nicht erreicht",
       "lockedItems_other": "{{items}} nicht erreicht",
       "lockedHint": "Einige dieser Kämpfe hast du noch nicht erreicht."
+    },
+    "manualXp": {
+      "label": "XP selbst farmen",
+      "hint": "Du levelst diesen Charakter ohne XP-Bücher. Der Zieltermin ignoriert die XP, und die Bücher bleiben für andere Ziele frei.",
+      "short": "XP selbst"
     }
   },
   "language": {

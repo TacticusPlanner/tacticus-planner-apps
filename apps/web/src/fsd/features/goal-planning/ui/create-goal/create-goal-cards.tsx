@@ -185,6 +185,8 @@ function CreateRankCard(args: CardArgs) {
       }}
       extra={
         <LevelRequirementNote
+          manualXp={form.manualXp.Rank ?? false}
+          onManualXpChange={(on) => form.setManualXp("Rank", on)}
           preview={form.levelRequirements.Rank}
           xpBookRarity={form.xpBookRarity}
         />
@@ -365,6 +367,8 @@ function CreateAbilityCard(args: CardArgs) {
       entityType={form.entityType}
       extra={
         <LevelRequirementNote
+          manualXp={form.manualXp.Ability ?? false}
+          onManualXpChange={(on) => form.setManualXp("Ability", on)}
           preview={form.levelRequirements.Ability}
           xpBookRarity={form.xpBookRarity}
         />

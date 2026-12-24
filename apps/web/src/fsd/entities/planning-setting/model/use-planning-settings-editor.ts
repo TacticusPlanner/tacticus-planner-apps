@@ -7,15 +7,17 @@ import type { AnalyticsEvent } from "@/shared/analytics"
 
 import { withLocationAllowed } from "./raid-location-rules"
 import type { RaidLocation } from "./raid-location-rules"
-import { excludedLocationsOf, normalizeXpBookRarity } from "./types"
+import { excludedLocationsOf, normalizeXpBookRarity, xpIncomeOf } from "./types"
 import type { PlanningSettings } from "./types"
 import { usePlanPreference } from "./use-plan-preference"
 import { usePlanningSettings } from "./use-planning-settings"
 import { useSettingsWriter } from "./use-settings-writer"
+import { xpIncomeMode } from "./xp-income"
+import type { XpIncome } from "./xp-income"
 
 type Edit = Pick<
   PlanningSettings,
-  "dailyEnergy" | "xpBookRarity" | "excludedRaidLocations"
+  "dailyEnergy" | "xpBookRarity" | "excludedRaidLocations" | "xpIncome"
 >
 
 type PlanningSettingChange = Extract<
@@ -27,7 +29,7 @@ type PlanningSettingChange = Extract<
  * The Planning settings dialog's values, saved as they change (style guide rule 3: planner-only
  * settings have no Save button). Writes run one at a time, each starting from what the previous
  * one stored (`useSettingsWriter`), so two quick edits never conflict with each other. `onError`
- * gets the failure of a write. After one, energy, rarity and the locations stay as edited so the player can
+ * gets the failure of a write. After one, energy, rarity, XP income and the locations stay as edited so the player can
  * try again; the raid order and the switches turn back to the stored value the plans follow.
  */
 export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
@@ -45,6 +47,7 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
   const [excludedLocations, setExcludedLocations] = useState<RaidLocation[]>(
     () => excludedLocationsOf(settings)
   )
+  const [xpIncome, setXpIncome] = useState<XpIncome>(() => xpIncomeOf(settings))
   // Every edited value, so a write after a failed one still sends what the failed one carried.
   const edited = useRef<Partial<Edit>>({})
 
@@ -78,6 +81,13 @@ export function usePlanningSettingsEditor(onError: (error: unknown) => void) {
     changeXpBookRarity: (rarity: Rarity) => {
       setXpBookRarity(rarity)
       persist({ xpBookRarity: rarity })
+    },
+    xpIncome,
+    changeXpIncome: (income: XpIncome) => {
+      const mode = xpIncomeMode(income)
+      if (mode !== xpIncomeMode(xpIncome)) track("xpIncome", mode)
+      setXpIncome(income)
+      persist({ xpIncome: income })
     },
     combineGoals: combineGoals.on,
     changeCombineGoals: (on: boolean) => {

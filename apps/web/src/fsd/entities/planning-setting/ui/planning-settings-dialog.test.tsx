@@ -8,23 +8,37 @@ const { save, settings } = vi.hoisted(() => ({
     xpBookRarity: "Epic",
     preferences: [] as string[],
     excludedRaidLocations: [] as unknown[],
+    xpIncome: { xpPerDay: null, calculator: null } as Record<string, unknown>,
     revision: 7,
   },
 }))
 const onOpenChange = vi.fn()
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, values?: { xp?: string }) =>
+      values?.xp ? `${key} ${values.xp} XP` : key,
+    i18n: { resolvedLanguage: "en" },
+  }),
 }))
 
 vi.mock("@/shared/local-data", async () => {
-  const { globalValuesFixture } =
+  const { globalValuesFixture, progressionRulesFixture } =
     await import("@workspace/game-catalog/testing")
+  const records: Record<string, unknown[]> = {
+    "global-values": [globalValuesFixture],
+    "progression-rules": [progressionRulesFixture],
+  }
+  const ready = <T, R>(value: T, select?: (value: T) => R) => ({
+    status: "ready",
+    data: select ? select(value) : value,
+  })
   return {
-    useCatalogDataset: (
-      _key: string,
-      select: (records: unknown[]) => unknown
-    ) => ({ status: "ready", data: select([globalValuesFixture]) }),
+    toById: () => new Map(),
+    useCatalogDataset: (key: string, select?: (value: unknown[]) => unknown) =>
+      ready(records[key] ?? [], select),
+    usePlayerChunk: (_key: string, select?: (value: unknown) => unknown) =>
+      ready([], select),
   }
 })
 
@@ -72,6 +86,7 @@ describe("PlanningSettingsDialog", () => {
     onOpenChange.mockReset()
     settings.dailyEnergy = 538
     settings.excludedRaidLocations = []
+    settings.xpIncome = { xpPerDay: null, calculator: null }
   })
 
   it("shows the synchronized energy and rarity and saves nothing on open", async () => {
@@ -97,6 +112,7 @@ describe("PlanningSettingsDialog", () => {
         xpBookRarity: "Legendary",
         preferences: [],
         excludedRaidLocations: [],
+        xpIncome: { xpPerDay: null, calculator: null },
         revision: 7,
       })
     })
@@ -230,5 +246,80 @@ describe("PlanningSettingsDialog", () => {
         expect.objectContaining({ excludedRaidLocations: [] })
       )
     )
+  })
+
+  const pickIncome = (mode: string) =>
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: `goals.planningSettings.xpIncome.modes.${mode}`,
+      })
+    )
+  const lastIncome = () => save.mock.lastCall?.[0].xpIncome
+
+  it("saves books a day as XP, and counts none again", async () => {
+    await openDialog()
+    pickIncome("typed")
+
+    // Epic books, the chosen rarity: 2,500 XP each.
+    const books = screen.getByTestId("planning-settings-xp-books")
+    fireEvent.change(books, { target: { value: "1,5" } })
+    fireEvent.blur(books)
+
+    await waitFor(() => expect(lastIncome()?.xpPerDay).toBe(3750))
+    expect(screen.getByTestId("planning-settings-xp-typed")).toHaveTextContent(
+      "3,750 XP"
+    )
+
+    pickIncome("off")
+    await waitFor(() => expect(lastIncome()?.xpPerDay).toBe(0))
+    expect(
+      screen.queryByTestId("planning-settings-xp-books")
+    ).not.toBeInTheDocument()
+  })
+
+  it("works the income out from the answers, and starts a typed amount from it", async () => {
+    await openDialog()
+    pickIncome("calculator")
+    await waitFor(() =>
+      expect(lastIncome()).toMatchObject({
+        xpPerDay: null,
+        calculator: { arenaLeague: "HonorGuard", crusadeBooksPerWeek: 0 },
+      })
+    )
+    const total = () =>
+      Number(
+        screen
+          .getByTestId("planning-settings-xp-total")
+          .textContent.replaceAll(/\D/g, "")
+      )
+    const before = total()
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "goals.planningSettings.xpIncome.crusadeBooksPerWeek +",
+      })
+    )
+    await waitFor(() =>
+      expect(lastIncome()?.calculator.crusadeBooksPerWeek).toBe(1)
+    )
+    // One Mythic book a week: 62,500 XP over seven days.
+    expect(Math.abs(total() - before - 62_500 / 7)).toBeLessThan(1.5)
+
+    const calculated = total()
+    pickIncome("typed")
+    await waitFor(() => expect(lastIncome()?.xpPerDay).toBe(calculated))
+    // The answers stay for the next time.
+    expect(lastIncome()?.calculator.crusadeBooksPerWeek).toBe(1)
+  })
+
+  it("opens on settings cached before XP income was served", async () => {
+    settings.xpIncome = undefined as never
+    await openDialog()
+
+    expect(
+      screen.getByRole("radio", {
+        name: "goals.planningSettings.xpIncome.modes.off",
+      })
+    ).toBeChecked()
   })
 })

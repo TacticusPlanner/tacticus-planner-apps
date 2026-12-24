@@ -2800,6 +2800,8 @@ export interface components {
       acquisitionSources?:
         null | components["schemas"]["AcquisitionSourceRequest"][]
       upgrade?: null | components["schemas"]["UpgradeTargetRequest"]
+      /** @default false */
+      manualXp?: boolean
     }
     CreateGoalSnapshotRequest: {
       initialRank?: null | components["schemas"]["UnitRank"]
@@ -4966,6 +4968,8 @@ export interface components {
       acquisitionSources:
         null | components["schemas"]["AcquisitionSourceResponse"][]
       upgrade: null | components["schemas"]["UpgradeTargetResponse"]
+      /** @default false */
+      manualXp: boolean
     }
     /** @enum {string} */
     GoalDeleteSource: "Unknown" | "RowMenu" | "ReachedCard" | "Bulk"
@@ -6530,6 +6534,7 @@ export interface components {
       farmingStrategy?: null | components["schemas"]["FarmingStrategy"]
       acquisitionSources?:
         null | components["schemas"]["AcquisitionSourceRequest"][]
+      manualXp?: null | boolean
     }
     UpdateGoalsStatusRequest: {
       goalIds: components["schemas"]["ListOfGuid__op9477E6AA2E5A"]
@@ -6699,6 +6704,7 @@ export interface components {
       legendaryEventTileHidden?:
         null | components["schemas"]["LegendaryEventTilePart"][]
       excludedRaidLocations?: null | components["schemas"]["RaidLocation"][]
+      xpIncome?: null | components["schemas"]["XpIncome"]
     }
     UpgradeMaterialTargetRequest: {
       upgradeId: string
@@ -6755,6 +6761,7 @@ export interface components {
       revision: number
       legendaryEventTileHidden: components["schemas"]["LegendaryEventTilePartArray"]
       excludedRaidLocations: components["schemas"]["RaidLocationArray"]
+      xpIncome: components["schemas"]["XpIncome"]
     }
     V1GoalOutcome: {
       status: components["schemas"]["V1GoalOutcomeStatus"]
@@ -6822,7 +6829,42 @@ export interface components {
       issues: components["schemas"]["IReadOnlyListOfV1TeamIssue"]
     }
     /** @enum {string} */
+    XpArenaLeague: "None" | "HonorGuard" | "Captain" | "ChapterMaster"
+    /** @enum {string} */
     XpBookRarity:
+      "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic"
+    XpIncome: {
+      /** Format: int32 */
+      xpPerDay: null | number
+      calculator: null | components["schemas"]["XpIncomeCalculator"]
+    }
+    XpIncomeCalculator: {
+      arenaLeague: components["schemas"]["XpArenaLeague"]
+      loopsRaids: boolean
+      raidClearRarity: components["schemas"]["XpRaidRarity"]
+      /** Format: int32 */
+      extraRaidBosses: number
+      /** Format: int32 */
+      raidLoops: number
+      /** Format: int32 */
+      extraBossesAfterLoops: number
+      buysBooksFromRogueTrader: boolean
+      hasBlueStarMow: boolean
+      incursionLevel: components["schemas"]["XpIncursionLevel"]
+      onslaughtsMythicWinged: boolean
+      /** Format: int32 */
+      eliteEnergyPerDay: number
+      /** Format: int32 */
+      nonEliteEnergyPerDay: number
+      /** Format: int32 */
+      crusadeBooksPerWeek: number
+      /** Format: int32 */
+      otherXpPerWeek: number
+    }
+    /** @enum {string} */
+    XpIncursionLevel: "Legendary10" | "Legendary12" | "Mythic"
+    /** @enum {string} */
+    XpRaidRarity:
       "Common" | "Uncommon" | "Rare" | "Epic" | "Legendary" | "Mythic"
   }
   responses: never

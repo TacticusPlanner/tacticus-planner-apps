@@ -19,6 +19,7 @@ const settings = (
   revision: 3,
   legendaryEventTileHidden,
   excludedRaidLocations: [],
+  xpIncome: { xpPerDay: null, calculator: null },
 })
 
 describe("unitTileViewOf", () => {

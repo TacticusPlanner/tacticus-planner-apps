@@ -55,6 +55,9 @@ export type MissingUpgradeEntry = {
   inventoryContribution: number
 }
 
+/** Which of the kinds that need XP levels the player levels without books. */
+export type ManualXpByKind = Partial<Record<"Rank" | "Ability", boolean>>
+
 /** Resource-requirement preview (Rank goals only, plan §16 phase 2 scope decision — Ascension/
  * Ability/Unlock have no analogous "required vs owned" calc reused anywhere yet): the base
  * upgrades still needed for `rankStart` -> `rankEnd`, net of what's already applied/owned. `[]`
@@ -365,6 +368,8 @@ export function buildCombinedGoalSpecs(params: {
   abilityPassiveStart: number
   abilityPassiveEnd: number
   farmingStrategy: FarmingStrategy
+  /** The cards with "Manually farm XP" on. */
+  manualXp?: ManualXpByKind
   upgradeTargets: { upgradeId: UpgradeId; quantity: number }[]
   /** The progression range(s) the Upgrade goal is created against; absent groups mean no range. */
   upgradeRanges?: UpgradeRanges
@@ -470,6 +475,7 @@ export function buildCombinedGoalSpecs(params: {
         goalType: "Rank",
         config: {
           farmingStrategy: params.farmingStrategy,
+          manualXp: params.manualXp?.Rank ?? false,
           ...mythicMaterialSources,
           rank: {
             start: rankIndex(params.rankStart),
@@ -515,6 +521,7 @@ export function buildCombinedGoalSpecs(params: {
           farmingStrategy: params.isMow
             ? params.farmingStrategy
             : "TotalUpgrades",
+          manualXp: !params.isMow && (params.manualXp?.Ability ?? false),
           ...(params.isMow ? mythicMaterialSources : {}),
           ability: {
             activeStart: params.abilityActiveStart,

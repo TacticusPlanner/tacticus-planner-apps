@@ -33,6 +33,9 @@ export type LevelXpNeed = {
   currentLevel: number
   currentXp: number
   requiredLevel: number
+  /** The player levels the unit for this goal without books: it claims none and gets no allocation,
+   *  and lower-priority goals of the unit start from the level it leaves the unit at. */
+  manual?: boolean
 }
 
 export type LevelXpAllocation = {
@@ -58,9 +61,33 @@ export type LevelXpAllocation = {
    *  book isn't obtainable from the pool). Not capped to `chargedXp`: a goal whose pool exceeds its own
    *  need reports the full surplus, not a value clamped to what it needs. */
   poolXpAvailable: number
+  /** XP the player must still earn before this goal's level is reached, counting what higher-priority
+   *  goals take first: what an XP income divides into days. 0 once owned books cover the level, whether
+   *  spent on this goal or on a higher-priority one of the unit. */
+  incomeXp: number
   /** Gold to apply the books this goal needs (V1's Rank "Gold"): every owned book it spends at its own
    *  rarity's price, plus the books still to be obtained at the selected rarity's price. */
   gold: number
+}
+
+/** One goal's stretch of a unit's XP: owned books pay its first `stockXp`, earned XP the rest. */
+type XpStretch = {
+  fromXp: number
+  toXp: number
+  stockXp: number
+  /** XP the plan has the player earn for higher-priority goals before this stretch's earned part. */
+  incomeBefore: number
+}
+
+/** XP the player earns before the unit is `xp` past where it stands today. */
+function incomeUntil(stretches: readonly XpStretch[], xp: number): number {
+  let income = 0
+  for (const stretch of stretches) {
+    if (stretch.fromXp >= xp) break
+    const earned = Math.min(xp, stretch.toXp) - stretch.fromXp - stretch.stockXp
+    if (earned > 0) income = stretch.incomeBefore + earned
+  }
+  return income
 }
 
 /** Allocates the account's shared, indivisible XP-book pool across every goal that needs a level, in
@@ -81,6 +108,8 @@ export function allocateLevelXp(
   const coveredXpByUnit = new Map<string, number>()
   const spentXpByUnit = new Map<string, number>()
   const coveredLevelByUnit = new Map<string, number>()
+  const stretchesByUnit = new Map<string, XpStretch[]>()
+  let incomeBefore = 0
   const result = new Map<string, LevelXpAllocation>()
 
   for (const need of needs.toSorted((a, b) => a.priority - b.priority)) {
@@ -93,6 +122,14 @@ export function allocateLevelXp(
     if (xpToRequired <= 0) continue
 
     const alreadyCovered = coveredXpByUnit.get(need.unitKey) ?? 0
+    const coveredLevel = coveredLevelByUnit.get(need.unitKey) ?? 0
+    coveredXpByUnit.set(need.unitKey, Math.max(alreadyCovered, xpToRequired))
+    coveredLevelByUnit.set(
+      need.unitKey,
+      Math.max(coveredLevel, need.requiredLevel)
+    )
+    if (need.manual) continue
+
     const chargedXp = Math.max(0, xpToRequired - alreadyCovered)
     const poolXpAvailable = poolXpTotal(pool, rules)
     const { remainingXp, remainingOwned } = consumeOwnedBooks(
@@ -121,12 +158,17 @@ export function allocateLevelXp(
     const spentXp =
       (spentXpByUnit.get(need.unitKey) ?? 0) + (chargedXp - remainingXp)
     spentXpByUnit.set(need.unitKey, spentXp)
-    coveredXpByUnit.set(need.unitKey, Math.max(alreadyCovered, xpToRequired))
-    const coveredLevel = coveredLevelByUnit.get(need.unitKey) ?? 0
-    coveredLevelByUnit.set(
-      need.unitKey,
-      Math.max(coveredLevel, need.requiredLevel)
-    )
+    const stretches = stretchesByUnit.get(need.unitKey) ?? []
+    if (chargedXp > 0) {
+      stretches.push({
+        fromXp: alreadyCovered,
+        toXp: xpToRequired,
+        stockXp: chargedXp - remainingXp,
+        incomeBefore,
+      })
+      incomeBefore += remainingXp
+      stretchesByUnit.set(need.unitKey, stretches)
+    }
 
     result.set(need.goalId, {
       chargedXp,
@@ -143,6 +185,7 @@ export function allocateLevelXp(
       ),
       remainingXp,
       poolXpAvailable,
+      incomeXp: incomeUntil(stretches, xpToRequired),
       gold,
     })
   }

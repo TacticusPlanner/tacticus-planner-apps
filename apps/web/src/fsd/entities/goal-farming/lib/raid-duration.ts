@@ -9,5 +9,9 @@ export function goalRaidDuration(
 ): number | undefined {
   if (!estimate || estimate.status === "Blocked") return undefined
   if (estimate.firstRaidDay === undefined) return undefined
-  return estimate.days - estimate.firstRaidDay + 1
+  const { xp } = estimate
+  // The raids end with the materials, however much later the XP comes.
+  const materialDays =
+    xp?.status === "Dated" && xp.materials ? xp.materials.days : estimate.days
+  return materialDays - estimate.firstRaidDay + 1
 }

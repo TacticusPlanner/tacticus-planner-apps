@@ -1443,7 +1443,7 @@
     "createButton": "Create goal",
     "planningSettings": {
       "title": "Planning settings",
-      "description": "Choose the daily energy budget and how raids are planned. Every plan and goal date follows these settings.",
+      "description": "Choose the daily energy budget, your XP income and how raids are planned. Every plan and goal date follows these settings.",
       "dailyEnergy": "Energy per day",
       "xpBookRarity": "XP-book rarity",
       "xpBookRarityHint": "Required-level guidance shows its additional book count in this rarity.",
@@ -1473,6 +1473,58 @@
         "Mirror": "Mirror",
         "Normal": "Normal",
         "Early": "Early"
+      },
+      "xpIncome": {
+        "label": "XP income",
+        "modes": {
+          "off": "Not counted",
+          "typed": "Books per day",
+          "calculator": "Calculator"
+        },
+        "hints": {
+          "off": "Goal dates ignore the XP books a goal still needs.",
+          "typed": "Goal dates wait until this income covers the XP books a goal still needs.",
+          "calculator": "Works out your income from what you play each week. Goal dates wait until it covers the XP books a goal still needs."
+        },
+        "booksPerDay": "{{rarity}} XP books per day",
+        "xpPerDay": "= {{xp}} XP per day",
+        "calculatorTitle": "Your XP sources",
+        "total": "{{books}} {{rarity}} books per day ({{xp}} XP)",
+        "booksPerWeek": "{{books}} books / week",
+        "sources": {
+          "arena": "Arena",
+          "guildRaid": "Guild Raid shop",
+          "trader": "Rogue Trader",
+          "crusade": "Crusade shop",
+          "other": "Other sources"
+        },
+        "arenaLeague": "Highest league you hold",
+        "leagues": {
+          "None": "Below Honor Guard",
+          "HonorGuard": "Honor Guard",
+          "Captain": "Captain",
+          "ChapterMaster": "Chapter Master"
+        },
+        "loopsRaids": "Your guild loops the Mythic bosses",
+        "raidLoops": "Full loops per season",
+        "extraBossesAfterLoops": "Bosses after the last loop",
+        "raidClearRarity": "Highest tier fully cleared",
+        "extraRaidBosses": "Bosses beaten in the next tier",
+        "buysBooksFromRogueTrader": "Spend Rogue Trader currency on XP books",
+        "blueStarCharacters": "Extra shards counted from your roster: {{names}}.",
+        "noBlueStarCharacters": "No character with free weekly shards is at a blue star yet, so none are counted.",
+        "hasBlueStarMow": "Incursion Machine of War at a blue star",
+        "incursionLevel": "Incursion level you clear",
+        "incursionLevels": {
+          "Legendary10": "Legendary 10",
+          "Legendary12": "Legendary 12",
+          "Mythic": "Mythic"
+        },
+        "onslaughtsMythicWinged": "Onslaught with a Mythic winged character",
+        "eliteEnergyPerDay": "Elite energy per day on blue-star shards",
+        "nonEliteEnergyPerDay": "Other energy per day on blue-star shards",
+        "crusadeBooksPerWeek": "Mythic books bought per week",
+        "otherBooksPerWeek": "{{rarity}} books per week"
       }
     },
     "v1Import": {
@@ -1498,7 +1550,7 @@
       "partDescriptions": {
         "userId": "Links your planner account to your in-game player, which guild features need.",
         "guildKey": "Used only if you're your guild's Leader or Co-Leader: it registers your guild in the planner so every member can use guild features.",
-        "planningSettings": "Energy per day, raid order, fewest raid tickets and custom locations from your V1 raid settings. They replace your Planning settings, so goal dates can change.",
+        "planningSettings": "Energy per day, raid order, fewest raid tickets, custom locations and XP income from your V1 settings. They replace your Planning settings, so goal dates can change.",
         "legendaryEventPlans": "Hand-built teams, notes, per-run mission and pack inputs, and Maybe clear / Stop here marks for the events the planner knows, plus your unit tile view. Cleared battles aren't copied from V1: they come from your Tacticus API sync.",
         "rosterSnapshots": "Your V1 roster snapshots, newest first, up to the snapshot limit. Total XP and applied upgrades were not recorded in V1, so comparisons leave them out.",
         "teams": "Your teams from V1's Teams page, up to 50, with their War Offense and War Defense modes. Teams already in the planner are kept. V1's deployed-units list and War Defense slot picks are not imported."
@@ -2309,7 +2361,14 @@
       "duration_one": "{{count}} day",
       "duration_other": "{{count}} days",
       "durationLabel_one": "{{count}} day of raids",
-      "durationLabel_other": "{{count}} days of raids"
+      "durationLabel_other": "{{count}} days of raids",
+      "xp": {
+        "materials": "Materials ready {{date}}",
+        "books": "XP books ready {{date}}",
+        "onlyXp": "Badges and orbs have no date",
+        "NoIncome": "XP books are not counted. Set your XP income in Planning settings.",
+        "Manual": "You farm this goal's XP yourself"
+      }
     },
     "unlockFlavor": "Gather the character's shards and prepare them to join your roster.",
     "filters": {
@@ -2837,6 +2896,11 @@
       "lockedItems_one": "{{items}} not reached",
       "lockedItems_other": "{{items}} not reached",
       "lockedHint": "Some battles here are ones you haven't reached yet."
+    },
+    "manualXp": {
+      "label": "Manually farm XP",
+      "hint": "You level this character without XP books. The goal's date ignores the XP, and its books stay free for other goals.",
+      "short": "Manual XP"
     }
   },
   "language": {

@@ -26,6 +26,10 @@ export type LevelPotentialProgress = {
   /** XP each goal still lacks once the owned books are spent in priority order
    *  (`LevelXpAllocation.remainingXp`) — the Insights "still missing" XP. */
   remainingXpByGoalId: Map<string, number>
+  /** XP to earn before each goal's level is reached (`LevelXpAllocation.incomeXp`). */
+  incomeXpByGoalId: Map<string, number>
+  /** Goals below their required level that the player levels without books: they get no other entry. */
+  manualXpGoalIds: Set<string>
   /** Gold to apply each goal's needed books (`LevelXpAllocation.gold`) � V1's Rank "Gold". */
   goldByGoalId: Map<string, number>
 }
@@ -63,6 +67,7 @@ export function buildLevelPotentialProgress(params: {
       currentLevel: unit.xpLevel,
       currentXp: unit.xp,
       requiredLevel,
+      manual: detail.config.manualXp,
     })
   }
 
@@ -80,7 +85,11 @@ export function buildLevelPotentialProgress(params: {
   const goldByGoalId = new Map<string, number>()
   const remainingXpByGoalId = new Map<string, number>()
   const chainedFromLevelByGoalId = new Map<string, number>()
+  const incomeXpByGoalId = new Map<string, number>()
+  const manualXpGoalIds = new Set<string>()
   for (const need of needs) {
+    if (need.manual && need.currentLevel < need.requiredLevel)
+      manualXpGoalIds.add(need.goalId)
     const result = allocation.get(need.goalId)
     if (!result) continue
     ratioByGoalId.set(
@@ -95,6 +104,7 @@ export function buildLevelPotentialProgress(params: {
     poolXpAvailableByGoalId.set(need.goalId, result.poolXpAvailable)
     goldByGoalId.set(need.goalId, result.gold)
     remainingXpByGoalId.set(need.goalId, result.remainingXp)
+    incomeXpByGoalId.set(need.goalId, result.incomeXp)
     if (result.chainedFromLevel !== null) {
       chainedFromLevelByGoalId.set(need.goalId, result.chainedFromLevel)
     }
@@ -105,6 +115,8 @@ export function buildLevelPotentialProgress(params: {
     poolXpAvailableByGoalId,
     goldByGoalId,
     remainingXpByGoalId,
+    incomeXpByGoalId,
+    manualXpGoalIds,
     chainedFromLevelByGoalId,
   }
 }

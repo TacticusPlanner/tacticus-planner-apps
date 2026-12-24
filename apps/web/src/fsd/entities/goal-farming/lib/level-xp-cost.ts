@@ -175,9 +175,8 @@ export type LevelGoalCost = {
 }
 
 /** A level requirement's resource-cost preview (plan scope decision: books required + gold to apply,
- * netted against owned books — no "days left" estimate, since XP books aren't farmed from campaign
- * energy the way upgrade materials are; V1 only computes that from a manually-configured per-day
- * income rate this app doesn't have). Remaining XP after netting is expressed as a book count in
+ * netted against owned books; the date the books are earned by comes from the account's XP income, see
+ * `withXpDates`). Remaining XP after netting is expressed as a book count in
  * `rarity` (default/fallback Legendary — see `normalizeXpBookRarity`; surface-goal-farming-guidance's
  * XP-book rarity planning setting). `null` when nothing is actually needed. */
 export function computeLevelGoalCost(params: {

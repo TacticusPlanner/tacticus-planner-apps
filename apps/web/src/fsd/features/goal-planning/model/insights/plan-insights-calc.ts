@@ -37,6 +37,7 @@ import {
   isMowDetail,
   rankSlotAllocation,
   relabelHreOutcomes,
+  withXpDates,
 } from "@/entities/goal-farming"
 import type {
   EstimatePlanParams,
@@ -145,6 +146,9 @@ export function computePlanInsights(params: {
   xpBookRarity?: string | null
   /** The game's level rules; omitted, no goal gets a level Potential ratio or level-up gold. */
   levelRules?: LevelRules
+  /** The XP the player earns a day: goals are done once it covers their levels too. Null or 0 dates the
+   *  goals by their materials alone. */
+  xpPerDay?: number | null
   releaseTypeByGroupId: ReadonlyMap<CampaignId, string>
   getCharacter: (unitId: UnitId) => Character | undefined
   campaignName: (descriptor: Pick<CampaignDescriptor, "nameKey">) => string
@@ -494,6 +498,12 @@ export function computePlanInsights(params: {
     xpBookRarity: params.xpBookRarity,
     levelRules: params.levelRules,
   })
+  const datedResults = withXpDates(estimateResults, {
+    incomeXpByGoalId: levelPotential.incomeXpByGoalId,
+    manualXpGoalIds: levelPotential.manualXpGoalIds,
+    xpPerDay: params.xpPerDay,
+    referenceDate,
+  })
   for (const detail of orderedDetails) {
     if (!inScope(detail.goalId)) continue
     missing.addOrbAllocation(orbAllocations.get(detail.goalId))
@@ -535,8 +545,8 @@ export function computePlanInsights(params: {
   let completionDate: string | null = null
   const goalOutlook: PlanInsightsGoalOutlook[] = []
   const goalDates = new Map<string, string>()
-  for (const goal of goalNeeds) {
-    const result = estimateResults.get(goal.goalId)
+  for (const goal of orderedDetails) {
+    const result = datedResults.get(goal.goalId)
     if (!result || result.status === "Blocked") continue
     goalDates.set(goal.goalId, result.date)
     if (!inScope(goal.goalId)) continue
@@ -566,7 +576,7 @@ export function computePlanInsights(params: {
   ]
     .filter((goalId) => !estimatedGoalIds.has(goalId))
     .map((goalId) => {
-      const estimate = estimateResults.get(goalId)
+      const estimate = datedResults.get(goalId)
       return {
         goalId,
         reason:
@@ -675,7 +685,7 @@ export function computePlanInsights(params: {
     energyTotal,
     onslaughtTokens,
     onslaughtDays,
-    estimates: estimateResults,
+    estimates: datedResults,
     scarcestByGoalId: scarcestByGoal(
       schedule.days.flatMap((day) => day.entries),
       params.upgradesById,

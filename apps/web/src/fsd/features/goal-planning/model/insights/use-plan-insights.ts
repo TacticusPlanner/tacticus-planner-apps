@@ -11,7 +11,7 @@ import {
 import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
-import { usePlanningSettings } from "@/entities/planning-setting"
+import { usePlanningSettings, useXpPerDay } from "@/entities/planning-setting"
 import {
   hreShardReasons,
   toOnslaughtRunsPerDay,
@@ -130,6 +130,7 @@ export function usePlanInsights(
   const catalogStatus = useContext(GameCatalogContext)?.status
   const catalogSyncing = catalogStatus === "idle" || catalogStatus === "syncing"
   const { settings: planningSettings } = usePlanningSettings()
+  const xpPerDay = useXpPerDay()
   // A featured hero's shards come from their running or upcoming Hero Release Event.
   const hreSources = useHreShardSources()
   const hreReasons = useMemo(
@@ -167,6 +168,7 @@ export function usePlanInsights(
         inventoryXpBooks,
         abilityInventory,
         xpBookRarity: planningSettings.xpBookRarity,
+        xpPerDay,
       }),
     [
       inventoryUpgrades,
@@ -174,6 +176,7 @@ export function usePlanInsights(
       inventoryXpBooks,
       abilityInventory,
       planningSettings.xpBookRarity,
+      xpPerDay,
     ]
   )
   // Which nodes are farmable: event progress, battle overrides and the active event change it
@@ -349,6 +352,7 @@ export function usePlanInsights(
             abilityInventory,
             xpBookRarity: planningSettings.xpBookRarity,
             levelRules,
+            xpPerDay,
             upgradesById,
             battlesById,
             insightBattles: {
