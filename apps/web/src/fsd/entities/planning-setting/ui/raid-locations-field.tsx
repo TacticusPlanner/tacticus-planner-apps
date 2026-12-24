@@ -58,11 +58,14 @@ export function RaidLocationsField({
               <th className="w-7" />
               {RAIDS_CAMPAIGN_TYPES.map((type) => (
                 <th
-                  className="pb-1 text-center text-xs font-normal text-muted-foreground"
+                  className="pb-2 align-bottom text-xs font-normal text-muted-foreground"
                   key={type}
                   scope="col"
                 >
-                  {t(`goals.planningSettings.campaignTypes.${type}`)}
+                  {/* Upright on a phone: six names don't fit side by side in every language. */}
+                  <span className="inline-block max-sm:rotate-180 max-sm:[writing-mode:vertical-rl]">
+                    {t(`goals.planningSettings.campaignTypes.${type}`)}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -85,7 +88,7 @@ export function RaidLocationsField({
                   const cell = { material, campaignType }
                   return (
                     <td key={campaignType}>
-                      <div className="flex h-9 items-center justify-center">
+                      <div className="flex h-9 items-center justify-center pointer-coarse:h-11">
                         <Checkbox
                           aria-label={t(
                             "goals.planningSettings.locationsCell",

@@ -207,13 +207,13 @@ The chips SHALL change Today's plan and Bonus Raids (including the raids-left li
 - **WHEN** the player turns "By priority" on
 - **THEN** Today and Plan > Schedule are planned goal by goal, and the account's raid order stays Combined
 
-#### Scenario: Other surfaces ignore the chips
+#### Scenario: Goal dates keep to the account
 
 - **GIVEN** the account's settings are the defaults
 - **WHEN** the player turns on every chip
 - **THEN** Goals, Insights, the Legendary Event plan wizard and the Home raids widget are unchanged
 
-#### Scenario: State remembered per device
+#### Scenario: A chip lasts for the visit
 
 - **GIVEN** the player turned on Fewer raids on Today
 - **WHEN** they open Plan > Schedule and come back

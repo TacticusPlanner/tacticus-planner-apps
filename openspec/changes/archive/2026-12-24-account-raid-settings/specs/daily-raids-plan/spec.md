@@ -56,13 +56,13 @@ Assumptions:
 - **WHEN** the player opens Schedule
 - **THEN** its Today card raids the same nodes the same number of times as Today's plan on Raids
 
-#### Scenario: Chip off
+#### Scenario: By priority
 
 - **GIVEN** the raid order is By priority
 - **WHEN** the player opens Schedule
 - **THEN** it is planned in goal-priority order, each cell counts toward the current milestone of the goals it is raided for, and no line about one list is shown
 
-#### Scenario: Other plan options stay on Raids
+#### Scenario: A chip turned on in Raids
 
 - **GIVEN** the account's settings are the defaults
 - **WHEN** the player turns on Fewer raids in Raids and opens Schedule

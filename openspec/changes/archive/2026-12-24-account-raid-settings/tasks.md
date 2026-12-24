@@ -20,4 +20,4 @@
 
 - [x] 4.1 Unit and component tests for the settings, the rules, the engine, the chips and the events
 - [x] 4.2 Copy in en, de, es and fr
-- [ ] 4.3 Planning Settings, the chips and Schedule at desktop and phone width
+- [x] 4.3 Planning Settings, the chips and Schedule at desktop and phone width
