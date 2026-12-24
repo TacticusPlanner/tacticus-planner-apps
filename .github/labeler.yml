@@ -4,7 +4,7 @@
 # longer changed (or that was added by hand without matching files) is removed on the next push.
 
 # Gate: when every changed file is documentation or agent config, Build is skipped.
-# Keep in step with the docs-only filter of the Detect changes job in coverage.yml.
+# Keep in step with the docs-only filter of the "Detect changes" step in coverage.yml.
 docs-only:
   - changed-files:
       - any-glob-to-all-files:
