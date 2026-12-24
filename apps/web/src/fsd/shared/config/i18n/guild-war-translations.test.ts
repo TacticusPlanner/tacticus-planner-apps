@@ -58,6 +58,10 @@ const SAME_AS_ENGLISH = new Set([
   "enemy.buffTimes",
   // "Max" in German and French.
   "enemy.healthMaxPlaceholder",
+  // "Auto" in German, French and Spanish.
+  "auto.label",
+  // "Score" in French.
+  "map.score",
 ])
 
 describe.each(Object.entries(sources))(
