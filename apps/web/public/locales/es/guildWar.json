@@ -45,7 +45,9 @@
     "results": "Ganados · perdidos",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personajes restantes",
-    "moreActions": "Más acciones de guerra"
+    "moreActions": "Más acciones de guerra",
+    "unlogged_one": "{{count}} ataque fuera del registro",
+    "unlogged_other": "{{count}} ataques fuera del registro"
   },
   "history": {
     "empty": "Aún no hay guerras pasadas.",
@@ -301,5 +303,45 @@
     "heading": "Últimos ataques",
     "seeAll_one": "Todos los ataques ({{count}})",
     "seeAll_other": "Todos los ataques ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Rellena esta guerra desde el juego con Tacticus Planner Link",
+    "syncing": "Sincronizando con el juego…",
+    "synced": "Sincronizado {{when}}",
+    "syncNow": "Sincronizar ahora",
+    "notRunning": "Link no se está ejecutando, así que esta página funciona en manual hasta que lo haga.",
+    "noGameFile": "Link no encuentra el archivo del juego, así que esta página funciona en manual hasta que lo encuentre.",
+    "otherAccount": "El archivo del juego es de otra cuenta, así que no se sincronizó.",
+    "failed": "No se pudo sincronizar con el juego. Prueba Sincronizar ahora.",
+    "stale": "El archivo del juego se escribió {{when}}. Abre Tacticus para actualizarlo.",
+    "readOnly": "Sincronizado desde el juego {{when}}. Activa Auto en tu PC para actualizarlo.",
+    "fromGame": "Del juego",
+    "warMap": "Mapa de esta guerra",
+    "useWarMap": "Usar el mapa de esta guerra"
+  },
+  "map": {
+    "heading": "Mapa de guerra",
+    "hint": "Ambos frentes tal como los mostraba el archivo del juego {{when}}. Solo se guarda en este dispositivo.",
+    "ours": "Tu gremio",
+    "enemy": "Gremio enemigo",
+    "score": "Puntos {{score}}",
+    "tokens": "{{left}} / {{total}} fichas restantes",
+    "hidden": "Sin revelar",
+    "beaten": "{{beaten}} / {{total}} derrotados",
+    "slot": "Puesto {{slot}}",
+    "slotBeaten": "Derrotado",
+    "slotBeatenByYou": "Derrotado por ti",
+    "inBattle": "En combate",
+    "attempts_one": "{{count}} intento",
+    "attempts_other": "{{count}} intentos",
+    "yours": "Tú",
+    "power": "Poder {{power}}",
+    "notFound": "Tu nombre en el juego no aparece en tu gremio, así que Mi defensa y tus victorias no se pueden leer del archivo."
+  },
+  "defense": {
+    "heading": "Mi defensa",
+    "none": "El archivo no muestra ninguna defensa tuya.",
+    "zone": "{{zone}}, {{beaten}} de {{total}} derrotados"
   }
 }

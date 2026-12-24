@@ -9,15 +9,15 @@ Companion change: `link-sync-guild-war` in `tacticus-planner-api` (the `guildWar
 - `@workspace/link-extractor` reads the live `guildWar` event: a `guildWar` section to send (war id, window, level, tokens left, units used, the enemy slots the player cleared) and a local war map (both front lines) that is never sent. The player is found among their guild's members by the file's player name. Fixtures carry no real player names or ids.
 - The Link sync resolves the war's season from the catalog (the season whose map pool holds the file's boards, the calendar's season first) and sends the section.
 - Guild War Offense gets an Auto / Manual switch on Windows, behind `VITE_TACTICUS_LINK`. Turning Auto on opens the Link dialog; in Auto the page syncs on open and on tab focus, shows "Synced N min ago · Sync now", reads the level, tokens used and used units from the sync, hides Start new war, shows won attacks from the game, and counts attacks the log lacks. When Link is not running the page works as Manual and keeps Auto saved.
-- A War map tab shows both front lines from the last synced file on this device: slot state (fresh, tried, cleared, being fought), zone buffs and where they come from, hidden enemy zones, and each lineup on its zone's board. A My defense block shows how the player's five lineups held.
-- A logged attack's map defaults to the zone's board from the file.
+- A War map section on Offense shows both front lines from the last synced file on this device: each zone's beaten slots, hidden enemy zones, and per zone its buffs and every slot's lineup and state (beaten, beaten by you, in battle, attempts). A My defense block shows how the player's own lineups held.
+- When logging an attack's map, the zone's board from the file is marked "This war's map" and one tap picks it.
 
 ## Capabilities
 
 ### Modified Capabilities
 
 - `link-sync`: the `guildWar` section and the local war map.
-- `guild-war-offense`: Auto mode, the War map tab, My defense.
+- `guild-war-offense`: Auto mode, the War map, My defense.
 
 ## Impact
 

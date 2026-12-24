@@ -3532,7 +3532,7 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Sync Incursion stars, campaign medals and Lightning Victories, and Onslaught positions from the game on this PC. It replaces what you entered by hand.",
+    "description": "Sync Incursion stars, campaign medals and Lightning Victories, Onslaught positions and your live Guild War from the game on this PC. It replaces what you entered by hand.",
     "lastSync": "Last synced {{when}}.",
     "sync": "Sync progress",
     "upload": "Upload file",

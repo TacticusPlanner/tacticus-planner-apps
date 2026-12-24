@@ -3532,7 +3532,7 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Sincroniza las estrellas de Incursión, las medallas y victorias relámpago de campaña y las posiciones de Onslaught desde el juego en este PC. Reemplaza lo que introdujiste a mano.",
+    "description": "Sincroniza las estrellas de Incursión, las medallas y victorias relámpago de campaña, las posiciones de Onslaught y tu Guerra de gremios en curso desde el juego en este PC. Reemplaza lo que introdujiste a mano.",
     "lastSync": "Última sincronización {{when}}.",
     "sync": "Sincronizar progreso",
     "upload": "Subir archivo",

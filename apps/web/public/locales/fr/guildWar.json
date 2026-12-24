@@ -45,7 +45,9 @@
     "results": "Gagnées · perdues",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personnages restants",
-    "moreActions": "Autres actions de guerre"
+    "moreActions": "Autres actions de guerre",
+    "unlogged_one": "{{count}} attaque absente du journal",
+    "unlogged_other": "{{count}} attaques absentes du journal"
   },
   "history": {
     "empty": "Aucune guerre passée pour l'instant.",
@@ -301,5 +303,45 @@
     "heading": "Dernières attaques",
     "seeAll_one": "Toutes les attaques ({{count}})",
     "seeAll_other": "Toutes les attaques ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Remplir cette guerre depuis le jeu via Tacticus Planner Link",
+    "syncing": "Synchronisation avec le jeu…",
+    "synced": "Synchronisé {{when}}",
+    "syncNow": "Synchroniser",
+    "notRunning": "Link ne tourne pas : cette page fonctionne en manuel en attendant.",
+    "noGameFile": "Link ne trouve pas le fichier du jeu : cette page fonctionne en manuel en attendant.",
+    "otherAccount": "Le fichier du jeu appartient à un autre compte : il n'a pas été synchronisé.",
+    "failed": "Échec de la synchronisation avec le jeu. Réessaie avec Synchroniser.",
+    "stale": "Le fichier du jeu a été écrit {{when}}. Ouvre Tacticus pour l'actualiser.",
+    "readOnly": "Synchronisé depuis le jeu {{when}}. Active Auto sur ton PC pour le mettre à jour.",
+    "fromGame": "Du jeu",
+    "warMap": "Carte de cette guerre",
+    "useWarMap": "Prendre la carte de cette guerre"
+  },
+  "map": {
+    "heading": "Carte de guerre",
+    "hint": "Les deux lignes de front telles que le fichier du jeu les montrait {{when}}. Gardée sur cet appareil uniquement.",
+    "ours": "Ta guilde",
+    "enemy": "Guilde ennemie",
+    "score": "Score {{score}}",
+    "tokens": "{{left}} / {{total}} jetons restants",
+    "hidden": "Non révélée",
+    "beaten": "{{beaten}} / {{total}} vaincus",
+    "slot": "Emplacement {{slot}}",
+    "slotBeaten": "Vaincu",
+    "slotBeatenByYou": "Vaincu par toi",
+    "inBattle": "En combat",
+    "attempts_one": "{{count}} tentative",
+    "attempts_other": "{{count}} tentatives",
+    "yours": "Toi",
+    "power": "Puissance {{power}}",
+    "notFound": "Ton nom en jeu n'a pas été trouvé dans ta guilde : Ma défense et tes victoires ne peuvent pas être lues dans le fichier."
+  },
+  "defense": {
+    "heading": "Ma défense",
+    "none": "Le fichier ne montre aucune défense à toi.",
+    "zone": "{{zone}}, {{beaten}} sur {{total}} vaincus"
   }
 }

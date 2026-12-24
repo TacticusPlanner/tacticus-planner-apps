@@ -3532,7 +3532,7 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Synchronisiere Incursion-Sterne, Kampagnenmedaillen und Blitzsiege sowie Onslaught-Positionen aus dem Spiel auf diesem PC. Das ersetzt deine manuellen Eingaben.",
+    "description": "Synchronisiere Incursion-Sterne, Kampagnenmedaillen und Blitzsiege, Onslaught-Positionen und deinen laufenden Gildenkrieg aus dem Spiel auf diesem PC. Das ersetzt deine manuellen Eingaben.",
     "lastSync": "Zuletzt synchronisiert {{when}}.",
     "sync": "Fortschritt synchronisieren",
     "upload": "Datei hochladen",

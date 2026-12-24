@@ -60,6 +60,7 @@ import {
   useUpdateGuildWarAttack,
 } from "../../model/use-guild-war"
 import { tokensLeft } from "../../model/war-stats"
+import { useOffenseAuto } from "../../model/use-offense-auto"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
 import { AttackLog, RecentAttacks } from "./attack-log"
 import { LogAttackDialog } from "./log-attack-dialog"
@@ -71,6 +72,8 @@ import { SelectionBar } from "./selection-bar"
 import { RepeatBanner } from "./repeat-banner"
 import { CollapsibleTargetFields } from "./target-fields"
 import { WarSummary } from "./war-summary"
+import { OffenseAutoControls } from "./auto-mode-bar"
+import { WarMap } from "./war-map"
 
 /** A new attack's dialog as the page keeps it: the selection it logs. Its zone and rarity are the
  *  page's, read when it renders. */
@@ -204,6 +207,8 @@ export function OffensePage() {
     null
   )
   const [newTeamOpen, setNewTeamOpen] = useState(false)
+  const auto = useOffenseAuto(war)
+  const { view } = auto
   useGuildWarTutorial("offense")
   // The picker's copy (filters, factions, traits) and the map viewer's (terrain) load with the page.
   useEffect(() => {
@@ -223,7 +228,9 @@ export function OffensePage() {
   )
   const teams = offenseTeams(teamsQuery.data?.teams ?? [], deployed)
   const left = tokensLeft(war, maxAttempts(season))
-  const { zoneId, target, levelPicked } = pageTarget
+  const { zoneId, target } = pageTarget
+  // A synced war's level is the game's: it counts as picked.
+  const levelPicked = pageTarget.levelPicked || view.auto
   const attacks = war?.attacks ?? NO_ATTACKS
   // The location picked with the zone, while the zone can still be attacked there.
   const cell = cellForZone(season, zoneId, pageTarget.cell, attacks)
@@ -395,6 +402,7 @@ export function OffensePage() {
 
   return (
     <div className="flex flex-col gap-5" data-testid="guild-war-offense">
+      <OffenseAutoControls auto={auto} war={war} />
       <PageToolbar
         actions={
           <Button
@@ -412,7 +420,7 @@ export function OffensePage() {
             attacks={attacks}
             cell={cell}
             level={levelPicked ? settings.battlefieldLevel : undefined}
-            levelDisabled={!season || saveSettings.isPending}
+            levelDisabled={!season || saveSettings.isPending || view.auto}
             levels={levels}
             onLevelChange={changeLevel}
             onRarityChange={pageTarget.setRarity}
@@ -426,11 +434,13 @@ export function OffensePage() {
         label={t("toolbar.label")}
       />
       <WarSummary
+        auto={view.auto}
         onStartWar={() => setConfirmStart(true)}
         startDisabled={startWar.isPending}
       >
         <UnitsLeft roster={roster} deployed={deployed} />
       </WarSummary>
+      <WarMap season={season} stored={auto.warMap} />
       {war ? (
         <RecentAttacks
           onShowAll={() => scrollToSection("guild-war-attack-log")}

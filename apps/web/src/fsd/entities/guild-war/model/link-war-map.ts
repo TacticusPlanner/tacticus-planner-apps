@@ -42,7 +42,7 @@ function parse(raw: string | null): StoredLinkWarMap | null {
 }
 
 /** The stored war map, null when none (or none readable) is stored. */
-export function readLinkWarMap(): StoredLinkWarMap | null {
+function readLinkWarMap(): StoredLinkWarMap | null {
   const raw = safeStorage.get(STORAGE_KEY)
   if (raw !== cached.raw) cached = { raw, value: parse(raw) }
   return cached.value

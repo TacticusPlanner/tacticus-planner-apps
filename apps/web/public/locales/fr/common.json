@@ -3532,7 +3532,7 @@
   "link": {
     "button": "Tacticus Planner Link",
     "title": "Tacticus Planner Link",
-    "description": "Synchronise les étoiles d'Incursion, les médailles et victoires éclair de campagne et les positions d'Onslaught depuis le jeu sur ce PC. Cela remplace ce que tu as saisi à la main.",
+    "description": "Synchronise les étoiles d'Incursion, les médailles et victoires éclair de campagne, les positions d'Onslaught et ta Guerre de guilde en cours depuis le jeu sur ce PC. Cela remplace ce que tu as saisi à la main.",
     "lastSync": "Dernière synchronisation {{when}}.",
     "sync": "Synchroniser la progression",
     "upload": "Envoyer un fichier",

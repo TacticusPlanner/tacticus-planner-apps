@@ -45,7 +45,9 @@
     "results": "Gewonnen · verloren",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Verbleibende Charaktere",
-    "moreActions": "Weitere Kriegsaktionen"
+    "moreActions": "Weitere Kriegsaktionen",
+    "unlogged_one": "{{count}} Angriff nicht im Log",
+    "unlogged_other": "{{count}} Angriffe nicht im Log"
   },
   "history": {
     "empty": "Noch keine vergangenen Kriege.",
@@ -301,5 +303,45 @@
     "heading": "Letzte Angriffe",
     "seeAll_one": "Alle Angriffe ({{count}})",
     "seeAll_other": "Alle Angriffe ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Diesen Krieg über Tacticus Planner Link aus dem Spiel füllen",
+    "syncing": "Synchronisiere mit dem Spiel …",
+    "synced": "Synchronisiert {{when}}",
+    "syncNow": "Jetzt synchronisieren",
+    "notRunning": "Link läuft nicht, daher funktioniert diese Seite manuell, bis es läuft.",
+    "noGameFile": "Link findet die Spieldatei nicht, daher funktioniert diese Seite manuell, bis es sie findet.",
+    "otherAccount": "Die Spieldatei gehört zu einem anderen Konto und wurde nicht synchronisiert.",
+    "failed": "Synchronisierung mit dem Spiel fehlgeschlagen. Versuche „Jetzt synchronisieren“.",
+    "stale": "Die Spieldatei wurde zuletzt {{when}} geschrieben. Öffne Tacticus, um sie zu aktualisieren.",
+    "readOnly": "Aus dem Spiel synchronisiert {{when}}. Schalte Auto auf deinem PC ein, um ihn zu aktualisieren.",
+    "fromGame": "Aus dem Spiel",
+    "warMap": "Karte dieses Kriegs",
+    "useWarMap": "Karte dieses Kriegs nehmen"
+  },
+  "map": {
+    "heading": "Kriegskarte",
+    "hint": "Beide Frontlinien, wie die Spieldatei sie {{when}} zeigte. Nur auf diesem Gerät gespeichert.",
+    "ours": "Deine Gilde",
+    "enemy": "Gegnerische Gilde",
+    "score": "Punkte {{score}}",
+    "tokens": "{{left}} / {{total}} Marken übrig",
+    "hidden": "Nicht aufgedeckt",
+    "beaten": "{{beaten}} / {{total}} besiegt",
+    "slot": "Platz {{slot}}",
+    "slotBeaten": "Besiegt",
+    "slotBeatenByYou": "Von dir besiegt",
+    "inBattle": "Im Kampf",
+    "attempts_one": "{{count}} Versuch",
+    "attempts_other": "{{count}} Versuche",
+    "yours": "Du",
+    "power": "Macht {{power}}",
+    "notFound": "Dein Spielname wurde in deiner Gilde nicht gefunden, daher können „Meine Verteidigung“ und deine Siege nicht aus der Datei gelesen werden."
+  },
+  "defense": {
+    "heading": "Meine Verteidigung",
+    "none": "Die Datei zeigt keine Verteidigung von dir.",
+    "zone": "{{zone}}, {{beaten}} von {{total}} besiegt"
   }
 }

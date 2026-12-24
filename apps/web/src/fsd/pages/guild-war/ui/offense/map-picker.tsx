@@ -218,10 +218,13 @@ export function MapPicker({
   value,
   onChange,
   enemies = [],
+  warBoardId = null,
 }: {
   season: GuildWarSeason
   value: string | null
   onChange: (boardId: string | null) => void
+  /** The board the game file says this war uses for the zone: marked "This war's map". */
+  warBoardId?: string | null
   /** The enemy characters noted for the attack, in the order listed: the large viewer stands them on
    *  the enemy slots. */
   enemies?: readonly string[]
@@ -272,6 +275,14 @@ export function MapPicker({
                 >
                   {map.boardId}
                 </span>
+                {map.boardId === warBoardId ? (
+                  <span
+                    className="absolute inset-x-0 top-0 truncate bg-primary px-1 text-xs text-primary-foreground"
+                    data-testid="guild-war-war-board"
+                  >
+                    {t("auto.warMap")}
+                  </span>
+                ) : null}
               </ToggleGroupItem>
               {image ? (
                 <IconButton

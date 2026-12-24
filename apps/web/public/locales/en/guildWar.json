@@ -45,7 +45,9 @@
     "results": "Won · lost",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Characters left",
-    "moreActions": "More war actions"
+    "moreActions": "More war actions",
+    "unlogged_one": "{{count}} attack not in the log",
+    "unlogged_other": "{{count}} attacks not in the log"
   },
   "history": {
     "empty": "No past wars yet.",
@@ -301,5 +303,45 @@
     "heading": "Latest attacks",
     "seeAll_one": "All attacks ({{count}})",
     "seeAll_other": "All attacks ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Fill this war from the game through Tacticus Planner Link",
+    "syncing": "Syncing with the game…",
+    "synced": "Synced {{when}}",
+    "syncNow": "Sync now",
+    "notRunning": "Link isn't running, so this page works as Manual until it is.",
+    "noGameFile": "Link can't find the game file, so this page works as Manual until it can.",
+    "otherAccount": "The game file belongs to another account, so it wasn't synced.",
+    "failed": "Couldn't sync with the game. Try Sync now.",
+    "stale": "The game file was last written {{when}}. Open Tacticus to refresh it.",
+    "readOnly": "Synced from the game {{when}}. Turn on Auto on your PC to update it.",
+    "fromGame": "From game",
+    "warMap": "This war's map",
+    "useWarMap": "Use this war's map"
+  },
+  "map": {
+    "heading": "War map",
+    "hint": "Both front lines as the game file showed them {{when}}. Kept on this device only.",
+    "ours": "Your guild",
+    "enemy": "Enemy guild",
+    "score": "Score {{score}}",
+    "tokens": "{{left}} / {{total}} tokens left",
+    "hidden": "Not revealed",
+    "beaten": "{{beaten}} / {{total}} beaten",
+    "slot": "Slot {{slot}}",
+    "slotBeaten": "Beaten",
+    "slotBeatenByYou": "Beaten by you",
+    "inBattle": "In battle",
+    "attempts_one": "{{count}} attempt",
+    "attempts_other": "{{count}} attempts",
+    "yours": "You",
+    "power": "Power {{power}}",
+    "notFound": "Your in-game name wasn't found in your guild, so My defense and your wins can't be read from the file."
+  },
+  "defense": {
+    "heading": "My defense",
+    "none": "The file doesn't show a defense of yours.",
+    "zone": "{{zone}}, {{beaten}} of {{total}} beaten"
   }
 }
