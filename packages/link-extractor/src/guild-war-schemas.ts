@@ -77,6 +77,9 @@ const logUnitSchema = z.looseObject({
   startHPAfter: count.optional(),
 })
 
+/** The activity log entry of a finished battle, the only kind read. */
+export const BATTLE_FINISHED = "battleFinished"
+
 const activityLogSchema = z.looseObject({
   type: z.string(),
   teamIndex: count.optional(),
@@ -103,7 +106,19 @@ export const guildWarModuleSchema = z.looseObject({
   }),
   team1: teamSchema,
   team2: teamSchema,
-  activityLogs: z.array(activityLogSchema).optional(),
+  // Entry by entry: only finished battles are read, so an entry of another kind (or one this
+  // schema no longer fits) is dropped instead of making the whole war unreadable.
+  activityLogs: z
+    .array(z.unknown())
+    .transform((entries) =>
+      entries.flatMap((entry) => {
+        const parsed = activityLogSchema.safeParse(entry)
+        return parsed.success && parsed.data.type === BATTLE_FINISHED
+          ? [parsed.data]
+          : []
+      })
+    )
+    .optional(),
   config: z.looseObject({
     maxAttempts: count.optional(),
     zoneTypeConfigs: z.record(

@@ -84,14 +84,20 @@ export async function sendGameFile(
   }
 }
 
-/** After a sync went through: keeps the war map on this device and refreshes what it wrote (the
- *  overrides and sync state under one key, and the wars). */
+/** After a sync went through: keeps the war map on this device (not when the API found the file
+ *  older than the war's last sync, so an older copy never moves the map back) and refreshes what it
+ *  wrote (the overrides and sync state under one key, and the wars). */
 export async function afterGameFileSent(
   file: LinkReadFile,
+  outcomes: readonly LinkSectionOutcome[],
   queryClient: QueryClient
 ): Promise<void> {
   const map = file.extraction.guildWarMap
-  if (map) saveLinkWarMap({ map, fileWrittenAt: file.fileWrittenAt })
+  const older = outcomes.some(
+    (outcome) =>
+      outcome.section === "guildWar" && outcome.kind === "olderThanLastSync"
+  )
+  if (map && !older) saveLinkWarMap({ map, fileWrittenAt: file.fileWrittenAt })
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: playerDataOverrideKey }),
     queryClient.invalidateQueries({ queryKey: guildWarsQueryKey }),

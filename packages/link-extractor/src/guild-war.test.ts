@@ -126,6 +126,10 @@ describe("guild war section", () => {
     const result = await extractLinkSections(
       mutated((module) => {
         hqSlot(module, 0, 4).defeatedByUserId = "user-02"
+        // The last defender survived the battle.
+        for (const log of module.activityLogs) {
+          log.defender.units[4].remainingHPAfter = 100
+        }
       })
     )
     const attacks = result.sections.guildWar?.attacks ?? []
@@ -136,6 +140,25 @@ describe("guild war section", () => {
     expect(lost[0]?.key).toMatch(/^HQ:0:4:\d+$/)
     expect(lost[0]?.slot).toBe(4)
     expect(lost[0]?.characters).toHaveLength(5)
+    // Kills come from the battle log: alive before the battle, dead after it.
+    expect(lost[0]?.enemy.characters.map((unit) => unit.killed)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+    ])
+  })
+
+  it("drops log entries of other kinds instead of the whole war", async () => {
+    const result = await extractLinkSections(
+      mutated((module) => {
+        module.activityLogs.push({ type: "zoneRevealed", createdOn: 1 })
+      })
+    )
+
+    expect(result.status.guildWar).toBe("found")
+    expect(result.sections.guildWar?.attacks).toHaveLength(4)
   })
 
   it("sends no attacks when the player is not found by name", async () => {

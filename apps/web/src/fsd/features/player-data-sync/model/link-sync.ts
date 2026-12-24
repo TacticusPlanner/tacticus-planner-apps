@@ -94,3 +94,35 @@ export function isOtherAccount(
     syncedPlayerName.trim().toLocaleLowerCase()
   )
 }
+
+/** The file with only its Guild War section. Auto's quiet sync sends nothing else: the API compares
+ *  a file only with the last synced one, so an older file would put back Incursion, campaign or
+ *  Onslaught progress entered by hand since. */
+export function onlyGuildWar(extraction: LinkExtraction): LinkExtraction {
+  return {
+    ...extraction,
+    sections: {
+      incursion: null,
+      campaigns: null,
+      onslaught: null,
+      guildWar: extraction.sections.guildWar,
+    },
+  }
+}
+
+/** What a sync did with the war. `noLiveWar`: the file has no live war. `warUnreadable`: it has
+ *  one, but its format changed or no season was found for it, so the war was not written. */
+export type GuildWarSyncResult = "synced" | "noLiveWar" | "warUnreadable"
+
+export function guildWarSyncResult(
+  extraction: LinkExtraction,
+  outcomes: readonly LinkSectionOutcome[]
+): GuildWarSyncResult {
+  if (extraction.status.guildWar === "absent") return "noLiveWar"
+  const kind = outcomes.find((outcome) => outcome.section === "guildWar")?.kind
+  return kind === "updated" ||
+    kind === "unchanged" ||
+    kind === "olderThanLastSync"
+    ? "synced"
+    : "warUnreadable"
+}

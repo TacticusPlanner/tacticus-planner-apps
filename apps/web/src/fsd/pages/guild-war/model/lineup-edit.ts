@@ -6,7 +6,7 @@ import type { Selection, UnitKind } from "./offense"
 import type { GuildWarAttack, GuildWarLineupUnit } from "./types"
 
 /** Every unit of a logged attack, characters first. */
-function attackUnits(
+export function attackUnits(
   attack: GuildWarAttack
 ): { unit: GuildWarLineupUnit; kind: UnitKind }[] {
   return [

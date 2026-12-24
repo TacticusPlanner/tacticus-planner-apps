@@ -64,4 +64,21 @@ describe("linkWarSeasonId", () => {
     )
     expect(linkWarSeasonId(["NEW_1"], [], calendar, startsOnMs)).toBeUndefined()
   })
+  it("names no season when no pool fits and the calendar has none", () => {
+    const seasons = [
+      season("guildWarSeasonA", ["C1_23"]),
+      season("guildWarSeasonB", ["MC1_11"]),
+    ]
+
+    expect(linkWarSeasonId(["NEW_1"], seasons, [], startsOnMs)).toBeUndefined()
+  })
+
+  it("names no season when several pools fit and the calendar names neither", () => {
+    const seasons = [
+      season("guildWarSeasonA", ["C1_23"]),
+      season("guildWarSeasonB", ["C1_23"]),
+    ]
+
+    expect(linkWarSeasonId(["C1_23"], seasons, [], startsOnMs)).toBeUndefined()
+  })
 })

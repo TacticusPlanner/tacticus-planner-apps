@@ -14,6 +14,15 @@
 - **WHEN** no guild member has the file's player name
 - **THEN** the section holds the tokens and used units and no attacks
 
+### Requirement: Battle log entries are read one by one
+
+The reader SHALL read battle log entries one by one: an entry that is not a finished battle, or that doesn't fit, SHALL be dropped, not the war.
+
+#### Scenario: Another kind of log entry
+
+- **WHEN** the battle log holds an entry of another kind without a zone or lineups
+- **THEN** the section is still read, without that entry
+
 ### Requirement: Battle log lineups and losses
 
 An attack SHALL take the player's lineup, Machine of War, lost units and time from the file's battle log while the battle is still in it. A logged battle on a slot the player did not beat SHALL be a lost attack keyed by its slot and time.
@@ -34,7 +43,7 @@ A defender SHALL be sent as killed only when the attack's battle log shows it al
 
 ### Requirement: The war's season and the local war map
 
-The sync SHALL send the section with the season whose map pool holds every board of the war, else the calendar's season at the war's start; with no season it SHALL leave the section out. After a sync the war map (both front lines, without player ids or names) SHALL be kept in local storage for the signed-in account only, and SHALL never be sent.
+The sync SHALL send the section with the season whose map pool holds every board of the war, else the calendar's season at the war's start; with no season it SHALL leave the section out, never guess one. After a sync the war map (both front lines, without player ids or names) SHALL be kept in local storage for the signed-in account only, and SHALL never be sent; a file the API found older than the war's last sync SHALL NOT replace it.
 
 #### Scenario: Season by map pool
 

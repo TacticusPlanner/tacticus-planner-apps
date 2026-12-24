@@ -83,13 +83,21 @@
     }
   },
   "tour": {
+    "auto": {
+      "title": "Auto",
+      "content": "Activa Auto para llenar esta guerra desde el juego con Tacticus Planner Link: el nivel, las fichas, las unidades usadas y tus victorias. Desactívalo para registrar los ataques a mano."
+    },
     "target": {
       "title": "Nivel, zona y rareza",
-      "content": "Elige una vez por guerra tu nivel del campo de batalla y la zona que atacas, y luego la rareza de los defensores. Tus unidades se muestran limitadas a esa rareza y los ataques se registran ahí."
+      "content": "Elige la zona que atacas y luego la rareza de los defensores. Elige tu nivel del campo de batalla una vez por guerra, salvo que Auto lo lea del juego. Tus unidades se muestran limitadas a esa rareza y los ataques se registran ahí."
     },
     "summary": {
       "title": "Tu guerra",
       "content": "Fichas usadas de los intentos de esta guerra, las unidades que te quedan por rareza y los ataques ganados y perdidos."
+    },
+    "map": {
+      "title": "Líneas del frente",
+      "content": "Las líneas del frente de ambos gremios tal como las mostró por última vez el archivo del juego, y tu propia defensa. Elige una zona para ver sus defensores."
     },
     "teams": {
       "title": "Equipos de ataque",
@@ -150,6 +158,7 @@
     "showDeployed": "Mostrar desplegadas",
     "deployed": "Desplegadas",
     "deployedIn": "Atacó en {{zone}}",
+    "usedInGame": "Usado en el juego",
     "charactersFull_one": "{{count}} personaje elegido",
     "charactersFull_other": "{{count}} personajes elegidos",
     "mowsFull_one": "{{count}} máquina de guerra elegida",
@@ -307,21 +316,22 @@
   "auto": {
     "label": "Auto",
     "description": "Rellena esta guerra desde el juego con Tacticus Planner Link",
-    "syncing": "Sincronizando con el juego…",
     "synced": "Sincronizado {{when}}",
     "syncNow": "Sincronizar ahora",
-    "notRunning": "Link no se está ejecutando, así que esta página funciona en manual hasta que lo haga.",
-    "noGameFile": "Link no encuentra el archivo del juego, así que esta página funciona en manual hasta que lo encuentre.",
+    "notRunning": "Tacticus Planner Link no se está ejecutando. Registra los ataques a mano hasta que lo haga.",
+    "noGameFile": "Tacticus Planner Link no encuentra el archivo del juego. Registra los ataques a mano hasta que lo encuentre.",
+    "noLiveWar": "El archivo del juego aún no muestra una guerra en curso. Abre Tacticus durante una guerra para sincronizarla.",
+    "warUnreadable": "No se pudo leer la guerra del archivo del juego, así que registra los ataques a mano. Puede que una actualización del juego la haya cambiado.",
     "otherAccount": "El archivo del juego es de otra cuenta, así que no se sincronizó.",
     "failed": "No se pudo sincronizar con el juego. Prueba Sincronizar ahora.",
     "stale": "El archivo del juego se escribió {{when}}. Abre Tacticus para actualizarlo.",
-    "readOnly": "Sincronizado desde el juego {{when}}. Activa Auto en tu PC para actualizarlo.",
+    "readOnly": "Sincronizado desde tu PC {{when}}. Abre esta página allí para actualizarlo.",
     "fromGame": "Del juego",
     "warMap": "Mapa de esta guerra",
     "useWarMap": "Usar el mapa de esta guerra"
   },
   "map": {
-    "heading": "Mapa de guerra",
+    "heading": "Líneas del frente",
     "hint": "Ambos frentes tal como los mostraba el archivo del juego {{when}}. Solo se guarda en este dispositivo.",
     "ours": "Tu gremio",
     "enemy": "Gremio enemigo",
@@ -330,14 +340,14 @@
     "hidden": "Sin revelar",
     "beaten": "{{beaten}} / {{total}} derrotados",
     "slot": "Puesto {{slot}}",
+    "half": "Defensor {{number}}",
     "slotBeaten": "Derrotado",
     "slotBeatenByYou": "Derrotado por ti",
     "inBattle": "En combate",
     "attempts_one": "{{count}} intento",
     "attempts_other": "{{count}} intentos",
     "yours": "Tú",
-    "power": "Poder {{power}}",
-    "notFound": "Tu nombre en el juego no aparece en tu gremio, así que Mi defensa y tus victorias no se pueden leer del archivo."
+    "notFound": "Tu nombre en el juego no aparece en tu gremio, así que Mi defensa y tus victorias no se pueden leer del archivo. Si cambiaste de nombre o de gremio, abre Tacticus para que el archivo del juego se actualice y vuelve a sincronizar."
   },
   "defense": {
     "heading": "Mi defensa",

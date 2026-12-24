@@ -292,9 +292,7 @@ function readAttacks(
 
   // The player's own battles still in the log, newest first, on the slot they were fought on.
   const logs = (module.activityLogs ?? [])
-    .filter(
-      (log) => log.type === "battleFinished" && log.attacker.userId === you
-    )
+    .filter((log) => log.attacker.userId === you)
     .toSorted((a, b) => b.createdOn - a.createdOn)
     .flatMap((log) => {
       const ref = logSlot(log, byZoneId)

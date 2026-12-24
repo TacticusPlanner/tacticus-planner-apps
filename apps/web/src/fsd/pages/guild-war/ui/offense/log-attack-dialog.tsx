@@ -547,6 +547,7 @@ export function LogAttackDialog({
                 }}
                 season={season}
                 units={units}
+                cell={dialogTarget.cell}
                 value={capped.enemy}
                 zoneId={dialogTarget.zoneId || null}
               />

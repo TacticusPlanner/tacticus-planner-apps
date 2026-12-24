@@ -39,7 +39,12 @@ vi.mock("@/features/player-data-sync", () => ({
   }),
   // Not a Windows PC with Link: Auto mode's switch is not offered.
   linkPlatform: () => null,
-  useLinkAutoSync: () => ({ status: "idle", syncNow: vi.fn() }),
+  useLinkAutoSync: () => ({
+    status: "idle",
+    syncing: false,
+    checkedAt: null,
+    syncNow: vi.fn(),
+  }),
   LazyLinkDialog: () => null,
 }))
 vi.mock("@/shared/api", async (importOriginal) => {
@@ -1601,11 +1606,13 @@ describe("OffensePage", () => {
   })
 
   describe("a war synced from the game file", () => {
+    // The game's war ends tomorrow, so the war is still live.
+    const endsAt = new Date(Date.now() + 86_400_000).toISOString()
     const synced = war({
       tokensUsed: 3,
       sync: {
         gameWarId: "guild_war_20261211_0140",
-        endsAt: "2026-12-12T09:00:00Z",
+        endsAt,
         tokensUsed: 3,
         usedUnitIds: ["ultraTitus"],
         syncedAt: new Date().toISOString(),
@@ -1620,7 +1627,7 @@ describe("OffensePage", () => {
 
       expect(
         await screen.findByTestId("guild-war-synced-note")
-      ).toHaveTextContent(/^Synced from the game/)
+      ).toHaveTextContent(/^Synced from your PC/)
       expect(
         screen.getByRole("combobox", { name: "Battlefield level" })
       ).toBeDisabled()
@@ -1636,6 +1643,36 @@ describe("OffensePage", () => {
       expect(
         screen.getAllByTestId("guild-war-attack-from-game")[0]
       ).toHaveTextContent("From game")
+    })
+
+    it("still logs by hand at the game's level: a picked zone gets its rarities", async () => {
+      const user = userEvent.setup()
+      api.current.mockResolvedValue({ war: synced })
+      renderOffense()
+
+      await user.click(await screen.findByRole("combobox", { name: "Zone" }))
+      await user.click(await screen.findByRole("option", { name: /Armoury/ }))
+      expect(
+        screen.getByRole("combobox", { name: "Defenders' rarity" })
+      ).toHaveTextContent("Legendary")
+    })
+
+    it("works as Manual once the game's war has ended", async () => {
+      api.current.mockResolvedValue({
+        war: {
+          ...synced,
+          sync: { ...synced.sync, endsAt: "2026-12-12T09:00:00Z" },
+        },
+      })
+      renderOffense()
+
+      expect(
+        await screen.findByRole("combobox", { name: "Battlefield level" })
+      ).toBeEnabled()
+      expect(screen.queryByTestId("guild-war-synced-note")).toBeNull()
+      expect(
+        screen.getByRole("button", { name: "More war actions" })
+      ).toBeInTheDocument()
     })
 
     it("shows the war map kept on this device, with My defense", async () => {

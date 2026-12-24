@@ -1,8 +1,9 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { EyeOff, Skull, Swords } from "lucide-react"
+import { EyeOff, Skull, Swords, TriangleAlert } from "lucide-react"
 import {
   characterIcon,
+  guildWarBuffIcon,
   guildWarZoneIcon,
   mowIcon,
 } from "@workspace/game-catalog"
@@ -12,13 +13,14 @@ import type {
   LinkGuildWarMapSlot,
   LinkGuildWarMapZone,
 } from "@workspace/link-extractor"
+import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 import { Badge } from "@workspace/ui/components/badge"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { cn } from "@workspace/ui/lib/utils"
 
 import type { StoredLinkWarMap } from "@/entities/guild-war/war"
 import { formatRelativeTime, useNow, useNumberFormat } from "@/shared/lib"
-import { EntityIcon } from "@/shared/ui"
+import { EmptyState, EntityIcon, HintTrigger, ListDivider } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
 import type { GuildWarSeason } from "../../lib/season"
@@ -56,7 +58,7 @@ function SlotRow({ slot }: { slot: LinkGuildWarMapSlot }) {
               <EntityIcon
                 alt={name}
                 className={cn(dead && "opacity-50 grayscale")}
-                size="icon-lg"
+                size="portrait-sm"
                 src={characterIcon(unit.unitId as UnitId)}
               />
             </li>
@@ -66,7 +68,7 @@ function SlotRow({ slot }: { slot: LinkGuildWarMapSlot }) {
           <li>
             <EntityIcon
               alt={unitName("Mow", slot.mow.unitId)}
-              size="icon-lg"
+              size="portrait-sm"
               src={mowIcon(slot.mow.unitId as UnitId)}
             />
           </li>
@@ -95,38 +97,63 @@ function SlotRow({ slot }: { slot: LinkGuildWarMapSlot }) {
   )
 }
 
-/** One zone's halves and slots. */
+/** One zone's buffs (each with its icon and what it does) and its two defenders' halves, each
+ *  under its own label so their slots can be told apart. */
 function ZoneDetails({
   zone,
   label,
+  season,
 }: {
   zone: LinkGuildWarMapZone
   label: string
+  season: GuildWarSeason | undefined
 }) {
   const { t } = useTranslation("guildWar")
-  const { buffName } = useGuildWarNames()
+  const { buffName, buffDescription } = useGuildWarNames()
   return (
     <div
       className="flex flex-col gap-2 rounded-lg border p-3"
       data-testid="guild-war-map-zone-details"
     >
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{label}</span>
-        {zone.buffs.map((buff) => (
-          <Badge key={buff.id} variant="outline">
-            {buff.count > 1
-              ? `${buffName(buff.id)} ×${buff.count}`
-              : buffName(buff.id)}
-          </Badge>
-        ))}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h4 className="text-sm font-medium">{label}</h4>
+        {zone.buffs.map((buff) => {
+          const name =
+            buff.count > 1
+              ? t("attack.buffTimes", {
+                  name: buffName(buff.id),
+                  count: buff.count,
+                })
+              : buffName(buff.id)
+          return (
+            <HintTrigger
+              className="gap-1 text-xs"
+              hint={buffDescription(
+                season,
+                buff.id,
+                undefined,
+                buff.count > 1 ? buff.count : undefined
+              )}
+              key={buff.id}
+              label={name}
+            >
+              <EntityIcon alt="" size="icon" src={guildWarBuffIcon(buff.id)} />
+              {name}
+            </HintTrigger>
+          )
+        })}
       </div>
       {zone.halves.map((half, index) => (
         <div className="flex flex-col gap-1" key={index}>
-          {half.yours ? (
-            <Badge className="self-start" variant="secondary">
-              {t("map.yours")}
-            </Badge>
-          ) : null}
+          <ListDivider
+            addon={
+              half.yours ? (
+                <Badge variant="secondary">{t("map.yours")}</Badge>
+              ) : null
+            }
+            heading="h5"
+            label={t("map.half", { number: index + 1 })}
+          />
           <ul className="flex flex-col gap-1.5">
             {half.slots.map((slot) => (
               <SlotRow key={slot.slot} slot={slot} />
@@ -152,7 +179,18 @@ function FrontLine({
   const { zoneName } = useGuildWarNames()
   const zoneLabel = useZoneLabel(season)
   const numbers = useNumberFormat()
-  const [picked, setPicked] = useState<LinkGuildWarMapZone | null>(null)
+  // Held by place: each sync parses new zone objects, so the open zone is looked up again.
+  const [pickedAt, setPickedAt] = useState<{
+    row: number
+    column: number
+  } | null>(null)
+  const picked =
+    pickedAt === null
+      ? undefined
+      : data.zones.find(
+          (zone) => zone.row === pickedAt.row && zone.column === pickedAt.column
+        )
+  const isPicked = (zone: LinkGuildWarMapZone) => zone === picked
   return (
     <section
       aria-label={t(side === "ours" ? "map.ours" : "map.enemy")}
@@ -190,18 +228,23 @@ function FrontLine({
             const yours = zone.halves.some((half) => half.yours)
             return (
               <Pressable
-                aria-expanded={picked === zone}
+                aria-expanded={isPicked(zone)}
                 className={cn(
                   "flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg border p-1.5 text-center text-xs",
                   !zone.revealed && "bg-muted text-muted-foreground",
                   total > 0 && beaten === total && "opacity-60",
-                  yours && "border-primary",
-                  picked === zone && "ring-2 ring-ring"
+                  isPicked(zone) && "border-primary bg-primary/10"
                 )}
                 data-testid="guild-war-map-zone"
                 disabled={!zone.revealed}
                 key={`${zone.row}-${zone.column}`}
-                onClick={() => setPicked(picked === zone ? null : zone)}
+                onClick={() =>
+                  setPickedAt(
+                    isPicked(zone)
+                      ? null
+                      : { row: zone.row, column: zone.column }
+                  )
+                }
               >
                 {zone.revealed ? (
                   <EntityIcon
@@ -213,7 +256,14 @@ function FrontLine({
                 ) : (
                   <EyeOff aria-hidden="true" className="size-icon" />
                 )}
-                <span className="line-clamp-1">{label}</span>
+                <span className="line-clamp-2 text-xs/tight wrap-break-word">
+                  {label}
+                </span>
+                {yours ? (
+                  <Badge data-testid="guild-war-map-yours" variant="secondary">
+                    {t("map.yours")}
+                  </Badge>
+                ) : null}
                 {zone.revealed && total > 0 ? (
                   <span className="flex items-center gap-0.5 tabular-nums">
                     {beaten === total ? (
@@ -229,6 +279,7 @@ function FrontLine({
       {picked ? (
         <ZoneDetails
           label={picked.zoneType ? zoneName(season, picked.zoneType) : ""}
+          season={season}
           zone={picked}
         />
       ) : null}
@@ -257,7 +308,7 @@ function MyDefense({
         {t("defense.heading")}
       </h3>
       {halves.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("defense.none")}</p>
+        <EmptyState size="compact" title={t("defense.none")} />
       ) : (
         halves.map((half) => (
           <div
@@ -328,7 +379,10 @@ function WarMapContent({
         </p>
       </div>
       {stored.map.youFound ? null : (
-        <p className="text-sm text-warning-foreground">{t("map.notFound")}</p>
+        <Alert data-testid="guild-war-map-not-found" variant="warning">
+          <TriangleAlert aria-hidden="true" />
+          <AlertDescription>{t("map.notFound")}</AlertDescription>
+        </Alert>
       )}
       <div className="flex flex-col gap-4 lg:flex-row">
         <FrontLine data={stored.map.enemy} season={season} side="enemy" />

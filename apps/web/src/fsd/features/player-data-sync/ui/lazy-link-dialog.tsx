@@ -9,14 +9,22 @@ const LinkDialog = lazy(() =>
 export function LazyLinkDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Where focus goes on close: the dialog opens from state, not from a trigger. */
+  onCloseAutoFocus?: (event: Event) => void
 }) {
   if (!open) return null
   return (
     <Suspense fallback={null}>
-      <LinkDialog onOpenChange={onOpenChange} open platform="windows" />
+      <LinkDialog
+        onCloseAutoFocus={onCloseAutoFocus}
+        onOpenChange={onOpenChange}
+        open
+        platform="windows"
+      />
     </Suspense>
   )
 }

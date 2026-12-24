@@ -11,7 +11,8 @@ type Season = { id: string; maps: readonly { boardId: string }[] }
 /**
  * The season config of a war read from the game file: the season whose map pool holds every board
  * the war uses (the pools differ between seasons), the calendar's season at the war's start when
- * several or none do. Undefined when no season is served.
+ * several or none do. Undefined when neither names a served season: the war is then not sent, as a
+ * wrong season brings wrong zones, rarity caps and boards.
  */
 export function linkWarSeasonId(
   boardIds: readonly string[],
@@ -26,11 +27,9 @@ export function linkWarSeasonId(
   const [only] = fitting
   if (only && fitting.length === 1) return only.id
   const candidates = fitting.length > 0 ? fitting : seasons
-  return (
-    calendarSeasonId(
-      calendar,
-      new Set(candidates.map((season) => season.id)),
-      startsOnMs
-    ) ?? candidates[0]?.id
+  return calendarSeasonId(
+    calendar,
+    new Set(candidates.map((season) => season.id)),
+    startsOnMs
   )
 }

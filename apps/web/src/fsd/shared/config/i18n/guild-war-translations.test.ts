@@ -60,6 +60,7 @@ const SAME_AS_ENGLISH = new Set([
   "enemy.healthMaxPlaceholder",
   // "Auto" in German, French and Spanish.
   "auto.label",
+  "tour.auto.title",
   // "Score" in French.
   "map.score",
 ])

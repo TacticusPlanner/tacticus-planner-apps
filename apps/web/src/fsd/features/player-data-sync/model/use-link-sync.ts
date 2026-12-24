@@ -74,7 +74,7 @@ export function useLinkSync(syncedPlayerName: string | null) {
       outcomes.filter((outcome) => outcome.kind === "updated").length
     )
     setState({ phase: "done", outcomes })
-    await afterGameFileSent(file, queryClient)
+    await afterGameFileSent(file, outcomes, queryClient)
   }
 
   const accept = async (text: string, meta: Omit<ReadFile, "extraction">) => {
