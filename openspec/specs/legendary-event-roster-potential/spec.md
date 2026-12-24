@@ -10,7 +10,7 @@ Defines a lane's roster potential on a Legendary Event page: how far the synced 
 
 For a lane, the planner SHALL compute, client side and never stored:
 
-- the **defeat-all potential depth**: the Stage 5 estimated depth (`legendary-event-clear-estimates`) of a team made of the five owned units the lane allows with the highest effective power (fewer when fewer are owned), and 0 when fewer than three are owned;
+- the **defeat-all potential depth**: the Stage 5 estimated depth (`legendary-event-clear-estimates`) of a team made of the five owned units the lane allows with the highest effective power (fewer when fewer are owned), and 0 when fewer than three are owned. When an objective factor (`legendary-event-clear-estimates`) lowers a team of those five, the same team with its weakest member swapped for the strongest owned unit that lifts the factor SHALL be estimated too, and the deeper of the two used, so raising a unit's power never lowers the potential;
 - for each of the lane's objectives, its **objective potential depth**: the same over the owned allowed units that satisfy that objective, and 0 when fewer than three exist;
 - the **potential points left**: the lane's reachable points (`legendary-event-upgrade-impact`) for one synthetic team per objective, each covering only that objective with its objective potential depth, plus one covering no objective with the defeat-all potential depth;
 - the **falls-behind battle**: the first battle beyond the defeat-all potential depth (none when the lane's last battle is reached), and the objectives whose potential depth is 0.
@@ -37,6 +37,12 @@ Assumptions:
 - **GIVEN** a lane where only two owned allowed units satisfy Flying
 - **WHEN** the potential is computed
 - **THEN** Flying's potential depth is 0 and Flying is listed as uncovered
+
+#### Scenario: The five strongest are all psykers on Lysander Beta
+
+- **GIVEN** the five strongest owned units on Lysander's Beta lane are psykers and a sixth, weaker unit is not
+- **WHEN** the defeat-all potential depth is computed
+- **THEN** the four strongest with the sixth unit are estimated too, without the factor, and the deeper of the two teams gives the depth
 
 #### Scenario: Nothing owned
 

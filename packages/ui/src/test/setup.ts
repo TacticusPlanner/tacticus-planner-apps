@@ -11,9 +11,10 @@ if (!("ResizeObserver" in globalThis)) {
     disconnect() {}
   }
 }
-window.HTMLElement.prototype.hasPointerCapture ??= () => false
-window.HTMLElement.prototype.releasePointerCapture ??= () => {}
-window.HTMLElement.prototype.setPointerCapture ??= () => {}
+// Always replaced: jsdom 31.3+ has its own, which throw for any pointer but the mouse's.
+window.HTMLElement.prototype.hasPointerCapture = () => false
+window.HTMLElement.prototype.releasePointerCapture = () => {}
+window.HTMLElement.prototype.setPointerCapture = () => {}
 
 afterEach(() => {
   cleanup()

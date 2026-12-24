@@ -9,6 +9,7 @@ export { useHrePayoffProgress } from "./model/use-hre-payoff-progress"
 export type {
   HrePayoffActions,
   HrePayoffEventProgress,
+  HrePayoffStep,
 } from "./model/use-hre-payoff-progress"
 export { useHreTokens } from "./model/use-hre-tokens"
 export { HreEventHeader } from "./ui/hre-event-header"

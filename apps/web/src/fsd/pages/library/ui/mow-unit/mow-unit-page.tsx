@@ -30,6 +30,7 @@ import { usePageHead } from "@/shared/lib"
 import { UnitHeader } from "../unit/unit-header"
 import type { ValuesMode } from "../unit/unit-header"
 import { UnitCreateGoalButton } from "../unit/unit-create-goal-button"
+import { UnitHeaderActions } from "../unit/unit-header-actions"
 import { UnitNavBar } from "../unit/unit-nav-bar"
 import { UnitPowerValue } from "../unit/unit-power-value"
 import { UnitTabs } from "../unit/unit-tabs"
@@ -391,15 +392,21 @@ function MowUnit({
             </div>
           }
           action={
-            isAuthenticated ? (
-              <UnitCreateGoalButton
-                entityType="Mow"
-                unitId={unitId}
-                name={name}
-                ownership={ownership}
-                isMobile={isMobile}
-              />
-            ) : undefined
+            <UnitHeaderActions
+              unitId={unitId}
+              isMobile={isMobile}
+              createGoal={
+                isAuthenticated ? (
+                  <UnitCreateGoalButton
+                    entityType="Mow"
+                    unitId={unitId}
+                    name={name}
+                    ownership={ownership}
+                    isMobile={isMobile}
+                  />
+                ) : undefined
+              }
+            />
           }
           isMobile={isMobile}
         />

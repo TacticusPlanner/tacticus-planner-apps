@@ -1,13 +1,17 @@
 import type { GoalDetail } from "@/entities/goal"
 import { apiIssue } from "@/shared/api"
 
-/** The existing goal holding the contested in-flight slot when `error` is a `slotOccupied` 409 (from
- *  goal create, edit or a status change), else null. */
+/** The existing goal holding the contested in-flight slot (`current`) and the goal that was refused it
+ *  (`goalId`) when `error` is a `slotOccupied` 409 (from goal create, edit or a status change), else
+ *  null. */
 export function goalSlotConflict(
   error: unknown
-): { current: GoalDetail } | null {
+): { current: GoalDetail; goalId?: string } | null {
   const issue = apiIssue(error, "slotOccupied")
-  return typeof issue?.current === "object" && issue.current !== null
-    ? { current: issue.current as GoalDetail }
-    : null
+  if (typeof issue?.current !== "object" || issue.current === null) return null
+  const goalId = issue.extensions.goalId
+  return {
+    current: issue.current as GoalDetail,
+    ...(typeof goalId === "string" ? { goalId } : {}),
+  }
 }

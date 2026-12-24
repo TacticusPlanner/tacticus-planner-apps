@@ -77,8 +77,6 @@ vi.mock("@/entities/account", async (importOriginal) => ({
   useCurrentUser: () => ({ refetch, state: currentUserState() }),
 }))
 
-vi.mock("@/shared/api", () => ({ ApiError: class ApiError extends Error {} }))
-
 import { ManageAccountDialog } from "./manage-account-dialog"
 
 describe("ManageAccountDialog", () => {

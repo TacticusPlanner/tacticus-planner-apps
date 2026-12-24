@@ -15,22 +15,6 @@ vi.mock("@/entities/guild", () => ({
   purgeGuild: (...args: unknown[]) => purgeGuild(...args),
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {
-    status: number
-    issueCode?: string
-    constructor(
-      status: number,
-      message: string,
-      problem: { issueCode?: string } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-    }
-  },
-}))
-
 import { GuildPurgeDialog } from "./guild-purge-dialog"
 
 beforeEach(() => {

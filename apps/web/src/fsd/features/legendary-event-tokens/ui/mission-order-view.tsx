@@ -15,14 +15,17 @@ import type { RunMissionSummary, TokenMissionStep } from "../lib/mission-order"
 import type { TokenPlanOrder } from "../model/token-plan-order"
 
 /** The Token plan's Points / Safe first / Missions switch (spec: Missions order, Safe-first
- *  order); Missions only where a Missions order exists. */
+ *  order); Safe first and Missions only where that order exists, so no option does nothing. */
 export function TokenPlanOrderSwitch({
   order,
   onChange,
+  safeFirst,
   missions,
 }: {
   order: TokenPlanOrder
   onChange: (order: TokenPlanOrder) => void
+  /** A Safe first order exists. */
+  safeFirst: boolean
   /** A Missions order exists (a missions source and a token supply). */
   missions: boolean
 }) {
@@ -49,9 +52,11 @@ export function TokenPlanOrderSwitch({
         <ToggleGroupItem className="min-h-9 px-3" value="points">
           {t("tokenPlan.plan.order.points")}
         </ToggleGroupItem>
-        <ToggleGroupItem className="min-h-9 px-3" value="safeFirst">
-          {t("tokenPlan.plan.order.safeFirst")}
-        </ToggleGroupItem>
+        {safeFirst ? (
+          <ToggleGroupItem className="min-h-9 px-3" value="safeFirst">
+            {t("tokenPlan.plan.order.safeFirst")}
+          </ToggleGroupItem>
+        ) : null}
         {missions ? (
           <ToggleGroupItem className="min-h-9 px-3" value="missions">
             {t("tokenPlan.plan.order.missions")}

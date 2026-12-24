@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 
 import { stepAt } from "./plan-ceiling"
 import type { StepTarget } from "./plan-ceiling"
-import { teamNameSaysLane } from "./review-step.model"
+import type { UnitGoalChain } from "./plan-draft"
+import { chainChange, teamNameSaysLane } from "./review-step.model"
 
 describe("teamNameSaysLane", () => {
   it("matches the generated names only", () => {
@@ -12,6 +13,38 @@ describe("teamNameSaysLane", () => {
     expect(teamNameSaysLane("Alpha", "Alpha")).toBe(true)
     expect(teamNameSaysLane("Alphabet", "Alpha")).toBe(false)
     expect(teamNameSaysLane("Alpha strike", "Alpha")).toBe(false)
+  })
+})
+
+describe("chainChange", () => {
+  it("names the rank and stars now and at the end, without the steps between", () => {
+    const from = {
+      rank: "Diamond1",
+      progressionIndex: "Legendary:RedThreeStars",
+    } as UnitGoalChain["from"]
+    expect(
+      chainChange({
+        from,
+        request: { unitId: "u", from, rankEnd: "Diamond3" },
+      })
+    ).toEqual({
+      unlocks: false,
+      rank: { from: "Diamond1", to: "Diamond3" },
+      stars: null,
+    })
+  })
+
+  it("starts a unit not owned yet from its unlock", () => {
+    expect(
+      chainChange({
+        from: undefined,
+        request: { unitId: "u", from: undefined, rankEnd: "Gold1" },
+      })
+    ).toEqual({
+      unlocks: true,
+      rank: { from: null, to: "Gold1" },
+      stars: null,
+    })
   })
 })
 

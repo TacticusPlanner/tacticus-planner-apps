@@ -63,6 +63,8 @@ export type LegendaryEventUnit = Pick<
   passiveAbilityDamage?: readonly string[]
   /** The rarity a unit unlocks at; read by the unlock step and Goals Preview (Stage 6). */
   initialRarity?: GameCatalogCharacterView["initialRarity"]
+  /** The game version that added the unit; read by the master table's "New in" filter. */
+  addedInVersion?: GameCatalogCharacterView["addedInVersion"]
 }
 
 type PlayerCharacterRecord = PlayerDataChunkDto<"characters">[number]

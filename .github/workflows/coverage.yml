@@ -31,18 +31,25 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Required checks must always report, so PRs are not filtered with paths-ignore;
-  # instead the work is skipped (a skipped job satisfies a required check).
-  # The file filter matches the docs-only label in .github/labeler.yml; keep the two in step.
-  changes:
-    name: Detect changes
+  coverage:
+    name: Coverage
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
+    # A full run (push to main, or a PR that changes package.json or the vitest config, as dependency
+    # bumps do) takes 10 to 15 minutes, so 15 cancelled it and left a required check failing.
+    timeout-minutes: 30
+
     steps:
-      - id: filter
+      # Required checks must always report, so PRs are not filtered with paths-ignore; instead the
+      # later steps are skipped. A step rather than a job of its own, which would hold one of the
+      # organization's concurrent runners on every push.
+      # The file filter matches the docs-only label in .github/labeler.yml; keep the two in step.
+      - name: Detect changes
+        id: filter
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -55,17 +62,8 @@ jobs:
             echo code=false >> "$GITHUB_OUTPUT"
           fi
 
-  coverage:
-    name: Coverage
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    # A full run (push to main, or a PR that changes package.json or the vitest config, as dependency
-    # bumps do) takes 10 to 15 minutes, so 15 cancelled it and left a required check failing.
-    timeout-minutes: 30
-
-    steps:
       - name: Check out code
+        if: steps.filter.outputs.code == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -73,38 +71,34 @@ jobs:
           fetch-depth: 0
 
       - name: Set up pnpm
+        if: steps.filter.outputs.code == 'true'
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11.7.0
           run_install: false
 
       - name: Set up Node.js
+        if: steps.filter.outputs.code == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24.15.0
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
 
-      - name: Cache Turbo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .turbo
-          key: ${{ runner.os }}-turbo-${{ github.sha }}
-          restore-keys: |
-            ${{ runner.os }}-turbo-
-
       - name: Install dependencies
+        if: steps.filter.outputs.code == 'true'
         run: pnpm install --frozen-lockfile
 
-      # PRs run only tests related to files changed since the base (vitest --changed; package.json and
-      # vite/vitest config changes still force a full run). Partial coverage would trip the global
+      # PRs run only tests related to files changed since the base (vitest --changed, plus the tests a
+      # changed English text can break: apps/web/scripts/test-selection; package.json and vite/vitest
+      # config changes still force a full run). Partial coverage would trip the global
       # thresholds, so they are enforced only by the full run on push to main.
       - name: Run tests with coverage
-        if: github.event_name != 'pull_request'
+        if: steps.filter.outputs.code == 'true' && github.event_name != 'pull_request'
         run: pnpm test:coverage
 
       - name: Run changed tests with coverage
-        if: github.event_name == 'pull_request'
+        if: steps.filter.outputs.code == 'true' && github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
@@ -116,6 +110,7 @@ jobs:
             --coverage.thresholds.functions=0 --coverage.thresholds.lines=0
 
       - name: Save coverage reports
+        if: steps.filter.outputs.code == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage-reports
@@ -129,6 +124,7 @@ jobs:
   publish:
     name: Publish coverage
     needs: coverage
+    if: needs.coverage.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15 # three uploads, each may wait up to 160 s for processing
     permissions:

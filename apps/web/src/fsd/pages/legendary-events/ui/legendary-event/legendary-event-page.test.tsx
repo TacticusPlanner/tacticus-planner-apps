@@ -19,6 +19,8 @@ import {
 
 import { catalogManifestMetadataKey } from "@workspace/game-catalog"
 import { replaceGameCatalogDataset } from "@workspace/game-catalog/testing"
+import { playerDataManifestMetadataKey } from "@workspace/player-data"
+import { replacePlayerDataChunk } from "@workspace/player-data/testing"
 
 import { CreateGoalLauncherContext } from "@/entities/goal"
 import { required, storedPreference, writePreference } from "@/shared/lib"
@@ -93,6 +95,18 @@ async function seedCatalog({
 }
 const seedProgress = (progress: unknown) =>
   seedPlayerData({ "lre-progress": [progress] })
+// The instant of the last sync: the manifest row a real sync writes last.
+const seedSyncedAt = (syncedAt: string) =>
+  replacePlayerDataChunk(
+    "inventory",
+    {},
+    {
+      key: playerDataManifestMetadataKey,
+      hash: "manifest-test",
+      schemaVersion: 1,
+      updatedAt: syncedAt,
+    }
+  )
 // A synced Lysander entry with Alpha's first battle cleared, so the lane tabs render the grid.
 const lysanderProgress = {
   id: "astarLysander",
@@ -131,6 +145,9 @@ const sync = vi.hoisted(() => ({
 }))
 vi.mock("@/features/player-data-sync", () => ({
   usePlayerDataSyncStatus: () => sync,
+}))
+vi.mock("@/shared/player-data-status", () => ({
+  usePlayerDataStatus: () => ({ status: "ready" }),
 }))
 vi.mock("@/shared/analytics", () => ({
   useAnalyticsActions: () => ({ captureEvent: analytics.capture }),
@@ -631,6 +648,66 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
     )
     expect(selectedTab()).toHaveTextContent("Current run")
   }, 30_000)
+
+  it("warns on every tab that synced figures may belong to the live event", async () => {
+    await seedProgress({ ...lysanderProgress, id: "votanUthar" })
+    renderPage("/legendary-events/votanUthar")
+    const notice = await screen.findByRole("note")
+    expect(notice).toHaveTextContent(/Lysander's event is live.*Ûthar's/)
+    act(() => selectTab("plan"))
+    expect(selectedTab()).toHaveTextContent("Plan")
+    expect(screen.getByRole("note")).toBeInTheDocument()
+  })
+
+  it("keeps the warning after the live event ends until the next sync", async () => {
+    await seedProgress({ ...lysanderProgress, id: "votanUthar" })
+    await seedSyncedAt("2026-09-02T12:00:00Z")
+    vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
+    const before = renderPage("/legendary-events/votanUthar")
+    expect(await screen.findByRole("note")).toHaveTextContent(
+      /synced while Lysander's event was live.*Ûthar's/
+    )
+    before.unmount()
+
+    await seedSyncedAt("2026-09-08T11:00:00Z")
+    renderPage("/legendary-events/votanUthar")
+    await screen.findByTestId("run-status-current")
+    await waitFor(() =>
+      expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    )
+  })
+
+  it("keeps the warning when progress synced during the live event but the sync did not finish", async () => {
+    await seedSyncedAt("2026-08-01T00:00:00Z")
+    await replacePlayerDataChunk(
+      "lre-progress",
+      [{ ...lysanderProgress, id: "votanUthar" }],
+      {
+        key: "lre-progress",
+        hash: "lre-progress-test",
+        schemaVersion: 1,
+        updatedAt: "2026-09-02T12:00:00Z",
+      }
+    )
+    vi.setSystemTime(new Date("2026-09-08T12:00:00Z"))
+    renderPage("/legendary-events/votanUthar")
+    expect(await screen.findByRole("note")).toHaveTextContent(
+      /synced while Lysander's event was live/
+    )
+  })
+
+  it("shows no such warning on the live event or without synced progress", async () => {
+    await seedProgress(lysanderProgress)
+    // Synced today, during Lysander's own run (the seeded chunk dates from January).
+    await seedSyncedAt("2026-09-02T11:00:00Z")
+    const live = renderPage("/legendary-events/astarLysander")
+    await runReady()
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+    live.unmount()
+    renderPage("/legendary-events/votanUthar")
+    await screen.findByTestId("run-status-no-entry")
+    expect(screen.queryByRole("note")).not.toBeInTheDocument()
+  })
 
   describe("tab path segment", () => {
     const currentPath = () => screen.getByTestId("current-path")
@@ -1347,16 +1424,32 @@ describe("LegendaryEventPage", { timeout: 15_000 }, () => {
       success.mockRestore()
     })
 
-    it("names the lane to add a team on when there are no teams", async () => {
+    it("leads to a first team when there are no teams and none to suggest", async () => {
       await seedProgress(runOneProgress)
       renderPage("/legendary-events/astarLysander")
 
-      expect(await screen.findByTestId("next-token-empty")).toHaveTextContent(
-        "Create a team to get a token plan"
-      )
-      expect(screen.getByTestId("next-token-noTeams")).toHaveTextContent(
-        "Create team"
-      )
+      const empty = await screen.findByTestId("starter-teams-empty")
+      expect(
+        within(empty).getByRole("button", { name: "Create team" })
+      ).toBeInTheDocument()
+      // Plan this event is on the tab strip.
+      expect(
+        within(empty).queryByRole("link", { name: "Plan this event" })
+      ).toBeNull()
+      expect(
+        screen.getByTestId("legendary-event-plan-wizard")
+      ).toBeInTheDocument()
+    })
+
+    it("asks for a sync when there are no teams and no roster", async () => {
+      await resetTestDatabases()
+      await seedCatalog()
+      renderPage("/legendary-events/astarLysander")
+
+      const empty = await screen.findByTestId("starter-teams-not-synced")
+      expect(
+        within(empty).getByRole("button", { name: "Sync with Tacticus" })
+      ).toBeInTheDocument()
     })
 
     it("opens an archived event on Overview, with a Last run tab and no token sections", async () => {

@@ -1,28 +1,27 @@
 // The real i18next instance every test runs against: English resources, no HTTP backend, no
 // Suspense. `setup.ts` substitutes it for the app's `@/shared/config/i18n/i18n`.
 //
-// Top-level namespaces (`en/<ns>.json`) are bundled eagerly. The per-id rules-text namespaces in
+// The files are read from disk, not imported: every test file loads this module, so an import would
+// make `vitest --changed` run every test for one changed word. The tests a changed text can break are
+// found by their literals instead (scripts/test-selection/text-changes.ts).
+//
+// Top-level namespaces (`en/<ns>.json`) are loaded up front. The per-id rules-text namespaces in
 // subdirectories (`en/npcAbilityText/Foehammer.json` is `npcAbilityText/Foehammer`, several hundred
-// files) load on request through a small backend, as the app's HTTP backend does: bundling them
-// eagerly costs every test file ~20 s of setup. A namespace with no English file fails to load.
+// files) load on request through a small backend, as the app's HTTP backend does. A namespace with no
+// English file fails to load.
 import i18n from "i18next"
-import type { BackendModule, Resource } from "i18next"
+import type { BackendModule } from "i18next"
 import { initReactI18next } from "react-i18next"
 
-const localeModules = import.meta.glob<{ default: Resource[string] }>(
-  "../../public/locales/en/*.json",
-  { eager: true }
-)
-const nestedModules = import.meta.glob<Resource[string]>(
-  "../../public/locales/en/*/*.json",
-  { import: "default" }
-)
+import { englishNamespaces, readEnglishNamespace } from "./locale-files.mjs"
 
+const nestedNamespaces = new Set(
+  englishNamespaces.filter((namespace) => namespace.includes("/"))
+)
 const en = Object.fromEntries(
-  Object.entries(localeModules).map(([path, module]) => [
-    path.replace(/^.*\/([^/]+)\.json$/, "$1"),
-    module.default,
-  ])
+  englishNamespaces
+    .filter((namespace) => !nestedNamespaces.has(namespace))
+    .map((namespace) => [namespace, readEnglishNamespace(namespace)])
 )
 
 /** Every `<language>/<namespace>` the backend was asked for, in order (tests may clear it). */
@@ -37,8 +36,7 @@ export function holdNamespaceLoads(): () => void {
   const { state } = i18n.services.backendConnector as {
     state: Record<string, number | undefined>
   }
-  for (const path of Object.keys(nestedModules)) {
-    const namespace = path.replace(/^.*\/locales\/en\/(.+)\.json$/, "$1")
+  for (const namespace of nestedNamespaces) {
     i18n.removeResourceBundle("en", namespace)
     state[`en|${namespace}`] = undefined
   }
@@ -59,18 +57,14 @@ const nestedBackend: BackendModule = {
       return
     }
     requestedNamespaces.push(`${language}/${namespace}`)
-    const load =
-      language === "en"
-        ? nestedModules[`../../public/locales/en/${namespace}.json`]
-        : undefined
-    if (!load) {
+    if (language !== "en" || !nestedNamespaces.has(namespace)) {
       callback(new Error(`no file for ${language}/${namespace}`), false)
       return
     }
-    load().then(
-      (data) => callback(null, data),
-      (error: Error) => callback(error, false)
-    )
+    // Answered later, as a download is.
+    void Promise.resolve().then(() => {
+      callback(null, readEnglishNamespace(namespace))
+    })
   },
 }
 

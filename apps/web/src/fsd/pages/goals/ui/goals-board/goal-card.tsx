@@ -1,7 +1,8 @@
 import { memo } from "react"
 import { useTranslation } from "react-i18next"
-import { Trash2 } from "lucide-react"
+import { CircleCheck, Trash2 } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { GoalTypeBadge } from "@/entities/goal"
 import {
@@ -13,7 +14,10 @@ import type { GoalMenuMoves } from "@/features/goal-planning"
 import { HintTrigger } from "@/shared/ui"
 import type { SortableRenderProps } from "@/shared/ui"
 import { GoalResourceChipList } from "../shared/goal-resource-chips"
-import { useGoalResourceChips } from "../../model/shared/use-goal-resource-chips"
+import {
+  showsUnreservedStock,
+  useGoalResourceChips,
+} from "../../model/shared/use-goal-resource-chips"
 import type {
   GoalResourceChip,
   GoalResourceChipKind,
@@ -28,6 +32,7 @@ import { GoalCheckpoints } from "../shared/goal-checkpoints"
 import { LevelRequirementLine } from "../shared/level-requirement-display"
 import { ShardProgressBars } from "../shared/shard-progress-bars"
 import { BlockedIndicator, StatusBadge } from "../shared/status-badge"
+import { UnreservedStockNote } from "../shared/unreserved-stock-note"
 import { HreSourceIndicator } from "../shared/hre-source-indicator"
 import { GoalDragHandle } from "./goal-drag-handle"
 import { GoalRowActions } from "./goal-row-actions"
@@ -39,6 +44,7 @@ import {
   GoalSelectCheckbox,
 } from "./goal-row-shared"
 import {
+  canMarkDone,
   isInFlightStatus,
   sameRowSlice,
   stopRowNavigation,
@@ -73,6 +79,7 @@ type GoalCardProps = Pick<
   | "metrics"
   | "potentialProgress"
   | "onEdit"
+  | "onShowMaterials"
   | "onJumpToGoal"
   | "levelPotentialProgress"
   | "levelChargedXp"
@@ -81,6 +88,7 @@ type GoalCardProps = Pick<
   | "onToggleSelected"
   | "onSelectRange"
   | "reachedByGoalId"
+  | "attainmentByGoalId"
   | "cascadeContext"
   | "projectRemoval"
   | "seasonFit"
@@ -108,11 +116,13 @@ export const GoalCard = memo(
     row,
     actions,
     onEdit = () => undefined,
+    onShowMaterials,
     onJumpToGoal,
     potentialProgress,
     levelPotentialProgress,
     estimates,
     cascadeContext,
+    attainmentByGoalId,
     projectRemoval,
     seasonFit,
     moves,
@@ -128,6 +138,7 @@ export const GoalCard = memo(
     const { t, i18n } = useTranslation()
     const catalog = useGoalCatalog()
     const { getEntityName } = catalog
+    const attainment = attainmentByGoalId?.get(row.goalId) ?? "Unknown"
     const name = getEntityName(row.entityType, row.entityId)
     const data = deriveGoalRowData(
       row,
@@ -153,6 +164,9 @@ export const GoalCard = memo(
     ) => (
       <GoalResourceChipList chips={chips.filter(keep)} className={className} />
     )
+    const stockNote = showsUnreservedStock(row.status, chips) ? (
+      <UnreservedStockNote />
+    ) : null
     const rowEndChips = chipRow(
       (chip) => ROW_END_KINDS.has(chip.kind),
       ROW_END_CHIP_CLASS
@@ -215,9 +229,11 @@ export const GoalCard = memo(
           >
             <GoalRowActions
               actions={actions}
+              attainment={attainment}
               cascadeContext={cascadeContext}
               moves={moves}
               onEdit={onEdit}
+              onShowMaterials={onShowMaterials}
               onMove={(displacedGoalId) =>
                 onMenuMove?.(row.goalId, displacedGoalId)
               }
@@ -240,6 +256,7 @@ export const GoalCard = memo(
               {rowEndChips}
             </div>
           ) : null}
+          {kind === "Ability" && !data.reached ? stockNote : null}
           <div
             className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
             data-testid="goal-card-target-row"
@@ -282,6 +299,7 @@ export const GoalCard = memo(
             // V1's Ascension card: the orbs on their own row, then a labelled bar per shard kind.
             <>
               {chipRow((chip) => chip.kind === "orbs")}
+              {stockNote}
               <ShardProgressBars shardProgress={shardProgress} />
               {chipRow(
                 (chip) =>
@@ -359,7 +377,11 @@ export const GoalCard = memo(
         ) : null}
 
         <div
-          className="mt-auto flex flex-wrap items-center gap-1 border-t pt-2.5"
+          className={cn(
+            "mt-auto flex flex-wrap items-center gap-1 border-t pt-2.5",
+            // The status stays left and the buttons right, also when Delete wraps to a second line.
+            data.reached && "justify-end *:first:mr-auto"
+          )}
           data-testid="goal-card-footer"
         >
           <StatusBadge
@@ -383,23 +405,46 @@ export const GoalCard = memo(
             />
           )}
           {data.reached ? (
-            // A Reached goal is done: offer its cleanup on the card itself, acting at once without
-            // the confirmation an unreached goal's Delete asks for.
-            <Button
-              aria-label={t("goals.actions.deleteGoal", { entity: name })}
-              className="ml-auto text-destructive hover:text-destructive"
-              data-testid={`goal-card-delete-${row.goalId}`}
-              disabled={actions.pendingIds.has(row.goalId)}
-              onClick={(event) => {
-                stopRowNavigation(event)
-                void actions.remove(row.goalId)
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <Trash2 data-icon="inline-start" />
-              {t("goals.actions.delete")}
-            </Button>
+            // A Reached goal is finished: close or clean it up on the card itself. Both act at once,
+            // without the confirmation an unreached goal's Delete asks for.
+            <>
+              {canMarkDone(row, data.reached) ? (
+                <Button
+                  aria-label={t("goals.actions.markDoneGoal", { entity: name })}
+                  data-testid={`goal-card-mark-done-${row.goalId}`}
+                  disabled={actions.pendingIds.has(row.goalId)}
+                  onClick={(event) => {
+                    stopRowNavigation(event)
+                    void actions.markDone([
+                      { goalId: row.goalId, previousStatus: row.status },
+                    ])
+                  }}
+                  size="sm"
+                  variant="ghost"
+                >
+                  <CircleCheck data-icon="inline-start" />
+                  {t("goals.actions.markDone")}
+                </Button>
+              ) : null}
+              <Button
+                aria-label={t("goals.actions.deleteGoal", { entity: name })}
+                className="text-destructive hover:text-destructive"
+                data-testid={`goal-card-delete-${row.goalId}`}
+                disabled={actions.pendingIds.has(row.goalId)}
+                onClick={(event) => {
+                  stopRowNavigation(event)
+                  void actions.remove(row.goalId, {
+                    attainment,
+                    source: "ReachedCard",
+                  })
+                }}
+                size="sm"
+                variant="ghost"
+              >
+                <Trash2 data-icon="inline-start" />
+                {t("goals.actions.delete")}
+              </Button>
+            </>
           ) : null}
         </div>
       </>

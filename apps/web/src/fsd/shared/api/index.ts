@@ -1,6 +1,7 @@
 export {
   ApiError,
   apiClient,
+  apiErrorText,
   apiIssue,
   hasProblemText,
   isTransientApiError,

@@ -60,8 +60,8 @@ export type EstimatePlanParams = {
   preferredBattleIds?: ReadonlySet<BattleId>
   /** Today switch "Combine goals" (like V1's "By total materials" farm order): spend each day's
    *  energy on one pool of every goal's remaining need (all stages), longest-to-finish first, as if
-   *  every goal were one, instead of goal by goal in priority order. Only Today and Bonus Raids
-   *  pass it. */
+   *  every goal were one, instead of goal by goal in priority order. Only Dailies > Raids and
+   *  Plan > Schedule pass it. */
   combineGoals?: boolean
 }
 

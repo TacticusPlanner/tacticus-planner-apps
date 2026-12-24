@@ -38,6 +38,10 @@
   "run": "Event {{run}} von 3",
   "tokens": "{{current}}/{{max}} Tokens",
   "points": "{{points}} Punkte",
+  "otherEventLive": {
+    "live": "Das Event von {{live}} läuft gerade, und die Tacticus-API kann dessen Fortschritt anstelle des Fortschritts von {{name}} senden. Punkte, Truhen und Ziele hier können falsch sein, bis es endet und du erneut synchronisierst.",
+    "ended": "Diese Werte wurden synchronisiert, während das Event von {{live}} lief, und die Tacticus-API kann dessen Fortschritt anstelle des Fortschritts von {{name}} senden. Punkte, Truhen und Ziele hier können falsch sein, bis du erneut synchronisierst."
+  },
   "runStatus": {
     "title": "Durchlaufstatus",
     "tokensNext": "{{tokens}}, nächstes in {{when}}",
@@ -824,11 +828,11 @@
     "planWizard": {
       "steps": {
         "stepper": {
-          "title": "Fünf Schritte",
-          "content": "Ziel, Verbesserungen, Teams, Durchläufe und Tokens, dann Prüfen und erstellen. Gespeichert wird erst beim Erstellen."
+          "title": "Vier Schritte",
+          "content": "Ziel, Verbesserungen, Teams, dann Prüfen. Gespeichert wird erst beim Erstellen."
         },
         "progress": {
-          "title": "Fünf Schritte",
+          "title": "Vier Schritte",
           "content": "Die Zeile oben zeigt, wo du gerade bist. Mit Zurück kehrst du zu einem früheren Schritt zurück. Gespeichert wird erst beim Erstellen."
         },
         "horizon": {
@@ -850,15 +854,19 @@
         "footer": {
           "title": "Zurück und Weiter",
           "content": "Hier wechselst du zwischen den Schritten. Der letzte Schritt erstellt Ziele, Projekt und Teams auf einmal."
+        },
+        "created": {
+          "title": "Wie es weitergeht",
+          "content": "Dein Plan ist gespeichert. Von hier kommst du zu den Seiten, die er geändert hat."
         }
       }
     }
   },
   "estimates": {
-    "disclaimer": "Alle Schätzungen vergleichen nur die reine Stärke. Echte Kampfergebnisse können abweichen.",
+    "disclaimer": "Alle Schätzungen vergleichen die Stärke. Echte Kampfergebnisse können abweichen.",
     "estimated": "geschätzt",
     "uncalibrated": "Grobe Orientierung: Diese Schätzung wurde noch nicht mit echten Ergebnissen abgeglichen.",
-    "howItWorks": "Geschätzt aus der Stärke deines synchronisierten Kaders, Ausrüstung eingeschlossen, gegen die Stärke jedes Kampfes, abgeglichen mit gemeldeten Abschlüssen: Spätere Kämpfe brauchen mehr als ihre Stärke, frühere weniger. Der Bereich reicht von dem, was sicher klappt, bis zum bestmöglichen Ergebnis. Synergien und schwere Ziele werden nicht berücksichtigt; lege eine Tiefe fest, um die Schätzung zu überschreiben.",
+    "howItWorks": "Geschätzt aus der Stärke deines synchronisierten Kaders, Ausrüstung eingeschlossen, gegen die Stärke jedes Kampfes, abgeglichen mit gemeldeten Abschlüssen: Gemessen an ihrer Stärke brauchen frühe Kämpfe mehr und späte weniger. Der Bereich reicht von dem, was sicher klappt, bis zum bestmöglichen Ergebnis. Synergien werden nicht berücksichtigt, schwere Ziele nur dort, wo erfasste Kämpfe es zeigen (fünf Psioniker auf Lysander Beta). Lege eine Tiefe fest, um die Schätzung zu überschreiben.",
     "marginAbove": "{{percent}} % über Kampf {{battle}}",
     "shortfallNext": "{{percent}} % unter Kampf {{battle}}",
     "range": "sicher bis {{sure}}, höchstens {{stretch}}",
@@ -952,6 +960,20 @@
     "descriptionShort": "Teams aus deinem Roster, die besten zuerst.",
     "aboutLabel": "Wie Vorschläge sortiert werden",
     "emptyTitle": "Kein besseres Team vorzuschlagen"
+  },
+  "starterTeams": {
+    "title": "Vorgeschlagene erste Teams",
+    "description_one": "Das beste Team aus deinem Kader. Du kannst es später unter Teams ändern.",
+    "description_other": "Das beste Team für jede Bahn aus deinem Kader. Du kannst sie später unter Teams ändern.",
+    "noTeam": "Hier kann gerade kein Team Punkte holen",
+    "clears_one": "Schafft ~{{count}} Kampf",
+    "clears_other": "Schafft ~{{count}} Kämpfe",
+    "use_one": "Dieses Team verwenden",
+    "use_other": "Diese Teams verwenden",
+    "created_one": "{{count}} Team erstellt",
+    "created_other": "{{count}} Teams erstellt",
+    "partlyCreated_one": "{{count}} Team erstellt, aber keins für {{lanes}}. Erstelle es unter Teams.",
+    "partlyCreated_other": "{{count}} Teams erstellt, aber keins für {{lanes}}. Erstelle es unter Teams."
   },
   "tokenPlan": {
     "nextToken": {
@@ -1159,15 +1181,10 @@
       "splitBonus": "{{free}} gratis + {{ad}} Werbung + {{bonus}} Bonuslieferung",
       "leftOver_one": "{{count}} übrig",
       "leftOver_other": "{{count}} übrig",
-      "reachedThen": "Erreicht: {{steps}} · {{next}}",
       "headerReached": "Am Ende von Durchlauf {{run}}: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
       "headerReachedUnknown": "Am Ende des nächsten Durchlaufs: {{points}} Punkte · {{reached}} erreicht · {{step}} fehlen {{shards}} Splitter",
-      "gainPoints": "+{{points}} Punkte",
       "gainCurrency": "+{{earned}} Währung verdient · {{currency}} übrig nach Truhen",
-      "gainChests_one": "+{{chests}} Truhe",
-      "gainChests_other": "+{{chests}} Truhen",
       "summaryShort": {
-        "tokens": "Tokens",
         "points": "Punkte",
         "chests": "Truhen",
         "shards": "Splitter"
@@ -1183,7 +1200,8 @@
       "gain": "+{{value}}",
       "tokensPlanned_one": "von {{total}} Token geplant",
       "tokensPlanned_other": "von {{total}} Tokens geplant",
-      "goToTeams": "Zu den Teams"
+      "goToTeams": "Zu den Teams",
+      "soFar": "Bisher"
     },
     "closeGap": {
       "title": "Lücke schließen: +{{points}} Punkte für {{step}}",
@@ -1225,6 +1243,7 @@
       "trigger_other": "{{count}} Events",
       "archived": "Archiviert"
     },
+    "onlyNew": "Neu in {{version}}",
     "unitSet": {
       "label": "Einheiten",
       "all": "Alle",
@@ -1268,7 +1287,9 @@
       "objectives_one": "{{count}} Ziel",
       "objectives_other": "{{count}} Ziele",
       "teams_one": "{{count}} Team",
-      "teams_other": "{{count}} Teams"
+      "teams_other": "{{count}} Teams",
+      "laneObjectives": "{{lane}}: {{objectives}}",
+      "noObjectives": "keine Ziele"
     },
     "explanation": {
       "title": "So werden Punkte gezählt",
@@ -1417,7 +1438,6 @@
     "openFromSuggestions": "Alle Lanes für ein Ziel planen",
     "title": "{{name}} planen",
     "back": "Zurück",
-    "next": "Weiter",
     "create": "Plan erstellen",
     "creating": "Wird erstellt…",
     "retryFailed": "Fehlgeschlagene wiederholen",
@@ -1426,20 +1446,18 @@
       "target": "Ziel",
       "upgrades": "Verbesserungen",
       "teams": "Teams",
-      "runs": "Durchläufe und Tokens",
-      "review": "Prüfen und erstellen"
+      "review": "Prüfen"
     },
     "states": {
-      "loading": "Plan wird geladen…",
+      "loading": "Plan wird geladen",
       "error": "Das Event konnte nicht geladen werden.",
-      "retry": "Erneut versuchen",
       "signedOut": "Melde dich an, um dieses Event zu planen.",
       "finished": "Dieses Event ist vorbei, es gibt nichts mehr zu planen.",
-      "noEstimates": "Der 1-Klick-Plan braucht Clear-Schätzungen, die gerade nicht verfügbar sind.",
+      "noEstimates": "Dieser Plan braucht Clear-Schätzungen, die gerade nicht verfügbar sind.",
       "backToEvent": "Zurück zum Event",
       "missing": "Dieses Event wurde nicht gefunden.",
       "backToEvents": "Alle Legendären Events",
-      "noEstimatesMissing": "Der 1-Klick-Plan braucht Clear-Schätzungen. Es fehlt: {{missing}}.",
+      "noEstimatesMissing": "Dieser Plan braucht Clear-Schätzungen. Es fehlt: {{missing}}.",
       "datasets": {
         "unitPower": "Einheitenstärke",
         "hordeModeTiers": "Horde-Modus-Stufen"
@@ -1447,21 +1465,17 @@
       "nothingToReach": {
         "fullyAscended": "{{name}} hat in diesem Event keine Stufe mehr zu erreichen.",
         "noLadder": "Dieses Event hat keine Belohnungsleiter, daher gibt es keine Stufe zu planen."
-      }
-    },
-    "leave": {
-      "title": "Plan verlassen?",
-      "description": "Es wurde noch nichts erstellt. Deine Auswahl in diesem Plan geht verloren.",
-      "stay": "Bleiben",
-      "leave": "Verlassen",
-      "failedDescription": "Einige Einträge sind fehlgeschlagen. Ohne erneuten Versuch verlassen?"
+      },
+      "syncing": "Warten auf die Synchronisierung deines Kaders",
+      "notSynced": "Dein Kader ist noch nicht synchronisiert",
+      "notSyncedDescription": "Der Plan entsteht aus deinen Einheiten und Event-Punkten: Synchronisiere zuerst."
     },
     "target": {
       "heading": "Was soll {{name}} bis zum Ende von Durchlauf {{run}} erreichen?",
       "horizon": "Erreichen bis zum Ende von",
       "horizonRun": "Durchlauf {{run}}",
+      "horizonLive": "Läuft gerade · {{window}}",
       "horizonNote": "Plane einen Durchlauf nach dem anderen: Bis zu den späteren Durchläufen können sich Prioritäten stark ändern.",
-      "runEnds": "Durchlauf {{run}}: letzter Tag {{date}}",
       "runEndsGuessed": "Durchlauf {{run}} endet vielleicht um den {{date}} (geschätzt aus früheren Durchläufen)",
       "runDatesUnknown": "Die Termine von Durchlauf {{run}} sind noch unbekannt",
       "points": "{{points}} Punkte",
@@ -1469,11 +1483,11 @@
       "verdicts": {
         "reachableNow": "Jetzt erreichbar",
         "needsUpgrades": "Braucht Verbesserungen",
-        "tooAmbitious": "Zu ehrgeizig",
-        "checking": "Wird geprüft…"
+        "tooAmbitious": "Außer Reichweite",
+        "checking": "Wird geprüft…",
+        "close": "Fast erreicht"
       },
-      "estimating": "Prüfe, was Verbesserungen bringen…",
-      "searchProgress": "Suche Upgrade {{round}}",
+      "estimating": "Verbesserungen werden geprüft…",
       "searchProgressLabel": "Fortschritt der Upgrade-Suche",
       "bestStep": "{{step}} ist die höchste erreichbare Stufe",
       "noStep": "Keine Stufe ist erreichbar",
@@ -1482,28 +1496,46 @@
       "card": {
         "spare": "{{points}} übrig",
         "short": "{{points}} zu wenig",
-        "spareWithUpgrades": "{{points}} übrig mit allen empfohlenen Upgrades",
-        "shortWithUpgrades": "{{points}} zu wenig mit Upgrades"
+        "spareWithUpgrades": "{{points}} übrig mit allen Verbesserungen",
+        "shortWithUpgrades": "{{points}} zu wenig mit allen Verbesserungen",
+        "noUpgrades": "Keine Verbesserungen nötig",
+        "noneFit": "Keine Verbesserungen vorzuschlagen",
+        "notEnough_one": "{{count}} Verbesserung reicht nicht",
+        "notEnough_other": "{{count}} Verbesserungen reichen nicht",
+        "upgrades_one": "{{count}} Verbesserung",
+        "upgrades_other": "{{count}} Verbesserungen",
+        "days_one": "etwa {{count}} Tag",
+        "days_other": "etwa {{count}} Tage",
+        "closeBelow": "Unten siehst du, wie du die fehlenden Punkte bekommst."
       },
       "now": "{{name}}: <stars/> · {{points}} Punkte",
-      "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte"
+      "nowLocked": "{{name}}: nicht freigeschaltet · {{shards}} Splitter · {{points}} Punkte",
+      "headingBy": "Was soll {{name}} bis {{date}} erreichen?",
+      "tight": "Eng",
+      "tightNote": "Ein verlorener Kampf kann dich dieses Ziel kosten.",
+      "close": {
+        "title": "Die letzten {{points}} Punkte bis {{step}}",
+        "missions_one": "{{count}} weitere Mission erledigen",
+        "missions_other": "{{count}} weitere Missionen erledigen",
+        "tokens_one": "{{count}} übrige Marke an einem Kampf über der Schätzung versuchen",
+        "tokens_other": "{{count}} übrige Marken an Kämpfen über der Schätzung versuchen",
+        "battle": "Kampf {{battle}} in {{lane}} gewinnen, einen über der Schätzung",
+        "gain": "etwa +{{points}}"
+      }
     },
     "banner": "{{step}} scheint außer Reichweite: {{best}}",
     "bannerLink": "Ziel ändern",
     "upgrades": {
       "heading": "Empfohlene Verbesserungen",
-      "description": "Ausgewählt nach Punkten pro Farmtag, bereit vor dem Durchlauf, dem sie helfen. Die Termine gehen davon aus, dass diese Ziele in dieser Reihenfolge gefarmt werden.",
       "estimating": "Farmzeit wird geschätzt…",
       "unavailable": "Die Farmzeit kann nicht geschätzt werden, daher werden keine Verbesserungen empfohlen.",
       "none": "Keine Verbesserung bringt vor dem Ende dieses Durchlaufs Punkte.",
-      "running": "Suche weiter nach Verbesserungen…",
+      "running": "Verbesserungen werden geprüft…",
       "gain": "+{{points}} Punkte",
-      "readyAfter_one": "{{count}} Farmtag · bereit etwa {{date}}",
-      "readyAfter_other": "{{count}} Farmtage · bereit etwa {{date}}",
       "ascendsFirst": "Zuerst Aufstieg zu {{target}}",
       "unlocksFirst": "Zuerst freischalten",
       "unlocksAndAscendsFirst": "Zuerst freischalten und Aufstieg zu {{target}}",
-      "helps": "Hilft ab Durchlauf {{run}}",
+      "helps": "{{lane}}: {{objectives}}",
       "alreadyPlanned": "Bereits geplant",
       "verdictReachable": "Mit diesen Verbesserungen: erreichbar · {{points}} Punkte Reserve",
       "verdictShort": "Mit diesen Verbesserungen: {{points}} Punkte fehlen",
@@ -1512,18 +1544,17 @@
         "justEnough": "Gerade genug",
         "all": "Alle",
         "none": "Keine",
-        "label": "Auswählen"
+        "label": "Auswählen",
+        "nextStep": "Nächste Stufe"
       },
       "newSuggestions_one": "{{count}} neuer Vorschlag nicht ausgewählt",
       "newSuggestions_other": "{{count}} neue Vorschläge nicht ausgewählt",
       "tickNew": "Auswählen",
       "group": "Bereit für Durchlauf {{run}}",
       "groupLater": "Bereit nach dem Start von Durchlauf {{run}}",
-      "ceilingAfter": "Erreicht {{ceiling}}",
-      "ceilingAfterTarget": "Erreicht {{ceiling}} von {{points}}",
-      "ceilingNote": "Die Obergrenze jeder Zeile setzt voraus, dass alle Zeilen darüber ausgewählt sind.",
-      "onslaughtMissing_one": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deinen Onslaught-Sektor fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
-      "onslaughtMissing_other": "Upgrades auf mythische Sterne für {{alliances}}-Einheiten werden ausgelassen: Lege deine Onslaught-Sektoren fest, damit der Planer die Onslaught-Zeit für die mythischen Splitter einrechnen kann.",
+      "groupUndated": "Noch kein Termin",
+      "onslaughtMissing_one": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deinen Onslaught-Sektor fest, damit der Planer Onslaught-Splitter einrechnen kann.",
+      "onslaughtMissing_other": "Stern-Upgrades für {{alliances}}-Einheiten fehlen oder wirken langsamer, als sie sind: Lege deine Onslaught-Sektoren fest, damit der Planer Onslaught-Splitter einrechnen kann.",
       "onslaughtLink": "Onslaught-Fortschritt festlegen",
       "stopLate_one": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheit wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
       "stopLate_other": "Die Liste endet hier: Die Upgrades von {{count}} weiteren Einheiten wären nicht rechtzeitig für Durchlauf {{run}} fertig. Die Fertigstellungstermine summieren sich, weil die Ziele nacheinander gefarmt werden.",
@@ -1539,10 +1570,65 @@
         "verdictReachable": "Wenn diese Upgrades erledigt sind: erreichbar · {{points}} Punkte übrig",
         "verdictShort": "Wenn diese Upgrades erledigt sind: {{points}} Punkte fehlen",
         "ready_one": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tag Farmen.",
-        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen."
+        "ready_other": "Die ausgewählten Upgrades sind etwa {{date}} alle fertig, nach {{count}} Tagen Farmen.",
+        "readySome_one": "Die ausgewählten Upgrades mit Termin sind etwa {{date}} fertig, nach {{count}} Tag Farmen.",
+        "readySome_other": "Die ausgewählten Upgrades mit Termin sind etwa {{date}} fertig, nach {{count}} Tagen Farmen."
       },
-      "onslaughtSummary_one": "Mythic-Stern-Upgrades für {{count}} Allianz ausgelassen",
-      "onslaughtSummary_other": "Mythic-Stern-Upgrades für {{count}} Allianzen ausgelassen"
+      "onslaughtSummary_one": "Onslaught-Splitter für {{count}} Allianz nicht eingerechnet",
+      "onslaughtSummary_other": "Onslaught-Splitter für {{count}} Allianzen nicht eingerechnet",
+      "cushion": "Dein Kader erreicht das Ziel bereits. Zusätzliche Reserve: +{{points}} Punkte.",
+      "howTo": {
+        "summary": "So liest du diese Liste",
+        "picked": "Deine eigenen Verbesserungen stehen zuerst. Die übrigen sind nach Punkten pro Farmtag ausgewählt, aus denen, die vor dem Durchlauf bereit sein können, wenn du sie zuerst farmst.",
+        "points": "Die Punkte einer Verbesserung setzen die darüber als erledigt voraus und ändern sich nicht, wenn du andere aus- oder abwählst. Die Summe deiner Auswahl steht in der Planübersicht.",
+        "dates": "Ausgewählte Verbesserungen zeigen die Termine, die deine Ziele-Seite nach dem Erstellen des Plans hat. Dein Vorrat und deine anderen Ziele sind eingerechnet. Die übrigen folgen auf die Verbesserungen darüber, ohne deine anderen Ziele."
+      },
+      "energy": "{{energy}} Energie",
+      "noEnergy": "Keine Kampagnenenergie",
+      "inStock": "Dein Vorrat reicht",
+      "ready": "Bereit etwa {{date}}",
+      "datesFirst": "Die Termine setzen diese Ziele vor deine anderen. Unter Prüfen kannst du das ändern.",
+      "datesLate_one": "In der aktuellen Reihenfolge deiner Ziele ist {{count}} dieser Verbesserungen zu spät für Durchlauf {{run}} bereit. Unter Prüfen kannst du diese Ziele zuerst farmen, dann ist sie rechtzeitig bereit.",
+      "datesLate_other": "In der aktuellen Reihenfolge deiner Ziele sind {{count}} dieser Verbesserungen zu spät für Durchlauf {{run}} bereit. Unter Prüfen kannst du diese Ziele zuerst farmen, dann sind sie rechtzeitig bereit.",
+      "datesFailed": "Deine anderen Ziele konnten nicht eingerechnet werden, daher sind diese Termine vielleicht zu früh.",
+      "needsOrbs": "Kein Termin: dafür fehlen noch Orbs",
+      "notFarmable": "Kein Termin: etwas dafür ist noch nicht farmbar",
+      "rankTo": "zu",
+      "scarcest_one": "Noch {{amount}} {{name}}",
+      "scarcest_other": "Noch {{amount}} {{name}}",
+      "resource": {
+        "shards_one": "Splitter",
+        "shards_other": "Splitter",
+        "mythicShards_one": "Mythischer Splitter",
+        "mythicShards_other": "Mythische Splitter"
+      },
+      "most": "Am meisten durch {{lane}} · {{objective}}: Kampf {{from}} bis {{to}}",
+      "mostNew": "Am meisten durch {{lane}} · {{objective}}: bis Kampf {{to}}",
+      "headingDays_one": "Nutze den {{count}} verbleibenden Tag",
+      "headingDays_other": "Nutze die verbleibenden {{count}} Tage",
+      "beyondShort": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen fehlen bis {{step}} noch {{points}} Punkte.",
+      "beyondReached": "Dein Kader erreicht das Ziel bereits. Mit diesen Verbesserungen reicht es auch für {{step}}.",
+      "skipTeams": "Vorgeschlagene Teams verwenden und weiter zu Prüfen",
+      "goToReview": "Weiter zu Prüfen",
+      "own": {
+        "badge": "Deine",
+        "remove": "{{name}} entfernen",
+        "add": "Verbesserung hinzufügen",
+        "title": "Eigene Verbesserung hinzufügen",
+        "description": "Sieh, was eine Einheit bringt, bevor du sie einplanst.",
+        "unit": "Einheit",
+        "pickUnit": "Einheit wählen",
+        "noMatch": "Keine passende Einheit.",
+        "rank": "Aufwerten bis",
+        "confirm": "Zum Plan hinzufügen",
+        "notEstimated": "Die Farmzeit lässt sich nicht schätzen, daher kann sie nicht hinzugefügt werden.",
+        "late": "Erst nach dem Start von Durchlauf {{run}} fertig, daher bringt sie diesem Plan keine Punkte.",
+        "noGain": "Allein bringt sie keine Punkte. Zusammen mit einer weiteren Verbesserung, die du hinzufügst, kann sie trotzdem helfen.",
+        "top": "Bester Vorschlag"
+      },
+      "skip": "{{name}} nicht vorschlagen",
+      "skipped": "Nicht vorgeschlagen:",
+      "unskip": "{{name}} wieder vorschlagen"
     },
     "teams": {
       "yours": "Deins",
@@ -1567,25 +1653,33 @@
       "replace_one": "Durch generierte ersetzen",
       "replace_other": "Durch generierte ersetzen",
       "objectivesMore": "+{{count}}",
-      "objectivesCovered": "Deckt {{objectives}} ab"
+      "objectivesCovered": "Deckt {{objectives}} ab",
+      "upgraded": "Mit dem geplanten Rang gezeigt: {{names}}",
+      "gap": {
+        "needUnits_one": "Es fehlt {{count}} weitere Einheit, die zu {{lane}} passt.",
+        "needUnits_other": "Es fehlen {{count}} weitere Einheiten, die zu {{lane}} passen.",
+        "tooWeak": "Deine stärksten Einheiten, die zu {{lane}} passen, gewinnen den ersten Kampf noch nicht.",
+        "nothingToGain": "Kein Team aus deinen Einheiten bringt in {{lane}} Punkte.",
+        "notEstimated": "Die Kämpfe lassen sich noch nicht einschätzen.",
+        "link": "Einheiten für {{lane}} ansehen"
+      }
     },
     "runs": {
-      "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Bewertungen unten ihnen. Werden beim Erstellen mit dem Plan gespeichert."
+      "description": "Missionen und kostenpflichtige Optionen ändern die erreichbaren Punkte, daher folgen die Ziele oben ihnen. Werden beim Erstellen mit dem Plan gespeichert."
     },
     "review": {
       "project": "Projekt",
       "newProject": "Neues Projekt",
       "newProjectName": "{{name}} · {{step}}",
-      "goals": "Zu erstellende Ziele",
-      "teams": "Teams",
-      "runs": "Durchlauf-Eingaben",
-      "final": "Am Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte Reserve",
-      "finalShort": "Am Ende von Durchlauf {{run}}: für {{step}} fehlen {{points}} Punkte",
+      "final": "Erreicht mit {{points}} Punkten Reserve",
+      "finalShort": "{{points}} Punkte fehlen",
       "items": {
         "project": "Projekt erstellen",
         "goals": "Ziele für {{name}}",
         "teams": "{{lane}}-Teams",
-        "runs": "Durchlauf-Eingaben"
+        "runs": "Durchlauf-Eingaben",
+        "existingGoals": "Vorhandene Ziele zum Projekt hinzufügen",
+        "goalOrder": "Diese Ziele zuerst farmen"
       },
       "status": {
         "pending": "Ausstehend",
@@ -1593,28 +1687,47 @@
         "failed": "Fehlgeschlagen"
       },
       "newProjectNameLabel": "Name des neuen Projekts",
-      "heading": "Prüfen und erstellen",
-      "nothing": "Nichts zu ändern",
       "removeTeam": "{{name}} aus {{lane}} entfernen",
       "updateTeam": "{{name}} in {{lane}} aktualisieren",
       "createTeam": "{{name}} in {{lane}} erstellen",
       "createTeamNamed": "{{name}} erstellen",
       "updateTeamNamed": "{{name}} aktualisieren",
       "removeTeamNamed": "{{name}} entfernen",
-      "goalsCaveat_one": "Hier zählt das Ziel oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
-      "goalsCaveat_other": "Hier zählen die {{count}} Ziele oben als erledigt. Bis dahin rechnet die Event-Seite mit deinem synchronisierten Kader, ihre Werte starten also niedriger.",
-      "finalOnceDone": "Sobald die Upgrades erledigt sind, bis Ende von Durchlauf {{run}}: {{step}} erreicht · {{points}} Punkte übrig",
-      "today": "Mit dem heutigen Kader: {{step}} · {{points}} Punkte",
-      "todayNone": "Mit dem heutigen Kader: keine neue Stufe · {{points}} Punkte",
-      "upgradesCaveat": "Hier zählen die behaltenen Upgrades als erledigt. Bis dahin zählt die Event-Seite deinen synchronisierten Kader, ihre Werte starten also niedriger."
-    },
-    "toast": {
-      "created": "Plan erstellt: {{goals}}, {{teams}}",
-      "openProject": "Projekt öffnen"
+      "finalOnceDone": "Erreicht mit {{points}} Punkten Reserve, sobald die Verbesserungen fertig sind",
+      "today": "Bis die Verbesserungen fertig sind, zählt die Eventseite deinen heutigen Kader: {{step}}, {{points}} Punkte",
+      "todayNone": "Bis die Verbesserungen fertig sind, zählt die Eventseite deinen heutigen Kader: keine neue Stufe, {{points}} Punkte",
+      "existingGoals": "Bereits geplant, kommen ins Projekt",
+      "noProject": "Keine Ziele zu erstellen, daher entsteht kein Projekt.",
+      "unlock": "Freischalten",
+      "failures": {
+        "planChanged": "Der Plan wurde auf einem anderen Gerät geändert. Versuche es erneut, um dies zur neuen Version hinzuzufügen.",
+        "noProject": "Das Projekt konnte nicht erstellt werden.",
+        "network": "Keine Verbindung. Prüfe sie und versuche es erneut.",
+        "server": "Der Server hatte ein Problem. Versuche es gleich erneut."
+      },
+      "stepBy": "{{step}} bis {{date}}",
+      "alreadyPlanned_one": "{{count}} schon geplant",
+      "alreadyPlanned_other": "{{count}} schon geplant",
+      "noGoals": "Keine Ziele zu erstellen",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "teamsInLanes_one": "{{teams}} in {{count}} Bahn",
+      "teamsInLanes_other": "{{teams}} in {{count}} Bahnen",
+      "noTeams": "Keine Teams zu erstellen",
+      "removesTeams_one": "Entfernt {{count}} Team",
+      "removesTeams_other": "Entfernt {{count}} Teams",
+      "tokens_one": "{{count}} Token",
+      "tokens_other": "{{count}} Tokens",
+      "runWithInputs": "Durchlauf {{run}}, mit geänderten Annahmen",
+      "afterCreate": "Öffne nach dem Erstellen die heutigen Raids und beginne mit {{name}}.",
+      "undatedUpgrades": "Zählt Verbesserungen ohne Termin, die zum Start von Durchlauf {{run}} vielleicht nicht fertig sind"
     },
     "stepsLabel": "Planschritte",
     "createBoth": "{{goals}} und {{teams}} erstellen",
+    "addGoals_one": "{{count}} Ziel zum Projekt hinzufügen",
+    "addGoals_other": "{{count}} Ziele zum Projekt hinzufügen",
     "createOne": "{{what}} erstellen",
+    "farmFirst": "Diese Ziele zuerst farmen",
     "saveRunInputs": "Durchlauf-Eingaben speichern",
     "counts": {
       "goals_one": "{{count}} Ziel",
@@ -1634,8 +1747,10 @@
       "teamsRemoved_one": "{{count}} entfernt",
       "teamsRemoved_other": "{{count}} entfernt",
       "open": "Planübersicht: {{summary}}",
-      "spareWithTicked_one": "{{points}} Punkte übrig mit dem Upgrade, das du behältst",
-      "spareWithTicked_other": "{{points}} Punkte übrig mit den {{count}} Upgrades, die du behältst"
+      "fromUpgrades_one": "+{{points}} durch {{count}} Verbesserung",
+      "fromUpgrades_other": "+{{points}} durch {{count}} Verbesserungen",
+      "shortOf": "{{points}} Punkte fehlen bis {{step}}",
+      "reachesToo": "Reicht auch für {{step}}"
     },
     "assumptions": {
       "title": "Annahmen",
@@ -1643,7 +1758,71 @@
       "bundle": "Paket",
       "paidOn": "kostenpflichtige Optionen an"
     },
-    "done": "Fertig"
+    "done": "Fertig",
+    "draft": {
+      "newer": "Dein Kader wurde synchronisiert, seit du diesen Plan begonnen hast.",
+      "update": "Plan aktualisieren",
+      "restored": "Das ist der Plan, den du vorhin begonnen hast.",
+      "startOver": "Neu beginnen",
+      "cancel": "Abbrechen",
+      "startOverTitle": "Diesen Plan neu beginnen?",
+      "startOverLost": "Dein Ziel, deine Verbesserungen und deine Team-Änderungen gehen verloren."
+    },
+    "leave": "Plan verlassen",
+    "nextStep": {
+      "upgrades": "Weiter: Verbesserungen",
+      "teams": "Weiter: Teams",
+      "review": "Weiter: Prüfen"
+    },
+    "placement": {
+      "heading": "Wann sollen diese Ziele gefarmt werden?",
+      "loading": "Termine mit deinen anderen Zielen werden berechnet",
+      "failed": "Die Termine konnten nicht berechnet werden. Du kannst trotzdem wählen und den Plan erstellen.",
+      "first": {
+        "label": "Zuerst, vor meinen anderen Zielen",
+        "others": "Deine anderen Ziele warten, bis diese fertig sind."
+      },
+      "after": {
+        "label": "Nach meinen anderen Zielen",
+        "others": "Deine anderen Ziele behalten ihre Termine."
+      },
+      "ready": "Alle fertig bis {{date}}.",
+      "readyInTime": "Alle fertig bis {{date}}, rechtzeitig für Durchlauf {{run}}.",
+      "readySome": "Ziele mit Termin sind bis {{date}} fertig.",
+      "readyInTimeSome": "Ziele mit Termin sind bis {{date}} fertig, rechtzeitig für Durchlauf {{run}}.",
+      "readyDuring": "Fertig bis {{date}}, während Durchlauf {{run}}.",
+      "readyLate": "Fertig bis {{date}}, nach Durchlauf {{run}}.",
+      "someInTime_one": "{{count}} von {{of}} Zielen ist vor Durchlauf {{run}} fertig.",
+      "someInTime_other": "{{count}} von {{of}} Zielen sind vor Durchlauf {{run}} fertig.",
+      "undated_one": "{{count}} Ziel hat keinen Termin: etwas dafür ist noch nicht farmbar.",
+      "undated_other": "{{count}} Ziele haben keinen Termin: etwas dafür ist noch nicht farmbar.",
+      "needOrbs_one": "{{count}} Ziel hat keinen Termin: dafür fehlen noch Orbs.",
+      "needOrbs_other": "{{count}} Ziele haben keinen Termin: dafür fehlen noch Orbs.",
+      "nothingToFarm": "Für diese Ziele gibt es nichts mehr zu farmen.",
+      "moves_one": "Das verschiebt {{count}} anderen Plan für ein Legendäres Event:",
+      "moves_other": "Das verschiebt {{count}} andere Pläne für Legendäre Events:",
+      "movesTo": "verschiebt sich auf",
+      "around": "um den {{date}}",
+      "on": "{{date}}",
+      "movedLate": {
+        "no": "Weiter rechtzeitig für Durchlauf {{run}}, {{date}}",
+        "now": "Verpasst Durchlauf {{run}}, {{date}}",
+        "already": "War schon zu spät für Durchlauf {{run}}, {{date}}",
+        "fewer": "{{to}} von {{of}} Zielen fertig für Durchlauf {{run}}, {{date}}, statt {{from}}"
+      }
+    },
+    "created": {
+      "heading": "Plan erstellt",
+      "saved": "Plan gespeichert",
+      "startWith": "Seine Ziele kommen jetzt zuerst. Öffne die heutigen Raids und beginne mit {{name}}.",
+      "readyBy": "Seine Ziele kommen nach deinen anderen Zielen: alle fertig bis {{date}}.",
+      "readyBySome": "Seine Ziele kommen nach deinen anderen Zielen: die mit Termin sind bis {{date}} fertig.",
+      "openRaids": "Heutige Raids öffnen",
+      "openEvent": "Eventseite öffnen",
+      "openProject": "Projekt öffnen",
+      "goalsAdded_one": "{{count}} Ziel zum Projekt hinzugefügt",
+      "goalsAdded_other": "{{count}} Ziele zum Projekt hinzugefügt"
+    }
   },
   "runDates": {
     "window": "{{start}} – {{end}}",

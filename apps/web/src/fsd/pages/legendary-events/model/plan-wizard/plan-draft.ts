@@ -8,14 +8,16 @@ import type {
 
 import { bestStepWithinReach, stepVerdict } from "./plan-ceiling"
 import type { StepTarget, StepVerdict } from "./plan-ceiling"
-import type { UpgradeChainRequest } from "@/features/upgrade-farming"
-import type { UpgradeRecommendation } from "./plan-upgrades"
+import type {
+  ChainShardSources,
+  UpgradeChainRequest,
+} from "@/features/upgrade-farming"
+import type { UpgradePart, UpgradeRecommendation } from "./plan-upgrades"
 
 export const PLAN_WIZARD_STEPS = [
   "target",
   "upgrades",
   "teams",
-  "runs",
   "review",
 ] as const
 
@@ -93,13 +95,33 @@ export function newSuggestionKeys(
   return keys.filter((key) => !seen.has(key) && !ticked.has(key))
 }
 
+export type TickMode = "justEnough" | "all" | "none"
+
+/** The quick action the ticks match: Just enough until the user ticks, then All or None while every
+ *  or no listed upgrade is ticked; null in between. */
+export function tickMode(
+  ticked: ReadonlySet<string> | null,
+  keys: readonly string[]
+): TickMode | null {
+  if (!ticked) return "justEnough"
+  const count = keys.filter((key) => ticked.has(key)).length
+  if (count === 0) return "none"
+  return count === keys.length ? "all" : null
+}
+
 /** A unit's goals as one chain: the end progression and rank its steps reach. */
 export interface UnitGoalChain {
   unitId: string
   from: LegendaryEventRosterUnit | undefined
   steps: UpgradeStep[]
   request: UpgradeChainRequest
+  /** The shard sources its farming estimate counted, saved on the goals Create makes. */
+  shardSources?: ChainShardSources
   alreadyPlanned: boolean
+  /** The Active goals that already cover its first steps: they join the plan's project. */
+  plannedGoalIds: readonly string[]
+  /** The same goals step by step: the one covering each of its first steps. */
+  plannedStepGoalIds: readonly string[]
 }
 
 /** The farming estimate request for a unit's steps from its synced state. */
@@ -122,6 +144,21 @@ export function chainRequest(
   }
 }
 
+/** The farming requests of upgrades taken in order: a unit's later one starts where its earlier one
+ *  ended. */
+export function partRequests(
+  parts: readonly UpgradePart[],
+  rosterById: ReadonlyMap<string, LegendaryEventRosterUnit>
+): UpgradeChainRequest[] {
+  const reached = new Map<string, LegendaryEventRosterUnit>()
+  return parts.map(({ unitId, steps }) => {
+    const from = reached.get(unitId) ?? rosterById.get(unitId)
+    const last = steps.at(-1)
+    if (last) reached.set(unitId, last.unit)
+    return chainRequest(unitId, from, steps)
+  })
+}
+
 const stepTarget = (step: UpgradeStep) =>
   step.kind === "rank"
     ? step.rank
@@ -131,7 +168,7 @@ const stepTarget = (step: UpgradeStep) =>
 
 /** A recommendation's identity across explorations: its unit and the targets of its steps (a
  *  unit's later recommendation continues from its earlier one, so this is unique). */
-export const recommendationKey = (recommendation: UpgradeRecommendation) =>
+export const recommendationKey = (recommendation: UpgradePart) =>
   `${recommendation.unitId}:${recommendation.steps.map(stepTarget).join(">")}`
 
 /**
@@ -143,7 +180,8 @@ export function goalChains(
   recommendations: readonly UpgradeRecommendation[],
   ticked: ReadonlySet<number>,
   roster: readonly LegendaryEventRosterUnit[],
-  isPlanned: (unitId: string, step: UpgradeStep) => boolean
+  /** The Active goal that covers a step, if any. */
+  plannedGoalId: (unitId: string, step: UpgradeStep) => string | undefined
 ): UnitGoalChain[] {
   const byUnit = new Map<string, UpgradeRecommendation[]>()
   recommendations.forEach((recommendation, index) => {
@@ -155,8 +193,13 @@ export function goalChains(
   })
   return [...byUnit].map(([unitId, entries]) => {
     const all = entries.flatMap((entry) => entry.steps)
-    const planned = all.findIndex((step) => !isPlanned(unitId, step))
-    const done = planned === -1 ? all.length : planned
+    const plannedStepGoalIds: string[] = []
+    for (const step of all) {
+      const goalId = plannedGoalId(unitId, step)
+      if (goalId === undefined) break
+      plannedStepGoalIds.push(goalId)
+    }
+    const done = plannedStepGoalIds.length
     const from =
       all[done - 1]?.unit ?? roster.find((unit) => unit.unitId === unitId)
     const steps = all.slice(done)
@@ -166,6 +209,8 @@ export function goalChains(
       steps,
       request: chainRequest(unitId, from, steps),
       alreadyPlanned: steps.length === 0,
+      plannedGoalIds: [...new Set(plannedStepGoalIds)],
+      plannedStepGoalIds,
     }
   })
 }

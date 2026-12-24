@@ -7,6 +7,8 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import type { Plugin } from "vite"
 import { configDefaults, coverageConfigDefaults } from "vitest/config"
+import { changedFiles } from "./scripts/test-selection/changed-files.ts"
+import { testsWithOwnProcess } from "./scripts/test-selection/shared-process.ts"
 
 // Writes dist/.vite/chunk-packages.json ({ chunk file: [npm package names] }) so
 // scripts/bundle-budget.mjs can assert which packages reach the startup graph; the
@@ -133,6 +135,11 @@ export default defineConfig(({ command }) => {
       "HEAD:./public/game_catalog"
     )
   }
+  const nodeTests = ["src/**/*.test.ts", "scripts/**/*.test.{ts,mjs}"]
+  // Only Vitest reads the test files; `vite` and `vite build` skip the scan.
+  const ownProcess = process.env.VITEST
+    ? testsWithOwnProcess(__dirname, ["src", "scripts"])
+    : []
   return {
     plugins: [
       react(),
@@ -188,6 +195,8 @@ export default defineConfig(({ command }) => {
     test: {
       exclude: [...configDefaults.exclude, "e2e/**"],
       setupFiles: ["./src/test/setup.ts"],
+      // `--changed` also selects the tests a changed English text can break.
+      experimental: { vcsProvider: changedFiles },
       // setup.ts loads setup-dom.ts dynamically, so it is not a setup file Vitest knows to rerun on.
       forceRerunTriggers: [
         ...configDefaults.forceRerunTriggers,
@@ -196,13 +205,27 @@ export default defineConfig(({ command }) => {
       // `.test.ts` files run in node, which skips jsdom and the DOM setup per file; a `.test.ts`
       // that needs the DOM opts in with a `// @vitest-environment jsdom` first line.
       projects: [
+        // Starting a process and loading its modules takes far longer than most node tests, so those
+        // that only call code and compare results share processes. A file that mocks modules, spies,
+        // stubs, fakes timers or needs the DOM would leak into the next one, so it runs in "node"
+        // with a process of its own. The split is read from the files (shared-process.ts).
+        {
+          extends: true,
+          test: {
+            name: "node-shared",
+            environment: "node",
+            isolate: false,
+            // scripts/**: the build and test scripts' pure helpers (e.g. scripts/seo).
+            include: nodeTests,
+            exclude: [...configDefaults.exclude, ...ownProcess],
+          },
+        },
         {
           extends: true,
           test: {
             name: "node",
             environment: "node",
-            // scripts/**/*.test.mjs: the build scripts' pure helpers (e.g. scripts/seo).
-            include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+            include: ownProcess,
           },
         },
         {

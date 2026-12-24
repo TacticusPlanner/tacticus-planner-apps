@@ -176,7 +176,7 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Reads who is signed in with a session cookie.
+     * Reads who is signed in with a session cookie, and whether signing in through the API is set up.
      * @description Send credentials and the X-Planner-Session header; without them the answer is a null session.
      */
     get: operations["TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint"]
@@ -1607,7 +1607,7 @@ export interface paths {
     put?: never
     /**
      * Creates one goal, or several linked goals for one entity, in one call.
-     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal.
+     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal. A start below the unit's current synced level is raised to it.
      */
     post: operations["TacticusPlannerApiFeaturesGoalsCreateCombinedGoalsEndpoint"]
     delete?: never
@@ -3344,6 +3344,7 @@ export interface components {
       eligibleEquipment: components["schemas"]["IReadOnlyListOfGameCatalogEquipmentSlot"]
       summons: string
       abilities: components["schemas"]["IReadOnlyListOfGameCatalogUnitAbility"]
+      addedInVersion?: null | string
     }
     GameCatalogDamageProfileModifier: {
       damageType: string
@@ -3852,6 +3853,7 @@ export interface components {
       staminaShopTiers: components["schemas"]["IReadOnlyListOfGameCatalogStaminaShopTier"]
       /** Format: int32 */
       eliteCampaignMinPowerLevel: number
+      maxStaminaByPowerLevel: components["schemas"]["IReadOnlyListOfInt32"]
     }
     GameCatalogGuildRaidMetaBossView: {
       bossUnitSetId: string
@@ -5091,6 +5093,8 @@ export interface components {
       /** Format: int32 */
       gold: number
     }
+    /** @enum {string} */
+    GoalAttainment: "Unknown" | "Reached" | "NotReached"
     GoalConfigResponse: {
       rank: null | components["schemas"]["RankTargetResponse"]
       progression: null | components["schemas"]["ProgressionTargetResponse"]
@@ -5101,6 +5105,8 @@ export interface components {
         null | components["schemas"]["AcquisitionSourceResponse"][]
       upgrade: null | components["schemas"]["UpgradeTargetResponse"]
     }
+    /** @enum {string} */
+    GoalDeleteSource: "Unknown" | "RowMenu" | "ReachedCard" | "Bulk"
     GoalDetailResponse: {
       /** Format: uuid */
       goalId: string
@@ -6484,6 +6490,7 @@ export interface components {
     }
     SessionResponse: {
       session: null | components["schemas"]["SessionAccountResponse"]
+      canSignIn: boolean
     }
     /** @enum {string} */
     SessionSignInMethod: "Email" | "Google"
@@ -7397,7 +7404,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description Signing in through the API is turned off here. */
+      /** @description Signing in through the API is not set up here. */
       404: {
         headers: {
           [name: string]: unknown
@@ -11741,7 +11748,10 @@ export interface operations {
   }
   TacticusPlannerApiFeaturesGoalsDeleteGoalEndpoint: {
     parameters: {
-      query?: never
+      query?: {
+        attainment?: components["schemas"]["GoalAttainment"]
+        source?: components["schemas"]["GoalDeleteSource"]
+      }
       header?: never
       path: {
         goalId: string
@@ -13014,17 +13024,8 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description Guild access, synchronization, token, or a prior observation is not ready. */
+      /** @description Guild access, synchronization or token is not ready, or there is no observation the current game catalog can show: force a refresh. */
       409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ApiProblem"]
-        }
-      }
-      /** @description The retained Guild Raid observation could not be projected. */
-      502: {
         headers: {
           [name: string]: unknown
         }

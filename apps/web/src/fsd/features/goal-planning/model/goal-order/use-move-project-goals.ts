@@ -10,7 +10,7 @@ import {
   updateGoalOrder,
 } from "@/entities/goal"
 import type { GoalListResponse } from "@/entities/goal"
-import { ApiError } from "@/shared/api"
+import { apiErrorText } from "@/shared/api"
 
 import { useIsAuthenticated } from "@/shared/auth"
 import { moveProjectGoals } from "./project-moves"
@@ -35,9 +35,7 @@ export function useMoveProjectGoals() {
   const [pending, setPending] = useState(false)
 
   const errorText = (error: unknown) =>
-    error instanceof ApiError && error.message
-      ? error.message
-      : t("goals.toasts.actionError")
+    apiErrorText(error, t("goals.toasts.actionError"))
 
   const settle = () =>
     void queryClient.invalidateQueries({ queryKey: goalQueries.lists() })

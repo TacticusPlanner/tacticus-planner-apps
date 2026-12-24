@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@workspace/ui/components/select"
+import { Switch } from "@workspace/ui/components/switch"
 import { Spinner } from "@workspace/ui/components/spinner"
 
 import type {
@@ -48,9 +49,12 @@ export interface MasterTableControlsProps {
   eventName: (eventId: string) => string
   unitSets: UnitSetAvailability
   estimated: EstimatedAvailability
+  /** The game version "New in" filters by; null (no switch) when it added no character. */
+  newVersion: string | null
+  onOnlyNewChange: (onlyNew: boolean) => void
   onEventsChange: (eventIds: string[]) => void
   onUnitSetChange: (unitSet: MasterTableUnitSet) => void
-  /** Clear filters: the unit set back to All and the events back to the default selection. */
+  /** Clear filters: New in off, the unit set back to All and the events back to the default. */
   onClearFilters: () => void
   onPointsChange: (points: MasterTablePointsMode) => void
   onSortChange: (eventId: string | null) => void
@@ -59,7 +63,7 @@ export interface MasterTableControlsProps {
 
 /**
  * The master table's toolbar (ui-style-guide rule 2): Find holds the search and Filters, whose
- * panel has the Units choice and the labelled Events list; View holds the Points segmented control (on mobile behind the View button, whose sheet
+ * panel has the "New in" switch, the Units choice and the labelled Events list; View holds the Points segmented control (on mobile behind the View button, whose sheet
  * also has Sort by, as the card list has no sortable headers). Notes on why a choice is disabled
  * sit under the row. Tour targets keep the same test ids on both forms.
  */
@@ -79,6 +83,7 @@ export function MasterTableControls(props: MasterTableControlsProps) {
             size="form"
             testId="master-table-filters"
           >
+            <OnlyNewSwitch {...props} />
             <UnitSetControl {...props} />
             <FilterField label={t("masterTable.events.label")}>
               <div data-testid="master-table-events">
@@ -194,6 +199,30 @@ function EventPickerItem({
         {name}
       </Label>
     </li>
+  )
+}
+
+/** On/off filters lead the panel as switches (ui-style-guide rule 3). */
+function OnlyNewSwitch({
+  state,
+  newVersion,
+  onOnlyNewChange,
+}: MasterTableControlsProps) {
+  const { t } = useTranslation("legendaryEvents")
+  if (newVersion === null) return null
+  return (
+    <FilterField
+      inline
+      label={t("masterTable.onlyNew", { version: newVersion })}
+    >
+      {({ id }) => (
+        <Switch
+          checked={state.onlyNew}
+          id={id}
+          onCheckedChange={onOnlyNewChange}
+        />
+      )}
+    </FilterField>
   )
 }
 

@@ -22,12 +22,12 @@ The Plan section SHALL render its Planning Settings entry point on the Goals sub
 
 ### Requirement: Shared status filter control
 
-Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every non-archived goal in scope regardless of attainment or status, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
+Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Blocked, Active, Paused, Done — as a single select control defaulting to All statuses, whether or not a project scope is selected. The control SHALL carry the accessible name "Goal status filter". "All statuses" SHALL list every Active and Paused goal in scope regardless of attainment, and is labelled so it is not confused with the project scope's "All goals". There SHALL be no "Archived" option. A Completed goal (one marked done, see `goal-status-actions`) SHALL be listed under Done only, most recently changed first: no other status lists it, and no other status count and no project count includes it. Done goals hold no priority and no estimate, so while Done is selected the toolbar SHALL offer neither Sort nor Season fit; both keep their stored choice for the other statuses. Picking Done SHALL end the mobile reorder mode. Each option except Blocked SHALL show its count of matching goals within the current project scope. The Reached option lists Reached goals in the same list presentation as every other option; Reached goals SHALL NOT be omitted from any option they otherwise match (see `goal-list-layout` for how a Reached row renders).
 
 #### Scenario: Status filter defaults to All statuses
 
 - **WHEN** the user opens Goals, with or without a project scope
-- **THEN** the status filter shows "All statuses" as the selected value and the goal list shows every non-archived goal in that scope, reached or not
+- **THEN** the status filter shows "All statuses" as the selected value and the goal list shows every Active and Paused goal in that scope, reached or not
 
 #### Scenario: Selecting a status filters the goal list
 
@@ -37,7 +37,7 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 #### Scenario: No Archived option
 
 - **WHEN** the user opens the status filter
-- **THEN** the options are All statuses, Unfulfilled, Reached, Blocked, Active and Paused, and no "Archived" option is offered
+- **THEN** the options are All statuses, Unfulfilled, Reached, Blocked, Active, Paused and Done, and no "Archived" option is offered
 
 #### Scenario: All statuses shows reached and unreached goals together
 
@@ -50,6 +50,30 @@ Goals SHALL present the status filter — All statuses, Unfulfilled, Reached, Bl
 - **GIVEN** project B is selected and has 5 unfulfilled goals out of the account's 16
 - **WHEN** the status filter's options render
 - **THEN** Unfulfilled shows 5, not 16
+
+#### Scenario: A goal marked done is listed under Done only
+
+- **GIVEN** one unreached Active goal and one goal with status `Completed`
+- **WHEN** the user opens Goals
+- **THEN** only the Active goal is listed, All statuses shows a count of 1, Reached a count of 0 and Done a count of 1
+
+#### Scenario: Done has no Sort or Season fit
+
+- **GIVEN** Sort is Finish date and a goal with status `Completed`
+- **WHEN** the user selects Done, then All statuses
+- **THEN** Sort and Season fit are absent under Done, and back under All statuses with Finish date still chosen
+
+#### Scenario: Every goal is done
+
+- **GIVEN** every non-archived goal has status `Completed`
+- **WHEN** the user opens Goals
+- **THEN** the page's empty state says "All goals done", not "No goals yet", and offers **Show done goals**, which selects Done and resets the Type filter in one URL change, so the list it opens is never empty
+
+#### Scenario: Every goal of the scoped project is done
+
+- **GIVEN** the page is scoped to a project whose goals all have status `Completed`
+- **WHEN** Goals renders
+- **THEN** its empty state says "All goals in this project are done", not that the project has no goals yet, and offers Show done goals
 
 ### Requirement: Reached-goal indicator on the status filter
 
@@ -275,7 +299,7 @@ At or above the 768px desktop breakpoint, Goals SHALL render the page toolbar (`
 
 - **GIVEN** desktop Cards view
 - **WHEN** the user presses Select goals
-- **THEN** the select bar appears at the top of the list (the bulk actions join it once a goal is selected), Select goals leaves the toolbar, and Done brings it back
+- **THEN** the select bar appears at the top of the list (the bulk actions join it once a goal is selected), Select goals leaves the toolbar, and Stop selecting brings it back
 
 ### Requirement: Goals list controls are URL state
 
@@ -439,3 +463,24 @@ A remembered project that the loaded project list no longer has, or that is arch
 
 - **WHEN** the user opens `/plan/insights?project=<id>` for an archived project
 - **THEN** Insights shows "All goals"
+
+### Requirement: Mark all done on the Reached status
+
+While the status filter is "Reached", the toolbar's Find slot SHALL offer **Mark all done**, on desktop and mobile, with a count badge of the goals it would act on; no other status shows it. It SHALL act on every reached Active or Paused goal the current filters show, including those in collapsed groups, and SHALL be disabled when there is none, while goals load, and while its request runs. Activating it SHALL set all of them to Completed in one request, with no confirmation, because its toast offers Undo (see `goal-status-actions`), and SHALL move keyboard focus to the goals list.
+
+#### Scenario: Marking every reached goal done
+
+- **GIVEN** the status filter is "Reached" and shows 2 goals
+- **WHEN** the user activates Mark all done
+- **THEN** one request sets both goals to Completed, the list shows its filtered-empty state, and a toast says 2 goals are marked done and offers Undo
+
+#### Scenario: Only the goals in view
+
+- **GIVEN** project A is selected, the status filter is "Reached", and another project holds a reached goal
+- **WHEN** the user activates Mark all done
+- **THEN** only project A's reached goals are marked done
+
+#### Scenario: Not offered on other statuses
+
+- **WHEN** the status filter is any value other than "Reached"
+- **THEN** the toolbar shows no Mark all done

@@ -7,12 +7,14 @@ import {
   TooltipTrigger,
 } from "@workspace/ui/components/tooltip"
 import { Pressable } from "@workspace/ui/components/pressable"
+import { cn } from "@workspace/ui/lib/utils"
 
 import { radarAxisIcon } from "../../model/stat-radar"
 import type { RadarAxisResult } from "../../model/stat-radar"
 import { EntityIcon, HowToRead, WikiLink } from "@/shared/ui"
 
-const RINGS = [0.25, 0.5, 0.75, 1]
+/** The 50% ring is the dashed median outline, drawn on its own. */
+const RINGS = [0.25, 0.75, 1]
 
 /** The wiki's damage explanation: the "vs infinite armour" axes are its pierce-ratio minimum. */
 const DAMAGE_WIKI_URL = "https://tacticus.wiki.gg/wiki/HDTW_Damage"
@@ -210,15 +212,34 @@ export function StatRadarCard({
                 </span>
               ) : (
                 <>
+                  {/* Two halves with a gap at 50%, so the median mark reads on the filled bar on
+                      any surface (a card on desktop, the open section on a phone). */}
                   <span
-                    className="relative h-2 rounded-full bg-muted"
+                    className="relative flex h-2 gap-1.5"
                     aria-hidden="true"
                   >
-                    <span
-                      className="absolute inset-y-0 left-0 rounded-full bg-(--chart-1)"
-                      style={{ width: `${rounded[index]}%` }}
-                    />
-                    <span className="absolute -inset-y-0.75 left-1/2 border-l border-dashed border-muted-foreground" />
+                    {[0, 50].map((from) => (
+                      <span
+                        key={from}
+                        className={cn(
+                          "relative flex-1 overflow-hidden bg-muted",
+                          from === 0 ? "rounded-l-full" : "rounded-r-full"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 left-0 bg-(--chart-1)",
+                            // Round only where the fill ends, not where it carries on past 50%.
+                            (rounded[index] ?? 0) < from + 50 &&
+                              "rounded-r-full"
+                          )}
+                          style={{
+                            width: `${Math.min(Math.max(((rounded[index] ?? 0) - from) * 2, 0), 100)}%`,
+                          }}
+                        />
+                      </span>
+                    ))}
+                    <span className="absolute -inset-y-0.75 left-1/2 -translate-x-1/2 border-l-2 border-dashed border-muted-foreground" />
                   </span>
                   <span className="font-bold tabular-nums">
                     {valueText(rounded[index])}

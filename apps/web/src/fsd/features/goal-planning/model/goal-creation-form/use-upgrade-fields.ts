@@ -245,6 +245,12 @@ export function useUpgradeFields({
     })
   }
 
+  // A later sync of the same unit: the range only moves up to the new rank, since its start is the
+  // user's to pick (unlike the other goal types').
+  const followSynced = (rank: Rank | undefined) => {
+    if (rank && rankIndex(rank) > rankIndex(upgradeRankStart)) prefillFrom(rank)
+  }
+
   // A target list is complete once it holds at least one distinct material; each row's quantity is
   // validated on its own (`invalidUpgradeQuantityIds`) so the message lands on that row.
   const isValid =
@@ -306,6 +312,7 @@ export function useUpgradeFields({
     },
     reset,
     prefillFrom,
+    followSynced,
     isValid,
   }
 }

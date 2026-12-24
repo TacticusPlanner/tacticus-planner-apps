@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const authorizedFetch = vi.hoisted(() => vi.fn())
 
@@ -12,6 +12,7 @@ import { lastRequest } from "@/test/last-request"
 import {
   ApiError,
   apiClient,
+  apiErrorText,
   hasProblemText,
   isTransientApiError,
   publicApiClient,
@@ -272,17 +273,89 @@ describe("typed API client", () => {
     ).resolves.toBeUndefined()
   })
 
-  it("lets a network failure through as a transient error", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(
-      new TypeError("Failed to fetch")
+  describe("when no response comes back", () => {
+    const failWith = async (reason: unknown, signal?: AbortSignal) => {
+      vi.spyOn(globalThis, "fetch").mockRejectedValue(reason)
+      return unwrap(
+        apiClient().GET("/api/v1/goals/{goalId}", {
+          params: { path: { goalId: "goal-1" } },
+          signal,
+        })
+      ).catch((error: unknown) => error)
+    }
+
+    it("throws a transient ApiError with status 0, the route template and the cause", async () => {
+      const reason = new TypeError("Failed to fetch")
+
+      const error = await failWith(reason)
+
+      expect(error).toBeInstanceOf(ApiError)
+      expect(error).toMatchObject({
+        status: 0,
+        route: "/api/v1/goals/{goalId}",
+        networkCause: "network",
+        cause: reason,
+      })
+      expect(isTransientApiError(error)).toBe(true)
+    })
+
+    afterEach(() => {
+      vi.unstubAllGlobals()
+    })
+
+    it("names being offline", async () => {
+      vi.stubGlobal("navigator", { onLine: false })
+
+      expect(await failWith(new TypeError("Failed to fetch"))).toMatchObject({
+        status: 0,
+        networkCause: "offline",
+      })
+    })
+
+    it.each(["TimeoutError", "AbortError"])(
+      "names a time limit that ran out, rejected as %s",
+      async (name) => {
+        const controller = new AbortController()
+        controller.abort(new DOMException("timed out", "TimeoutError"))
+
+        expect(
+          await failWith(new DOMException("stopped", name), controller.signal)
+        ).toMatchObject({ status: 0, networkCause: "timeout" })
+      }
     )
 
-    const failure = unwrap(apiClient().GET("/api/v1/goals"))
+    it("leaves a missing sign-in as it is, so the app can start one", async () => {
+      const ended = new Error("The session has ended.")
+      authorizedFetch.mockRejectedValue(ended)
 
-    await expect(failure).rejects.toBeInstanceOf(TypeError)
+      await expect(unwrap(apiClient().GET("/api/v1/goals"))).rejects.toBe(ended)
+    })
+
+    it("leaves a cancelled request's AbortError as it is", async () => {
+      const controller = new AbortController()
+      controller.abort()
+      const reason = new DOMException("aborted", "AbortError")
+
+      expect(await failWith(reason, controller.signal)).toBe(reason)
+    })
+  })
+})
+
+describe("apiErrorText", () => {
+  it("shows the API's text, and the fallback when the API sent none", () => {
+    expect(apiErrorText(new ApiError(400, "Rank is too high."), "Failed")).toBe(
+      "Rank is too high."
+    )
     expect(
-      isTransientApiError(await failure.catch((error: unknown) => error))
-    ).toBe(true)
+      apiErrorText(
+        new ApiError(502, "API request failed with status 502"),
+        "Failed"
+      )
+    ).toBe("Failed")
+    expect(apiErrorText(new ApiError(0, "Failed to fetch"), "Failed")).toBe(
+      "Failed"
+    )
+    expect(apiErrorText(new Error("boom"), "Failed")).toBe("Failed")
   })
 })
 
@@ -292,5 +365,6 @@ describe("hasProblemText", () => {
     expect(
       hasProblemText(new ApiError(400, "API request failed with status 400"))
     ).toBe(false)
+    expect(hasProblemText(new ApiError(0, "Failed to fetch"))).toBe(false)
   })
 })

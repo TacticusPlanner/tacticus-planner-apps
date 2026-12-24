@@ -13,6 +13,7 @@ const PARAM = "goal"
  * The Goals list's status and Type filters as `?status=` / `?type=` (goals-navigation: "Goals list
  * controls are URL state"). Replace history, so Back leaves the page rather than stepping through
  * filters; a missing or unknown value is the control's default. `clearFilters` resets both.
+ * `showDone` opens Done for every goal type: it follows an "all done" card, which ignores Type.
  */
 export function useGoalsListFilters() {
   const [tab, setTab] = useSearchParamState<GoalStatusFilterValue>(
@@ -26,7 +27,8 @@ export function useGoalsListFilters() {
     "all"
   )
   const [, setSearchParams] = useSearchParams()
-  // One write for both params: two setters called together would each start from the same URL.
+  // One write for both params here and in `showDone`: two setters called together would each start
+  // from the same URL.
   const clearFilters = () =>
     setSearchParams(
       (previous) => {
@@ -36,8 +38,25 @@ export function useGoalsListFilters() {
       },
       { replace: true }
     )
+  const showDone = () =>
+    setSearchParams(
+      (previous) => {
+        previous.set("status", "done" satisfies GoalStatusFilterValue)
+        previous.delete("type")
+        return previous
+      },
+      { replace: true }
+    )
   const filtered = tab !== "all" || goalType !== "all"
-  return { tab, setTab, goalType, setGoalType, filtered, clearFilters }
+  return {
+    tab,
+    setTab,
+    goalType,
+    setGoalType,
+    filtered,
+    clearFilters,
+    showDone,
+  }
 }
 
 /**

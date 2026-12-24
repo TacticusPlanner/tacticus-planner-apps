@@ -275,6 +275,7 @@ export {
   isResourceGlyph,
   itemPoolIcon,
   resourceGlyphIcon,
+  eventCurrencyIcon,
   seasonalEventCurrencyIcon,
   type LegendaryEventResource,
   type HeroReleaseEventResource,

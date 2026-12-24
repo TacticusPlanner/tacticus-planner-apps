@@ -20,6 +20,7 @@ export { useRaidGrouping } from "./model/raid-grouping/use-raid-grouping"
 // Upgrade order on Today and Bonus Raids (time to finish or rarity): picked on Today, remembered
 // per browser.
 export { RaidSortSwitch } from "./ui/raid-sort-switch"
+export { useRaidSort } from "./model/raid-sort/use-raid-sort"
 // Dailies > HSE: the active event, the instance switcher, its raid-point rules and the tab's sections.
 export { useActiveHomeScreenEvent } from "./model/use-active-home-screen-event"
 export {
@@ -83,7 +84,10 @@ export { ResourceIconWithTooltip } from "./ui/resource-icon"
 export { GoalTargetBadge, UnitIcon } from "./ui/resource-card"
 // Material details (Raids, Plan > Schedule, Home): a material icon opens them inside the provider.
 export { MaterialDetailsProvider } from "./ui/material-details-provider"
-export { PlannedMaterialDetails } from "./ui/planned-material-details"
+export {
+  PlannedMaterialDetails,
+  PlannedMaterialDetailsBody,
+} from "./ui/planned-material-details"
 export { LocationRow } from "./ui/location-row"
 export { CampaignGroupedList } from "./ui/campaign-group"
 export { groupRowsByUpgradeCampaign } from "./model/campaign-groups"

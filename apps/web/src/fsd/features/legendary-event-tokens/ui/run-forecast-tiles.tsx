@@ -22,8 +22,8 @@ const pointsIcon = legendaryEventResourceIcon("points")
 const chestsIcon = legendaryEventResourceIcon("chests")
 const shardsIcon = legendaryEventResourceIcon("shards")
 
-/** A line with a lucide glyph where the game has none (currency, steps, the next step). */
-export function GlyphLine({
+/** A line with a lucide glyph where the game has none. */
+function GlyphLine({
   icon: Icon,
   children,
   testId,
@@ -40,6 +40,18 @@ export function GlyphLine({
       />
       <span className="min-w-0">{children}</span>
     </li>
+  )
+}
+
+/** The event's own currency, or a generic coin where the game files have no icon for it. */
+export function CurrencyIcon({ src }: { src: string | undefined }) {
+  return src === undefined ? (
+    <Coins
+      aria-hidden="true"
+      className="size-icon shrink-0 text-muted-foreground"
+    />
+  ) : (
+    <EntityIcon alt="" className="shrink-0" size="icon" src={src} />
   )
 }
 
@@ -199,7 +211,13 @@ function StepChip({ step }: { step: AscensionStep }) {
 
 /** What the tiles don't show: the steps reached as gold chips and the next one with the shards
  *  it misses, the currency the run earns, and the Oh So Close hint. */
-function RunFacts({ run }: { run: RunForecast }) {
+function RunFacts({
+  run,
+  currencyIcon,
+}: {
+  run: RunForecast
+  currencyIcon: string | undefined
+}) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const pastText = usePastLastStepText()
   const number = numberFormat(i18n.language)
@@ -233,12 +251,18 @@ function RunFacts({ run }: { run: RunForecast }) {
         </span>
       </div>
       <ul className="flex flex-col gap-0.5">
-        <GlyphLine icon={Coins} testId="run-forecast-gain-currency">
-          {t("tokenPlan.forecast.gainCurrency", {
-            earned: number.format(run.currencyEarned),
-            currency: number.format(run.endingCurrency),
-          })}
-        </GlyphLine>
+        <li
+          className="flex items-center gap-1.5"
+          data-testid="run-forecast-gain-currency"
+        >
+          <CurrencyIcon src={currencyIcon} />
+          <span className="min-w-0">
+            {t("tokenPlan.forecast.gainCurrency", {
+              earned: number.format(run.currencyEarned),
+              currency: number.format(run.endingCurrency),
+            })}
+          </span>
+        </li>
         {run.ohSoClose ? (
           <GlyphLine icon={TriangleAlert} testId="run-forecast-oh-so-close">
             {t("tokenPlan.forecast.ohSoClose", {
@@ -260,7 +284,7 @@ export function LeftoverCallout({
 }: {
   tokens: number
   laneId: Parameters<OpenTeamsHandler>[0] | null
-  onOpenTeams: OpenTeamsHandler
+  onOpenTeams: OpenTeamsHandler | undefined
 }) {
   const { t } = useTranslation("legendaryEvents")
   return (
@@ -272,7 +296,7 @@ export function LeftoverCallout({
       <span className="min-w-0 flex-1">
         {t("tokenPlan.forecast.leftover", { count: tokens })}
       </span>
-      {laneId ? (
+      {laneId && onOpenTeams ? (
         <Button
           data-lane={laneId}
           data-testid="run-forecast-leftover-open"
@@ -288,7 +312,7 @@ export function LeftoverCallout({
   )
 }
 
-/** One run in the Plan tab's Run forecast section (feedback Dec 10, Plan tab A): its title, the
+/** One run of the forecast (feedback Dec 10, Plan tab A): its title, the
  *  figure tiles, the steps and currency, then what the caller adds (goals, gap, inputs). The run
  *  the section opens on is outlined on desktop; a phone shows one run with no box of its own. */
 export function SectionRun({
@@ -296,12 +320,14 @@ export function SectionRun({
   title,
   isMobile,
   highlight,
+  currencyIcon,
   children,
 }: {
   run: RunForecast
   title: ReactNode
   isMobile: boolean
   highlight: boolean
+  currencyIcon: string | undefined
   children?: ReactNode
 }) {
   return (
@@ -318,7 +344,9 @@ export function SectionRun({
     >
       {title}
       <RunTiles run={run} />
-      {run.state === "done" ? null : <RunFacts run={run} />}
+      {run.state === "done" ? null : (
+        <RunFacts currencyIcon={currencyIcon} run={run} />
+      )}
       {children}
     </li>
   )

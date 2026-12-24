@@ -14,6 +14,13 @@ type StepKey =
   | "suggestions"
   | "tokens"
   | "pace"
+  | "payoff"
+  | "needed"
+  | "getReady"
+  | "earnable"
+  | "chains"
+  | "today"
+  | "progress"
 
 /**
  * Joyride tour for Dailies > HRE: the event switcher, the event header, then (with an event) the
@@ -22,6 +29,9 @@ type StepKey =
  * order. The `has*` flags and `suggestionsTarget` gate steps whose targets are not rendered, since
  * react-joyride cannot recover from a target that never appears. Desktop points at the mission
  * list after the tracker; mobile at its "All missions" toggle, last, as the page orders it.
+ * A 1.45 event (`payoff`) has its own steps: where it ends, Get ready before the start, Today while
+ * it runs, the points per tier, the points estimate (once the energy rules load), the mission chains
+ * before the start and My progress. Get ready is one line until its window opens.
  */
 export function useHreTutorial({
   hasSwitcher = false,
@@ -30,6 +40,7 @@ export function useHreTutorial({
   running,
   suggestionsTarget,
   hasTokens,
+  payoff = null,
 }: {
   /** The event switcher renders (the calendar has loaded). */
   hasSwitcher?: boolean
@@ -40,6 +51,8 @@ export function useHreTutorial({
   /** The test id of the first objective's suggestions, or null when no objective has any. */
   suggestionsTarget: string | null
   hasTokens: boolean
+  /** The state of a shown 1.45 event, whose payoff layout replaces the tracker; else null. */
+  payoff?: "running" | "upcoming" | "past" | null
 }) {
   const { t } = useTranslation("dailies")
 
@@ -62,6 +75,37 @@ export function useHreTutorial({
           ...(hasRaids ? [step("hre-raids", "raids")] : []),
         ]
       : []
+
+    if (payoff) {
+      const payoffSteps = [
+        ...switcher,
+        step("hre-status", "header"),
+        step("hre-payoff", "payoff"),
+        ...(payoff === "upcoming"
+          ? [
+              {
+                ...step("hre-get-ready", "getReady"),
+                data: { optional: true },
+              },
+            ]
+          : []),
+        ...(payoff === "running" ? [step("hre-payoff-today", "today")] : []),
+        step("hre-payoff-needed", "needed"),
+        ...(payoff === "past"
+          ? []
+          : [
+              {
+                ...step("hre-earnable", "earnable"),
+                data: { optional: true },
+              },
+            ]),
+        ...(payoff === "upcoming" ? [step("hre-payoff-chains", "chains")] : []),
+        ...(payoff === "running"
+          ? [step("hre-payoff-progress-toggle", "progress")]
+          : []),
+      ]
+      return { desktop: payoffSteps, mobile: payoffSteps }
+    }
 
     return {
       desktop: [
@@ -87,6 +131,7 @@ export function useHreTutorial({
     running,
     suggestionsTarget,
     hasTokens,
+    payoff,
   ])
 
   useTourPageSteps(steps)

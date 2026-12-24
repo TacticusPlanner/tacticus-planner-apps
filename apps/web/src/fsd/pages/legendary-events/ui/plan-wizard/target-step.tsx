@@ -10,7 +10,6 @@ import type {
   LegendaryEventRun,
 } from "@/entities/legendary-event"
 import { RunInputsForm } from "@/features/legendary-event-plan"
-import { useAnalyticsActions } from "@/shared/analytics"
 import {
   dateTimeFormat,
   formatDateRangeParts,
@@ -26,10 +25,16 @@ import { CollapsibleSection, CompactProgression } from "@/shared/ui"
 
 import { legendaryEventRunWindow } from "@/entities/legendary-event"
 import { RosterPotentialMap } from "../legendary-event/roster-potential-map"
+import { RunSyncLine } from "../legendary-event/run-sync-line"
 import { planPotentials } from "../../model/plan-wizard/plan-potential"
 import { TargetCard } from "./target-card"
 import { SearchProgressBar } from "./search-progress-bar"
-import { runAssumptions } from "../../model/plan-wizard/target-step.model"
+import {
+  runAssumptions,
+  targetPrice,
+} from "../../model/plan-wizard/target-step.model"
+import { useCloseTarget } from "../../model/plan-wizard/use-close-target"
+import { CloseTarget } from "./close-target"
 import type { PlanDraft } from "../../model/plan-wizard/use-plan-draft"
 import type { PlanSource } from "../../model/plan-wizard/use-plan-source"
 
@@ -47,9 +52,12 @@ const ASSUMPTIONS_OPEN = storedPreference(
 export function TargetStep({
   draft,
   source,
+  onChosen,
 }: {
   draft: PlanDraft
   source: Extract<PlanSource, { status: "ready" }>
+  /** Reports the player's own choice once its verdict is final. */
+  onChosen: (step: AscensionStep) => void
 }) {
   const { t, i18n } = useTranslation("legendaryEvents")
   const dateLocale = useDateLocale()
@@ -58,7 +66,6 @@ export function TargetStep({
     month: "short",
     year: "numeric",
   })
-  const { captureEvent } = useAnalyticsActions()
   const { runDates } = source
   const name = source.inputs.nameOf(source.event.id)
   const shards = source.inputs.progress?.currentShards
@@ -105,15 +112,8 @@ export function TargetStep({
       ? draft.recommendations.upgradedCeiling
       : syncedCeiling
   const choose = (step: AscensionStep) => {
-    const option = options.find((entry) => entry.target.step === step)
-    if (!option) return
     draft.chooseTarget(step)
-    captureEvent({
-      type: "legendary_event_plan_target_chosen",
-      eventId: source.event.id,
-      step,
-      verdict: option.verdict.kind,
-    })
+    onChosen(step)
   }
   // Arrow keys move the choice within the group, as native radios do.
   const onCardKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
@@ -124,16 +124,6 @@ export function TargetStep({
     if (!next) return
     choose(next.target.step)
     cards.current.get(next.target.step)?.focus()
-  }
-  const runButtons = useRef(new Map<LegendaryEventRun, HTMLButtonElement>())
-  const onRunKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
-    const delta = arrowDelta(event.key)
-    if (delta === 0) return
-    event.preventDefault()
-    const next = runs[(at + delta + runs.length) % runs.length]
-    if (next === undefined) return
-    draft.chooseHorizon(next)
-    runButtons.current.get(next)?.focus()
   }
   const assumptions = runAssumptions(source.event, draft.economy, horizonRuns)
   const assumptionsSummary = [
@@ -157,26 +147,28 @@ export function TargetStep({
     return start ? legendaryEventRunWindow(start) : null
   }
   const horizonWindow = windowOf(horizon)
+  const close = useCloseTarget(draft)
+  // The last playable day of an announced run: one ending at 00:00 UTC on Dec 20 is last played on
+  // Dec 19 (LE audit 4, N8).
+  const announcedEnd =
+    horizonWindow === null || horizonWindow.guessed
+      ? null
+      : formatShortDate(
+          horizonWindow.endMs - 1,
+          dateLocale,
+          source.inputs.nowMs
+        )
   const deadline =
     horizonWindow === null
       ? t("planWizard.target.runDatesUnknown", { run: horizon })
-      : t(
-          horizonWindow.guessed
-            ? "planWizard.target.runEndsGuessed"
-            : "planWizard.target.runEnds",
-          {
-            run: horizon,
-            // The last playable day: a run ending at 00:00 UTC on Dec 20 is last played on
-            // Dec 19 (LE audit 4, N8).
-            date: formatShortDate(
-              horizonWindow.guessed
-                ? horizonWindow.endMs
-                : horizonWindow.endMs - 1,
-              dateLocale,
-              source.inputs.nowMs
-            ),
-          }
-        )
+      : t("planWizard.target.runEndsGuessed", {
+          run: horizon,
+          date: formatShortDate(
+            horizonWindow.endMs,
+            dateLocale,
+            source.inputs.nowMs
+          ),
+        })
   const runLabel = (run: number) => {
     const window = windowOf(run)
     if (window === null) return t("runDates.unknown")
@@ -197,14 +189,18 @@ export function TargetStep({
     <section className="flex flex-col gap-4" data-testid="plan-wizard-target">
       <div className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">
-          {t("planWizard.target.heading", { name, run: horizon })}
+          {announcedEnd === null
+            ? t("planWizard.target.heading", { name, run: horizon })
+            : t("planWizard.target.headingBy", { name, date: announcedEnd })}
         </h2>
-        <p
-          className="text-sm text-muted-foreground"
-          data-testid="plan-wizard-deadline"
-        >
-          {deadline}
-        </p>
+        {announcedEnd === null ? (
+          <p
+            className="text-sm text-muted-foreground"
+            data-testid="plan-wizard-deadline"
+          >
+            {deadline}
+          </p>
+        ) : null}
         {/* Where the unit stands now: its stars once unlocked, never "0 shards" for a unit
             already at 3 red stars (LE audit 4, N7). */}
         {eventUnit ? (
@@ -236,54 +232,37 @@ export function TargetStep({
             })}
           </p>
         )}
+        {/* The plan is only as good as the roster it reads (REQ-344). */}
+        <span className="text-sm text-muted-foreground">
+          <RunSyncLine testId="plan-wizard-sync" />
+        </span>
       </div>
       {runs.length > 1 ? (
-        <div className="flex flex-col gap-2">
-          <div
-            aria-label={t("planWizard.target.horizon")}
-            className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2"
-            data-testid="plan-wizard-horizon"
-            role="radiogroup"
-          >
-            {runs.map((run, at) => {
-              const checked = run === horizon
-              return (
-                <Pressable
-                  aria-checked={checked}
-                  ref={(element) => {
-                    if (element) runButtons.current.set(run, element)
-                    else runButtons.current.delete(run)
-                  }}
-                  className={cn(
-                    "flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left",
-                    "",
-                    checked ? "border-primary bg-primary/10" : ""
-                  )}
-                  data-testid={`plan-wizard-horizon-${run}`}
-                  key={run}
-                  onClick={() => draft.chooseHorizon(run)}
-                  onKeyDown={(event) => onRunKey(event, at)}
-                  role="radio"
-                  tabIndex={checked ? 0 : -1}
-                >
-                  <span className="font-medium">
-                    {t("planWizard.target.horizonRun", { run })}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {runLabel(run)}
-                  </span>
-                </Pressable>
-              )
-            })}
-          </div>
-          <p className="text-sm text-muted-foreground">
-            {t("planWizard.target.horizonNote")}
-          </p>
+        <RunPicker
+          currentRun={inputs.resolution.currentRun}
+          datesOf={runLabel}
+          horizon={horizon}
+          onChoose={draft.chooseHorizon}
+          runs={runs}
+        />
+      ) : null}
+      {options.length === 0 ? null : (
+        // One line above the cards that is the search's bar, then its result, so nothing moves when
+        // the search ends.
+        <div className="flex min-h-7 items-center">
+          {busy ? (
+            <SearchProgressBar store={draft.searchProgress} />
+          ) : (
+            <p className="text-sm" data-testid="plan-wizard-best-step">
+              {draft.options.best
+                ? t("planWizard.target.bestStep", {
+                    step: t(`outlook.steps.${draft.options.best}`),
+                  })
+                : t("planWizard.target.noStep")}
+            </p>
+          )}
         </div>
-      ) : null}
-      {busy && options.length > 0 ? (
-        <SearchProgressBar store={draft.searchProgress} />
-      ) : null}
+      )}
       {options.length === 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("planWizard.target.noTargets")}
@@ -317,6 +296,27 @@ export function TargetStep({
                 onSelect={() => choose(target.step)}
                 rechecking={rechecking}
                 currentPoints={points}
+                closersBelow={close?.step === target.step}
+                lostBattle={
+                  current.kind === "reachableNow"
+                    ? draft.lostBattleCost.now
+                    : draft.lostBattleCost.upgraded
+                }
+                price={
+                  rechecking
+                    ? "searching"
+                    : draft.recommendations.status === "unavailable" &&
+                        current.kind !== "reachableNow"
+                      ? null
+                      : targetPrice(
+                          "recommendations" in draft.recommendations
+                            ? draft.recommendations.recommendations
+                            : [],
+                          target,
+                          syncedCeiling,
+                          inputs.nowMs
+                        )
+                }
                 syncedCeiling={syncedCeiling}
                 target={target}
                 upgradedCeiling={upgradedCeiling}
@@ -330,15 +330,7 @@ export function TargetStep({
           })}
         </div>
       )}
-      <p className="text-sm" data-testid="plan-wizard-best-step">
-        {busy
-          ? t("planWizard.target.estimating")
-          : draft.options.best
-            ? t("planWizard.target.bestStep", {
-                step: t(`outlook.steps.${draft.options.best}`),
-              })
-            : t("planWizard.target.noStep")}
-      </p>
+      <CloseTarget close={close} />
       <Disclosure
         preference={ASSUMPTIONS_OPEN}
         summary={assumptionsSummary}
@@ -358,6 +350,7 @@ export function TargetStep({
               values: draft.runValues,
               change: draft.changeRun,
             }}
+            only={runs}
             runs={source.inputs.resolution}
             touch={isMobile}
           />
@@ -382,6 +375,79 @@ export function TargetStep({
         </div>
       </Disclosure>
     </section>
+  )
+}
+
+/** The run the target is reached by, one option per plan run with its dates; a run in progress says
+ *  it is live (spec: target step leads with the choice). */
+function RunPicker({
+  runs,
+  horizon,
+  currentRun,
+  datesOf,
+  onChoose,
+}: {
+  runs: readonly LegendaryEventRun[]
+  horizon: LegendaryEventRun
+  currentRun: LegendaryEventRun | null
+  datesOf: (run: LegendaryEventRun) => string
+  onChoose: (run: LegendaryEventRun) => void
+}) {
+  const { t } = useTranslation("legendaryEvents")
+  const buttons = useRef(new Map<LegendaryEventRun, HTMLButtonElement>())
+  const onKey = (event: KeyboardEvent<HTMLButtonElement>, at: number) => {
+    const delta = arrowDelta(event.key)
+    if (delta === 0) return
+    event.preventDefault()
+    const next = runs[(at + delta + runs.length) % runs.length]
+    if (next === undefined) return
+    onChoose(next)
+    buttons.current.get(next)?.focus()
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        aria-label={t("planWizard.target.horizon")}
+        className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-2"
+        data-testid="plan-wizard-horizon"
+        role="radiogroup"
+      >
+        {runs.map((run, at) => {
+          const checked = run === horizon
+          return (
+            <Pressable
+              aria-checked={checked}
+              ref={(element) => {
+                if (element) buttons.current.set(run, element)
+                else buttons.current.delete(run)
+              }}
+              className={cn(
+                "flex min-h-11 flex-col items-start rounded-xl border px-3 py-2 text-left",
+                checked ? "border-primary bg-primary/10" : ""
+              )}
+              data-testid={`plan-wizard-horizon-${run}`}
+              key={run}
+              onClick={() => onChoose(run)}
+              onKeyDown={(event) => onKey(event, at)}
+              role="radio"
+              tabIndex={checked ? 0 : -1}
+            >
+              <span className="font-medium">
+                {t("planWizard.target.horizonRun", { run })}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {run === currentRun
+                  ? t("planWizard.target.horizonLive", { window: datesOf(run) })
+                  : datesOf(run)}
+              </span>
+            </Pressable>
+          )
+        })}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {t("planWizard.target.horizonNote")}
+      </p>
+    </div>
   )
 }
 

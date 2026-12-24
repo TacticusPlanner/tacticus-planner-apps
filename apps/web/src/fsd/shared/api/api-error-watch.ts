@@ -1,16 +1,24 @@
 import type { QueryClient } from "@tanstack/react-query"
 
+import { compareCodeUnits } from "../lib/compare"
+
 import { ApiError } from "./api-client"
+import type { NetworkCause } from "./api-client"
 
 /** A failed API call that left a query or mutation in its error state, as analytics reports it. */
 export type ShownApiError = {
   /** The route template without the `/api/v1` prefix (`/goals/{goalId}`), or `unknown` for a
-   *  request that never got a response. */
+   *  failure that didn't come from the API client. */
   apiRoute: string
   /** The HTTP status, or 0 when the request never got a response (offline, blocked, timed out). */
   status: number
   /** The API's machine-readable failure kind, when it sent one. */
   issueCode: string | null
+  /** The field paths a validation failure names (`goals[0].config.rank.start`), sorted. Paths only,
+   *  never the values or messages. Empty when the API named none. */
+  invalidFields: string[]
+  /** Why no response came back, or null when one did or the failure isn't the API client's. */
+  networkCause: NetworkCause | null
   kind: "query" | "mutation"
 }
 
@@ -47,12 +55,22 @@ export function toShownApiError(
       apiRoute: error.route?.replace(/^\/api\/v1/, "") || "unknown",
       status: error.status,
       issueCode: error.issueCode ?? null,
+      invalidFields: Object.keys(error.errors ?? {}).toSorted(compareCodeUnits),
+      networkCause: error.networkCause ?? null,
       kind,
     }
   }
-  // fetch rejects with a TypeError when the request gets no response at all.
+  // Not from the API client, which reports a rejected fetch as an ApiError with its route: another
+  // fetch (the UserJot feed), a response body cut off while it was read, or a bug in the query.
   if (error instanceof TypeError) {
-    return { apiRoute: "unknown", status: 0, issueCode: null, kind }
+    return {
+      apiRoute: "unknown",
+      status: 0,
+      issueCode: null,
+      invalidFields: [],
+      networkCause: null,
+      kind,
+    }
   }
   return null
 }

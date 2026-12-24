@@ -29,6 +29,10 @@ vi.mock("@/entities/goal", async (importOriginal) => {
 vi.mock("@/shared/unit-name", () => ({
   useUnitName: () => (_type: string, id: string) => `Unit ${id}`,
 }))
+const syncNow = vi.fn()
+vi.mock("@/shared/player-data-status", () => ({
+  usePlayerDataStatus: () => ({ syncNow }),
+}))
 type Spec = { goalType: string; config: object; dependsOnIndex: number[] }
 const specs = vi.fn((): Spec[] => [
   { goalType: "Rank", config: {}, dependsOnIndex: [] },
@@ -132,6 +136,47 @@ describe("useGoalSubmit limits", () => {
     expect(result.current.errorMessage).toContain("200")
     expect(result.current.errorMessage).not.toContain("server text")
     expect(onOpenChange).not.toHaveBeenCalled()
+    // The cap has nothing to do with the roster.
+    expect(syncNow).not.toHaveBeenCalled()
+  })
+})
+
+describe("useGoalSubmit refused targets", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("syncs the roster and keeps the draft when the API refuses the targets", async () => {
+    createCombinedGoals.mockRejectedValue(
+      new ApiError(400, "The target rank must be above the current rank.", {
+        issueCode: "validation",
+        errors: {},
+      })
+    )
+    const onOpenChange = vi.fn()
+    const resetForm = vi.fn()
+    const { result } = renderHook(
+      () =>
+        useGoalSubmit({
+          entityId: "bellator" as never,
+          entityType: "Character",
+          canSubmit: true,
+          selectedProjects: [],
+          specParams: { enabledTypes: new Set(["Rank"]) } as never,
+          startPaused: false,
+          snapshotContext: {} as never,
+          onOpenChange,
+          resetForm,
+        }),
+      { wrapper }
+    )
+
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: () => {} } as never)
+    })
+
+    await vi.waitFor(() => expect(result.current.status).toBe("error"))
+    expect(syncNow).toHaveBeenCalledTimes(1)
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(resetForm).not.toHaveBeenCalled()
   })
 })
 

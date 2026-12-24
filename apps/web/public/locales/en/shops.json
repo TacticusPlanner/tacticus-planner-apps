@@ -37,12 +37,18 @@
     "dust": "Salvage",
     "mythicDust": "Mythic salvage",
     "xpBook": "XP book ({{rarity}})",
+    "xpBook_other": "XP books ({{rarity}})",
     "forgeBadge": "{{rarity}} forge badge",
+    "forgeBadge_other": "{{rarity}} forge badges",
     "abilityBadge": "{{rarity}} ability badge",
+    "abilityBadge_other": "{{rarity}} ability badges",
     "mowToken": "{{alliance}} MoW token",
+    "mowToken_other": "{{alliance}} MoW tokens",
     "orb": "{{rarity}} ascension orb",
+    "orb_other": "{{rarity}} ascension orbs",
     "expeditionSpeedUp": "Expedition speed-up",
     "equipmentPool": "{{rarity}} {{type}} item",
+    "equipmentPool_other": "{{rarity}} {{type}} items",
     "seasonalEventCurrency": "Event currency",
     "energy": "Energy",
     "generic": "{{name}}",
@@ -54,7 +60,8 @@
       "Imperial": "Imperial",
       "Xenos": "Xenos"
     },
-    "upgradePool": "Random {{rarity}} upgrade"
+    "upgradePool": "Random {{rarity}} upgrade",
+    "upgradePool_other": "Random {{rarity}} upgrades"
   },
   "state": {
     "loading": "Loading shop recommendations…",

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { isSessionStorageEvent, safeStorage } from "./safe-storage"
 import { preferenceRecordKey } from "./storage-keys"
 import type { PreferenceField, PreferenceRecord } from "./storage-keys"
+import { unsavedPreferences } from "./unsaved-preferences"
 
 /** One field of a per-device preference record (`tp.<record>` = `{ <field>: value, … }`). */
 export interface StoredPreference<
@@ -42,19 +43,10 @@ function parseRecord(raw: string | null): StoredRecord {
   }
 }
 
-// Records whose last write did not land (storage blocked or full): they apply for this visit, as
-// the in-memory fallback the spec asks for, until a later write lands.
-const unsavedRecords = new Map<string, StoredRecord>()
-
-/** Drops the values whose writes did not land; tests call it between cases. */
-export function forgetUnsavedPreferences(): void {
-  unsavedRecords.clear()
-}
-
 /** The stored record, `{}` when nothing (or nothing readable) is stored. */
 function readPreferenceRecord(record: PreferenceRecord): StoredRecord {
   const key = preferenceRecordKey(record)
-  const unsaved = unsavedRecords.get(key)
+  const unsaved = unsavedPreferences.get(key)
   if (unsaved) return unsaved
   const raw = safeStorage.get(key)
   const cached = parsedRecords.get(key)
@@ -110,8 +102,8 @@ export function writePreference(
     Object.keys(next).length === 0
       ? (safeStorage.remove(key), safeStorage.get(key) === null)
       : safeStorage.trySet(key, JSON.stringify(next))
-  if (landed) unsavedRecords.delete(key)
-  else unsavedRecords.set(key, next)
+  if (landed) unsavedPreferences.delete(key)
+  else unsavedPreferences.set(key, next)
   notify()
   return landed
 }

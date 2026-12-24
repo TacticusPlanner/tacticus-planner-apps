@@ -29,6 +29,7 @@ import {
   estimatePlanSchedule,
   materialPlanEstimates,
   resourceLabel,
+  scarcestByGoal,
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   computeGoalAcquisition,
@@ -68,10 +69,17 @@ import {
 } from "./plan-farming-insights"
 import { createPlanMissingResources } from "./plan-missing-resources"
 import { createPlanNetResources } from "./plan-net-resources"
-import { buildUpgradeNeeds, createCraftedNeedTracker } from "./plan-item-needs"
+import {
+  buildUpgradeNeeds,
+  createCraftedNeedTracker,
+  goalUpgradeNeeds,
+} from "./plan-item-needs"
 import { computePlanUpgradeMaterials } from "./plan-upgrade-materials"
 import { createStandaloneEstimates } from "./plan-standalone-estimates"
+import { goalUpgradeCoverage } from "./plan-upgrade-coverage"
+import type { GoalUpgradeCoverage } from "./plan-upgrade-coverage"
 import type {
+  GoalUpgradeNeed,
   PlanInsightsExcludedGoal,
   PlanInsightsGoalOutlook,
   PlanInsightsResult,
@@ -184,6 +192,7 @@ export function computePlanInsights(params: {
   >()
   const abilityCoverageByEntity = new Map<string, UnitCoverage>()
   const rankSlotsByGoalId = new Map<string, RankSlotAllocation>()
+  const upgradeCoverageByGoalId = new Map<string, GoalUpgradeCoverage>()
   const abilityMaterials = createAbilityMaterialsPlan(
     params.abilityLadders,
     params.abilityInventory
@@ -260,6 +269,10 @@ export function computePlanInsights(params: {
     const slots =
       detail.goalType === "Rank" ? rankSlotAllocation(needParams) : null
     if (slots) rankSlotsByGoalId.set(detail.goalId, slots)
+    // Before the calls below claim this goal's own share.
+    const upgradeCoverage = goalUpgradeCoverage(needParams, coverage)
+    if (upgradeCoverage)
+      upgradeCoverageByGoalId.set(detail.goalId, upgradeCoverage)
     // Only these two calls spend the shared crafted stock for this goal.
     craftedNeeds.begin()
     const stages = calculateGoalFarmingStages(needParams)
@@ -428,8 +441,21 @@ export function computePlanInsights(params: {
   const campaignNeeds: { id: EstimateResourceId; count: number }[] = []
   const missingById = new Map<EstimateResourceId, number>()
   const upgradesToFarmByGoalId = new Map<string, number>()
+  // Starts from the crafted items: a goal whose owned crafted upgrades cover everything has no
+  // `goalNeeds` entry, but still has materials to list.
+  const upgradeNeedsByGoalId = new Map<string, readonly GoalUpgradeNeed[]>(
+    craftedNeeds.byGoalId()
+  )
   for (const goal of goalNeeds) {
     const allocation = allocations.get(goal.goalId)
+    const goalUpgrades = goalUpgradeNeeds(
+      goal,
+      allocation,
+      craftedNeeds.byGoalId().get(goal.goalId) ?? [],
+      params.upgradesById
+    )
+    if (goalUpgrades.length > 0)
+      upgradeNeedsByGoalId.set(goal.goalId, goalUpgrades)
     const net = netGoalNeeds(goal, allocation, estimateResults.get(goal.goalId))
     upgradesToFarmByGoalId.set(
       goal.goalId,
@@ -643,6 +669,11 @@ export function computePlanInsights(params: {
     onslaughtTokens,
     onslaughtDays,
     estimates: estimateResults,
+    scarcestByGoalId: scarcestByGoal(
+      schedule.days.flatMap((day) => day.entries),
+      params.upgradesById,
+      allocations
+    ),
     potentialProgressByGoalId,
     rankSlotsByGoalId,
     levelPotentialProgressByGoalId: levelPotential.ratioByGoalId,
@@ -654,6 +685,8 @@ export function computePlanInsights(params: {
     unestimatedGoalCount,
     goalDates,
     upgradesToFarmByGoalId,
+    upgradeNeedsByGoalId,
+    upgradeCoverageByGoalId,
     plannedGoalIds: [...new Set(params.details.map((d) => d.goalId))],
     onslaughtWaitDate,
     goalOutlook,

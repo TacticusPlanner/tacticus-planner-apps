@@ -15,7 +15,7 @@ import {
   recordInteractiveRedirect,
 } from "./authentication"
 import { setLeavingPage } from "./leaving-page"
-import { sessionsEnabled } from "./session-api"
+import { apiSignInAvailable } from "./session-api"
 import { useSilentSignInStatus } from "./silent-sign-in"
 import { useAuthInteractionInProgress } from "./use-signed-in-account"
 
@@ -53,7 +53,7 @@ export function useSignInRedirect() {
     async (request: RedirectRequest) => {
       setLeavingPage(true)
       forgetQuietRenewal()
-      const throughApi = await sessionsEnabled()
+      const throughApi = await apiSignInAvailable()
       recordInteractiveRedirect("user", {
         method: "unknown",
         freshLogin: request.prompt === PromptValue.LOGIN,

@@ -14,6 +14,7 @@ import { cn } from "@workspace/ui/lib/utils"
  */
 export function CollapsibleSection({
   title,
+  icon,
   summary,
   open,
   onOpenChange,
@@ -29,6 +30,8 @@ export function CollapsibleSection({
   ...sectionProps
 }: Omit<ComponentProps<"section">, "title"> & {
   title: ReactNode
+  /** Art that stands for the section, before its title and summary. */
+  icon?: ReactNode
   /** One line under the title, shown open or closed (pass nothing to hide it). */
   summary?: ReactNode
   open: boolean
@@ -78,6 +81,7 @@ export function CollapsibleSection({
             className="flex min-h-11 w-full min-w-0 items-center gap-3"
             data-testid={toggleTestId}
           >
+            {icon}
             {heading}
           </span>
         ) : (
@@ -88,6 +92,7 @@ export function CollapsibleSection({
             data-testid={toggleTestId}
             onClick={() => onOpenChange(!open)}
           >
+            {icon}
             {heading}
             <ChevronDown
               aria-hidden="true"

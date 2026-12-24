@@ -721,6 +721,72 @@ describe("CharacterRankUpTab", () => {
       expect(damageCells[4]?.textContent).toBe("1")
     })
 
+    it("counts the inventory for a character the player hasn't unlocked", async () => {
+      await renderPage(undefined, {
+        authenticated: true,
+        playerCharacters: [
+          {
+            unitId: "hero2",
+            rank: "Stone1",
+            progressionIndex: "Common:None",
+          },
+        ],
+        inventoryUpgrades: [{ upgradeId: "h1", amount: 5 }],
+      })
+
+      fireEvent.click(
+        screen.getByRole("switch", { name: "Include my upgrades" })
+      )
+
+      const cells = () =>
+        within(
+          within(screen.getByRole("table"))
+            .getByText("Health Base")
+            .closest("tr") as HTMLElement
+        ).getAllByRole("cell")
+      await waitFor(() => expect(cells()[3]?.textContent).toBe("5")) // owned
+      expect(cells()[4]?.textContent).toBe("0") // missing
+    })
+
+    it("shows Owned and Missing only while it is on, without Apply", async () => {
+      await renderPage(undefined, {
+        authenticated: true,
+        inventoryUpgrades: [{ upgradeId: "h1", amount: 1 }],
+      })
+      const toggle = screen.getByRole("switch", {
+        name: "Include my upgrades",
+      })
+      expect(
+        screen.queryByRole("columnheader", { name: "Owned" })
+      ).not.toBeInTheDocument()
+
+      fireEvent.click(toggle)
+      expect(
+        screen.getByRole("columnheader", { name: "Owned" })
+      ).toBeInTheDocument()
+      expect(
+        screen.getByRole("columnheader", { name: "Missing" })
+      ).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled()
+
+      fireEvent.click(toggle)
+      expect(
+        screen.queryByRole("columnheader", { name: "Owned" })
+      ).not.toBeInTheDocument()
+    })
+
+    it("is disabled with the sync note when signed in but nothing has synced", async () => {
+      await renderPage(undefined, { authenticated: true })
+
+      const toggle = screen.getByRole("switch", {
+        name: "Include my upgrades",
+      })
+      await waitFor(() => expect(toggle).toBeDisabled())
+      expect(toggle).toHaveAccessibleDescription(
+        /Sign in and sync your Tacticus account/
+      )
+    })
+
     it("nets crafted copies in the inventory out of the crafted list's missing count and energy", async () => {
       await renderPage(
         ["/library/characters/hero1?rankStart=Stone2&rankEnd=Stone3"],

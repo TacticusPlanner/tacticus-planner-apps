@@ -35,6 +35,10 @@ export {
 } from "./model/attainment/goal-progress"
 export { type LevelRequirementProgress } from "./model/attainment/level-requirement-progress"
 export {
+  goalDeleteAttainments,
+  type GoalDeleteAttainment,
+} from "./model/attainment/goal-delete-attainment"
+export {
   useGoalAttainment,
   useGoalAttainmentState,
 } from "./model/attainment/use-goal-attainment"
@@ -49,6 +53,12 @@ export {
 } from "./model/blockers/goal-blockers"
 export { computePlanInsights } from "./model/insights/plan-insights-calc"
 export { usePlanInsights } from "./model/insights/use-plan-insights"
+export {
+  useGoalMaterials,
+  type GoalMaterialsState,
+} from "./model/insights/use-goal-materials"
+export { type GoalMaterial } from "./model/insights/goal-materials"
+export { type GoalUpgradeCoverage } from "./model/insights/plan-upgrade-coverage"
 export { usePlanItemNeeds } from "./model/insights/use-plan-item-needs"
 export {
   type ItemNeed,
@@ -102,6 +112,7 @@ export {
 } from "./model/season-fit/use-season-fit"
 export {
   deadlineCutoffGoalId,
+  deadlineFit,
   eventEndCutoffGoalId,
   deadlineFitTone,
   type DeadlineFitSummary,
@@ -115,6 +126,10 @@ export {
   type ProjectFitCount,
 } from "./model/deadline-fit/use-project-deadline-fit"
 export {
+  useNextEventFit,
+  type NextEventFit,
+} from "./model/deadline-fit/use-next-event-fit"
+export {
   orderRowsByGlobalPriority,
   orderRowsBySort,
 } from "./model/shared/goal-row-order"
@@ -127,6 +142,16 @@ export { MobileReorderBar } from "./ui/mobile-reorder-bar"
 export { OrderConflictBanner } from "./ui/order-conflict-banner"
 // Planning helpers the goal creation and edit forms (features/goal-create) read.
 export { buildPreviewGoalDetails } from "./model/estimate/per-project-estimate"
+export {
+  isDatedOutcome,
+  placedGoalIds,
+  type PlacedOutcome,
+  type PlacedUnitGoals,
+} from "./model/estimate/goal-placement"
+export {
+  useGoalPlacements,
+  type GoalPlacementEstimates,
+} from "./model/estimate/use-goal-placements"
 export { usePerProjectEstimates } from "./model/estimate/use-per-project-estimates"
 export { farmingStrategyAvailability } from "./model/farming/farming-strategy-availability"
 export { useGoalLocationGroups } from "./model/farming/use-goal-location-groups"

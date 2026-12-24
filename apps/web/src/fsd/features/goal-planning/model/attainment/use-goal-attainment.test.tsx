@@ -13,6 +13,7 @@ vi.mock("@/entities/goal", () => ({
   useGoalsById: () => ({ ...goalsList, retry: () => {} }),
 }))
 
+import { goalDeleteAttainments } from "./goal-delete-attainment"
 import { useGoalAttainmentState } from "./use-goal-attainment"
 
 function Probe({ goalIds }: { goalIds: string[] }) {
@@ -69,6 +70,70 @@ describe("useGoalAttainmentState", () => {
     await waitFor(() =>
       expect(screen.getByTestId("state")).toHaveTextContent("settled:unknown")
     )
+  })
+
+  it("reports a MoW's Unlock goal as unknown when only characters were synced", async () => {
+    const unlock = (goalId: string, entityType: string) =>
+      [
+        goalId,
+        {
+          goalId,
+          entityType,
+          entityId: goalId,
+          goalType: "Unlock",
+          config: {},
+        },
+      ] as const
+    goalsList.loading = false
+    goalsList.goalsById = new Map([
+      unlock("mow", "Mow"),
+      unlock("character", "Character"),
+    ])
+    await seedPlayerData({ characters: [{ unitId: "hero1", rank: "Stone1" }] })
+    const { result } = renderHook(() =>
+      useGoalAttainmentState(["mow", "character"])
+    )
+    await waitFor(() => expect(result.current.pending).toBe(false))
+
+    expect([...result.current.unsyncedRosterGoalIds]).toEqual(["mow"])
+    expect([...goalDeleteAttainments(result.current)]).toEqual([
+      ["character", "NotReached"],
+    ])
+  })
+
+  it("names the unit goals whose unit is missing from a synced roster", async () => {
+    const goal = (goalId: string, overrides: Record<string, unknown>) =>
+      [
+        goalId,
+        {
+          goalId,
+          entityType: "Character",
+          entityId: "locked",
+          goalType: "Rank",
+          config: { rank: { end: 1 } },
+          ...overrides,
+        },
+      ] as const
+    goalsList.loading = false
+    goalsList.goalsById = new Map([
+      goal("locked-rank", {}),
+      goal("owned-rank", { entityId: "hero1" }),
+      // Upgrades can be farmed for a locked unit, so ownership says nothing about these.
+      goal("locked-upgrade", { goalType: "Upgrade", config: {} }),
+      // MoWs were not synced here, so a missing one isn't known to be unowned.
+      goal("unsynced-mow", {
+        entityType: "Mow",
+        goalType: "Ability",
+        config: {},
+      }),
+    ])
+    const ids = [...goalsList.goalsById.keys()]
+    await seedPlayerData({ characters: [{ unitId: "hero1", rank: "Stone1" }] })
+    const { result } = renderHook(() => useGoalAttainmentState(ids))
+    await waitFor(() => expect(result.current.pending).toBe(false))
+
+    expect([...result.current.unownedUnitGoalIds]).toEqual(["locked-rank"])
+    expect(result.current.byGoalId.get("locked-rank")?.status).toBe("unknown")
   })
 
   it("keeps the same map across re-renders with equal ids, and a new one when the ids change", async () => {

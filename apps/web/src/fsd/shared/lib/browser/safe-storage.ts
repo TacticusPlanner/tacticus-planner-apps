@@ -50,18 +50,16 @@ function guardedStorage<K extends string>(area: StorageArea) {
         return []
       }
     },
+    /** Removes every key starting with `prefix` (the account's `tp.user.` data on sign-out). */
+    removeByPrefix(prefix: string): void {
+      const storage = guardedStorage<string>(area)
+      for (const key of storage.keysStartingWith(prefix)) storage.remove(key)
+    },
   }
 }
 
 /** `localStorage`, limited to the keys in `storage-keys.ts`. */
-export const safeStorage = {
-  ...guardedStorage<StorageKey>("localStorage"),
-  /** Removes every key starting with `prefix` (the account's `tp.user.` data on sign-out). */
-  removeByPrefix(prefix: string): void {
-    const local = guardedStorage<string>("localStorage")
-    for (const key of local.keysStartingWith(prefix)) local.remove(key)
-  },
-}
+export const safeStorage = guardedStorage<StorageKey>("localStorage")
 
 /** `sessionStorage`, limited to the keys in `storage-keys.ts`. */
 export const safeSessionStorage =

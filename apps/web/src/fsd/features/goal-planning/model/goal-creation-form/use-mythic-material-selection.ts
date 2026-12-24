@@ -10,13 +10,15 @@ import {
   useMythicMaterialShopOffers,
 } from "@/entities/goal-farming"
 import type { MythicMaterialCatalog } from "@/entities/goal-farming"
-import { localToday } from "@/shared/lib"
+import { localToday, MINUTE_MS, useNow } from "@/shared/lib"
 import { summariseShopCurrencySpend } from "./use-progression-preview"
 
 function seedShopIds(seed: readonly AcquisitionSource[] | null | undefined) {
   if (!seed) return null
   return seed.find((source) => source.kind === "Shop")?.ids ?? []
 }
+
+const localTodayMs = (nowMs: number) => localToday(new Date(nowMs)).getTime()
 
 /**
  * The Mythic-material shop-offer selection for Rank, Upgrade, and Machine-of-War Ability goals
@@ -34,7 +36,7 @@ export function useMythicMaterialSelection(params: {
   seed?: readonly AcquisitionSource[] | null
   /** Changing it (a newly picked unit) drops back to the seed/default. */
   resetKey?: string
-  /** Day 1 of the preview estimate; defaults to now. */
+  /** Day 1 of the preview estimate; defaults to the current day, also after midnight passes. */
   referenceDate?: Date
 }) {
   const needsKey = JSON.stringify(
@@ -91,15 +93,26 @@ export function useMythicMaterialSelection(params: {
       return { ...current, selection: checked ? [...base, offerId] : base }
     })
 
+  const todayMs = useNow(MINUTE_MS, localTodayMs)
+  const referenceDate = useMemo(
+    () => params.referenceDate ?? new Date(todayMs),
+    [params.referenceDate, todayMs]
+  )
+  const usedOffers = useMemo(
+    () => offers && selectMythicMaterialOffers(acquisitionSources, offers),
+    [offers, acquisitionSources]
+  )
+  const suppliers = useMemo(
+    () => usedOffers?.map((offer) => projectShopSupply(offer, referenceDate)),
+    [usedOffers, referenceDate]
+  )
+
   // Single-goal preview of what the used offers spend on the Mythic needs (spec: *The goal preview
   // shows the selected offers' currency spend*) — the materials have no campaign source here, so the
   // shops cover the whole need, split by the same day-by-day attribution the plan uses.
   const currencySpend = useMemo(() => {
-    if (offers === undefined || offers.length === 0 || mythicNeeds.length === 0)
+    if (!usedOffers || usedOffers.length === 0 || mythicNeeds.length === 0)
       return []
-    const used = selectMythicMaterialOffers(acquisitionSources, offers)
-    if (used.length === 0) return []
-    const referenceDate = params.referenceDate ?? localToday()
     const outcome = estimateGoal({
       needs: mythicNeeds.map((need) => ({
         id: need.id as UpgradeId,
@@ -108,20 +121,20 @@ export function useMythicMaterialSelection(params: {
       upgradesById: new Map(),
       battlesById: new Map(),
       dailyEnergy: 0,
-      flatSuppliers: used.map((offer) =>
-        projectShopSupply(offer, referenceDate)
-      ),
+      flatSuppliers: suppliers,
       referenceDate,
     })
     if (outcome.status === "Blocked" || !outcome.flatSupplyBySupplier) return []
-    return summariseShopCurrencySpend(used, outcome.flatSupplyBySupplier)
-  }, [offers, mythicNeeds, acquisitionSources, params.referenceDate])
+    return summariseShopCurrencySpend(usedOffers, outcome.flatSupplyBySupplier)
+  }, [usedOffers, suppliers, mythicNeeds, referenceDate])
 
   return {
     materialIds,
     /** `undefined` while loading. */
     offers,
     failed,
+    /** The used offers as energy-free daily supply for an estimate; `undefined` while they are unknown. */
+    suppliers,
     checkedIds,
     toggle,
     /** What to save: `null` keeps the all-available default (send nothing). */

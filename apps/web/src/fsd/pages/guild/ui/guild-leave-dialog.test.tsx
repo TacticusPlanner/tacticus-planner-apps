@@ -14,22 +14,6 @@ vi.mock("@/entities/guild", () => ({
   leaveGuild: (...args: unknown[]) => leaveGuild(...args),
 }))
 
-vi.mock("@/shared/api", () => ({
-  ApiError: class ApiError extends Error {
-    status: number
-    issueCode?: string
-    constructor(
-      status: number,
-      message: string,
-      problem: { issueCode?: string } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-    }
-  },
-}))
-
 import { GuildLeaveDialog } from "./guild-leave-dialog"
 
 beforeEach(() => {

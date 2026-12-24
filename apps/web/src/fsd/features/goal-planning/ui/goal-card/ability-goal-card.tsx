@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
+import { isPredictedAbilityLevel } from "@workspace/game-domain"
 
 import type { AbilityTargetPair } from "../../model/goal-creation-form/first-free-target"
 import type { GoalFormIssueView } from "../../model/goal-creation-form/use-goal-validation-state"
@@ -101,6 +102,14 @@ export function AbilityGoalCard({
       {preview ? (
         <ResourcePreviewSection
           emptyText={t("goals.create.ability.noResources")}
+          predicted={
+            isPredictedAbilityLevel(
+              entityType,
+              Math.max(value.active, value.passive)
+            )
+              ? "abilityLevel"
+              : undefined
+          }
           preview={preview}
           testId="create-goal-ability-preview"
         />

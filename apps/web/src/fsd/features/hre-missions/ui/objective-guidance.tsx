@@ -29,6 +29,7 @@ export function ObjectiveGuidance({
         <div data-testid={`${testId}-hint`}>
           <AbilityText
             className="text-xs/relaxed whitespace-pre-line text-muted-foreground"
+            explainTerms={false}
             level={1}
             rarity={undefined}
             text={hint}

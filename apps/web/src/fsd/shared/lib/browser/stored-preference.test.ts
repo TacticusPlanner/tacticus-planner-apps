@@ -4,13 +4,13 @@ import { useTransition } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
-  forgetUnsavedPreferences,
   readPreference,
   storedPreference,
   useStoredFlag,
   useStoredPreference,
   writePreference,
 } from "./stored-preference"
+import { unsavedPreferences } from "./unsaved-preferences"
 
 const sort = storedPreference("collection", "sort")
 const view = storedPreference("collection", "view")
@@ -23,7 +23,7 @@ const parseList = (value: unknown) => (Array.isArray(value) ? value : [])
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
-  forgetUnsavedPreferences()
+  unsavedPreferences.clear()
 })
 
 describe("stored preferences", () => {

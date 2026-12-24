@@ -6,6 +6,8 @@ import { datamineAssetUrl } from "./asset-path"
 // unit or upgrade: the game's own drop-table icons for random pools, and the inline text glyphs of
 // its seasonal and crusade resources.
 
+const GENERIC_EVENT_CURRENCY = "liveevents/ui_icon_resource_event_currency"
+
 // The game reuses each season's currency art under a month-and-year reward id; a month it shipped no
 // dedicated art for uses the generic event currency.
 const seasonalEventCurrencyFiles: Record<string, string> = {
@@ -17,14 +19,19 @@ const seasonalEventCurrencyFiles: Record<string, string> = {
   September2026: "liveevents/ui_icon_resource_event_currency_september_2026",
   November2026: "liveevents/ui_icon_resource_event_currency_november_2026",
   December2026: "liveevents/ui_icon_resource_event_currency_december_2026",
+  Crescendo: "liveevents/ui_icon_resource_event_currency_crescendo_01",
+  Holidays2026: "liveevents/ui_icon_resource_event_currency_holidays_2026",
+}
+
+/** The game's generic event currency, for an event whose own is not known or has no art. */
+export function eventCurrencyIcon(): string {
+  return datamineAssetUrl(`${GENERIC_EVENT_CURRENCY}.webp`)
 }
 
 /** A seasonal event's currency, from its `seasonalEventCurrency<Month><Year>` reward id. */
 export function seasonalEventCurrencyIcon(rewardId: string): string {
   const season = rewardId.replace(/^seasonalEventCurrency/, "")
-  const file =
-    seasonalEventCurrencyFiles[season] ??
-    "liveevents/ui_icon_resource_event_currency"
+  const file = seasonalEventCurrencyFiles[season] ?? GENERIC_EVENT_CURRENCY
   return datamineAssetUrl(`${file}.webp`)
 }
 

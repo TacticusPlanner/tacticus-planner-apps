@@ -537,7 +537,7 @@ describe("ProgressSection marks", () => {
       screen.getByRole("button", { name: "About marks and estimates" })
     )
     const legend = await screen.findByRole("dialog")
-    expect(legend).toHaveTextContent("All estimates compare raw power only.")
+    expect(legend).toHaveTextContent("All estimates compare power.")
     expect(legend).toHaveTextContent("Maybe clear: worth a try")
     expect(legend).toHaveTextContent("Stop here: not worth your tokens.")
   })

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@/test/render"
+import { act, fireEvent, render, screen, waitFor, within } from "@/test/render"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useLocation, useNavigate, useSearchParams } from "react-router"
@@ -21,7 +21,12 @@ const plan = vi.hoisted(() => ({
   }[],
   orderRevision: 4,
   loading: false,
+  isError: false,
 }))
+// What of the unit catalogs has loaded.
+const catalogRead = vi.hoisted(() => ({ mowsLoaded: true, failed: false }))
+// Whether reading the shops failed.
+const shopRead = vi.hoisted(() => ({ failed: false }))
 const mobile = vi.hoisted(() => ({ value: false }))
 // The account's goals the taken-target check reads.
 const accountGoals = vi.hoisted(() => new Map<string, unknown>())
@@ -68,6 +73,18 @@ vi.mock("@/entities/goal", async (importOriginal) => {
   }
 })
 
+vi.mock("@/entities/goal-farming", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/entities/goal-farming")>()
+  return {
+    ...actual,
+    useMythicMaterialShopOffers: (ids: readonly string[]) => {
+      const read = actual.useMythicMaterialShopOffers(ids)
+      return shopRead.failed ? { offers: undefined, failed: true } : read
+    },
+  }
+})
+
 vi.mock("@/entities/project", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/project")>()),
   projectQueries: {
@@ -100,7 +117,15 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
   useGoalCatalog: () => ({
     getEntityName: (_type: string, id: string) => `Entity ${id}`,
     upgradesById: new Map([
-      ["upgHpC014", { farmLocations: [{ battleId: "battle-1" }] }],
+      [
+        "upgHpC014",
+        {
+          id: "upgHpC014",
+          label: "upgHpC014",
+          rarity: "Common",
+          farmLocations: [{ battleId: "battle-1" }],
+        },
+      ],
       [
         "upgHpM004",
         { id: "upgHpM004", rarity: "Mythic", recipe: [], farmLocations: [] },
@@ -118,11 +143,14 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
         },
       ],
     ]),
-    mowsById: new Map(),
+    mowsById: catalogRead.mowsLoaded ? new Map() : undefined,
+    upgradesReady: true,
+    catalogReadError: catalogRead.failed,
     battlesById: new Map(),
     ascensionCostsById: new Map(),
     unlockShardCostsById: new Map(),
-    // Only "hero-ladder" has a rank ladder, so only its Rank goal has materials to estimate.
+    // Only "hero-ladder" (and the "hero-a2" units, at the top) have a rank ladder, so only their Rank
+    // goals have materials to estimate.
     getCharacter: (id: string) =>
       id === "hero-ladder"
         ? {
@@ -133,7 +161,14 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
               { rank: "Stone3", upgradeIds: ["upgHpC014"] },
             ],
           }
-        : undefined,
+        : id.startsWith("hero-a2")
+          ? {
+              id,
+              rankUpUpgrades: [
+                { rank: "Adamantine2", upgradeIds: ["upgHpC014"] },
+              ],
+            }
+          : undefined,
   }),
 }))
 
@@ -141,38 +176,6 @@ vi.mock("../../model/shared/use-goal-catalog", () => ({
 vi.mock("./goal-edit-dialog.tutorial", () => ({
   GoalEditDialogTourRegistration: () => null,
 }))
-
-vi.mock("@/shared/api", () => {
-  class ApiError extends Error {
-    readonly status: number
-    readonly issueCode?: string
-    readonly current?: unknown
-    readonly errors?: Record<string, string[]>
-
-    constructor(
-      status: number,
-      message: string,
-      problem: {
-        issueCode?: string
-        current?: unknown
-        errors?: Record<string, string[]>
-      } = {}
-    ) {
-      super(message)
-      this.status = status
-      this.issueCode = problem.issueCode
-      this.current = problem.current
-      this.errors = problem.errors
-    }
-  }
-  return {
-    ApiError,
-    apiIssue: (error: unknown, ...codes: string[]) =>
-      error instanceof ApiError && codes.includes(error.issueCode ?? "")
-        ? error
-        : null,
-  }
-})
 
 import { ApiError } from "@/shared/api"
 import type { GoalDetail } from "@/entities/goal"
@@ -391,6 +394,10 @@ describe("GoalEditDialog", () => {
     }))
     plan.orderRevision = 4
     plan.loading = false
+    plan.isError = false
+    shopRead.failed = false
+    catalogRead.mowsLoaded = true
+    catalogRead.failed = false
     goalOnScreen(rankGoal)
     editGoal
       .mockReset()
@@ -905,7 +912,7 @@ describe("GoalEditDialog", () => {
           screen.getByRole("combobox", { name: "Add an upgrade" })
         )
         fireEvent.click(
-          within(await screen.findByRole("listbox")).getByText("upgHpC014")
+          within(await screen.findByRole("listbox")).getByText("Wires")
         )
         fireEvent.click(screen.getByTestId("goal-edit-save"))
 
@@ -1112,10 +1119,10 @@ describe("GoalEditDialog", () => {
 
         const estimate = screen.getByTestId("create-goal-preview")
         expect(estimate).toHaveTextContent("Resources needed")
-        expect(estimate).toHaveTextContent("upgHpC014 × 1")
+        expect(await within(estimate).findByText(/Wires × 1/)).toBeVisible()
         pickStep("create-goal-rank-end", "Stone III")
         expect(screen.getByTestId("create-goal-preview")).toHaveTextContent(
-          "upgHpC014 × 2"
+          "Wires × 2"
         )
         unmount()
 
@@ -1125,6 +1132,138 @@ describe("GoalEditDialog", () => {
         expect(
           screen.queryByTestId("create-goal-preview")
         ).not.toBeInTheDocument()
+      })
+
+      it("Rank: leaves the stock goals ranked ahead use to them, and marks Adamantine III as predicted", async () => {
+        await seedPlayerData({
+          "inventory-upgrades": [{ upgradeId: "upgHpC014", amount: 1 }],
+        })
+        const toAdamantine3 = {
+          ...rankGoal,
+          entityId: "hero-a2",
+          config: {
+            ...rankGoal.config,
+            rank: { ...rankGoal.config.rank!, start: 19, end: 20 },
+          },
+        } as unknown as GoalDetail
+        plan.inFlight = [
+          { ...toAdamantine3, goalId: "ahead", entityId: "hero-a2-ahead" },
+          toAdamantine3,
+        ]
+        goalOnScreen(toAdamantine3)
+        renderDialog()
+        await loaded()
+
+        const estimate = screen.getByTestId("create-goal-preview")
+        expect(await within(estimate).findByText(/Wires × 1/)).toBeVisible()
+        expect(estimate).toHaveTextContent(
+          "1 more in stock, used by goals ranked ahead"
+        )
+        expect(estimate).toHaveTextContent(
+          "Adamantine III isn't in the game yet."
+        )
+      })
+
+      it("Upgrade: calls a material met only when goals ranked ahead leave enough of it", async () => {
+        await seedPlayerData({
+          "inventory-upgrades": [{ upgradeId: "upgHpC014", amount: 3 }],
+        })
+        const metNote = "create-goal-upgrade-target-upgHpC014-already-met"
+        plan.inFlight = [upgradeGoal]
+        goalOnScreen(upgradeGoal)
+        const { unmount } = renderDialog()
+        await loaded()
+        expect(await screen.findByTestId(metNote)).toBeVisible()
+        unmount()
+
+        plan.inFlight = [
+          { ...upgradeGoal, goalId: "ahead", entityId: "hero-2" },
+          upgradeGoal,
+        ]
+        renderDialog()
+        await loaded()
+        expect(
+          await screen.findByText(/3 more in stock, used by goals ranked ahead/)
+        ).toBeVisible()
+        expect(screen.queryByTestId(metNote)).not.toBeInTheDocument()
+      })
+
+      it("Rank: says the figures failed to load when the other goals did", async () => {
+        plan.isError = true
+        plan.inFlight = []
+        goalOnScreen(rankGoal)
+        renderDialog()
+        await loaded()
+
+        expect(screen.getByTestId("create-goal-preview")).toHaveAttribute(
+          "data-state",
+          "failed"
+        )
+      })
+
+      it("Rank: never guesses the stock while a unit catalog is missing", async () => {
+        catalogRead.mowsLoaded = false
+        goalOnScreen(rankGoal)
+        const { unmount } = renderDialog()
+        await loaded()
+        expect(screen.getByTestId("create-goal-preview")).toHaveAttribute(
+          "data-state",
+          "loading"
+        )
+        unmount()
+
+        catalogRead.failed = true
+        renderDialog()
+        await loaded()
+        expect(screen.getByTestId("create-goal-preview")).toHaveAttribute(
+          "data-state",
+          "failed"
+        )
+      })
+
+      it("Rank: keeps the notes when the stock covers a Paused goal to Adamantine III", async () => {
+        await seedPlayerData({
+          "inventory-upgrades": [{ upgradeId: "upgHpC014", amount: 1 }],
+        })
+        goalOnScreen({
+          ...rankGoal,
+          status: "Paused",
+          entityId: "hero-a2",
+          config: {
+            ...rankGoal.config,
+            rank: { ...rankGoal.config.rank!, start: 19, end: 20 },
+          },
+        } as unknown as GoalDetail)
+        renderDialog()
+        await loaded()
+
+        const estimate = screen.getByTestId("create-goal-preview")
+        await waitFor(() =>
+          expect(estimate).toHaveAttribute("data-state", "empty")
+        )
+        expect(estimate).toHaveTextContent(
+          "This goal is paused, so your whole stock counts toward it."
+        )
+        expect(estimate).toHaveTextContent(
+          "Adamantine III isn't in the game yet."
+        )
+      })
+
+      it("Upgrade: names materials in the player's language and groups large amounts", async () => {
+        goalOnScreen({
+          ...upgradeGoal,
+          config: {
+            ...upgradeGoal.config,
+            upgrade: { targets: [{ upgradeId: "upgHpC014", quantity: 1500 }] },
+          },
+        } as unknown as GoalDetail)
+        renderDialog()
+        await loaded()
+
+        expect(await screen.findByText(/Wires × 1,500/)).toBeVisible()
+        expect(
+          screen.getByTestId("create-goal-upgrade-target-upgHpC014")
+        ).toHaveTextContent("Wires")
       })
 
       it("carries the page tour button in its header", async () => {
@@ -1195,6 +1334,37 @@ describe("GoalEditDialog", () => {
       })
     })
 
+    it("counts the days with the ticked offers, and says the material can't be farmed without them", async () => {
+      goalOnScreen(venerableGoal(null))
+      renderDialog()
+      await loaded()
+
+      // 6 marks at 2 every Tuesday take three Tuesdays: 15 to 21 days, by today's weekday.
+      expect(
+        await screen.findByTestId("goal-card-estimate-days")
+      ).toHaveTextContent(/≈ (1[5-9]|2[01]) days/)
+
+      fireEvent.click(screen.getByTestId(guildOffer))
+      expect(screen.getByTestId("goal-card-estimate-days")).toHaveTextContent(
+        "No accessible farming location provides a required resource."
+      )
+    })
+
+    it("shows no days while the shop offers are unknown", async () => {
+      shopRead.failed = true
+      goalOnScreen(venerableGoal(null))
+      renderDialog()
+      await loaded()
+
+      const estimate = screen.getByTestId("create-goal-upgrade-preview")
+      await waitFor(() =>
+        expect(estimate).toHaveAttribute("data-state", "content")
+      )
+      expect(
+        screen.queryByTestId("goal-card-estimate-days")
+      ).not.toBeInTheDocument()
+    })
+
     it("restores a saved selection", async () => {
       goalOnScreen(venerableGoal([{ kind: "Shop", ids: [] }]))
       renderDialog()
@@ -1250,9 +1420,8 @@ describe("GoalEditDialog", () => {
 
     it("shows the unit and goal type holding each position", async () => {
       plan.inFlight = ["a", "b", "c", "d", "e"].map((goalId, index) => ({
+        ...rankGoal,
         goalId,
-        status: "Active",
-        entityType: "Character",
         entityId: `unit-${goalId}`,
         goalType: index === 1 ? "Ascension" : "Rank",
       }))

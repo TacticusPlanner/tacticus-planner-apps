@@ -71,12 +71,13 @@ describe("asSharedCollectionRoster", () => {
 })
 
 describe("sharedRosterQuery", () => {
-  it("drops the quick filter and teams, which read the viewer's own data", () => {
+  it("drops the quick filter, teams and Goals, which read the viewer's own data", () => {
     expect(
       sharedRosterQuery({
         ...defaultCollectionQuery,
         quick: "needToAscend",
         teams: ["team-1"],
+        goals: "without",
         search: "tig",
       })
     ).toEqual({ ...defaultCollectionQuery, search: "tig" })

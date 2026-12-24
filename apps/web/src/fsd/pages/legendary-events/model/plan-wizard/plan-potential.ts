@@ -11,6 +11,7 @@ import type {
 
 import type { LanePotentialsViewModel } from "../legendary-event/lane-potential.view-model"
 import type { PlanEvaluation } from "./plan-evaluator"
+import { planLaneConfig } from "./plan-inputs"
 import type { PlanInputs } from "./plan-inputs"
 
 /**
@@ -31,7 +32,9 @@ export function planPotentials(
     (lastRun === undefined ? undefined : evaluation.rosters.get(lastRun)) ??
     synced
   return Object.fromEntries(
-    inputs.lanes.map(({ laneId, lane, model, progress, battlePowers }) => {
+    inputs.lanes.map((planLane) => {
+      const { laneId, lane, model, progress, battlePowers } = planLane
+      const config = planLaneConfig(planLane, inputs)
       if (battlePowers.length === 0) {
         const none = { defeatAllDepth: 0, objectiveDepths: [] }
         return [
@@ -50,7 +53,7 @@ export function planPotentials(
           progress,
           battlePowers,
           roster,
-          config: inputs.config,
+          config,
         })
       const potential = potentialOn(synced)
       const upgraded = potentialOn(upgradedRoster)
@@ -61,7 +64,7 @@ export function planPotentials(
           inputs.units,
           runs[0] ?? 1
         ),
-        { battlePowers, roster: synced, config: inputs.config }
+        { battlePowers, roster: synced, config }
       )
       return [
         laneId,

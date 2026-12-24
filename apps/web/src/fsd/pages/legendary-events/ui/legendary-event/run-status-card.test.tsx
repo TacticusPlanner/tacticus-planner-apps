@@ -11,6 +11,7 @@ import {
 
 import type {
   LegendaryEventPlan,
+  LegendaryEventRewards,
   LegendaryEventRosterUnit,
   LegendaryEventRunInputs,
   LegendaryEventRunResolution,
@@ -168,12 +169,14 @@ const utharPlan: LegendaryEventPlan = {
 const outlookFor = (
   progress: unknown,
   plan: LegendaryEventPlan | undefined = utharPlan,
-  overrides: Partial<typeof OUTLOOK_DEFAULTS> = {}
+  overrides: Partial<
+    typeof OUTLOOK_DEFAULTS & { rewards: LegendaryEventRewards }
+  > = {}
 ) =>
   buildRewardOutlookViewModel({
     ...OUTLOOK_DEFAULTS,
-    ...overrides,
     rewards: utharEvent.rewards,
+    ...overrides,
     progress: progress as never,
     plan: { isPending: false, data: plan },
     planEnabled: true,
@@ -324,6 +327,31 @@ describe("RunStatusCard", () => {
     )
     expect(screen.getByTestId("run-status-chests")).toHaveTextContent(
       "4 chests claimed"
+    )
+  })
+
+  it("caps the claimed chests of an owned unit by its spent and held shards", () => {
+    // REQ-350: red 4 stars (520 shards spent) with 105 held is 25 chests, not 37.
+    renderCard(
+      build(
+        {
+          status: "ready",
+          data: {
+            ...lysanderProgress,
+            currentClaimedChestIndex: 37,
+            currentShards: 105,
+          },
+          retry,
+        },
+        ladder,
+        OBSERVED,
+        {
+          progressionIndex: "Legendary:RedFourStars",
+        } as LegendaryEventRosterUnit
+      )
+    )
+    expect(screen.getByTestId("run-status-chests")).toHaveTextContent(
+      "25 chests claimed"
     )
   })
 
@@ -654,9 +682,16 @@ describe("RunStatusCard", () => {
     it("says a goal beyond the chest ladder is not reachable", () => {
       renderOutlook(
         outlookFor(
-          synced({ currentClaimedChestIndex: 51, currentShards: 25 }),
+          synced({ currentClaimedChestIndex: 17, currentShards: 25 }),
           undefined,
           {
+            rewards: {
+              ...utharEvent.rewards,
+              chestsMilestones: utharEvent.rewards.chestsMilestones.slice(
+                0,
+                20
+              ),
+            },
             unit: {
               unitId: "votanUthar",
               rank: "Diamond3",
@@ -668,7 +703,7 @@ describe("RunStatusCard", () => {
       expect(
         screen.getByTestId("reward-outlook-beyond-chests")
       ).toHaveTextContent(
-        "Not reachable this event (needs 55 chests, the event has 54)"
+        "Not reachable this event (needs 21 chests, the event has 20)"
       )
       expect(screen.queryByTestId("reward-outlook-points")).toBeNull()
     })

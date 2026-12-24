@@ -10,7 +10,7 @@ Defines how the planner projects, from synced progress, the event's reward ladde
 
 The planner SHALL compute one reward projection per event with these figures, all anchored to the account's current synced state:
 
-- **Base**: synced `currentPoints` P, `currentCurrency` C, chests claimed K (`currentClaimedChestIndex`, −1 read as 0; while the event unit is not in the synced roster K is capped at ⌊S ÷ `shardsPerChest`⌋, since every chest grants `shardsPerChest` shards and none are spent before unlock) and `currentShards` S; all zero when the account has no synced entry for the event.
+- **Base**: synced `currentPoints` P, `currentCurrency` C, chests claimed K (`currentClaimedChestIndex`, −1 read as 0; until every step is reached K is capped at ⌊(shards of the steps before the unit's next step + S) ÷ `shardsPerChest`⌋, since every chest grants `shardsPerChest` shards and the steps already reached spent theirs; the synced index can be too high, such as another event's count while that event is live) and `currentShards` S; all zero when the account has no synced entry for the event.
 - **Future runs**: the runs that have not started, from the resolved run (`legendary-event-run-resolution`): runs after the run in progress while a run is active, runs from the next run onward between runs, all three runs when no synced entry exists, none when every run has ended, and none when the run is unknown. Only future runs' inputs count. With Show paid options off, premium missions, bundle and Oh So Close shards count as 0.
 - **Future mission currency**: per future run, (regular + premium missions) × (25, plus 15 when that run has premium missions > 0). **Future bundle currency**: per future run with the bundle bought, 300, plus 15 when that run has premium missions > 0.
 - **Goal**: the first cumulative ascension threshold above S + future Oh So Close shards, counted from the event unit's next step. The steps in order are `unlock` (reaching `Legendary:RedThreeStars`), `fourStars` (`Legendary:RedFourStars`), `fiveStars` (`Legendary:RedFiveStars`), `blueStar` (`Legendary:OneBlueStar`), `mythic` (`Mythic:OneBlueStar`) and `twoBlueStars` (`Mythic:TwoBlueStars`). The **next step** is the first step whose state is later than the unit's synced `progressionIndex`, and `unlock` when the unit is not in the roster; "every step reached" when none.
@@ -77,13 +77,30 @@ Assumptions:
 - **GIVEN** `votanUthar`'s ladder, the event unit not in the synced roster, a synced entry with `currentClaimedChestIndex` 5 and S 100 (the Farsight report), and no future close shards
 - **WHEN** the projection is computed
 - **THEN** K is 4 (100 ÷ 25), the goal is unlock, chests to go = ⌈(400 − 100) ÷ 25⌉ = 12 and chests required = 4 + 12 = 16
-- **AND** an owned unit is not capped: K stays the synced index
+
+#### Scenario: Owned unit with more chests than its shards account for
+
+- **GIVEN** the event unit owned at `Legendary:RedFourStars` (`unlock` 400 and `fourStars` 120 spent), a synced entry with `currentClaimedChestIndex` 37, S 105, P 15,091 and C 165, no future inputs, and the blue star as the target (the REQ-350 report)
+- **WHEN** the projection is computed
+- **THEN** K is 25 ((520 + 105) ÷ 25), chests to go = ⌈(380 − 105) ÷ 25⌉ = 11 at 400 currency each, and the points target is 17,750
+
+#### Scenario: Owned unit whose chest count fits its shards
+
+- **GIVEN** the event unit owned at `Legendary:RedThreeStars` and a synced entry with `currentClaimedChestIndex` 17 and S 25
+- **WHEN** the projection is computed
+- **THEN** K is 17 ((400 + 25) ÷ 25)
+
+#### Scenario: Every step reached
+
+- **GIVEN** the event unit past the last step, with a synced entry with `currentClaimedChestIndex` 54 and S 0
+- **WHEN** the projection is computed
+- **THEN** K stays 54, because the shards spent past the last step are not known
 
 #### Scenario: Goal beyond the chest ladder
 
-- **GIVEN** an event with 54 chests and shards such that the next goal needs 55 chests
+- **GIVEN** an event with 20 chests and shards such that the next goal needs 21 chests
 - **WHEN** the projection is computed
-- **THEN** the goal is reported as not reachable this event, naming 55 required of 54, and no currency, points or battles-per-lane figure is produced
+- **THEN** the goal is reported as not reachable this event, naming 21 required of 20, and no currency, points or battles-per-lane figure is produced
 
 #### Scenario: V1 parity without run inputs
 

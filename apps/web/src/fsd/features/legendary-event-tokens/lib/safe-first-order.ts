@@ -25,13 +25,13 @@ const battleKey = (token: Pick<PlannedToken, "laneId" | "battleIndex">) =>
  * The plan's tokens with each section re-sorted safest tier first, plan order within a tier. A
  * token never moves ahead of the token that wins the battle before it (its battle would not be
  * open) or of an earlier token on its own battle (its cells and points assume that one was played),
- * so every token keeps its points and each run its total; running points are recounted. Tokens
- * outside every section keep their places. Returns `tokens` itself when nothing moves.
+ * so every token keeps its points and each run its total; running points are recounted and each
+ * run's supply slots stay in order. Tokens outside every section keep their places. Returns `tokens` itself when nothing moves.
  */
 export function safeFirstOrder(
   tokens: readonly PlannedToken[],
   sections: readonly Section[],
-  tierOf: (token: PlannedToken) => SafetyTier,
+  tierOf: (token: PlannedToken, index: number) => SafetyTier,
   startingPoints: number
 ): readonly PlannedToken[] {
   // The plan index of the token that wins each battle (clears its defeat-all).
@@ -47,10 +47,11 @@ export function safeFirstOrder(
 
   if (order.every((index, at) => index === at)) return tokens
   let runningPoints = startingPoints
-  return order.map((index) => {
+  return order.map((index, at) => {
     const token = required(tokens[index], "a planned token")
+    const slot = tokens[at]?.slot
     runningPoints += token.points
-    return { ...token, runningPoints }
+    return { ...token, runningPoints, ...(slot === undefined ? {} : { slot }) }
   })
 }
 
@@ -64,7 +65,7 @@ function sortSection(
   tokens: readonly PlannedToken[],
   section: Section,
   winner: ReadonlyMap<string, number>,
-  tierOf: (token: PlannedToken) => SafetyTier
+  tierOf: (token: PlannedToken, index: number) => SafetyTier
 ): number[] {
   const pending: Entry[] = tokens
     .slice(section.start, section.start + section.count)
@@ -83,14 +84,15 @@ function sortSection(
 function safestReady(
   pending: readonly Entry[],
   winner: ReadonlyMap<string, number>,
-  tierOf: (token: PlannedToken) => SafetyTier
+  tierOf: (token: PlannedToken, index: number) => SafetyTier
 ): number {
   let pick = 0
-  let pickTier = tierOf(required(pending[0], "a pending token").token)
+  const first = required(pending[0], "a pending token")
+  let pickTier = tierOf(first.token, first.index)
   for (const [position, entry] of pending.entries()) {
     if (pickTier === 0) break
     if (position === 0 || !isReady(entry, pending, winner)) continue
-    const tier = tierOf(entry.token)
+    const tier = tierOf(entry.token, entry.index)
     if (tier < pickTier) {
       pick = position
       pickTier = tier

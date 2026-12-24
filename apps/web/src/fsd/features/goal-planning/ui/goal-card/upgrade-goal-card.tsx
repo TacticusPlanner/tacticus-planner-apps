@@ -8,6 +8,7 @@ import type { UpgradeWithFarmLocations } from "@/entities/rank-lookup"
 import { RarityCombobox, UpgradeIcon } from "@/shared/ui"
 import type { RarityComboboxItem } from "@/shared/ui"
 
+import { useUpgradeLabel } from "../../model/shared/use-upgrade-label"
 import { upgradeRarityGroups } from "../../model/goal-creation-form/upgrade-rarity-groups"
 import type { GoalFormIssueView } from "../../model/goal-creation-form/use-goal-validation-state"
 import { FieldIssues } from "../create-goal/goal-form-issues"
@@ -63,6 +64,7 @@ export function UpgradeGoalCard({
   note?: ReactNode
 }) {
   const { t } = useTranslation()
+  const labelOf = useUpgradeLabel()
   const available = useMemo<RarityComboboxItem<UpgradeId>[]>(() => {
     const selected = new Set(targets.map((target) => target.upgradeId))
     return [...choices]
@@ -71,7 +73,7 @@ export function UpgradeGoalCard({
         const upgrade = upgradesById.get(id)
         return {
           id,
-          name: upgrade?.label ?? id,
+          name: labelOf(id, upgrade?.label ?? id),
           rarity: upgrade?.rarity ?? "Common",
           meta: (
             <span className="shrink-0 text-xs text-muted-foreground">
@@ -80,7 +82,7 @@ export function UpgradeGoalCard({
           ),
         }
       })
-  }, [choices, targets, upgradesById, t])
+  }, [choices, targets, upgradesById, t, labelOf])
   const rarityGroups = useMemo(
     () =>
       upgradeRarityGroups(
@@ -90,6 +92,8 @@ export function UpgradeGoalCard({
       ),
     [choices, targets, upgradesById]
   )
+  // A material still to farm isn't met, however many are owned: goals ranked ahead use them first.
+  const toFarm = new Set(preview.missingUpgrades.map((entry) => entry.id))
   const lastLocked = mode === "edit" && targets.length <= 1
 
   return (
@@ -116,6 +120,7 @@ export function UpgradeGoalCard({
                   ownedQuantities ? (ownedQuantities.get(id) ?? 0) : undefined
                 }
                 quantity={target.quantity}
+                stillNeeded={toFarm.has(id)}
                 removeDisabledReason={
                   lastLocked ? t("goals.target.removeLast") : undefined
                 }

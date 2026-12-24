@@ -89,6 +89,7 @@ export function UnitCombobox({
   // dimmed with a lock overlay in both the trigger and the list, for callers (goal creation) where
   // knowing a unit isn't owned yet matters. Does not affect selectability.
   lockedIds,
+  className,
 }: {
   groups: FactionGroup[]
   value?: UnitId
@@ -97,6 +98,8 @@ export function UnitCombobox({
   emptyText: string
   icon?: (id: UnitId) => string | undefined
   lockedIds?: ReadonlySet<UnitId>
+  /** Classes for the trigger, e.g. its width in a narrow form. */
+  className?: string
 }) {
   const [open, setOpen] = useState(false)
   const [listId, listRef] = useCommandListId()
@@ -167,7 +170,7 @@ export function UnitCombobox({
           aria-expanded={open}
           aria-controls={listId}
           aria-label={placeholder}
-          className="w-full justify-between sm:w-72"
+          className={cn("w-full max-w-full justify-between sm:w-72", className)}
         >
           <span className="flex min-w-0 items-center gap-2">
             {selected && (

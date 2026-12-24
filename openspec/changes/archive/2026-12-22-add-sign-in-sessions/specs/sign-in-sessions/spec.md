@@ -1,18 +1,18 @@
 ## ADDED Requirements
 
-### Requirement: Sign-in goes through the API while the flag is on
+### Requirement: Sign-in goes through the API
 
-While the `SignInSessions` flag is on, every sign-in, sign-up, automatic re-authentication and quiet renewal SHALL go through the API's sign-in address, with the same prompt, account hint, return page, one-redirect-per-page, one-tab and loop-guard rules as the browser flow. While the flag is off, or cannot be read, the browser flow SHALL be used. A player signed in with browser tokens SHALL keep using them until their next sign-in.
+Every sign-in, sign-up, automatic re-authentication and quiet renewal SHALL go through the API's sign-in address, with the same prompt, account hint, return page, one-redirect-per-page, one-tab and loop-guard rules as the browser flow. Where the API says sign-in is not configured, or cannot be asked, the browser flow SHALL be used. A player signed in with browser tokens SHALL keep using them until their next sign-in.
 
 #### Scenario: Player whose browser tokens expired
 
-- **GIVEN** the flag is on and a Google player who last signed in two days ago
+- **GIVEN** a Google player who last signed in two days ago
 - **WHEN** they open the app
 - **THEN** one automatic redirect returns them signed in on the same page, and later visits need no redirect
 
-#### Scenario: Flag cannot be read
+#### Scenario: The API cannot sign players in
 
-- **WHEN** the player presses Sign in and the flag request fails
+- **WHEN** the player presses Sign in on a local stack without the client secret, or the API does not answer
 - **THEN** the browser flow starts
 
 ### Requirement: The app opens signed in from the session

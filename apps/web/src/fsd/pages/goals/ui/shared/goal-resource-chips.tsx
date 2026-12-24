@@ -1,5 +1,10 @@
+import type { GoalStatus } from "@/entities/goal"
 import { ResourceChipList } from "@/shared/ui"
-import { useGoalResourceChips } from "../../model/shared/use-goal-resource-chips"
+import {
+  showsUnreservedStock,
+  useGoalResourceChips,
+} from "../../model/shared/use-goal-resource-chips"
+import { UnreservedStockNote } from "./unreserved-stock-note"
 import type {
   GoalResourceChip,
   GoalResourceChipsInput,
@@ -9,10 +14,16 @@ import type {
  *  across rows calls `useGoalResourceChips` itself and renders each row with `GoalResourceChipList`. */
 export function GoalResourceChips({
   className,
+  status,
   ...input
-}: GoalResourceChipsInput & { className?: string }) {
+}: GoalResourceChipsInput & { className?: string; status?: GoalStatus }) {
   const chips = useGoalResourceChips(input)
-  return <GoalResourceChipList chips={chips} className={className} />
+  return (
+    <>
+      <GoalResourceChipList chips={chips} className={className} />
+      {showsUnreservedStock(status, chips) ? <UnreservedStockNote /> : null}
+    </>
+  )
 }
 
 /** The chips of one goal, or any subset of them, in the order given (the shared `ResourceChipList`). */

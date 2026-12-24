@@ -268,14 +268,16 @@ export type StyledNode = {
   type: "styled"
   styleName: string
   isDynamic: boolean
+  /** The game's `Keywords/<id>` entry this token is linked to, when it carries a link. */
+  link?: string
   children: AstNode[]
 }
 export type AstNode = TextNode | VariableNode | StyledNode
 
 // ── Parser ────────────────────────────────────────────────────────────────────
 
-// `<link="tooltip:Keywords/X">…</link>` is a keyword cross-reference in the game client. There is
-// nothing to link to here, so the tags are dropped and their already-styled inner text kept.
+// `<link="tooltip:Keywords/X">…</link>` is a keyword cross-reference in the game client. The tags are
+// dropped, and the styled token inside keeps the target as its `link`.
 // Game data ships typos, so tag names match in any case (`<Style=…>`, Genestealers Xybia) and the
 // bare form tolerates a lone quote on either side (`<style=Buff_Infiltrate">`, Blood Angels Dante).
 // No style value spans `<` or `>`, so a tag missing its closing quote cannot swallow later tags.
@@ -287,12 +289,13 @@ function parseToken(
 ):
   | { open: string; isDynamic?: boolean }
   | { close: true }
-  | { skip: true }
+  | { link: string | undefined }
   | { variable: string } {
   const tag = raw.toLowerCase()
   if (tag === "</style>" || tag === "</i>") return { close: true }
-  // Link tags carry no styling of their own: skip the tag, keep the contents inline.
-  if (tag === "</link>" || tag.startsWith("<link=")) return { skip: true }
+  // Link tags carry no styling of their own: keep the contents inline.
+  if (tag === "</link>" || tag.startsWith("<link="))
+    return { link: /^<link="?tooltip:Keywords\/([^">]+)/i.exec(raw)?.[1] }
   if (tag === "<i>") return { open: "__italic__" }
   const openQuoted = /^<style="([^"<>]*)">\s*$/i.exec(raw)
   if (openQuoted) return { open: openQuoted[1] ?? "" }
@@ -323,8 +326,9 @@ function parseVariableContent(inner: string): VariableNode {
 
 export function parseAbilityText(text: string): AstNode[] {
   const stack: AstNode[][] = [[]]
-  const styleStack: Array<{ styleName: string; isDynamic: boolean }> = []
+  const styleStack: Array<Omit<StyledNode, "type" | "children">> = []
   let lastIndex = 0
+  let link: string | undefined
   // An unmatched close throws below, so the root run is never popped.
   const top = () => required(stack.at(-1), "the open text run")
 
@@ -335,7 +339,8 @@ export function parseAbilityText(text: string): AstNode[] {
 
     const token = parseToken(match[0])
 
-    if ("skip" in token) {
+    if ("link" in token) {
+      link = token.link
       continue
     }
 
@@ -353,6 +358,7 @@ export function parseAbilityText(text: string): AstNode[] {
       styleStack.push({
         styleName: token.open,
         isDynamic: token.isDynamic ?? false,
+        ...(link === undefined ? {} : { link }),
       })
       stack.push([])
     } else {

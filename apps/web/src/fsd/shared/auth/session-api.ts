@@ -1,16 +1,13 @@
 import type { ApiSchemas } from "../api"
 import { getRequiredEnvironmentValue } from "../config"
-import { fetchEnabledFeatureFlags } from "../feature-flags"
-import type { FeatureFlag } from "../feature-flags"
 
 import type { SignedInAccount } from "./account-identity"
 
 type SessionDto = ApiSchemas["SessionResponse"]
 type LogoutDto = ApiSchemas["LogoutResponse"]
 
-const SESSION_FLAG: FeatureFlag = "SignInSessions"
-/** A sign-in waits this long for the flag before it takes the browser flow. */
-const FLAG_TIMEOUT_MS = 3000
+/** A sign-in waits this long for the API's answer before it takes the browser flow. */
+const AVAILABILITY_TIMEOUT_MS = 3000
 
 /** Accompanies the session cookie: the API ignores the cookie without it, so another site cannot make
  *  the browser act for the player. */
@@ -25,13 +22,25 @@ function apiUrl(path: string): URL {
   return new URL(path, getRequiredEnvironmentValue("VITE_API_BASE_URL"))
 }
 
-/** Whether new sign-ins go through the API. Any doubt (offline, slow, an error) reads as no. */
-export async function sessionsEnabled(): Promise<boolean> {
+async function readSession(signal?: AbortSignal): Promise<SessionDto> {
+  const response = await fetch(apiUrl("/api/v1/auth/session"), {
+    ...sessionRequest,
+    signal,
+  })
+  if (!response.ok) {
+    throw new Error(`Session request failed with status ${response.status}.`)
+  }
+  return (await response.json()) as SessionDto
+}
+
+/** Whether the API can sign players in: a local one without the client secret can't. Any doubt
+ *  (offline, slow, an error) reads as no, and the sign-in then takes the browser flow. */
+export async function apiSignInAvailable(): Promise<boolean> {
   try {
-    const flags = await fetchEnabledFeatureFlags(
-      AbortSignal.timeout(FLAG_TIMEOUT_MS)
+    const { canSignIn } = await readSession(
+      AbortSignal.timeout(AVAILABILITY_TIMEOUT_MS)
     )
-    return flags.includes(SESSION_FLAG)
+    return canSignIn
   } catch {
     return false
   }
@@ -54,11 +63,7 @@ export function sessionSignInUrl(request: SessionSignIn): string {
 
 /** Who the session cookie belongs to; null when the browser holds no valid session. */
 export async function fetchSessionAccount(): Promise<SignedInAccount | null> {
-  const response = await fetch(apiUrl("/api/v1/auth/session"), sessionRequest)
-  if (!response.ok) {
-    throw new Error(`Session request failed with status ${response.status}.`)
-  }
-  const { session } = (await response.json()) as SessionDto
+  const { session } = await readSession()
   return session
     ? {
         id: session.accountId,

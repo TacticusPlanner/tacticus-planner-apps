@@ -417,6 +417,9 @@ export function useDailyRaids(
         missionRaids: planMission(null),
         locationsByBattleId,
         hasActiveEventBattles: activeEventBattleIds.size > 0,
+        sourcesByResource,
+        eligibleBattleIds,
+        attemptsLeftByBattle,
       }
     }
 
@@ -495,6 +498,9 @@ export function useDailyRaids(
           missionRaids: planMission(null),
           locationsByBattleId,
           hasActiveEventBattles: activeEventBattleIds.size > 0,
+          sourcesByResource,
+          eligibleBattleIds,
+          attemptsLeftByBattle,
         }
   }, [
     activeEventBattleIds,

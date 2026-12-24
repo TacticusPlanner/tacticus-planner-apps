@@ -34,6 +34,17 @@ export interface RunResultsViewModel {
   nextRun: LegendaryEventRun | null
 }
 
+/** The points planned for a run: the first target that names it with points, null without one. */
+export function plannedRunPoints(
+  targets: readonly RunResultsTarget[],
+  run: number
+): number | null {
+  return (
+    targets.find((target) => target.run === run && target.points !== null)
+      ?.points ?? null
+  )
+}
+
 /**
  * The results card to show, or null: only between runs (no run in progress), for the latest
  * recorded run, within `RUN_RESULTS_DAYS` of its last progress. The target is the first event
@@ -57,15 +68,13 @@ export function runResults({
   if (!Number.isFinite(at) || nowMs - at > RUN_RESULTS_DAYS * DAY_MS) {
     return null
   }
-  const planned = targets.find(
-    (target) => target.run === previous.run && target.points !== null
-  )?.points
+  const planned = plannedRunPoints(targets, previous.run)
   return {
     run: previous.run,
     progressAt: previous.progressAt,
     points: previous.points,
     target:
-      planned === undefined || planned === null
+      planned === null
         ? null
         : {
             points: planned,
