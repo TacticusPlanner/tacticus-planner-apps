@@ -162,6 +162,13 @@ vi.mock("@/widgets/data-export", () => ({
       </div>
     ) : null,
 }))
+const isFeatureOn = vi.fn<(flag: string) => boolean>(() => false)
+vi.mock("@/shared/feature-flags", () => ({
+  useFeatureFlag: (flag: string) => isFeatureOn(flag),
+}))
+vi.mock("@/widgets/connected-apps", () => ({
+  ConnectedAppsDialog: () => <div data-testid="connected-apps-dialog-stub" />,
+}))
 vi.mock("@/shared/tour", () => ({
   TourButton: () => <div data-testid="tour-button" />,
   useTourControlledPopoverOpen: () => {
@@ -206,6 +213,7 @@ function renderAuthControl() {
 
 describe("AuthControl", () => {
   beforeEach(() => {
+    isFeatureOn.mockReset().mockReturnValue(false)
     userJotStatus.mockReturnValue("ready")
     isMobile.mockReturnValue(false)
     useIsAuthenticated.mockReturnValue(true)
@@ -726,6 +734,30 @@ describe("AuthControl", () => {
 
     expect(await screen.findByTestId("export-data-dialog-stub")).toBeVisible()
     expect(screen.queryByTestId("auth-export-data")).toBeNull()
+  })
+
+  it("opens Connected apps from the user menu while connecting apps is on", async () => {
+    isFeatureOn.mockImplementation((flag) => flag === "ConnectedApps")
+    useCurrentUser.mockReturnValue({ state: confirmedState })
+    renderAuthControl()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+    fireEvent.click(screen.getByTestId("auth-connected-apps"))
+
+    expect(
+      await screen.findByTestId("connected-apps-dialog-stub")
+    ).toBeVisible()
+    expect(screen.queryByTestId("auth-connected-apps")).toBeNull()
+  })
+
+  it("does not offer Connected apps while connecting apps is off", () => {
+    useCurrentUser.mockReturnValue({ state: confirmedState })
+    renderAuthControl()
+
+    fireEvent.click(screen.getByTestId("auth-account-trigger"))
+
+    expect(screen.getByTestId("auth-export-data")).toBeVisible()
+    expect(screen.queryByTestId("auth-connected-apps")).toBeNull()
   })
 
   it("closes Export data when the dialog asks to, and opens it again from the menu", async () => {

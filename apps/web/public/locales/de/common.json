@@ -3590,5 +3590,42 @@
       "absent": "Gerade nicht in der Datei"
     }
   },
+  "connectedApps": {
+    "title": "Verbundene Apps",
+    "description": "Lass eine KI-App wie Claude deine Charaktere und Kriegsmaschinen lesen.",
+    "addressLabel": "Adresse des Planers",
+    "addressHelp": "Füge sie in der App als eigenen Connector (MCP-Server) ein und melde dich an, wenn du gefragt wirst.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen. Markiere die Adresse und kopiere sie selbst.",
+    "listTitle": "Apps mit Zugriff",
+    "empty": "Keine verbundenen Apps.",
+    "loadFailed": "Deine verbundenen Apps konnten nicht geladen werden.",
+    "connectedAt": "Verbunden {{when}}",
+    "lastUsedAt": "Zuletzt verwendet {{when}}",
+    "disconnect": "Trennen",
+    "disconnectApp": "{{name}} trennen",
+    "disconnectTitle": "{{name}} trennen?",
+    "disconnectBody": "{{name}} kann deine Daten dann nicht mehr lesen. Um die App wieder zu nutzen, verbinde sie dort erneut.",
+    "disconnected": "{{name}} getrennt",
+    "disconnectFailed": "Die App konnte nicht getrennt werden. Versuch es erneut.",
+    "cancel": "Abbrechen",
+    "done": "Fertig"
+  },
+  "connectApp": {
+    "pageTitle": "App verbinden",
+    "loading": "Anfrage wird geladen",
+    "title": "{{name}} mit deinem Planer verbinden?",
+    "access": "{{name}} kann dann deine Charaktere und Kriegsmaschinen lesen: Ränge, Sterne, Stufen, Fähigkeiten und Splitter. Ändern kann die App nichts.",
+    "duration": "Der Zugriff endet, wenn du die App trennst oder sie 30 Tage nicht genutzt wird.",
+    "returnsTo": "Danach kehrst du zu {{host}} zurück.",
+    "onThisComputer": "{{name}} läuft auf diesem Computer. Mach nur weiter, wenn du die App selbst gestartet hast.",
+    "connect": "{{name}} verbinden",
+    "cancel": "Abbrechen",
+    "answerFailed": "Deine Antwort konnte nicht gesendet werden. Versuch es erneut.",
+    "loadFailed": "Die Anfrage konnte nicht geladen werden.",
+    "invalidTitle": "Dieser Link funktioniert nicht",
+    "invalidBody": "Geh zurück zur App und verbinde sie von dort erneut."
+  },
   "offersLink": "Angebote ansehen"
 }

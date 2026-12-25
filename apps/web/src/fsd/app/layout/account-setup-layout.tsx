@@ -11,9 +11,11 @@ import { PostHogProvider } from "../providers"
 import { signOut, useActiveAccountId } from "@/shared/auth"
 
 import { AppLogo } from "./app-logo"
+import { useDocumentHead } from "./use-document-head"
 
 /**
- * Minimal chrome for account setup, deliberately NOT the app shell.
+ * Minimal chrome for account setup, deliberately NOT the app shell. `/connect` (an AI app asking to
+ * be connected) uses it too: it asks one question and leaves, so the shell would only distract.
  *
  * A user on this screen has no configured API key, so every shell affordance is either a trap or
  * noise: the nav links lead to protected routes that bounce straight back here, the create-goal and
@@ -29,15 +31,16 @@ import { AppLogo } from "./app-logo"
  * setup path must not be trapped), and belongs to every step alike, so the persistent header is a
  * better home for it than a screen that varies per step.
  */
-// Setup is deliberately not a nav item, so its analytics route group is set literally here.
-export function AccountSetupLayout() {
+// Neither is a nav item, so the route says which analytics route group it is.
+export function AccountSetupLayout({ routeGroup }: { routeGroup: string }) {
   const { t } = useTranslation()
   const { instance } = useMsal()
   const accountId = useActiveAccountId()
   const [isSigningOut, setIsSigningOut] = useState(false)
+  useDocumentHead(undefined, t("app.name"))
 
   return (
-    <PostHogProvider routeGroup="/setup">
+    <PostHogProvider routeGroup={routeGroup}>
       <div className="flex min-h-svh flex-col bg-background text-foreground">
         <header className="flex items-center justify-between gap-2 border-b bg-topbar px-4 py-3">
           <div className="flex items-center gap-2">

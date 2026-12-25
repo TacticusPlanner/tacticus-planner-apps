@@ -34,7 +34,10 @@ function renderLayout() {
   return render(
     <MemoryRouter initialEntries={["/setup"]}>
       <Routes>
-        <Route element={<AccountSetupLayout />} path="/setup">
+        <Route
+          element={<AccountSetupLayout routeGroup="/setup" />}
+          path="/setup"
+        >
           <Route index element={<div data-testid="setup-outlet" />} />
         </Route>
       </Routes>

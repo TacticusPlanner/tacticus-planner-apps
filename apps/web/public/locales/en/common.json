@@ -3590,5 +3590,42 @@
       "absent": "Not in the file right now"
     }
   },
+  "connectedApps": {
+    "title": "Connected apps",
+    "description": "Let an AI app such as Claude read your characters and Machines of War.",
+    "addressLabel": "Planner address",
+    "addressHelp": "Paste it into the app as a custom connector (MCP server), then sign in when asked.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the address and copy it yourself.",
+    "listTitle": "Apps with access",
+    "empty": "No connected apps.",
+    "loadFailed": "Couldn't load your connected apps.",
+    "connectedAt": "Connected {{when}}",
+    "lastUsedAt": "Last used {{when}}",
+    "disconnect": "Disconnect",
+    "disconnectApp": "Disconnect {{name}}",
+    "disconnectTitle": "Disconnect {{name}}?",
+    "disconnectBody": "{{name}} will no longer be able to read your data. To use it again, connect it again from the app.",
+    "disconnected": "{{name}} disconnected",
+    "disconnectFailed": "Couldn't disconnect the app. Try again.",
+    "cancel": "Cancel",
+    "done": "Done"
+  },
+  "connectApp": {
+    "pageTitle": "Connect an app",
+    "loading": "Loading request",
+    "title": "Connect {{name}} to your planner?",
+    "access": "{{name}} will be able to read your characters and Machines of War: ranks, stars, levels, abilities and shards. It can't change anything.",
+    "duration": "Access ends when you disconnect the app, or after 30 days without use.",
+    "returnsTo": "You return to {{host}} afterwards.",
+    "onThisComputer": "{{name}} runs on this computer. Continue only if you started it yourself.",
+    "connect": "Connect {{name}}",
+    "cancel": "Cancel",
+    "answerFailed": "Couldn't send your answer. Try again.",
+    "loadFailed": "Couldn't load the request.",
+    "invalidTitle": "This link doesn't work",
+    "invalidBody": "Go back to the app and connect it again from there."
+  },
   "offersLink": "See offers"
 }

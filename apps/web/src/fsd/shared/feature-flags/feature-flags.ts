@@ -5,5 +5,4 @@
  * environment's Azure App Configuration store (`appcs-tp-stg`,
  * `appcs-tp-prod`). Delete it once the feature has shipped everywhere.
  */
-// No feature is hidden right now.
-export type FeatureFlag = never
+export type FeatureFlag = "ConnectedApps"
