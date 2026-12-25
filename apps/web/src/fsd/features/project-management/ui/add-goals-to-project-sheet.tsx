@@ -3,7 +3,6 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { Plus } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -26,6 +25,7 @@ import {
 } from "@/entities/project"
 import type { ProjectSummary } from "@/entities/project"
 import { apiErrorText } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   GroupByControl,
   RankBadge,

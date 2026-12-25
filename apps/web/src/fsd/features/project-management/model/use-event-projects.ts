@@ -1,7 +1,6 @@
-import { useIsAuthenticated } from "@azure/msal-react"
-
 import type { ProjectSummary } from "@/entities/project"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { useProjectsWithGoals } from "./use-projects-with-goals"
 
 /** The projects targeting one Legendary Event: active (and paused) ones listed, archived ones counted

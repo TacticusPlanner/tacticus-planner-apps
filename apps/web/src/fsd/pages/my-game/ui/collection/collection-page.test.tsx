@@ -548,7 +548,7 @@ describe.each([
     ])
   })
 
-  it("greys out every unit and asks an anonymous visitor to sign in", () => {
+  it("greys out every unit and asks an anonymous visitor to sign in", async () => {
     ready({ state: "anonymous" })
     renderPage(width)
 
@@ -565,7 +565,7 @@ describe.each([
     ).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByTestId("collection-sign-in"))
-    expect(msal.loginRedirect).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(msal.loginRedirect).toHaveBeenCalledTimes(1))
 
     // Without a roster the summary and owned-tile steps are left out.
     expectTourTargetsExist(form)

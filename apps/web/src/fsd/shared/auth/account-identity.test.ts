@@ -2,10 +2,9 @@ import type { AccountInfo } from "@azure/msal-browser"
 import { describe, expect, it } from "vitest"
 
 import {
-  getAccountEmail,
-  getAccountObjectId,
   getPlannerAccountId,
   getSignInMethod,
+  toSignedInAccount,
 } from "./account-identity"
 
 function account(
@@ -44,45 +43,50 @@ describe("getSignInMethod", () => {
   })
 })
 
-describe("getAccountEmail", () => {
+describe("toSignedInAccount: email", () => {
   it("prefers the email claim", () => {
     expect(
-      getAccountEmail(
+      toSignedInAccount(
         account(GENERATED_UPN, { idp: "google.com", email: "me@gmail.com" })
-      )
+      ).email
     ).toBe("me@gmail.com")
   })
 
   it("falls back to the username for a local account", () => {
-    expect(getAccountEmail(account("me@example.com", {}))).toBe(
+    expect(toSignedInAccount(account("me@example.com", {})).email).toBe(
       "me@example.com"
     )
   })
 
   it("never shows a Google user's generated username", () => {
-    expect(getAccountEmail(account(GENERATED_UPN, { idp: "google.com" }))).toBe(
-      null
-    )
+    expect(
+      toSignedInAccount(account(GENERATED_UPN, { idp: "google.com" })).email
+    ).toBe(null)
   })
 })
 
-describe("getAccountObjectId", () => {
+describe("toSignedInAccount: objectId", () => {
   it("is the oid claim when the ID token has one", () => {
     expect(
-      getAccountObjectId(account("me@example.com", { oid: "oid-from-token" }))
+      toSignedInAccount(account("me@example.com", { oid: "oid-from-token" }))
+        .objectId
     ).toBe("oid-from-token")
   })
 
   it("falls back to localAccountId without an ID token or oid", () => {
-    expect(getAccountObjectId(account("me@example.com"))).toBe("local")
-    expect(getAccountObjectId(account("me@example.com", {}))).toBe("local")
+    expect(toSignedInAccount(account("me@example.com")).objectId).toBe("local")
+    expect(toSignedInAccount(account("me@example.com", {})).objectId).toBe(
+      "local"
+    )
   })
 })
 
 describe("getPlannerAccountId", () => {
   it("prefixes the Entra object id with tp-", () => {
     expect(
-      getPlannerAccountId(account("me@example.com", { oid: "oid-from-token" }))
+      getPlannerAccountId(
+        toSignedInAccount(account("me@example.com", { oid: "oid-from-token" }))
+      )
     ).toBe("tp-oid-from-token")
   })
 })

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { goalQueries } from "../api/goal.queries"
 import { resolveGoalLinks } from "./goal-links"
 import { inFlightInGlobalOrder } from "./goal-order"

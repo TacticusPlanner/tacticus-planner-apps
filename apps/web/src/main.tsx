@@ -7,9 +7,11 @@ import { App } from "@/app"
 import { AuthProvider, I18nProvider, QueryProvider } from "@/app/providers"
 import { installForeignDomGuard } from "@/app/boot/foreign-dom-guard"
 import { installPreloadErrorRecovery } from "@/app/boot/stale-build-recovery"
+import { createAppRouter } from "@/app/routes/app-router"
 import { listenForInstallPrompt } from "@/widgets/app-install"
 import {
   claimAccountLocalData,
+  getSignedInAccountId,
   initializeAuthentication,
   startSilentSignInOnce,
 } from "@/shared/auth"
@@ -35,10 +37,11 @@ async function bootstrap() {
   await migrateStorageOnStart()
   const msalInstance = await initializeAuthentication()
   // Before anything reads the player data: a copy left by a different account is dropped.
-  await claimAccountLocalData(msalInstance.getActiveAccount()?.homeAccountId)
+  await claimAccountLocalData(getSignedInAccountId(msalInstance))
   // Before the first render, so the first API call (GET /account) finds the restore already in flight
   // and waits on it instead of racing a second hidden sign-in frame against it.
   startSilentSignInOnce(msalInstance)
+  const router = createAppRouter()
 
   createRoot(
     required(document.getElementById("root"), "the #root element")
@@ -52,7 +55,7 @@ async function bootstrap() {
                 {/* 300 ms before the first tooltip, then instant while moving between triggers,
                     so dense grids don't flash one on every mouse move. */}
                 <TooltipProvider delayDuration={300}>
-                  <App />
+                  <App router={router} />
                 </TooltipProvider>
               </TourProvider>
             </ThemeProvider>

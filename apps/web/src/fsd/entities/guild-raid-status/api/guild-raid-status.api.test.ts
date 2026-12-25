@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 vi.mock("@/shared/auth", () => ({
-  acquireAccessToken: () => Promise.resolve("access-token"),
+  authorizedFetch: (request: Request) => fetch(request),
 }))
 vi.mock("@/shared/config", () => ({
   getRequiredEnvironmentValue: () => "https://api.example",

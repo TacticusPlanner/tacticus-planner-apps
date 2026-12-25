@@ -12,9 +12,7 @@ import {
 } from "@workspace/ui/components/popover"
 import { Spinner } from "@workspace/ui/components/spinner"
 
-import { useIsAuthenticated } from "@azure/msal-react"
-
-import { useSignInRedirect } from "@/shared/auth"
+import { useSignInRedirect, useIsAuthenticated } from "@/shared/auth"
 import {
   DISCORD_INVITE_URL,
   GITHUB_ORG_URL,

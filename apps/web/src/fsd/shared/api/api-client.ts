@@ -2,7 +2,7 @@ import createClient from "openapi-fetch"
 import type { Client, Middleware } from "openapi-fetch"
 
 import { getRequiredEnvironmentValue } from "../config"
-import { acquireAccessToken } from "../auth"
+import { authorizedFetch } from "../auth"
 
 import type { components, paths } from "./schema"
 
@@ -188,7 +188,8 @@ const isNamed = (error: unknown, name: string) =>
   (error instanceof DOMException || error instanceof Error) &&
   error.name === name
 
-/** Why fetch rejected, or null when the caller cancelled the request (an unmounted query). */
+/** Why fetch rejected, or null when it did not: the caller cancelled the request (an unmounted query),
+ *  or the player has to sign in first. */
 function networkCauseOf(
   error: unknown,
   signal: AbortSignal
@@ -202,6 +203,9 @@ function networkCauseOf(
     return "timeout"
   }
   if (signal.aborted || isNamed(error, "AbortError")) return null
+  // fetch itself rejects with a TypeError. Anything else is `authorizedFetch` finding no usable sign-in,
+  // which callers act on as it is.
+  if (!(error instanceof TypeError)) return null
   return navigator.onLine === false ? "offline" : "network"
 }
 
@@ -228,22 +232,16 @@ const errors: Middleware = {
   },
 }
 
-// Bearer token on the way out.
-const auth: Middleware = {
-  async onRequest({ request }) {
-    request.headers.set("Authorization", `Bearer ${await acquireAccessToken()}`)
-    return request
-  },
-}
-
-function createApiClient(): Client<paths> {
+function createApiClient(
+  send: (request: Request) => Promise<Response>
+): Client<paths> {
   return createClient<paths>({
     baseUrl: getRequiredEnvironmentValue("VITE_API_BASE_URL").replace(
       /\/$/,
       ""
     ),
     headers: { Accept: "application/json" },
-    fetch: (request) => globalThis.fetch(request),
+    fetch: send,
   })
 }
 
@@ -253,18 +251,18 @@ function createApiClient(): Client<paths> {
  * rest of the config, and `fetch` is looked up per request so a test's stubbed `fetch` is the one used.
  */
 export function apiClient(): Client<paths> {
-  const client = createApiClient()
-  client.use(auth, errors)
+  const client = createApiClient(authorizedFetch)
+  client.use(errors)
   return client
 }
 
 /**
- * The typed client for the API's anonymous routes (a shared roster): no bearer token, so a signed-out
+ * The typed client for the API's anonymous routes (a shared roster): no credentials, so a signed-out
  * visitor can call them and a signed-in one is not identified to the owner's data. Failures throw the
  * same `ApiError` as `apiClient`.
  */
 export function publicApiClient(): Client<paths> {
-  const client = createApiClient()
+  const client = createApiClient((request) => globalThis.fetch(request))
   client.use(errors)
   return client
 }

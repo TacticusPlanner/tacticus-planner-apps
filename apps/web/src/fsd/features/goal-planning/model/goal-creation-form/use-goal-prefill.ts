@@ -1,7 +1,7 @@
-import { useIsAuthenticated } from "@azure/msal-react"
 import type { UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { toByUnitId, usePlayerChunk } from "@/shared/local-data"
 import { readyData } from "@/shared/lib"
 

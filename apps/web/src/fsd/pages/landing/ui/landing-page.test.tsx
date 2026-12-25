@@ -12,6 +12,7 @@ vi.mock("react-i18next", () => ({
 }))
 
 vi.mock("@/shared/auth", () => ({
+  useIsAuthenticated: () => isAuthenticated(),
   useSignInRedirect: () => ({ ...signInState(), signIn, signUp }),
 }))
 
@@ -24,10 +25,6 @@ vi.mock("@/features/v1-import", () => ({
     { key: "goals", label: "goals.v1Import.parts.goals" },
     { key: "teams", label: "goals.v1Import.parts.teams" },
   ],
-}))
-
-vi.mock("@azure/msal-react", () => ({
-  useIsAuthenticated: () => isAuthenticated(),
 }))
 
 import { LandingPage } from "./landing-page"

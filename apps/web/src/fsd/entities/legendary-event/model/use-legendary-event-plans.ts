@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { legendaryEventPlanQueries } from "../api/legendary-event-plan.queries"
 import type { LegendaryEventPlan } from "./plan.types"
 import { useQueryReadState } from "@/shared/lib"

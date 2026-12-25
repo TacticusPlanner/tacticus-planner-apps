@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { X } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -12,6 +11,7 @@ import {
 } from "@workspace/ui/components/select"
 
 import { useAnalyticsActions } from "@/shared/analytics"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useNumberFormat, useUrlQuery } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"
 import {

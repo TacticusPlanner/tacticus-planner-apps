@@ -1,6 +1,5 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import type { UnitId } from "@workspace/game-domain"
 
 import {
@@ -15,6 +14,7 @@ import {
   mapUpgradeStorageToDomain,
 } from "@/entities/rank-lookup"
 import { usePlanningSettings } from "@/entities/planning-setting"
+import { useIsAuthenticated } from "@/shared/auth"
 import { combineReadStates } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 

@@ -13,11 +13,11 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { useSearchParams } from "react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { watchCloseRequest } from "@workspace/ui/hooks/use-close-on-back"
 
 import { accountQueries, useCurrentUser } from "@/entities/account"
+import { useIsAuthenticated } from "@/shared/auth"
 import { safeStorage, storageKeys } from "@/shared/lib"
 import { useTheme } from "@/shared/theme"
 import type { Theme } from "@/shared/theme"

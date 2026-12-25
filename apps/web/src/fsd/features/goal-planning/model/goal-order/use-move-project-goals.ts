@@ -2,7 +2,6 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { useQueryClient } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import {
   goalOrderConflict,
@@ -13,6 +12,7 @@ import {
 import type { GoalListResponse } from "@/entities/goal"
 import { apiErrorText } from "@/shared/api"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { moveProjectGoals } from "./project-moves"
 import type { ProjectGoalsPlacement } from "./project-moves"
 import { adoptOrder } from "./use-goal-order-actions"

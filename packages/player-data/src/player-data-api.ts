@@ -21,6 +21,9 @@ export type PlayerDataClient = {
   getChunk: (chunk: PlayerDataManifestChunk) => Promise<PlayerDataChunkEnvelope>
 }
 
+/** `fetch` that adds the signed-in player's credentials. */
+export type AuthorizedFetch = (url: URL, init: RequestInit) => Promise<Response>
+
 const syncPath = "/api/v1/player-data/sync"
 
 /** Whether a failed sync is the API's 422 `tacticusApiKeyForbidden`: Tacticus refused the saved key. */
@@ -41,15 +44,15 @@ async function isKeyRejected(response: Response): Promise<boolean> {
 
 /**
  * Authenticated HTTP client for the per-profile player-data API. Unlike the anonymous game-catalog
- * client, every request attaches a bearer token — the caller supplies a `getAccessToken` provider
- * (e.g. wrapping MSAL's `acquireTokenSilent`) so this package stays decoupled from any specific auth
- * library. Every response is zod-validated at this (untrusted) boundary; a malformed payload throws.
+ * client, every request is made as the signed-in player: the caller supplies the `authorizedFetch` that
+ * adds the credentials, so this package stays decoupled from how the app signs in. Every response is
+ * zod-validated at this (untrusted) boundary; a malformed payload throws.
  */
 export class PlayerDataHttpClient implements PlayerDataClient {
   private readonly baseUrl: string
-  private readonly getAccessToken: () => Promise<string>
+  private readonly authorizedFetch: AuthorizedFetch
 
-  constructor(baseUrl: string, getAccessToken: () => Promise<string>) {
+  constructor(baseUrl: string, authorizedFetch: AuthorizedFetch) {
     const trimmed = baseUrl.trim()
 
     if (!trimmed) {
@@ -57,11 +60,11 @@ export class PlayerDataHttpClient implements PlayerDataClient {
     }
 
     this.baseUrl = trimmed
-    this.getAccessToken = getAccessToken
+    this.authorizedFetch = authorizedFetch
   }
 
   async triggerSync(): Promise<PlayerDataManifest> {
-    const response = await this.authorizedFetch(syncPath, { method: "POST" })
+    const response = await this.request(syncPath, { method: "POST" })
 
     if (response.status === 429) {
       const seconds = Number(response.headers.get("Retry-After") ?? NaN)
@@ -91,7 +94,7 @@ export class PlayerDataHttpClient implements PlayerDataClient {
   async getChunk(
     chunk: PlayerDataManifestChunk
   ): Promise<PlayerDataChunkEnvelope> {
-    const response = await this.authorizedFetch(chunk.url)
+    const response = await this.request(chunk.url)
 
     if (!response.ok) {
       throw new Error(
@@ -132,20 +135,16 @@ export class PlayerDataHttpClient implements PlayerDataClient {
     return { ...envelope.data, data: payload.data }
   }
 
-  private async authorizedFetch(
+  private async request(
     path: string,
     init: RequestInit = {}
   ): Promise<Response> {
-    // Chunk paths come from the sync manifest; the token must only ever reach the API itself.
+    // Chunk paths come from the sync manifest; the credentials must only ever reach the API itself.
     const url = new URL(path, this.baseUrl)
     if (url.origin !== new URL(this.baseUrl).origin) {
-      throw new Error(`Refusing to send the access token to ${url.origin}`)
+      throw new Error(`Refusing to send credentials to ${url.origin}`)
     }
 
-    const accessToken = await this.getAccessToken()
-    const headers = new Headers(init.headers)
-    headers.set("Authorization", `Bearer ${accessToken}`)
-
-    return fetch(url, { ...init, headers })
+    return this.authorizedFetch(url, init)
   }
 }

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { projectQueries } from "../api/project.queries"
 import type { ProjectSummary } from "./types"
 import { apiErrorText } from "@/shared/api"

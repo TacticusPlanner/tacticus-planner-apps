@@ -3,11 +3,9 @@ import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { Navigate, useLocation, useSearchParams } from "react-router"
 
-import { InteractionStatus } from "@azure/msal-browser"
-import { useIsAuthenticated, useMsal } from "@azure/msal-react"
-
 import { LandingPage } from "@/pages/landing"
 import type { SignInRequired } from "@/pages/landing"
+import { useAuthInteractionInProgress, useIsAuthenticated } from "@/shared/auth"
 
 import { BootScreen } from "../boot/boot-screen"
 import { navItems, subItemLabel } from "../layout/nav-items"
@@ -53,12 +51,12 @@ export function AuthenticatedRoute({ children }: { children: ReactNode }) {
 
 export function LandingRoute() {
   const isAuthenticated = useIsAuthenticated()
-  const { inProgress } = useMsal()
+  const interactionInProgress = useAuthInteractionInProgress()
   const [searchParams] = useSearchParams()
   const next = searchParams.get("next")
   const signedInDuringVisit = useSignedInDuringVisit()
 
-  if (inProgress !== InteractionStatus.None) {
+  if (interactionInProgress) {
     return <AuthResolving />
   }
 
