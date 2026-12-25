@@ -37,6 +37,7 @@ import { UnitPowerValue } from "../unit/unit-power-value"
 import { UnitTabs } from "../unit/unit-tabs"
 import { RelatedUnitsLinks } from "../unit/related-units-links"
 import { relatedUnits } from "../../model/unit/related-units"
+import { CHARACTER_UNIT_TABS } from "../../model/unit/unit-page-tabs"
 import { useUnitTab } from "../../model/unit/use-unit-tab"
 import { useCharacterUnitTutorial } from "./character-unit.tutorial"
 import { CharacterUnitDetails } from "./character-unit-details"
@@ -57,8 +58,6 @@ import {
 import type { ShownValues } from "../../model/character-unit/character-unit.view-model"
 
 const CHARACTERS_PATH = "/library/characters"
-const TABS = ["details", "rankup"] as const
-
 /** `/library/characters/:entityId`: one character's unit page. */
 export function CharacterUnitPage() {
   const { entityId } = useParams()
@@ -138,7 +137,7 @@ function CharacterUnit({
   const related = relatedUnits(catalog.characters, character, (unit) =>
     t(`characters:${unit.id}`, { defaultValue: unit.name })
   )
-  const [tab, setTab] = useUnitTab(TABS)
+  const [tab, setTab] = useUnitTab(CHARACTER_UNIT_TABS)
 
   // --- Player data -----------------------------------------------------------------------------
   // Signed out, the player reads are ignored (sign-out deletes the player database anyway).

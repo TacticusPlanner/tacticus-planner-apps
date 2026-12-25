@@ -2,7 +2,8 @@ import type { ResolvedRaidBossEncounterLocation } from "@/entities/raid-boss"
 
 /** The page's URL state (`raid-boss-library`): the path entity, `tab`, `season`, `comp` and the
  *  season-board encounter context `tier`/`set`/`encounter`. Pure helpers over search params. */
-export type RaidBossesTab = "details" | "seasons" | "meta"
+export const RAID_BOSSES_TABS = ["details", "seasons", "meta"] as const
+export type RaidBossesTab = (typeof RAID_BOSSES_TABS)[number]
 
 const CONTEXT_KEYS = ["tier", "set", "encounter"] as const
 

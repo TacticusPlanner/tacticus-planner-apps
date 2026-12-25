@@ -245,8 +245,8 @@ type LegendaryEventPlanWizardStepEvent = {
   step: "target" | "upgrades" | "teams" | "review"
 }
 
-/** An event page tab was shown: on opening the page and on each tab change, which page views
- *  can't tell apart (the route pattern drops the tab) (LE audit 4, X1). */
+/** An event page tab was shown: on opening the page and on each tab change. Page views name the
+ *  tab in the path, but not the event or the tab a bare event path opened (LE audit 4, X1). */
 type LegendaryEventTabViewedEvent = {
   type: "legendary_event_tab_viewed"
   eventId: string

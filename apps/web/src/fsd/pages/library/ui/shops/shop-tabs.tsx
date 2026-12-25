@@ -5,8 +5,8 @@ import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
 
 import { EntityIcon, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 
-import { LIBRARY_SHOP_IDS } from "../../model/shops/use-library-shops"
-import type { LibraryShopId } from "../../model/shops/use-library-shops"
+import { LIBRARY_SHOP_IDS } from "../../model/shops/library-shop-ids"
+import type { LibraryShopId } from "../../model/shops/library-shop-ids"
 
 /** The shop tabs under the page toolbar's day select, on every viewport: left-aligned underline
  *  tabs that scroll sideways on a phone (ui-style-guide rule 4). `children` is the selected shop's

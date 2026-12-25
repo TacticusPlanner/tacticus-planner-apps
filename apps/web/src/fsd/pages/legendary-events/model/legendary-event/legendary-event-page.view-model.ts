@@ -36,6 +36,7 @@ import type {
   ReadState,
   RewardProjection,
 } from "@/entities/legendary-event"
+import type { LegendaryEventTab } from "./legendary-event-tabs"
 import { nextPointsMilestone } from "../../lib/next-points-milestone"
 import type { NextPointsMilestone } from "../../lib/next-points-milestone"
 import type { RunHistory } from "../../lib/run-history"
@@ -96,21 +97,6 @@ export interface RunInputsViewModel {
   /** The resolved runs the drawer labels Done / Now / Planned against. */
   runs: LegendaryEventRunResolution
 }
-
-/** The page's tab strip (design D3): Overview (lane summary, notes), Teams (the Event board with
- *  every lane's teams, then the eligibility leaderboard), Plan (forecast, token plan, upgrade
- *  impact, battles) and the run tab (Current, Next or Last run by lifecycle: next tokens, run
- *  status, progress grid, last run). */
-export const LEGENDARY_EVENT_TABS = [
-  "overview",
-  "teams",
-  "progress",
-  "plan",
-  "run",
-  "leaderboards",
-] as const
-
-export type LegendaryEventTab = (typeof LEGENDARY_EVENT_TABS)[number]
 
 export interface LegendaryEventPageViewModel {
   event: LegendaryEvent

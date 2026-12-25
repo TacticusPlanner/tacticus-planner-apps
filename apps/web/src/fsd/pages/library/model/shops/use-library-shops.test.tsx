@@ -42,7 +42,9 @@ describe("useLibraryShops equipment names", () => {
       I_Crit_C001: "Kampfmesser",
     })
 
-    const { result } = renderHook(() => useLibraryShops())
+    const { result } = renderHook(() => useLibraryShops(), {
+      route: "/library/shops",
+    })
     const labels = () =>
       result.current.status === "ready"
         ? result.current.slots[0]!.rewards.map((reward) => reward.label)
@@ -62,5 +64,30 @@ describe("useLibraryShops equipment names", () => {
       "Balanced Combat Knife",
       "I Crit Z999",
     ])
+  })
+})
+
+describe("useLibraryShops selected shop", () => {
+  const seed = () =>
+    seedGameCatalog({
+      shops: [guildShop, { ...guildShop, id: "war" }],
+      equipment: [{ id: "I_Crit_C001", name: "Combat Knife" }],
+    })
+  const shopIn = (result: { current: ReturnType<typeof useLibraryShops> }) =>
+    result.current.status === "ready" ? result.current.shopId : null
+
+  it("opens the shop a link names, and Guild for one it doesn't know", async () => {
+    await seed()
+    const linked = renderHook(() => useLibraryShops(), {
+      route: "/library/shops",
+      initialEntries: ["/library/shops?shop=war"],
+    })
+    await waitFor(() => expect(shopIn(linked.result)).toBe("war"))
+
+    const unknown = renderHook(() => useLibraryShops(), {
+      route: "/library/shops",
+      initialEntries: ["/library/shops?shop=typed"],
+    })
+    await waitFor(() => expect(shopIn(unknown.result)).toBe("guild"))
   })
 })

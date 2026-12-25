@@ -1,10 +1,7 @@
 import { deriveLegendaryEventLifecycle } from "@/entities/legendary-event"
 import type { LegendaryEventSchedule } from "@/entities/legendary-event"
 
-/** Which list the Tier List page shows, kept in the URL query (`list`). */
-export type TierListKind = "heroes" | "enemies"
-
-export const TIER_LIST_KINDS: readonly TierListKind[] = ["heroes", "enemies"]
+import type { TierListKind } from "./tier-list-kinds"
 
 export function parseTierListKind(params: URLSearchParams): TierListKind {
   return params.get("list") === "enemies" ? "enemies" : "heroes"

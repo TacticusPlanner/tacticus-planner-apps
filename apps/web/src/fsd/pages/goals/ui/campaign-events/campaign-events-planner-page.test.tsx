@@ -211,6 +211,17 @@ describe("Campaign Events planner page", () => {
     expect(list).toHaveTextContent("40% of needs")
   })
 
+  it("opens the tab a link names", async () => {
+    render(<CampaignEventsPlannerPage />, {
+      route: "/plan/campaign-events",
+      initialEntries: ["/plan/campaign-events?track=extremis"],
+    })
+
+    expect(
+      await screen.findByTestId("campaign-events-planner-tab-extremis")
+    ).toHaveAttribute("data-state", "active")
+  })
+
   it("shows a battle the player has not reached as locked and links to the event progress", async () => {
     const user = userEvent.setup()
     usePlanInsights.mockReturnValue(

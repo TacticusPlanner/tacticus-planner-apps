@@ -20,8 +20,8 @@ import {
   ToolbarField,
 } from "@/shared/ui"
 
-import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-page.view-model"
-import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-page.view-model"
+import { LEGENDARY_EVENT_TABS } from "../../model/legendary-event/legendary-event-tabs"
+import type { LegendaryEventTab } from "../../model/legendary-event/legendary-event-tabs"
 import type { LaneSelection } from "../../model/legendary-event/use-lane-selection"
 import {
   LE_LANES_HEIGHT_VAR,

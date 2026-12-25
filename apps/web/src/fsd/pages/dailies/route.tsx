@@ -3,8 +3,10 @@ import { lazy } from "react"
 import { Navigate, useLocation, useParams } from "react-router"
 import type { RouteObject } from "react-router"
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import { redirectOnlyHandle, tabQueryHandle } from "@/shared/analytics"
 import { preloadOnMatch } from "@/shared/lib"
+
+import { EVENT_SHOP_TABS } from "./model/event-shop-route"
 
 // The section layout, lazy-loaded by app/routes.tsx (exported from here so the page's public API
 // never statically pulls the layout into the entry chunk).
@@ -104,5 +106,10 @@ export const eventShopRoutes: RouteObject[] = [
     path: ":eventId",
     element: <EventShopPage />,
     loader: preloadOnMatch(loadEventShopPage),
+    handle: tabQueryHandle({
+      param: "tab",
+      tabs: EVENT_SHOP_TABS,
+      defaultTab: "shop",
+    }),
   },
 ]

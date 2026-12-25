@@ -35,6 +35,7 @@ import { UnitNavBar } from "../unit/unit-nav-bar"
 import { UnitPowerValue } from "../unit/unit-power-value"
 import { UnitTabs } from "../unit/unit-tabs"
 import { useSyncedCatalogDataset } from "../../model/unit/use-catalog-dataset"
+import { MOW_UNIT_TABS } from "../../model/unit/unit-page-tabs"
 import { useUnitTab } from "../../model/unit/use-unit-tab"
 import { MowMythicPanel } from "./mow-mythic-panel"
 import { MowUnitDetails } from "./mow-unit-details"
@@ -61,8 +62,6 @@ import type {
 import { MowUpgradesTab } from "./mow-upgrades-tab"
 import { useMowPlayerData } from "../../model/mow-unit/use-mow-player-data"
 import { useMowUpgradeRanges } from "../../model/mow-unit/use-mow-upgrade-ranges"
-
-const TABS = ["details", "upgrades"] as const
 
 /** `/library/machines-of-war/:entityId`: one Machine of War's unit page. */
 const noMythicLevels: MythicLevels = new Map()
@@ -152,7 +151,7 @@ function MowUnit({
       faction: t(`factions:${mow.faction}`, { defaultValue: mow.faction }),
     }),
   })
-  const [tab, setTab] = useUnitTab(TABS)
+  const [tab, setTab] = useUnitTab(MOW_UNIT_TABS)
 
   // --- Player data -----------------------------------------------------------------------------
   const {

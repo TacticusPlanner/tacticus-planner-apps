@@ -28,10 +28,10 @@ import { EmptyState, PageTabsList, PageTabsTrigger } from "@/shared/ui"
 import { NpcTierListView } from "./npc-tier-list-view"
 import { TierListLegend } from "./tier-list-legend"
 import {
-  TIER_LIST_KINDS,
   parseTierListKind,
   tierListKindSearchParams,
 } from "../../model/tier-list/npc-tier-list.view-model"
+import { TIER_LIST_KINDS } from "../../model/tier-list/tier-list-kinds"
 import { TierListFilters } from "./tier-list-filters"
 import { useTierListTutorial } from "./tier-list.tutorial"
 import {

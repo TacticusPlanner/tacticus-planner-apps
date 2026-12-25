@@ -160,6 +160,30 @@ describe("sanitizeCapture", () => {
     })
   })
 
+  it.each([
+    ["/library/shops/war", "?shop=war", "/library/shops", ""],
+    ["/library/shops", "", "/library/shops/war", "?shop=war"],
+  ])("labels a metric measured on %s with it after a tab switch", (...args) => {
+    const [route, query, nextRoute, nextQuery] = args
+    // The user switched tab before the metric was sent: same path, another query.
+    setReportedRoutePattern(route, "/library/shops", query)
+    setReportedRoutePattern(nextRoute, "/library/shops", nextQuery)
+    const measuredOn = `https://tacticusplanner.app/library/shops${query}`
+
+    const { properties } = sanitizeCapture(
+      capture({
+        event: "$web_vitals",
+        properties: {
+          $current_url: measuredOn,
+          $web_vitals_LCP_event: { name: "LCP", $current_url: measuredOn },
+        },
+      })
+    )
+
+    expect(properties.web_vitals_lcp_route).toBe(route)
+    expect(properties.$pathname).toBe(route)
+  })
+
   it("falls back to the current pattern for a path never reported", () => {
     setReportedRoutePattern("/legendary-events/:eventId", "/legendary-events/1")
 
@@ -289,6 +313,31 @@ describe("sanitizeCapture", () => {
 
       expect(properties.web_vitals_inp_route).toBe("/plan/goals")
       expect(properties.$pathname).toBe("/plan/goals")
+    })
+
+    it("tells an event page's tabs apart", () => {
+      visit("/legendary-events/:eventId/run", 1000)
+      recordInteraction(7, 260, 1500)
+      visit("/legendary-events/:eventId/plan", 5000)
+      recordInteraction(8, 120, 6000)
+      const planUrl =
+        "https://tacticusplanner.app/legendary-events/:eventId/plan"
+
+      const { properties } = sanitizeCapture(
+        capture({
+          event: "$web_vitals",
+          properties: {
+            $current_url: planUrl,
+            $web_vitals_INP_value: 260,
+            $web_vitals_INP_event: { name: "INP", $current_url: planUrl },
+          },
+        })
+      )
+
+      expect(properties.web_vitals_inp_route).toBe(
+        "/legendary-events/:eventId/run"
+      )
+      expect(properties.$pathname).toBe("/legendary-events/:eventId/run")
     })
 
     it("keeps one label per metric when CLS and INP come from different pages", () => {

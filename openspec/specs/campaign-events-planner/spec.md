@@ -102,3 +102,12 @@ Under the toolbar the page SHALL show, from the events calendar, the campaign ev
 - **GIVEN** the calendar has a campaign event until Dec 15 and a projected one from Jan 28, and live progress says Tyranids is running
 - **WHEN** the player opens the page
 - **THEN** the line reads "Tyranids is running until Dec 15 · Next event starts about Jan 28", and Tyranids' rows show "Running now"
+
+### Requirement: The open track tab is in the address
+
+The page SHALL keep the open tab in the address (`?track=`), without a history entry per switch, so a link and a reload open the same tab. Whole event, the default, SHALL be written as no parameter, and an unknown value SHALL show it.
+
+#### Scenario: Opening a link to a track
+
+- **WHEN** a player opens `/plan/campaign-events?track=extremis`
+- **THEN** the page opens on the Extremis tab

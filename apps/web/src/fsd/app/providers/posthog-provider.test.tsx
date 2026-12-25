@@ -27,8 +27,10 @@ type Match = {
   handle?: unknown
 }
 const matches = vi.fn<() => Match[]>(() => [])
+const search = vi.fn(() => "")
 vi.mock("react-router", () => ({
   useMatches: () => matches(),
+  useLocation: () => ({ search: search() }),
 }))
 
 const identifyUser = vi.fn()
@@ -46,7 +48,11 @@ vi.mock("@/shared/analytics", async (importOriginal) => ({
   }),
 }))
 
-import { redirectOnlyHandle } from "@/shared/analytics"
+import {
+  fixedParamsHandle,
+  redirectOnlyHandle,
+  tabQueryHandle,
+} from "@/shared/analytics"
 import { reportError } from "@/shared/lib"
 
 import { PostHogProvider } from "./posthog-provider"
@@ -83,6 +89,7 @@ afterEach(() => {
   isMobile.mockReturnValue(false)
   isReady.mockReturnValue(true)
   matches.mockReturnValue([])
+  search.mockReturnValue("")
 })
 
 describe("PostHogProvider identity lifecycle", () => {
@@ -168,6 +175,22 @@ describe("PostHogProvider identity lifecycle", () => {
   })
 })
 
+/** The event page's match, as `pages/legendary-events/route.tsx` declares it. */
+function eventTab(eventId: string, tab?: string) {
+  return [
+    {
+      pathname: ["/legendary-events", eventId, tab].filter(Boolean).join("/"),
+      params: { eventId, tab },
+      handle: fixedParamsHandle({ tab: ["plan", "run"] }),
+    },
+  ]
+}
+
+const reportedRoutes = () =>
+  captureEvent.mock.calls.map(
+    ([event]) => (event as { routePattern: string }).routePattern
+  )
+
 describe("PostHogProvider page-view capture", () => {
   it("reports the matched route pattern, not the parameter value, for identified users", () => {
     useCurrentUserMock.mockReturnValue({
@@ -237,6 +260,73 @@ describe("PostHogProvider page-view capture", () => {
     const [event] = captureEvent.mock.calls[0] as [AnalyticsEvent]
     expect(event).toMatchObject({ type: "page_view", routePattern: "/*" })
     expect(JSON.stringify(event)).not.toContain("abc-123")
+  })
+
+  describe("on a route whose tab comes from a fixed list", () => {
+    it("reports each tab as its own route, with the id still a placeholder", () => {
+      useCurrentUserMock.mockReturnValue({
+        state: successState("analytics-id-1"),
+      })
+      matches.mockReturnValue(eventTab("shadowsun"))
+      const { rerender } = renderProvider("/legendary-events")
+      for (const tab of ["run", "plan"]) {
+        matches.mockReturnValue(eventTab("shadowsun", tab))
+        rerender(
+          <PostHogProvider routeGroup="/legendary-events">
+            <div>content</div>
+          </PostHogProvider>
+        )
+      }
+
+      expect(reportedRoutes()).toEqual([
+        "/legendary-events/:eventId",
+        "/legendary-events/:eventId/run",
+        "/legendary-events/:eventId/plan",
+      ])
+    })
+
+    it("keeps the placeholder for a value outside the list", () => {
+      useCurrentUserMock.mockReturnValue({
+        state: successState("analytics-id-1"),
+      })
+      matches.mockReturnValue(eventTab("shadowsun", "typed-by-hand"))
+
+      renderProvider("/legendary-events")
+
+      expect(reportedRoutes()).toEqual(["/legendary-events/:eventId/:tab"])
+    })
+  })
+
+  it("reports a tab kept in the query as its own route, without the query", () => {
+    useCurrentUserMock.mockReturnValue({
+      state: successState("analytics-id-1"),
+    })
+    matches.mockReturnValue([
+      {
+        pathname: "/library/raid-bosses/Hive",
+        params: { entityId: "Hive" },
+        handle: tabQueryHandle({
+          param: "tab",
+          tabs: ["details", "meta"],
+          defaultTab: "details",
+        }),
+      },
+    ])
+    const { rerender } = renderProvider("/library")
+    // The default tab spelled out, and a value that is no tab, are still the same route.
+    for (const query of ["?tab=details", "?tab=typed", "?tab=meta&season=s1"]) {
+      search.mockReturnValue(query)
+      rerender(
+        <PostHogProvider routeGroup="/library">
+          <div>content</div>
+        </PostHogProvider>
+      )
+    }
+
+    expect(reportedRoutes()).toEqual([
+      "/library/raid-bosses/:entityId",
+      "/library/raid-bosses/:entityId/meta",
+    ])
   })
 
   it("derives route_group from the routeGroup prop, one per top-level section", () => {
