@@ -151,7 +151,9 @@ const sumTotal = (
     { copies: 0, value: NO_COST }
   )
 
-/** Slot type, highest rarity, `nameOf` (the displayed name), then highest level. */
+/** Slot type, highest rarity, highest level, then `nameOf` (the displayed name). The first three
+ *  follow the game's Reclaim items screen; how it orders items that tie on them isn't in the game
+ *  data or the synced inventory, so those go by name. */
 export function compareStacks<Item extends CatalogItem>(
   nameOf: (item: Item) => string,
   locale: string
@@ -160,8 +162,8 @@ export function compareStacks<Item extends CatalogItem>(
     firstDifference(
       itemSlotRank(a.item.type) - itemSlotRank(b.item.type),
       rarityRank(b.item.rarity) - rarityRank(a.item.rarity),
-      nameOf(a.item).localeCompare(nameOf(b.item), locale),
-      b.level - a.level
+      b.level - a.level,
+      nameOf(a.item).localeCompare(nameOf(b.item), locale)
     )
 }
 
