@@ -12,6 +12,10 @@ import type {
 } from "../model/estimate.domain"
 import { required } from "@/shared/lib"
 
+/** `farmingLocationIds` of a goal whose Campaigns source is off: no battle matches it, so the goal
+ *  farms no node even when another goal of the same unit farms the same shards in campaigns. */
+export const NO_CAMPAIGN_NODES: readonly string[] = ["no-campaign-nodes"]
+
 export function blocked(
   reason: EstimateBlockedReason,
   resourceIds: EstimateResourceId[]
@@ -52,6 +56,7 @@ export function unavailableReason(
   dailyEnergy: number
 ): EstimateBlockedReason | null {
   const upgrade = upgradesById.get(need.id)
+  if (farmingLocationIds === NO_CAMPAIGN_NODES) return "NoFarmLocation"
   const available = (upgrade?.farmLocations ?? []).filter((location) => {
     const battle = battlesById.get(location.battleId)
     return !!battle && locationDropRate(location) > 0 && battle.energyCost > 0

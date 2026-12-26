@@ -82,6 +82,8 @@ export {
 } from "./lib/shop-supply"
 export {
   computeGoalAcquisition,
+  pendingUnlockOf,
+  unlockGoalIdsByUnit,
   isMowDetail,
   type MythicMaterialCatalog,
   neededMythicMaterialIds,

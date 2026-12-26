@@ -13,6 +13,7 @@ import {
   regularOnslaughtRewardKey,
   regularOnslaughtYield,
 } from "@/entities/goal-farming"
+import type { EstimateOutcome, FlatSupplier } from "@/entities/goal-farming"
 
 /** The Onslaught reward tier that applies to a character at `currentProgression` — Mythic once the
  *  character's *current* progression is in the Mythic tier, otherwise its current rarity's regular
@@ -68,6 +69,22 @@ export function onslaughtShardsPerRun(params: {
         progressSet: true,
       }
     : { shardsPerRun: 0, available: false, progressSet: true }
+}
+
+/** The Onslaught supplier of a character still locked, whose Unlock goal is created along with its
+ *  Ascension: it starts the day after the unlock's own estimate ends, never on Day 1, as the saved
+ *  goals' plan does (`FlatSupplier.afterGoalId`). Null when the unlock can't be farmed. */
+export function supplyAfterUnlock(
+  supplier: FlatSupplier,
+  unlock: EstimateOutcome
+): FlatSupplier | null {
+  if (unlock.status === "Blocked") return null
+  const firstDayIndex = Math.max(1, unlock.days)
+  return {
+    ...supplier,
+    supplyOnDay: (dayIndex) =>
+      dayIndex < firstDayIndex ? 0 : supplier.supplyOnDay(dayIndex),
+  }
 }
 
 /** Whether the player saved an Onslaught position for `alliance` — drives the create form's and the

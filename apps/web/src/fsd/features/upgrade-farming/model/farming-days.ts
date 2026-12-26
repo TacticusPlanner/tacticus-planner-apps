@@ -28,6 +28,7 @@ import {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   computeGoalAcquisition,
+  unlockGoalIdsByUnit,
   createCraftedInventoryPool,
   createUnitCoverage,
   estimatePlanSchedule,
@@ -386,6 +387,7 @@ function estimateChains(
   )
   const coverageByUnit = new Map<string, UnitCoverage>()
   const shardEntries = new Map<EstimateResourceId, EstimateUpgrade>()
+  const unlockGoalIdByUnit = new Map<string, string>()
   let priority = 0
   const needs = chains.map(({ request, sources }, chain) => {
     const known = coverageByUnit.get(request.unitId)
@@ -400,6 +402,7 @@ function estimateChains(
       coverage,
       craftedInventory,
       shardEntries,
+      unlockGoalIdByUnit,
       referenceDate,
       onMissingOnslaught,
     })
@@ -472,6 +475,7 @@ function chainNeeds({
   coverage,
   craftedInventory,
   shardEntries,
+  unlockGoalIdByUnit,
   referenceDate,
   onMissingOnslaught,
 }: {
@@ -486,6 +490,8 @@ function chainNeeds({
   craftedInventory: CraftedInventoryPool
   /** Every chain's character shards as farmable resources, added to here. */
   shardEntries: Map<EstimateResourceId, EstimateUpgrade>
+  /** The goal that unlocks each locked unit, added to here: its later chains wait for it too. */
+  unlockGoalIdByUnit: Map<string, string>
   referenceDate: Date
   onMissingOnslaught: (alliance: string) => void
 }): ChainNeeds {
@@ -498,6 +504,12 @@ function chainNeeds({
     chain,
     upgradeChainGoalSpecs(request, unlockProgression, sources)
   )
+  for (const [unitId, goalId] of unlockGoalIdsByUnit(details)) {
+    unlockGoalIdByUnit.set(unitId, goalId)
+  }
+  const unlockGoalId = unlockGoalIdByUnit.get(request.unitId)
+  const pendingUnlock =
+    unlockGoalId === undefined ? null : { goalId: unlockGoalId }
   const playerCharacter = chainStartRecord(
     request.from,
     inputs.playerCharacterById.get(request.unitId),
@@ -550,6 +562,7 @@ function chainNeeds({
       charactersById: inputs.charactersById,
       playerCharacterById,
       playerMowById: new Map(),
+      pendingUnlock,
       upgradesById: inputs.upgradesById,
       onslaughtProgress: inputs.onslaughtProgress,
       onslaughtRewards: inputs.onslaughtRewards,

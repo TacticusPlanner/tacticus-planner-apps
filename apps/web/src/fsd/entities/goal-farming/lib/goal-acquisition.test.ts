@@ -9,8 +9,13 @@ import type { UpgradeId } from "@workspace/game-domain"
 import type { GoalDetail } from "@/entities/goal/@x/goal-farming"
 import type { OnslaughtProgress } from "@/entities/player-data-override/@x/goal-farming"
 
-import { computeGoalAcquisition } from "./goal-acquisition"
-import type { MythicMaterialCatalog } from "./goal-acquisition"
+import {
+  computeGoalAcquisition,
+  pendingUnlockOf,
+  unlockGoalIdsByUnit,
+} from "./goal-acquisition"
+import { NO_CAMPAIGN_NODES } from "./estimate-blocked"
+import type { MythicMaterialCatalog, PendingUnlock } from "./goal-acquisition"
 
 // Venerable Battle Mark has no recipe (shop-only); the Legendary material is farmable.
 const upgradesById: MythicMaterialCatalog = new Map([
@@ -73,6 +78,7 @@ function acquisition(detail: GoalDetail, upgradeNeedIds = ["upgHpM004"]) {
     charactersById: new Map(),
     playerCharacterById: new Map(),
     playerMowById: new Map(),
+    pendingUnlock: null,
     upgradesById,
     shops: [guild],
     referenceDate: monday,
@@ -100,7 +106,8 @@ const goldRewards = [
 function ascensionWithOnslaught(
   rewards: OnslaughtRewardStorageModel[],
   isSet = true,
-  mythicShards = 0
+  mythicShards = 0,
+  pendingUnlock: PendingUnlock | null = null
 ) {
   return computeGoalAcquisition({
     detail: {
@@ -115,6 +122,7 @@ function ascensionWithOnslaught(
     charactersById: new Map(),
     playerCharacterById: new Map(),
     playerMowById: new Map(),
+    pendingUnlock,
     upgradesById,
     onslaughtProgress: {
       imperial: { sector: "Gold", tier: 4, isSet },
@@ -191,6 +199,7 @@ function tyrithWithOnslaught(
       typeof computeGoalAcquisition
     >[0]["playerCharacterById"],
     playerMowById: new Map(),
+    pendingUnlock: null,
     upgradesById,
     onslaughtProgress: {
       imperial: { sector: "Gold", tier: 4, isSet: true },
@@ -241,6 +250,83 @@ describe("computeGoalAcquisition — Onslaught yield per farming rarity (apps#94
   })
 })
 
+describe("computeGoalAcquisition — Onslaught for a locked unit (REQ-370)", () => {
+  it("makes every Onslaught supplier wait for the unit's Unlock goal", () => {
+    const result = ascensionWithOnslaught(goldRewards, true, 2, {
+      goalId: "unlock-1",
+    })
+
+    expect(result.flatSuppliers.map((s) => [s.key, s.afterGoalId])).toEqual([
+      ["onslaught:regular", "unlock-1"],
+      ["onslaught:mythic", "unlock-1"],
+    ])
+    expect(result.onslaughtTokensDelta).toBe(8)
+  })
+
+  it("supplies nothing and costs no tokens when no goal unlocks the unit", () => {
+    const result = ascensionWithOnslaught(goldRewards, true, 2, {
+      goalId: undefined,
+    })
+
+    expect(result.flatSuppliers).toEqual([])
+    expect(result.onslaughtTokensDelta).toBe(0)
+    expect(result.mythicShardNeed).toBeUndefined()
+  })
+})
+
+describe("computeGoalAcquisition — nodes the goal may farm", () => {
+  it("allows none with the Campaign source off, and the source's own otherwise", () => {
+    const idsOf = (sources: GoalDetail["config"]["acquisitionSources"]) =>
+      acquisition(goal("Ascension", "Character", sources)).farmingLocationIds
+
+    expect(idsOf([{ kind: "Onslaught", ids: [] }])).toBe(NO_CAMPAIGN_NODES)
+    expect(idsOf([{ kind: "Campaign", ids: ["node-2"] }])).toEqual(["node-2"])
+  })
+})
+
+describe("pendingUnlockOf", () => {
+  const unlock = { ...goal("Unlock", "Character", null), goalId: "unlock-1" }
+  const unlockGoalIdByUnit = unlockGoalIdsByUnit([
+    goal("Ascension", "Character", null),
+    unlock,
+  ])
+  const owned = new Map([["spaceRagnar", {} as never]])
+  const none = new Map()
+
+  it("is null once the unit is in the roster", () => {
+    expect(
+      pendingUnlockOf(goal("Ascension", "Character", null), {
+        playerCharacterById: owned,
+        playerMowById: none,
+        unlockGoalIdByUnit,
+      })
+    ).toBeNull()
+    expect(
+      pendingUnlockOf(goal("Ascension", "Mow", null), {
+        playerCharacterById: none,
+        playerMowById: owned,
+        unlockGoalIdByUnit: none,
+      })
+    ).toBeNull()
+  })
+
+  it("names a locked character's Unlock goal, and none for a locked Machine of War", () => {
+    const locked = {
+      playerCharacterById: none,
+      playerMowById: none,
+      unlockGoalIdByUnit,
+    }
+
+    expect(
+      pendingUnlockOf(goal("Ascension", "Character", null), locked)
+    ).toEqual({ goalId: "unlock-1" })
+    // Its Unlock goal isn't costed, so it gives no unlock day.
+    expect(pendingUnlockOf(goal("Ascension", "Mow", null), locked)).toEqual({
+      goalId: undefined,
+    })
+  })
+})
+
 describe("computeGoalAcquisition — regular shard need", () => {
   function mowAscension(
     acquisitionSources: GoalDetail["config"]["acquisitionSources"]
@@ -259,6 +345,7 @@ describe("computeGoalAcquisition — regular shard need", () => {
       charactersById: new Map(),
       playerCharacterById: new Map(),
       playerMowById: new Map(),
+      pendingUnlock: null,
       upgradesById,
       onslaughtProgress: {
         imperial: { sector: "Gold", tier: 4, isSet: true },
@@ -288,6 +375,7 @@ describe("computeGoalAcquisition — regular shard need", () => {
       charactersById: new Map(),
       playerCharacterById: new Map(),
       playerMowById: new Map(),
+      pendingUnlock: null,
       upgradesById,
       referenceDate: monday,
     })
@@ -307,7 +395,7 @@ describe("computeGoalAcquisition — Mythic materials (add-mythic-material-shop-
     expect(supplier!.resourceId).toBe("upgHpM004")
     expect(supplier!.supplyOnDay(1)).toBe(2) // Tuesday: 2 × 1 × 1
     // Rank's campaign override stays on farmingLocationIds.
-    expect(result.acquisitionSources).toBeNull()
+    expect(result.farmingLocationIds).toEqual(["node-1"])
   })
 
   it("uses only the offers an explicit selection names", () => {

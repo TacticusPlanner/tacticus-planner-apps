@@ -33,6 +33,8 @@ import {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   computeGoalAcquisition,
+  pendingUnlockOf,
+  unlockGoalIdsByUnit,
   createUnitCoverage,
   isMowDetail,
   rankSlotAllocation,
@@ -234,6 +236,7 @@ export function computePlanInsights(params: {
         (params.priorityByGoalId.get(left.goalId) ?? Number.MAX_SAFE_INTEGER) -
         (params.priorityByGoalId.get(right.goalId) ?? Number.MAX_SAFE_INTEGER)
     )
+  const unlockGoalIdByUnit = unlockGoalIdsByUnit(orderedDetails)
   for (const detail of orderedDetails) {
     const entityId = detail.entityId as UnitId
     const coverage =
@@ -290,8 +293,7 @@ export function computePlanInsights(params: {
     if (!need) continue
 
     const {
-      acquisitionSources,
-      campaignSource,
+      farmingLocationIds,
       campaignShardsEnabled,
       flatSuppliers,
       onslaughtTokensDelta,
@@ -304,6 +306,7 @@ export function computePlanInsights(params: {
       charactersById: params.charactersById,
       playerCharacterById: params.playerCharacterById,
       playerMowById: params.playerMowById,
+      pendingUnlock: pendingUnlockOf(detail, { ...params, unlockGoalIdByUnit }),
       onslaughtProgress: params.onslaughtProgress,
       onslaughtRewards: params.onslaughtRewards,
       onslaughtRunsPerDay: params.onslaughtRunsPerDay,
@@ -339,14 +342,15 @@ export function computePlanInsights(params: {
       if (
         need.shardId &&
         characterView &&
-        !shardCatalogEntries.has(need.shardId)
+        (campaignShardsEnabled || !shardCatalogEntries.has(need.shardId))
       ) {
         // `rarity` here is only for computeCampaignInsights's value-weighting formula (it has no
         // farmable-resource concept of its own rarity) — the character's own starting rarity is the
         // natural stand-in, mirroring how a higher-rarity character's shards are scarcer/more
         // valuable in-game. The estimate engine below never reads this field. `farmLocations` is
         // empty when the Campaigns group is unselected (spec: excludes campaign farming entirely),
-        // leaving the shop/Onslaught flat suppliers above as the need's only coverage.
+        // leaving the shop/Onslaught flat suppliers above as the need's only coverage. Another goal of
+        // the unit that does farm campaigns fills it; `farmingLocationIds` keeps this one off the nodes.
         shardCatalogEntries.set(need.shardId, {
           id: need.shardId,
           rarity: characterView.initialRarity,
@@ -379,14 +383,9 @@ export function computePlanInsights(params: {
         priority,
         needs,
         stages: stages ?? undefined,
-        // Rank/Ability restrict their upgrade-node farming via `config.farmingLocationIds`; Unlock/
-        // Ascension restrict shard-node farming via their selected `Campaign` acquisition source's
-        // ids instead (see `campaignSource` above) — without threading it through, `estimatePlan`
-        // falls back to auto-picking every one of the character's shard locations regardless of
-        // what the user actually selected, so a duration estimate never reflects the selection.
-        farmingLocationIds: acquisitionSources
-          ? campaignSource?.ids
-          : (detail.config.farmingLocationIds ?? undefined),
+        // Without the goal's own selection, `estimatePlan` would auto-pick every one of the
+        // character's shard locations, so a duration estimate would never reflect it.
+        farmingLocationIds,
         flatSuppliers: flatSuppliers.length > 0 ? flatSuppliers : undefined,
       })
     }
