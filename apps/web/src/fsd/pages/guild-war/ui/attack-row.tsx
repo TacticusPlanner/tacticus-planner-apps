@@ -19,6 +19,7 @@ import { asCell } from "../lib/battlefield"
 import type { GuildWarSeason } from "../lib/season"
 import { lineupUnitView } from "../model/capped-view"
 import { enemyBuffs } from "../model/enemy-draft"
+import { LINK_SOURCE } from "../model/lineup-edit"
 import { startingHealth } from "../model/repeat-attack"
 import type {
   GuildWarAttack,
@@ -27,6 +28,8 @@ import type {
 } from "../model/types"
 import { useGuildWarNames } from "../model/use-guild-war-names"
 import { useCellLabel } from "./offense/use-cell-label"
+
+/** The `source` of an attack a Link sync logged. */
 
 function LineupPortrait({
   unit,
@@ -89,21 +92,31 @@ function AttackLineup({ attack }: { attack: GuildWarAttack }) {
   )
 }
 
-/** "Won · 1 lost", "Lost" or "No result". */
+/** "Won · 1 lost", "Lost" or "No result", and "From game" on an attack a Link sync logged. */
 function AttackResultBadge({ attack }: { attack: GuildWarAttack }) {
   const { t } = useTranslation("guildWar")
   const lost = attack.lostUnitIds?.length ?? 0
+  let result: ReactNode
   if (attack.result === "won") {
-    return (
+    result = (
       <Badge variant="secondary">
         {lost === 0 ? t("attack.won") : t("attack.wonLost", { count: lost })}
       </Badge>
     )
+  } else if (attack.result === "lost") {
+    result = <Badge variant="destructive">{t("attack.lost")}</Badge>
+  } else {
+    result = <Badge variant="outline">{t("attack.noResult")}</Badge>
   }
-  if (attack.result === "lost") {
-    return <Badge variant="destructive">{t("attack.lost")}</Badge>
-  }
-  return <Badge variant="outline">{t("attack.noResult")}</Badge>
+  if (attack.source !== LINK_SOURCE) return result
+  return (
+    <>
+      {result}
+      <Badge data-testid="guild-war-attack-from-game" variant="outline">
+        {t("auto.fromGame")}
+      </Badge>
+    </>
+  )
 }
 
 /** Zone, cell and the defenders' rarity of an attack: the zone's picture, "Armoury, row 3 right ·

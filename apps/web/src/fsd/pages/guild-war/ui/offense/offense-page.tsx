@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 import { Plus, RefreshCw } from "lucide-react"
@@ -59,7 +59,8 @@ import {
   useStartGuildWar,
   useUpdateGuildWarAttack,
 } from "../../model/use-guild-war"
-import { tokensLeft } from "../../model/war-stats"
+import { warUsage } from "../../model/war-stats"
+import { useOffenseAuto } from "../../model/use-offense-auto"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
 import { AttackLog, RecentAttacks } from "./attack-log"
 import { LogAttackDialog } from "./log-attack-dialog"
@@ -71,6 +72,8 @@ import { SelectionBar } from "./selection-bar"
 import { RepeatBanner } from "./repeat-banner"
 import { CollapsibleTargetFields } from "./target-fields"
 import { WarSummary } from "./war-summary"
+import { AutoSwitch, OffenseAutoStatus } from "./auto-mode-bar"
+import { WarMap } from "./war-map"
 
 /** A new attack's dialog as the page keeps it: the selection it logs. Its zone and rarity are the
  *  page's, read when it renders. */
@@ -184,10 +187,16 @@ export function OffensePage() {
   const deleteAttack = useDeleteGuildWarAttack()
   const startWar = useStartGuildWar()
   const saveSettings = useSetGuildWarSettings()
+  const auto = useOffenseAuto(war)
+  const { view } = auto
+  // The Auto switch and the Link dialog share it, so focus goes back to the switch.
+  const autoSwitchRef = useRef<HTMLButtonElement>(null)
+  // A synced war's level is the game's: it counts as picked.
   const pageTarget = usePageTarget(
     season,
     war?.id ?? null,
-    settings.battlefieldLevel
+    settings.battlefieldLevel,
+    view.auto
   )
   const [selection, setSelection] = useState<Selection>(() => new Map())
   // Lifted here so selecting a team can show every character, its picks among them.
@@ -215,14 +224,17 @@ export function OffensePage() {
 
   const roster = picker.status === "ready" ? picker.data.roster : null
   const units = picker.status === "ready" ? picker.data.units : NO_UNITS
-  const deployed = new Set(war?.deployedUnitIds ?? [])
+  // Every unit the war used, for the counts; `deployed` is what logging is checked against.
+  const used = new Set(war?.deployedUnitIds ?? [])
+  const usage = warUsage(war, maxAttempts(season))
+  const deployed = usage.taken
   const zonesOfDeployed = deployedZones(war?.attacks ?? [])
   // A unit the war lists as deployed without its attack still shows as deployed.
   const deployedWhere = new Map(
     [...deployed].map((id) => [id, zonesOfDeployed.get(id) ?? ""])
   )
   const teams = offenseTeams(teamsQuery.data?.teams ?? [], deployed)
-  const left = tokensLeft(war, maxAttempts(season))
+  const left = usage.tokensLeft
   const { zoneId, target, levelPicked } = pageTarget
   const attacks = war?.attacks ?? NO_ATTACKS
   // The location picked with the zone, while the zone can still be attacked there.
@@ -395,42 +407,51 @@ export function OffensePage() {
 
   return (
     <div className="flex flex-col gap-5" data-testid="guild-war-offense">
-      <PageToolbar
-        actions={
-          <Button
-            data-testid="guild-war-log-attack"
-            disabled={logAttack.isPending}
-            onClick={startLogging}
-          >
-            <Plus data-icon="inline-start" />
-            {t("select.logAttack")}
-          </Button>
-        }
-        find={
-          <CollapsibleTargetFields
-            battlefieldLevel={settings.battlefieldLevel}
-            attacks={attacks}
-            cell={cell}
-            level={levelPicked ? settings.battlefieldLevel : undefined}
-            levelDisabled={!season || saveSettings.isPending}
-            levels={levels}
-            onLevelChange={changeLevel}
-            onRarityChange={pageTarget.setRarity}
-            onZoneChange={pageTarget.setZoneId}
-            rarities={pageTarget.rarities}
-            rarity={cap}
-            season={season}
-            zoneId={zoneId}
-          />
-        }
-        label={t("toolbar.label")}
-      />
+      {/* Auto's state sits right under the toolbar it belongs to. */}
+      <div className="flex flex-col gap-2">
+        <PageToolbar
+          actions={
+            <Button
+              data-testid="guild-war-log-attack"
+              disabled={logAttack.isPending}
+              onClick={startLogging}
+            >
+              <Plus data-icon="inline-start" />
+              {t("select.logAttack")}
+            </Button>
+          }
+          find={
+            <>
+              <AutoSwitch auto={auto} switchRef={autoSwitchRef} />
+              <CollapsibleTargetFields
+                battlefieldLevel={settings.battlefieldLevel}
+                attacks={attacks}
+                cell={cell}
+                level={levelPicked ? settings.battlefieldLevel : undefined}
+                levelDisabled={!season || saveSettings.isPending || view.auto}
+                levels={levels}
+                onLevelChange={changeLevel}
+                onRarityChange={pageTarget.setRarity}
+                onZoneChange={pageTarget.setZoneId}
+                rarities={pageTarget.rarities}
+                rarity={cap}
+                season={season}
+                zoneId={zoneId}
+              />
+            </>
+          }
+          label={t("toolbar.label")}
+        />
+        <OffenseAutoStatus auto={auto} switchRef={autoSwitchRef} war={war} />
+      </div>
       <WarSummary
+        auto={view.auto}
         onStartWar={() => setConfirmStart(true)}
         startDisabled={startWar.isPending}
       >
-        <UnitsLeft roster={roster} deployed={deployed} />
+        <UnitsLeft roster={roster} deployed={used} />
       </WarSummary>
+      <WarMap season={season} stored={auto.warMap} />
       {war ? (
         <RecentAttacks
           onShowAll={() => scrollToSection("guild-war-attack-log")}
@@ -476,6 +497,7 @@ export function OffensePage() {
         <AvailableUnits
           cap={cap ?? DEFAULT_RARITY_CAP}
           deployed={deployedWhere}
+          usedInGame={usage.usedInGame}
           expanded={charactersExpanded}
           filters={filters}
           onExpandedChange={setCharactersExpanded}

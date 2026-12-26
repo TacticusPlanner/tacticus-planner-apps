@@ -38,6 +38,7 @@ import { scrollToSection } from "./scroll-to-section"
 
 const NO_LOCKS: ReadonlySet<string> = new Set()
 const NO_USAGE: ReadonlyMap<string, string[]> = new Map()
+const NO_IDS: ReadonlySet<string> = new Set()
 const CHARACTER_COLUMNS =
   "grid-cols-3 @md:grid-cols-4 @xl:grid-cols-5 @3xl:grid-cols-6 @5xl:grid-cols-8"
 const MOW_COLUMNS = "grid-cols-3 @md:grid-cols-4 @xl:grid-cols-6"
@@ -123,6 +124,7 @@ export function OffenseUnitPicker({
   cap,
   season,
   deployed,
+  usedInGame = NO_IDS,
   expanded,
   onExpandedChange,
   filters,
@@ -136,6 +138,9 @@ export function OffenseUnitPicker({
   season: GuildWarSeason | undefined
   /** Each deployed unit and the zone it attacked. */
   deployed: ReadonlyMap<string, string>
+  /** Units the game says were used in an attack the log lacks: marked, but still pickable so that
+   *  attack can be added. */
+  usedInGame?: ReadonlySet<string>
   /** Whether every character shows (Show all), held by the page so selecting a team expands it. */
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
@@ -184,6 +189,19 @@ export function OffenseUnitPicker({
     if (unit.kind === "mow" && mowsFull) {
       return {
         blockedReason: t("guildWar:units.mowsFull", { count: MAX_ATTACK_MOWS }),
+      }
+    }
+    if (usedInGame.has(unit.id)) {
+      return {
+        note: (
+          <span
+            className="flex w-full min-w-0 items-center justify-center gap-1 text-xs text-muted-foreground"
+            data-testid="guild-war-used-in-game"
+          >
+            <Flag aria-hidden="true" className="size-icon-xs shrink-0" />
+            <span className="truncate">{t("guildWar:units.usedInGame")}</span>
+          </span>
+        ),
       }
     }
     return undefined

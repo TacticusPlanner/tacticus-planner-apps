@@ -39,6 +39,7 @@ const war = (overrides: Partial<GuildWar> = {}): GuildWar => ({
   startedAt: "2026-11-20T10:00:00Z",
   endedAt: null,
   tokensUsed: 0,
+  sync: null,
   deployedUnitIds: [],
   attacks: [],
   ...overrides,

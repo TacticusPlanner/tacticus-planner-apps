@@ -45,7 +45,9 @@
     "results": "Gewonnen · verloren",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Verbleibende Charaktere",
-    "moreActions": "Weitere Kriegsaktionen"
+    "moreActions": "Weitere Kriegsaktionen",
+    "unlogged_one": "{{count}} Angriff nicht im Log",
+    "unlogged_other": "{{count}} Angriffe nicht im Log"
   },
   "history": {
     "empty": "Noch keine vergangenen Kriege.",
@@ -81,13 +83,21 @@
     }
   },
   "tour": {
+    "auto": {
+      "title": "Auto",
+      "content": "Schalte Auto ein, um diesen Krieg über Tacticus Planner Link aus dem Spiel zu füllen: Stufe, Tokens, eingesetzte Einheiten und deine Siege. Schalte es aus, um Angriffe von Hand einzutragen."
+    },
     "target": {
       "title": "Stufe, Zone und Seltenheit",
-      "content": "Wähle einmal pro Krieg deine Schlachtfeldstufe und die Zone, die du angreifst, dann die Seltenheit der Verteidiger. Deine Einheiten werden auf diese Seltenheit begrenzt angezeigt, und Angriffe werden dort erfasst."
+      "content": "Wähle die Zone, die du angreifst, dann die Seltenheit der Verteidiger. Wähle deine Schlachtfeldstufe einmal pro Krieg, außer Auto liest sie aus dem Spiel. Deine Einheiten werden auf diese Seltenheit begrenzt angezeigt, und Angriffe werden dort erfasst."
     },
     "summary": {
       "title": "Dein Krieg",
       "content": "Verbrauchte Marken dieses Kriegs, deine verbleibenden Einheiten je Seltenheit sowie gewonnene und verlorene Angriffe."
+    },
+    "map": {
+      "title": "Frontlinien",
+      "content": "Die Frontlinien beider Gilden, wie die Spieldatei sie zuletzt zeigte, und deine eigene Verteidigung. Wähle eine Zone, um ihre Verteidiger zu sehen."
     },
     "teams": {
       "title": "Angriffsteams",
@@ -148,6 +158,7 @@
     "showDeployed": "Eingesetzte zeigen",
     "deployed": "Eingesetzt",
     "deployedIn": "Hat in {{zone}} angegriffen",
+    "usedInGame": "Im Spiel eingesetzt",
     "charactersFull_one": "{{count}} Charakter gewählt",
     "charactersFull_other": "{{count}} Charaktere gewählt",
     "mowsFull_one": "{{count}} Kriegsmaschine gewählt",
@@ -301,5 +312,46 @@
     "heading": "Letzte Angriffe",
     "seeAll_one": "Alle Angriffe ({{count}})",
     "seeAll_other": "Alle Angriffe ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Diesen Krieg über Tacticus Planner Link aus dem Spiel füllen",
+    "synced": "Synchronisiert {{when}}",
+    "syncNow": "Jetzt synchronisieren",
+    "notRunning": "Tacticus Planner Link läuft nicht. Trage Angriffe von Hand ein, bis es läuft.",
+    "noGameFile": "Tacticus Planner Link findet die Spieldatei nicht. Trage Angriffe von Hand ein, bis es sie findet.",
+    "noLiveWar": "Die Spieldatei zeigt noch keinen laufenden Krieg. Öffne Tacticus während eines Kriegs, um ihn zu synchronisieren.",
+    "warUnreadable": "Der Krieg in der Spieldatei ließ sich nicht lesen, trage Angriffe also von Hand ein. Vielleicht hat ein Spielupdate ihn geändert.",
+    "otherAccount": "Die Spieldatei gehört zu einem anderen Konto und wurde nicht synchronisiert.",
+    "failed": "Synchronisierung mit dem Spiel fehlgeschlagen. Versuche „Jetzt synchronisieren“.",
+    "stale": "Die Spieldatei wurde zuletzt {{when}} geschrieben. Öffne Tacticus, um sie zu aktualisieren.",
+    "readOnly": "Von deinem PC synchronisiert {{when}}. Öffne diese Seite dort, um ihn zu aktualisieren.",
+    "fromGame": "Aus dem Spiel",
+    "warMap": "Karte dieses Kriegs",
+    "useWarMap": "Karte dieses Kriegs nehmen"
+  },
+  "map": {
+    "heading": "Frontlinien",
+    "hint": "Beide Frontlinien, wie die Spieldatei sie {{when}} zeigte. Nur auf diesem Gerät gespeichert.",
+    "ours": "Deine Gilde",
+    "enemy": "Gegnerische Gilde",
+    "score": "Punkte {{score}}",
+    "tokens": "{{left}} / {{total}} Marken übrig",
+    "hidden": "Nicht aufgedeckt",
+    "beaten": "{{beaten}} / {{total}} besiegt",
+    "slot": "Platz {{slot}}",
+    "half": "Verteidiger {{number}}",
+    "slotBeaten": "Besiegt",
+    "slotBeatenByYou": "Von dir besiegt",
+    "inBattle": "Im Kampf",
+    "attempts_one": "{{count}} Versuch",
+    "attempts_other": "{{count}} Versuche",
+    "yours": "Du",
+    "notFound": "Dein Spielname wurde in deiner Gilde nicht gefunden, daher können „Meine Verteidigung“ und deine Siege nicht aus der Datei gelesen werden. Wenn du Namen oder Gilde geändert hast, öffne Tacticus, damit die Spieldatei aktuell wird, und synchronisiere dann erneut."
+  },
+  "defense": {
+    "heading": "Meine Verteidigung",
+    "none": "Die Datei zeigt keine Verteidigung von dir.",
+    "zone": "{{zone}}, {{beaten}} von {{total}} besiegt"
   }
 }

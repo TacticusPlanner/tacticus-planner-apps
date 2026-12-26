@@ -19,6 +19,7 @@ const attack = (
   result: previousAttackId ? "won" : "lost",
   lostUnitIds: [],
   notes: null,
+  source: null,
   enemy: {
     characters: Array.from({ length: killed }, (_, index) => ({
       unitId: `enemy-${index}`,

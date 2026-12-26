@@ -37,6 +37,15 @@ vi.mock("@/features/player-data-sync", () => ({
     syncDisabled: false,
     syncNow: vi.fn(),
   }),
+  // Not a Windows PC with Link: Auto mode's switch is not offered.
+  linkPlatform: () => null,
+  useLinkAutoSync: () => ({
+    status: "idle",
+    syncing: false,
+    checkedAt: null,
+    syncNow: vi.fn(),
+  }),
+  LazyLinkDialog: () => null,
 }))
 vi.mock("@/shared/api", async (importOriginal) => {
   const { fakeApiClient } = await import("@/test/fake-api-client")
@@ -65,6 +74,7 @@ vi.mock("@/shared/api", async (importOriginal) => {
 import { GuildWarLayout } from "../guild-war-layout"
 import { OffensePage } from "./offense-page"
 import { storedPreference, writePreference } from "@/shared/lib"
+import { saveLinkWarMap } from "@/entities/guild-war/war"
 
 const CHARACTERS = [
   "ultraCalgar",
@@ -116,6 +126,7 @@ const war = (overrides: Partial<GuildWar> = {}): GuildWar => ({
   startedAt: "2026-11-20T10:00:00Z",
   endedAt: null,
   tokensUsed: 0,
+  sync: null,
   deployedUnitIds: [],
   attacks: [],
   ...overrides,
@@ -141,6 +152,7 @@ const attack = (overrides: Partial<GuildWarAttack> = {}): GuildWarAttack => ({
   result: "won",
   lostUnitIds: ["ultraTitus"],
   notes: null,
+  source: null,
   enemy: null,
   previousAttackId: null,
   row: null,
@@ -193,6 +205,52 @@ async function tile(unitId: string) {
   return within(tileOf(unitId) as HTMLElement).getByRole("checkbox")
 }
 
+/** A war map defender slot with one Calgar, beaten by you when `defeated`. */
+const mapSlot = (defeated: boolean) => ({
+  slot: 0,
+  units: [
+    {
+      unitId: "ultraCalgar",
+      progressionIndex: 15,
+      rank: 17,
+      maxHp: 1000,
+      remainingHp: defeated ? 0 : 1000,
+      power: 50_000,
+    },
+  ],
+  mow: null,
+  attempts: defeated ? 1 : 0,
+  unitsLost: 0,
+  defeated,
+  defeatedByYou: defeated,
+  inBattle: false,
+})
+/** One side of a war map: a revealed Armoury (defended by you when `yours`) and a hidden zone. */
+const mapSide = (yours: boolean) => ({
+  score: 1000,
+  tokensLeft: 250,
+  tokensTotal: 300,
+  zones: [
+    {
+      row: 2,
+      column: 1,
+      zoneType: "Armoury",
+      boardId: "LHE_Desert_03",
+      revealed: true,
+      buffs: [],
+      halves: [{ yours, slots: [mapSlot(!yours)] }],
+    },
+    {
+      row: 4,
+      column: 1,
+      zoneType: null,
+      boardId: null,
+      revealed: false,
+      buffs: [],
+      halves: [],
+    },
+  ],
+})
 describe("OffensePage", () => {
   beforeEach(async () => {
     vi.resetAllMocks()
@@ -1545,5 +1603,117 @@ describe("OffensePage", () => {
     await waitFor(() =>
       expect(api.deleteAttack).toHaveBeenCalledWith("war-1", "attack-1")
     )
+  })
+
+  describe("a war synced from the game file", () => {
+    // The game's war ends tomorrow, so the war is still live.
+    const endsAt = new Date(Date.now() + 86_400_000).toISOString()
+    const synced = war({
+      tokensUsed: 3,
+      sync: {
+        gameWarId: "guild_war_20261211_0140",
+        endsAt,
+        tokensUsed: 3,
+        usedUnitIds: ["ultraTitus"],
+        syncedAt: new Date().toISOString(),
+      },
+      deployedUnitIds: ["ultraTitus"],
+      attacks: [attack({ result: "won", source: "link" })],
+    })
+
+    it("is read-only on a device without Link: level, tokens, results and Start new war", async () => {
+      api.current.mockResolvedValue({ war: synced })
+      renderOffense()
+
+      expect(
+        await screen.findByTestId("guild-war-synced-note")
+      ).toHaveTextContent(/^Synced from your PC/)
+      expect(
+        screen.getByRole("combobox", { name: "Battlefield level" })
+      ).toBeDisabled()
+      const summary = screen.getByTestId("guild-war-summary")
+      // One win logged by the sync, every other used token counts as lost.
+      expect(summary).toHaveTextContent("1 · 2")
+      expect(screen.getByTestId("guild-war-unlogged")).toHaveTextContent(
+        "2 attacks not in the log"
+      )
+      expect(
+        screen.queryByRole("button", { name: "More war actions" })
+      ).toBeNull()
+      expect(
+        screen.getAllByTestId("guild-war-attack-from-game")[0]
+      ).toHaveTextContent("From game")
+    })
+
+    it("still logs by hand at the game's level: a picked zone gets its rarities", async () => {
+      const user = userEvent.setup()
+      api.current.mockResolvedValue({ war: synced })
+      renderOffense()
+
+      await user.click(await screen.findByRole("combobox", { name: "Zone" }))
+      await user.click(await screen.findByRole("option", { name: /Armoury/ }))
+      expect(
+        screen.getByRole("combobox", { name: "Defenders' rarity" })
+      ).toHaveTextContent("Legendary")
+    })
+
+    it("works as Manual once the game's war has ended", async () => {
+      api.current.mockResolvedValue({
+        war: {
+          ...synced,
+          sync: { ...synced.sync, endsAt: "2026-12-12T09:00:00Z" },
+        },
+      })
+      renderOffense()
+
+      expect(
+        await screen.findByRole("combobox", { name: "Battlefield level" })
+      ).toBeEnabled()
+      expect(screen.queryByTestId("guild-war-synced-note")).toBeNull()
+      expect(
+        screen.getByRole("button", { name: "More war actions" })
+      ).toBeInTheDocument()
+    })
+
+    it("shows the war map kept on this device, with My defense", async () => {
+      const user = userEvent.setup()
+      saveLinkWarMap({
+        fileWrittenAt: new Date().toISOString(),
+        map: {
+          gameWarId: "guild_war_20261211_0140",
+          startsOn: "2026-12-10T21:30:00.000Z",
+          endsOn: "2026-12-12T09:00:00.000Z",
+          battlefieldLevel: 5,
+          maxAttempts: 10,
+          tokensLeft: 7,
+          youFound: true,
+          boards: [
+            {
+              zoneType: "Armoury",
+              boardId: "LHE_Desert_03",
+              spawnPointsSet: 1,
+            },
+          ],
+          ours: mapSide(true),
+          enemy: mapSide(false),
+        },
+      })
+      api.current.mockResolvedValue({ war: synced })
+      renderOffense()
+
+      const map = await screen.findByTestId("guild-war-map")
+      const enemy = within(map).getByTestId("guild-war-map-enemy")
+      expect(within(enemy).getAllByTestId("guild-war-map-zone")).toHaveLength(2)
+      expect(within(enemy).getByText("Not revealed")).toBeInTheDocument()
+      await user.click(
+        within(enemy).getByRole("button", { name: /1 \/ 1 beaten/ })
+      )
+      expect(
+        within(enemy).getByTestId("guild-war-map-zone-details")
+      ).toHaveTextContent("Beaten by you")
+      expect(screen.getByTestId("guild-war-my-defense")).toHaveTextContent(
+        "0 of 1 beaten"
+      )
+    })
   })
 })

@@ -39,6 +39,7 @@ const attack = (
   result,
   lostUnitIds: result === "won" ? ["b"] : null,
   notes: null,
+  source: null,
   enemy:
     result === "lost"
       ? {
@@ -65,6 +66,7 @@ const war = (
   startedAt: "2026-11-20T10:00:00Z",
   endedAt: "2026-11-22T10:00:00Z",
   tokensUsed: attacks.length,
+  sync: null,
   deployedUnitIds: [],
   attacks,
 })
@@ -143,6 +145,31 @@ describe("historyTotals", () => {
     expect(totals.byZone).toEqual([
       { key: "Trenches1", won: 1, decided: 2 },
       { key: "Bunker1", won: 1, decided: 1 },
+    ])
+  })
+
+  it("counts a synced war's used tokens not won as lost, and lists no empty lineup", () => {
+    const synced: GuildWar = {
+      ...war(5, [
+        attack("Armoury", "won", "Epic", []),
+        attack("Armoury", "won", "Epic", []),
+        attack("HQ", "lost", "Epic", ["a", "b"]),
+        attack("HQ", "lost", "Epic", ["b", "a"]),
+      ]),
+      tokensUsed: 10,
+      sync: {
+        gameWarId: "guild_war_20261211_0140",
+        endsAt: "2026-12-12T09:00:00Z",
+        tokensUsed: 10,
+        usedUnitIds: [],
+        syncedAt: "2026-12-11T10:00:00Z",
+      },
+    }
+    const totals = historyTotals([synced], guildWarFixture)
+
+    expect(totals.overall).toMatchObject({ attacks: 10, won: 2, lost: 8 })
+    expect(totals.lineups.map((lineup) => lineup.characterIds)).toEqual([
+      ["a", "b"],
     ])
   })
 })

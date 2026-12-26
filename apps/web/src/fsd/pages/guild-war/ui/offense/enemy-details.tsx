@@ -11,6 +11,7 @@ import {
 import { groupByFaction } from "@workspace/game-domain"
 import type { FactionId, Rarity, UnitId } from "@workspace/game-domain"
 import { Checkbox } from "@workspace/ui/components/checkbox"
+import { Button } from "@workspace/ui/components/button"
 import { IconButton } from "@workspace/ui/components/icon-button"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
@@ -30,6 +31,7 @@ import type { PickerUnit } from "@/features/team-editor"
 import { EntityIcon, HintTrigger, UnitCombobox } from "@/shared/ui"
 import { useUnitName } from "@/shared/unit-name"
 
+import type { GridCell } from "../../lib/battlefield"
 import type { GuildWarSeason } from "../../lib/season"
 import {
   MAX_ENEMY_CHARACTERS,
@@ -47,6 +49,9 @@ import { useGuildWarNames } from "../../model/use-guild-war-names"
 import { buffCopies, zoneBuffOptions } from "../../model/zone-buffs"
 import { useOverlayContainer } from "../use-overlay-container"
 import { MapPicker } from "./map-picker"
+import { useLinkWarMap } from "@/entities/guild-war/war"
+import { useGuildWarContext } from "../../model/guild-war-context"
+import { warBoardId } from "../../model/link-war"
 
 const ANY = "any"
 
@@ -277,6 +282,7 @@ export function EnemyDetails({
   season,
   defenderRarity,
   zoneId,
+  cell = null,
 }: {
   value: EnemyDraft
   onChange: (value: EnemyDraft) => void
@@ -286,6 +292,8 @@ export function EnemyDetails({
   defenderRarity: Rarity | undefined
   /** The zone attacked: which buffs can be active there (`zoneBuffOptions`). */
   zoneId: string | null
+  /** The battlefield cell attacked, which tells copies of a zone apart (`warBoardId`). */
+  cell?: GridCell | null
 }) {
   const { t } = useTranslation(["guildWar", "factions"])
   const { buffName, buffDescription } = useGuildWarNames()
@@ -307,6 +315,13 @@ export function EnemyDetails({
     value.buffs.map((buff) => buff.id)
   )
   const takenCharacters = value.characters.map((unit) => unit.unitId)
+  const { war } = useGuildWarContext()
+  const warBoard = warBoardId(useLinkWarMap(), war, season, zoneId, cell)
+  // Only a board of the season's pool can be picked and saved.
+  const thisWarBoard =
+    warBoard && season?.maps.some((map) => map.boardId === warBoard)
+      ? warBoard
+      : null
   const characterGroups = groupsOf("character", takenCharacters)
   const mowGroups = groupsOf("mow", [])
 
@@ -483,11 +498,22 @@ export function EnemyDetails({
           <Label className="text-sm text-muted-foreground">
             {t("enemy.map")}
           </Label>
+          {thisWarBoard && value.boardId !== thisWarBoard ? (
+            <Button
+              className="self-start"
+              data-testid="guild-war-use-war-board"
+              onClick={() => onChange({ ...value, boardId: thisWarBoard })}
+              variant="outline"
+            >
+              {t("auto.useWarMap")}
+            </Button>
+          ) : null}
           <MapPicker
             enemies={takenCharacters}
             onChange={(boardId) => onChange({ ...value, boardId })}
             season={season}
             value={value.boardId}
+            warBoardId={thisWarBoard}
           />
         </div>
       ) : null}

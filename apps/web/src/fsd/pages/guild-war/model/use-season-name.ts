@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { useCatalogDataset } from "@/shared/local-data"
 
 import { seasonLetter } from "../lib/season"
-import { calendarSeasonNumber } from "./calendar-season"
+import { calendarSeasonNumber } from "@/entities/guild-war/season"
 
 /**
  * A war's season as players know it: its number from the events calendar ("Season 29") at the
