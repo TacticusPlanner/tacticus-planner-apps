@@ -1,3 +1,5 @@
+import { replaceIds } from "./replace-ids"
+
 /** A burst of taps on one control, as `rage_tap` reports it. No page text: the control is named by
  *  its test id with ids replaced, or by its kind when it has none. */
 export type RageTap = {
@@ -48,13 +50,10 @@ const RAPID_TAPS_EXPECTED = [
   "[data-rapid-taps]",
 ].join(",")
 
-const UUID = /[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}/gi
-const LONG_NUMBER = /\d{4,}/g
-
 /** A test id with record ids taken out, so `project-picker-option-<uuid>` reads
  *  `project-picker-option-{id}`. */
 export function sanitizeTestId(testId: string): string {
-  return testId.replaceAll(UUID, "{id}").replaceAll(LONG_NUMBER, "{n}")
+  return replaceIds(testId)
 }
 
 /** The control a tap landed on, or null when the tap doesn't count. */
