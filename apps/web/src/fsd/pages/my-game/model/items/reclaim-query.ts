@@ -74,7 +74,7 @@ export const activeReclaimFilterCount = (query: ReclaimQuery): number =>
     (values) => values.length > 0
   ).length
 
-/** The stacks the query keeps, in slot, rarity, name and level order; `nameOf` is the item's
+/** The stacks the query keeps, in slot, rarity, level and name order; `nameOf` is the item's
  *  displayed name, which the search matches and the order uses. `characters` names the factions a
  *  relic's characters belong to, for the Faction filter. */
 export function filterReclaimStacks<Item extends CatalogItem>(

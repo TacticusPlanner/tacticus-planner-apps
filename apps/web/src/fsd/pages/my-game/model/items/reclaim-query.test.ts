@@ -71,9 +71,25 @@ describe("reclaim query", () => {
 
   it("filters safe, upgraded and searched stacks", () => {
     expect(ids({})).toEqual(["knife", "shield"])
-    expect(ids({ safe: false })).toEqual(["knife", "sword", "shield"])
+    expect(ids({ safe: false })).toEqual(["sword", "knife", "shield"])
     expect(ids({ safe: false, upgraded: true })).toEqual(["sword", "shield"])
     expect(ids({ q: "SHI" })).toEqual(["shield"])
+  })
+
+  it("lists higher levels first within a rarity, as the game does, then by name", () => {
+    const all = [
+      stack("blade", "I_Crit", 1, 1),
+      stack("pistol", "I_Crit", 1, 1),
+      stack("pistol", "I_Crit", 7, 1),
+      stack("axe", "I_Crit", 1, 1, { rarity: "Epic" }),
+      stack("shield", "I_Block", 9, 1),
+    ]
+    expect(
+      filterReclaimStacks(all, DEFAULT_RECLAIM_QUERY, {
+        nameOf: (item) => item.name,
+        locale: "en",
+      }).map((s) => `${s.item.id} ${s.level}`)
+    ).toEqual(["axe 1", "pistol 7", "blade 1", "pistol 1", "shield 9"])
   })
 
   it("filters by rarity, slot and the factions that can wear the item", () => {
