@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query"
 
+import { replaceIds } from "../analytics/replace-ids"
 import { compareCodeUnits } from "../lib/compare"
 
 import { ApiError } from "./api-client"
@@ -19,6 +20,9 @@ export type ShownApiError = {
   invalidFields: string[]
   /** Why no response came back, or null when one did or the failure isn't the API client's. */
   networkCause: NetworkCause | null
+  /** What the browser said about a failure that isn't the API client's (`Failed to fetch`), short
+   *  and without URLs or ids. Null for the API client's own failures. */
+  errorMessage: string | null
   kind: "query" | "mutation"
 }
 
@@ -45,6 +49,16 @@ export function resetApiErrorWatch() {
 /** Not reported: a sign-in failure, which the sign-in steps already report. */
 const UNREPORTED_STATUSES = new Set([401])
 
+const MAX_MESSAGE_LENGTH = 80
+const ANY_URL = /[a-z][a-z\d+.-]*:\/\/[^\s'")]+/gi
+
+/** The start of an error message, safe to report. URLs and ids are replaced before it is cut, so a
+ *  cut can't leave half of one behind. */
+function toReportedMessage(message: string): string | null {
+  const text = replaceIds(message.replaceAll(ANY_URL, "{url}")).trim()
+  return text.slice(0, MAX_MESSAGE_LENGTH) || null
+}
+
 export function toShownApiError(
   error: unknown,
   kind: ShownApiError["kind"]
@@ -57,6 +71,7 @@ export function toShownApiError(
       issueCode: error.issueCode ?? null,
       invalidFields: Object.keys(error.errors ?? {}).toSorted(compareCodeUnits),
       networkCause: error.networkCause ?? null,
+      errorMessage: null,
       kind,
     }
   }
@@ -69,6 +84,7 @@ export function toShownApiError(
       issueCode: null,
       invalidFields: [],
       networkCause: null,
+      errorMessage: toReportedMessage(error.message),
       kind,
     }
   }
