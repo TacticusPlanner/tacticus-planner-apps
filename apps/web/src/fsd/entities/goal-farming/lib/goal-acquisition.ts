@@ -29,6 +29,7 @@ import {
   progressionRarityOf,
   regularOnslaughtYield,
 } from "./onslaught-yield"
+import { NO_CAMPAIGN_NODES } from "./estimate-blocked"
 import { projectOnslaughtSupply, projectShopSupply } from "./shop-supply"
 import { shardResourceId } from "../model/estimate.domain"
 import type {
@@ -42,6 +43,41 @@ type PlayerMow = PlayerDataChunkDto<"mows">[number]
 
 export function isMowDetail(detail: GoalDetail) {
   return detail.entityType === "Mow"
+}
+
+/** A unit the player hasn't unlocked yet, and the plan's Unlock goal that will unlock it.
+ *  `goalId` is undefined when nothing in the plan says when that happens. */
+export type PendingUnlock = { goalId: string | undefined }
+
+/** The plan's Unlock goal of each unit that has one, for `pendingUnlockOf`. */
+export function unlockGoalIdsByUnit(
+  details: Iterable<Pick<GoalDetail, "goalId" | "goalType" | "entityId">>
+): ReadonlyMap<string, string> {
+  const goalIds = new Map<string, string>()
+  for (const { goalId, goalType, entityId } of details) {
+    if (goalType === "Unlock") goalIds.set(entityId, goalId)
+  }
+  return goalIds
+}
+
+/** Whether `detail`'s unit is still locked, and what unlocks it; null once it is in the roster. A
+ *  Machine of War's Unlock goal isn't costed (`unlockResourceNeed`), so it gives no unlock day. */
+export function pendingUnlockOf(
+  detail: GoalDetail,
+  params: {
+    playerCharacterById: ReadonlyMap<string, PlayerCharacter | undefined>
+    playerMowById: ReadonlyMap<string, PlayerMow | undefined>
+    unlockGoalIdByUnit: ReadonlyMap<string, string>
+  }
+): PendingUnlock | null {
+  if (isMowDetail(detail)) {
+    return params.playerMowById.get(detail.entityId)
+      ? null
+      : { goalId: undefined }
+  }
+  return params.playerCharacterById.get(detail.entityId)
+    ? null
+    : { goalId: params.unlockGoalIdByUnit.get(detail.entityId) }
 }
 
 /** Goal kinds whose Mythic upgrade-material needs can draw on shop offers
@@ -141,6 +177,10 @@ export function computeGoalAcquisition(params: {
   charactersById: ReadonlyMap<string, CharacterStorageModel>
   playerCharacterById: ReadonlyMap<string, PlayerCharacter | undefined>
   playerMowById: ReadonlyMap<string, PlayerMow | undefined>
+  /** Set while the goal's unit is locked (`pendingUnlockOf`), null once it is owned. Onslaught needs
+   *  the unit deployed, so it supplies a locked one only after its Unlock goal, or not at all when no
+   *  goal gives an unlock day. */
+  pendingUnlock: PendingUnlock | null
   onslaughtProgress?: OnslaughtProgress
   onslaughtRewards?: readonly OnslaughtRewardStorageModel[]
   /** The game's Onslaught runs per day; without it (global-values not served) no Onslaught supply
@@ -149,8 +189,9 @@ export function computeGoalAcquisition(params: {
   shops?: readonly GameCatalogShop[]
   referenceDate: Date
 }): {
-  acquisitionSources: AcquisitionSource[] | null
-  campaignSource: AcquisitionSource | undefined
+  /** The nodes the goal may farm (`GoalNeed.farmingLocationIds`): its Campaign source's for an Unlock
+   *  or Ascension goal (`NO_CAMPAIGN_NODES` with that source off), else its own pinned nodes. */
+  farmingLocationIds: readonly string[] | undefined
   campaignShardsEnabled: boolean
   flatSuppliers: FlatSupplier[]
   /** The selected shop offers behind `flatSuppliers` (same `offerId` as each supplier's key), so a
@@ -167,7 +208,7 @@ export function computeGoalAcquisition(params: {
    *  has no campaign shard nodes, so without such a source its shards stay count-only. */
   shardNeed?: UpgradeNeed
 } {
-  const { detail, need } = params
+  const { detail, need, pendingUnlock } = params
 
   // Unlock/Ascension's selected acquisition sources (tacticus-planner-apps#103) — `null`/absent (a
   // goal predating this control, or any other goal type) reads as unrestricted campaign, no
@@ -206,7 +247,8 @@ export function computeGoalAcquisition(params: {
   if (
     detail.goalType === "Ascension" &&
     detail.config.progression &&
-    allianceProgress
+    allianceProgress &&
+    (!pendingUnlock || pendingUnlock.goalId !== undefined)
   ) {
     const currentProgression = isMowDetail(detail)
       ? params.playerMowById.get(detail.entityId)?.progressionIndex
@@ -245,6 +287,7 @@ export function computeGoalAcquisition(params: {
           isMythic: false,
           avgShardsPerRun: regularYield.avgShardsPerRun,
           runsPerDay: params.onslaughtRunsPerDay,
+          afterGoalId: pendingUnlock?.goalId,
         })
       )
     }
@@ -261,6 +304,7 @@ export function computeGoalAcquisition(params: {
         isMythic: true,
         avgShardsPerRun: (mythicReward.min + mythicReward.max) / 2,
         runsPerDay: params.onslaughtRunsPerDay,
+        afterGoalId: pendingUnlock?.goalId,
       })
       flatSuppliers.push(supplier)
       mythicShardNeed = { id: supplier.resourceId, count: need.mythicShards }
@@ -313,8 +357,9 @@ export function computeGoalAcquisition(params: {
   }
 
   return {
-    acquisitionSources,
-    campaignSource,
+    farmingLocationIds: acquisitionSources
+      ? (campaignSource?.ids ?? NO_CAMPAIGN_NODES)
+      : (detail.config.farmingLocationIds ?? undefined),
     campaignShardsEnabled,
     flatSuppliers,
     shopOffers,

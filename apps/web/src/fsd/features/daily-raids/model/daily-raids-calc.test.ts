@@ -1319,12 +1319,17 @@ describe("daily raid derivation", () => {
         ...overrides,
       })
     const onslaught = [{ kind: "Onslaught" as const, ids: [] }]
+    // Onslaught only supplies a unit the player owns.
+    const owned = new Map([[unitId, { shards: 0 } as never]])
     const dayOneRuns = [{ goalId: "goal-1", runs: 1.5, expectedShards: 6 }]
 
     it.each(["Character", "Mow"] as const)(
       "plans a %s Ascension goal that only Onslaught supplies",
       (entityType) => {
-        const result = run([ascension(onslaught, { entityType })])
+        const result = run([ascension(onslaught, { entityType })], {
+          [entityType === "Mow" ? "playerMowById" : "playerCharacterById"]:
+            owned,
+        })
 
         if (result?.status !== "ready") throw new Error("not ready")
         expect(result.today.entries).toEqual([])
@@ -1350,7 +1355,11 @@ describe("daily raid derivation", () => {
             globalPriority: 2,
           }),
         ],
-        { attemptsLeftByBattle: new Map([[nodeId, 0]]), energyUsedToday: 30 }
+        {
+          playerCharacterById: owned,
+          attemptsLeftByBattle: new Map([[nodeId, 0]]),
+          energyUsedToday: 30,
+        }
       )
 
       if (result?.status !== "ready") throw new Error("not ready")
@@ -1358,6 +1367,70 @@ describe("daily raid derivation", () => {
       expect(result.bonus.entries).toEqual([])
       expect(result.today.onslaughtEntries).toEqual(dayOneRuns)
       expect(result.planDays[1]!.entries).toMatchObject([{ goalId: "goal-2" }])
+    })
+
+    describe("a locked character (REQ-370)", () => {
+      // hero is owned and next in line; unit1 is locked, and its shards drop at 5 a day.
+      const heroNext = ascension(onslaught, {
+        goalId: "goal-2",
+        entityId: heroId,
+        globalPriority: 3,
+      })
+      const heroOwned = {
+        playerCharacterById: new Map([[heroId, { shards: 0 } as never]]),
+        unlockShardCostsById: new Map([
+          ["Common", { id: "Common", rarity: "Common", shards: 10 } as never],
+        ]),
+      }
+      const runsPerDay = (result: ReturnType<typeof run>) => {
+        if (result?.status !== "ready") throw new Error("not ready")
+        return result.planDays.map((day) =>
+          day.onslaughtEntries.map((entry) => entry.goalId)
+        )
+      }
+
+      const unlock = (globalPriority: number) =>
+        ascension([{ kind: "Campaign", ids: [nodeId] }], {
+          goalId: "unlock",
+          goalType: "Unlock",
+          globalPriority,
+        })
+      const waiting = ascension(onslaught, { globalPriority: 2 })
+
+      it("gets no runs until the day after its Unlock goal, and the next goal takes them", () => {
+        const result = run([unlock(1), waiting, heroNext], heroOwned)
+
+        // 10 shards at 5 a day: unlocked on Day 2, so its two days of runs start on Day 3.
+        expect(runsPerDay(result)).toEqual([
+          ["goal-2"],
+          ["goal-2"],
+          ["goal-1"],
+          ["goal-1"],
+        ])
+      })
+
+      it.each([false, true])(
+        "keeps the Unlock goal's raids beside an Onslaught-only Ascension goal ranked above it (Combine goals %s)",
+        (combineGoals) => {
+          const result = run([unlock(4), waiting, heroNext], {
+            ...heroOwned,
+            quickFilters: { combineGoals, fewerRaids: false },
+          })
+
+          if (result?.status !== "ready") throw new Error("not ready")
+          const raided = result.planDays.flatMap((day) => day.entries)
+          expect(new Set(raided.map((entry) => entry.goalId))).toEqual(
+            new Set(["unlock"])
+          )
+          expect(result.blockedGoals).toEqual([])
+        }
+      )
+
+      it("gets no runs at all without an Unlock goal", () => {
+        const result = run([ascension(onslaught), heroNext], heroOwned)
+
+        expect(runsPerDay(result)).toEqual([["goal-2"], ["goal-2"]])
+      })
     })
 
     it("plans a goal that only a shop supplies, also on a day the shop has no offer", () => {

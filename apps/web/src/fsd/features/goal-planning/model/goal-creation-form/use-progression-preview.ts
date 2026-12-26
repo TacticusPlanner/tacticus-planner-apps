@@ -37,6 +37,7 @@ import type { FlatSupplier } from "@/entities/goal-farming"
 import type { GoalAcquisitionPlan } from "./acquisition-plan"
 import {
   isOnslaughtProgressSaved,
+  supplyAfterUnlock,
   onslaughtShardsPerRun as onslaughtShardsPerRunFor,
 } from "./onslaught-yield"
 
@@ -144,6 +145,14 @@ export function useProgressionPreview(params: {
         ]
       : []
 
+    const campaignUpgradesById = new Map([
+      [shardId, { id: shardId, farmLocations: campaignRegularLocations }],
+      [
+        mythicShardId,
+        { id: mythicShardId, farmLocations: campaignMythicLocations },
+      ],
+    ])
+
     // Selected shop offers each become a flat (energy-free) per-day supplier — spec: acquisition
     // sources are simulated concurrently across farming days, not as a separate estimate combined
     // afterward.
@@ -187,14 +196,29 @@ export function useProgressionPreview(params: {
       })
       onslaughtShardsPerRun = yieldPerRun.shardsPerRun
       if (params.plan.onslaught.enabled && yieldPerRun.available) {
-        flatSuppliers.push(
-          projectOnslaughtSupply({
-            entityId: params.entityId,
-            isMythic: onslaughtCurrentIsMythic,
-            avgShardsPerRun: onslaughtShardsPerRun,
-            runsPerDay: onslaughtRunsPerDay,
-          })
-        )
+        const onslaught = projectOnslaughtSupply({
+          entityId: params.entityId,
+          isMythic: onslaughtCurrentIsMythic,
+          avgShardsPerRun: onslaughtShardsPerRun,
+          runsPerDay: onslaughtRunsPerDay,
+        })
+        // A Machine of War's unlock isn't costed, so it has no day to wait for.
+        const unlockEstimate =
+          unlock && !params.playerEntity && params.entityType === "Character"
+            ? estimateGoal({
+                needs: [{ id: shardId, count: unlock.shards }],
+                upgradesById: campaignUpgradesById,
+                battlesById: params.battlesById,
+                dailyEnergy: params.dailyEnergy,
+                farmingLocationIds: campaignFarmingLocationIds,
+                flatSuppliers,
+                referenceDate,
+              })
+            : null
+        const supplier = unlockEstimate
+          ? supplyAfterUnlock(onslaught, unlockEstimate)
+          : onslaught
+        if (supplier) flatSuppliers.push(supplier)
       }
     }
     const onslaughtShardsPerDay =
@@ -217,14 +241,6 @@ export function useProgressionPreview(params: {
     ) {
       needs.push({ id: mythicShardId, count: mythicShards })
     }
-
-    const campaignUpgradesById = new Map([
-      [shardId, { id: shardId, farmLocations: campaignRegularLocations }],
-      [
-        mythicShardId,
-        { id: mythicShardId, farmLocations: campaignMythicLocations },
-      ],
-    ])
 
     const combined =
       needs.length > 0
