@@ -572,16 +572,42 @@ export function laneThresholdPowers(
   battles: readonly (NpcTieredBattle & { id: string })[],
   config: Pick<ClearEstimateConfig, "npcMultipliers" | "unitPower">
 ): number[] | null {
-  const multipliers = config.npcMultipliers ?? new Map<string, number>()
-  const context = config.unitPower
-  const enemyPower = (npcId: string, ladderIndex: number) =>
-    context ? npcPowerAtLadder(npcId, ladderIndex, context) : null
   return laneBattlePowers(
     battleIds,
     battles.map((battle) => ({
       id: battle.id,
-      power: npcAdjustedBattlePower(battle, multipliers, enemyPower),
+      power: thresholdPower(battle, config),
     }))
+  )
+}
+
+function thresholdPower(
+  battle: NpcTieredBattle,
+  config: Pick<ClearEstimateConfig, "npcMultipliers" | "unitPower">
+): number {
+  const context = config.unitPower
+  return npcAdjustedBattlePower(
+    battle,
+    config.npcMultipliers ?? new Map(),
+    (npcId, ladderIndex) =>
+      context ? npcPowerAtLadder(npcId, ladderIndex, context) : null
+  )
+}
+
+/** The rough chance (`clearChance`) that a team wins one battle outside a lane, a campaign's say.
+ *  `members` as `balancedTeamPower` reads them. Null without a curve. */
+export function battleWinChance(
+  members: readonly { power: number; multiplier: number }[],
+  battle: NpcTieredBattle,
+  config: ClearEstimateConfig
+): number | null {
+  return clearChance(
+    {
+      power: balancedTeamPower(members, config.teamBalance),
+      balanceFactor: 1,
+    },
+    thresholdPower(battle, config),
+    config
   )
 }
 

@@ -22,6 +22,15 @@ export function battleSkulls(enemyPower: number, teamPower: number): number {
   return 1 + SKULL_LIMITS.filter((limit) => percent >= limit).length
 }
 
+/** The most skulls a battle shows. */
+export const MAX_SKULLS = SKULL_LIMITS.length + 1
+
+/** The highest team power a battle still shows its most skulls against. On the deployment screen the
+ *  game compares the enemies with the team placed, not with the best one. */
+export function maxSkullsTeamPower(enemyPower: number): number {
+  return (100 * enemyPower) / SKULL_LIMITS[2]
+}
+
 /** The power of the strongest team for a battle of `slots` characters. */
 export function bestTeamPower(
   slots: number,

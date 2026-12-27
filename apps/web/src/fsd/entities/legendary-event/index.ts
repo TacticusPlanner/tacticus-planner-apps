@@ -213,10 +213,12 @@ export { useTeamDisplayName } from "./model/use-team-display-name"
 export {
   CLEAR_ESTIMATE_CURVE_VERSION,
   battlePowerRatio,
+  battleWinChance,
   clearChance,
   laneBattlePowers,
   laneThresholdPowers,
   memberPowers,
+  teamBalanceFactor,
   teamClearEstimate,
   teamEffectiveDepth,
   teamPower,
