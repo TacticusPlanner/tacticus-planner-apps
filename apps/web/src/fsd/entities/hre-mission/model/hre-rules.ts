@@ -5,6 +5,7 @@ import type {
 
 import type { HreMission, HreObjective, HreObjectiveKind } from "./hre-missions"
 import type { HreCampaignScoring } from "./hre-battle-points"
+import { servedGuildRaidScoring } from "./hre-guild-raid-points"
 import type { HrePayoffRules } from "./hre-payoff"
 import { HRE_RARITY_STEP_IDS } from "./hre-reward-tables"
 import type { HreRarityStepId } from "./hre-reward-tables"
@@ -335,5 +336,8 @@ export function toHrePayoffRules(
     offersNumber:
       record.heroId === heroId ? (record.trackingEventNumber ?? null) : null,
     campaignScoring: servedCampaignScoring(record),
+    guildRaidScoring: servedGuildRaidScoring(
+      record.scorePoints.guildBossScorePointsDamageTableByRarity
+    ),
   }
 }

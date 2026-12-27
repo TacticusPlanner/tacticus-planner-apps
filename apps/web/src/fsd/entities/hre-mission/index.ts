@@ -103,3 +103,8 @@ export {
   pointsForEnergy,
   prepTokens,
 } from "./model/hre-prep"
+export {
+  type HreGuildRaidPoints,
+  type HreGuildRaidScoring,
+  hreGuildRaidPoints,
+} from "./model/hre-guild-raid-points"

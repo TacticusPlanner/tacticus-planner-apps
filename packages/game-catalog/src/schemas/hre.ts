@@ -93,6 +93,10 @@ const hreScorePointsSchema = z.looseObject({
   campaignScorePointsLightningVictoryDifficultyMultiplier:
     countSchema.optional(),
   scorePointsEnemyPowerTable: z.array(countSchema).optional(),
+  // The points of one Guild Raid battle by the boss's rarity, one per battle-end tier (lowest first).
+  guildBossScorePointsDamageTableByRarity: z
+    .record(z.string(), z.array(countSchema))
+    .optional(),
 })
 
 // One Hero Release Event as the game defines it (`hre` dataset): its unlockable hero and featured

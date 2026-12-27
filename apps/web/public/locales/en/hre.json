@@ -524,6 +524,11 @@
         "lightning": "A Lightning Victory is counted unless you marked it as missed in the battle's medals.",
         "range": "The game's popup shows a range from 1 to 4 skulls, so its maximum can be higher than what your raid pays."
       }
+    },
+    "guildRaid": {
+      "title": "Points per Guild Raid battle",
+      "description": "What one battle pays by the damage you deal in it and the boss's rarity. The damage needed is for your Power Level, {{level}}.",
+      "damage": "Damage from"
     }
   }
 }

@@ -9,6 +9,7 @@ import {
   HRE_PASS_INSTANT,
 } from "./hre-reward-tables"
 import type { HreCampaignScoring } from "./hre-battle-points"
+import type { HreGuildRaidScoring } from "./hre-guild-raid-points"
 import type { HreBracket, HreStep } from "./hre-rules"
 
 /** How much the player spends on the event: nothing, the week 1 pass and Bonus Delivery, or every
@@ -62,6 +63,8 @@ export type HrePayoffRules = {
   offersNumber?: number | null
   /** How campaign battles score points; null when it isn't served. */
   campaignScoring?: HreCampaignScoring | null
+  /** How Guild Raid battles score points; null when it isn't served. */
+  guildRaidScoring?: HreGuildRaidScoring | null
 }
 
 type OhSoClosePrice = { base: number; multiplier: number }

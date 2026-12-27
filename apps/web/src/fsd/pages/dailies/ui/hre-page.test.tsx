@@ -40,6 +40,16 @@ vi.mock("../model/use-hre-get-ready", () => ({
 vi.mock("../model/use-hre-battle-points", () => ({
   useHreBattlePoints: () => mocks.battlePoints,
 }))
+vi.mock("../model/use-guild-raid-points", () => ({
+  useGuildRaidPoints: (scoring: unknown) =>
+    scoring === null
+      ? null
+      : {
+          powerLevel: 63,
+          rarities: ["Epic"],
+          tiers: [{ damage: 0, points: [3] }],
+        },
+}))
 vi.mock("@/features/daily-raids/model/use-home-screen-event-locations", () => ({
   useHomeScreenEventLocations: (...args: unknown[]) => {
     mocks.locationsArgs.push(args)
@@ -1532,6 +1542,28 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
       expect(screen.queryByTestId("hre-raid-points")).toBeNull()
       expect(screen.queryByTestId("hse-raids-ignore-goals")).toBeNull()
     })
+  })
+
+  it("shows the points per Guild Raid battle until the event ends", () => {
+    const scored = (state: Record<string, unknown>) => ({
+      ...withPayoff(state),
+      payoff: {
+        ...payoff,
+        guildRaidScoring: [{ rarity: "Epic", points: [3] }],
+      },
+    })
+    for (const [state, shown] of [
+      [running(), 1],
+      [preview(), 1],
+      [{ ...running(), instance: { ...zapspitta, status: "past" } }, 0],
+    ] as const) {
+      mocks.instance = scored(state)
+      const { unmount } = renderHre()
+      expect(screen.queryAllByTestId("hre-guild-raid-points")).toHaveLength(
+        shown
+      )
+      unmount()
+    }
   })
 
   it("plans an upcoming event without the today card or My progress", () => {
