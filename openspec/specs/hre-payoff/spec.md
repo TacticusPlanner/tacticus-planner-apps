@@ -312,8 +312,9 @@ marked it missed or the battle has none. The rule SHALL be readable under the li
 
 A battle's skulls SHALL compare its enemy power with the power of the player's best team there: 1 skull under 50% of it, 2
 from 50%, 3 from 85% and 4 from 120%. The best team SHALL be the strongest characters of the factions the battle allows,
-as many as it has slots, without reserving slots for the characters the campaign asks for. In a campaign event characters
-SHALL count at the battle's rarity cap, and its Standard battles SHALL lend the campaign's characters at that cap.
+as many as it has slots. No slots SHALL be reserved for the campaign's own characters, as 3 medals in a battle, which a
+raid needs, lift that requirement. In a campaign event characters SHALL count at the battle's rarity cap, and its Standard
+battles SHALL lend the campaign's characters at that cap.
 
 #### Scenario: The campaign's own characters are weaker
 

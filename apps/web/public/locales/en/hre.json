@@ -512,7 +512,7 @@
       "how": {
         "points": "A raid pays 3 per energy, 1 per skull, 1 more per skull with a Lightning Victory, and up to 10 for enemy power. Raids never lose points for defeated characters.",
         "skulls": "Skulls compare the enemy power with your best team for that battle: 1 under 50% of its power, 2 from 50%, 3 from 85%, 4 from 120%. A stronger roster means fewer skulls.",
-        "team": "Your best team is your strongest characters from the factions the battle allows, even if the campaign asks for others. In campaign events, units count at the battle's rarity cap.",
+        "team": "Your best team is your strongest characters from the factions the battle allows. The campaign's own characters aren't needed: 3 medals, which a raid needs too, lift that rule. In campaign events, units count at the battle's rarity cap.",
         "lightning": "A Lightning Victory is counted unless you marked it as missed in the battle's medals.",
         "range": "The game's popup shows a range from 1 to 4 skulls, so its maximum can be higher than what your raid pays."
       }

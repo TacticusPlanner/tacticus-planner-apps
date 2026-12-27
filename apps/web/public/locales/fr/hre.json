@@ -512,7 +512,7 @@
       "how": {
         "points": "Un raid donne 3 par énergie, 1 par crâne, 1 de plus par crâne avec une Victoire éclair et jusqu'à 10 pour la puissance ennemie. Les raids ne perdent jamais de points pour des personnages vaincus.",
         "skulls": "Les crânes comparent la puissance ennemie à ta meilleure équipe pour ce combat : 1 en dessous de 50 % de sa puissance, 2 à partir de 50 %, 3 à partir de 85 %, 4 à partir de 120 %. Plus tes personnages sont forts, moins il y a de crânes.",
-        "team": "Ta meilleure équipe, ce sont tes personnages les plus forts des factions autorisées par le combat, même si la campagne en demande d'autres. Dans les événements de campagne, les unités comptent à la limite de rareté du combat.",
+        "team": "Ta meilleure équipe, ce sont tes personnages les plus forts des factions autorisées par le combat. Les personnages propres à la campagne ne sont pas nécessaires : 3 médailles, qu'un raid exige aussi, lèvent cette règle. Dans les événements de campagne, les unités comptent à la limite de rareté du combat.",
         "lightning": "La Victoire éclair est comptée sauf si tu l'as marquée comme manquée dans les médailles du combat.",
         "range": "Le jeu affiche une fourchette de 1 à 4 crânes, son maximum peut donc dépasser ce que donne ton raid."
       }

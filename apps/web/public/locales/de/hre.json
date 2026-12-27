@@ -512,7 +512,7 @@
       "how": {
         "points": "Ein Raid gibt 3 pro Energie, 1 pro Schädel, 1 weiteren pro Schädel mit Blitzsieg und bis zu 10 für die gegnerische Stärke. Raids verlieren nie Punkte für besiegte Charaktere.",
         "skulls": "Schädel vergleichen die gegnerische Stärke mit deinem besten Team für diesen Kampf: 1 unter 50 % seiner Stärke, 2 ab 50 %, 3 ab 85 %, 4 ab 120 %. Je stärker deine Charaktere, desto weniger Schädel.",
-        "team": "Dein bestes Team sind deine stärksten Charaktere aus den Fraktionen, die der Kampf erlaubt, auch wenn die Kampagne andere verlangt. In Kampagnen-Events zählen Einheiten mit der Seltenheitsgrenze des Kampfes.",
+        "team": "Dein bestes Team sind deine stärksten Charaktere aus den Fraktionen, die der Kampf erlaubt. Die eigenen Charaktere der Kampagne sind nicht nötig: 3 Medaillen, die auch ein Raid braucht, heben diese Regel auf. In Kampagnen-Events zählen Einheiten mit der Seltenheitsgrenze des Kampfes.",
         "lightning": "Ein Blitzsieg zählt, außer du hast ihn bei den Medaillen des Kampfes als verpasst markiert.",
         "range": "Das Spiel zeigt eine Spanne von 1 bis 4 Schädeln, daher kann sein Maximum höher sein als das, was dein Raid gibt."
       }

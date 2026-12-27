@@ -36,10 +36,9 @@ export type PoweredUnit = { id: UnitId; faction: string; power: number }
 /**
  * The event points one raid of each battle pays, with the skulls they count. A battle's skulls
  * compare its enemy power with the strongest team of the factions it allows, at the battle's rarity
- * cap (campaign events). The game doesn't count the characters the campaign asks for: Fall of Cadia
- * Mirror Elite 36 shows 1 skull to a player whose team with them would make it 4. A Lightning Victory
- * counts unless the player marked it missed (`missedLightning`). A battle nobody of the roster can
- * fight is left out.
+ * cap (campaign events). The campaign's own characters keep no slots: winning a battle with 3
+ * medals, which a raid needs, lifts that requirement. A Lightning Victory counts unless the player
+ * marked it missed (`missedLightning`). A battle nobody of the roster can fight is left out.
  */
 export function hreBattlePoints({
   scoring,

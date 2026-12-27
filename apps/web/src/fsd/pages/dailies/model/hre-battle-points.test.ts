@@ -72,7 +72,7 @@ describe("hreBattlePoints", () => {
     ).toBe(22)
   })
 
-  it("doesn't count the characters the campaign asks for", () => {
+  it("keeps no slots for the campaign's own characters", () => {
     const campaigns = [campaign({ coreCharacters: ["c"] })]
     expect(scored({ campaigns })).toEqual({ skulls: 3, points: 25 })
   })
