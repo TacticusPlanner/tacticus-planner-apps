@@ -19,7 +19,7 @@ import { useHreBattlePoints } from "../../model/use-hre-battle-points"
 /**
  * The raids of a running 1.45 event with the points each pays: the HSE raid list
  * scored by the HRE's campaign points. The battles that feed the player's goals, or with "Ignore
- * goals" every battle they can raid, each with its skulls, points per raid and points per energy.
+ * goals" every battle they can raid ("Ignore progress": every battle, reached or not), each with its skulls, points per raid and points per energy.
  */
 export function RaidPointsSection({
   scoring,
@@ -54,7 +54,12 @@ export function RaidPointsSection({
       ) : view.ignoreGoals ? (
         <EventLocationsSection
           {...list}
-          note={t(`payoff.raids.noteIgnoreGoals.${view.order}`)}
+          ignoreProgress={view.ignoreProgress}
+          note={t(
+            view.ignoreProgress
+              ? `payoff.raids.noteIgnoreProgress.${view.order}`
+              : `payoff.raids.noteIgnoreGoals.${view.order}`
+          )}
           rule={state.points}
         />
       ) : (

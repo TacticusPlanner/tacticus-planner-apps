@@ -25,6 +25,20 @@ export type EventLocation = {
 /** A location's drop, rated as `dropEfficiency` rates it (1 = the cheapest location for it). */
 export type LocationDrop = { energyPerItem: number; efficiency: number }
 
+/** The battles a player could raid whatever their progress: every campaign's, an event campaign's only
+ *  while it is the running one. */
+export function openCampaignBattles<Battle extends { campaignGroupId: string }>(
+  battles: readonly Battle[],
+  eventGroupIds: ReadonlySet<string>,
+  activeCampaignEventId: string | null | undefined
+): Battle[] {
+  return battles.filter(
+    ({ campaignGroupId }) =>
+      !eventGroupIds.has(campaignGroupId) ||
+      campaignGroupId === activeCampaignEventId
+  )
+}
+
 type EventLocationBattle = {
   id: string
   energyCost: number

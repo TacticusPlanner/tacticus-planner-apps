@@ -3,7 +3,7 @@ import { useState } from "react"
 /** Rows a long raid list shows before "Show next" (Dailies > HSE farm list, HRE raids). */
 const LIST_FIRST_SHOWN = 10
 /** Rows each "Show next" adds. */
-const LIST_SHOW_STEP = 5
+const LIST_SHOW_STEP = 10
 
 /** How many rows show after one more "Show next" press, never past `total`. */
 function nextShownCount(shown: number, total: number): number {

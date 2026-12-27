@@ -508,6 +508,14 @@
         "points": "Every battle you can raid today, goals ignored, most event points per energy first.",
         "energy": "Every battle you can raid today, goals ignored, the cheapest for its drop first (energy per item), then most points per energy."
       },
+      "noteIgnoreProgress": {
+        "points": "Every campaign battle, reached or not, goals ignored, most event points per energy first.",
+        "energy": "Every campaign battle, reached or not, goals ignored, the cheapest for its drop first (energy per item), then most points per energy."
+      },
+      "ignoreProgress": {
+        "label": "Ignore progress",
+        "hint": "List every battle of your campaigns, reached or not, with all its raids of the day. Event campaigns count only while they run."
+      },
       "howTitle": "How the points are worked out",
       "how": {
         "points": "A raid pays 3 per energy, 1 per skull, 1 more per skull with a Lightning Victory, and up to 10 for enemy power. Raids never lose points for defeated characters.",

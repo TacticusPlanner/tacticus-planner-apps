@@ -508,6 +508,14 @@
         "points": "Todas las batallas en las que puedes hacer incursiones hoy, sin tener en cuenta los objetivos, primero las que dan más puntos de evento por energía.",
         "energy": "Todas las batallas en las que puedes hacer incursiones hoy, sin tener en cuenta los objetivos, primero las más baratas para su botín (energía por objeto) y luego las que dan más puntos por energía."
       },
+      "noteIgnoreProgress": {
+        "points": "Todas las batallas de campaña, alcanzadas o no, sin tener en cuenta los objetivos, primero las que dan más puntos de evento por energía.",
+        "energy": "Todas las batallas de campaña, alcanzadas o no, sin tener en cuenta los objetivos, primero las más baratas para su botín (energía por objeto) y luego las que dan más puntos por energía."
+      },
+      "ignoreProgress": {
+        "label": "Ignorar progreso",
+        "hint": "Muestra todas las batallas de tus campañas, las hayas alcanzado o no, con todas sus incursiones del día. Las campañas de evento solo cuentan mientras están activas."
+      },
       "howTitle": "Cómo se calculan los puntos",
       "how": {
         "points": "Una incursión da 3 por energía, 1 por calavera, 1 más por calavera con una Victoria relámpago y hasta 10 por el poder enemigo. Las incursiones nunca pierden puntos por personajes derrotados.",

@@ -508,6 +508,14 @@
         "points": "Jeder Kampf, den du heute raiden kannst, ohne Rücksicht auf Ziele, die meisten Event-Punkte pro Energie zuerst.",
         "energy": "Jeder Kampf, den du heute raiden kannst, ohne Rücksicht auf Ziele, die günstigsten für ihre Beute zuerst (Energie pro Gegenstand), dann die meisten Punkte pro Energie."
       },
+      "noteIgnoreProgress": {
+        "points": "Jeder Kampagnenkampf, ob erreicht oder nicht, ohne Rücksicht auf Ziele, die meisten Event-Punkte pro Energie zuerst.",
+        "energy": "Jeder Kampagnenkampf, ob erreicht oder nicht, ohne Rücksicht auf Ziele, die günstigsten für ihre Beute zuerst (Energie pro Gegenstand), dann die meisten Punkte pro Energie."
+      },
+      "ignoreProgress": {
+        "label": "Fortschritt ignorieren",
+        "hint": "Zeigt jeden Kampf deiner Kampagnen, ob erreicht oder nicht, mit allen Raids des Tages. Event-Kampagnen zählen nur, während sie laufen."
+      },
       "howTitle": "So werden die Punkte berechnet",
       "how": {
         "points": "Ein Raid gibt 3 pro Energie, 1 pro Schädel, 1 weiteren pro Schädel mit Blitzsieg und bis zu 10 für die gegnerische Stärke. Raids verlieren nie Punkte für besiegte Charaktere.",

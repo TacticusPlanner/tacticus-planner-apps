@@ -10,6 +10,7 @@ import type { Battle } from "@/shared/lib"
 
 import {
   buildLocationDrops,
+  openCampaignBattles,
   selectEventLocations,
 } from "./home-screen-event-locations"
 
@@ -148,5 +149,23 @@ describe("buildLocationDrops", () => {
       energyPerItem: 54,
       efficiency: 1.8,
     })
+  })
+})
+
+describe("openCampaignBattles", () => {
+  const battles = [
+    { id: "I75", campaignGroupId: "indomitus" },
+    { id: "AMS1", campaignGroupId: "eventCampaign1" },
+    { id: "TS1", campaignGroupId: "eventCampaign2" },
+  ]
+  const events = new Set(["eventCampaign1", "eventCampaign2"])
+
+  it("keeps every standing campaign's battles and only the running event's", () => {
+    expect(
+      openCampaignBattles(battles, events, "eventCampaign2").map(({ id }) => id)
+    ).toEqual(["I75", "TS1"])
+    expect(
+      openCampaignBattles(battles, events, null).map(({ id }) => id)
+    ).toEqual(["I75"])
   })
 })

@@ -1495,6 +1495,33 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
       expect(mocks.locationsArgs.at(-1)?.[0]).toBe(points)
     })
 
+    it("lists the battles not reached yet with Ignore progress, which ignores the goals too", async () => {
+      mocks.instance = withScoring(running())
+      renderHre()
+      expect(
+        screen.getByTestId("today-quick-filter-raidableOnly")
+      ).toBeInTheDocument()
+
+      await userEvent.click(screen.getByTestId("hre-raids-ignore-progress"))
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "ignoreGoals=1&ignoreProgress=1"
+      )
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.noteIgnoreProgress.points"
+      )
+      expect(mocks.locationsArgs.at(-1)?.[1]).toMatchObject({
+        ignoreProgress: true,
+      })
+      expect(screen.queryByTestId("today-quick-filter-raidableOnly")).toBeNull()
+
+      // The goals can only be farmed at reached battles, so back to them means back to the progress.
+      await userEvent.click(screen.getByTestId("hse-raids-ignore-goals"))
+      expect(screen.getByTestId("location")).not.toHaveTextContent("ignore")
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.note.points"
+      )
+    })
+
     it("shows no list before the event or without the served scoring", () => {
       mocks.instance = withScoring(preview())
       const { unmount } = renderHre()

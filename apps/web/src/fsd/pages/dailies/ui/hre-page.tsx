@@ -15,6 +15,7 @@ import {
   HreBattlesDetails,
   HreBattlesSummary,
   HreCampaignOutlook,
+  HreIgnoreProgressChip,
   HreRaidsDetails,
   HreRaidsSummary,
   HseIgnoreGoalsChip,
@@ -97,6 +98,11 @@ const NO_MISSIONS: readonly HreMission[] = []
 const HRE_HIDDEN_QUICK_FILTERS = ["fewerRaids"] as const
 /** The payoff layout's raid list hides what the HSE one does: Today's shortcut to the Filters. */
 const PAYOFF_HIDDEN_QUICK_FILTERS = ["ceNodesOnly"] as const
+/** With the progress ignored, which battles still need 3 medals makes no difference. */
+const IGNORE_PROGRESS_HIDDEN_QUICK_FILTERS = [
+  "ceNodesOnly",
+  "raidableOnly",
+] as const
 /** The HRE tab's search parameter holding the selected instance key (HRE-only, never carried over). */
 const EVENT_PARAM = "event"
 
@@ -653,12 +659,20 @@ export function HrePage() {
               ? {
                   quickFilters,
                   onQuickFiltersChange: setQuickFilters,
-                  hiddenQuickFilters: PAYOFF_HIDDEN_QUICK_FILTERS,
+                  hiddenQuickFilters: listView.ignoreProgress
+                    ? IGNORE_PROGRESS_HIDDEN_QUICK_FILTERS
+                    : PAYOFF_HIDDEN_QUICK_FILTERS,
                   extraChips: (
-                    <HseIgnoreGoalsChip
-                      onViewChange={setListView}
-                      view={listView}
-                    />
+                    <>
+                      <HseIgnoreGoalsChip
+                        onViewChange={setListView}
+                        view={listView}
+                      />
+                      <HreIgnoreProgressChip
+                        onViewChange={setListView}
+                        view={listView}
+                      />
+                    </>
                   ),
                 }
               : null

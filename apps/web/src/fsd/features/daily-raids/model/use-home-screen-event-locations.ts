@@ -21,6 +21,7 @@ import type {
 import type { EventFarmOrder } from "./home-screen-event-farm"
 import {
   buildLocationDrops,
+  openCampaignBattles,
   selectEventLocations,
 } from "./home-screen-event-locations"
 import type { EventLocation } from "./home-screen-event-locations"
@@ -40,13 +41,16 @@ export type HomeScreenEventLocationsState =
   | { status: "loading" }
   | {
       status: "ready"
-      /** Every point-earning location over the eligible battles, most points per energy first. */
+      /** Every point-earning location over the listed battles, most points per energy first. */
       locations: EventLocation[]
       /** What the player holds of each location's shown drop (`resourceByBattleId`). */
       ownedByBattleId: ReadonlyMap<BattleId, number>
       locationsByBattleId: ReadonlyMap<BattleId, DailyRaidLocationViewModel>
       resourceByBattleId: ReadonlyMap<BattleId, DailyRaidBattleResource>
     }
+
+/** No attempt spent: every battle keeps its daily cap. */
+const NO_ATTEMPTS: ReadonlyMap<BattleId, number> = new Map()
 
 /**
  * The Dailies > HSE list with "Ignore goals" on (`selectEventLocations`): every point-earning
@@ -56,15 +60,22 @@ export type HomeScreenEventLocationsState =
  * the active campaign event) and locations with no attempts left today, and reads the inventory for
  * each location's drop. `order: "energy"` ranks by drop efficiency (`buildLocationDrops`: energy per
  * item against the cheapest location for the same item among the eligible, passing locations).
+ * `ignoreProgress` lists the battles not reached yet too, each with all its daily attempts, and drops
+ * "Raidable only"; an event campaign still counts only while it runs.
  */
 export function useHomeScreenEventLocations(
   rule: EventRaidRule,
   {
     quickFilters,
     order = "points",
-  }: { quickFilters?: TodayQuickFilterOptions; order?: EventFarmOrder } = {}
+    ignoreProgress = false,
+  }: {
+    quickFilters?: TodayQuickFilterOptions
+    order?: EventFarmOrder
+    ignoreProgress?: boolean
+  } = {}
 ): HomeScreenEventLocationsState {
-  const raidableOnly = quickFilters?.raidableOnly ?? false
+  const raidableOnly = !ignoreProgress && (quickFilters?.raidableOnly ?? false)
   const fewerRaids = quickFilters?.fewerRaids ?? false
   const {
     campaignName: campaignDisplayName,
@@ -88,11 +99,27 @@ export function useHomeScreenEventLocations(
       : undefined
   const npcsById = npcsRead.status === "ready" ? npcsRead.data : undefined
   const {
-    availableBattles,
+    availableBattles: reachedBattles,
     manualBattleIds,
+    liveProgress,
     todaysBattleAttempts,
     ready: eligibilityReady,
   } = useEligibleCampaignBattles(battles, campaignDefinitions)
+  const activeCampaignEventId = liveProgress?.activeCampaignEventId
+  const availableBattles = useMemo(() => {
+    if (!ignoreProgress) return reachedBattles
+    return openCampaignBattles(
+      battles ?? [],
+      eventCampaignGroupIds(campaignDefinitions ?? []),
+      activeCampaignEventId
+    )
+  }, [
+    ignoreProgress,
+    reachedBattles,
+    battles,
+    campaignDefinitions,
+    activeCampaignEventId,
+  ])
   const inventoryUpgradesRead = usePlayerChunk("inventory-upgrades")
   const inventoryShardsRead = usePlayerChunk("inventory-shards")
   const inventoryUpgrades =
@@ -150,11 +177,13 @@ export function useHomeScreenEventLocations(
   }, [availableBattles, campaignDefinitions, rule, npcsById])
   const attemptsLeftByBattle = useMemo(
     () =>
-      buildAttemptsLeftByBattle(
-        todaysBattleAttempts,
-        buildBattleAttemptIndex(allBattlesById)
-      ),
-    [todaysBattleAttempts, allBattlesById]
+      ignoreProgress
+        ? NO_ATTEMPTS
+        : buildAttemptsLeftByBattle(
+            todaysBattleAttempts,
+            buildBattleAttemptIndex(allBattlesById)
+          ),
+    [ignoreProgress, todaysBattleAttempts, allBattlesById]
   )
 
   const passesFilter = useMemo(

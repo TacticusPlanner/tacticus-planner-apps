@@ -287,10 +287,28 @@ raids for the player's goals, or with "Ignore goals" every battle they can raid 
 skulls, points per raid and points per energy. The list SHALL follow the Dailies project, Filters, quick filters and
 sort. It SHALL be left out when the scoring or the unit power data is missing.
 
+#### Scenario: More rows
+
+- **GIVEN** 27 raids to list
+- **THEN** the first 10 show, and "Show next 10" adds ten more
+
 #### Scenario: Before the start
 
 - **WHEN** the event is upcoming
 - **THEN** the page shows no raid list and no sort or "Ignore goals"
+
+### Requirement: The points per raid can ignore the player's progress
+
+By default the list SHALL hold only battles the player's campaign progress has reached, with the raids left today. An
+"Ignore progress" chip SHALL list every campaign battle instead, reached or not, each with all its daily raids; an event
+campaign SHALL count only while it runs. It SHALL turn "Ignore goals" on, and turning "Ignore goals" off SHALL turn it
+off. The choice SHALL be kept in the page's address.
+
+#### Scenario: A battle not reached yet
+
+- **GIVEN** a player who has reached battle 30 of a campaign and used today's raids of battle 29
+- **WHEN** they turn on "Ignore progress"
+- **THEN** battles 29 and 31 are listed too, with all their daily raids
 
 ### Requirement: A raid's points follow the game's rule
 

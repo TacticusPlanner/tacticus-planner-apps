@@ -32,6 +32,7 @@ export function EventLocationsSection({
   pointsIcon,
   quickFilters,
   order = "points",
+  ignoreProgress = false,
   onShowLocation,
   idPrefix = "hse",
   title,
@@ -42,6 +43,8 @@ export function EventLocationsSection({
   pointsIcon?: string
   quickFilters?: TodayQuickFilterOptions
   order?: EventFarmOrder
+  /** Also lists the battles the player has not reached (`useHomeScreenEventLocations`). */
+  ignoreProgress?: boolean
   /** Makes each battle's name open its enemies. */
   onShowLocation?: (target: RaidLocationTarget) => void
   /** The test ids' first part: the event page the list is on. */
@@ -55,7 +58,11 @@ export function EventLocationsSection({
   const { t } = useTranslation("dailies")
   const ratesBelow = useIsMobile() || stacked
   const skulls = "skullsByBattleId" in rule ? rule.skullsByBattleId : undefined
-  const state = useHomeScreenEventLocations(rule, { quickFilters, order })
+  const state = useHomeScreenEventLocations(rule, {
+    quickFilters,
+    order,
+    ignoreProgress,
+  })
   const [filters, setFilters] = useRaidsFilters()
   const filtered = countActiveFilterGroups(filters) > 0
   const paging = useListPaging(
