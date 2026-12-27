@@ -7,4 +7,5 @@
 
 - [x] 2.1 The HSE raid lists show points per battle and skulls
 - [x] 2.2 The section on a running event, its toolbar options, the explanation and the tour step
-- [x] 2.3 Tests, translations, phone and desktop screenshots
+- [x] 2.3 "Ignore progress" lists the battles not reached yet; "Show next" adds 10
+- [x] 2.4 Tests, translations, phone and desktop screenshots
