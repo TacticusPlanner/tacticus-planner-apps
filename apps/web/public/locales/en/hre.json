@@ -548,9 +548,26 @@
       "how": {
         "skulls": "On the deployment screen, skulls compare the enemies with the team you place, not with your best team. The battle shows 4 skulls while your team's power is at most 83% of the enemies'.",
         "power": "Each team is the best one your roster has within that power. Check the skulls before you start: one stronger character can drop them to 3.",
+        "teams": "Other teams shows more teams within that power. Lock the characters you want, filter the rest by trait, damage type and more, and reroll.",
         "points": "The points are for a Lightning Victory with nobody lost. Each defeated character costs 1 point, and without the Lightning Victory you get 4 fewer.",
         "chance": "The chance uses the Legendary Event estimate, which was not measured on campaign battles.",
         "battles": "Only battles you have won with 3 medals are listed: before that, the campaign's own characters have to be deployed."
+      },
+      "teams": {
+        "open": "Other teams",
+        "title": "Teams for {{battle}}",
+        "description": "Random teams from your roster that keep 4 skulls: {{max}} power at most.",
+        "hint": "Tap a character to lock it, then reroll the others. Filters choose who can fill the open slots.",
+        "lock": "Lock a character",
+        "locked": "Locked",
+        "unlock": "Unlock {{name}}",
+        "lockUnit": "Lock {{name}}",
+        "noUnit": "No character found",
+        "weak": "No team with these choices reaches about a 50% chance to win. These come closest.",
+        "none": "No team fits these choices. Loosen the filters or unlock a character.",
+        "tooStrong": "The locked characters have {{power}} power, more than 4 skulls allow. Unlock one.",
+        "power": "Power {{power}}",
+        "reroll": "Reroll"
       }
     }
   }

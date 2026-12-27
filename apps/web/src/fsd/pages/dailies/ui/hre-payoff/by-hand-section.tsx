@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next"
 import { heroReleaseEventResourceIcon } from "@workspace/game-catalog"
 import type { Rarity } from "@workspace/game-domain"
 import { Badge } from "@workspace/ui/components/badge"
+import { Button } from "@workspace/ui/components/button"
 import { Pressable } from "@workspace/ui/components/pressable"
 import {
   Tooltip,
@@ -32,6 +33,7 @@ import { useUnitName } from "@/shared/unit-name"
 import type { ByHandBattle } from "../../model/hre-by-hand"
 import type { PoweredUnit } from "../../model/hre-battle-points"
 import { useHreByHand } from "../../model/use-hre-by-hand"
+import { ByHandTeamsDialog } from "./by-hand-teams-dialog"
 
 type ByHandProps = {
   scoring: HreCampaignScoring
@@ -69,8 +71,11 @@ function ByHandList({ scoring, raids, rosterAt, onShowLocation }: ByHandProps) {
   const paging = useListPaging(
     state.status === "ready" ? state.battles : NO_BATTLES
   )
+  const [teamsFor, setTeamsFor] = useState<ByHandBattle | null>(null)
   if (state.status !== "ready")
     return <RaidState state={state.status === "failed" ? "error" : "loading"} />
+  const teamsLocation =
+    teamsFor && state.locationsByBattleId.get(teamsFor.battleId)
   return (
     <div className="space-y-3">
       <p className="text-sm text-muted-foreground">
@@ -85,7 +90,12 @@ function ByHandList({ scoring, raids, rosterAt, onShowLocation }: ByHandProps) {
           renderRow={(battle) => (
             <EventLocationRow
               battleId={battle.battleId}
-              details={<ByHandDetails battle={battle} />}
+              details={
+                <ByHandDetails
+                  battle={battle}
+                  onShowTeams={() => setTeamsFor(battle)}
+                />
+              }
               fallbackLabel={battle.battleId}
               key={battle.battleId}
               location={state.locationsByBattleId.get(battle.battleId)}
@@ -104,11 +114,24 @@ function ByHandList({ scoring, raids, rosterAt, onShowLocation }: ByHandProps) {
         <ul className="list-disc space-y-1 pl-4">
           <li>{t("payoff.byHand.how.skulls")}</li>
           <li>{t("payoff.byHand.how.power")}</li>
+          <li>{t("payoff.byHand.how.teams")}</li>
           <li>{t("payoff.byHand.how.points")}</li>
           <li>{t("payoff.byHand.how.chance")}</li>
           <li>{t("payoff.byHand.how.battles")}</li>
         </ul>
       </HowToRead>
+      {teamsFor ? (
+        <ByHandTeamsDialog
+          battle={teamsFor}
+          battleName={
+            teamsLocation
+              ? `${teamsLocation.campaignName} ${teamsLocation.nodeLabel}`.trim()
+              : teamsFor.battleId
+          }
+          onClose={() => setTeamsFor(null)}
+          unitView={state.unitView}
+        />
+      ) : null}
     </div>
   )
 }
@@ -143,12 +166,27 @@ function TeamPortraits({
   )
 }
 
-function ByHandDetails({ battle }: { battle: ByHandBattle }) {
+function ByHandDetails({
+  battle,
+  onShowTeams,
+}: {
+  battle: ByHandBattle
+  onShowTeams: () => void
+}) {
   const { t } = useTranslation("hre")
   const numbers = useNumberFormat({ maximumFractionDigits: 0 })
   const percent = useNumberFormat({ style: "percent" })
   return (
     <>
+      <Button
+        className="mr-auto"
+        data-testid={`hre-by-hand-${battle.battleId}-teams`}
+        onClick={onShowTeams}
+        size="xs"
+        variant="outline"
+      >
+        {t("payoff.byHand.teams.open")}
+      </Button>
       <Badge className="tabular-nums" variant="outline">
         {t("payoff.byHand.power", {
           power: numbers.format(battle.teamPower),

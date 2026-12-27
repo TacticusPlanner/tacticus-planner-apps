@@ -27,6 +27,15 @@ vi.mock("../../model/use-hre-by-hand", () => ({
     return mocks.state
   },
 }))
+vi.mock("./by-hand-teams-dialog", () => ({
+  ByHandTeamsDialog: ({
+    battleName,
+    onClose,
+  }: {
+    battleName: string
+    onClose: () => void
+  }) => <button onClick={onClose}>{`teams for ${battleName}`}</button>,
+}))
 vi.mock("@/shared/unit-name", () => ({
   useUnitName: () => (_: string, id: string) => id.toUpperCase(),
 }))
@@ -39,6 +48,12 @@ const row = (index: number): ByHandBattle => ({
   chance: 0.69,
   points: 42,
   raidPoints: 36,
+  search: {
+    slots: 2,
+    maxPower: 136_803.3,
+    candidates: [],
+    chanceOf: () => 0,
+  },
 })
 const ready = (battles: ByHandBattle[]): HreByHandState => ({
   status: "ready",
@@ -86,6 +101,15 @@ describe("ByHandSection", () => {
     expect(details).toHaveTextContent("payoff.byHand.chance|69%")
     expect(details).toHaveTextContent("payoff.byHand.raid|36")
     expect(details).toHaveTextContent("hse.raids.points|42")
+  })
+
+  it("opens other teams for a battle", async () => {
+    renderSection()
+    await userEvent.click(screen.getByTestId("hre-by-hand-toggle"))
+    await userEvent.click(screen.getByTestId("hre-by-hand-I30-teams"))
+    const dialog = screen.getByRole("button", { name: "teams for I30" })
+    await userEvent.click(dialog)
+    expect(dialog).not.toBeInTheDocument()
   })
 
   it("pages a long list and says when it is empty", async () => {

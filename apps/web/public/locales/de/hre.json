@@ -548,9 +548,26 @@
       "how": {
         "skulls": "Beim Aufstellen vergleichen die Schädel die Gegner mit dem Team, das du aufstellst, nicht mit deinem besten Team. Der Kampf zeigt 4 Schädel, solange die Stärke deines Teams höchstens 83 % der gegnerischen beträgt.",
         "power": "Jedes Team ist das beste, das du innerhalb dieser Stärke hast. Prüfe die Schädel vor dem Start: Ein stärkerer Charakter kann sie auf 3 senken.",
+        "teams": "„Andere Teams“ zeigt weitere Teams innerhalb dieser Stärke. Halte die gewünschten Charaktere fest, filtere den Rest nach Merkmal, Schadensart und mehr und würfle neu.",
         "points": "Die Punkte gelten für einen Blitzsieg ohne Verluste. Jeder besiegte Charakter kostet 1 Punkt, ohne Blitzsieg bekommst du 4 weniger.",
         "chance": "Die Chance nutzt die Schätzung für Legendäre Events, die nicht an Kampagnenkämpfen gemessen wurde.",
         "battles": "Nur Kämpfe, die du mit 3 Medaillen gewonnen hast, stehen hier: Vorher müssen die eigenen Charaktere der Kampagne aufgestellt werden."
+      },
+      "teams": {
+        "open": "Andere Teams",
+        "title": "Teams für {{battle}}",
+        "description": "Zufällige Teams aus deinem Kader, die 4 Schädel behalten: höchstens {{max}} Stärke.",
+        "hint": "Tippe auf einen Charakter, um ihn festzuhalten, und würfle die anderen neu. Filter bestimmen, wer die freien Plätze füllt.",
+        "lock": "Charakter festhalten",
+        "locked": "Festgehalten",
+        "unlock": "{{name}} freigeben",
+        "lockUnit": "{{name}} festhalten",
+        "noUnit": "Kein Charakter gefunden",
+        "weak": "Kein Team mit dieser Auswahl gewinnt mit mindestens etwa 50 % Chance. Diese kommen am nächsten.",
+        "none": "Kein Team passt zu dieser Auswahl. Lockere die Filter oder gib einen Charakter frei.",
+        "tooStrong": "Die festgehaltenen Charaktere haben {{power}} Stärke, mehr als 4 Schädel erlauben. Gib einen frei.",
+        "power": "Stärke {{power}}",
+        "reroll": "Neu würfeln"
       }
     }
   }

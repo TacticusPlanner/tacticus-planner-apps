@@ -548,9 +548,26 @@
       "how": {
         "skulls": "En la pantalla de despliegue, las calaveras comparan a los enemigos con el equipo que colocas, no con tu mejor equipo. La batalla muestra 4 calaveras mientras el poder de tu equipo sea como máximo el 83 % del enemigo.",
         "power": "Cada equipo es el mejor que tienes dentro de ese poder. Comprueba las calaveras antes de empezar: un personaje más fuerte puede bajarlas a 3.",
+        "teams": "«Otros equipos» muestra más equipos dentro de ese poder. Fija los personajes que quieras, filtra el resto por rasgo, tipo de daño y más, y vuelve a sortear.",
         "points": "Los puntos son para una Victoria relámpago sin bajas. Cada personaje derrotado cuesta 1 punto, y sin la Victoria relámpago recibes 4 menos.",
         "chance": "La probabilidad usa la estimación de los Eventos Legendarios, que no se midió en batallas de campaña.",
         "battles": "Solo aparecen batallas que has ganado con 3 medallas: antes hay que desplegar a los personajes propios de la campaña."
+      },
+      "teams": {
+        "open": "Otros equipos",
+        "title": "Equipos para {{battle}}",
+        "description": "Equipos al azar de tu plantilla que mantienen 4 calaveras: {{max}} de poder como máximo.",
+        "hint": "Toca un personaje para fijarlo y vuelve a sortear los demás. Los filtros eligen quién puede ocupar los huecos libres.",
+        "lock": "Fijar un personaje",
+        "locked": "Fijados",
+        "unlock": "Soltar a {{name}}",
+        "lockUnit": "Fijar a {{name}}",
+        "noUnit": "No se ha encontrado ningún personaje",
+        "weak": "Ningún equipo con estas opciones llega a cerca de un 50 % de probabilidad de ganar. Estos son los que más se acercan.",
+        "none": "Ningún equipo cumple estas opciones. Afloja los filtros o suelta un personaje.",
+        "tooStrong": "Los personajes fijados tienen {{power}} de poder, más de lo que permiten 4 calaveras. Suelta uno.",
+        "power": "Poder {{power}}",
+        "reroll": "Volver a sortear"
       }
     }
   }

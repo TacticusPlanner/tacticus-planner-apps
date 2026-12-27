@@ -17,10 +17,9 @@ import type { ClearEstimateConfig } from "@/entities/legendary-event"
 import { firstDifference } from "@/shared/lib"
 
 import { bestTeamWithin } from "./by-hand-team"
+import { MIN_CHANCE } from "./by-hand-roll"
+import type { ByHandSearch } from "./by-hand-roll"
 import type { PoweredUnit } from "./hre-battle-points"
-
-/** Below this chance to win, a battle isn't worth playing by hand. */
-const MIN_CHANCE = 0.5
 
 type ByHandBattleSource = Pick<
   CampaignBattleStorageModel,
@@ -50,6 +49,8 @@ export type ByHandBattle = {
   /** The points of a Lightning Victory without losses. */
   points: number
   raidPoints: number
+  /** What other teams for the battle are rolled from. */
+  search: ByHandSearch
 }
 
 /**
@@ -80,30 +81,25 @@ export function hreByHandBattles({
     if (raidPoints === undefined || skulls >= MAX_SKULLS) return []
     const factions = new Set<string>(battle.alliesFactions)
     const maxPower = maxSkullsTeamPower(battle.enemyPower)
-    const team = bestTeamWithin(
-      maxPower,
-      battle.slots,
-      rosterAt(battle.rarityCap ?? null)
-        .filter((unit) => factions.has(unit.faction))
-        .map(({ id, power }) => ({
-          id,
-          power,
-          multiplier: unitHordeMultiplier(config, id, equippedOf(id)),
-        })),
-      (share) => teamBalanceFactor(share, config.teamBalance)
+    const candidates = rosterAt(battle.rarityCap ?? null)
+      .filter((unit) => factions.has(unit.faction))
+      .map(({ id, power }) => ({
+        id,
+        power,
+        multiplier: unitHordeMultiplier(config, id, equippedOf(id)),
+      }))
+    const enemies = {
+      power: battle.enemyPower,
+      waves: (battle.enemyLineup ?? []).map((wave) => ({
+        enemies: wave.flatMap((enemy) =>
+          enemy ? [{ ...enemy, count: 1 }] : []
+        ),
+      })),
+    }
+    const team = bestTeamWithin(maxPower, battle.slots, candidates, (share) =>
+      teamBalanceFactor(share, config.teamBalance)
     )
-    const chance = battleWinChance(
-      team,
-      {
-        power: battle.enemyPower,
-        waves: (battle.enemyLineup ?? []).map((wave) => ({
-          enemies: wave.flatMap((enemy) =>
-            enemy ? [{ ...enemy, count: 1 }] : []
-          ),
-        })),
-      },
-      config
-    )
+    const chance = battleWinChance(team, enemies, config)
     if (team.length === 0 || chance === null || chance < MIN_CHANCE) return []
     return [
       {
@@ -119,6 +115,12 @@ export function hreByHandBattles({
           lightningVictory: battle.lightningVictoryTurns !== null,
         }),
         raidPoints,
+        search: {
+          slots: battle.slots,
+          maxPower,
+          candidates,
+          chanceOf: (units) => battleWinChance(units, enemies, config) ?? 0,
+        },
       },
     ]
   })

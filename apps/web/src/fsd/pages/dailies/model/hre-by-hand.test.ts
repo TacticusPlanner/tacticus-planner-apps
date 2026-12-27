@@ -76,6 +76,19 @@ describe("hreByHandBattles", () => {
     expect(row?.chance).toBeGreaterThan(0.5)
   })
 
+  it("offers every allied character for other teams, at the same estimate", () => {
+    const [row] = listed()
+    const search = row?.search
+    expect(search).toMatchObject({ slots: 3, maxPower: 100_000 })
+    expect(search?.candidates.map(({ id }) => id)).toEqual([
+      "strong",
+      "b",
+      "c",
+      "d",
+    ])
+    expect(search?.chanceOf(search.candidates.slice(1))).toBe(row?.chance)
+  })
+
   it("counts no Lightning Victory where the battle has none", () => {
     const [row] = listed({
       battles: [battle("I30", { lightningVictoryTurns: null })],
