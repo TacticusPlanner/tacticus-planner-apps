@@ -497,6 +497,25 @@
       "note": "Die Splitter zeigen, was jede Kette bei deinen Punkten, deinem Rang und deinen Ausgaben bringt. Kisten öffnen sich einzeln, daher ergibt die Summe nicht genau das Gesamtergebnis.",
       "with": "Mit deinen Ketten",
       "noCrate": "keine volle Kiste"
+    },
+    "raids": {
+      "title": "Punkte pro Raid",
+      "note": {
+        "points": "Wo du für deine Ziele raiden kannst, die meisten Event-Punkte pro Energie zuerst.",
+        "energy": "Wo du für deine Ziele raiden kannst, die günstigsten für jedes Material zuerst (Energie pro Gegenstand), dann die meisten Punkte pro Energie."
+      },
+      "noteIgnoreGoals": {
+        "points": "Jeder Kampf, den du heute raiden kannst, ohne Rücksicht auf Ziele, die meisten Event-Punkte pro Energie zuerst.",
+        "energy": "Jeder Kampf, den du heute raiden kannst, ohne Rücksicht auf Ziele, die günstigsten für ihre Beute zuerst (Energie pro Gegenstand), dann die meisten Punkte pro Energie."
+      },
+      "howTitle": "So werden die Punkte berechnet",
+      "how": {
+        "points": "Ein Raid gibt 3 pro Energie, 1 pro Schädel, 1 weiteren pro Schädel mit Blitzsieg und bis zu 10 für die gegnerische Stärke. Raids verlieren nie Punkte für besiegte Charaktere.",
+        "skulls": "Schädel vergleichen die gegnerische Stärke mit deinem besten Team für diesen Kampf: 1 unter 50 % seiner Stärke, 2 ab 50 %, 3 ab 85 %, 4 ab 120 %. Je stärker deine Charaktere, desto weniger Schädel.",
+        "team": "Dein bestes Team sind deine stärksten Charaktere aus den Fraktionen, die der Kampf erlaubt, auch wenn die Kampagne andere verlangt. In Kampagnen-Events zählen Einheiten mit der Seltenheitsgrenze des Kampfes.",
+        "lightning": "Ein Blitzsieg zählt, außer du hast ihn bei den Medaillen des Kampfes als verpasst markiert.",
+        "range": "Das Spiel zeigt eine Spanne von 1 bis 4 Schädeln, daher kann sein Maximum höher sein als das, was dein Raid gibt."
+      }
     }
   }
 }

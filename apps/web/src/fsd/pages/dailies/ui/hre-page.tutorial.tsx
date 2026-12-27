@@ -21,6 +21,7 @@ type StepKey =
   | "chains"
   | "today"
   | "progress"
+  | "raidPoints"
 
 /**
  * Joyride tour for Dailies > HRE: the event switcher, the event header, then (with an event) the
@@ -30,7 +31,7 @@ type StepKey =
  * react-joyride cannot recover from a target that never appears. Desktop points at the mission
  * list after the tracker; mobile at its "All missions" toggle, last, as the page orders it.
  * A 1.45 event (`payoff`) has its own steps: where it ends, Get ready before the start, Today while
- * it runs, the points per tier, the points estimate (once the energy rules load), the mission chains
+ * it runs with the points per raid, the points per tier, the points estimate (once the energy rules load), the mission chains
  * before the start and My progress. Get ready is one line until its window opens.
  */
 export function useHreTutorial({
@@ -89,7 +90,16 @@ export function useHreTutorial({
               },
             ]
           : []),
-        ...(payoff === "running" ? [step("hre-payoff-today", "today")] : []),
+        ...(payoff === "running"
+          ? [
+              step("hre-payoff-today", "today"),
+              // Missing without power data to work the points out from.
+              {
+                ...step("hre-raid-points", "raidPoints"),
+                data: { optional: true },
+              },
+            ]
+          : []),
         step("hre-payoff-needed", "needed"),
         ...(payoff === "past"
           ? []

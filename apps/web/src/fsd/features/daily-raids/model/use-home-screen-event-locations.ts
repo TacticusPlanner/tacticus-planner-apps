@@ -25,10 +25,10 @@ import {
 } from "./home-screen-event-locations"
 import type { EventLocation } from "./home-screen-event-locations"
 import {
-  battleEventPoints,
   eventCampaignGroupIds,
+  eventRaidPoints,
 } from "./home-screen-event-rules"
-import type { HseRaidRule } from "./home-screen-event-rules"
+import type { EventRaidRule } from "./home-screen-event-rules"
 import { buildRaidsFilterBattles } from "./raids-filters/campaign-type"
 import { passLocationFilter } from "./raids-filters/pass-location-filter"
 import { useRaidsFilters } from "./raids-filters/use-raids-filters"
@@ -58,7 +58,7 @@ export type HomeScreenEventLocationsState =
  * item against the cheapest location for the same item among the eligible, passing locations).
  */
 export function useHomeScreenEventLocations(
-  rule: HseRaidRule,
+  rule: EventRaidRule,
   {
     quickFilters,
     order = "points",
@@ -144,7 +144,7 @@ export function useHomeScreenEventLocations(
     return new Map(
       availableBattles.map((battle) => [
         battle.id,
-        battleEventPoints(rule, battle, npcsById ?? new Map(), eventGroupIds),
+        eventRaidPoints(rule, battle, npcsById ?? new Map(), eventGroupIds),
       ])
     )
   }, [availableBattles, campaignDefinitions, rule, npcsById])

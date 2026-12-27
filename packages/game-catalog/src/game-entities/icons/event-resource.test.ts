@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import {
   chestIcon,
   heroReleaseChestIcon,
+  battleDifficultyIcon,
   heroReleaseCurrencyIcon,
   heroReleaseEventResourceIcon,
   legendaryEventCurrencyIcon,
@@ -56,6 +57,12 @@ describe("heroReleaseEventResourceIcon", () => {
     expect(heroReleaseEventResourceIcon("shards")).toBe(
       `${base}/fonts/hre_shards.webp`
     )
+  })
+})
+
+describe("battleDifficultyIcon", () => {
+  it("uses the game's skull glyph", () => {
+    expect(battleDifficultyIcon()).toBe(`${base}/fonts/difficulty.webp`)
   })
 })
 

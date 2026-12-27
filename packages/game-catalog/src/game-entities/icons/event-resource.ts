@@ -51,6 +51,11 @@ const heroReleaseCurrencyFiles: Record<string, string> = {
   TheLostAndTheDamned: "fonts/Hre_Currency_TheLostAndTheDamned",
 }
 
+/** The skull the game counts a battle's difficulty in. */
+export function battleDifficultyIcon(): string {
+  return datamineAssetUrl("fonts/difficulty.webp")
+}
+
 /** The featured faction's event currency, or `undefined` for a faction the game has no glyph for. */
 export function heroReleaseCurrencyIcon(factionId: string): string | undefined {
   const file = heroReleaseCurrencyFiles[factionId]

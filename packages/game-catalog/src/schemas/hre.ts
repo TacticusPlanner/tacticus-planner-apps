@@ -84,6 +84,17 @@ const hreOhSoClosePriceSchema = z.looseObject({
   multiplier: countSchema,
 })
 
+// How campaign battles score event points: per energy, per skull of difficulty, more per skull for a
+// Lightning Victory, and a point per enemy power limit reached. Optional parts, as older rows may
+// lack them.
+const hreScorePointsSchema = z.looseObject({
+  campaignScorePointsStaminaMultiplier: countSchema.optional(),
+  campaignScorePointsDifficultyMultiplier: countSchema.optional(),
+  campaignScorePointsLightningVictoryDifficultyMultiplier:
+    countSchema.optional(),
+  scorePointsEnemyPowerTable: z.array(countSchema).optional(),
+})
+
 // One Hero Release Event as the game defines it (`hre` dataset): its unlockable hero and featured
 // faction, the points milestones (event currency each), the mission chain, the leaderboard's daily
 // currency and phase chests, the chest shop and the Oh So Close offer pricing.
@@ -94,7 +105,7 @@ export const hreSchema = z.looseObject({
   maxRarity: z.string(),
   featuredFaction: z.string(),
   gameModes: z.array(z.string()),
-  scorePoints: z.looseObject({}),
+  scorePoints: hreScorePointsSchema,
   milestones: z.array(
     z.looseObject({
       scorePoints: z.number().int().positive(),

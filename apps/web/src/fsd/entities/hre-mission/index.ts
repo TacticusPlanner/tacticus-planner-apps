@@ -89,6 +89,12 @@ export {
 export { hrePresetCosts } from "./model/hre-preset-cost"
 export { type HreDailyPoints, hreDailyPoints } from "./model/hre-daily-points"
 export {
+  type HreCampaignScoring,
+  battleSkulls,
+  bestTeamPower,
+  hreRaidPoints,
+} from "./model/hre-battle-points"
+export {
   type HrePrep,
   type HrePrepBucket,
   type HrePrepTokens,

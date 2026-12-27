@@ -240,6 +240,30 @@ describe("toHrePayoffRules", () => {
     expect(numberFor("newHero")).toBeNull()
   })
 
+  it("reads how campaign battles score, unless a part is missing", () => {
+    const scoringOf = (scorePoints: typeof weirdboy.scorePoints) =>
+      toHrePayoffRules(
+        [{ ...weirdboy, missions: [], chains: [chain], scorePoints }],
+        progression,
+        "orksWeirdboy"
+      )?.campaignScoring
+    const served = {
+      campaignScorePointsStaminaMultiplier: 3,
+      campaignScorePointsDifficultyMultiplier: 1,
+      campaignScorePointsLightningVictoryDifficultyMultiplier: 1,
+      scorePointsEnemyPowerTable: [5000, 25_000],
+    }
+    expect(scoringOf(served)).toEqual({
+      perEnergy: 3,
+      perSkull: 1,
+      perSkullLightning: 1,
+      enemyPowerTable: [5000, 25_000],
+    })
+    expect(
+      scoringOf({ ...served, scorePointsEnemyPowerTable: undefined })
+    ).toBeNull()
+  })
+
   it("is unavailable for a row cached before chains were served", () => {
     const cached: Partial<typeof weirdboy> = { ...weirdboy }
     delete cached.chains

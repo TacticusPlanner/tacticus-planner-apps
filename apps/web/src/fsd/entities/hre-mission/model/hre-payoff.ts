@@ -8,6 +8,7 @@ import {
   HRE_PASS_DAYS,
   HRE_PASS_INSTANT,
 } from "./hre-reward-tables"
+import type { HreCampaignScoring } from "./hre-battle-points"
 import type { HreBracket, HreStep } from "./hre-rules"
 
 /** How much the player spends on the event: nothing, the week 1 pass and Bonus Delivery, or every
@@ -59,6 +60,8 @@ export type HrePayoffRules = {
   ohSoClose?: { unlock: OhSoClosePrice; ascension: OhSoClosePrice } | null
   /** The number the event's paid offers carry, or null when unknown. */
   offersNumber?: number | null
+  /** How campaign battles score points; null when it isn't served. */
+  campaignScoring?: HreCampaignScoring | null
 }
 
 type OhSoClosePrice = { base: number; multiplier: number }

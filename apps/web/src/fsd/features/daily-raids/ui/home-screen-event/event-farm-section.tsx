@@ -12,7 +12,7 @@ import type {
   EventFarmEmptyReason,
   EventFarmOrder,
 } from "../../model/home-screen-event-farm"
-import type { HseRaidRule } from "../../model/home-screen-event-rules"
+import type { EventRaidRule } from "../../model/home-screen-event-rules"
 import type { TodayQuickFilterOptions } from "../../model/today-quick-filters/today-quick-filters"
 import { useDailyRaids } from "../../model/use-daily-raids"
 import { useListPaging } from "../../model/use-list-paging"
@@ -53,9 +53,13 @@ export const EventFarmSection = memo(function EventFarmSection({
   quickFilters,
   order = "points",
   onShowLocation,
+  idPrefix = "hse",
+  title,
+  note,
+  stacked = false,
 }: {
-  /** The shown event's raid-point rule. */
-  rule: HseRaidRule
+  /** What the shown event scores raids by. */
+  rule: EventRaidRule
   projectId?: string
   /** The shown event's points icon. */
   pointsIcon?: string
@@ -64,9 +68,17 @@ export const EventFarmSection = memo(function EventFarmSection({
   order?: EventFarmOrder
   /** Makes each battle's name open its enemies. */
   onShowLocation?: (target: RaidLocationTarget) => void
+  /** The test ids' first part: the event page the list is on. */
+  idPrefix?: "hse" | "hre"
+  /** The list's heading and the note under it; the HSE's own by default. */
+  title?: string
+  note?: string
+  /** The list sits in a half-width column: rates go on a line of their own, as on a phone. */
+  stacked?: boolean
 }) {
   const { t } = useTranslation("dailies")
-  const isMobile = useIsMobile()
+  const ratesBelow = useIsMobile() || stacked
+  const skulls = "skullsByBattleId" in rule ? rule.skullsByBattleId : undefined
   const raids = useDailyRaids(projectId, {
     homeScreenEventRule: rule,
     eventFarmOrder: order,
@@ -85,26 +97,34 @@ export const EventFarmSection = memo(function EventFarmSection({
   const paging = useListPaging(farm?.rows ?? NO_ROWS)
 
   return (
-    <section className="space-y-3" data-testid="hse-raids">
+    <section className="space-y-3" data-testid={`${idPrefix}-raids`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">{t("hse.raids.title")}</h2>
+        <h2 className="text-lg font-semibold">
+          {title ?? t("hse.raids.title")}
+        </h2>
         {farm && farm.rows.length > 0 ? (
           <div className="flex flex-wrap gap-2">
-            <Badge data-testid="hse-raids-total" variant="secondary">
+            <Badge data-testid={`${idPrefix}-raids-total`} variant="secondary">
               {pointsIcon ? (
                 <EntityIcon size="icon" alt="" src={pointsIcon} />
               ) : null}
               {t("hse.raids.total", { points: farm.totalPoints })}
             </Badge>
-            <Badge data-testid="hse-raids-energy" variant="outline">
+            <Badge data-testid={`${idPrefix}-raids-energy`} variant="outline">
               <EntityIcon size="icon" alt="" src={energyIcon()} />
               {t("hse.raids.energy", { energy: farm.totalEnergy })}
             </Badge>
           </div>
         ) : null}
       </div>
-      <p className="text-sm text-muted-foreground" data-testid="hse-raids-note">
-        {order === "energy" ? t("hse.raids.noteEnergy") : t("hse.raids.note")}
+      <p
+        className="text-sm text-muted-foreground"
+        data-testid={`${idPrefix}-raids-note`}
+      >
+        {note ??
+          (order === "energy"
+            ? t("hse.raids.noteEnergy")
+            : t("hse.raids.note"))}
       </p>
       {raids.status === "loading" || raids.status === "error" ? (
         <RaidState state={raids.status} />
@@ -114,7 +134,7 @@ export const EventFarmSection = memo(function EventFarmSection({
             battleIdOf={(row) => row.battleId}
             locationsByBattleId={view.locationsByBattleId}
             rows={paging.visible}
-            testId="hse-raids-list"
+            testId={`${idPrefix}-raids-list`}
             renderRow={(row) => {
               const goals = row.goalIds
                 .map((goalId) => view.goalsById.get(goalId))
@@ -124,28 +144,29 @@ export const EventFarmSection = memo(function EventFarmSection({
                   energyPerItem={order === "energy" ? row.energyPerItem : null}
                   pointsPerEnergy={row.ratio}
                   pointsPerRaid={row.pointsPerRaid}
-                  testId={`hse-raid-${row.battleId}`}
+                  skulls={skulls?.get(row.battleId)}
+                  testId={`${idPrefix}-raid-${row.battleId}`}
                 />
               )
               return (
                 <EventLocationRow
-                  details={isMobile ? rates : undefined}
+                  details={ratesBelow ? rates : undefined}
                   key={row.battleId}
                   battleId={row.battleId}
                   onShowLocation={onShowLocation}
                   fallbackLabel={row.battleId}
                   location={view.locationsByBattleId.get(row.battleId)}
-                  testId={`hse-raid-${row.battleId}`}
+                  testId={`${idPrefix}-raid-${row.battleId}`}
                 >
                   <EventGoalIcons
                     goals={goals}
-                    testId={`hse-raid-${row.battleId}-goals`}
+                    testId={`${idPrefix}-raid-${row.battleId}-goals`}
                   />
                   <EventPointsBadge
                     points={row.points}
                     pointsIcon={pointsIcon}
                   />
-                  {isMobile ? null : rates}
+                  {ratesBelow ? null : rates}
                   <span className="flex items-center gap-1">
                     <ResourceIconWithTooltip
                       size="icon-lg"
@@ -157,21 +178,24 @@ export const EventFarmSection = memo(function EventFarmSection({
                     />
                     <ResourceStock
                       progress={view.resourceTotals.get(row.resourceId)}
-                      testId={`hse-raid-${row.battleId}-stock`}
+                      testId={`${idPrefix}-raid-${row.battleId}-stock`}
                     />
                   </span>
                 </EventLocationRow>
               )
             }}
           />
-          <ListPagingControls paging={paging} testId="hse-raids-paging" />
+          <ListPagingControls
+            paging={paging}
+            testId={`${idPrefix}-raids-paging`}
+          />
         </>
       ) : emptyReason ? (
         <RaidsEmptyNote
           filtered={emptyReason === "filtered"}
           message={t(EMPTY_KEYS[emptyReason])}
-          resetTestId="hse-raids-reset"
-          testId={`hse-raids-empty-${emptyReason}`}
+          resetTestId={`${idPrefix}-raids-reset`}
+          testId={`${idPrefix}-raids-empty-${emptyReason}`}
         />
       ) : null}
     </section>

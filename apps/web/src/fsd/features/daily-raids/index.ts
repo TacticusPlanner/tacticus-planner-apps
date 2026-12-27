@@ -40,6 +40,7 @@ export {
   homeScreenEventRaidRule,
 } from "./model/home-screen-event-raid-rule"
 export { EventSwitcher } from "./ui/home-screen-event/event-switcher"
+export type { EventBattlePoints } from "./model/home-screen-event-rules"
 export { useHomeScreenEventName } from "./model/home-screen-event/use-home-screen-event-name"
 export { EventPreviewBanner } from "./ui/home-screen-event/event-preview-banner"
 export { EventStatusLine } from "./ui/home-screen-event/event-status-line"

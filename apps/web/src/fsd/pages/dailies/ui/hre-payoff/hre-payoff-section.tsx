@@ -1,4 +1,5 @@
 import { useDeferredValue, useRef, useState } from "react"
+import type { ReactElement } from "react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
 
@@ -47,8 +48,9 @@ import { TodayCard } from "./today-card"
  * points the player can earn, what to save before the start and what the mission chains are worth
  * (upcoming), and on a running event the next crate and each chain's next mission with the chain
  * progress behind them (editable after the event too). Desktop: the payoff on the left with Get ready
- * or the points per tier, then the points estimate under it; Today and My progress on the right, or
- * the points per tier and the chains when the event isn't running. Phone: one column, the payoff first.
+ * or the points per tier, then the points estimate under it; Today, My progress and the raids with
+ * their points on the right, or the points per tier and the chains when the event isn't running.
+ * Phone: one column, the payoff first, the raids after Today.
  */
 export function HrePayoffSection({
   rules,
@@ -63,6 +65,7 @@ export function HrePayoffSection({
   factionId,
   startRarity,
   isMobile,
+  raids,
 }: {
   rules: HrePayoffRules
   eventKey: string
@@ -78,6 +81,8 @@ export function HrePayoffSection({
   factionId: string | null
   startRarity: string | null
   isMobile: boolean
+  /** The raids with their points, on a running event. */
+  raids: ReactElement | null
 }) {
   const { t } = useTranslation("hre")
   const numbers = useNumberFormat()
@@ -434,6 +439,7 @@ export function HrePayoffSection({
           {payoffCard}
           {readyCard}
           {todayCard}
+          {raids}
           {neededCard}
           {earnableCard}
           {chainsCard}
@@ -455,6 +461,7 @@ export function HrePayoffSection({
             {chainsCard}
             {todayCard}
             {progressSection}
+            {raids}
           </div>
         </div>
       )}

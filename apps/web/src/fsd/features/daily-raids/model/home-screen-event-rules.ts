@@ -28,6 +28,16 @@ export type HseRaidRule = {
   trackers: readonly GameCatalogHseTracker[]
 }
 
+/** What one raid of each battle pays in an event that scores by battle (a Hero Release Event). */
+export type EventBattlePoints = {
+  pointsByBattleId: ReadonlyMap<string, number>
+  /** The skulls of difficulty the points count, shown on the rows. */
+  skullsByBattleId: ReadonlyMap<string, number>
+}
+
+/** What the event raid lists score by: an HSE's kill trackers, or points per battle. */
+export type EventRaidRule = HseRaidRule | EventBattlePoints
+
 export const CAMPAIGN_GAME_MODES = [
   "Campaign",
   "MirrorCampaign",
@@ -99,6 +109,18 @@ function enemyMatches(
     restrictionPassesAny(filter.tags, [...npc.traits, npc.alliance]) &&
     restrictionPasses(filter.factionIds, npc.factionId)
   )
+}
+
+/** The points one raid of `battle` earns, by the kind of rule the event scores by. */
+export function eventRaidPoints(
+  rule: EventRaidRule,
+  battle: RuleBattle & { id: string },
+  npcsById: ReadonlyMap<string, RuleNpc>,
+  eventGroupIds: ReadonlySet<string>
+): number {
+  return "pointsByBattleId" in rule
+    ? (rule.pointsByBattleId.get(battle.id) ?? 0)
+    : battleEventPoints(rule, battle, npcsById, eventGroupIds)
 }
 
 /**

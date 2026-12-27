@@ -17,12 +17,17 @@ import {
   HreCampaignOutlook,
   HreRaidsDetails,
   HreRaidsSummary,
+  HseIgnoreGoalsChip,
+  HseSortControl,
   RaidState,
   todayQuickFilterOptions,
   useHreRaids,
   useTodayQuickFilters,
 } from "@/features/daily-raids"
-import type { HreRaidsRequest } from "@/features/daily-raids"
+import type {
+  HreRaidsRequest,
+  RaidLocationTarget,
+} from "@/features/daily-raids"
 import {
   AllMissions,
   HreEventHeader,
@@ -75,6 +80,7 @@ import { OffersLink, offersPath } from "@/shared/ui"
 import { hreObjectiveSlots } from "../model/hre-objective-slots"
 import { hreTeamHints } from "../model/hre-team-hints"
 import { hseStatBoostFor, runningHseFor } from "../model/running-hse"
+import { useEventListView } from "../model/use-event-list-view"
 import { useHreTabViewed } from "../model/use-hre-tab-viewed"
 import { useRunningHses } from "../model/use-running-hse"
 import type { DailiesOutletContext } from "./dailies-layout"
@@ -83,11 +89,14 @@ import { HreTeamCard } from "./hre/hre-team-card"
 import { HreTeamSummary } from "./hre/hre-team-summary"
 import { DailiesEventToolbar } from "./dailies-event-toolbar"
 import { HrePayoffSection } from "./hre-payoff/hre-payoff-section"
+import { RaidPointsSection } from "./hre-payoff/raid-points-section"
 import { useHreTutorial } from "./hre-page.tutorial"
 
 const NO_MISSIONS: readonly HreMission[] = []
 /** The raids count battles, so "Fewer raids" changes nothing here. */
 const HRE_HIDDEN_QUICK_FILTERS = ["fewerRaids"] as const
+/** The payoff layout's raid list hides what the HSE one does: Today's shortcut to the Filters. */
+const PAYOFF_HIDDEN_QUICK_FILTERS = ["ceNodesOnly"] as const
 /** The HRE tab's search parameter holding the selected instance key (HRE-only, never carried over). */
 const EVENT_PARAM = "event"
 
@@ -122,6 +131,11 @@ export function HrePage() {
   const context = useOutletContext<DailiesOutletContext>()
   const [searchParams, setSearchParams] = useSearchParams()
   const [quickFilters, setQuickFilters] = useTodayQuickFilters()
+  const quickOptions = useMemo(
+    () => todayQuickFilterOptions(quickFilters),
+    [quickFilters]
+  )
+  const [listView, setListView] = useEventListView()
   const state = useHreInstance(searchParams.get(EVENT_PARAM))
   const ready = state.status === "ready" ? state : null
   const stale = ready?.stale ?? false
@@ -133,6 +147,11 @@ export function HrePage() {
   const payoffEvent = payoffRules ? instance : null
   const rules = payoffRules ? null : (ready?.rules ?? null)
   const missions = rules?.missions ?? NO_MISSIONS
+  // A running event lists the raids with the points each pays.
+  const raidPoints =
+    payoffEvent?.status === "running"
+      ? (payoffRules?.campaignScoring ?? null)
+      : null
   // Without the served rules the event shows only its header and a notice.
   const event = rules ? instance : null
   // An event from before the mission chains shows its header alone: no numbers describe it.
@@ -351,14 +370,19 @@ export function HrePage() {
       t,
     ]
   )
+  const showBattle = battleDialog.show
+  const showLocation = useCallback(
+    (target: RaidLocationTarget) => {
+      showBattle(target)
+      captureEvent({ type: "hre_location_opened" })
+    },
+    [showBattle, captureEvent]
+  )
   const raids = useHreRaids({
     request: event && !past ? request : null,
     projectId: context.projectId,
-    quickFilters: todayQuickFilterOptions(quickFilters),
-    onShowLocation: (target) => {
-      battleDialog.show(target)
-      captureEvent({ type: "hre_location_opened" })
-    },
+    quickFilters: quickOptions,
+    onShowLocation: showLocation,
   })
   const campaignTeams = (
     groups: Parameters<typeof HreCampaignTeams>[0]["groups"]
@@ -625,9 +649,26 @@ export function HrePage() {
                     ? HRE_HIDDEN_QUICK_FILTERS
                     : [...HRE_HIDDEN_QUICK_FILTERS, "ceNodesOnly"],
               }
-            : null
+            : raidPoints
+              ? {
+                  quickFilters,
+                  onQuickFiltersChange: setQuickFilters,
+                  hiddenQuickFilters: PAYOFF_HIDDEN_QUICK_FILTERS,
+                  extraChips: (
+                    <HseIgnoreGoalsChip
+                      onViewChange={setListView}
+                      view={listView}
+                    />
+                  ),
+                }
+              : null
         }
         testIdPrefix="hre"
+        view={
+          raidPoints ? (
+            <HseSortControl onViewChange={setListView} view={listView} />
+          ) : undefined
+        }
       />
       <div className="space-y-3">
         <div data-testid="hre-status">
@@ -677,6 +718,17 @@ export function HrePage() {
           isMobile={isMobile}
           nowMs={ready.nowMs}
           prep={ready.prep ?? null}
+          raids={
+            raidPoints ? (
+              <RaidPointsSection
+                onShowLocation={showLocation}
+                projectId={context.projectId}
+                quickFilters={quickOptions}
+                scoring={raidPoints}
+                view={listView}
+              />
+            ) : null
+          }
           rules={payoffRules}
           status={payoffEvent.status}
           startRarity={hero?.initialRarity ?? null}

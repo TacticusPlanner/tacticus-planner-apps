@@ -517,6 +517,10 @@
         "chains": {
           "title": "Chaînes de missions",
           "content": "Où vous finissez avec et sans les chaînes, et ce que chacune ajoute. Ouvrez-en une pour voir ses missions."
+        },
+        "raidPoints": {
+          "title": "Points par raid",
+          "content": "Les points d'événement que donne un raid de chaque combat, pour les combats dont tes objectifs ont besoin. Active Ignorer les objectifs pour voir tous les combats disponibles."
         }
       }
     },
@@ -790,7 +794,9 @@
           "ignoreGoals": "Affiche tous les lieux qui rapportent des points d'événement, quels que soient les besoins de vos objectifs. Fonctionne avec les deux tris. Chaque ligne montre son butin et combien vous en possédez."
         },
         "ignoreGoals": "Ignorer les objectifs"
-      }
+      },
+      "skulls_one": "Difficulté : {{count}} crâne",
+      "skulls_other": "Difficulté : {{count}} crânes"
     },
     "details": {
       "title": "Détails de l'événement",

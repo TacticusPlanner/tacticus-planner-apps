@@ -517,6 +517,10 @@
         "chains": {
           "title": "Mission chains",
           "content": "Where you end with and without the chains, and what each one adds. Open one to see its missions."
+        },
+        "raidPoints": {
+          "title": "Points per raid",
+          "content": "What one raid of each battle pays in event points, for the battles your goals need. Turn on Ignore goals to see every battle you can raid."
         }
       }
     },
@@ -790,7 +794,9 @@
           "ignoreGoals": "List every location that earns event points, whatever your goals need. Works with either sort. Each row shows its drop and how many you hold."
         },
         "ignoreGoals": "Ignore goals"
-      }
+      },
+      "skulls_one": "Difficulty: {{count}} skull",
+      "skulls_other": "Difficulty: {{count}} skulls"
     },
     "details": {
       "title": "Event details",

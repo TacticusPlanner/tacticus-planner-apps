@@ -33,7 +33,7 @@ import {
 
 import { buildResourceByBattle } from "./daily-raid-battle-resources"
 import type { EventFarmOrder } from "./home-screen-event-farm"
-import type { HseRaidRule } from "./home-screen-event-rules"
+import type { EventRaidRule } from "./home-screen-event-rules"
 import { useBattleMaps } from "./use-battle-maps"
 import { calculateDailyRaids } from "./daily-raids-calc"
 import {
@@ -77,7 +77,7 @@ import type { TodayQuickFilterOptions } from "./today-quick-filters/today-quick-
 export function useDailyRaids(
   projectId?: string,
   options?: {
-    homeScreenEventRule?: HseRaidRule
+    homeScreenEventRule?: EventRaidRule
     eventFarm?: boolean
     /** The HSE farm list's order (`planEventFarm`); points per energy by default. */
     eventFarmOrder?: EventFarmOrder
