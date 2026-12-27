@@ -46,8 +46,9 @@ vi.mock("../model/use-guild-raid-points", () => ({
       ? null
       : {
           powerLevel: 63,
-          rarities: ["Epic"],
-          tiers: [{ damage: 0, points: [3] }],
+          bosses: [
+            { rarity: "Epic", tiers: [{ from: 0, to: null, points: 3 }] },
+          ],
         },
 }))
 vi.mock("@/features/daily-raids/model/use-home-screen-event-locations", () => ({

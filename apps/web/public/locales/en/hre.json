@@ -527,8 +527,13 @@
     },
     "guildRaid": {
       "title": "Points per Guild Raid battle",
-      "description": "What one battle pays by the damage you deal in it and the boss's rarity. The damage needed is for your Power Level, {{level}}.",
-      "damage": "Damage from"
+      "description": "The more damage you deal in one battle, the more event points it pays. The damage is for your Power Level, {{level}}.",
+      "rarity": "Boss rarity",
+      "damage": "Your damage in one battle",
+      "points": "Event points",
+      "noDamage": "No damage",
+      "range": "{{from}} to {{to}}",
+      "orMore": "{{from}} or more"
     }
   }
 }

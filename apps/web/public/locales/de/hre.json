@@ -527,8 +527,13 @@
     },
     "guildRaid": {
       "title": "Punkte pro Gilden-Raid-Kampf",
-      "description": "Was ein Kampf gibt, je nach deinem Schaden darin und der Seltenheit des Bosses. Der nötige Schaden gilt für deine Machtstufe, {{level}}.",
-      "damage": "Schaden ab"
+      "description": "Je mehr Schaden du in einem Kampf machst, desto mehr Event-Punkte gibt er. Der Schaden gilt für deine Machtstufe, {{level}}.",
+      "rarity": "Seltenheit des Bosses",
+      "damage": "Dein Schaden in einem Kampf",
+      "points": "Event-Punkte",
+      "noDamage": "Kein Schaden",
+      "range": "{{from}} bis {{to}}",
+      "orMore": "{{from}} oder mehr"
     }
   }
 }

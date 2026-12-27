@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type * as LocalData from "@/shared/local-data"
 import { TooltipProvider } from "@workspace/ui/components/tooltip"
@@ -16,8 +17,8 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: vi.fn() },
   useTranslation: () => ({
     i18n: { language: "en" },
-    t: (key: string, values?: { level?: string }) =>
-      values?.level ? `${key}|${values.level}` : key,
+    t: (key: string, values?: Record<string, string>) =>
+      [key, ...Object.values(values ?? {})].join("|"),
   }),
 }))
 vi.mock("@/shared/local-data", async (importOriginal) => ({
@@ -34,6 +35,7 @@ vi.mock("@/shared/local-data", async (importOriginal) => ({
 
 const scoring: HreGuildRaidScoring = [
   { rarity: "Epic", points: [3, 10, 18] },
+  { rarity: "Legendary", points: [4, 12, 21] },
   { rarity: "Mythic", points: [5, 15, 25] },
 ]
 const renderCard = (served: HreGuildRaidScoring | null = scoring) =>
@@ -56,18 +58,37 @@ describe("GuildRaidPointsCard", () => {
     mocks.details = { powerLevel: 2 }
   })
 
-  it("shows the points per damage limit at the player's Power Level and boss rarity", () => {
+  const rows = () =>
+    within(screen.getByTestId("hre-guild-raid-points"))
+      .getAllByTestId(/^hre-guild-raid-points-/)
+      .map((row) => [
+        within(row).getByRole("rowheader").textContent,
+        within(row).getByRole("cell").textContent,
+      ])
+
+  it("shows the points per damage range at the player's Power Level for the picked boss rarity", async () => {
+    const user = userEvent.setup()
     renderCard()
     expect(
       screen.getByText("payoff.guildRaid.description|2")
     ).toBeInTheDocument()
-    const row = screen.getByTestId("hre-guild-raid-points-52000")
-    expect(within(row).getByRole("rowheader")).toHaveTextContent("52,000")
-    expect(
-      within(row)
-        .getAllByRole("cell")
-        .map((cell) => cell.textContent)
-    ).toEqual(["18", "25"])
+    expect(rows()).toEqual([
+      ["payoff.guildRaid.noDamage", "4"],
+      ["payoff.guildRaid.range|1|51,999", "12"],
+      ["payoff.guildRaid.orMore|52,000", "21"],
+    ])
+    await user.click(
+      screen.getByRole("combobox", { name: "payoff.guildRaid.rarity" })
+    )
+    await user.click(
+      await screen.findByRole("option", { name: /rarities\.Mythic/ })
+    )
+    expect(rows().map(([, points]) => points)).toEqual(["5", "15", "25"])
+  })
+
+  it("starts on the highest served rarity without Legendary", () => {
+    renderCard([{ rarity: "Epic", points: [3, 10, 18] }])
+    expect(rows().map(([, points]) => points)).toEqual(["3", "10", "18"])
   })
 
   it("stays away without the Power Level, the damage limits or the points", () => {

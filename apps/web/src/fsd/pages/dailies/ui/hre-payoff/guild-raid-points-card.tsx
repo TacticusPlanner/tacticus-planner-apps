@@ -1,5 +1,7 @@
+import { useId, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { gameModeTokenIcon } from "@workspace/game-catalog"
+import type { Rarity } from "@workspace/game-domain"
 import {
   Card,
   CardContent,
@@ -7,6 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Label } from "@workspace/ui/components/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@workspace/ui/components/select"
 import {
   Table,
   TableBody,
@@ -16,23 +26,33 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 
-import type { HreGuildRaidScoring } from "@/entities/hre-mission"
+import type {
+  HreGuildRaidScoring,
+  HreGuildRaidTier,
+} from "@/entities/hre-mission"
 import { useNumberFormat } from "@/shared/lib"
 import { EntityIcon, RarityIcon } from "@/shared/ui"
 
 import { useGuildRaidPoints } from "../../model/use-guild-raid-points"
 
-/** What one Guild Raid battle pays: a row per damage limit at the player's Power Level, a column per
- *  boss rarity. */
+const DEFAULT_RARITY: Rarity = "Legendary"
+
+/** What one Guild Raid battle pays on a boss of the picked rarity: a row per damage range at the
+ *  player's Power Level. */
 export function GuildRaidPointsCard({
   scoring,
 }: {
   scoring: HreGuildRaidScoring | null
 }) {
-  const { t } = useTranslation("hre")
+  const { t } = useTranslation(["hre", "progression"])
   const numbers = useNumberFormat()
+  const id = useId()
+  const [picked, setPicked] = useState<Rarity>(DEFAULT_RARITY)
   const points = useGuildRaidPoints(scoring)
-  if (!points) return null
+  const boss =
+    points?.bosses.find(({ rarity }) => rarity === picked) ??
+    points?.bosses.at(-1)
+  if (!points || !boss) return null
   return (
     <Card data-testid="hre-guild-raid-points">
       <CardHeader>
@@ -46,40 +66,58 @@ export function GuildRaidPointsCard({
           })}
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-3">
+        <div className="space-y-1">
+          <Label htmlFor={id}>{t("payoff.guildRaid.rarity")}</Label>
+          <Select
+            onValueChange={(value) => setPicked(value as Rarity)}
+            value={boss.rarity}
+          >
+            <SelectTrigger
+              className="w-full"
+              data-testid="hre-guild-raid-rarity"
+              id={id}
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {points.bosses.map(({ rarity }) => (
+                <SelectItem key={rarity} value={rarity}>
+                  <span className="flex items-center gap-1.5">
+                    <RarityIcon rarity={rarity} />
+                    {t(`progression:rarities.${rarity}`)}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <Table className="text-sm">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-8 pl-0 text-xs font-medium text-muted-foreground">
                 {t("payoff.guildRaid.damage")}
               </TableHead>
-              {points.rarities.map((rarity) => (
-                <TableHead className="h-8 px-1 last:pr-0" key={rarity}>
-                  <RarityIcon className="ml-auto" rarity={rarity} />
-                </TableHead>
-              ))}
+              <TableHead className="h-8 pr-0 text-right text-xs font-medium text-muted-foreground">
+                {t("payoff.guildRaid.points")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {points.tiers.map((tier) => (
+            {boss.tiers.map((tier) => (
               <TableRow
-                data-testid={`hre-guild-raid-points-${tier.damage}`}
-                key={tier.damage}
+                data-testid={`hre-guild-raid-points-${tier.from}`}
+                key={tier.from}
               >
                 <TableHead
-                  className="h-8 pl-0 font-medium tabular-nums"
+                  className="h-8 pl-0 font-normal tabular-nums"
                   scope="row"
                 >
-                  {numbers.format(tier.damage)}
+                  <DamageRange tier={tier} />
                 </TableHead>
-                {tier.points.map((value, index) => (
-                  <TableCell
-                    className="px-1 py-1.5 text-right tabular-nums last:pr-0"
-                    key={points.rarities[index]}
-                  >
-                    {value === null ? "–" : numbers.format(value)}
-                  </TableCell>
-                ))}
+                <TableCell className="py-1.5 pr-0 text-right font-medium tabular-nums">
+                  {numbers.format(tier.points)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -87,4 +125,16 @@ export function GuildRaidPointsCard({
       </CardContent>
     </Card>
   )
+}
+
+function DamageRange({ tier: { from, to } }: { tier: HreGuildRaidTier }) {
+  const { t } = useTranslation("hre")
+  const numbers = useNumberFormat()
+  if (to === null)
+    return t("payoff.guildRaid.orMore", { from: numbers.format(from) })
+  if (to === 0) return t("payoff.guildRaid.noDamage")
+  return t("payoff.guildRaid.range", {
+    from: numbers.format(from),
+    to: numbers.format(to),
+  })
 }

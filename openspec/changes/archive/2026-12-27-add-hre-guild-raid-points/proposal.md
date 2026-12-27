@@ -5,8 +5,8 @@ A Guild Raid battle pays Hero Release Event points by the boss's rarity and the 
 
 ## What Changes
 
-- The Hero Release Event page lists the points of one Guild Raid battle: a row per damage limit at the player's Power
-  Level, a column per boss rarity.
+- The Hero Release Event page lists the points of one Guild Raid battle: a row per damage range at the player's Power
+  Level, for the boss rarity the player picks.
 - The points come from the served `hre` scoring; the damage limits from `global-values`
   `guildRaidDamageTiersByPowerLevel` (tacticus-planner-api#390). Until the API serves them, the list is left out.
 

@@ -19,17 +19,23 @@ export function servedGuildRaidScoring(
   return scoring.length > 0 ? scoring : null
 }
 
+/** The points of a battle that deals `from` to `to` damage; `to` is null for the highest tier. */
+export type HreGuildRaidTier = {
+  from: number
+  to: number | null
+  points: number
+}
+
 export type HreGuildRaidPoints = {
   powerLevel: number
-  rarities: readonly Rarity[]
-  /** The points from this damage in one battle on, per rarity (null where the tier isn't served). */
-  tiers: readonly { damage: number; points: readonly (number | null)[] }[]
+  /** Per boss rarity, lowest first; the tiers lowest damage first. */
+  bosses: readonly { rarity: Rarity; tiers: readonly HreGuildRaidTier[] }[]
 }
 
 /**
  * What one Guild Raid battle pays by its damage and the boss's rarity. The damage each tier needs
  * grows with the player's Power Level (`damageByPowerLevel`, level 1 first); null for a level it
- * doesn't cover.
+ * doesn't cover. A tier without served points is left out.
  */
 export function hreGuildRaidPoints(
   scoring: HreGuildRaidScoring,
@@ -37,14 +43,22 @@ export function hreGuildRaidPoints(
   powerLevel: number
 ): HreGuildRaidPoints | null {
   const damages = damageByPowerLevel[powerLevel - 1]
-  return damages
-    ? {
-        powerLevel,
-        rarities: scoring.map(({ rarity }) => rarity),
-        tiers: damages.map((damage, tier) => ({
-          damage,
-          points: scoring.map(({ points }) => points[tier] ?? null),
-        })),
+  if (!damages) return null
+  return {
+    powerLevel,
+    bosses: scoring.map(({ rarity, points }) => {
+      const limits = damages.slice(0, points.length)
+      return {
+        rarity,
+        tiers: limits.map((from, tier) => {
+          const next = limits[tier + 1]
+          return {
+            from,
+            to: next === undefined ? null : next - 1,
+            points: points[tier] ?? 0,
+          }
+        }),
       }
-    : null
+    }),
+  }
 }

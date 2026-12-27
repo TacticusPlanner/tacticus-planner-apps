@@ -527,8 +527,13 @@
     },
     "guildRaid": {
       "title": "Puntos por batalla de incursión de gremio",
-      "description": "Lo que da una batalla según el daño que haces en ella y la rareza del jefe. El daño necesario es para tu nivel de poder, {{level}}.",
-      "damage": "Daño desde"
+      "description": "Cuanto más daño haces en una batalla, más puntos de evento da. El daño es para tu nivel de poder, {{level}}.",
+      "rarity": "Rareza del jefe",
+      "damage": "Tu daño en una batalla",
+      "points": "Puntos de evento",
+      "noDamage": "Sin daño",
+      "range": "De {{from}} a {{to}}",
+      "orMore": "{{from}} o más"
     }
   }
 }
