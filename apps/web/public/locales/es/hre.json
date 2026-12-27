@@ -497,6 +497,33 @@
       "note": "Los fragmentos son lo que añade cada cadena con tus puntos, rango y gasto. Las cajas se abren de una en una, así que la suma no cuadra exactamente.",
       "with": "Con tus cadenas",
       "noCrate": "no llega a una caja"
+    },
+    "raids": {
+      "title": "Puntos por incursión",
+      "note": {
+        "points": "Dónde hacer incursiones para tus objetivos, primero las que dan más puntos de evento por energía.",
+        "energy": "Dónde hacer incursiones para tus objetivos, primero las más baratas para cada material (energía por objeto) y luego las que dan más puntos por energía."
+      },
+      "noteIgnoreGoals": {
+        "points": "Todas las batallas en las que puedes hacer incursiones hoy, sin tener en cuenta los objetivos, primero las que dan más puntos de evento por energía.",
+        "energy": "Todas las batallas en las que puedes hacer incursiones hoy, sin tener en cuenta los objetivos, primero las más baratas para su botín (energía por objeto) y luego las que dan más puntos por energía."
+      },
+      "noteIgnoreProgress": {
+        "points": "Todas las batallas de campaña, alcanzadas o no, sin tener en cuenta los objetivos, primero las que dan más puntos de evento por energía.",
+        "energy": "Todas las batallas de campaña, alcanzadas o no, sin tener en cuenta los objetivos, primero las más baratas para su botín (energía por objeto) y luego las que dan más puntos por energía."
+      },
+      "ignoreProgress": {
+        "label": "Ignorar progreso",
+        "hint": "Muestra todas las batallas de tus campañas, las hayas alcanzado o no, con todas sus incursiones del día. Las campañas de evento solo cuentan mientras están activas."
+      },
+      "howTitle": "Cómo se calculan los puntos",
+      "how": {
+        "points": "Una incursión da 3 por energía, 1 por calavera, 1 más por calavera con una Victoria relámpago y hasta 10 por el poder enemigo. Las incursiones nunca pierden puntos por personajes derrotados.",
+        "skulls": "Las calaveras comparan el poder enemigo con tu mejor equipo para esa batalla: 1 por debajo del 50 % de su poder, 2 desde el 50 %, 3 desde el 85 %, 4 desde el 120 %. Cuanto más fuertes son tus personajes, menos calaveras.",
+        "team": "Tu mejor equipo son tus personajes más fuertes de las facciones que permite la batalla. Los personajes propios de la campaña no hacen falta: 3 medallas, que también pide una incursión, quitan esa regla. En los eventos de campaña, las unidades cuentan con el límite de rareza de la batalla.",
+        "lightning": "Se cuenta la Victoria relámpago salvo que la marcaras como fallida en las medallas de la batalla.",
+        "range": "El juego muestra un rango de 1 a 4 calaveras, así que su máximo puede ser mayor que lo que da tu incursión."
+      }
     }
   }
 }

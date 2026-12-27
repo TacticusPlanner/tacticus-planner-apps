@@ -9,11 +9,11 @@ import type {
   StatsNpc,
 } from "./battle-enemy-stats"
 import {
-  battleEventPoints,
   eventCampaignGroupIds,
+  eventRaidPoints,
 } from "./home-screen-event-rules"
 import type {
-  HseRaidRule,
+  EventRaidRule,
   RuleBattle,
   RuleNpc,
 } from "./home-screen-event-rules"
@@ -27,7 +27,7 @@ type MapsNpc = RuleNpc & StatsNpc
  * (the HRE battles fought by hand), each battle's enemy health and enemies per faction.
  */
 export function useBattleMaps(input: {
-  homeScreenEventRule: HseRaidRule | undefined
+  homeScreenEventRule: EventRaidRule | undefined
   enemyStats: boolean
   battles: readonly MapsBattle[] | undefined
   campaignDefinitions: readonly CampaignDefinitionStorageModel[] | undefined
@@ -50,7 +50,7 @@ export function useBattleMaps(input: {
     return new Map(
       (battles ?? []).map((battle) => [
         battle.id as BattleId,
-        battleEventPoints(homeScreenEventRule, battle, npcsById, eventGroupIds),
+        eventRaidPoints(homeScreenEventRule, battle, npcsById, eventGroupIds),
       ])
     )
   }, [homeScreenEventRule, npcsById, campaignDefinitions, battles])

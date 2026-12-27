@@ -3,7 +3,7 @@ import { Button } from "@workspace/ui/components/button"
 
 import type { ListPaging } from "../model/use-list-paging"
 
-/** "Show next 5" and "Show all (N)" under a paged raid list; nothing once every row shows. */
+/** "Show next 10" and "Show all (N)" under a paged raid list; nothing once every row shows. */
 export function ListPagingControls({
   paging,
   testId,

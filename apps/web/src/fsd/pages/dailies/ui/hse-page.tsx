@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import { useOutletContext, useSearchParams } from "react-router"
 import { homeScreenEventPointsIcon } from "@workspace/game-catalog"
 
@@ -16,7 +16,6 @@ import {
   useActiveHomeScreenEvent,
   useTodayQuickFilters,
 } from "@/features/daily-raids"
-import type { HseListView } from "@/features/daily-raids"
 import {
   EventDetails,
   PointsProjection,
@@ -30,6 +29,7 @@ import {
   useCampaignBattleDialog,
 } from "@/widgets/battle-preview"
 import { WithEventRewardFormat } from "@/widgets/event-rewards"
+import { useEventListView } from "../model/use-event-list-view"
 import type { DailiesOutletContext } from "./dailies-layout"
 import { DailiesEventToolbar } from "./dailies-event-toolbar"
 import { useHseTutorial } from "./hse-page.tutorial"
@@ -37,10 +37,6 @@ import { HseTeamsSection } from "./hse-teams/hse-teams-section"
 
 /** The HSE tab's search parameter holding the selected instance key (HSE-only, never carried over). */
 const EVENT_PARAM = "event"
-/** The list's Sort mode (`energy` or `ignoreGoals`; points per energy without it), so a reload or
- * link keeps it. */
-const ORDER_PARAM = "order"
-const IGNORE_GOALS_PARAM = "ignoreGoals"
 
 /** "CE nodes only" is Today's shortcut to the Raids Filters' locations: not offered on the event lists. */
 const HSE_HIDDEN_QUICK_FILTERS = ["ceNodesOnly"] as const
@@ -72,28 +68,7 @@ export function HsePage() {
     () => todayQuickFilterOptions(quickFilters),
     [quickFilters]
   )
-  const requestedOrder = searchParams.get(ORDER_PARAM)
-  const listOrder = requestedOrder === "energy" ? "energy" : "points"
-  // `?order=ignoreGoals` is the link shape from when Ignore goals was a Sort option.
-  const ignoreGoals =
-    searchParams.get(IGNORE_GOALS_PARAM) === "1" ||
-    requestedOrder === "ignoreGoals"
-  // Stable, so the memoised farm list does not re-render on a projection keystroke.
-  const setListView = useCallback(
-    (view: HseListView) =>
-      setSearchParams(
-        (previous) => {
-          const params = new URLSearchParams(previous)
-          if (view.order === "points") params.delete(ORDER_PARAM)
-          else params.set(ORDER_PARAM, view.order)
-          if (view.ignoreGoals) params.set(IGNORE_GOALS_PARAM, "1")
-          else params.delete(IGNORE_GOALS_PARAM)
-          return params
-        },
-        { replace: true }
-      ),
-    [setSearchParams]
-  )
+  const [listView, setListView] = useEventListView()
 
   const requestedKey = searchParams.get(EVENT_PARAM)
   const selection =
@@ -150,8 +125,6 @@ export function HsePage() {
       else params.set(EVENT_PARAM, key)
       return params
     })
-
-  const listView: HseListView = { order: listOrder, ignoreGoals }
 
   return (
     <section className="space-y-5" data-testid="hse-page">
@@ -213,10 +186,10 @@ export function HsePage() {
       ) : null}
       {raidRule ? (
         <div data-testid="hse-sections">
-          {ignoreGoals ? (
+          {listView.ignoreGoals ? (
             <EventLocationsSection
               onShowLocation={battleDialog.show}
-              order={listOrder}
+              order={listView.order}
               pointsIcon={pointsIcon}
               quickFilters={quickOptions}
               rule={raidRule}
@@ -224,7 +197,7 @@ export function HsePage() {
           ) : (
             <EventFarmSection
               onShowLocation={battleDialog.show}
-              order={listOrder}
+              order={listView.order}
               pointsIcon={pointsIcon}
               projectId={context.projectId}
               quickFilters={quickOptions}

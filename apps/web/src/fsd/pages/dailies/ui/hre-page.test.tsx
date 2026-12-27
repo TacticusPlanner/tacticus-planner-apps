@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { act, render, screen, within } from "@/test/render"
+import { battle, ready } from "@/test/fixtures/daily-raids"
 import { homeScreenEventRaidRuleOf } from "@/test/fixtures/home-screen-event"
 import { hreRules } from "@/test/fixtures/hre-rules"
 import { CreateGoalLauncherContext } from "@/entities/goal"
@@ -27,12 +28,23 @@ const { mocks } = vi.hoisted(() => ({
     launchCreateGoal: vi.fn(),
     toasts: [] as [string, { action: { onClick: () => void } }][],
     energy: null as EnergyRules | null,
+    battlePoints: { status: "unavailable" } as unknown,
+    locationsArgs: [] as unknown[][],
   },
 }))
 
 vi.mock("../model/use-hre-get-ready", () => ({
   useEnergyRules: () => mocks.energy,
   useHreGetReady: () => ({ energy: mocks.energy, tokens: [], synced: true }),
+}))
+vi.mock("../model/use-hre-battle-points", () => ({
+  useHreBattlePoints: () => mocks.battlePoints,
+}))
+vi.mock("@/features/daily-raids/model/use-home-screen-event-locations", () => ({
+  useHomeScreenEventLocations: (...args: unknown[]) => {
+    mocks.locationsArgs.push(args)
+    return { status: "loading" }
+  },
 }))
 vi.mock("@workspace/ui/lib/toast", () => ({
   toast: Object.assign(
@@ -264,6 +276,8 @@ beforeEach(() => {
   mocks.hses = []
   mocks.teamArgs = []
   mocks.toasts = []
+  mocks.battlePoints = { status: "unavailable" }
+  mocks.locationsArgs.length = 0
   act(() => {})
 })
 
@@ -1410,6 +1424,114 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     expect(
       screen.getByTestId("hre-payoff-needed-uncommon-2")
     ).toHaveTextContent("payoff.needed.points|points=1,000")
+  })
+
+  describe("points per raid", () => {
+    const scoring = {
+      perEnergy: 3,
+      perSkull: 1,
+      perSkullLightning: 1,
+      enemyPowerTable: [5000],
+    }
+    const points = {
+      pointsByBattleId: new Map([[battle, 26]]),
+      skullsByBattleId: new Map([[battle, 2]]),
+    }
+    const withScoring = (state: Record<string, unknown>) => ({
+      ...withPayoff(state),
+      payoff: { ...payoff, campaignScoring: scoring },
+    })
+
+    beforeEach(() => {
+      mocks.battlePoints = { status: "ready", points }
+      mocks.raids = ready({
+        eventFarm: {
+          rows: [
+            {
+              battleId: battle,
+              energyCost: 6,
+              pointsPerRaid: 26,
+              ratio: 26 / 6,
+              raids: 3,
+              points: 78,
+              energy: 18,
+              goalIds: [],
+              resourceId: "U1",
+              energyPerItem: 7.5,
+            },
+          ],
+          totalPoints: 78,
+          totalEnergy: 18,
+          energyBudget: 100,
+          empty: null,
+        } as never,
+      })
+    })
+
+    it("lists the raids of a running event with their skulls and points", () => {
+      mocks.instance = withScoring(running())
+      renderHre()
+      const id = `hre-raid-${battle}`
+      expect(screen.getByTestId(`${id}-skulls`)).toHaveTextContent("2")
+      expect(screen.getByTestId(`hre-raids-list`)).toHaveTextContent("26")
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.note.points"
+      )
+      expect(screen.getByTestId("hre-raid-points-how")).toBeInTheDocument()
+      expect(mocks.raidsArgs.at(-1)?.[1]).toMatchObject({
+        homeScreenEventRule: points,
+        eventFarmOrder: "points",
+      })
+    })
+
+    it("lists every battle with Ignore goals", async () => {
+      mocks.instance = withScoring(running())
+      renderHre()
+      await userEvent.click(screen.getByTestId("hse-raids-ignore-goals"))
+      expect(screen.getByTestId("location")).toHaveTextContent("ignoreGoals=1")
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.noteIgnoreGoals.points"
+      )
+      expect(mocks.locationsArgs.at(-1)?.[0]).toBe(points)
+    })
+
+    it("lists the battles not reached yet with Ignore progress, which ignores the goals too", async () => {
+      mocks.instance = withScoring(running())
+      renderHre()
+      expect(
+        screen.getByTestId("today-quick-filter-raidableOnly")
+      ).toBeInTheDocument()
+
+      await userEvent.click(screen.getByTestId("hre-raids-ignore-progress"))
+      expect(screen.getByTestId("location")).toHaveTextContent(
+        "ignoreGoals=1&ignoreProgress=1"
+      )
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.noteIgnoreProgress.points"
+      )
+      expect(mocks.locationsArgs.at(-1)?.[1]).toMatchObject({
+        ignoreProgress: true,
+      })
+      expect(screen.queryByTestId("today-quick-filter-raidableOnly")).toBeNull()
+
+      // The goals can only be farmed at reached battles, so back to them means back to the progress.
+      await userEvent.click(screen.getByTestId("hse-raids-ignore-goals"))
+      expect(screen.getByTestId("location")).not.toHaveTextContent("ignore")
+      expect(screen.getByTestId("hre-raids-note")).toHaveTextContent(
+        "payoff.raids.note.points"
+      )
+    })
+
+    it("shows no list before the event or without the served scoring", () => {
+      mocks.instance = withScoring(preview())
+      const { unmount } = renderHre()
+      expect(screen.queryByTestId("hre-raid-points")).toBeNull()
+      unmount()
+      mocks.instance = withPayoff(running())
+      renderHre()
+      expect(screen.queryByTestId("hre-raid-points")).toBeNull()
+      expect(screen.queryByTestId("hse-raids-ignore-goals")).toBeNull()
+    })
   })
 
   it("plans an upcoming event without the today card or My progress", () => {

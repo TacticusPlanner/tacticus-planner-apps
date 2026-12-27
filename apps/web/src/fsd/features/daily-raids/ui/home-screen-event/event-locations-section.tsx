@@ -4,7 +4,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { useIsMobile } from "@workspace/ui/hooks/use-mobile"
 
 import type { EventFarmOrder } from "../../model/home-screen-event-farm"
-import type { HseRaidRule } from "../../model/home-screen-event-rules"
+import type { EventRaidRule } from "../../model/home-screen-event-rules"
 import {
   countActiveFilterGroups,
   emptyRaidsFilters,
@@ -32,18 +32,37 @@ export function EventLocationsSection({
   pointsIcon,
   quickFilters,
   order = "points",
+  ignoreProgress = false,
   onShowLocation,
+  idPrefix = "hse",
+  title,
+  note,
+  stacked = false,
 }: {
-  rule: HseRaidRule
+  rule: EventRaidRule
   pointsIcon?: string
   quickFilters?: TodayQuickFilterOptions
   order?: EventFarmOrder
+  /** Also lists the battles the player has not reached (`useHomeScreenEventLocations`). */
+  ignoreProgress?: boolean
   /** Makes each battle's name open its enemies. */
   onShowLocation?: (target: RaidLocationTarget) => void
+  /** The test ids' first part: the event page the list is on. */
+  idPrefix?: "hse" | "hre"
+  /** The list's heading and the note under it; the HSE's own by default. */
+  title?: string
+  note?: string
+  /** The list sits in a half-width column: rates go on a line of their own, as on a phone. */
+  stacked?: boolean
 }) {
   const { t } = useTranslation("dailies")
-  const isMobile = useIsMobile()
-  const state = useHomeScreenEventLocations(rule, { quickFilters, order })
+  const ratesBelow = useIsMobile() || stacked
+  const skulls = "skullsByBattleId" in rule ? rule.skullsByBattleId : undefined
+  const state = useHomeScreenEventLocations(rule, {
+    quickFilters,
+    order,
+    ignoreProgress,
+  })
   const [filters, setFilters] = useRaidsFilters()
   const filtered = countActiveFilterGroups(filters) > 0
   const paging = useListPaging(
@@ -51,17 +70,21 @@ export function EventLocationsSection({
   )
 
   return (
-    <section className="space-y-3" data-testid="hse-raids">
-      <h2 className="text-lg font-semibold">{t("hse.raids.title")}</h2>
-      <p className="text-sm text-muted-foreground" data-testid="hse-raids-note">
-        {order === "energy"
-          ? t("hse.raids.noteIgnoreGoalsEnergy")
-          : t("hse.raids.noteIgnoreGoals")}
+    <section className="space-y-3" data-testid={`${idPrefix}-raids`}>
+      <h2 className="text-lg font-semibold">{title ?? t("hse.raids.title")}</h2>
+      <p
+        className="text-sm text-muted-foreground"
+        data-testid={`${idPrefix}-raids-note`}
+      >
+        {note ??
+          (order === "energy"
+            ? t("hse.raids.noteIgnoreGoalsEnergy")
+            : t("hse.raids.noteIgnoreGoals"))}
       </p>
       {state.status === "loading" ? (
         <div
           className="flex min-h-24 items-center justify-center"
-          data-testid="hse-raids-loading"
+          data-testid={`${idPrefix}-raids-loading`}
         >
           <Spinner className="size-icon-md" />
         </div>
@@ -71,7 +94,7 @@ export function EventLocationsSection({
             battleIdOf={(location) => location.battleId}
             locationsByBattleId={state.locationsByBattleId}
             rows={paging.visible}
-            testId="hse-raids-list"
+            testId={`${idPrefix}-raids-list`}
             renderRow={(location) => {
               const resource = state.resourceByBattleId.get(location.battleId)
               const rates = (
@@ -81,18 +104,19 @@ export function EventLocationsSection({
                   }
                   pointsPerEnergy={location.pointsPerEnergy}
                   pointsPerRaid={location.pointsPerRaid}
-                  testId={`hse-raid-${location.battleId}`}
+                  skulls={skulls?.get(location.battleId)}
+                  testId={`${idPrefix}-raid-${location.battleId}`}
                 />
               )
               return (
                 <EventLocationRow
-                  details={isMobile ? rates : undefined}
+                  details={ratesBelow ? rates : undefined}
                   key={location.battleId}
                   battleId={location.battleId}
                   onShowLocation={onShowLocation}
                   fallbackLabel={location.battleId}
                   location={state.locationsByBattleId.get(location.battleId)}
-                  testId={`hse-raid-${location.battleId}`}
+                  testId={`${idPrefix}-raid-${location.battleId}`}
                 >
                   {resource ? (
                     <span className="flex items-center gap-1">
@@ -103,7 +127,7 @@ export function EventLocationsSection({
                       />
                       <span
                         className="text-xs text-muted-foreground tabular-nums"
-                        data-testid={`hse-raid-${location.battleId}-owned`}
+                        data-testid={`${idPrefix}-raid-${location.battleId}-owned`}
                       >
                         {t("hse.raids.owned", {
                           count:
@@ -118,17 +142,20 @@ export function EventLocationsSection({
                       pointsIcon={pointsIcon}
                     />
                   ) : null}
-                  {isMobile ? null : rates}
+                  {ratesBelow ? null : rates}
                 </EventLocationRow>
               )
             }}
           />
-          <ListPagingControls paging={paging} testId="hse-raids-paging" />
+          <ListPagingControls
+            paging={paging}
+            testId={`${idPrefix}-raids-paging`}
+          />
         </>
       ) : (
         <div
           className="space-y-2 text-sm text-muted-foreground"
-          data-testid="hse-raids-empty-locations"
+          data-testid={`${idPrefix}-raids-empty-locations`}
         >
           <p>
             {t(
@@ -139,7 +166,7 @@ export function EventLocationsSection({
           </p>
           {filtered ? (
             <Button
-              data-testid="hse-raids-reset"
+              data-testid={`${idPrefix}-raids-reset`}
               onClick={() => setFilters(emptyRaidsFilters)}
               size="sm"
               variant="outline"

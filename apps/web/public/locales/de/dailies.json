@@ -517,6 +517,10 @@
         "chains": {
           "title": "Missionsketten",
           "content": "Wo du mit und ohne die Ketten landest und was jede bringt. Öffne eine, um ihre Missionen zu sehen."
+        },
+        "raidPoints": {
+          "title": "Punkte pro Raid",
+          "content": "Was ein Raid jedes Kampfes an Event-Punkten gibt, für die Kämpfe, die deine Ziele brauchen. Mit „Ziele ignorieren“ siehst du jeden Kampf, den du raiden kannst."
         }
       }
     },
@@ -790,7 +794,9 @@
           "ignoreGoals": "Zeigt jeden Ort, der Event-Punkte bringt, unabhängig davon, was deine Ziele brauchen. Funktioniert mit beiden Sortierungen. Jede Zeile zeigt die Beute und wie viel du davon besitzt."
         },
         "ignoreGoals": "Ziele ignorieren"
-      }
+      },
+      "skulls_one": "Schwierigkeit: {{count}} Schädel",
+      "skulls_other": "Schwierigkeit: {{count}} Schädel"
     },
     "details": {
       "title": "Event-Details",

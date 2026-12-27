@@ -517,6 +517,10 @@
         "chains": {
           "title": "Cadenas de misiones",
           "content": "Dónde acabas con y sin las cadenas, y qué añade cada una. Abre una para ver sus misiones."
+        },
+        "raidPoints": {
+          "title": "Puntos por incursión",
+          "content": "Los puntos de evento que da una incursión de cada batalla, para las batallas que necesitan tus objetivos. Activa Ignorar objetivos para ver todas las batallas disponibles."
         }
       }
     },
@@ -790,7 +794,9 @@
           "ignoreGoals": "Muestra todas las ubicaciones que dan puntos de evento, sin importar lo que necesiten tus objetivos. Funciona con cualquier orden. Cada fila muestra su botín y cuántos tienes."
         },
         "ignoreGoals": "Ignorar objetivos"
-      }
+      },
+      "skulls_one": "Dificultad: {{count}} calavera",
+      "skulls_other": "Dificultad: {{count}} calaveras"
     },
     "details": {
       "title": "Detalles del evento",

@@ -10,6 +10,7 @@ import {
   battleEventPoints,
   campaignBattleGameMode,
   eventCampaignGroupIds,
+  eventRaidPoints,
 } from "./home-screen-event-rules"
 import type { RuleBattle, RuleNpc } from "./home-screen-event-rules"
 import { homeScreenEventRaidRule } from "./home-screen-event-raid-rule"
@@ -218,5 +219,28 @@ describe("battleEventPoints", () => {
       points("hse-training-rush", battle("Standard", ["missing", 4]))
     ).toBe(0)
     expect(points("hse-training-rush", battle("Unknown", ["plain", 4]))).toBe(0)
+  })
+})
+
+describe("eventRaidPoints", () => {
+  const raid = { ...battle("Elite", ["mech", 2]), id: "B1" }
+
+  it("reads a battle's own points in an event that scores by battle", () => {
+    const rule = {
+      pointsByBattleId: new Map([["B1", 26]]),
+      skullsByBattleId: new Map([["B1", 2]]),
+    }
+    expect(eventRaidPoints(rule, raid, npcs, eventGroupIds)).toBe(26)
+    expect(
+      eventRaidPoints(rule, { ...raid, id: "B2" }, npcs, eventGroupIds)
+    ).toBe(0)
+  })
+
+  it("counts the enemies an HSE's trackers score", () => {
+    const rule = ruleOf("hse-machine-hunt")!
+    expect(eventRaidPoints(rule, raid, npcs, eventGroupIds)).toBe(
+      battleEventPoints(rule, raid, npcs, eventGroupIds)
+    )
+    expect(eventRaidPoints(rule, raid, npcs, eventGroupIds)).toBeGreaterThan(0)
   })
 })

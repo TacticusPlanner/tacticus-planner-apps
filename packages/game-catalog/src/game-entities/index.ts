@@ -51,6 +51,7 @@ export {
   questEventPointsIcon,
   questEventTokenIcon,
   heroReleaseEventResourceIcon,
+  battleDifficultyIcon,
   heroReleaseCurrencyIcon,
   legendaryEventCurrencyIcon,
   heroReleaseChestIcon,

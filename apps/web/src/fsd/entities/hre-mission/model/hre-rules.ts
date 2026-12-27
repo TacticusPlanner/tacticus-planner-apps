@@ -4,6 +4,7 @@ import type {
 } from "@workspace/game-catalog"
 
 import type { HreMission, HreObjective, HreObjectiveKind } from "./hre-missions"
+import type { HreCampaignScoring } from "./hre-battle-points"
 import type { HrePayoffRules } from "./hre-payoff"
 import { HRE_RARITY_STEP_IDS } from "./hre-reward-tables"
 import type { HreRarityStepId } from "./hre-reward-tables"
@@ -257,6 +258,24 @@ function servedOhSoClose(
   return unlock && ascension ? { unlock, ascension } : null
 }
 
+/** How campaign battles score points, or null for a row that lacks a part of it. */
+function servedCampaignScoring(
+  record: Partial<Pick<HreStorageModel, "scorePoints">>
+): HreCampaignScoring | null {
+  const {
+    campaignScorePointsStaminaMultiplier: perEnergy,
+    campaignScorePointsDifficultyMultiplier: perSkull,
+    campaignScorePointsLightningVictoryDifficultyMultiplier: perSkullLightning,
+    scorePointsEnemyPowerTable: enemyPowerTable,
+  } = record.scorePoints ?? {}
+  return perEnergy === undefined ||
+    perSkull === undefined ||
+    perSkullLightning === undefined ||
+    enemyPowerTable === undefined
+    ? null
+    : { perEnergy, perSkull, perSkullLightning, enemyPowerTable }
+}
+
 /**
  * The 1.45 payoff rules of the event featuring `heroId`, or undefined when it has no chains or the
  * served data lacks a part (a phase, a step). An event slot the game isn't running serves no chest
@@ -315,5 +334,6 @@ export function toHrePayoffRules(
     // Another event's offers are not this one's.
     offersNumber:
       record.heroId === heroId ? (record.trackingEventNumber ?? null) : null,
+    campaignScoring: servedCampaignScoring(record),
   }
 }

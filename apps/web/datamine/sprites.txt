@@ -1641,6 +1641,7 @@ fonts/Silver_Medal.webp
 fonts/chance.webp
 fonts/crusadeShop.webp
 fonts/deploy.webp
+fonts/difficulty.webp
 fonts/healer.webp
 fonts/hre_points.webp
 fonts/hre_shards.webp

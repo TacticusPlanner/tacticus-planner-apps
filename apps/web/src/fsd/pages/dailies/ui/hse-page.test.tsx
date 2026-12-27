@@ -610,9 +610,9 @@ describe("HSE farm list", () => {
 })
 
 describe("HSE list controls", () => {
-  it("shows the first 10 rows, then 5 more, then all", async () => {
+  it("shows the first 10 rows, then 10 more, then all", async () => {
     const user = userEvent.setup()
-    const many = Array.from({ length: 17 }, (_, index) =>
+    const many = Array.from({ length: 27 }, (_, index) =>
       row(`N${index}` as typeof battle, 1, 10, 5)
     )
     mocks.raids = withFarm(many)
@@ -623,15 +623,15 @@ describe("HSE list controls", () => {
         .length
     expect(count()).toBe(10)
     expect(screen.getByTestId("hse-raids-paging-next")).toHaveTextContent(
-      "listPaging.showNext|count=5"
+      "listPaging.showNext|count=10"
     )
     await user.click(screen.getByTestId("hse-raids-paging-next"))
-    expect(count()).toBe(15)
+    expect(count()).toBe(20)
     expect(screen.getByTestId("hse-raids-paging-next")).toHaveTextContent(
-      "count=2"
+      "count=7"
     )
     await user.click(screen.getByTestId("hse-raids-paging-all"))
-    expect(count()).toBe(17)
+    expect(count()).toBe(27)
     expect(screen.queryByTestId("hse-raids-paging")).not.toBeInTheDocument()
   })
 
