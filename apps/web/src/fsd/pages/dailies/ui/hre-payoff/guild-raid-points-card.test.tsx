@@ -11,6 +11,7 @@ import { GuildRaidPointsCard } from "./guild-raid-points-card"
 const mocks = vi.hoisted(() => ({
   values: [] as unknown[],
   details: null as unknown,
+  status: undefined as unknown,
 }))
 
 vi.mock("react-i18next", () => ({
@@ -33,6 +34,10 @@ vi.mock("@/shared/local-data", async (importOriginal) => ({
   }),
 }))
 
+vi.mock("@/entities/guild-raid-status", () => ({
+  useGuildRaidStatus: () => ({ query: { data: mocks.status } }),
+}))
+
 const scoring: HreGuildRaidScoring = [
   { rarity: "Epic", points: [3, 10, 18] },
   { rarity: "Legendary", points: [4, 12, 21] },
@@ -45,6 +50,15 @@ const renderCard = (served: HreGuildRaidScoring | null = scoring) =>
     </TooltipProvider>
   )
 
+const rows = () =>
+  within(screen.getByTestId("hre-guild-raid-points"))
+    .getAllByTestId(/^hre-guild-raid-points-/)
+    .map((row) => [
+      within(row).getByRole("rowheader").textContent,
+      within(row).getByRole("cell").textContent,
+    ])
+const pointsShown = () => rows().map(([, points]) => points)
+
 describe("GuildRaidPointsCard", () => {
   beforeEach(() => {
     mocks.values = [
@@ -56,15 +70,8 @@ describe("GuildRaidPointsCard", () => {
       },
     ]
     mocks.details = { powerLevel: 2 }
+    mocks.status = undefined
   })
-
-  const rows = () =>
-    within(screen.getByTestId("hre-guild-raid-points"))
-      .getAllByTestId(/^hre-guild-raid-points-/)
-      .map((row) => [
-        within(row).getByRole("rowheader").textContent,
-        within(row).getByRole("cell").textContent,
-      ])
 
   it("shows the points per damage range at the player's Power Level for the picked boss rarity", async () => {
     const user = userEvent.setup()
@@ -83,12 +90,42 @@ describe("GuildRaidPointsCard", () => {
     await user.click(
       await screen.findByRole("option", { name: /rarities\.Mythic/ })
     )
-    expect(rows().map(([, points]) => points)).toEqual(["5", "15", "25"])
+    expect(pointsShown()).toEqual(["5", "15", "25"])
+  })
+
+  it("starts on the rarity of the guild's current boss, and keeps the player's pick", async () => {
+    const user = userEvent.setup()
+    const current = () => screen.queryByText("payoff.guildRaid.current")
+    mocks.status = {
+      kind: "observed",
+      status: { state: "active", season: { difficulty: "Epic" } },
+    }
+    renderCard()
+    expect(pointsShown()).toEqual(["3", "10", "18"])
+    expect(current()).toBeInTheDocument()
+    await user.click(
+      screen.getByRole("combobox", { name: "payoff.guildRaid.rarity" })
+    )
+    await user.click(
+      await screen.findByRole("option", { name: /rarities\.Mythic/ })
+    )
+    expect(pointsShown()).toEqual(["5", "15", "25"])
+    expect(current()).toBeNull()
+  })
+
+  it.each([
+    { kind: "neverObserved" },
+    { kind: "observed", status: { state: "noActiveSeason", season: null } },
+  ])("starts on Legendary without a current boss (%o)", (status) => {
+    mocks.status = status
+    renderCard()
+    expect(pointsShown()).toEqual(["4", "12", "21"])
+    expect(screen.queryByText("payoff.guildRaid.current")).toBeNull()
   })
 
   it("starts on the highest served rarity without Legendary", () => {
     renderCard([{ rarity: "Epic", points: [3, 10, 18] }])
-    expect(rows().map(([, points]) => points)).toEqual(["3", "10", "18"])
+    expect(pointsShown()).toEqual(["3", "10", "18"])
   })
 
   it("stays away without the Power Level, the damage limits or the points", () => {

@@ -529,6 +529,7 @@
       "title": "Points par combat de raid de guilde",
       "description": "Plus tu infliges de dégâts dans un combat, plus il rapporte de points d'événement. Les dégâts sont ceux de ton niveau de puissance, {{level}}.",
       "rarity": "Rareté du boss",
+      "current": "Boss actuel de ta guilde",
       "damage": "Tes dégâts dans un combat",
       "points": "Points d'événement",
       "noDamage": "Aucun dégât",

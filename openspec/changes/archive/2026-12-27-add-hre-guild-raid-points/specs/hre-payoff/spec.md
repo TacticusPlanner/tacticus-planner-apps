@@ -2,9 +2,16 @@
 
 ### Requirement: The page shows the points of a Guild Raid battle
 
-Until the event ends, the page SHALL list the event points one Guild Raid battle pays on a boss of the picked rarity
-(Legendary at first), one row per damage range at the player's Power Level. It SHALL name that Power Level. The list SHALL
-be left out while the Power Level isn't synced or the points or the damage limits aren't served.
+Until the event ends, the page SHALL list the event points one Guild Raid battle pays on a boss of the picked rarity, one
+row per damage range at the player's Power Level. It SHALL start on the rarity of the guild's current boss and say so, or on
+Legendary while that boss isn't known. It SHALL name that Power Level. The list SHALL be left out while the Power Level
+isn't synced or the points or the damage limits aren't served.
+
+#### Scenario: The guild is on an Epic boss
+
+- **GIVEN** a running Guild Raid season in which the player's guild fights an Epic boss
+- **WHEN** the player opens the page
+- **THEN** the Epic boss rarity is picked and marked as the guild's current boss
 
 #### Scenario: Power Level 63, an Epic boss
 

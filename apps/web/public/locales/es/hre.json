@@ -529,6 +529,7 @@
       "title": "Puntos por batalla de incursión de gremio",
       "description": "Cuanto más daño haces en una batalla, más puntos de evento da. El daño es para tu nivel de poder, {{level}}.",
       "rarity": "Rareza del jefe",
+      "current": "Jefe actual de tu gremio",
       "damage": "Tu daño en una batalla",
       "points": "Puntos de evento",
       "noDamage": "Sin daño",

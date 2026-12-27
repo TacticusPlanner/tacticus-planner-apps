@@ -27,12 +27,14 @@ import {
 } from "@workspace/ui/components/table"
 
 import type {
+  HreGuildRaidPoints,
   HreGuildRaidScoring,
   HreGuildRaidTier,
 } from "@/entities/hre-mission"
 import { useNumberFormat } from "@/shared/lib"
 import { EntityIcon, RarityIcon } from "@/shared/ui"
 
+import { useCurrentRaidRarity } from "../../model/use-current-raid-rarity"
 import { useGuildRaidPoints } from "../../model/use-guild-raid-points"
 
 const DEFAULT_RARITY: Rarity = "Legendary"
@@ -44,15 +46,21 @@ export function GuildRaidPointsCard({
 }: {
   scoring: HreGuildRaidScoring | null
 }) {
+  const points = useGuildRaidPoints(scoring)
+  return points ? <PointsCard points={points} /> : null
+}
+
+/** Starts on the rarity of the guild's current boss, or Legendary while it isn't known. */
+function PointsCard({ points }: { points: HreGuildRaidPoints }) {
   const { t } = useTranslation(["hre", "progression"])
   const numbers = useNumberFormat()
   const id = useId()
-  const [picked, setPicked] = useState<Rarity>(DEFAULT_RARITY)
-  const points = useGuildRaidPoints(scoring)
+  const [picked, setPicked] = useState<Rarity | null>(null)
+  const current = useCurrentRaidRarity()
+  const shown = picked ?? current ?? DEFAULT_RARITY
   const boss =
-    points?.bosses.find(({ rarity }) => rarity === picked) ??
-    points?.bosses.at(-1)
-  if (!points || !boss) return null
+    points.bosses.find(({ rarity }) => rarity === shown) ?? points.bosses.at(-1)
+  if (!boss) return null
   return (
     <Card data-testid="hre-guild-raid-points">
       <CardHeader>
@@ -91,6 +99,11 @@ export function GuildRaidPointsCard({
               ))}
             </SelectContent>
           </Select>
+          {boss.rarity === current && (
+            <p className="text-xs text-muted-foreground">
+              {t("payoff.guildRaid.current")}
+            </p>
+          )}
         </div>
         <Table className="text-sm">
           <TableHeader>

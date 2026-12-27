@@ -529,6 +529,7 @@
       "title": "Points per Guild Raid battle",
       "description": "The more damage you deal in one battle, the more event points it pays. The damage is for your Power Level, {{level}}.",
       "rarity": "Boss rarity",
+      "current": "Your guild's current boss",
       "damage": "Your damage in one battle",
       "points": "Event points",
       "noDamage": "No damage",
