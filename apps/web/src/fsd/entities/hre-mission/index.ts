@@ -93,6 +93,8 @@ export {
   battleSkulls,
   bestTeamPower,
   hreRaidPoints,
+  MAX_SKULLS,
+  maxSkullsTeamPower,
 } from "./model/hre-battle-points"
 export {
   type HrePrep,

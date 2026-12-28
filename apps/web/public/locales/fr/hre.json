@@ -535,6 +535,40 @@
       "noDamage": "Aucun dégât",
       "range": "De {{from}} à {{to}}",
       "orMore": "{{from}} ou plus"
+    },
+    "byHand": {
+      "title": "4 crânes à la main",
+      "summary": "Des combats qui rapportent plus si tu les joues avec une équipe plus faible.",
+      "note": "Les plus sûrs d'abord. Chaque équipe est assez faible pour 4 crânes et a au moins environ 50 % de chances de gagner.",
+      "none": "Pour aucun combat de la liste du jour tu n'as une équipe qui obtient 4 crânes avec au moins environ 50 % de chances de gagner.",
+      "power": "Puissance {{power}} sur {{max}} au plus",
+      "chance": "Environ {{chance}} de chances de gagner",
+      "raid": "{{points}} pts pour un raid",
+      "howTitle": "Comment les équipes sont choisies",
+      "how": {
+        "skulls": "Sur l'écran de déploiement, les crânes comparent les ennemis à l'équipe que tu places, pas à ta meilleure équipe. Le combat affiche 4 crânes tant que la puissance de ton équipe est d'au plus 83 % de celle des ennemis.",
+        "power": "Chaque équipe est la meilleure que tu as dans cette limite. Vérifie les crânes avant de commencer : un personnage plus fort peut les faire passer à 3.",
+        "teams": "« Autres équipes » montre d'autres équipes dans cette puissance. Verrouille les personnages que tu veux, filtre le reste par trait, type de dégâts et plus, puis relance.",
+        "points": "Les points valent pour une Victoire éclair sans perte. Chaque personnage vaincu coûte 1 point, et sans la Victoire éclair tu en reçois 4 de moins.",
+        "chance": "Les chances viennent de l'estimation des Événements légendaires, qui n'a pas été mesurée sur des combats de campagne.",
+        "battles": "Seuls les combats gagnés avec 3 médailles sont listés : avant, il faut déployer les personnages propres à la campagne."
+      },
+      "teams": {
+        "open": "Autres équipes",
+        "title": "Équipes pour {{battle}}",
+        "description": "Équipes au hasard de ton effectif qui gardent 4 crânes : {{max}} de puissance au maximum.",
+        "hint": "Touche un personnage pour le verrouiller, puis relance les autres. Les filtres choisissent qui peut remplir les places libres.",
+        "lock": "Verrouiller un personnage",
+        "locked": "Verrouillés",
+        "unlock": "Déverrouiller {{name}}",
+        "lockUnit": "Verrouiller {{name}}",
+        "noUnit": "Aucun personnage trouvé",
+        "weak": "Aucune équipe avec ces choix n'atteint environ 50 % de chances de gagner. Celles-ci s'en approchent le plus.",
+        "none": "Aucune équipe ne correspond à ces choix. Assouplis les filtres ou déverrouille un personnage.",
+        "tooStrong": "Les personnages verrouillés ont {{power}} de puissance, plus que ce que 4 crânes permettent. Déverrouilles-en un.",
+        "power": "Puissance {{power}}",
+        "reroll": "Relancer"
+      }
     }
   }
 }

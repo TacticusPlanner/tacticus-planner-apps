@@ -29,7 +29,12 @@ export type HreBattlePointsState =
   | { status: "loading" }
   /** The event serves no campaign scoring, or the power data isn't there. */
   | { status: "unavailable" }
-  | { status: "ready"; points: EventBattlePoints }
+  | {
+      status: "ready"
+      points: EventBattlePoints
+      /** The roster under a battle's rarity cap (null: none), as the skulls count it. */
+      rosterAt: (cap: Rarity | null) => readonly PoweredUnit[]
+    }
 
 /** The event points a raid of every campaign battle pays the player, from the synced roster. */
 export function useHreBattlePoints(
@@ -85,6 +90,7 @@ export function useHreBattlePoints(
     }
     return {
       status: "ready",
+      rosterAt,
       points: hreBattlePoints({
         scoring,
         battles: allBattles,

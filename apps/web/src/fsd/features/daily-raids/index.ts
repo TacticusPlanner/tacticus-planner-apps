@@ -51,6 +51,11 @@ export {
   HseSortControl,
 } from "./ui/home-screen-event/event-farm-order-switch"
 export type { HseListView } from "./ui/home-screen-event/event-farm-order-switch"
+export { EventPointsBadge } from "./ui/home-screen-event/event-point-badges"
+export { EventLocationRow } from "./ui/home-screen-event/event-location-row"
+export { useHomeScreenEventLocations } from "./model/use-home-screen-event-locations"
+export { useListPaging } from "./model/use-list-paging"
+export { ListPagingControls } from "./ui/list-paging-controls"
 export { EventLocationsSection } from "./ui/home-screen-event/event-locations-section"
 export { calculateDailyRaids } from "./model/daily-raids-calc"
 // Exported so Today can cross-check its campaign-event status line against the very rule that

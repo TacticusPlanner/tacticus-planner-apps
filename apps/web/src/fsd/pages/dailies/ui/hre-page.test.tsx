@@ -1454,7 +1454,7 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
     })
 
     beforeEach(() => {
-      mocks.battlePoints = { status: "ready", points }
+      mocks.battlePoints = { status: "ready", points, rosterAt: () => [] }
       mocks.raids = ready({
         eventFarm: {
           rows: [
@@ -1489,6 +1489,10 @@ describe("HRE tab, 1.45 event (mission chains)", () => {
         "payoff.raids.note.points"
       )
       expect(screen.getByTestId("hre-raid-points-how")).toBeInTheDocument()
+      expect(screen.getByTestId("hre-by-hand")).toHaveAttribute(
+        "data-open",
+        "false"
+      )
       expect(mocks.raidsArgs.at(-1)?.[1]).toMatchObject({
         homeScreenEventRule: points,
         eventFarmOrder: "points",

@@ -14,6 +14,7 @@ import type {
 import type { HreCampaignScoring } from "@/entities/hre-mission"
 import { HowToRead } from "@/shared/ui"
 
+import { ByHandSection } from "./by-hand-section"
 import { useHreBattlePoints } from "../../model/use-hre-battle-points"
 
 /**
@@ -82,6 +83,14 @@ export function RaidPointsSection({
           <li>{t("payoff.raids.how.range")}</li>
         </ul>
       </HowToRead>
+      {state.status === "ready" && scoring ? (
+        <ByHandSection
+          onShowLocation={onShowLocation}
+          raids={state.points}
+          rosterAt={state.rosterAt}
+          scoring={scoring}
+        />
+      ) : null}
     </div>
   )
 }
