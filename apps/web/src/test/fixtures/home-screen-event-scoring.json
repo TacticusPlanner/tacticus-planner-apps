@@ -5818,5 +5818,226 @@
         "modifiers": []
       }
     ]
+  },
+  "hse-da-red-gobbo": {
+    "variants": [
+      {
+        "variantKey": "default",
+        "scope": "Personal",
+        "tiers": [
+          {
+            "tier": "Default",
+            "milestones": [
+              {
+                "requiredPoints": 20,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 5
+              },
+              {
+                "requiredPoints": 50,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 5
+              },
+              {
+                "requiredPoints": 90,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 5
+              },
+              {
+                "requiredPoints": 140,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 5
+              },
+              {
+                "requiredPoints": 200,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 10
+              },
+              {
+                "requiredPoints": 270,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 10
+              },
+              {
+                "requiredPoints": 350,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 10
+              },
+              {
+                "requiredPoints": 440,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 10
+              },
+              {
+                "requiredPoints": 540,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 15
+              },
+              {
+                "requiredPoints": 650,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 15
+              },
+              {
+                "requiredPoints": 770,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 20
+              },
+              {
+                "requiredPoints": 910,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 25
+              },
+              {
+                "requiredPoints": 1060,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 30
+              },
+              {
+                "requiredPoints": 1235,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 35
+              },
+              {
+                "requiredPoints": 1435,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 40
+              },
+              {
+                "requiredPoints": 1685,
+                "rewardId": "summoningToken",
+                "quantity": 1
+              },
+              {
+                "requiredPoints": 2185,
+                "rewardId": "seasonalEventCurrencyHolidays2026",
+                "quantity": 50
+              }
+            ],
+            "repeat": {
+              "points": 50,
+              "rewardId": "gold",
+              "quantity": 3000,
+              "cap": null
+            }
+          }
+        ],
+        "trackers": [
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": null
+            },
+            "player": null
+          },
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": ["orksNpc1Grot"]
+            },
+            "player": null
+          },
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": null
+            },
+            "player": {
+              "tags": null,
+              "factionIds": null,
+              "unitIds": ["orksRedGobbo"]
+            }
+          },
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": ["orksNpc3GrotTank"]
+            },
+            "player": null
+          },
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": ["orksNpc4AmmoGrot"]
+            },
+            "player": null
+          },
+          {
+            "kind": "KillUnits",
+            "points": 1,
+            "pointsByRarity": null,
+            "gameModes": {
+              "allowed": ["Arena", "SalvageRun", "Onslaught"],
+              "disallowed": null
+            },
+            "enemy": {
+              "tags": {
+                "allowed": null,
+                "disallowed": ["Summon", "Steppable"]
+              },
+              "factionIds": null,
+              "unitIds": ["orksNpc5LootGrotTeam"]
+            },
+            "player": null
+          }
+        ],
+        "modifiers": []
+      }
+    ]
   }
 }

@@ -40,11 +40,38 @@ const HSE_DEFAULT_KILLS_PER_TOKEN: Readonly<Record<HseTokenMode, number>> = {
 export type HseModeScoring = {
   mode: HseTokenMode
   unit: HseScoringUnit
-  /** The points of every tracker of that unit whose game modes pass the mode, summed (a battle
-   * assumes a full line-up of one faction: five characters for a faction-majority tracker). */
+  /** The most one unit can score: the points of every tracker of that unit it can match at once
+   * whose game modes pass the mode, summed (a battle assumes a full line-up of one faction: five
+   * characters for a faction-majority tracker). */
   pointsPerUnit: number
   /** How many trackers were summed (more than one: the UI states the "matches all" assumption). */
   trackerCount: number
+}
+
+const trackerPoints = (trackers: readonly GameCatalogHseTracker[]) =>
+  trackers.reduce(
+    (sum, tracker) => sum + tracker.points * trackerScoresPerUnit(tracker),
+    0
+  )
+
+/**
+ * The trackers one unit can match at once, taking the best-scoring enemy. A kill is of one enemy, so
+ * trackers that each name a different enemy (Da Red Gobbo's four Grots) never add up.
+ */
+function trackersMatchedTogether(
+  trackers: readonly GameCatalogHseTracker[]
+): readonly GameCatalogHseTracker[] {
+  const enemyIds = new Set(
+    trackers.flatMap((tracker) => tracker.enemy?.unitIds ?? [])
+  )
+  let best: readonly GameCatalogHseTracker[] = []
+  for (const enemyId of enemyIds) {
+    const matched = trackers.filter(
+      (tracker) => tracker.enemy?.unitIds?.includes(enemyId) ?? true
+    )
+    if (trackerPoints(matched) > trackerPoints(best)) best = matched
+  }
+  return enemyIds.size > 0 ? best : trackers
 }
 
 /**
@@ -63,19 +90,15 @@ export function hseModeScoring(
     )
     const unit = scoring[0] ? UNIT_BY_TRACKER_KIND[scoring[0].kind] : undefined
     if (!unit) return []
-    const sameUnit = scoring.filter(
-      (tracker) => UNIT_BY_TRACKER_KIND[tracker.kind] === unit
+    const matched = trackersMatchedTogether(
+      scoring.filter((tracker) => UNIT_BY_TRACKER_KIND[tracker.kind] === unit)
     )
     return [
       {
         mode,
         unit,
-        pointsPerUnit: sameUnit.reduce(
-          (sum, tracker) =>
-            sum + tracker.points * trackerScoresPerUnit(tracker),
-          0
-        ),
-        trackerCount: sameUnit.length,
+        pointsPerUnit: trackerPoints(matched),
+        trackerCount: matched.length,
       },
     ]
   })

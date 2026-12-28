@@ -214,6 +214,22 @@ describe("projectHsePoints: other events", () => {
     expect(projection.repeatCap).toBe(200)
   })
 
+  it("counts one Grot type per Da Red Gobbo kill: 3 points at most, not 6", () => {
+    const projection = projectHsePoints({
+      tier: hseTier("hse-da-red-gobbo", "Default"),
+      trackers: hseVariant("hse-da-red-gobbo").trackers,
+      tokens: upcomingTokens,
+      averages: {},
+      pointsSoFar: 0,
+    })!
+    expect(projection.target).toBe(2185)
+    // Any enemy 1 + one of the four Grots 1 + defeated by Da Red Gobbo 1
+    for (const mode of projection.modes)
+      expect(mode).toMatchObject({ pointsPerUnit: 3, trackerCount: 3 })
+    // ceil(2185 / 3)
+    expect(projection.unitsToFinal).toBe(729)
+  })
+
   it("caps Faction Boost's repeats at 200 and has nothing next once capped", () => {
     const projection = projectHsePoints({
       tier: hseTier("hse-faction-boost", "High", "DarkAngels"),
