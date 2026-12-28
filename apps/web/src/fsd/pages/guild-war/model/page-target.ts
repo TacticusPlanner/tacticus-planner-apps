@@ -48,12 +48,14 @@ function picksCount(picksWarId: string, warId: string | null): boolean {
  * are picked once per war and kept per device; Start new war clears them (`resetPicks`), and so does
  * a war started on another device. The rarity is the zone's cap last picked (else its highest) and
  * carries over. The rarity needs a picked level and zone; it caps the units the page shows, and the
- * three are what Won, Lost and Log with details log at.
+ * three are what Won, Lost and Log with details log at. In a war synced from the game the level is
+ * the game's (`levelFromGame`), so it counts as picked.
  */
 export function usePageTarget(
   season: GuildWarSeason | undefined,
   warId: string | null,
-  battlefieldLevel: number
+  battlefieldLevel: number,
+  levelFromGame = false
 ) {
   const [storedZone, setStoredZone] = usePersistedSelection(
     ZONE_STORAGE_KEY,
@@ -83,7 +85,7 @@ export function usePageTarget(
   const current = picksCount(picksWar, warId)
   const zoneId = current ? resolveZone(storedZone, season) : null
   const cell = current ? parseCell(storedCell) : null
-  const levelPicked = current && storedLevel === PICKED
+  const levelPicked = levelFromGame || (current && storedLevel === PICKED)
   const rarities = levelPicked
     ? zoneRarities(season, battlefieldLevel, zoneId)
     : []

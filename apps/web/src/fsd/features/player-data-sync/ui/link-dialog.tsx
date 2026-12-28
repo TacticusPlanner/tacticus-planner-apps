@@ -47,21 +47,32 @@ export function LinkDialog({
   open,
   onOpenChange,
   platform = "windows",
+  onCloseAutoFocus,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   platform?: LinkPlatform
+  /** Where focus goes on close, for a dialog opened from state rather than a trigger. */
+  onCloseAutoFocus?: (event: Event) => void
 }) {
   if (!open) return null
-  return <LinkDialogContent onOpenChange={onOpenChange} platform={platform} />
+  return (
+    <LinkDialogContent
+      onCloseAutoFocus={onCloseAutoFocus}
+      onOpenChange={onOpenChange}
+      platform={platform}
+    />
+  )
 }
 
 function LinkDialogContent({
   onOpenChange,
   platform,
+  onCloseAutoFocus,
 }: {
   onOpenChange: (open: boolean) => void
   platform: LinkPlatform
+  onCloseAutoFocus?: (event: Event) => void
 }) {
   const { t, i18n } = useTranslation()
   const uploadOnly = platform === "mac"
@@ -85,6 +96,7 @@ function LinkDialogContent({
   return (
     // The dialog closes at any time; a sync that is still running finishes on its own.
     <ResponsiveDialog
+      onCloseAutoFocus={onCloseAutoFocus}
       data-testid="link-dialog"
       onOpenChange={onOpenChange}
       open

@@ -45,7 +45,9 @@
     "results": "Gagnées · perdues",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Personnages restants",
-    "moreActions": "Autres actions de guerre"
+    "moreActions": "Autres actions de guerre",
+    "unlogged_one": "{{count}} attaque absente du journal",
+    "unlogged_other": "{{count}} attaques absentes du journal"
   },
   "history": {
     "empty": "Aucune guerre passée pour l'instant.",
@@ -81,13 +83,21 @@
     }
   },
   "tour": {
+    "auto": {
+      "title": "Auto",
+      "content": "Activez Auto pour remplir cette guerre depuis le jeu via Tacticus Planner Link : le niveau, les jetons, les unités utilisées et vos victoires. Désactivez-le pour saisir les attaques à la main."
+    },
     "target": {
       "title": "Niveau, zone et rareté",
-      "content": "Choisissez une fois par guerre votre niveau du champ de bataille et la zone que vous attaquez, puis la rareté des défenseurs. Vos unités s'affichent limitées à cette rareté, et les attaques y sont notées."
+      "content": "Choisissez la zone que vous attaquez, puis la rareté des défenseurs. Choisissez votre niveau du champ de bataille une fois par guerre, sauf si Auto le lit dans le jeu. Vos unités s'affichent limitées à cette rareté, et les attaques y sont notées."
     },
     "summary": {
       "title": "Votre guerre",
       "content": "Jetons utilisés sur les tentatives de cette guerre, unités restantes par rareté, et attaques gagnées et perdues."
+    },
+    "map": {
+      "title": "Lignes de front",
+      "content": "Les lignes de front des deux guildes telles que le fichier du jeu les a montrées en dernier, et votre propre défense. Choisissez une zone pour voir ses défenseurs."
     },
     "teams": {
       "title": "Équipes d'attaque",
@@ -148,6 +158,7 @@
     "showDeployed": "Afficher les unités déployées",
     "deployed": "Déployées",
     "deployedIn": "A attaqué en {{zone}}",
+    "usedInGame": "Utilisé en jeu",
     "charactersFull_one": "{{count}} personnage choisi",
     "charactersFull_other": "{{count}} personnages choisis",
     "mowsFull_one": "{{count}} machine de guerre choisie",
@@ -301,5 +312,46 @@
     "heading": "Dernières attaques",
     "seeAll_one": "Toutes les attaques ({{count}})",
     "seeAll_other": "Toutes les attaques ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Remplir cette guerre depuis le jeu via Tacticus Planner Link",
+    "synced": "Synchronisé {{when}}",
+    "syncNow": "Synchroniser",
+    "notRunning": "Tacticus Planner Link n'est pas lancé. Saisis les attaques à la main en attendant.",
+    "noGameFile": "Tacticus Planner Link ne trouve pas le fichier du jeu. Saisis les attaques à la main en attendant.",
+    "noLiveWar": "Le fichier du jeu ne montre pas encore de guerre en cours. Ouvre Tacticus pendant une guerre pour la synchroniser.",
+    "warUnreadable": "La guerre du fichier du jeu n'a pas pu être lue : saisis les attaques à la main. Une mise à jour du jeu l'a peut-être changée.",
+    "otherAccount": "Le fichier du jeu appartient à un autre compte : il n'a pas été synchronisé.",
+    "failed": "Échec de la synchronisation avec le jeu. Réessaie avec Synchroniser.",
+    "stale": "Le fichier du jeu a été écrit {{when}}. Ouvre Tacticus pour l'actualiser.",
+    "readOnly": "Synchronisé depuis ton PC {{when}}. Ouvre cette page là-bas pour le mettre à jour.",
+    "fromGame": "Du jeu",
+    "warMap": "Carte de cette guerre",
+    "useWarMap": "Prendre la carte de cette guerre"
+  },
+  "map": {
+    "heading": "Lignes de front",
+    "hint": "Les deux lignes de front telles que le fichier du jeu les montrait {{when}}. Gardée sur cet appareil uniquement.",
+    "ours": "Ta guilde",
+    "enemy": "Guilde ennemie",
+    "score": "Score {{score}}",
+    "tokens": "{{left}} / {{total}} jetons restants",
+    "hidden": "Non révélée",
+    "beaten": "{{beaten}} / {{total}} vaincus",
+    "slot": "Emplacement {{slot}}",
+    "half": "Défenseur {{number}}",
+    "slotBeaten": "Vaincu",
+    "slotBeatenByYou": "Vaincu par toi",
+    "inBattle": "En combat",
+    "attempts_one": "{{count}} tentative",
+    "attempts_other": "{{count}} tentatives",
+    "yours": "Toi",
+    "notFound": "Ton nom en jeu n'a pas été trouvé dans ta guilde : Ma défense et tes victoires ne peuvent pas être lues dans le fichier. Si tu as changé de nom ou de guilde, ouvre Tacticus pour mettre le fichier du jeu à jour, puis synchronise à nouveau."
+  },
+  "defense": {
+    "heading": "Ma défense",
+    "none": "Le fichier ne montre aucune défense à toi.",
+    "zone": "{{zone}}, {{beaten}} sur {{total}} vaincus"
   }
 }

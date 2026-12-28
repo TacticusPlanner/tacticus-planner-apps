@@ -6,6 +6,17 @@ export {
   linkSectionNames,
 } from "./extract"
 export type {
+  LinkGuildWarAttack,
+  LinkGuildWarEnemyUnit,
+  LinkGuildWarMap,
+  LinkGuildWarMapSide,
+  LinkGuildWarMapSlot,
+  LinkGuildWarMapUnit,
+  LinkGuildWarMapZone,
+  LinkGuildWarSection,
+  LinkGuildWarUnit,
+} from "./guild-war"
+export type {
   LinkCampaignsSection,
   LinkExtraction,
   LinkIncursionSection,

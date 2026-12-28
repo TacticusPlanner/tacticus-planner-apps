@@ -3,6 +3,7 @@ import type { Rarity } from "@workspace/game-domain"
 
 import { zoneKindId, zoneTierId } from "../lib/season"
 import type { GuildWarSeason } from "../lib/season"
+import { warResults } from "./offense-mode"
 import type { GuildWar, GuildWarAttack } from "./types"
 
 /** Attacks with a result, and how many of them were won. */
@@ -57,11 +58,13 @@ function topUsage(
 
 /**
  * The totals across the loaded wars:
- * - `overall`: attacks, won, lost, and lineup units lost
+ * - `overall`: attacks, won, lost, and lineup units lost (a synced war counts every used token, its
+ *   tokens not won as lost, as the Offense summary does)
  * - win rate by zone tier (each zone's tier at its war's level, in the season's tier order), by
  *   zone (most attacked first) and by slot rarity (highest first), counting attacks with a result
  * - `characters`: the characters that attacked most, with their win rate
- * - `lineups`: the lineups used more than once, by their characters, with their win rate
+ * - `lineups`: the lineups used more than once, by their characters, with their win rate (attacks
+ *   with no characters are left out)
  * - `enemies`: the enemy characters met most in lost attacks
  */
 export function historyTotals(
@@ -109,17 +112,20 @@ export function historyTotals(
       attack.characters.map((unit) => ({ key: unit.unitId, attack }))
     )
   )
-  // The same characters in any order are one lineup, shown as first logged.
+  // The same characters in any order are one lineup, shown as first logged. A synced attack whose
+  // lineup the file no longer had is no lineup.
   const firstOrder = new Map<string, string[]>()
   const lineups = topUsage(
-    attacks.map(({ attack }) => {
-      const characterIds = attack.characters.map((unit) => unit.unitId)
-      const key = characterIds
-        .toSorted((left, right) => left.localeCompare(right))
-        .join(",")
-      if (!firstOrder.has(key)) firstOrder.set(key, characterIds)
-      return { key, attack }
-    })
+    attacks
+      .filter(({ attack }) => attack.characters.length > 0)
+      .map(({ attack }) => {
+        const characterIds = attack.characters.map((unit) => unit.unitId)
+        const key = characterIds
+          .toSorted((left, right) => left.localeCompare(right))
+          .join(",")
+        if (!firstOrder.has(key)) firstOrder.set(key, characterIds)
+        return { key, attack }
+      })
   )
   const enemies = new Map<string, number>()
   for (const { attack } of attacks) {
@@ -128,11 +134,20 @@ export function historyTotals(
       enemies.set(unit.unitId, (enemies.get(unit.unitId) ?? 0) + 1)
     }
   }
+  // A synced war counts as the game does: every used token not won is lost, logged or not.
+  const results = wars.map((war) => warResults(war, Boolean(war.sync)))
   return {
     overall: {
-      attacks: attacks.length,
-      won: attacks.filter(({ attack }) => attack.result === "won").length,
-      lost: attacks.filter(({ attack }) => attack.result === "lost").length,
+      attacks: wars.reduce(
+        (sum, war) =>
+          sum +
+          (war.sync
+            ? Math.max(war.attacks.length, war.tokensUsed)
+            : war.attacks.length),
+        0
+      ),
+      won: results.reduce((sum, result) => sum + result.won, 0),
+      lost: results.reduce((sum, result) => sum + result.lost, 0),
       unitsLost: attacks.reduce(
         (sum, { attack }) => sum + (attack.lostUnitIds?.length ?? 0),
         0

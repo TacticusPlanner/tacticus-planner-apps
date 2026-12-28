@@ -6,7 +6,7 @@ import type { Selection, UnitKind } from "./offense"
 import type { GuildWarAttack, GuildWarLineupUnit } from "./types"
 
 /** Every unit of a logged attack, characters first. */
-function attackUnits(
+export function attackUnits(
   attack: GuildWarAttack
 ): { unit: GuildWarLineupUnit; kind: UnitKind }[] {
   return [
@@ -83,7 +83,19 @@ export function addableUnits(
   )
 }
 
-/** Whether the lineup can be saved: an attack needs at least one character. */
+/** Whether the lineup has at least one character. */
 export function lineupHasCharacter(picks: Selection): boolean {
   return [...picks.values()].includes("character")
+}
+
+/** Where a Link sync found the attack (`source: "link"`). */
+export const LINK_SOURCE = "link"
+
+/** Whether the lineup can be saved: an attack needs at least one character, except one a Link sync
+ *  found, whose battle may have left the game's log before its lineup was seen. */
+export function lineupFits(
+  picks: Selection,
+  attack: GuildWarAttack | null
+): boolean {
+  return lineupHasCharacter(picks) || attack?.source === LINK_SOURCE
 }

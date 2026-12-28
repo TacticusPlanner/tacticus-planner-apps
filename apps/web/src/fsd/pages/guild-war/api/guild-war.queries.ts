@@ -1,10 +1,12 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
+import { guildWarsQueryKey } from "@/entities/guild-war/war"
+
 import { getCurrentWar, listPastWars } from "./guild-war.api"
 
-/** The war query keys; `all()` covers both, so an import can refresh them. */
+/** The war query keys; `all()` covers both, so an import or a Link sync can refresh them. */
 const guildWarKeys = {
-  all: () => ["guild-wars"] as const,
+  all: () => guildWarsQueryKey,
   current: () => [...guildWarKeys.all(), { scope: "current" }] as const,
   past: () => [...guildWarKeys.all(), { scope: "past" }] as const,
 }

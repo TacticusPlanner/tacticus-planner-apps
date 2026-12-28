@@ -7,6 +7,7 @@ import {
   addableUnits,
   attackPicks,
   editedLineup,
+  lineupFits,
   lineupHasCharacter,
   takenByOtherAttacks,
 } from "./lineup-edit"
@@ -108,5 +109,13 @@ describe("editing a logged lineup", () => {
   it("needs a character to save", () => {
     expect(lineupHasCharacter(new Map([["m", "mow"]]))).toBe(false)
     expect(lineupHasCharacter(new Map([["a", "character"]]))).toBe(true)
+  })
+
+  it("saves an attack a Link sync found without a character", () => {
+    const empty = new Map()
+    expect(lineupFits(empty, null)).toBe(false)
+    expect(lineupFits(empty, { ...attack, source: null })).toBe(false)
+    expect(lineupFits(empty, { ...attack, source: "link" })).toBe(true)
+    expect(lineupFits(new Map([["a", "character" as const]]), null)).toBe(true)
   })
 })

@@ -54,6 +54,7 @@ const attack = (
   result: "won",
   lostUnitIds: [],
   notes: null,
+  source: null,
   enemy: null,
   previousAttackId: null,
   row: null,
@@ -69,6 +70,7 @@ const war = (id: string, attacks: GuildWarAttack[]): GuildWar => ({
   startedAt: "2026-11-10T10:00:00Z",
   endedAt: "2026-11-17T10:00:00Z",
   tokensUsed: attacks.length,
+  sync: null,
   deployedUnitIds: attacks.flatMap((entry) =>
     entry.characters.map((unit) => unit.unitId)
   ),

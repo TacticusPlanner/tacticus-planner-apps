@@ -13,7 +13,7 @@ import { EntityIcon } from "@/shared/ui"
 
 import { maxAttempts } from "../../lib/season"
 import { useGuildWarContext } from "../../model/guild-war-context"
-import { attackResults } from "../../model/war-stats"
+import { unloggedAttacks, warResults } from "../../model/offense-mode"
 
 /** Start new war: a plain button once every token is used (the war looks finished), else tucked in
  *  a "More war actions" menu, so it is never taken for logging an attack. */
@@ -58,19 +58,24 @@ function StartWarAction({
 }
 
 /** The war at a glance: tokens used of the season's attempts and attacks won and lost, with Start
- *  new war at the corner (see `StartWarAction`). */
+ *  new war at the corner (see `StartWarAction`). In Auto (`auto`) the counts are the game's: every
+ *  token not won counts as lost, attacks the log lacks are counted, and Start new war is hidden
+ *  (the next war starts from the game file). */
 export function WarSummary({
   children,
   startDisabled,
   onStartWar,
+  auto = false,
 }: {
   children?: React.ReactNode
   startDisabled: boolean
   onStartWar: () => void
+  auto?: boolean
 }) {
   const { t } = useTranslation("guildWar")
   const { war, season } = useGuildWarContext()
-  const { won, lost } = attackResults(war?.attacks ?? [])
+  const { won, lost } = warResults(war, auto)
+  const unlogged = auto ? unloggedAttacks(war) : 0
   const max = maxAttempts(season)
   const used = war?.tokensUsed ?? 0
   return (
@@ -95,10 +100,18 @@ export function WarSummary({
           <dd className="text-xl font-semibold tabular-nums">
             {t("summary.resultsValue", { won, lost })}
           </dd>
+          {unlogged > 0 ? (
+            <dd
+              className="text-xs text-muted-foreground"
+              data-testid="guild-war-unlogged"
+            >
+              {t("summary.unlogged", { count: unlogged })}
+            </dd>
+          ) : null}
         </div>
         {children}
       </dl>
-      {war ? (
+      {war && !auto ? (
         <StartWarAction
           disabled={startDisabled}
           finished={max > 0 && used >= max}

@@ -28,7 +28,9 @@ describe("extractLinkSections", () => {
       incursion: "found",
       campaigns: "found",
       onslaught: "found",
+      guildWar: "absent",
     })
+    expect(result.guildWarMap).toBeNull()
     expect(result.sections.incursion?.mows).toHaveLength(10)
     expect(result.sections.campaigns?.groups).toHaveLength(16)
     expect(result.sections.onslaught?.alliances).toEqual([

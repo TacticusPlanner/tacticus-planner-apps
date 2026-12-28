@@ -1489,7 +1489,7 @@ export interface paths {
     put?: never
     /**
      * Creates one goal, or several linked goals for one entity, in one call.
-     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal.
+     * @description A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal. A start below the unit's current synced level is raised to it.
      */
     post: operations["TacticusPlannerApiFeaturesGoalsCreateCombinedGoalsEndpoint"]
     delete?: never
@@ -2211,7 +2211,7 @@ export interface paths {
     put?: never
     /**
      * Writes the parsed sections of the player's game file into the manual overrides.
-     * @description For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A section whose hash matches the last sync, or that comes from an older file, writes nothing.
+     * @description For each section sent, replaces the override records it covers: Incursion stars of each MoW in the section, battle progress of the regular campaigns in the section, and the Onslaught position of each alliance in the section. A guildWar section finds or starts the game's war, keeps the file's tokens and used units on it and upserts the attacks it shows. A section whose hash matches the last sync, or that comes from an older file, writes nothing.
      */
     post: operations["TacticusPlannerApiFeaturesLinkSyncLinkSyncEndpoint"]
     delete?: never
@@ -3206,6 +3206,7 @@ export interface components {
       eligibleEquipment: components["schemas"]["IReadOnlyListOfGameCatalogEquipmentSlot"]
       summons: string
       abilities: components["schemas"]["IReadOnlyListOfGameCatalogUnitAbility"]
+      addedInVersion?: null | string
     }
     GameCatalogDamageProfileModifier: {
       damageType: string
@@ -3714,6 +3715,7 @@ export interface components {
       staminaShopTiers: components["schemas"]["IReadOnlyListOfGameCatalogStaminaShopTier"]
       /** Format: int32 */
       eliteCampaignMinPowerLevel: number
+      maxStaminaByPowerLevel: components["schemas"]["IReadOnlyListOfInt32"]
     }
     GameCatalogGuildRaidMetaBossView: {
       bossUnitSetId: string
@@ -5483,6 +5485,7 @@ export interface components {
       row: null | number
       /** Format: int32 */
       column: null | number
+      source: null | string
     }
     /** @enum {string} */
     GuildWarAttackResult: "won" | "lost"
@@ -5537,6 +5540,17 @@ export interface components {
       tokensUsed: number
       deployedUnitIds: components["schemas"]["IReadOnlyListOfString"]
       attacks: components["schemas"]["IReadOnlyListOfGuildWarAttackResponse"]
+      sync: null | components["schemas"]["GuildWarSyncResponse"]
+    }
+    GuildWarSyncResponse: {
+      gameWarId: string
+      /** Format: date-time */
+      endsAt: string
+      /** Format: int32 */
+      tokensUsed: number
+      usedUnitIds: components["schemas"]["IReadOnlyListOfString"]
+      /** Format: date-time */
+      syncedAt: string
     }
     ImportFromProductionRequest: {
       code: string
@@ -5801,6 +5815,9 @@ export interface components {
     IReadOnlyListOfLegendaryEventTeamRunDepthResponse: components["schemas"]["LegendaryEventTeamRunDepthResponse"][]
     IReadOnlyListOfLinkCampaignBattle: components["schemas"]["LinkCampaignBattle"][]
     IReadOnlyListOfLinkCampaignGroup: components["schemas"]["LinkCampaignGroup"][]
+    IReadOnlyListOfLinkGuildWarAttack: components["schemas"]["LinkGuildWarAttack"][]
+    IReadOnlyListOfLinkGuildWarBuff: components["schemas"]["LinkGuildWarBuff"][]
+    IReadOnlyListOfLinkGuildWarEnemyUnit: components["schemas"]["LinkGuildWarEnemyUnit"][]
     IReadOnlyListOfLinkIncursionLevel: components["schemas"]["LinkIncursionLevel"][]
     IReadOnlyListOfLinkIncursionMow: components["schemas"]["LinkIncursionMow"][]
     IReadOnlyListOfLinkIncursionTier: components["schemas"]["LinkIncursionTier"][]
@@ -5984,6 +6001,66 @@ export interface components {
       hash: string
       groups: components["schemas"]["IReadOnlyListOfLinkCampaignGroup"]
     }
+    LinkGuildWarAttack: {
+      key: string
+      result: string
+      zoneId: string
+      /** Format: int32 */
+      row: number
+      /** Format: int32 */
+      column: number
+      /** Format: int32 */
+      slot: number
+      /** Format: date-time */
+      attackedAt: null | string
+      characters: null | components["schemas"]["LinkGuildWarUnit"][]
+      mow: null | components["schemas"]["LinkGuildWarUnit"]
+      lostUnitIds: null | string[]
+      enemy: components["schemas"]["LinkGuildWarEnemy"]
+    }
+    LinkGuildWarBuff: {
+      id: string
+      /** Format: int32 */
+      count: number
+    }
+    LinkGuildWarEnemy: {
+      characters: components["schemas"]["IReadOnlyListOfLinkGuildWarEnemyUnit"]
+      mow: null | components["schemas"]["LinkGuildWarEnemyUnit"]
+      buffs: components["schemas"]["IReadOnlyListOfLinkGuildWarBuff"]
+      boardId: null | string
+    }
+    LinkGuildWarEnemyUnit: {
+      unitId: string
+      /** Format: int32 */
+      progressionIndex: number
+      /** Format: int32 */
+      rank: null | number
+      /** Format: int32 */
+      healthMax: null | number
+      killed: null | boolean
+    }
+    LinkGuildWarSection: {
+      hash: string
+      gameWarId: string
+      seasonId: string
+      /** Format: date-time */
+      startsOn: string
+      /** Format: date-time */
+      endsOn: string
+      /** Format: int32 */
+      battlefieldLevel: number
+      /** Format: int32 */
+      tokensLeft: number
+      usedUnitIds: components["schemas"]["IReadOnlyListOfString"]
+      attacks: components["schemas"]["IReadOnlyListOfLinkGuildWarAttack"]
+    }
+    LinkGuildWarUnit: {
+      unitId: string
+      /** Format: int32 */
+      progressionIndex: number
+      /** Format: int32 */
+      rank: null | number
+    }
     LinkIncursionLevel: {
       /** Format: int32 */
       nodeIndex: number
@@ -6039,11 +6116,13 @@ export interface components {
       incursion: null | components["schemas"]["LinkSyncSectionResult"]
       campaigns: null | components["schemas"]["LinkSyncSectionResult"]
       onslaught: null | components["schemas"]["LinkSyncSectionResult"]
+      guildWar: null | components["schemas"]["LinkSyncSectionResult"]
     }
     LinkSyncSections: {
       incursion: null | components["schemas"]["LinkIncursionSection"]
       campaigns: null | components["schemas"]["LinkCampaignsSection"]
       onslaught: null | components["schemas"]["LinkOnslaughtSection"]
+      guildWar?: null | components["schemas"]["LinkGuildWarSection"]
     }
     LinkSyncSectionStateResponse: {
       name: string
@@ -12568,17 +12647,8 @@ export interface operations {
           "application/problem+json": components["schemas"]["ApiProblem"]
         }
       }
-      /** @description Guild access, synchronization, token, or a prior observation is not ready. */
+      /** @description Guild access, synchronization or token is not ready, or there is no observation the current game catalog can show: force a refresh. */
       409: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          "application/problem+json": components["schemas"]["ApiProblem"]
-        }
-      }
-      /** @description The retained Guild Raid observation could not be projected. */
-      502: {
         headers: {
           [name: string]: unknown
         }

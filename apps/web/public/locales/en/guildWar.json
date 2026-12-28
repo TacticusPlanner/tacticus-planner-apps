@@ -45,7 +45,9 @@
     "results": "Won · lost",
     "resultsValue": "{{won}} · {{lost}}",
     "unitsLeft": "Characters left",
-    "moreActions": "More war actions"
+    "moreActions": "More war actions",
+    "unlogged_one": "{{count}} attack not in the log",
+    "unlogged_other": "{{count}} attacks not in the log"
   },
   "history": {
     "empty": "No past wars yet.",
@@ -81,13 +83,21 @@
     }
   },
   "tour": {
+    "auto": {
+      "title": "Auto",
+      "content": "Turn on Auto to fill this war from the game through Tacticus Planner Link: the level, tokens, used units and your wins. Turn it off to log attacks by hand."
+    },
     "target": {
       "title": "Level, zone and rarity",
-      "content": "Pick your battlefield level and the zone you attack, once per war, then the defenders' rarity. Your units show capped at that rarity, and attacks are logged there."
+      "content": "Pick the zone you attack, then the defenders' rarity. Pick your battlefield level once per war, unless Auto reads it from the game. Your units show capped at that rarity, and attacks are logged there."
     },
     "summary": {
       "title": "Your war",
       "content": "Tokens used of this war's attempts, units you still have per rarity, and attacks won and lost."
+    },
+    "map": {
+      "title": "Front lines",
+      "content": "Both guilds' front lines as the game file last showed them, and your own defense. Pick a zone to see its defenders."
     },
     "teams": {
       "title": "Offense teams",
@@ -148,6 +158,7 @@
     "showDeployed": "Show deployed",
     "deployed": "Deployed",
     "deployedIn": "Attacked in {{zone}}",
+    "usedInGame": "Used in the game",
     "charactersFull_one": "{{count}} character picked",
     "charactersFull_other": "{{count}} characters picked",
     "mowsFull_one": "{{count}} Machine of War picked",
@@ -301,5 +312,46 @@
     "heading": "Latest attacks",
     "seeAll_one": "All attacks ({{count}})",
     "seeAll_other": "All attacks ({{count}})"
+  },
+  "auto": {
+    "label": "Auto",
+    "description": "Fill this war from the game through Tacticus Planner Link",
+    "synced": "Synced {{when}}",
+    "syncNow": "Sync now",
+    "notRunning": "Tacticus Planner Link isn't running. Log attacks by hand until it is.",
+    "noGameFile": "Tacticus Planner Link can't find the game file. Log attacks by hand until it can.",
+    "noLiveWar": "The game file shows no live war yet. Open Tacticus during a war to sync it.",
+    "warUnreadable": "The war in the game file couldn't be read, so log attacks by hand. A game update may have changed it.",
+    "otherAccount": "The game file belongs to another account, so it wasn't synced.",
+    "failed": "Couldn't sync with the game. Try Sync now.",
+    "stale": "The game file was last written {{when}}. Open Tacticus to refresh it.",
+    "readOnly": "Synced from your PC {{when}}. Open this page there to update it.",
+    "fromGame": "From game",
+    "warMap": "This war's map",
+    "useWarMap": "Use this war's map"
+  },
+  "map": {
+    "heading": "Front lines",
+    "hint": "Both front lines as the game file showed them {{when}}. Kept on this device only.",
+    "ours": "Your guild",
+    "enemy": "Enemy guild",
+    "score": "Score {{score}}",
+    "tokens": "{{left}} / {{total}} tokens left",
+    "hidden": "Not revealed",
+    "beaten": "{{beaten}} / {{total}} beaten",
+    "slot": "Slot {{slot}}",
+    "half": "Defender {{number}}",
+    "slotBeaten": "Beaten",
+    "slotBeatenByYou": "Beaten by you",
+    "inBattle": "In battle",
+    "attempts_one": "{{count}} attempt",
+    "attempts_other": "{{count}} attempts",
+    "yours": "You",
+    "notFound": "Your in-game name wasn't found in your guild, so My defense and your wins can't be read from the file. If you changed your name or guild, open Tacticus so the game file catches up, then sync again."
+  },
+  "defense": {
+    "heading": "My defense",
+    "none": "The file doesn't show a defense of yours.",
+    "zone": "{{zone}}, {{beaten}} of {{total}} beaten"
   }
 }

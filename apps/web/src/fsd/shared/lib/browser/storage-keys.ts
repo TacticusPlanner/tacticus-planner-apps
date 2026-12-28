@@ -36,7 +36,7 @@ export const preferenceRecords = {
   ],
   dailies: ["quickFilters", "raidGrouping", "raidSort", "raidsFilters"],
   guildRaid: ["highlightMe"],
-  guildWar: ["zone", "level", "picksWar", "rarity", "cell"],
+  guildWar: ["zone", "level", "picksWar", "rarity", "cell", "offenseMode"],
   home: [
     "calendarView",
     "liveEventCount",
@@ -123,6 +123,7 @@ export const storageKeys = {
   userLegendaryEventCreatedPlans: "tp.user.legendaryEvents.createdPlans",
   userV1ImportPendingMaterialSteps: "tp.user.v1Import.pendingMaterialSteps",
   userNavRecentPages: "tp.user.nav.recentPages",
+  userGuildWarLinkMap: "tp.user.guildWar.linkMap",
 } as const
 
 export type StorageKey =

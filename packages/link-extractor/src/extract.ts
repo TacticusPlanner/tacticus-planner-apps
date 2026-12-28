@@ -1,3 +1,5 @@
+import { readGuildWar } from "./guild-war"
+import type { LinkGuildWarMap, LinkGuildWarSection } from "./guild-war"
 import {
   campaignsSchema,
   liveEventsSchema,
@@ -9,7 +11,12 @@ import {
 /** The `link/sync` request contract version this extractor writes. */
 export const LINK_CONTRACT_VERSION = 1
 
-export const linkSectionNames = ["incursion", "campaigns", "onslaught"] as const
+export const linkSectionNames = [
+  "incursion",
+  "campaigns",
+  "onslaught",
+  "guildWar",
+] as const
 export type LinkSectionName = (typeof linkSectionNames)[number]
 
 /** `found`: parsed and ready to send. `absent`: the file has no such part (e.g. no Incursion
@@ -45,12 +52,16 @@ export type LinkSections = {
   incursion: LinkIncursionSection | null
   campaigns: LinkCampaignsSection | null
   onslaught: LinkOnslaughtSection | null
+  /** Without the season, which the app reads from the catalog. */
+  guildWar: LinkGuildWarSection | null
 }
 
 export type LinkExtraction = {
   /** The in-game name, to warn when the file belongs to another account. */
   playerName: string | null
   sections: LinkSections
+  /** Both front lines of the live war, kept on the device only. */
+  guildWarMap: LinkGuildWarMap | null
   status: Record<LinkSectionName, LinkSectionStatus>
 }
 
@@ -208,7 +219,7 @@ async function withHash<T extends object>(
 }
 
 /**
- * Reads the version 1 sections out of the text of `user_progression.json`. A section that no longer
+ * Reads the sections out of the text of `user_progression.json`. A section that no longer
  * matches its schema comes back `formatChanged` and the others are still read; text that is not a
  * JSON object throws `LinkFileError`.
  */
@@ -226,29 +237,41 @@ export async function extractLinkSections(
   }
   const record = file as Record<string, unknown>
 
+  const player = playerSchema.safeParse(record.player)
+  const playerName = player.success ? player.data.name : null
+
   const incursion = readIncursion(record)
   const campaigns = readCampaigns(record)
   const onslaught = readOnslaught(record)
+  const guildWar = readGuildWar(record, playerName)
   if (
     incursion.status === "absent" &&
     campaigns.status === "absent" &&
-    onslaught.status === "absent"
+    onslaught.status === "absent" &&
+    guildWar.status === "absent"
   ) {
     throw new LinkFileError()
   }
 
-  const player = playerSchema.safeParse(record.player)
   return {
-    playerName: player.success ? player.data.name : null,
+    playerName,
     sections: {
       incursion: await withHash(incursion),
       campaigns: await withHash(campaigns),
       onslaught: await withHash(onslaught),
+      guildWar: guildWar.value
+        ? {
+            hash: await hashSection(guildWar.value.section),
+            ...guildWar.value.section,
+          }
+        : null,
     },
+    guildWarMap: guildWar.value?.map ?? null,
     status: {
       incursion: incursion.status,
       campaigns: campaigns.status,
       onslaught: onslaught.status,
+      guildWar: guildWar.status,
     },
   }
 }

@@ -21,6 +21,7 @@ import { EmptyState, EntityIcon } from "@/shared/ui"
 import type { GuildWarSeason } from "../../lib/season"
 import { attackSaveError, freshAttack } from "../../model/guild-war-errors"
 import { historyTotals } from "../../model/history-totals"
+import { warResults } from "../../model/offense-mode"
 import type {
   GuildWar,
   GuildWarAttack,
@@ -31,7 +32,6 @@ import {
   useUpdateGuildWarAttack,
 } from "../../model/use-guild-war"
 import { useSeasonName } from "../../model/use-season-name"
-import { attackResults } from "../../model/war-stats"
 import { AttackActions } from "../attack-actions"
 import { AttackRow } from "../attack-row"
 import { useGuildWarTutorial } from "../guild-war.tutorial"
@@ -54,7 +54,8 @@ function PastWar({
 }) {
   const { t, i18n } = useTranslation("guildWar")
   const { seasonName } = useSeasonName()
-  const { won, lost } = attackResults(war.attacks)
+  // A synced war counts as the game does, as it did on Offense.
+  const { won, lost } = warResults(war, Boolean(war.sync))
   return (
     <AccordionItem data-testid="guild-war-past-war" value={war.id}>
       <AccordionTrigger className="px-4">

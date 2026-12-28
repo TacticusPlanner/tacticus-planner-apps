@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Check, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react"
+import { Check, ChevronLeft, ChevronRight, MapPin, ZoomIn } from "lucide-react"
 import {
   battleBoardImage,
   battleBoardImageLarge,
@@ -218,10 +218,13 @@ export function MapPicker({
   value,
   onChange,
   enemies = [],
+  warBoardId = null,
 }: {
   season: GuildWarSeason
   value: string | null
   onChange: (boardId: string | null) => void
+  /** The board the game file says this war uses for the zone: marked "This war's map". */
+  warBoardId?: string | null
   /** The enemy characters noted for the attack, in the order listed: the large viewer stands them on
    *  the enemy slots. */
   enemies?: readonly string[]
@@ -240,7 +243,10 @@ export function MapPicker({
         value={value ?? ""}
       >
         {season.maps.map((map, index) => {
-          const label = t("enemy.mapOption", { number: index + 1 })
+          const thisWar = map.boardId === warBoardId
+          const option = t("enemy.mapOption", { number: index + 1 })
+          // The mark is a picture only, so its words go in the name.
+          const label = thisWar ? `${option}, ${t("auto.warMap")}` : option
           const image = battleBoardImage(map.boardId)
           return (
             // The magnifier sits beside the board's toggle, never inside it (no button in a button).
@@ -272,6 +278,16 @@ export function MapPicker({
                 >
                   {map.boardId}
                 </span>
+                {/* Top left, clear of the magnifier at the top right. */}
+                {thisWar ? (
+                  <span
+                    aria-hidden
+                    className="absolute top-1 left-1 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground"
+                    data-testid="guild-war-war-board"
+                  >
+                    <MapPin className="size-icon-xs" />
+                  </span>
+                ) : null}
               </ToggleGroupItem>
               {image ? (
                 <IconButton
@@ -288,6 +304,18 @@ export function MapPicker({
           )
         })}
       </ToggleGroup>
+      {/* What the pin on a board means; screen readers get it in the board's name. */}
+      {season.maps.some((map) => map.boardId === warBoardId) ? (
+        <p
+          aria-hidden
+          className="flex items-center gap-1.5 text-xs text-muted-foreground"
+        >
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <MapPin className="size-icon-xs" />
+          </span>
+          {t("auto.warMap")}
+        </p>
+      ) : null}
       {viewing === null ? null : (
         <MapViewer
           enemies={enemies}

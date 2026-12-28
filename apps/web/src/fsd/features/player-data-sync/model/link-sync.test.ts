@@ -25,8 +25,26 @@ const extraction: LinkExtraction = {
       hash: "o".repeat(64),
       alliances: [{ alliance: "Imperial", highestUnlockedTier: 18 }],
     },
+    guildWar: null,
   },
-  status: { incursion: "absent", campaigns: "found", onslaught: "found" },
+  guildWarMap: null,
+  status: {
+    incursion: "absent",
+    campaigns: "found",
+    onslaught: "found",
+    guildWar: "absent",
+  },
+}
+
+const guildWar = {
+  hash: "g".repeat(64),
+  gameWarId: "guild_war_20261211_0140",
+  startsOn: "2026-12-10T21:30:00.000Z",
+  endsOn: "2026-12-12T09:00:00.000Z",
+  battlefieldLevel: 5,
+  tokensLeft: 5,
+  usedUnitIds: ["ultraCalgar"],
+  attacks: [],
 }
 
 describe("buildLinkSyncRequest", () => {
@@ -45,6 +63,26 @@ describe("buildLinkSyncRequest", () => {
       sections: extraction.sections,
     })
   })
+
+  it("sends the Guild War with the season read for it, and leaves it out without one", () => {
+    const withWar = {
+      ...extraction,
+      sections: { ...extraction.sections, guildWar },
+    }
+    const meta = {
+      source: "link" as const,
+      linkVersion: "0.1.0",
+      fileWrittenAt: "2026-12-10T10:00:00Z",
+    }
+
+    expect(
+      buildLinkSyncRequest(withWar, {
+        ...meta,
+        guildWarSeasonId: "guildWarSeasonC",
+      }).sections.guildWar
+    ).toEqual({ ...guildWar, seasonId: "guildWarSeasonC" })
+    expect(buildLinkSyncRequest(withWar, meta).sections.guildWar).toBeNull()
+  })
 })
 
 describe("hasSectionsToSend", () => {
@@ -53,7 +91,12 @@ describe("hasSectionsToSend", () => {
     expect(
       hasSectionsToSend({
         ...extraction,
-        sections: { incursion: null, campaigns: null, onslaught: null },
+        sections: {
+          incursion: null,
+          campaigns: null,
+          onslaught: null,
+          guildWar: null,
+        },
       })
     ).toBe(false)
   })
@@ -73,6 +116,7 @@ describe("summarizeLinkSync", () => {
           incursion: null,
           campaigns: { status: "updated", written: 1, skipped: 0 },
           onslaught: { status: "unchanged", written: 0, skipped: 0 },
+          guildWar: { status: "updated", written: 3, skipped: 1 },
         },
       }
     )
@@ -81,13 +125,14 @@ describe("summarizeLinkSync", () => {
       { section: "incursion", kind: "formatChanged", written: 0, skipped: 0 },
       { section: "campaigns", kind: "updated", written: 1, skipped: 0 },
       { section: "onslaught", kind: "unchanged", written: 0, skipped: 0 },
+      { section: "guildWar", kind: "updated", written: 3, skipped: 1 },
     ])
   })
 
   it("lists absent sections when nothing was sent", () => {
     expect(
       summarizeLinkSync(extraction, null).map((outcome) => outcome.kind)
-    ).toEqual(["absent", "absent", "absent"])
+    ).toEqual(["absent", "absent", "absent", "absent"])
   })
 })
 

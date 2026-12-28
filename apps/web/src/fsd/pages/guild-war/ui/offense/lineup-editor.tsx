@@ -27,6 +27,7 @@ export function LineupEditor({
   taken,
   rarity,
   view,
+  emptyAllowed,
   onDone,
 }: {
   picks: Selection
@@ -36,6 +37,8 @@ export function LineupEditor({
   taken: ReadonlySet<string>
   rarity: Rarity | undefined
   view: (id: string, kind: UnitKind, cap: Rarity | undefined) => TeamUnitView
+  /** Whether the lineup may have no character: an attack a Link sync found. */
+  emptyAllowed: boolean
   onDone: () => void
 }) {
   const { t } = useTranslation(["guildWar", "factions"])
@@ -82,7 +85,7 @@ export function LineupEditor({
           )
         })}
       </ul>
-      {lineupHasCharacter(picks) ? null : (
+      {emptyAllowed || lineupHasCharacter(picks) ? null : (
         <p className="text-sm text-destructive" role="alert">
           {t("log.needCharacter")}
         </p>
@@ -108,7 +111,7 @@ export function LineupEditor({
       </div>
       <Button
         className="self-start"
-        disabled={!lineupHasCharacter(picks)}
+        disabled={!emptyAllowed && !lineupHasCharacter(picks)}
         onClick={onDone}
         size="sm"
         variant="outline"
