@@ -50,7 +50,7 @@ Assumptions:
 
 ### Requirement: The projection shows what reaching the final milestone takes
 
-The projection SHALL show: the target (the resolved tier's final cumulative milestone); points so far (running events only) and the remaining points `max(0, target - pointsSoFar)`; per mode its tokens, its unit (kills for `KillUnits`, waves for `DefeatWaves`, battles for `DeployedUnitsOfFactionMajority` and `FullLineUpOfFaction`) and its points per unit (the sum of the points of every tracker whose `gameModes` pass the mode, stated as assuming each unit matches all of them, with a `DeployedUnitsOfFactionMajority` tracker counted once per character of a full five-character line-up); the units to defeat to reach the final milestone, `ceil(remaining / pointsPerUnit)`, when every shown mode has the same unit and points per unit; and the required average per token, `remaining / sum(tokens x pointsPerUnit)` rounded up to one decimal, expressed in that shared unit or otherwise in event points per token.
+The projection SHALL show: the target (the resolved tier's final cumulative milestone); points so far (running events only) and the remaining points `max(0, target - pointsSoFar)`; per mode its tokens, its unit (kills for `KillUnits`, waves for `DefeatWaves`, battles for `DeployedUnitsOfFactionMajority` and `FullLineUpOfFaction`) and its points per unit (the sum of the points of every tracker whose `gameModes` pass the mode and that one unit can match at once, stated as assuming each unit matches all of them, where trackers naming different enemy unit ids are alternatives and only the best-scoring enemy counts, with a `DeployedUnitsOfFactionMajority` tracker counted once per character of a full five-character line-up); the units to defeat to reach the final milestone, `ceil(remaining / pointsPerUnit)`, when every shown mode has the same unit and points per unit; and the required average per token, `remaining / sum(tokens x pointsPerUnit)` rounded up to one decimal, expressed in that shared unit or otherwise in event points per token.
 
 Points so far SHALL come from two inputs that match how the game shows progress, which restarts at 0 after each milestone: the milestones completed (default 0; each repeat past the final milestone counts as one, up to the repeat `cap`) and the points in the current milestone (default 0), shown against that milestone's points (its cumulative points minus the previous milestone's, or the repeat step). Changing the milestones completed SHALL reset the points in the current milestone to 0, as the game does. Points so far SHALL be the cumulative points of the completed milestones (plus one repeat step per repeat) plus the points in the current milestone, capped at that milestone's points. Once every milestone and capped repeat is done, the points input SHALL be replaced by a note that every milestone is done. The total SHALL be shown beside the inputs.
 
@@ -73,6 +73,11 @@ Assumptions:
 
 - **GIVEN** Faction Boost, Dark Angels variant, High tier (target 1000), whose Arena trackers give 2 points per kill by an Imperial unit and 1 per kill by a Dark Angels unit
 - **THEN** Arena has 3 points per kill with the note that a kill by a Dark Angels unit matches both, and units to defeat is ceil(1000 / 3) = 334 kills
+
+#### Scenario: Trackers for different enemies
+
+- **GIVEN** Da Red Gobbo (target 2185), whose trackers give 1 point per kill, 1 per kill by Da Red Gobbo and 1 for each of four Grot unit ids
+- **THEN** a mode has 3 points per kill, because one kill is of one Grot type, and units to defeat is ceil(2185 / 3) = 729 kills
 
 #### Scenario: Battle-based event
 
