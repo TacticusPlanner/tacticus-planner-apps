@@ -8,6 +8,7 @@ import type {
   EstimateUpgrade,
   FarmNode,
   FarmNodeFilter,
+  FlatSupplier,
   FilteredOutNeed,
   GoalCheckpointEstimate,
   GoalNeed,
@@ -133,9 +134,12 @@ function spendPooledDay(
     for (const stage of stagesByGoal.get(goal.goalId) ?? []) {
       for (const [id, count] of stage.remaining) {
         pool.set(id, (pool.get(id) ?? 0) + count)
-        if (!ownerById.has(id)) {
+        const nodes = stage.nodesById.get(id) ?? []
+        // A goal that farms no campaign node for it leaves the raids to the next one that does.
+        const taken = nodesById.get(id)
+        if (!taken || (taken.length === 0 && nodes.length > 0)) {
           ownerById.set(id, goal.goalId)
-          nodesById.set(id, stage.nodesById.get(id) ?? [])
+          nodesById.set(id, nodes)
         }
       }
     }
@@ -228,12 +232,30 @@ function runPlanSchedule(
   // than Total upgrades over a range that spans several of its targets).
   const checkpointsByGoal = new Map<string, ReachedCheckpoint[]>()
 
-  for (const goal of ordered) {
+  const flatSuppliersByGoal = new Map<
+    string,
+    readonly FlatSupplier[] | undefined
+  >()
+
+  // Goals waiting for another one go last: whether that one can finish decides their own sources.
+  const waits = (goal: GoalNeed) =>
+    goal.flatSuppliers?.some((supplier) => supplier.afterGoalId) ?? false
+  for (const goal of [
+    ...ordered.filter((goal) => !waits(goal)),
+    ...ordered.filter((goal) => waits(goal)),
+  ]) {
     const stages: StageState[] = []
     const blockers: EstimateBlocker[] = []
     const allocation = allocations.get(goal.goalId)
+    // A blocked Unlock goal never unlocks its unit, so Onslaught never supplies it.
+    const flatSuppliers = goal.flatSuppliers?.filter(
+      ({ afterGoalId }) =>
+        afterGoalId === undefined ||
+        (blockersByGoal.get(afterGoalId) ?? []).length === 0
+    )
+    flatSuppliersByGoal.set(goal.goalId, flatSuppliers)
     const suppliedResourceIds = new Set(
-      goal.flatSuppliers?.map((supplier) => supplier.resourceId)
+      flatSuppliers?.map((supplier) => supplier.resourceId)
     )
     const sourceStages = allocation?.stages ?? []
     const checkpoints: ReachedCheckpoint[] | undefined =
@@ -320,9 +342,19 @@ function runPlanSchedule(
     Map<EstimateResourceId, number>
   >()
   const flatSupplyBySupplierByGoal = new Map<string, Map<string, number>>()
-  const flatSuppliersByGoal = new Map(
-    ordered.map((goal) => [goal.goalId, goal.flatSuppliers])
-  )
+  // A supplier waiting for a goal starts the day after that goal is done, and never on Day 1: the
+  // unit it needs isn't in the roster today. One absent from the plan has nothing left to farm.
+  const hasStarted = ({ afterGoalId }: FlatSupplier) => {
+    if (afterGoalId === undefined) return true
+    if (days <= 1) return false
+    if (!blockersByGoal.has(afterGoalId)) return true
+    const outcome = results.get(afterGoalId)
+    return (
+      outcome !== undefined &&
+      outcome.status !== "Blocked" &&
+      outcome.days < days
+    )
+  }
   const scheduleDays: RaidDaySchedule[] = []
   // Each day's energy budget (day 1 is what is left today), for the unused-energy count.
   const dayBudgets: number[] = []
@@ -437,7 +469,7 @@ function runPlanSchedule(
       if (currentStage) {
         const appliedToday = applyFlatSuppliers(
           currentStage.remaining,
-          flatSuppliersByGoal.get(goal.goalId),
+          flatSuppliersByGoal.get(goal.goalId)?.filter(hasStarted),
           days - 1,
           dailySupplyUsed
         )
@@ -586,15 +618,28 @@ function runPlanSchedule(
 
   const isBlocked = (goalId: string) =>
     results.get(goalId)?.status === "Blocked"
+  // A goal waiting for an excluded one is left out of the date with it.
+  const excludable = new Set(
+    ordered
+      .filter((goal) => goal.excludeFromCompletion)
+      .map((goal) => goal.goalId)
+  )
+  for (const goal of ordered) {
+    if (
+      goal.flatSuppliers?.some(
+        ({ afterGoalId }) =>
+          afterGoalId !== undefined && excludable.has(afterGoalId)
+      )
+    )
+      excludable.add(goal.goalId)
+  }
   const excludedGoalIds = ordered
-    .filter((goal) => goal.excludeFromCompletion && isBlocked(goal.goalId))
     .map((goal) => goal.goalId)
+    .filter((goalId) => excludable.has(goalId) && isBlocked(goalId))
   // A date needs some goal behind it: one whose goals are all excluded would only date Today.
   const completes =
     (excludedGoalIds.length === 0 || excludedGoalIds.length < ordered.length) &&
-    ordered.every(
-      (goal) => !(!goal.excludeFromCompletion && isBlocked(goal.goalId))
-    )
+    ordered.every(({ goalId }) => excludable.has(goalId) || !isBlocked(goalId))
   const totalEnergy = scheduleDays.reduce(
     (total, day) => total + day.energyTotal,
     0

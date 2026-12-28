@@ -91,18 +91,20 @@ export function shopOfferPerDay(offer: ShopRewardOffer): number {
  * A selected Onslaught source's flat per-day shard supply (spec: *A selected Onslaught source
  * supplies its per-run shard yield*) — a constant `avgShardsPerRun * runsPerDay` every day,
  * consuming no daily energy, at the game's Onslaught run cadence (`runsPerDay`, see
- * `toOnslaughtRunsPerDay`).
+ * `toOnslaughtRunsPerDay`). `afterGoalId` names the Unlock goal a locked unit waits for.
  */
 export function projectOnslaughtSupply({
   entityId,
   isMythic,
   avgShardsPerRun,
   runsPerDay,
+  afterGoalId,
 }: {
   entityId: string
   isMythic: boolean
   avgShardsPerRun: number
   runsPerDay: number
+  afterGoalId?: string
 }): FlatSupplier {
   const supply = Math.max(0, avgShardsPerRun) * runsPerDay
   return {
@@ -112,6 +114,7 @@ export function projectOnslaughtSupply({
       : shardResourceId(entityId),
     supplyOnDay: () => supply,
     shardsPerRun: avgShardsPerRun,
+    ...(afterGoalId === undefined ? {} : { afterGoalId }),
   }
 }
 

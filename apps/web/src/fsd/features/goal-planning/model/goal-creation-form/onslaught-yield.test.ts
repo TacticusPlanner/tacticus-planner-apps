@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest"
 import type { OnslaughtRewardStorageModel } from "@workspace/game-catalog"
 
+import { shardResourceId } from "@/entities/goal-farming"
+import type { FlatSupplier } from "@/entities/goal-farming"
 import type { OnslaughtProgress } from "@/entities/player-data-override"
 
 import {
   isOnslaughtProgressSaved,
   onslaughtRewardKeyForProgression,
   onslaughtShardsPerRun,
+  supplyAfterUnlock,
 } from "./onslaught-yield"
 
 describe("onslaughtRewardKeyForProgression", () => {
@@ -121,6 +124,42 @@ describe("onslaughtShardsPerRun", () => {
         currentProgression: "Legendary:RedFourStars",
       })
     ).toEqual({ shardsPerRun: 0, available: false, progressSet: false })
+  })
+})
+
+describe("supplyAfterUnlock", () => {
+  const supplier: FlatSupplier = {
+    key: "onslaught:regular",
+    resourceId: shardResourceId("kharn"),
+    supplyOnDay: () => 6,
+    shardsPerRun: 4,
+  }
+  const firstDays = (days: number) => {
+    const held = supplyAfterUnlock(supplier, {
+      days,
+      date: "2026-01-01",
+      energyTotal: 0,
+      raidsTotal: 0,
+    })
+    return [0, 1, 2, 3].map((dayIndex) => held?.supplyOnDay(dayIndex))
+  }
+
+  it("starts the day after the unlock's last day", () => {
+    expect(firstDays(2)).toEqual([0, 0, 6, 6])
+  })
+
+  it("never starts today, even with every unlock shard owned", () => {
+    expect(firstDays(0)).toEqual([0, 6, 6, 6])
+  })
+
+  it("supplies nothing when the unlock can't be farmed", () => {
+    expect(
+      supplyAfterUnlock(supplier, {
+        status: "Blocked",
+        reason: "NoFarmLocation",
+        resourceIds: [],
+      })
+    ).toBeNull()
   })
 })
 

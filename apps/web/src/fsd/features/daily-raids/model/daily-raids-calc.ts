@@ -19,6 +19,8 @@ import {
   calculateGoalFarmingStages,
   calculateGoalResourceNeed,
   computeGoalAcquisition,
+  pendingUnlockOf,
+  unlockGoalIdsByUnit,
   createCraftedInventoryPool,
   createUnitCoverage,
   estimateBonusRaids,
@@ -188,6 +190,9 @@ export function calculateDailyRaids(
   // A canonical goal in several projects is one piece of work: count its demand once, however many
   // memberships list it (rank-milestone-planning: shared project membership is not duplicate work).
   const countedGoalIds = new Set<string>()
+  const unlockGoalIdByUnit = unlockGoalIdsByUnit(
+    activeMembers.flatMap((member) => detailById.get(member.goal.goalId) ?? [])
+  )
   for (const member of activeMembers) {
     const detail = detailById.get(member.goal.goalId)
     if (!detail || countedGoalIds.has(detail.goalId)) continue
@@ -232,8 +237,7 @@ export function calculateDailyRaids(
     // uses, so Today/Raids Plan derive the same demand Insights does for a shop/Onslaught-sourced
     // goal (spec: *Shared estimate consumers use the same derived demand*).
     const {
-      acquisitionSources,
-      campaignSource,
+      farmingLocationIds,
       campaignShardsEnabled,
       flatSuppliers,
       shopOffers,
@@ -246,6 +250,7 @@ export function calculateDailyRaids(
       charactersById: params.charactersById,
       playerCharacterById: params.playerCharacterById,
       playerMowById: params.playerMowById,
+      pendingUnlock: pendingUnlockOf(detail, { ...params, unlockGoalIdByUnit }),
       onslaughtProgress: params.onslaughtProgress,
       onslaughtRewards: params.onslaughtRewards,
       onslaughtRunsPerDay: params.onslaughtRunsPerDay,
@@ -272,10 +277,16 @@ export function calculateDailyRaids(
           kind: "shard",
           unitId: entityId,
         })
-        shardCatalog.set(need.shardId, {
-          id: need.shardId,
-          farmLocations: campaignShardsEnabled ? character.shardLocations : [],
-        })
+        // One entry per unit: a goal with campaigns off must not take the nodes from the unit's other
+        // goal (`farmingLocationIds` keeps it off them).
+        if (campaignShardsEnabled || !shardCatalog.has(need.shardId)) {
+          shardCatalog.set(need.shardId, {
+            id: need.shardId,
+            farmLocations: campaignShardsEnabled
+              ? character.shardLocations
+              : [],
+          })
+        }
         shardProgress.set(dailyRaidResourceKey(detail.goalId, need.shardId), {
           owned: ownedShards,
           target: ownedShards + need.shards,
@@ -307,9 +318,7 @@ export function calculateDailyRaids(
       priority: globalPriorityOf(member),
       needs,
       stages: stages ?? undefined,
-      farmingLocationIds: acquisitionSources
-        ? campaignSource?.ids
-        : (detail.config.farmingLocationIds ?? undefined),
+      farmingLocationIds,
       flatSuppliers: flatSuppliers.length > 0 ? flatSuppliers : undefined,
       excludeFromCompletion: isShopOnlyUnlock(
         detail,

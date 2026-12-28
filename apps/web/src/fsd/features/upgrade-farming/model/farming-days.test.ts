@@ -570,6 +570,21 @@ describe("createFarmingDaysEstimator", () => {
       expect(campaignOnly.missingOnslaughtAlliances.size).toBe(0)
     })
 
+    it("starts a locked character's Onslaught runs only after the unlock (REQ-370)", () => {
+      const estimate = createFarmingDaysEstimator(
+        inputs({ ascensionCostsById: steps, ...onslaught })
+      )
+      const unlockDays = 3
+
+      expect(estimate(unlock)?.days).toBe(unlockDays)
+      // The ascension's 12 shards at 1 + 3 a day, from the day after the unlock.
+      expect(estimate({ ...ascend, from: undefined })?.days).toBe(
+        unlockDays + 3
+      )
+      // The same goals split over two chains wait for the unlock too.
+      expect(estimate.together([unlock, ascend])[1]?.days).toBe(unlockDays + 3)
+    })
+
     it("counts shop offers when no reachable campaign node drops the shards", () => {
       const estimate = createFarmingDaysEstimator(
         inputs({ ascensionCostsById: steps, battlesById: noShardNode, shops })

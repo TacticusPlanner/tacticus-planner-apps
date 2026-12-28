@@ -102,6 +102,10 @@ export interface FlatSupplier {
    *  with `shop` set also draws on the offer's account-wide daily capacity, pooled by `key` across
    *  every goal in `estimatePlan` (spec: *A shop offer's daily capacity is shared across goals*). */
   shop?: { perPurchase: number; currency: string; cost: number }
+  /** Set only on an Onslaught source of a unit the player hasn't unlocked: the plan's Unlock goal for
+   *  it. Only an owned unit can be deployed, so `estimatePlan` starts the supply the day after that
+   *  goal is done (never on Day 1), and drops it when that goal can't be finished. */
+  afterGoalId?: string
 }
 
 /** One battle node's farming economics for a single material. */

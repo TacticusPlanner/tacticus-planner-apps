@@ -952,6 +952,102 @@ describe("Onslaught tokens shared across goals (share-onslaught-tokens-across-go
   })
 })
 
+describe("Onslaught waits for a locked unit's Unlock goal (REQ-370)", () => {
+  const KHARN = upgradeId("shards_kharn")
+  const CALGAR = upgradeId("shards_calgar")
+  const onslaught = (
+    resourceId: typeof KHARN,
+    shardsPerRun: number,
+    afterGoalId?: string
+  ) => ({
+    key: "onslaught:regular",
+    resourceId,
+    supplyOnDay: () => 1.5 * shardsPerRun,
+    shardsPerRun,
+    afterGoalId,
+  })
+  /** Kharn is locked and ranked first; Calgar is owned. */
+  const plan = (unlock: GoalNeed | null) =>
+    estimatePlanSchedule({
+      goals: [
+        ...(unlock ? [unlock] : []),
+        {
+          goalId: "kharn",
+          priority: 2,
+          needs: [{ id: KHARN, count: 6 }],
+          flatSuppliers: [onslaught(KHARN, 4, "unlock")],
+        },
+        {
+          goalId: "calgar",
+          priority: 3,
+          needs: [{ id: CALGAR, count: 9 }],
+          flatSuppliers: [onslaught(CALGAR, 2)],
+        },
+      ],
+      inventory: [],
+      upgradesById: new Map(),
+      battlesById: new Map(),
+      dailyEnergy: 100,
+      referenceDate,
+    })
+  const runs = (result: ReturnType<typeof plan>) =>
+    result.days.map((day) =>
+      day.onslaughtEntries.map((entry) => [entry.goalId, entry.runs])
+    )
+  const unlock: GoalNeed = {
+    goalId: "unlock",
+    priority: 1,
+    needs: [{ id: KHARN, count: 10 }],
+    flatSuppliers: [
+      { key: "guild:shards_kharn", resourceId: KHARN, supplyOnDay: () => 5 },
+    ],
+  }
+
+  const unfarmable: GoalNeed = { ...unlock, flatSuppliers: undefined }
+
+  it("gives the next goal the runs until the day after the unlock", () => {
+    const result = plan(unlock)
+
+    expect(result.outcomes.get("unlock")).toMatchObject({ days: 2 })
+    expect(runs(result)).toEqual([
+      [["calgar", 1.5]],
+      [["calgar", 1.5]],
+      [["kharn", 1.5]],
+      [["calgar", 1.5]],
+    ])
+    expect(result.outcomes.get("kharn")).toMatchObject({ days: 3 })
+  })
+
+  it("starts on Day 2 when the unlock has nothing left to farm", () => {
+    expect(runs(plan(null)).slice(0, 2)).toEqual([
+      [["calgar", 1.5]],
+      [["kharn", 1.5]],
+    ])
+  })
+
+  it("never starts when the Unlock goal can't be finished", () => {
+    const result = plan(unfarmable)
+
+    expect(runs(result)).toEqual([
+      [["calgar", 1.5]],
+      [["calgar", 1.5]],
+      [["calgar", 1.5]],
+    ])
+    expect(result.outcomes.get("kharn")).toMatchObject({
+      status: "Blocked",
+      reason: "NoFarmLocation",
+    })
+    expect(result.summary.completionDate).toBeNull()
+  })
+
+  it("leaves the goal out of the completion date with an Unlock goal that is", () => {
+    const { summary } = plan({ ...unfarmable, excludeFromCompletion: true })
+
+    expect(summary.excludedGoalIds).toEqual(["unlock", "kharn"])
+    expect(summary.completionDate).toBe("2026-01-03")
+  })
+})
+
 describe("shop offers shared across goals (add-mythic-material-shop-sources)", () => {
   // Venerable Battle Mark's real offers for a roster owning a blue-star unit (spec worked examples).
   const VENERABLE = upgradeId("upgHpM004")

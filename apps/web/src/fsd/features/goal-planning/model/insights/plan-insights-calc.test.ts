@@ -1028,6 +1028,12 @@ describe("computePlanInsights", () => {
     expect(result.energyTotal).toBe(10)
   })
 
+  // Onslaught only supplies a unit the player owns.
+  const ownedUnit = (unitId: string) =>
+    new Map([
+      [unitId, { unitId, progressionIndex: "Common:None", shards: 0 } as never],
+    ])
+
   it("uses the entity alliance's saved Onslaught progress for Ascension tokens and duration", () => {
     const details = [
       goalDetail({
@@ -1068,6 +1074,7 @@ describe("computePlanInsights", () => {
         revision: 2,
       },
       currentOnslaughtTokens: 1,
+      playerCharacterById: ownedUnit("hero1"),
       onslaughtRewards: [
         {
           id: "Diamond-1",
@@ -1592,6 +1599,7 @@ describe("computePlanInsights", () => {
         } as AscensionCostStorageModel,
       ],
     ]),
+    playerCharacterById: ownedUnit("hero1"),
     ...onslaughtParams,
   })
 
@@ -1613,6 +1621,7 @@ describe("computePlanInsights", () => {
       mowsById: new Map([
         ["mow1", { id: "mow1", alliance: "Xenos" } as MowStorageModel],
       ]),
+      playerMowById: ownedUnit("mow1"),
       onslaughtRunsPerDay: 1,
     }
   }
@@ -1630,6 +1639,63 @@ describe("computePlanInsights", () => {
       days: 9,
       onslaughtTokens: 9,
     })
+  })
+
+  it("dates a locked unit's Onslaught after its Unlock goal, without raiding for it (REQ-370)", () => {
+    const base = ascensionWithOnslaught(30)
+    const result = computePlanInsights({
+      levelRules,
+      ...baseParams,
+      ...base,
+      details: [
+        ...base.details,
+        goalDetail({
+          goalId: "unlock",
+          goalType: "Unlock",
+          config: { ...base.details[0]!.config, acquisitionSources: null },
+        }),
+      ],
+      priorityByGoalId: new Map([
+        ["goal-1", 1],
+        ["unlock", 2],
+      ]),
+      unlockShardCostsById: new Map([
+        ["Common", { id: "Common", shards: 4 } as UnlockShardCostStorageModel],
+      ]),
+      charactersById: new Map([
+        [
+          "hero1",
+          {
+            ...characterView,
+            shardLocations: [
+              { battleId: battleId("B1"), guaranteed: true },
+            ] as never,
+          },
+        ],
+      ]),
+      playerCharacterById: new Map(),
+      onslaughtRunsPerDay: 1,
+    })
+    const unlockDays = (result.estimates.get("unlock") as { days: number }).days
+
+    expect(unlockDays).toBeGreaterThan(0)
+    // 30 shards at 3.5 a run, one run a day.
+    expect(result.estimates.get("goal-1")).toMatchObject({
+      status: "Estimated",
+      days: unlockDays + 9,
+      energyTotal: 0,
+    })
+  })
+
+  it("counts no Onslaught tokens for a locked unit without an Unlock goal (REQ-370)", () => {
+    const result = computePlanInsights({
+      levelRules,
+      ...baseParams,
+      ...ascensionWithOnslaught(30),
+      playerCharacterById: new Map(),
+    })
+
+    expect(result.onslaughtTokens).toBe(0)
   })
 
   it("leaves a Machine-of-War Ascension goal with no shard source count-only", () => {
