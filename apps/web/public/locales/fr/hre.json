@@ -524,6 +524,17 @@
         "lightning": "La Victoire éclair est comptée sauf si tu l'as marquée comme manquée dans les médailles du combat.",
         "range": "Le jeu affiche une fourchette de 1 à 4 crânes, son maximum peut donc dépasser ce que donne ton raid."
       }
+    },
+    "guildRaid": {
+      "title": "Points par combat de raid de guilde",
+      "description": "Plus tu infliges de dégâts dans un combat, plus il rapporte de points d'événement. Les dégâts sont ceux de ton niveau de puissance, {{level}}.",
+      "rarity": "Rareté du boss",
+      "current": "Boss actuel de ta guilde",
+      "damage": "Tes dégâts dans un combat",
+      "points": "Points d'événement",
+      "noDamage": "Aucun dégât",
+      "range": "De {{from}} à {{to}}",
+      "orMore": "{{from}} ou plus"
     }
   }
 }

@@ -38,4 +38,9 @@ export const globalValuesSchema = z.looseObject({
   // The energy cap at each Power Level, level 1 first; `maxStamina` is only level 1's. Optional for
   // the same reason.
   maxStaminaByPowerLevel: z.array(z.number().int().positive()).optional(),
+  // The damage from which one Guild Raid battle reaches each battle-end tier (lowest first) at each
+  // Power Level, level 1 first. Optional for the same reason (tacticus-planner-api#390).
+  guildRaidDamageTiersByPowerLevel: z
+    .array(z.array(z.number().int().nonnegative()))
+    .optional(),
 })

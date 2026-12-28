@@ -524,6 +524,17 @@
         "lightning": "Se cuenta la Victoria relámpago salvo que la marcaras como fallida en las medallas de la batalla.",
         "range": "El juego muestra un rango de 1 a 4 calaveras, así que su máximo puede ser mayor que lo que da tu incursión."
       }
+    },
+    "guildRaid": {
+      "title": "Puntos por batalla de incursión de gremio",
+      "description": "Cuanto más daño haces en una batalla, más puntos de evento da. El daño es para tu nivel de poder, {{level}}.",
+      "rarity": "Rareza del jefe",
+      "current": "Jefe actual de tu gremio",
+      "damage": "Tu daño en una batalla",
+      "points": "Puntos de evento",
+      "noDamage": "Sin daño",
+      "range": "De {{from}} a {{to}}",
+      "orMore": "{{from}} o más"
     }
   }
 }

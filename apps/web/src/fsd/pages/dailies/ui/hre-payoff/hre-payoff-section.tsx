@@ -38,6 +38,7 @@ import { ChainProgress } from "./chain-progress"
 import { ChainsCard } from "./chains-card"
 import { EarnableCard } from "./earnable-card"
 import { GetReadyCard } from "./get-ready-card"
+import { GuildRaidPointsCard } from "./guild-raid-points-card"
 import { PayoffCard } from "./payoff-card"
 import { PointsNeededCard } from "./points-needed-card"
 import { TodayCard } from "./today-card"
@@ -48,7 +49,8 @@ import { TodayCard } from "./today-card"
  * points the player can earn, what to save before the start and what the mission chains are worth
  * (upcoming), and on a running event the next crate and each chain's next mission with the chain
  * progress behind them (editable after the event too). Desktop: the payoff on the left with Get ready
- * or the points per tier, then the points estimate under it; Today, My progress and the raids with
+ * or the points per tier, then the points
+ * estimate and the points per Guild Raid battle under it; Today, My progress and the raids with
  * their points on the right, or the points per tier and the chains when the event isn't running.
  * Phone: one column, the payoff first, the raids after Today.
  */
@@ -420,6 +422,11 @@ export function HrePayoffSection({
       </CollapsibleSection>
     )
 
+  const guildRaidCard =
+    status === "past" ? null : (
+      <GuildRaidPointsCard scoring={rules.guildRaidScoring ?? null} />
+    )
+
   const note = running ? null : (
     <p
       className="text-sm text-muted-foreground"
@@ -442,6 +449,7 @@ export function HrePayoffSection({
           {raids}
           {neededCard}
           {earnableCard}
+          {guildRaidCard}
           {chainsCard}
           {progressSection}
         </div>
@@ -455,6 +463,7 @@ export function HrePayoffSection({
             {readyCard}
             {running ? neededCard : null}
             {earnableCard}
+            {guildRaidCard}
           </div>
           <div className="space-y-5">
             {running ? null : neededCard}
