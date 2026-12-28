@@ -1,6 +1,5 @@
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { unitIdSchema } from "@workspace/game-domain"
 import {
   getInventoryShard,
@@ -18,6 +17,7 @@ import {
   useLevelRulesRead,
 } from "@/entities/goal-farming"
 import { useHreShardSources } from "@/entities/hre-mission"
+import { useIsAuthenticated } from "@/shared/auth"
 import { GameCatalogContext } from "@/shared/game-catalog-status"
 import { compareCodeUnits, readyData, useCampaignDisplay } from "@/shared/lib"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"

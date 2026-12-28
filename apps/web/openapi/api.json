@@ -52,7 +52,7 @@
       "delete": {
         "tags": ["Account"],
         "summary": "Permanently deletes the authenticated user's planner account and all related data.",
-        "description": "Deletes the profile and every row it owns for the caller. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
+        "description": "Deletes the profile and every row it owns for the caller, and signs the account out on every device. This cannot be undone. With deleteSignInAccount=true it also makes a best-effort attempt to delete the caller's Microsoft Entra External ID user (see IExternalIdentityDeleter). The X-Sign-In-Account-Deleted response header (true|false) reports whether the sign-in account was actually deleted. Idempotent: repeating the request after the account is gone still succeeds.",
         "operationId": "TacticusPlannerApiFeaturesAccountManagementPurgeAccountEndpoint",
         "parameters": [
           {
@@ -488,6 +488,125 @@
             "JWTBearerAuth": []
           }
         ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Starts a sign-in that ends with a session cookie.",
+        "description": "Navigate the browser here; it is not for fetch. The browser goes to the identity provider and comes back to returnPath on the web app with signIn=success, cancelled, no_session or failed, and signInCode when the provider gave an error code.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsLoginEndpoint",
+        "parameters": [
+          {
+            "name": "returnPath",
+            "in": "query",
+            "schema": {
+              "type": ["null", "string"]
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "query",
+            "schema": {
+              "type": ["null", "string"]
+            }
+          },
+          {
+            "name": "loginHint",
+            "in": "query",
+            "schema": {
+              "type": ["null", "string"]
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "302": {
+            "description": "To the identity provider."
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Signing in through the API is not set up here.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Ends this browser's session.",
+        "description": "Deletes the session and its cookie; sessions on other devices keep working. Needs credentials and the X-Planner-Session header. Succeeds without a session.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsLogoutEndpoint",
+        "responses": {
+          "200": {
+            "description": "The session has ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/session": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Reads who is signed in with a session cookie, and whether signing in through the API is set up.",
+        "description": "Send credentials and the X-Planner-Session header; without them the answer is a null session.",
+        "operationId": "TacticusPlannerApiFeaturesAuthSessionsGetSessionEndpoint",
+        "responses": {
+          "200": {
+            "description": "The signed-in account, or null.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/event-shop-plans": {
@@ -4332,7 +4451,7 @@
       "post": {
         "tags": ["Goals"],
         "summary": "Creates one goal, or several linked goals for one entity, in one call.",
-        "description": "A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal.",
+        "description": "A single goal is a one-spec request. Each spec's DependsOnIndex (indices into this same request's Goals list, referencing only earlier entries) is resolved into real DependsOn edges; DependsOnGoalIds adds edges to the same unit's existing Active/Paused goals, and an existing Ascension goal reachable through them lifts the rarity cap the targets are validated against. A goal type may appear more than once when the end targets differ. Assigns the whole set to the given project(s), or the caller's default project (created on first use) when none is given. Each spec may carry notes. position (request-level, 1 to in-flight count + 1) inserts the set there in request order, shifting later goals down; null appends at the end. Every goal starts Active; startPaused (request-level boolean, default false) creates the whole set Paused instead and cannot be set per goal. A start below the unit's current synced level is raised to it.",
         "operationId": "TacticusPlannerApiFeaturesGoalsCreateCombinedGoalsEndpoint",
         "requestBody": {
           "content": {
@@ -6378,17 +6497,7 @@
             }
           },
           "409": {
-            "description": "Guild access, synchronization, token, or a prior observation is not ready.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiProblem"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "The retained Guild Raid observation could not be projected.",
+            "description": "Guild access, synchronization or token is not ready, or there is no observation the current game catalog can show: force a refresh.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12436,6 +12545,9 @@
           },
           "abilities": {
             "$ref": "#/components/schemas/IReadOnlyListOfGameCatalogUnitAbility"
+          },
+          "addedInVersion": {
+            "type": ["null", "string"]
           }
         }
       },
@@ -14313,7 +14425,8 @@
           "battleFatigueFleeChanceOverkill",
           "traitVariables",
           "staminaShopTiers",
-          "eliteCampaignMinPowerLevel"
+          "eliteCampaignMinPowerLevel",
+          "maxStaminaByPowerLevel"
         ],
         "type": "object",
         "properties": {
@@ -14382,6 +14495,9 @@
           "eliteCampaignMinPowerLevel": {
             "type": "integer",
             "format": "int32"
+          },
+          "maxStaminaByPowerLevel": {
+            "$ref": "#/components/schemas/IReadOnlyListOfInt32"
           }
         }
       },
@@ -22189,6 +22305,15 @@
           }
         }
       },
+      "LogoutResponse": {
+        "required": ["endSessionUrl"],
+        "type": "object",
+        "properties": {
+          "endSessionUrl": {
+            "type": ["null", "string"]
+          }
+        }
+      },
       "MyGuildResponse": {
         "required": ["state", "guild"],
         "type": "object",
@@ -22933,6 +23058,56 @@
       },
       "RosterSnapshotSource": {
         "enum": ["manual", "auto", "v1Import"],
+        "type": "string"
+      },
+      "SessionAccountResponse": {
+        "required": [
+          "accountId",
+          "objectId",
+          "username",
+          "email",
+          "signInMethod"
+        ],
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "objectId": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "email": {
+            "type": ["null", "string"]
+          },
+          "signInMethod": {
+            "$ref": "#/components/schemas/SessionSignInMethod"
+          }
+        }
+      },
+      "SessionResponse": {
+        "required": ["session", "canSignIn"],
+        "type": "object",
+        "properties": {
+          "session": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SessionAccountResponse"
+              }
+            ]
+          },
+          "canSignIn": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SessionSignInMethod": {
+        "enum": ["Email", "Google"],
         "type": "string"
       },
       "SetCurrentGuildWarRequest": {

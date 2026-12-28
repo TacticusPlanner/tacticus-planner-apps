@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Progress } from "@workspace/ui/components/progress"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { toast } from "@workspace/ui/lib/toast"
 import { useMsal } from "@azure/msal-react"
 
 import { useGameCatalogStatus } from "@/shared/game-catalog-status"
@@ -80,6 +81,7 @@ export function GameCatalogInitGate({ children }: { children: ReactNode }) {
                       void signOut(instance, accountId).catch(
                         (signOutError) => {
                           console.error("[MSAL] sign-out failed", signOutError)
+                          toast.error(t("auth.error"))
                         }
                       )
                     }

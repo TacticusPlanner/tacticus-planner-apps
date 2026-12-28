@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { Link } from "react-router"
 import { gemIcon } from "@workspace/game-catalog"
 import type { UnitId } from "@workspace/game-domain"
@@ -12,6 +11,7 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { useNumberFormat } from "@/shared/lib"
 import {
   EntityIcon,

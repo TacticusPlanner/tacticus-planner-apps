@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { useLocation } from "react-router"
 import {
   AlertTriangle,
@@ -26,7 +25,7 @@ import { BulkGoalDialog } from "@/features/goal-planning"
 import { usePlayerDataSyncStatus } from "@/features/player-data-sync"
 import { useUnitFilterOptions } from "@/features/unit-filters"
 import type { UnitFilterOptions } from "@/features/unit-filters"
-import { useSignInRedirect } from "@/shared/auth"
+import { useSignInRedirect, useIsAuthenticated } from "@/shared/auth"
 import { useTourPageSteps } from "@/shared/tour"
 
 import type { CollectionRosterState } from "../../model/collection-view"

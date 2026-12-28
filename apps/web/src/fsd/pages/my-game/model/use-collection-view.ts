@@ -1,6 +1,5 @@
 import { useMemo } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import type { CharacterStorageModel } from "@workspace/game-catalog"
 import { maxReleasedRankForProgression } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
@@ -12,6 +11,7 @@ import {
   useUpgradesById,
 } from "@/entities/rank-lookup"
 import type { UpgradesById } from "@/entities/rank-lookup"
+import { useIsAuthenticated } from "@/shared/auth"
 import { combineReadStates } from "@/shared/lib"
 import type { ReadState } from "@/shared/lib"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"

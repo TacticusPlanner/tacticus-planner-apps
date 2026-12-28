@@ -1,7 +1,6 @@
 import { useCallback, useId, useMemo, useState } from "react"
 import { Link, useLocation, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { abilityIcon, characterIcon } from "@workspace/game-catalog"
 import type { CharacterStorageModel } from "@workspace/game-catalog"
 import {
@@ -19,6 +18,7 @@ import {
   unitOriginState,
 } from "@/entities/unit"
 import { useAbilityText } from "@/shared/ability-text"
+import { useIsAuthenticated } from "@/shared/auth"
 import { toById, useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 import { usePageHead } from "@/shared/lib"
 import { useTourPageSteps } from "@/shared/tour"

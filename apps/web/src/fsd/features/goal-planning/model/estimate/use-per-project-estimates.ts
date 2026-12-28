@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { unitIdSchema } from "@workspace/game-domain"
 import {
   getInventoryShard,
@@ -11,6 +10,7 @@ import {
 import { useGlobalGoalPlan } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useCatalogDataset } from "@/shared/local-data"
 
 import { estimateNewGoalsForProject } from "./per-project-estimate"

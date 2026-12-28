@@ -42,6 +42,12 @@ vi.mock("./redirect-lock", async (importOriginal) => ({
   reloadPage: pageReload,
 }))
 
+// The API's sign-in has its own tests (session-sign-in.test.ts); here every redirect is MSAL's.
+vi.mock("./session-api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./session-api")>()),
+  apiSignInAvailable: () => Promise.resolve(false),
+}))
+
 vi.mock("../config/environment", () => ({
   getRequiredEnvironmentValue: mocks.environment,
 }))
@@ -107,12 +113,24 @@ import {
 import { compareCodeUnits } from "../lib/compare"
 
 let auth: typeof import("./authentication")
+let authorizedFetch: typeof import("./authorized-fetch").authorizedFetch
+
+const apiAddress = new URL("https://api.example/api/v1/account")
+
+/** The access token `authorizedFetch` sends, or its failure. */
+async function sentAccessToken(): Promise<string | null> {
+  const send = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response())
+  await authorizedFetch(apiAddress)
+  const request = send.mock.lastCall?.[0] as Request
+  return request.headers.get("Authorization")
+}
 
 describe("authentication", () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     vi.resetModules()
     auth = await import("./authentication")
+    authorizedFetch = (await import("./authorized-fetch")).authorizedFetch
     mocks.instance.initialize.mockResolvedValue(undefined)
     mocks.instance.handleRedirectPromise.mockResolvedValue(null)
     mocks.instance.getActiveAccount.mockReturnValue(null)
@@ -363,7 +381,7 @@ describe("authentication", () => {
 
     await auth.initializeAuthentication()
 
-    await expect(auth.acquireAccessToken()).resolves.toBe("token")
+    await expect(sentAccessToken()).resolves.toBe("Bearer token")
     expect(mocks.instance.acquireTokenSilent).toHaveBeenCalledWith({
       account,
       scopes: ["api://planner/access", "email"],
@@ -604,13 +622,13 @@ describe("authentication", () => {
       await auth.initializeAuthentication()
 
       const restore = auth.attemptSilentSignIn(mocks.instance as never)
-      const token = auth.acquireAccessToken()
+      const token = sentAccessToken()
       await Promise.resolve()
       expect(mocks.instance.acquireTokenSilent).toHaveBeenCalledTimes(1)
 
       finishRestore({ account })
       await expect(restore).resolves.toBe("success")
-      await expect(token).resolves.toBe("fresh")
+      await expect(token).resolves.toBe("Bearer fresh")
       expect(mocks.instance.acquireTokenSilent).toHaveBeenLastCalledWith({
         account,
         scopes: ["api://planner/access", "email"],
@@ -631,7 +649,7 @@ describe("authentication", () => {
       await expect(
         auth.attemptSilentSignIn(mocks.instance as never)
       ).resolves.toBe("redirecting")
-      await expect(auth.acquireAccessToken()).rejects.toBe(expired)
+      await expect(sentAccessToken()).rejects.toBe(expired)
       expect(mocks.instance.acquireTokenSilent).toHaveBeenLastCalledWith({
         account,
         cacheLookupPolicy: 1,
@@ -1184,6 +1202,7 @@ describe("authentication", () => {
       // The page the quiet renewal returns to.
       vi.resetModules()
       auth = await import("./authentication")
+      authorizedFetch = (await import("./authorized-fetch")).authorizedFetch
       mocks.instance.handleRedirectPromise.mockRejectedValue(
         new InteractionRequiredAuthError(
           "login_required",
@@ -1324,6 +1343,7 @@ describe("authentication", () => {
     async function reload() {
       vi.resetModules()
       auth = await import("./authentication")
+      authorizedFetch = (await import("./authorized-fetch")).authorizedFetch
       await auth.initializeAuthentication()
     }
 

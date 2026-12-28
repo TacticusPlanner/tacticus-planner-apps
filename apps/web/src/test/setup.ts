@@ -2,6 +2,8 @@ import "fake-indexeddb/auto"
 
 import { afterEach, vi } from "vitest"
 
+import { setLeavingPage } from "@/shared/auth/leaving-page"
+
 import { resetTestAuth } from "./auth"
 
 // Pin the runtime's default locale, as `env.TZ` pins the zone in vite.config.ts. Node takes it from
@@ -72,6 +74,8 @@ vi.mock("@azure/msal-react", () => import("./auth"))
 
 afterEach(async () => {
   resetTestAuth()
+  // A test that started a sign-in never leaves the page.
+  setLeavingPage(false)
   // Drop whatever databases the test opened, without importing the storage packages: most files
   // open none. Dexie closes its connections on `versionchange`, so the delete is not blocked.
   const databases = await indexedDB.databases()

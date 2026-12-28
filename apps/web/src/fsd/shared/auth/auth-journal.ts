@@ -17,7 +17,7 @@ import type { SignInMethod } from "./account-identity"
  * Entries hold step names, outcomes and protocol error codes only: never a username, hint, token,
  * URL or error message.
  */
-export type AuthStep =
+type AuthStepKind =
   /** The app-load restore from cached tokens (access token or refresh token, no frame). */
   | { step: "restore_cache"; outcome: "success" | "failed"; errorCode?: string }
   /** The hidden `prompt=none` frame (ssoSilent); skipped where the browser blocks it. */
@@ -64,6 +64,9 @@ export type AuthStep =
       errorCode?: string
       navigation?: NavigationType
     }
+
+/** `via: "session"`: the redirect went through the API's sign-in, not MSAL's (spec: sign-in-sessions). */
+export type AuthStep = AuthStepKind & { via?: "session" }
 
 /** How the page a redirect returned to was loaded (the Navigation Timing entry's type): a `reload`
  *  with no response means the page was reloaded before the redirect ever left it. */

@@ -4,7 +4,7 @@
   "sections": {
     "signIn": {
       "title": "Connexion",
-      "body": "La connexion est gérée par Microsoft Entra External ID. Le planificateur ne voit jamais votre mot de passe. Il conserve l'identifiant de connexion renvoyé par Microsoft, le nom de planificateur que vous choisissez et la date de votre dernière utilisation. Si vous vous connectez avec Google, Google partage votre nom et votre adresse e-mail avec Microsoft pour vous connecter. Le menu de votre compte affiche votre e-mail et la méthode de connexion utilisée ; le planificateur les lit depuis votre connexion et ne les conserve pas."
+      "body": "La connexion est gérée par Microsoft Entra External ID. Le planificateur ne voit jamais votre mot de passe. Il conserve l'identifiant de connexion renvoyé par Microsoft, le nom de planificateur que vous choisissez et la date de votre dernière utilisation. Si vous vous connectez avec Google, Google partage votre nom et votre adresse e-mail avec Microsoft pour vous connecter. Le menu de votre compte affiche votre e-mail et la méthode de connexion utilisée. Le planificateur les conserve chiffrés, avec votre nom issu de la connexion, dans votre session de connexion. Vous déconnecter met fin à cette session ; sinon, elle prend fin 90 jours après votre dernière visite."
     },
     "apiKey": {
       "title": "Votre clé API Tacticus",
@@ -24,7 +24,7 @@
     },
     "cookies": {
       "title": "Cookies et stockage du navigateur",
-      "body": "Le planificateur ne dépose aucun cookie publicitaire. Il conserve ce dont il a besoin dans le stockage de votre navigateur : votre session de connexion, votre langue et votre thème, ainsi que la copie locale de vos données. Pour les utilisateurs connectés uniquement, l'analyse PostHog conserve son identifiant pseudonyme dans un cookie propriétaire et dans le stockage local. Les pages de connexion de Microsoft déposent leurs propres cookies pour vous garder connecté, selon la déclaration de confidentialité de Microsoft."
+      "body": "Le planificateur ne dépose aucun cookie publicitaire. Un cookie propriétaire vous garde connecté jusqu'à 90 jours après votre dernière visite. Le planificateur conserve le reste de ce dont il a besoin dans le stockage de votre navigateur : vos informations de connexion (jamais votre mot de passe), votre langue et votre thème, ainsi que la copie locale de vos données. Pour les utilisateurs connectés uniquement, l'analyse PostHog conserve son identifiant pseudonyme dans un cookie propriétaire et dans le stockage local. Les pages de connexion de Microsoft déposent leurs propres cookies pour vous garder connecté, selon la déclaration de confidentialité de Microsoft."
     },
     "analytics": {
       "title": "Statistiques et rapports d'erreurs",

@@ -4,7 +4,7 @@
   "sections": {
     "signIn": {
       "title": "Inicio de sesión",
-      "body": "El inicio de sesión lo gestiona Microsoft Entra External ID. El planificador nunca ve tu contraseña. Guarda el identificador de inicio de sesión que devuelve Microsoft, el nombre de planificador que elijas y cuándo usaste el planificador por última vez. Si inicias sesión con Google, Google comparte tu nombre y tu correo con Microsoft para iniciar tu sesión. El menú de tu cuenta muestra tu correo y el método de inicio de sesión que usaste; el planificador los lee de tu inicio de sesión y no los guarda."
+      "body": "El inicio de sesión lo gestiona Microsoft Entra External ID. El planificador nunca ve tu contraseña. Guarda el identificador de inicio de sesión que devuelve Microsoft, el nombre de planificador que elijas y cuándo usaste el planificador por última vez. Si inicias sesión con Google, Google comparte tu nombre y tu correo con Microsoft para iniciar tu sesión. El menú de tu cuenta muestra tu correo y el método de inicio de sesión que usaste. El planificador los guarda cifrados, junto con tu nombre del inicio de sesión, en tu sesión. Al cerrar sesión, esa sesión termina; si no, termina 90 días después de tu última visita."
     },
     "apiKey": {
       "title": "Tu clave API de Tacticus",
@@ -24,7 +24,7 @@
     },
     "cookies": {
       "title": "Cookies y almacenamiento del navegador",
-      "body": "El planificador no usa cookies de publicidad. Guarda lo que necesita en el almacenamiento de tu navegador: tu sesión iniciada, tu idioma y tema, y la copia local de tus datos del planificador. Solo para los usuarios con sesión iniciada, la analítica de PostHog guarda su identificador seudónimo en una cookie propia y en el almacenamiento local. Las páginas de inicio de sesión de Microsoft usan sus propias cookies para mantener tu sesión, según la declaración de privacidad de Microsoft."
+      "body": "El planificador no usa cookies de publicidad. Una cookie propia mantiene tu sesión iniciada hasta 90 días después de tu última visita. Lo demás que necesita lo guarda en el almacenamiento de tu navegador: los datos de tu inicio de sesión (nunca tu contraseña), tu idioma y tema, y la copia local de tus datos del planificador. Solo para los usuarios con sesión iniciada, la analítica de PostHog guarda su identificador seudónimo en una cookie propia y en el almacenamiento local. Las páginas de inicio de sesión de Microsoft usan sus propias cookies para mantener tu sesión, según la declaración de privacidad de Microsoft."
     },
     "analytics": {
       "title": "Analíticas e informes de errores",

@@ -1,9 +1,9 @@
 import { useState } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { ChevronRight } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { combineReadStates } from "@/shared/lib"
 import { useCatalogDataset } from "@/shared/local-data"
 import { EntityIcon } from "@/shared/ui"

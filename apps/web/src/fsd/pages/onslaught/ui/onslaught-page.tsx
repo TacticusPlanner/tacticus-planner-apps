@@ -1,6 +1,5 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { onslaughtAllianceIcon } from "@workspace/game-catalog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
 
@@ -21,6 +20,7 @@ import type {
   OnslaughtTier,
 } from "@/entities/player-data-override"
 import { useRevisionedDraft } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useCatalogDataset } from "@/shared/local-data"
 import {
   CompactProgression,

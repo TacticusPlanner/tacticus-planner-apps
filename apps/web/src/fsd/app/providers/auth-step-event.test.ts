@@ -10,6 +10,7 @@ describe("mapJournaledAuthStepToEvent", () => {
         trigger: "auto",
         method: "google",
         freshLogin: true,
+        via: "session",
         at: 1700000000000,
         load: "abc",
       })
@@ -25,6 +26,7 @@ describe("mapJournaledAuthStepToEvent", () => {
       trigger: "auto",
       method: "google",
       freshLogin: true,
+      via: "session",
       navigationType: null,
       recordedAppVersion: null,
     })
@@ -55,6 +57,6 @@ describe("mapJournaledAuthStepToEvent", () => {
         at: 1,
         load: "x",
       })
-    ).toMatchObject({ outcome: "success", errorCode: null })
+    ).toMatchObject({ outcome: "success", errorCode: null, via: null })
   })
 })

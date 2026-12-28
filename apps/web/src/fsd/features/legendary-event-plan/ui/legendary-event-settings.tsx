@@ -1,10 +1,10 @@
 import { useId, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { Button } from "@workspace/ui/components/button"
 import { Label } from "@workspace/ui/components/label"
 import { Switch } from "@workspace/ui/components/switch"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   PageSettingsButton,
   ResponsiveDialog,

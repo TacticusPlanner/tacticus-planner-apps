@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react"
 import type { IPublicClientApplication } from "@azure/msal-browser"
 
 import { attemptSilentSignIn, readAccountHint } from "./authentication"
+import { readSessionAccount } from "./session"
 
 export type SilentSignInStatus = "idle" | "checking" | "failed"
 
@@ -42,6 +43,11 @@ export function startSilentSignInOnce(instance: IPublicClientApplication) {
   }
 
   hasStarted = true
+
+  // Signed in with a session: nothing to restore (spec: sign-in-sessions).
+  if (readSessionAccount()) {
+    return
+  }
 
   // No tokens in this tab and no account hint on the device: nobody to restore.
   if (instance.getAllAccounts().length === 0 && !readAccountHint()) {

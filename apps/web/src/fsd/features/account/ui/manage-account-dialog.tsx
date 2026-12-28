@@ -20,7 +20,7 @@ import {
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
 
-import type { AccountInfo, IPublicClientApplication } from "@azure/msal-browser"
+import type { IPublicClientApplication } from "@azure/msal-browser"
 import { useMsal } from "@azure/msal-react"
 
 import {
@@ -33,12 +33,8 @@ import {
 } from "@/entities/account"
 import type { CurrentUser } from "@/entities/account"
 import { apiErrorText } from "@/shared/api"
-import {
-  getAccountEmail,
-  getPlannerAccountId,
-  getSignInMethod,
-  signOut,
-} from "@/shared/auth"
+import { getPlannerAccountId, signOut, useSignedInAccount } from "@/shared/auth"
+import type { SignedInAccount } from "@/shared/auth"
 import { appEnvironment } from "@/shared/config"
 import {
   ResponsiveDialog,
@@ -93,8 +89,8 @@ export function ManageAccountDialog({
   initialTab = "integration",
 }: ManageAccountDialogProps) {
   const { t } = useTranslation()
-  const { instance, accounts } = useMsal()
-  const account = instance.getActiveAccount() ?? accounts[0]
+  const { instance } = useMsal()
+  const account = useSignedInAccount()
   const { state } = useCurrentUser()
   const stagingMode = stagingTransferMode(appEnvironment)
   const [actionSlot, setActionSlot] = useState<HTMLDivElement | null>(null)
@@ -456,7 +452,7 @@ function AccountTab({
   instance,
   onPurged,
 }: {
-  account: AccountInfo
+  account: SignedInAccount
   instance: IPublicClientApplication
   onPurged: () => void
 }) {
@@ -475,7 +471,7 @@ function AccountTab({
         rememberSignInAccountKept()
       }
       onPurged()
-      await signOut(instance, account.homeAccountId)
+      await signOut(instance, account.id, { sessionEnded: true })
     },
   })
   const errorMessage = purge.error
@@ -483,8 +479,8 @@ function AccountTab({
     : null
 
   const canPurge = confirmation === PURGE_CONFIRMATION_WORD
-  const signInMethod = getSignInMethod(account)
-  const accountEmail = getAccountEmail(account)
+  const signInMethod = account.method
+  const accountEmail = account.email
 
   const handlePurge = () => {
     if (canPurge) purge.mutate()

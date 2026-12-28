@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Navigate, useLocation } from "react-router"
 import type { Location } from "react-router"
 import { Button } from "@workspace/ui/components/button"
+import { toast } from "@workspace/ui/lib/toast"
 import { useMsal } from "@azure/msal-react"
 
 import {
@@ -154,6 +155,7 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
                 if (accountId) {
                   void signOut(instance, accountId).catch((error: unknown) => {
                     console.error("[MSAL] sign-out failed", error)
+                    toast.error(t("auth.error"))
                   })
                 }
               }}

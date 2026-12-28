@@ -1,9 +1,9 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { goalQueries } from "@/entities/goal"
 import type { GoalDetail } from "@/entities/goal"
+import { useIsAuthenticated } from "@/shared/auth"
 
 /**
  * The units the player has goals for, for Collection's Goals filter: `loading` while the goals

@@ -16,10 +16,14 @@ import {
 } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { toast } from "@workspace/ui/lib/toast"
-import { InteractionStatus } from "@azure/msal-browser"
 import { useMsal } from "@azure/msal-react"
 
-import { signOut, useSignInRedirect } from "@/shared/auth"
+import {
+  signOut,
+  useAuthInteractionInProgress,
+  useSignedInAccount,
+  useSignInRedirect,
+} from "@/shared/auth"
 import { usePlayerDataStatus } from "@/shared/player-data-status"
 import { useTheme } from "@/shared/theme"
 import { useTour } from "@/shared/tour"
@@ -61,7 +65,9 @@ export function useQuickActions({
   const { open: openFeedback, status: feedbackStatus } = useUserJot()
   const signInRedirect = useSignInRedirect()
   const { setTheme } = useTheme()
-  const { accounts, inProgress, instance } = useMsal()
+  const { instance } = useMsal()
+  const account = useSignedInAccount()
+  const authBusy = useAuthInteractionInProgress()
   const installApp = useInstallAppEntry(isAuthenticated)
 
   const entries: { action: QuickAction; run: () => void }[] = []
@@ -207,7 +213,6 @@ export function useQuickActions({
         document.documentElement.classList.contains("dark") ? "light" : "dark"
       ),
   })
-  const account = instance.getActiveAccount() ?? accounts[0]
   if (isAuthenticated && account) {
     entries.push(
       {
@@ -228,14 +233,13 @@ export function useQuickActions({
           label: t("auth.signOut"),
           description: t("nav.quickActions.signOutDescription"),
           keywords: ["log out", "logout"],
-          disabledReason:
-            inProgress === InteractionStatus.None
-              ? undefined
-              : t("nav.quickActions.accountBusy"),
+          disabledReason: authBusy
+            ? t("nav.quickActions.accountBusy")
+            : undefined,
           searchOnly: true,
         },
         run: () => {
-          void signOut(instance, account.homeAccountId).catch(() => {
+          void signOut(instance, account.id).catch(() => {
             toast.error(t("auth.error"))
           })
         },

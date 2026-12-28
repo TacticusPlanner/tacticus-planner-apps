@@ -1,9 +1,9 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { teamQueries } from "@/entities/team"
 import type { Team } from "@/entities/team"
+import { useIsAuthenticated } from "@/shared/auth"
 
 /**
  * The player's teams for Collection's Teams filter: `loading` while they are read, `unavailable`

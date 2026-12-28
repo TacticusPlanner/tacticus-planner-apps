@@ -83,8 +83,9 @@ vi.mock("@/shared/auth", async () => {
   const identity =
     await vi.importActual<typeof import("@/shared/auth")>("@/shared/auth")
   return {
-    getAccountEmail: identity.getAccountEmail,
-    getSignInMethod: identity.getSignInMethod,
+    useAuthInteractionInProgress: identity.useAuthInteractionInProgress,
+    useIsAuthenticated: identity.useIsAuthenticated,
+    useSignedInAccount: identity.useSignedInAccount,
     signOut: (...args: unknown[]) => signOut(...args),
     // The real hook's surface over this file's MSAL doubles: what the guest buttons read and call.
     useSignInRedirect: () => ({

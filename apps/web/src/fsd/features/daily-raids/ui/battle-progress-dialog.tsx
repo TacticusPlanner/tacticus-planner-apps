@@ -1,5 +1,4 @@
 import { useId, useState } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { useTranslation } from "react-i18next"
 import { campaignDescriptor, campaignIcon } from "@workspace/game-catalog"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
@@ -32,6 +31,7 @@ import type {
   BattleProgressOverrides,
 } from "@/entities/player-data-override"
 import { useRevisionedDraft } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import { combineReadStates, useCampaignDisplay, hasNode } from "@/shared/lib"
 import { useCatalogDataset, usePlayerChunk } from "@/shared/local-data"
 import {

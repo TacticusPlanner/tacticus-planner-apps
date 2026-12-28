@@ -1,9 +1,9 @@
 import { useContext, useMemo } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 import type {
   CampaignDefinitionStorageModel,
   CampaignBattleStorageModel,
 } from "@workspace/game-catalog"
+import { useIsAuthenticated } from "@/shared/auth"
 import { MINUTE_MS, useNow } from "@/shared/lib"
 import { usePlayerChunk } from "@/shared/local-data"
 import { PlayerDataContext } from "@/shared/player-data-status"

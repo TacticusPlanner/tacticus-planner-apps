@@ -1,7 +1,6 @@
 import { useId, useState } from "react"
 import { Link, useLocation, useParams } from "react-router"
 import { useTranslation } from "react-i18next"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { abilityIcon, mowIcon } from "@workspace/game-catalog"
 import type { MowStorageModel } from "@workspace/game-catalog"
 import { progressionOrder, progressionRarity } from "@workspace/game-domain"
@@ -15,6 +14,7 @@ import {
   unitOriginState,
 } from "@/entities/unit"
 import { useAbilityText } from "@/shared/ability-text"
+import { useIsAuthenticated } from "@/shared/auth"
 import { useCatalogDataset } from "@/shared/local-data"
 import { useTourPageSteps } from "@/shared/tour"
 import { ProgressionSelect, ProgressionSummary } from "@/shared/ui"

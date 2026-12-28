@@ -513,6 +513,7 @@ describe("PostHogProvider error reporting", () => {
         trigger: null,
         method: null,
         freshLogin: null,
+        via: null,
         navigationType: null,
         recordedAppVersion: null,
       })

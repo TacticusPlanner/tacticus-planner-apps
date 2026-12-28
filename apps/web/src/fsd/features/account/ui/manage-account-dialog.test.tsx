@@ -54,12 +54,11 @@ vi.mock("@azure/msal-react", () => ({
 }))
 
 vi.mock("@/shared/auth", async () => {
-  const { getAccountEmail, getPlannerAccountId, getSignInMethod } =
+  const { getPlannerAccountId, useSignedInAccount } =
     await vi.importActual<typeof import("@/shared/auth")>("@/shared/auth")
   return {
-    getAccountEmail,
     getPlannerAccountId,
-    getSignInMethod,
+    useSignedInAccount,
     signOut: (...args: unknown[]) => signOut(...args),
   }
 })
@@ -341,6 +340,8 @@ describe("ManageAccountDialog", () => {
     })
     expect(purgeAccount).toHaveBeenCalledWith({ deleteSignInAccount: false })
     expect(signOut).toHaveBeenCalledTimes(1)
+    // The purge ended the session, so signing out must not depend on the API.
+    expect(signOut.mock.lastCall?.[2]).toEqual({ sessionEnded: true })
     expect(rememberSignInAccountKept).not.toHaveBeenCalled()
   })
 

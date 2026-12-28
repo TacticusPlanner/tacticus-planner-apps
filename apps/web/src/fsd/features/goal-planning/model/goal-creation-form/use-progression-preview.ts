@@ -1,6 +1,5 @@
 import { useMemo } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { useIsAuthenticated } from "@azure/msal-react"
 import type {
   AscensionCostStorageModel,
   CharacterStorageModel,
@@ -10,6 +9,7 @@ import type { Progression, UnitId } from "@workspace/game-domain"
 import type { PlayerDataChunkDto } from "@workspace/player-data"
 
 import { onslaughtProgressQueries } from "@/entities/player-data-override"
+import { useIsAuthenticated } from "@/shared/auth"
 import {
   toById,
   toByUnitId,

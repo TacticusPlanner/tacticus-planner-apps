@@ -2,11 +2,10 @@ import { ArrowRight, Check, Lock, LogIn, UserPlus } from "lucide-react"
 import { useTranslation } from "react-i18next"
 import { Link } from "react-router"
 import { Button } from "@workspace/ui/components/button"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { useSignInAccountKeptNotice } from "@/features/account"
 import { V1_IMPORT_PARTS } from "@/features/v1-import"
-import { useSignInRedirect } from "@/shared/auth"
+import { useSignInRedirect, useIsAuthenticated } from "@/shared/auth"
 import { usePageHead } from "@/shared/lib"
 import { HowToRead } from "@/shared/ui"
 

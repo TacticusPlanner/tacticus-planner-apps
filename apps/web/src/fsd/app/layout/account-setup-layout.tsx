@@ -3,6 +3,7 @@ import { Outlet } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
 import { Spinner } from "@workspace/ui/components/spinner"
+import { toast } from "@workspace/ui/lib/toast"
 
 import { useMsal } from "@azure/msal-react"
 
@@ -53,6 +54,7 @@ export function AccountSetupLayout() {
                 setIsSigningOut(true)
                 void signOut(instance, accountId).catch((error: unknown) => {
                   console.error("[MSAL] sign-out failed", error)
+                  toast.error(t("auth.error"))
                   // Only reset on failure — a successful sign-out navigates away, so there is no
                   // "back to idle" state to restore this button to.
                   setIsSigningOut(false)

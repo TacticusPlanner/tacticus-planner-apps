@@ -1,7 +1,5 @@
-import { useMsal } from "@azure/msal-react"
+import { useSignedInAccount } from "./use-signed-in-account"
 
 export function useActiveAccountId() {
-  const { accounts, instance } = useMsal()
-
-  return (instance.getActiveAccount() ?? accounts[0])?.homeAccountId
+  return useSignedInAccount()?.id
 }

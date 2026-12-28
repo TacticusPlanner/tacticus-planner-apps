@@ -34,20 +34,24 @@ function respondWith(body: unknown, status = 200) {
     .mockResolvedValue(new Response(JSON.stringify(body), { status }))
 }
 
+/** Adds the credentials the way the app does; the client must make every request through it. */
+const authorizedFetch = (url: URL, init: RequestInit) =>
+  fetch(url, { ...init, headers: { Authorization: "Bearer token" } })
+
 function createClient() {
-  return new PlayerDataHttpClient(base, async () => "token")
+  return new PlayerDataHttpClient(base, authorizedFetch)
 }
 
 describe("PlayerDataHttpClient", () => {
   afterEach(() => vi.restoreAllMocks())
 
-  it("triggers a sync on the player-data sync route with a bearer token", async () => {
+  it("triggers a sync on the player-data sync route with the credentials", async () => {
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response("{}", { status: 503 }))
     const client = new PlayerDataHttpClient(
       "https://api.example.test",
-      async () => "token"
+      authorizedFetch
     )
 
     await expect(client.triggerSync()).rejects.toThrow("status 503")
@@ -75,13 +79,10 @@ describe("PlayerDataHttpClient", () => {
     await expect(failure).rejects.toThrow("status 422")
   })
 
-  it("never sends the token to a chunk URL on another origin", async () => {
+  it("never sends the credentials to a chunk URL on another origin", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch")
-    const getAccessToken = vi.fn(async () => "token")
-    const client = new PlayerDataHttpClient(
-      "https://api.example.test",
-      getAccessToken
-    )
+    const send = vi.fn(authorizedFetch)
+    const client = new PlayerDataHttpClient("https://api.example.test", send)
 
     await expect(
       client.getChunk({
@@ -91,12 +92,12 @@ describe("PlayerDataHttpClient", () => {
       })
     ).rejects.toThrow("evil.example.test")
 
-    expect(getAccessToken).not.toHaveBeenCalled()
+    expect(send).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it("requires a non-empty base URL", () => {
-    expect(() => new PlayerDataHttpClient("  ", async () => "token")).toThrow(
+    expect(() => new PlayerDataHttpClient("  ", authorizedFetch)).toThrow(
       "non-empty base URL"
     )
   })
@@ -114,7 +115,7 @@ describe("PlayerDataHttpClient", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(null, { status: 429, headers })
     )
-    const client = new PlayerDataHttpClient(base, async () => "token")
+    const client = new PlayerDataHttpClient(base, authorizedFetch)
 
     const error = await client.triggerSync().catch((caught: unknown) => caught)
 
@@ -130,7 +131,7 @@ describe("PlayerDataHttpClient", () => {
     )
   })
 
-  it("fetches a chunk from its manifest URL with a bearer token and returns the validated envelope", async () => {
+  it("fetches a chunk from its manifest URL with the credentials and returns the validated envelope", async () => {
     const fetchMock = respondWith(envelope())
 
     await expect(createClient().getChunk(mowsChunk)).resolves.toEqual(

@@ -1,8 +1,8 @@
 import { useState } from "react"
 
-import { useIsAuthenticated, useMsal } from "@azure/msal-react"
+import { useMsal } from "@azure/msal-react"
 
-import { hasAccountHint } from "@/shared/auth"
+import { hasAccountHint, useIsAuthenticated } from "@/shared/auth"
 
 /**
  * Whether a visitor who arrived with no session on this device (no cached account, no account hint)

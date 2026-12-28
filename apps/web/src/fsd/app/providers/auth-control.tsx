@@ -23,8 +23,8 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Pressable } from "@workspace/ui/components/pressable"
 import { toast } from "@workspace/ui/lib/toast"
 
-import { AuthError, InteractionStatus } from "@azure/msal-browser"
-import { useIsAuthenticated, useMsal } from "@azure/msal-react"
+import { AuthError } from "@azure/msal-browser"
+import { useMsal } from "@azure/msal-react"
 
 import {
   AccountAvatar,
@@ -42,10 +42,11 @@ import {
 } from "@/widgets/app-install"
 import { useCurrentUser } from "@/entities/account"
 import {
-  getAccountEmail,
-  getSignInMethod,
   signOut,
+  useAuthInteractionInProgress,
+  useIsAuthenticated,
   useRequestApiAccessOnce,
+  useSignedInAccount,
 } from "@/shared/auth"
 import { TourButton, useTourControlledPopoverOpen } from "@/shared/tour"
 
@@ -102,10 +103,10 @@ const ExportDataDialog = lazy(() =>
 export function AuthControl() {
   const { t } = useTranslation()
   const isMobile = useIsMobile()
-  const { accounts, inProgress, instance } = useMsal()
+  const { instance } = useMsal()
   const isAuthenticated = useIsAuthenticated()
-  const isInteractionInProgress = inProgress !== InteractionStatus.None
-  const account = instance.getActiveAccount() ?? accounts[0]
+  const isInteractionInProgress = useAuthInteractionInProgress()
+  const account = useSignedInAccount()
   const { state: accountState } = useCurrentUser()
   const {
     open: openUserJot,
@@ -135,7 +136,7 @@ export function AuthControl() {
   useInstallGuideRequest(() => installGuide.openGuide("search"))
   const handleSignOut = () => {
     if (!account) return
-    void signOut(instance, account.homeAccountId).catch((error: unknown) => {
+    void signOut(instance, account.id).catch((error: unknown) => {
       logAuthenticationError("sign-out", error)
       toast.error(t("auth.error"))
     })
@@ -177,8 +178,8 @@ export function AuthControl() {
   // Only the confirmed name is public identity: the provider's name/username can be email-like, so
   // it is never a fallback here.
   const accountName = currentUser?.displayName ?? t("auth.account")
-  const accountEmail = getAccountEmail(account)
-  const signInMethod = getSignInMethod(account)
+  const accountEmail = account.email
+  const signInMethod = account.method
   const applicationAccountId = currentUser?.applicationUserId ?? null
 
   const dialogs = (

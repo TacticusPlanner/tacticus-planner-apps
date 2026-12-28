@@ -1,9 +1,9 @@
 import { useEffect, useMemo } from "react"
-import { useIsAuthenticated } from "@azure/msal-react"
 
 import { diffRosters } from "@/entities/roster-snapshot"
 import type { DiffRoster, UnitDiff } from "@/entities/roster-snapshot"
 
+import { useIsAuthenticated } from "@/shared/auth"
 import { COMPARE_CURRENT, resolveCompareSources } from "./compare-query"
 import { teamUnitIdsOf } from "./compare-view"
 import {

@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router"
-import { useIsAuthenticated } from "@azure/msal-react"
 import { useTranslation } from "react-i18next"
 import { Accordion } from "@workspace/ui/components/accordion"
 import { Alert, AlertDescription } from "@workspace/ui/components/alert"
@@ -22,6 +21,7 @@ import type {
 } from "@/entities/player-data-override"
 import { useSavedBattleProgress } from "@/features/daily-raids"
 import { useRevisionedDraft } from "@/shared/api"
+import { useIsAuthenticated } from "@/shared/auth"
 import { storedPreference, usePersistedSelection } from "@/shared/lib"
 import {
   FILTER_CHIP_CLASS_NAME,

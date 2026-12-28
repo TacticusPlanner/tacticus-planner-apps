@@ -7,8 +7,6 @@ import { useTranslation } from "react-i18next"
 import { Outlet } from "react-router"
 import type { RouteObject } from "react-router"
 
-import { useIsAuthenticated } from "@azure/msal-react"
-
 import {
   routes as dailiesRoutes,
   eventShopRoutes,
@@ -57,6 +55,7 @@ import {
   SurvivalLayout,
   preloadSurvivalLayout,
 } from "@/pages/survival"
+import { useIsAuthenticated } from "@/shared/auth"
 import { isUiKitEnabled } from "@/shared/config"
 import { preloadOnMatch } from "@/shared/lib"
 

@@ -697,6 +697,7 @@ export function useAnalyticsActions() {
               trigger: event.trigger,
               method: event.method,
               fresh_login: event.freshLogin,
+              via: event.via,
               navigation_type: event.navigationType,
               recorded_app_version: event.recordedAppVersion,
             },

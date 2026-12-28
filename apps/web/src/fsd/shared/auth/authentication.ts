@@ -22,10 +22,12 @@ import type {
 
 import { getRequiredEnvironmentValue } from "../config/environment"
 import { getSignInMethod, isGeneratedUsername } from "./account-identity"
-import type { SignInMethod } from "./account-identity"
+import type { SignedInAccount, SignInMethod } from "./account-identity"
 import { hiddenFrameCannotSeeSession } from "./hidden-frame-support"
+import { isLeavingPage, setLeavingPage } from "./leaving-page"
 import {
   claimRedirectLock,
+  openPage,
   releaseRedirectLock,
   reloadPage,
   waitForRedirectLock,
@@ -33,12 +35,28 @@ import {
 import {
   authErrorCode,
   currentNavigationType,
+  isRedirectLeavingPage,
   markRedirectPending,
   recordAuthStep,
   setAuthJournalMethod,
   takePendingRedirect,
 } from "./auth-journal"
 import type { NavigationType } from "./auth-journal"
+import {
+  forgetSessionAccount,
+  noteShownAccount,
+  readSessionAccount,
+  rememberSessionAccount,
+} from "./session"
+import {
+  fetchSessionAccount,
+  SessionEndedError,
+  apiSignInAvailable,
+  sessionSignInUrl,
+} from "./session-api"
+import type { SessionSignIn } from "./session-api"
+import { takeSessionReturn } from "./session-return"
+import type { SessionReturn } from "./session-return"
 import { safeStorage, storageKeys } from "../lib"
 
 let authentication: PublicClientApplication | undefined
@@ -155,6 +173,7 @@ function activateAccount(
 ) {
   instance.setActiveAccount(account)
   if (account) {
+    noteShownAccount(account.homeAccountId)
     const hint: AccountHint = {
       homeAccountId: account.homeAccountId,
       username: account.username,
@@ -294,6 +313,7 @@ async function completeRedirect(instance: PublicClientApplication) {
       releaseRedirectLock
     )
     if (result) {
+      forgetSessionAccount()
       safeStorage.remove(QUIET_RENEWAL_KEY)
       setAuthJournalMethod(getSignInMethod(result.account))
       recordAuthStep({ step: returnStep, outcome: "success", ...loaded })
@@ -320,9 +340,8 @@ async function completeRedirect(instance: PublicClientApplication) {
       )
       return { result: null, quietRenewal }
     }
-    safeStorage.remove(QUIET_RENEWAL_KEY)
     console.warn("[MSAL] sign-in redirect did not complete", error)
-    signInRedirectFailure =
+    const failure =
       error instanceof AuthError && error.errorCode === "access_denied"
         ? "cancelled"
         : "failed"
@@ -336,22 +355,163 @@ async function completeRedirect(instance: PublicClientApplication) {
           }
         : {
             step: returnStep,
-            outcome: signInRedirectFailure,
+            outcome: failure,
             errorCode: authErrorCode(error),
             ...loaded,
           }
     )
-    // Either way, don't let a stale identity-provider session answer the next attempt: drop the
-    // local accounts (no logout redirect) and the hint, and ask for a fresh login.
-    try {
-      await instance.clearCache()
-    } catch (clearError) {
-      console.warn("[MSAL] could not clear the account cache", clearError)
-    }
-    forgetAccountHint()
-    safeStorage.set(FRESH_LOGIN_KEY, "1")
+    await landSignedOut(instance, failure)
     return { result: null, quietRenewal: false }
   }
+}
+
+async function clearMsalAccounts(instance: PublicClientApplication) {
+  try {
+    await instance.clearCache()
+  } catch (error) {
+    console.warn("[MSAL] could not clear the account cache", error)
+  }
+}
+
+/** After a sign-in that failed or was cancelled. Either way, don't let a stale identity-provider
+ *  session answer the next attempt: drop the local accounts (no logout redirect) and the hint, and
+ *  ask for a fresh login. */
+async function landSignedOut(
+  instance: PublicClientApplication,
+  failure: SignInRedirectFailure
+) {
+  signInRedirectFailure = failure
+  safeStorage.remove(QUIET_RENEWAL_KEY)
+  await clearMsalAccounts(instance)
+  forgetSessionAccount()
+  forgetAccountHint()
+  safeStorage.set(FRESH_LOGIN_KEY, "1")
+}
+
+async function readNewSession() {
+  try {
+    return await fetchSessionAccount()
+  } catch (error) {
+    console.warn("[auth] could not read the new session", error)
+    return null
+  }
+}
+
+async function adoptSession(
+  instance: PublicClientApplication,
+  account: SignedInAccount
+) {
+  // Before MSAL's accounts go: other tabs hear of both, and one left without an account in between would
+  // drop its page and anything typed there.
+  rememberSessionAccount(account)
+  // One way of being signed in at a time: the browser's own tokens are done with.
+  await clearMsalAccounts(instance)
+  const hint: AccountHint = {
+    homeAccountId: account.id,
+    username: account.username,
+    signInMethod: account.method,
+  }
+  safeStorage.set(ACCOUNT_HINT_KEY, JSON.stringify(hint))
+  forgetFreshLogin()
+  forgetQuietRenewal()
+  forgetAutoRedirects()
+}
+
+/** The address has a sign-in outcome, but no sign-in left this tab: anyone can post such a link, so it
+ *  must never sign anyone out. A session the API confirms is real whatever brought the player here. */
+async function openedWithoutSignIn(
+  instance: PublicClientApplication,
+  outcome: SessionReturn["outcome"]
+) {
+  if (outcome !== "success") return
+  const account = await readNewSession()
+  if (account) await adoptSession(instance, account)
+}
+
+/** The return from the API's sign-in (spec: sign-in-sessions), the counterpart of completeRedirect. */
+async function completeSessionSignIn(
+  instance: PublicClientApplication,
+  { outcome, errorCode }: SessionReturn
+) {
+  const pending = takePendingRedirect()
+  if (!pending) return openedWithoutSignIn(instance, outcome)
+
+  const quietRenewal = pending === "quiet"
+  const step = quietRenewal
+    ? ("quiet_renewal_returned" as const)
+    : ("interactive_redirect_returned" as const)
+  const details = { via: "session" as const, ...prepareReturnStep() }
+  try {
+    // Nothing of MSAL's is in the address, but a redirect it started and never finished would
+    // otherwise block its next one.
+    await instance.handleRedirectPromise().catch(() => null)
+
+    if (outcome === "success") {
+      const account = await readNewSession()
+      if (account) {
+        await adoptSession(instance, account)
+        setAuthJournalMethod(account.method)
+        recordAuthStep({ step, outcome: "success", ...details })
+        // A quiet renewal returns to whatever page was open, the landing page included.
+        if (!quietRenewal) returnHomeAfterLandingSignIn()
+        return
+      }
+      recordAuthStep({
+        step,
+        outcome: "failed",
+        errorCode: "session_unreadable",
+        ...details,
+      })
+      await landSignedOut(instance, "failed")
+      return
+    }
+
+    if (outcome === "no_session" && quietRenewal) {
+      // Not a failed sign-in: the cached account and hint stay, and the marker stays as the cooldown.
+      recordAuthStep({
+        step: "quiet_renewal_returned",
+        outcome,
+        errorCode,
+        ...details,
+      })
+      return
+    }
+
+    const failure = outcome === "cancelled" ? "cancelled" : "failed"
+    recordAuthStep(
+      step === "quiet_renewal_returned"
+        ? { step, outcome: "failed", errorCode, ...details }
+        : { step, outcome: failure, errorCode, ...details }
+    )
+    await landSignedOut(instance, failure)
+  } finally {
+    // The outcome is saved: tabs waiting on this one's redirect can go on.
+    releaseRedirectLock()
+  }
+}
+
+/** Leaves for the API's sign-in. The page is on its way out once this returns. */
+export function leaveForSession(request: SessionSignIn) {
+  setLeavingPage(true)
+  openPage(sessionSignInUrl(request))
+}
+
+/** The page to come back to. */
+export function currentPath(): string {
+  return `${window.location.pathname}${window.location.search}`
+}
+
+/** Going back can bring this page back as it was when a sign-in or sign-out left it. By now the player
+ *  may be signed in or out, so it starts over. */
+function reloadWhenRestoredAfterLeaving() {
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted || (!isRedirectLeavingPage() && !isLeavingPage())) {
+      return
+    }
+    takePendingRedirect()
+    releaseRedirectLock()
+    reloadPage()
+  })
 }
 
 export async function initializeAuthentication() {
@@ -378,8 +538,12 @@ export async function initializeAuthentication() {
   // The redirect bridge (apps/web/redirect.html) already caches the response and navigates back to
   // where the flow was initiated before this ever runs, so navigateToLoginRequestUrl's default
   // (true) is a no-op safety net here, not a second navigation.
-  const { result: redirectResult, quietRenewal } =
-    await completeRedirect(msalInstance)
+  const sessionReturn = takeSessionReturn()
+  const { result: redirectResult, quietRenewal } = sessionReturn
+    ? { result: null, quietRenewal: false }
+    : await completeRedirect(msalInstance)
+  if (sessionReturn) await completeSessionSignIn(msalInstance, sessionReturn)
+  reloadWhenRestoredAfterLeaving()
 
   if (redirectResult) {
     forgetFreshLogin()
@@ -400,6 +564,13 @@ export async function initializeAuthentication() {
   authentication = msalInstance
 
   return msalInstance
+}
+
+/** The signed-in account's id, before React can say. */
+export function getSignedInAccountId(
+  instance: IPublicClientApplication
+): string | undefined {
+  return readSessionAccount()?.id ?? instance.getActiveAccount()?.homeAccountId
 }
 
 class AuthenticationUnavailableError extends Error {
@@ -462,7 +633,10 @@ function isNetworkError(error: unknown): boolean {
 }
 
 export function isInteractionRequired(error: unknown) {
-  if (error instanceof InteractionRequiredAuthError) {
+  if (
+    error instanceof InteractionRequiredAuthError ||
+    error instanceof SessionEndedError
+  ) {
     return true
   }
 
@@ -590,11 +764,13 @@ async function startInteraction(): Promise<void> {
   const instance = getAuthentication()
   const account = instance.getActiveAccount() ?? instance.getAllAccounts()[0]
   const hint = readAccountHint()
-  const method = account
-    ? getSignInMethod(account)
-    : hint
-      ? hintSignInMethod(hint)
-      : undefined
+  const method =
+    readSessionAccount()?.method ??
+    (account
+      ? getSignInMethod(account)
+      : hint
+        ? hintSignInMethod(hint)
+        : undefined)
   if (method) setAuthJournalMethod(method)
   if (!(await claimRedirectLock())) {
     recordAuthStep({
@@ -604,10 +780,24 @@ async function startInteraction(): Promise<void> {
     return waitForOtherTabThenReload()
   }
   claimAutoRedirect()
+  const throughApi = await apiSignInAvailable()
   recordInteractiveRedirect("auto", {
     method: method ?? "unknown",
     freshLogin: Boolean(freshLoginPrompt().prompt),
+    ...(throughApi ? { via: "session" } : {}),
   })
+  if (throughApi) {
+    leaveForSession({
+      returnPath: currentPath(),
+      ...freshLoginPrompt(),
+      // A Google account's username is a generated address nobody can sign in with (see
+      // redirectToGoogle).
+      ...(method === "google"
+        ? {}
+        : { loginHint: account?.username ?? hint?.username }),
+    })
+    return
+  }
   if (account) {
     if (getSignInMethod(account) === "google") {
       return redirectToGoogle(instance, account)
@@ -639,7 +829,11 @@ function waitForOtherTabThenReload(): Promise<never> {
 /** Journals an interactive redirect that is about to leave the page (see auth-journal). */
 export function recordInteractiveRedirect(
   trigger: "auto" | "user",
-  details: { method: SignInMethod | "unknown"; freshLogin: boolean }
+  details: {
+    method: SignInMethod | "unknown"
+    freshLogin: boolean
+    via?: "session"
+  }
 ) {
   recordAuthStep({ step: "interactive_redirect_started", trigger, ...details })
   markRedirectPending("interactive")
@@ -786,12 +980,23 @@ async function renewQuietly(
     void waitForRedirectLock().then(reloadPage)
     return "redirecting"
   }
+  const throughApi = await apiSignInAvailable()
   safeStorage.set(QUIET_RENEWAL_KEY, String(Date.now()))
   recordAuthStep({
     step: "quiet_renewal_started",
     from: account ? "account" : "hint",
+    ...(throughApi ? { via: "session" } : {}),
   })
   markRedirectPending("quiet")
+  if (throughApi) {
+    interaction = Promise.resolve()
+    leaveForSession({
+      returnPath: currentPath(),
+      prompt: PromptValue.NONE,
+      loginHint: hint?.loginHint ?? account?.username ?? hint?.username,
+    })
+    return "redirecting"
+  }
   const none = { prompt: PromptValue.NONE }
   // Unlike interactive re-authentication, every account keeps its hint here, Google ones included:
   // `prompt=none` never shows a page, so the generated Google username can't lead to a password
