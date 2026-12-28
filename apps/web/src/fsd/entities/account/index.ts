@@ -45,3 +45,11 @@ export {
   useShareLink,
   useSharedRoster,
 } from "./model/use-share-link"
+export type { ConnectedApp } from "./model/connected-app"
+export { mcpServerUrl } from "./model/mcp-server-url"
+export {
+  useAnswerConnectRequest,
+  useConnectedApps,
+  useConnectRequest,
+  useDisconnectApp,
+} from "./model/use-connected-apps"

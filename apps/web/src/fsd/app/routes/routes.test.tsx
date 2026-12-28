@@ -75,6 +75,15 @@ describe("app routes", () => {
     }
   )
 
+  it("serves /connect outside the app shell", () => {
+    const shell = (routes[0]?.children ?? []).find(
+      (route) => route.path === undefined && route.errorElement !== undefined
+    )
+
+    expect(findRoute(routes, "/connect")).toBeDefined()
+    expect(findRoute(shell?.children ?? [], "/connect")).toBeUndefined()
+  })
+
   it("reports no page view for any route that only redirects", () => {
     const redirectOnly = flatten(routes).filter(
       (route) =>

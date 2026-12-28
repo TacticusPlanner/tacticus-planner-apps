@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import {
   FileDown,
   FileUp,
+  Link2,
   LogOut,
   MapIcon,
   MessageSquareText,
@@ -54,6 +55,7 @@ export function AccountCard({
   feedbackUnavailable,
   onImportV1,
   onExportData,
+  onConnectedApps,
   onInstallApp,
   onOpenAccountSettings,
   onExternalLink,
@@ -84,6 +86,8 @@ export function AccountCard({
   onImportV1: () => void
   /** Opens the Export data dialog. */
   onExportData: () => void
+  /** Opens the Connected apps dialog; the row is left out while connecting apps is off. */
+  onConnectedApps?: () => void
   /** Opens the install guide; the row is left out where the app is installed or cannot be. */
   onInstallApp?: () => void
   onOpenAccountSettings: () => void
@@ -168,6 +172,14 @@ export function AccountCard({
           label={t("dataExport.menu")}
           onClick={onExportData}
         />
+        {onConnectedApps ? (
+          <MenuRow
+            data-testid="auth-connected-apps"
+            icon={Link2}
+            label={t("connectedApps.title")}
+            onClick={onConnectedApps}
+          />
+        ) : null}
         {onInstallApp ? (
           <MenuRow
             data-testid="auth-install-app"

@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useState } from "react"
-import type { ReactNode } from "react"
+import type { ComponentType, ReactNode } from "react"
 import { useNavigate } from "react-router"
 import { useTranslation } from "react-i18next"
 import { Button } from "@workspace/ui/components/button"
@@ -48,6 +48,7 @@ import {
   useRequestApiAccessOnce,
   useSignedInAccount,
 } from "@/shared/auth"
+import { useFeatureFlag } from "@/shared/feature-flags"
 import { TourButton, useTourControlledPopoverOpen } from "@/shared/tour"
 
 import { useAccountSettingsRequest } from "./account-settings-request"
@@ -84,19 +85,27 @@ function logAuthenticationError(operation: AuthOperation, error: unknown) {
   console.error(message, { value: String(error) })
 }
 
-// Idle until the player opens it from the account menu, so it is not part of the shell's chunk. A
+// Idle until the player opens one from the account menu, so neither is part of the shell's chunk. A
 // chunk that fails to load renders nothing (and is reported) rather than taking the shell down;
 // a stale build reloads through the `vite:preloadError` listener.
-function NoExportDialog() {
+function NoDialog() {
   return null
 }
+const noDialog = (operation: string) => (error: unknown) => {
+  if (!isStaleBuildError(error)) reportError(error, operation)
+  return { default: NoDialog }
+}
+type DialogProps = { open: boolean; onOpenChange: (open: boolean) => void }
 const ExportDataDialog = lazy(() =>
   import("@/widgets/data-export").then(
     (m) => ({ default: m.ExportDataDialog }),
-    (error: unknown) => {
-      if (!isStaleBuildError(error)) reportError(error, "export dialog load")
-      return { default: NoExportDialog }
-    }
+    noDialog("export dialog load")
+  )
+)
+const ConnectedAppsDialog = lazy<ComponentType<DialogProps>>(() =>
+  import("@/widgets/connected-apps").then(
+    (m) => ({ default: m.ConnectedAppsDialog }),
+    noDialog("connected apps dialog load")
   )
 )
 
@@ -122,6 +131,8 @@ export function AuthControl() {
   const navigate = useNavigate()
   const [isManageAccountOpen, setIsManageAccountOpen] = useState(false)
   const [isExportOpen, setIsExportOpen] = useState(false)
+  const connectedAppsEnabled = useFeatureFlag("ConnectedApps")
+  const [isConnectedAppsOpen, setIsConnectedAppsOpen] = useState(false)
   const [manageAccountTab, setManageAccountTab] =
     useState<ManageAccountTab>("integration")
   const [menuOpen, setMenuOpen] = useTourControlledPopoverOpen()
@@ -208,6 +219,11 @@ export function AuthControl() {
           />
         </Suspense>
       ) : null}
+      {isConnectedAppsOpen ? (
+        <Suspense fallback={null}>
+          <ConnectedAppsDialog onOpenChange={setIsConnectedAppsOpen} open />
+        </Suspense>
+      ) : null}
     </>
   )
 
@@ -253,6 +269,14 @@ export function AuthControl() {
         setMenuOpen(false)
         setIsExportOpen(true)
       }}
+      onConnectedApps={
+        connectedAppsEnabled
+          ? () => {
+              setMenuOpen(false)
+              setIsConnectedAppsOpen(true)
+            }
+          : undefined
+      }
       onInstallApp={
         install.canInstall
           ? () => {
