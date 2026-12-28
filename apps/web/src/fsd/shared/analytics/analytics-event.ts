@@ -824,7 +824,8 @@ type RageTapEvent = {
 /** An API call failed and left a query with nothing to show, or a mutation in its error state (see
  *  `shared/api/api-error-watch.ts`). The API route template, never the URL, and the paths of the
  *  fields a validation failure names, never their values or messages. `networkCause` says why a
- *  status 0 got no response. */
+ *  status 0 got no response, and `errorMessage` what the browser said when the failure wasn't the API
+ *  client's: at most 80 characters, URLs and ids replaced. */
 type ApiErrorShownEvent = {
   type: "api_error_shown"
   apiRoute: string
@@ -832,6 +833,7 @@ type ApiErrorShownEvent = {
   issueCode: string | null
   invalidFields: string[]
   networkCause: "offline" | "timeout" | "network" | null
+  errorMessage: string | null
   kind: "query" | "mutation"
   routePattern: string | null
   routeGroup: string

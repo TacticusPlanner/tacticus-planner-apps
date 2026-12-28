@@ -37,6 +37,7 @@ describe("toShownApiError", () => {
       issueCode: "goalNotFound",
       invalidFields: [],
       networkCause: null,
+      errorMessage: null,
       kind: "query",
     })
   })
@@ -56,6 +57,7 @@ describe("toShownApiError", () => {
       issueCode: "validation",
       invalidFields: ["goals[0].config.rank.end", "goals[0].config.rank.start"],
       networkCause: null,
+      errorMessage: null,
       kind: "mutation",
     })
   })
@@ -75,11 +77,12 @@ describe("toShownApiError", () => {
       issueCode: null,
       invalidFields: [],
       networkCause: "offline",
+      errorMessage: null,
       kind: "query",
     })
   })
 
-  it("reports a TypeError from outside the API client with no route or cause", () => {
+  it("reports a TypeError from outside the API client with its message and no route or cause", () => {
     expect(
       toShownApiError(new TypeError("Failed to fetch"), "mutation")
     ).toEqual({
@@ -88,8 +91,37 @@ describe("toShownApiError", () => {
       issueCode: null,
       invalidFields: [],
       networkCause: null,
+      errorMessage: "Failed to fetch",
       kind: "mutation",
     })
+  })
+
+  it.each([
+    [
+      "Cannot read properties of undefined (reading 'x')",
+      "Cannot read properties of undefined (reading 'x')",
+    ],
+    [
+      "Failed to fetch dynamically imported module: https://tacticusplanner.app/assets/a-1b2c.js?v=1",
+      "Failed to fetch dynamically imported module: {url}",
+    ],
+    [
+      "Cannot read properties of undefined (reading '3f2b8c1e-5d4a-4e6f-9a7b-0c1d2e3f4a5b')",
+      "Cannot read properties of undefined (reading '{id}')",
+    ],
+    ["Unknown season 123456", "Unknown season {n}"],
+    ["", null],
+  ])("reports the message %j as %j", (message, expected) => {
+    expect(toShownApiError(new TypeError(message), "query")).toEqual(
+      expect.objectContaining({ errorMessage: expected })
+    )
+  })
+
+  it("cuts a long message at 80 characters, after replacing an id on the cut", () => {
+    const message = `${"a".repeat(70)} 3f2b8c1e-5d4a-4e6f-9a7b-0c1d2e3f4a5b and more text`
+    expect(toShownApiError(new TypeError(message), "query")).toEqual(
+      expect.objectContaining({ errorMessage: `${"a".repeat(70)} {id} and ` })
+    )
   })
 
   it("skips sign-in failures and errors that aren't API errors", () => {
